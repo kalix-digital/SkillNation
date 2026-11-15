@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-FS-MKT-001 |
 | Module ID | SN-MOD-005 |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
@@ -163,7 +163,11 @@ engine owns orders). It presents, ranks and routes.
 
 ---
 
-## 13. OPEN DECISIONS
+## 13. DECISION STATUS — ALL APPROVED 15 NOVEMBER 2026
+
+> Approved: **individual course sales only** at launch (subscriptions deferred to R5); instructor prices bounded by
+> **administrator-defined minimum and maximum**; reviews restricted to **enrolled or purchasing learners**; no
+> sponsored placements in R1–R3. Source: SN-DEC-REG-001 v2.0.
 
 | Ref | Question | Impact |
 |---|---|---|

@@ -206,12 +206,12 @@ Requirements use: **"The system shall …"**, with a source (business need) and 
 Deferred and is traceable in the
 [Requirements Traceability Matrix](09-IMPLEMENTATION-ROADMAP/REQUIREMENTS-TRACEABILITY-MATRIX.md).
 
-### 4.5 Open decisions
+### 4.5 Decisions
 
-Where the discovery report poses a stakeholder question (Section 14, Groups A–G), this suite documents a
-**proposed default** so specifications can progress, and records the item in the
-[Decision Register](10-PROJECT-CHANGE-AND-RELEASE-LOGS/DECISION-REGISTER.md) with status `Pending Approval`.
-No proposed default may be treated as final until it is approved.
+Where the discovery report poses a stakeholder question (Section 14, Groups A–G), this suite records the item in the
+[Decision Register](10-PROJECT-CHANGE-AND-RELEASE-LOGS/DECISION-REGISTER.md). **All 22 questions were approved on
+15 November 2026** at the values in that register (version 2.0), and the documents below now state those values as
+binding. Any later change requires a change request.
 
 ---
 

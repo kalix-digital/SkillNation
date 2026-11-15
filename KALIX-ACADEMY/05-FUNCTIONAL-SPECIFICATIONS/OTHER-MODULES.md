@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-FS-OTH-001 |
 | Modules | SN-MOD-001, 002, 012, 013, 014, 015, 016, 018, 019, 020 |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
@@ -176,7 +176,7 @@ against read-optimised views; no personal data in exports beyond what the reques
 | Aspect | Specification |
 |---|---|
 | Launch scope | Contact form routed to a shared inbox with reference ID and expected response time |
-| Ticketing | Deferred (SN-FR-153) pending decision G3 |
+| Ticketing | Deferred (SN-FR-153) decision G3 approved deferral |
 | Diagnostics | Support can look up an order or account by reference with audit trail |
 | Knowledge base | Help/FAQ pages managed through the CMS |
 | Requirements | SN-FR-153 (deferred) |

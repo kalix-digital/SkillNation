@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-BM-001 |
 | Title | Business Model |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Finance Controller / Product Owner |
 | Classification | Internal — Confidential |
@@ -52,7 +52,8 @@ to payment processing costs.
 
 ### 3.2 Instructor course commissions
 
-Instructor courses generate a configurable platform commission. Proposed default is **20%** (decision A4).
+Instructor courses generate a configurable platform commission. The **approved** default is **20%** (decision A4,
+approved 15 November 2026), configurable by administrators with the rate snapshotted per sale.
 
 | Description | Amount |
 |---|---|
@@ -144,9 +145,9 @@ Learner ──► Payment provider ──► Platform account (settlement)
 Instructor request ──► Admin approval ──► Bank transfer payout ──► Ledger payout entry
 ```
 
-### 6.1 Settlement rules (proposed)
+### 6.1 Settlement rules (approved 15 November 2026)
 
-| Rule | Proposed value | Decision ref |
+| Rule | Approved value | Decision ref |
 |---|---|---|
 | Earnings recorded at payment verification | Immediately, state `pending` | R3 |
 | Settlement holding period | 7 days | D2 |

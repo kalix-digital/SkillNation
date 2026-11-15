@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-ASM-REG-001 |
 | Title | Assumptions Register |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner (Kalix Digital Solutions) |
 | Classification | Internal — Confidential |
@@ -28,15 +28,15 @@ Status values: **Unvalidated**, **Validated**, **Invalidated**, **Retired**.
 | ID | Assumption | Basis | If false | Validation | Status |
 |---|---|---|---|---|---|
 | SN-ASM-001 | Kalix Digital Solutions is the legal entity that contracts with learners and instructors | Parent-company statement in discovery | Contracting structure, terms and payouts change | Legal confirmation | Unvalidated |
-| SN-ASM-002 | Registration is free for learners; revenue comes from premium courses, commissions and advertising | Discovery Section 3 and 15 | Onboarding funnel and pricing model change; PRD pricing sections revised | Sponsor approval of Group A2/A3 | Unvalidated |
-| SN-ASM-003 | Default instructor commission is 20%, configurable per course or globally by administrators | Discovery recommendation A4 | Ledger rates, economics and instructor messaging change | Sponsor approval of A4 | Unvalidated |
-| SN-ASM-004 | Instructor earnings settle after a holding period (proposed 7 days) before becoming withdrawable | Industry norm for refund windows | Immediate payouts create clawback exposure; ledger settlement logic simplified | Finance decision D2 | Unvalidated |
-| SN-ASM-005 | Minimum withdrawal is ₦5,000 and payouts are Nigerian bank transfers | Cost of transfers vs ticket size | Threshold or method changes; payout UI and validation change | Finance decision D3 | Unvalidated |
-| SN-ASM-006 | Refunds are permitted within 7 days of purchase with limited lesson consumption | Consumer protection expectations | Refund policy, ledger reversals and instructor balances change | Sponsor decision D5 + legal review | Unvalidated |
-| SN-ASM-007 | Referral unlocking applies only to selected free courses, not to paid ones | Discovery Section 7.2 | Commercial model and entitlement sources change | Sponsor approval of Group B | Unvalidated |
-| SN-ASM-008 | Default referral threshold is 5 qualified referrals per course unlock | Discovery question B3 | Unlock economics and fraud exposure change | Sponsor approval of B3 | Unvalidated |
+| SN-ASM-002 | Registration is free for learners; revenue comes from premium courses, commissions and advertising | Discovery Section 3 and 15 | Onboarding funnel and pricing model change; PRD pricing sections revised | Sponsor approval of Group A2/A3 — approved 15 Nov 2026 | Validated |
+| SN-ASM-003 | Default instructor commission is 20%, configurable per course or globally by administrators | Discovery recommendation A4 | Ledger rates, economics and instructor messaging change | Sponsor approval of A4 — approved 15 Nov 2026 | Validated |
+| SN-ASM-004 | Instructor earnings settle after a holding period (proposed 7 days) before becoming withdrawable | Industry norm for refund windows | Immediate payouts create clawback exposure; ledger settlement logic simplified | Finance decision D2 — approved 15 Nov 2026 (7 days) | Validated |
+| SN-ASM-005 | Minimum withdrawal is ₦5,000 and payouts are Nigerian bank transfers | Cost of transfers vs ticket size | Threshold or method changes; payout UI and validation change | Finance decision D3 — approved 15 Nov 2026 (bank transfer, ₦5,000) | Validated |
+| SN-ASM-006 | Refunds are permitted within 7 days of purchase with limited lesson consumption | Consumer protection expectations | Refund policy, ledger reversals and instructor balances change | Sponsor decision D5 approved 15 Nov 2026 (7 days, ≤30%); legal review outstanding | Unvalidated |
+| SN-ASM-007 | Referral unlocking applies only to selected free courses, not to paid ones | Discovery Section 7.2 | Commercial model and entitlement sources change | Sponsor approval of Group B — approved 15 Nov 2026 | Validated |
+| SN-ASM-008 | Default referral threshold is 5 qualified referrals per course unlock | Discovery question B3 | Unlock economics and fraud exposure change | Sponsor approval of B3 — approved 15 Nov 2026 (5 referrals) | Validated |
 | SN-ASM-009 | Instructors are independent contractors responsible for their own tax | Standard marketplace structure | Payroll, withholding tax and employment law implications | Legal review | Unvalidated |
-| SN-ASM-010 | Advertising appears only in free-learning areas and never on premium lessons | Discovery Section 3.1C | Learner experience and premium promise change | Sponsor approval of advertising policy | Unvalidated |
+| SN-ASM-010 | Advertising appears only in free-learning areas and never on premium lessons | Discovery Section 3.1C | Learner experience and premium promise change | Sponsor approval of advertising policy — approved 15 Nov 2026 | Validated |
 
 ---
 

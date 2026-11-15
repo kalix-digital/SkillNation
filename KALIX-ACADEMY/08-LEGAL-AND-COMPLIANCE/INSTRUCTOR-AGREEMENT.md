@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-LEG-003 |
 | Title | Instructor Agreement |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Requires Legal Review |
 | Owner | Legal Reviewer |
 | Classification | Public (once approved) |
@@ -78,13 +78,13 @@ You agree to:
 ## 6. COMMISSION, PRICING AND PAYOUTS
 
 1. You set prices within the minimum and maximum bounds published by Kalix `{bounds}`.
-2. Kalix retains a platform commission of **{20}%** of the net course price on each sale, unless a different rate
+2. Kalix retains a platform commission of **20%** of the net course price on each sale, unless a different rate
    applies to your account and is recorded in your instructor dashboard.
 3. The commission rate applied to a sale is fixed at the time of sale and shown in your earnings record.
 4. Payment processing fees are borne by Kalix and deducted before the commission split.
-5. Earnings become available for withdrawal after the settlement period of **{7} days**, to allow for refunds and
+5. Earnings become available for withdrawal after the settlement period of **7 days**, to allow for refunds and
    disputes.
-6. The minimum withdrawal amount is **₦{5,000}**; payouts are made by bank transfer to a verified account matching
+6. The minimum withdrawal amount is **₦5,000**; payouts are made by bank transfer to a verified account matching
    your legal name.
 7. Withdrawals require review and approval by Kalix finance; approval is not unreasonably withheld.
 8. Kalix may withhold or reverse earnings for fraudulent orders, chargebacks or refunds. Where earnings were already

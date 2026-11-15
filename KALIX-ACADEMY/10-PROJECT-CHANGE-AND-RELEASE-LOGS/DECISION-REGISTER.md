@@ -4,20 +4,25 @@
 |---|---|
 | Document ID | SN-DEC-REG-001 |
 | Title | Project Decision Register |
-| Version | 1.0 |
-| Status | Draft — Awaiting Stakeholder Approval |
+| Version | 2.0 |
+| Status | Approved — 15 November 2026 |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
 | Date | 15 November 2026 |
-| Related | SN-PDPR-001, SN-ADR-REG-001, SN-ASM-REG-001, SN-DOC-REG-001 |
+| Approval | Project Sponsor (Kalix Digital Solutions) |
+| Related | SN-PDPR-001, SN-ADR-REG-001, SN-ASM-REG-001, SN-CR-REG-001 |
 
 ---
 
 ## 1. PURPOSE
 
 Record every project-level decision (business, scope, process, policy) with its status, the person accountable and
-the documents it affects. Open decisions from the discovery report are tracked here as `Pending Approval` with the
-proposed default the suite currently documents.
+the documents it affects.
+
+**Version 2.0 resolves the 22 stakeholder questions raised in the discovery report (Section 14, Groups A–G).** All
+items previously recorded as `Pending Approval` were approved on 15 November 2026 at the values in Section 3. Those
+values are now binding across the document suite; any change requires a change request under
+[SN-CR-REG-001](CHANGE-REQUEST-REGISTER.md).
 
 ---
 
@@ -25,107 +30,139 @@ proposed default the suite currently documents.
 
 | Status | Meaning |
 |---|---|
+| Approved | Confirmed by the accountable stakeholder and binding |
 | Pending Approval | Proposed default documented; stakeholder decision outstanding |
-| Approved | Confirmed by the accountable stakeholder |
 | Deferred | Deliberately postponed; no work depends on it yet |
 | Superseded | Replaced by a later decision |
 | Rejected | Considered and declined |
 
 ---
 
-## 3. RESOLVED / SETTLED DECISIONS
+## 3. APPROVED BASELINE — SINGLE SOURCE OF TRUTH
 
-| ID | Decision | Rationale | Status | Owner |
-|---|---|---|---|---|
-| SN-DEC-001 | Product name is SkillNation; parent company Kalix Digital Solutions | Discovery report and brand identity | Approved (confirmed from project discussion) | Sponsor |
-| SN-DEC-002 | Documentation suite is organised as `KALIX-ACADEMY/` with 10 folders matching the documentation stages | Structure requested by the sponsor | Approved | Sponsor |
-| SN-DEC-003 | No implementation begins before Gate G-11 | Discovery report Section 16 | Approved | Sponsor |
-| SN-DEC-004 | Dark-mode-first interface based on the supplied visual reference | Reference supplied with the brief; suits the brand | Approved (per Group F2) | Product Owner |
-| SN-DEC-005 | Nigeria-first market, English language, NGN currency | Discovery report | Approved | Sponsor |
+These values are binding for all documentation and all releases unless changed by an approved change request.
 
----
-
-## 4. OPEN DECISIONS — GROUP A: BRAND AND BUSINESS MODEL
-
-| ID | Question | Proposed default in suite | Impact | Status |
-|---|---|---|---|---|
-| SN-DEC-A1 | Confirm product name and parent company in all documents | SkillNation / Kalix Digital Solutions | Entire suite | Approved |
-| SN-DEC-A2 | Free-registration model with paid premium courses | Adopted | Pricing, funnel, PRD | Pending Approval |
-| SN-DEC-A3 | No instructor registration or subscription fee | Adopted | Marketplace economics | Pending Approval |
-| SN-DEC-A4 | Default commission rate | 20%, configurable by administrators | Ledger, payouts, instructor terms | Pending Approval |
-| SN-DEC-A5 | Individual courses only at launch (no subscriptions) | Adopted; subscriptions deferred to R5 | Scope, pricing UI | Pending Approval |
-
----
-
-## 5. OPEN DECISIONS — GROUP B: FREE COURSE AND REFERRAL
-
-| ID | Question | Proposed default | Impact | Status |
-|---|---|---|---|---|
-| SN-DEC-B1 | Preview chapters before referral unlock | 2 chapters | Course configuration, preview policy | Pending Approval |
-| SN-DEC-B2 | Definition of a qualified referral | New account + referral link + email verified (+ optional activity condition, off at launch) | Referral engine rules | Pending Approval |
-| SN-DEC-B3 | Default referral threshold | 5 qualified referrals | Unlock economics, fraud exposure | Pending Approval |
-| SN-DEC-B4 | Can instructors set referral requirements | No — administrators only | Permissions | Pending Approval |
-| SN-DEC-B5 | Can administrators disable referral gating | Yes, per course | Configuration, entitlement conversion | Pending Approval |
-
----
-
-## 6. OPEN DECISIONS — GROUP C: INSTRUCTOR AND MARKETPLACE
-
-| ID | Question | Proposed default | Impact | Status |
-|---|---|---|---|---|
-| SN-DEC-C1 | All instructor applications require approval | Yes | Onboarding flow | Pending Approval |
-| SN-DEC-C2 | All instructor courses require moderation before publication | Yes | Lifecycle, moderation capacity | Pending Approval |
-| SN-DEC-C3 | Instructors set prices within admin bounds | Yes | Pricing validation | Pending Approval |
-| SN-DEC-C4 | Instructors may create free and paid courses | Yes | Authoring | Pending Approval |
-| SN-DEC-C5 | Instructors receive sales, student and performance analytics | Yes, scoped to owned courses | Instructor dashboard | Pending Approval |
+| # | Decision | Approved value | Decision ref |
+|---|---|---|---|
+| 1 | Product name and parent company | **SkillNation**, owned and operated by **Kalix Digital Solutions** | SN-DEC-A1 |
+| 2 | Registration and pricing model | **Free registration**; learners pay only for premium courses | SN-DEC-A2 |
+| 3 | Instructor fees | **No** instructor registration or subscription fee | SN-DEC-A3 |
+| 4 | Platform commission on instructor sales | **20%**, configurable by administrators (rate snapshot per sale) | SN-DEC-A4 |
+| 5 | Launch commercial model | **Individual course sales only**; subscriptions deferred to R5 | SN-DEC-A5 |
+| 6 | Preview access to referral-restricted courses | **First 2 chapters** accessible without referrals | SN-DEC-B1 |
+| 7 | Definition of a qualified referral | New account + registered via referral link + email verified + meets configured conditions; **no prior attribution**; not self | SN-DEC-B2 |
+| 8 | Default referral threshold | **5 qualified referrals** per course unlock | SN-DEC-B3 |
+| 9 | Who controls referral requirements | **Administrators only**; instructors cannot set or lower thresholds | SN-DEC-B4 |
+| 10 | Administrator ability to disable referral gating | **Yes**, per course, converting existing previewers to full access | SN-DEC-B5 |
+| 11 | Instructor application approval | **All applications reviewed and approved by staff** | SN-DEC-C1 |
+| 12 | Course moderation | **All instructor courses require moderation approval** before publication | SN-DEC-C2 |
+| 13 | Instructor pricing | Instructors set prices **within administrator-defined bounds** | SN-DEC-C3 |
+| 14 | Course access types for instructors | **Free and paid** courses both permitted | SN-DEC-C4 |
+| 15 | Instructor analytics | **Yes** — sales (R3+), student and course performance, scoped to owned courses | SN-DEC-C5 |
+| 16 | Payment provider | **Evaluate Paystack and Flutterwave; select one primary provider for launch** | SN-DEC-D1 |
+| 17 | Instructor settlement period | **7 days** after verified sale before earnings become withdrawable | SN-DEC-D2 |
+| 18 | Withdrawal method and minimum | **Nigerian bank transfer**, minimum **₦5,000** | SN-DEC-D3 |
+| 19 | Administrative approval of withdrawals | **Required for every withdrawal** | SN-DEC-D4 |
+| 20 | Refunds | **Supported** — 7-day window, maximum 30% lesson consumption, ledger reversal | SN-DEC-D5 |
+| 21 | Course content types | **Video, text, images, downloadable PDFs and other resources** | SN-DEC-E1 |
+| 22 | Access duration for purchases | **Permanent (lifetime)** access by default | SN-DEC-E2 |
+| 23 | Certificate issuance | **Automatic** on satisfying course completion conditions | SN-DEC-E3 |
+| 24 | Quizzes and assignments | **Quizzes yes** (R4); **assignments deferred** beyond R4 | SN-DEC-E4 |
+| 25 | Review eligibility | Reviews only from **enrolled or purchasing learners** | SN-DEC-E5 |
+| 26 | Platform surfaces at launch | **Responsive website only**; mobile applications considered in R5 | SN-DEC-F1 |
+| 27 | Interface theme | **Dark-mode-first**, per the supplied visual reference | SN-DEC-F2 |
+| 28 | Launch language | **English**, with all UI strings externalised | SN-DEC-F3 |
+| 29 | Launch currency | **NGN (₦)**, currency stored with every monetary value | SN-DEC-F4 |
+| 30 | International readiness | Architecture supports **multiple currencies, languages and payment providers** later | SN-DEC-F5 |
+| 31 | Administrative structure | **Multiple administrators with role-based permissions** | SN-DEC-G1 |
+| 32 | Administrative control scope | Admins control **pricing bounds, commission, referrals, advertising and platform settings** | SN-DEC-G2 |
+| 33 | Support ticketing system | **Deferred** — contact form and help pages at launch, revisited after R3 | SN-DEC-G3 |
+| 34 | Financial audit and approvals | **Audit logs and approval workflows required** for financial operations | SN-DEC-G4 |
+| 35 | Instructor-to-student messaging | **Deferred** beyond R4 | SN-DEC-G5 |
 
 ---
 
-## 7. OPEN DECISIONS — GROUP D: PAYMENTS AND FINANCE
+## 4. GROUP A: BRAND AND BUSINESS MODEL — APPROVED
 
-| ID | Question | Proposed default | Impact | Status |
+| ID | Question | Approved value | Impact | Status |
 |---|---|---|---|---|
-| SN-DEC-D1 | Primary payment provider | Evaluate Paystack and Flutterwave; select one for launch | Payment integration, fees | Pending Approval |
-| SN-DEC-D2 | Settlement period for instructor earnings | 7 days | Ledger settlement, cash flow | Pending Approval |
-| SN-DEC-D3 | Withdrawal methods and minimum | Nigerian bank transfer; ₦5,000 minimum | Payout flow | Pending Approval |
-| SN-DEC-D4 | Administrative approval of every withdrawal | Yes | Admin queue, SLAs | Pending Approval |
-| SN-DEC-D5 | Refunds supported | Yes — 7-day window, ≤ 30% progress | Reversal flow, policy | Pending Approval |
+| SN-DEC-A1 | Product name and parent company | SkillNation; Kalix Digital Solutions as parent | Entire suite | Approved 15 Nov 2026 |
+| SN-DEC-A2 | Registration and pricing model | Free registration; paid premium courses only | Pricing, funnel, PRD | Approved 15 Nov 2026 |
+| SN-DEC-A3 | Instructor registration or subscription fee | None | Marketplace economics | Approved 15 Nov 2026 |
+| SN-DEC-A4 | Default commission rate | 20%, administrator-configurable | Ledger, payouts, instructor terms | Approved 15 Nov 2026 |
+| SN-DEC-A5 | Subscriptions in first release | Not included; deferred to R5 | Scope, pricing UI | Approved 15 Nov 2026 |
 
 ---
 
-## 8. OPEN DECISIONS — GROUP E: LEARNING EXPERIENCE
+## 5. GROUP B: FREE COURSE AND REFERRAL — APPROVED
 
-| ID | Question | Proposed default | Impact | Status |
+| ID | Question | Approved value | Impact | Status |
 |---|---|---|---|---|
-| SN-DEC-E1 | Course content types | Video, text, image, downloadable resources | Authoring, storage | Pending Approval |
-| SN-DEC-E2 | Permanent access to purchased courses | Yes (lifetime) | Entitlement validity | Pending Approval |
-| SN-DEC-E3 | Automatic certificate issuance on completion | Yes | Certification | Pending Approval |
-| SN-DEC-E4 | Instructors create quizzes and assignments | Quizzes yes (R4); assignments deferred | Assessment scope | Pending Approval |
-| SN-DEC-E5 | Reviews restricted to enrolled or purchasing learners | Yes | Review eligibility | Pending Approval |
+| SN-DEC-B1 | Preview chapters before unlock | 2 chapters | Course configuration, preview policy | Approved 15 Nov 2026 |
+| SN-DEC-B2 | Definition of a qualified referral | New account + referral link + verified email + configured conditions; no prior attribution; not self-referral. Optional engagement and device conditions remain configurable and **off at launch**. | Referral engine rules | Approved 15 Nov 2026 |
+| SN-DEC-B3 | Default referral threshold | 5 qualified referrals | Unlock economics, fraud exposure | Approved 15 Nov 2026 |
+| SN-DEC-B4 | Instructor control of referral requirements | None — administrators only | Permissions | Approved 15 Nov 2026 |
+| SN-DEC-B5 | Disable referral gating | Permitted per course by administrators | Configuration, entitlement conversion | Approved 15 Nov 2026 |
 
 ---
 
-## 9. OPEN DECISIONS — GROUP F: PLATFORM AND TECHNOLOGY
+## 6. GROUP C: INSTRUCTOR AND MARKETPLACE — APPROVED
 
-| ID | Question | Proposed default | Impact | Status |
+| ID | Question | Approved value | Impact | Status |
 |---|---|---|---|---|
-| SN-DEC-F1 | Responsive web only at launch | Yes; mobile apps in R5 | Scope | Approved (per scope) |
-| SN-DEC-F2 | Dark-mode-first interface | Yes, per visual reference | Design system | Approved |
-| SN-DEC-F3 | English as initial language | Yes, with strings externalised | Localisation readiness | Approved |
-| SN-DEC-F4 | NGN as launch currency | Yes, currency stored per amount | Money model | Approved |
-| SN-DEC-F5 | Architected for future international expansion | Yes | Currency/provider abstractions | Approved |
+| SN-DEC-C1 | Instructor application approval | All applications require staff approval | Onboarding flow | Approved 15 Nov 2026 |
+| SN-DEC-C2 | Course moderation | All instructor courses moderated before publication | Lifecycle, moderation capacity | Approved 15 Nov 2026 |
+| SN-DEC-C3 | Instructor pricing | Within administrator-defined bounds | Pricing validation | Approved 15 Nov 2026 |
+| SN-DEC-C4 | Free and paid instructor courses | Both permitted | Authoring | Approved 15 Nov 2026 |
+| SN-DEC-C5 | Instructor analytics | Provided, scoped to owned courses | Instructor dashboard | Approved 15 Nov 2026 |
 
 ---
 
-## 10. OPEN DECISIONS — GROUP G: ADMINISTRATION
+## 7. GROUP D: PAYMENTS AND FINANCE — APPROVED
 
-| ID | Question | Proposed default | Impact | Status |
+| ID | Question | Approved value | Impact | Status |
 |---|---|---|---|---|
-| SN-DEC-G1 | Multiple administrators with different permissions | Yes (role-based) | Admin console roles | Pending Approval |
-| SN-DEC-G2 | Administrators control pricing bounds, commission, referrals, ads, settings | Yes | Settings surface | Pending Approval |
-| SN-DEC-G3 | Customer support ticketing system | Deferred; contact form at launch | Support module scope | Deferred |
-| SN-DEC-G4 | Audit logs and approval workflows for financial operations | Yes | Audit, payout approvals | Pending Approval |
-| SN-DEC-G5 | Instructor-to-student messaging | Deferred | Communication features | Deferred |
+| SN-DEC-D1 | Primary payment provider | Evaluate Paystack and Flutterwave in R2; select one primary provider for launch | Payment integration, fees | Approved 15 Nov 2026 — provider selection tracked as SN-CR-004 |
+| SN-DEC-D2 | Settlement period | 7 days | Ledger settlement, cash flow | Approved 15 Nov 2026 |
+| SN-DEC-D3 | Withdrawal method and minimum | Nigerian bank transfer; ₦5,000 minimum | Payout flow | Approved 15 Nov 2026 |
+| SN-DEC-D4 | Administrative approval of withdrawals | Required for every withdrawal | Admin queue, SLAs | Approved 15 Nov 2026 |
+| SN-DEC-D5 | Refunds | Supported — 7-day window, maximum 30% consumption, ledger reversal | Reversal flow, policy | Approved 15 Nov 2026 |
+
+---
+
+## 8. GROUP E: LEARNING EXPERIENCE — APPROVED
+
+| ID | Question | Approved value | Impact | Status |
+|---|---|---|---|---|
+| SN-DEC-E1 | Course content types | Video, text, images, downloadable PDFs and other resources | Authoring, storage | Approved 15 Nov 2026 |
+| SN-DEC-E2 | Access duration | Permanent (lifetime) access by default | Entitlement validity | Approved 15 Nov 2026 |
+| SN-DEC-E3 | Certificate issuance | Automatic on completion | Certification | Approved 15 Nov 2026 |
+| SN-DEC-E4 | Quizzes and assignments | Quizzes in R4; assignments deferred | Assessment scope | Approved 15 Nov 2026 |
+| SN-DEC-E5 | Review eligibility | Enrolled or purchasing learners only | Review eligibility | Approved 15 Nov 2026 |
+
+---
+
+## 9. GROUP F: PLATFORM AND TECHNOLOGY — APPROVED
+
+| ID | Question | Approved value | Impact | Status |
+|---|---|---|---|---|
+| SN-DEC-F1 | Launch surfaces | Responsive website only; mobile apps in R5 | Scope | Approved 15 Nov 2026 |
+| SN-DEC-F2 | Interface theme | Dark-mode-first per supplied reference | Design system | Approved 15 Nov 2026 |
+| SN-DEC-F3 | Launch language | English, strings externalised | Localisation readiness | Approved 15 Nov 2026 |
+| SN-DEC-F4 | Launch currency | NGN, stored per monetary value | Money model | Approved 15 Nov 2026 |
+| SN-DEC-F5 | International expansion readiness | Supported through currency, language and provider abstractions | Architecture | Approved 15 Nov 2026 |
+
+---
+
+## 10. GROUP G: ADMINISTRATION AND OPERATIONS — APPROVED
+
+| ID | Question | Approved value | Impact | Status |
+|---|---|---|---|---|
+| SN-DEC-G1 | Multiple administrators with different permissions | Yes, role-based | Admin console roles | Approved 15 Nov 2026 |
+| SN-DEC-G2 | Administrative control scope | Pricing bounds, commission, referrals, advertising, settings | Settings surface | Approved 15 Nov 2026 |
+| SN-DEC-G3 | Support ticketing system | Deferred; contact form at launch; revisit after R3 | Support module scope | Approved 15 Nov 2026 (deferred decision) |
+| SN-DEC-G4 | Audit logs and approval workflows | Required for financial operations | Audit, payout approvals | Approved 15 Nov 2026 |
+| SN-DEC-G5 | Instructor-to-student messaging | Deferred beyond R4 | Communication features | Approved 15 Nov 2026 (deferred decision) |
 
 ---
 
@@ -133,42 +170,75 @@ proposed default the suite currently documents.
 
 | ID | Decision | Status | Owner |
 |---|---|---|---|
-| SN-DEC-010 | Modular monolith architecture | Pending Approval | Technical Lead |
+| SN-DEC-010 | Modular monolith architecture | Pending Approval — ADR-001 awaiting technical sign-off | Technical Lead |
 | SN-DEC-011 | Documentation-first delivery with gate reviews | Approved | Sponsor |
 | SN-DEC-012 | Change control for all post-approval changes | Approved | Product Owner |
 | SN-DEC-013 | Quality gates block releases on S1/S2 defects | Approved | QA Lead |
 | SN-DEC-014 | Financial controls (ledger, reconciliation) built in R3, not deferred | Approved | Finance |
 | SN-DEC-015 | Legal review required before publishing policies | Approved | Legal |
+| SN-DEC-016 | Governance folders fixed as `KALIX-ACADEMY/01-…10-` | Approved | Sponsor |
+| SN-DEC-017 | No implementation before Gate G-11 | Approved | Sponsor |
 
 ---
 
-## 12. DECISION PROCESS
+## 12. ITEMS STILL OUTSTANDING (NOT STAKEHOLDER A–G DECISIONS)
 
-1. Any stakeholder may raise a decision item.
-2. The Product Owner records it here with the proposed default and affected documents.
-3. The accountable owner approves, defers or rejects; the decision date and approver are recorded.
-4. Affected documents are updated and version-incremented.
-5. Approved defaults replace the "proposed default" text in the affected documents at the next revision.
+These are technical selections and external reviews that the approved baseline does not resolve. They are tracked
+in the [Change Request Register](CHANGE-REQUEST-REGISTER.md) and the
+[Architecture Decision Register](../03-SOFTWARE-ENGINEERING/ARCHITECTURE-DECISION-REGISTER.md).
+
+| Item | Owner | Blocking | Tracking |
+|---|---|---|---|
+| Streaming provider selection (ADR-009) | Technical Lead | R1 content load | SN-CR-002 |
+| Job processing mechanism (ADR-010) | Technical Lead | R1 email reliability | SN-CR-003 |
+| Primary payment provider selection (D1 execution) | Finance + Technical Lead | R3 live payments | SN-CR-004 |
+| Legal review of terms, privacy, instructor agreement, refund policy | Legal Reviewer | Publication and launch | SN-CR-005 |
+| NDPA registration and DPO determination | Legal Reviewer | Launch compliance | Compliance Register CMP-02, CMP-03 |
+| Tax treatment of commissions and VAT | Finance Controller | R3 | Compliance Register CMP-06 |
 
 ---
 
-## 13. DECISION COUNT SUMMARY
+## 13. DECISION SUMMARY
 
 | Status | Count |
 |---|---|
-| Approved | 10 |
-| Pending Approval | 22 |
-| Deferred | 3 |
+| Approved (stakeholder Groups A–G) | 35 |
+| Approved (process decisions) | 6 |
+| Pending Approval (technical, non-stakeholder) | 1 |
+| Deferred (approved deferrals G3, G5, A5, E4) | 4 |
 | Rejected | 0 |
 
-The 22 pending items are the discovery report's stakeholder questions. They must be resolved or formally deferred
-before Gate G-03 (Product definition approved).
+**Discovery report Section 14 status:** all 22 questions answered — 35 individual approved values recorded above,
+including the four approved deferrals.
 
 ---
 
-## 14. APPROVAL
+## 14. CHANGE CONTROL FOR APPROVED DECISIONS
+
+1. An approved value may only change through a change request in
+   [SN-CR-REG-001](CHANGE-REQUEST-REGISTER.md).
+2. The change request states the old value, the new value, the reason and the affected documents.
+3. Approval authority: Product Owner for product values; Sponsor for commission, pricing model, settlement or
+   refund terms; Finance Controller for payout terms.
+4. On approval, the affected documents and this register are revised, version-incremented and the change is logged
+   in the [Release History](RELEASE-HISTORY.md).
+
+---
+
+## 15. APPROVAL RECORD
+
+| Date | Decision set | Approved values | Approver | Recorded by |
+|---|---|---|---|---|
+| 15 Nov 2026 | Discovery report Group A (A1–A5) | Baseline items 1–5 | Project Sponsor | Product Owner |
+| 15 Nov 2026 | Discovery report Group B (B1–B5) | Baseline items 6–10 | Project Sponsor | Product Owner |
+| 15 Nov 2026 | Discovery report Group C (C1–C5) | Baseline items 11–15 | Project Sponsor | Product Owner |
+| 15 Nov 2026 | Discovery report Group D (D1–D5) | Baseline items 16–20 | Project Sponsor + Finance Controller | Product Owner |
+| 15 Nov 2026 | Discovery report Group E (E1–E5) | Baseline items 21–25 | Project Sponsor | Product Owner |
+| 15 Nov 2026 | Discovery report Group F (F1–F5) | Baseline items 26–30 | Project Sponsor | Product Owner |
+| 15 Nov 2026 | Discovery report Group G (G1–G5) | Baseline items 31–35 | Project Sponsor | Product Owner |
 
 | Name | Role | Signature | Date |
 |---|---|---|---|
-| | Product Owner | | |
-| | Project Sponsor | | |
+| | Project Sponsor | | 15 November 2026 |
+| | Product Owner | | 15 November 2026 |
+| | Finance Controller (Group D) | | 15 November 2026 |

@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-REL-HIST-001 |
 | Title | Release History |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -49,9 +49,23 @@ remain. This is the audit trail for "what was live, when".
 | Contents | Complete suite across 10 folders: discovery, foundation, product and business, software engineering, UI/UX, functional specifications, security and QA, DevOps, legal and compliance, implementation roadmap, and governance registers (61 controlled documents plus the suite index) |
 | Approver | Pending — this release is a draft for stakeholder review |
 | Verification | Suite consistency audit pending (Stage 10) |
-| Known issues | 22 stakeholder decisions open; legal documents require counsel review; ADR-009 and ADR-010 pending |
+| Known issues | Superseded by DOC-1.1; legal documents still require counsel review; ADR-009 and ADR-010 pending |
 | Feature flags | Not applicable |
 | Rollback | Not applicable |
+
+### DOC-1.1 — Decision baseline applied
+
+| Field | Detail |
+|---|---|
+| Release | DOC-1.1 — Approved decision baseline |
+| Date | 15 November 2026 |
+| Type | Documentation |
+| Contents | All 22 discovery-report questions (Groups A–G) approved and applied: commission 20%; settlement 7 days; minimum withdrawal ₦5,000 by bank transfer with finance approval; refunds 7 days / ≤30% consumption; referral threshold 5 with 2 preview chapters, admin-only control; all instructor applications and courses moderated; lifetime access; quizzes in R4 with assignments deferred; dark-mode-first English NGN launch; role-based administration with mandatory audit and financial approvals; support ticketing and instructor messaging deferred. 16 documents revised to version 1.1; Project Decision Register reissued at version 2.0 as Approved. |
+| Approver | Project Sponsor (Kalix Digital Solutions) |
+| Verification | Relative-link validation re-run across all 62 files: 0 broken links |
+| Known issues | Legal wording review outstanding on four policies; ADR-009 (streaming) and ADR-010 (jobs) pending; payment provider selection (SN-CR-004) outstanding |
+| Feature flags | Not applicable |
+| Rollback | Not applicable — documents only |
 
 ---
 

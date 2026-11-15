@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-FS-CM-001 |
 | Module ID | SN-MOD-004 / SN-MOD-007 |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
@@ -209,7 +209,11 @@ Preview access never grants resources or certificates and is clearly labelled in
 
 ---
 
-## 13. OPEN DECISIONS
+## 13. DECISION STATUS — ALL APPROVED 15 NOVEMBER 2026
+
+> Approved: **2 preview chapters**; **all instructor courses pass moderation** before publication; content types
+> **video, text, images and downloadable PDFs/resources**; **lifetime access** on purchase by default; **quizzes in
+> R4**, assignments deferred. Source: SN-DEC-REG-001 v2.0.
 
 | Ref | Question | Impact |
 |---|---|---|

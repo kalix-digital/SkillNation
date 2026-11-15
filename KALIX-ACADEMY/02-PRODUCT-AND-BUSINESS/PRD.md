@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-PRD-001 |
 | Title | Product Requirements Document |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner (Kalix Digital Solutions) |
 | Classification | Internal — Confidential |
@@ -371,7 +371,12 @@ feeds and standalone digital-product sales. See [PRODUCT-SCOPE](../01-PROJECT-FO
 
 ---
 
-## 9. OPEN DECISIONS AFFECTING THIS PRD
+## 9. DECISIONS AFFECTING THIS PRD — ALL APPROVED 15 NOVEMBER 2026
+
+> The following are now **binding values**, not questions: commission **20%**; preview **2 chapters**; referral
+> threshold **5**; settlement **7 days**; minimum withdrawal **₦5,000** by bank transfer with finance approval;
+> refunds **7 days / ≤ 30% consumption**; **lifetime** access on purchase; support ticketing **deferred**.
+> Source: [Decision Register](../10-PROJECT-CHANGE-AND-RELEASE-LOGS/DECISION-REGISTER.md) SN-DEC-REG-001 v2.0.
 
 | Ref | Question | Effect on PRD |
 |---|---|---|

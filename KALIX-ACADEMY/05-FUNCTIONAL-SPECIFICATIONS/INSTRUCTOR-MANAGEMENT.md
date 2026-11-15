@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-FS-IM-001 |
 | Module ID | SN-MOD-006 |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
@@ -172,7 +172,11 @@ records the affected course count and the learners whose access is preserved.
 
 ---
 
-## 13. OPEN DECISIONS
+## 13. DECISION STATUS — ALL APPROVED 15 NOVEMBER 2026
+
+> Approved: **human review of every application**; **instructor analytics** provided (sales from R3, students and
+> course performance throughout), scoped to owned courses; **every withdrawal requires finance approval**;
+> instructor-to-student messaging **deferred** beyond R4. Source: SN-DEC-REG-001 v2.0.
 
 | Ref | Question | Impact |
 |---|---|---|

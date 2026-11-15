@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-FS-SM-001 |
 | Module ID | SN-MOD-003 |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
@@ -167,7 +167,10 @@ access rights (entitlements live with enrolment, but the policy is defined in th
 
 ---
 
-## 13. OPEN DECISIONS
+## 13. DECISION STATUS — ALL APPROVED 15 NOVEMBER 2026
+
+> Approved: purchased courses confer **lifetime access** by default; on refund, **progress is retained** while the
+> entitlement is revoked; instructor-to-student messaging **deferred**. Source: SN-DEC-REG-001 v2.0.
 
 | Ref | Question | Impact |
 |---|---|---|

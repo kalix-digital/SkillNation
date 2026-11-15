@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-FS-REF-001 |
 | Module ID | SN-MOD-008 |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
@@ -178,7 +178,12 @@ unlock: none ──threshold met──► granted ──admin revoke──► re
 
 ---
 
-## 13. OPEN DECISIONS
+## 13. DECISION STATUS — ALL APPROVED 15 NOVEMBER 2026
+
+> Approved: **preview of 2 chapters**; qualification = new account + referral link + verified email with optional
+> engagement and device conditions **off at launch**; **threshold 5** qualified referrals; **administrators only**
+> control thresholds; administrators **may disable gating** per course, converting existing previewers to full
+> access. Source: SN-DEC-REG-001 v2.0.
 
 | Ref | Question | Proposed default | Impact |
 |---|---|---|---|

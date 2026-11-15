@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-BRD-001 |
 | Title | Business Requirements Document |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Kalix Digital Solutions |
 | Classification | Internal — Confidential |
@@ -187,9 +187,11 @@ Consolidated in the [Risk Register](../01-PROJECT-FOUNDATION/RISK-REGISTER.md). 
 
 ---
 
-## 10. STAKEHOLDER APPROVAL REQUIREMENTS
+## 10. STAKEHOLDER APPROVAL REQUIREMENTS — SATISFIED
 
-The following must be approved before R3 (payments) is specified in final form:
+All items below were **approved on 15 November 2026** at the values recorded in the
+[Decision Register](../10-PROJECT-CHANGE-AND-RELEASE-LOGS/DECISION-REGISTER.md) (SN-DEC-REG-001 v2.0). The table
+is retained for traceability against the discovery report's questions.
 
 | Ref | Question | Impact |
 |---|---|---|

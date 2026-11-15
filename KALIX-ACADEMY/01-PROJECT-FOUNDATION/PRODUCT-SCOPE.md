@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-PSC-001 |
 | Title | Product Scope |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Kalix Digital Solutions |
 | Classification | Internal — Confidential |
@@ -165,13 +165,13 @@ These are in the product's direction but are not committed to a specific release
 
 | Item | Status | Note |
 |---|---|---|
-| Subscription pricing | Deferred | Group A5 question |
-| Discount codes and coupons | Deferred | Group A business question |
-| Manual assignment grading | Deferred | Group E4 question |
-| Course discussion threads | Deferred | Group G5 question |
-| Instructor-to-student messaging | Deferred | Group G5 question |
-| Administrator impersonation | Deferred | Group G6 question; high-risk feature requiring explicit approval |
-| Support ticketing system | Deferred | Group G3 question |
+| Subscription pricing | Deferred | Approved A5: subscriptions deferred to R5 |
+| Discount codes and coupons | Deferred | Approved A2/A5: not in R1–R3 |
+| Manual assignment grading | Deferred | Approved E4: assignments deferred beyond R4 |
+| Course discussion threads | Deferred | Approved G5: deferred beyond R4 |
+| Instructor-to-student messaging | Deferred | Approved G5: deferred beyond R4 |
+| Administrator impersonation | Deferred | Approved: not available at launch; high-risk feature requiring explicit approval |
+| Support ticketing system | Deferred | Approved G3: contact form at launch, ticketing revisited after R3 |
 
 ---
 

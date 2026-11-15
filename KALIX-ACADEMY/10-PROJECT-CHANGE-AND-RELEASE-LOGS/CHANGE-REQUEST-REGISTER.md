@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-CR-REG-001 |
 | Title | Change Request Register |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
@@ -63,7 +63,7 @@ relevant stakeholder decides.
 
 | ID | Title | Type | Description | Affected documents | Status |
 |---|---|---|---|---|---|
-| SN-CR-001 | Confirm and apply stakeholder decisions A–G | Requirement | Replace proposed defaults with approved values across PRD, payment spec, referral spec and decision register | SN-PRD-001, SN-FS-PAY-001, SN-FS-REF-001, SN-DEC-REG-001 | Open — awaiting sponsor |
+| SN-CR-001 | Confirm and apply stakeholder decisions A–G | Requirement | Replace proposed defaults with approved values across PRD, payment spec, referral spec and decision register | SN-PRD-001, SN-FS-PAY-001, SN-FS-REF-001, SN-DEC-REG-001 | Closed — approved and applied 15 Nov 2026 |
 | SN-CR-002 | Select streaming provider (ADR-009) | Architecture | Record provider choice and pricing basis; update architecture and environment docs | SN-ADR-REG-001, SN-SAD-001, SN-ENV-001 | Open |
 | SN-CR-003 | Select job processing mechanism (ADR-010) | Architecture | Decide queue/scheduler approach for email, settlement and reconciliation | SN-ADR-REG-001, SN-SDD-001 | Open |
 | SN-CR-004 | Select primary payment provider (D1) | Architecture / Policy | Evaluate Paystack vs Flutterwave; record decision and fees | SN-ADR-REG-001, SN-FS-PAY-001, SN-BM-001 | Open |
@@ -105,11 +105,14 @@ For production incidents:
 
 | Status | Count |
 |---|---|
-| Open | 5 |
+| Open | 4 |
 | Deferred | 4 |
 | Rejected | 1 |
-| Approved and applied | 0 |
-| Closed | 0 |
+| Approved and applied | 1 |
+| Closed | 1 |
+
+Note: SN-CR-004 records the *execution* of decision D1 (selecting Paystack or Flutterwave). The policy itself —
+evaluate both, launch on one primary provider — is approved and closed.
 
 ---
 

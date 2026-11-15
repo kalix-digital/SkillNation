@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-FS-ADM-001 |
 | Module ID | SN-MOD-017 |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
@@ -199,7 +199,12 @@ every privileged action leaves a record.
 
 ---
 
-## 9. OPEN DECISIONS
+## 9. DECISION STATUS — ALL APPROVED 15 NOVEMBER 2026
+
+> Approved: **multiple administrators with role-based permissions**; administrators control **pricing bounds,
+> commission, referrals, advertising and settings**; **audit logs and approval workflows are mandatory** for
+> financial operations; support ticketing **deferred**; impersonation **not available** at launch.
+> Source: SN-DEC-REG-001 v2.0.
 
 | Ref | Question | Impact |
 |---|---|---|

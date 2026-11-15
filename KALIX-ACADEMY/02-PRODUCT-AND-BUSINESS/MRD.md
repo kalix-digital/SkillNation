@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-MRD-001 |
 | Title | Market Requirements Document |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner (Kalix Digital Solutions) |
 | Classification | Internal — Confidential |
@@ -144,7 +144,7 @@ Alternatives available to the target segments:
 | Currency | NGN only at launch; currency stored per price |
 | Price points | Low entry prices on flagship courses; instructor courses within admin-defined bounds |
 | Free tier | Free courses permanently available; referral-restricted free courses for acquisition |
-| Commission | Configurable platform share on instructor sales (proposed 20%) |
+| Commission | Configurable platform share on instructor sales (approved 20%) |
 | Discounts | Not in R1–R3 (deferred; Group A business question) |
 | Subscriptions | Not at launch (Group A5) |
 | Refunds | Published policy, proposed 7-day window with consumption limits |

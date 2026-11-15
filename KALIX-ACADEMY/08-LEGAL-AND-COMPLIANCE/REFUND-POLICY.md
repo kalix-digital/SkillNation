@@ -4,15 +4,16 @@
 |---|---|
 | Document ID | SN-LEG-004 |
 | Title | Refund and Cancellation Policy |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Requires Legal Review |
 | Owner | Legal Reviewer |
 | Classification | Public (once approved) |
 | Date | 15 November 2026 |
 | Related | SN-LEG-001, SN-LEG-003, SN-FS-PAY-001 |
 
-> **Status note:** Operational draft for legal review. Not legal advice. Figures in `{braces}` are proposals pending
-> approval (decision D5).
+> **Status note:** Operational draft for legal review. Not legal advice. The commercial figures in this policy
+> (7-day window, 30% consumption limit) were **approved on 15 November 2026** (decision D5); legal wording review
+> remains outstanding.
 
 ---
 
@@ -29,8 +30,8 @@ Free courses require no refund. Referral-restricted courses require no refund.
 
 A refund may be approved when **all** of the following apply:
 
-1. The request is made within **{7} days** of the verified purchase date.
-2. The learner has completed **no more than {30}%** of the course's published lessons.
+1. The request is made within **7 days** of the verified purchase date.
+2. The learner has completed **no more than 30%** of the course's published lessons.
 3. The learner has not previously received a refund for the same course.
 4. The purchase was made through the platform and is not the subject of a chargeback investigation.
 5. No certificate has been issued for the course.

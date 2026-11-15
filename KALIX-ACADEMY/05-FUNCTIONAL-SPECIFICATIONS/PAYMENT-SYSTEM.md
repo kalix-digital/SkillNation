@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-FS-PAY-001 |
 | Module IDs | SN-MOD-009, SN-MOD-010, SN-MOD-011 |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Finance Controller / Technical Lead |
 | Classification | Internal — Confidential |
@@ -191,7 +191,7 @@ withdrawal: requested → approved → paid
 
 ## 11. CONFIGURATION (ADMIN)
 
-| Key | Default (proposed) | Decision |
+| Key | Approved default (15 Nov 2026) | Decision ref |
 |---|---|---|
 | `commission_rate_bps` | 2000 (20%) | A4 |
 | `settlement_days` | 7 | D2 |
@@ -248,7 +248,11 @@ process notes.
 
 ---
 
-## 16. OPEN DECISIONS
+## 16. DECISION STATUS — ALL APPROVED 15 NOVEMBER 2026
+
+> Every item below was approved on 15 November 2026 and is binding (Decision Register SN-DEC-REG-001 v2.0).
+> The remaining execution task is the provider evaluation in D1 (Paystack vs Flutterwave), tracked as SN-CR-004;
+> the approved *policy* is to evaluate both and launch on one primary provider.
 
 | Ref | Question | Proposed |
 |---|---|---|
