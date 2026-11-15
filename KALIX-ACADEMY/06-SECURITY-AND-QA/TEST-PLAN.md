@@ -1,0 +1,200 @@
+# Test Plan — SkillNation
+
+| Field | Value |
+|---|---|
+| Document ID | SN-TP-001 |
+| Title | Test Plan |
+| Version | 1.0 |
+| Status | Draft — Awaiting Stakeholder Approval |
+| Owner | QA Lead |
+| Classification | Internal — Confidential |
+| Date | 15 November 2026 |
+| Related | SN-TDD-001, SN-TC-001, SN-QG-001, SN-SRS-001 |
+
+---
+
+## 1. SCOPE
+
+This plan defines how each SkillNation release is verified: what is tested, at which level, on which
+environment, by whom, with which entry and exit criteria, and how results are reported.
+
+It covers functional, security, performance, accessibility, data-integrity and regression testing. It does not
+cover legal review or financial audit (separate processes).
+
+---
+
+## 2. TEST OBJECTIVES
+
+| Objective | Measure |
+|---|---|
+| Every baseline requirement is verified | 100% of SN-FR and SN-SEC items have passing tests |
+| Money is correct | Ledger math, commission splits, reversals, payouts verified exactly |
+| Access is correct | Entitlement matrix green across all roles and course types |
+| Core journeys complete | Learner, instructor and admin journeys pass end-to-end |
+| No regressions | Full suite green before production |
+| Performance acceptable | Catalogue and lesson targets met on throttled connections |
+| Accessible | WCAG 2.1 AA on core flows |
+
+---
+
+## 3. TEST LEVELS AND OWNERSHIP
+
+| Level | Purpose | Owner | Environment | Runs |
+|---|---|---|---|---|
+| L1 Unit | Domain rules and utilities | Dev | Local | Every commit |
+| L2 Integration | Use cases with real DB and transactions | Dev | Local/CI | Every commit |
+| L3 API contract | Routes, validation, auth, status codes | Dev | CI | Every commit |
+| L4 Component | Critical UI behaviour | Dev | CI | Every commit |
+| L5 E2E | End-to-end journeys | QA | Staging | Per release |
+| L6 Security | Access matrix, RLS, signed URLs, webhooks | QA + Dev | Staging | Per release, mandatory for R3 |
+| L7 Performance | Latency, throughput, stream start | QA | Staging/perf | Per release |
+| L8 Accessibility | Automated scan plus manual keyboard | QA | Staging | Per release |
+| L9 Provider contracts | Payment, streaming, email adapters | Dev | Sandbox | Per release and on provider changes |
+
+---
+
+## 4. SCOPE BY RELEASE
+
+### 4.1 Release 1
+
+| Area | Coverage |
+|---|---|
+| Registration, verification, login, reset, profile | L1–L5 |
+| Catalogue browse, search, filters, sort | L1–L5, L7 |
+| Course detail and curriculum gating | L2–L6 |
+| Enrolment and entitlement creation | L2–L6 |
+| Lesson delivery, progress, resumption | L2–L5 |
+| Admin: users, courses, categories, publish | L3–L6 |
+| Notifications (verification, reset, enrolment) | L2, L5, L9 |
+| Accessibility of learner flows | L8 |
+| Security headers, RLS, rate limits | L6 |
+
+### 4.2 Release 2
+
+Instructor application and decisions; authoring and autosave; media upload; submission validation; moderation;
+instructor analytics scoping; CMS; instructor notifications; cross-instructor isolation (mandatory L6).
+
+### 4.3 Release 3
+
+Order creation and checkout; webhook verification, replay and tamper; fulfilment idempotency; ledger entries and
+balances; settlement job; withdrawal request/approval/payout; refunds and reversals; reconciliation variance;
+provider failure handling; finance role restrictions (mandatory L6).
+
+### 4.4 Release 4
+
+Referral click/attribution/qualification; threshold unlock; fraud controls; preview access; reviews eligibility;
+certificates issuance and public verification; quizzes and completion policy; ad placement exclusions.
+
+---
+
+## 5. ENVIRONMENTS
+
+| Environment | Purpose | Data | Providers |
+|---|---|---|---|
+| Local | Development and L1–L4 | Seeded | Sandboxes or stubs |
+| Preview | Per-branch review | Preview DB | Sandboxes |
+| Staging | L5–L8 execution | Anonymised seed + generated users | Sandboxes |
+| Production | Post-deploy smoke and monitoring | Live | Live |
+
+Rules: no production personal data in staging; provider sandboxes must be used for all financial tests; test
+accounts use reserved email domains.
+
+---
+
+## 6. ENTRY AND EXIT CRITERIA
+
+### 6.1 Entry
+
+1. Build deployed to staging from the release branch.
+2. Migrations applied; seed data loaded.
+3. Feature flags set to the release configuration.
+4. Test cases for the release approved and traceable to requirements.
+5. Sandbox provider credentials valid.
+
+### 6.2 Exit
+
+1. 100% of release-scope test cases executed; no unexplained failures.
+2. No open S1 or S2 defects.
+3. Security matrix and RLS tests green.
+4. Performance targets met.
+5. Accessibility checks passed on core flows.
+6. Quality gates in [QUALITY-GATES](QUALITY-GATES.md) satisfied.
+7. Release notes and known issues documented.
+
+---
+
+## 7. TEST APPROACH BY RISK AREA
+
+| Risk | Approach |
+|---|---|
+| Entitlement failure | Exhaustive matrix across actor types × course types × states; negative tests first |
+| Payment integrity | Replay, tamper, mismatch, concurrency and rollback tests; reconciliation verification |
+| Ledger correctness | Property-style tests on commission splits; reversal chains; balance derivation |
+| Referral fraud | Qualification boundary tests; cluster detection demonstration; revocation flow |
+| Media leakage | Direct path attempts; expired URL attempts; URL reuse across accounts |
+| Provider outage | Simulated timeouts and error responses; verify graceful states |
+| Data loss | Restore drill from backup with integrity checks |
+
+---
+
+## 8. TEST DATA STRATEGY
+
+1. Factories generate valid aggregates with overridable fields.
+2. Dedicated fixtures: platform course (free), platform course (paid), instructor course (free-referral),
+   instructor course (paid), archived course, unpublished course.
+3. Users: anonymous, unverified, verified, entitled (each source), suspended, deactivated, instructor (approved),
+   instructor (pending), instructor (revoked), moderator, admin, finance.
+4. Deterministic clocks for settlement and refunds.
+5. No real payment cards; provider sandbox instruments only.
+
+---
+
+## 9. DEFECT MANAGEMENT
+
+| Severity | Definition | SLA |
+|---|---|---|
+| S1 | Data loss, financial error, security breach, outage | Immediate; release blocked |
+| S2 | Core flow broken, no workaround | Same release; release blocked |
+| S3 | Non-critical defect with workaround | Next release if approved |
+| S4 | Cosmetic | Backlog |
+
+Every S1–S3 fix requires a regression test. Defect records state the requirement ID and test case ID affected.
+
+---
+
+## 10. REPORTING
+
+Each release produces a test summary containing: scope, executed/passed/failed counts, defect list by severity,
+coverage against requirements, performance results, accessibility results, security matrix results, and a
+recommendation (ship / ship with conditions / do not ship).
+
+The summary is attached to the [Release History](../10-PROJECT-CHANGE-AND-RELEASE-LOGS/RELEASE-HISTORY.md) entry.
+
+---
+
+## 11. ROLES AND RESPONSIBILITIES
+
+| Role | Responsibility |
+|---|---|
+| QA Lead | Plan maintenance, execution tracking, sign-off |
+| Developers | L1–L4 tests, defect fixes, regression tests |
+| Technical Lead | Security and performance review, gate evidence |
+| Product Owner | Acceptance of release scope |
+| Finance Controller | Verification of financial reports and reconciliation |
+
+---
+
+## 12. TOOLS AND AUTOMATION
+
+Automation is mandatory for L1–L4, required for L6 matrices, and targeted for L5. Manual testing focuses on
+usability, exploratory checks and provider integrations in sandbox. Tool selection is confirmed at implementation
+start and recorded if it constrains architecture.
+
+---
+
+## 13. APPROVAL
+
+| Name | Role | Signature | Date |
+|---|---|---|---|
+| | QA Lead | | |
+| | Technical Lead | | |

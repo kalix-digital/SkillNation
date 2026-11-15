@@ -1,0 +1,269 @@
+# Security Architecture — SkillNation
+
+| Field | Value |
+|---|---|
+| Document ID | SN-SEC-001 |
+| Title | Security Architecture |
+| Version | 1.0 |
+| Status | Draft — Awaiting Stakeholder Approval |
+| Owner | Technical Lead |
+| Classification | Internal — Confidential |
+| Date | 15 November 2026 |
+| Related | SN-SRS-001, SN-SEC-002, SN-SEC-003, SN-RSK-REG-001, SN-LEG-002 |
+
+---
+
+## 1. SECURITY OBJECTIVES
+
+| Objective | Why it matters |
+|---|---|
+| Protect learner and instructor personal data | Legal obligation and trust |
+| Protect paid content from unauthorised access and redistribution | Commercial viability |
+| Protect money: no unauthorised entitlement, refund or payout | Financial survival |
+| Prevent privilege escalation to staff capabilities | Platform integrity |
+| Preserve evidence of privileged actions | Accountability and dispute resolution |
+| Resist abuse: fraud, spam, enumeration, scraping | Operating cost and fairness |
+
+---
+
+## 2. SECURITY REQUIREMENTS
+
+| ID | Requirement | Verify |
+|---|---|---|
+| SN-SEC-001 | Every privileged action requires an authenticated session with an explicit permission check | T |
+| SN-SEC-002 | Service-role and provider secrets exist only in server runtime configuration | I |
+| SN-SEC-003 | Payment webhooks verify signature, timestamp tolerance and idempotency | T |
+| SN-SEC-004 | Gated media and resources are served only via signed, expiring URLs | T |
+| SN-SEC-005 | Authentication attempts are rate-limited per account and per IP; sessions rotate on privilege change | T |
+| SN-SEC-006 | Privileged actions are audited with actor, action, target, before/after and correlation ID | T |
+| SN-SEC-007 | Data is encrypted in transit (TLS 1.2+) and at rest (provider-managed) | I |
+| SN-SEC-008 | All input is validated server-side against an explicit schema | T |
+| SN-SEC-009 | Client-facing errors never disclose internals, SQL or stack traces | T |
+| SN-SEC-010 | Dependencies are scanned for known vulnerabilities in CI; builds fail on critical findings | T |
+| SN-SEC-011 | RLS is enabled and forced on every table containing user data | T |
+| SN-SEC-012 | Entitlement decisions are derived from server state only | T |
+| SN-SEC-013 | Money operations are idempotent and cannot be replayed to duplicate value | T |
+| SN-SEC-014 | Administrative sessions have shorter idle timeout than learner sessions | I |
+| SN-SEC-015 | Personal data is minimised; sensitive identifiers are hashed where full values are unnecessary | I |
+| SN-SEC-016 | Bank account numbers are encrypted at the application layer and displayed masked | I |
+| SN-SEC-017 | Security events are logged and monitored with alerting | D |
+| SN-SEC-018 | Backups are encrypted and restore access is restricted | I |
+| SN-SEC-019 | Third-party providers are reviewed for security posture before integration | A |
+| SN-SEC-020 | Incident response procedure exists, is documented and rehearsed | D |
+
+---
+
+## 3. TRUST BOUNDARIES
+
+```
+Browser (untrusted)
+   │ HTTPS, session cookie
+   ▼
+Edge / platform (TLS termination, WAF-equivalent controls)
+   │
+   ▼
+Next.js application (trusted server zone)
+   ├──► PostgreSQL (private network, RLS enforced)
+   ├──► Auth provider (token verification)
+   ├──► Object storage (signed access only)
+   ├──► Payment provider (server-to-server + signed webhooks)
+   ├──► Streaming provider (signed URLs)
+   └──► Email provider (API key)
+```
+
+Rules:
+
+1. Nothing from the browser is trusted for authorisation, price, entitlement or role.
+2. The service-role database key never leaves the server runtime.
+3. Provider callbacks are treated as untrusted until verified.
+4. Signed media URLs are bearer credentials with short TTL and no personal data in the path.
+
+---
+
+## 4. IDENTITY AND SESSION SECURITY
+
+| Control | Implementation |
+|---|---|
+| Password storage | Provider-managed hashing; no plaintext or reversible storage |
+| Password policy | ≥ 8 chars with letter and number; breached-password check where available |
+| Email verification | Required before protected actions; single-use token, 24 h expiry |
+| Session cookie | HttpOnly, Secure, SameSite=Lax, path `/` |
+| Session lifetime | 30 days absolute for learners; 8 hours idle for staff |
+| Session rotation | On login, password change and role change |
+| Logout | Revokes server-side session, not just cookie deletion |
+| Brute force | Rate limit + progressive delay; lockout signal after repeated failures |
+| Account enumeration | Neutral responses on registration and reset |
+| Multi-device | Allowed for learners; staff sessions listed and revocable |
+
+---
+
+## 5. AUTHORISATION ARCHITECTURE
+
+Three mandatory layers:
+
+1. **Route guard** — session valid, account active, capability present.
+2. **Policy function** — explicit target-aware check (ownership, entitlement, role, status).
+3. **Row Level Security** — database-level restriction by authenticated identity.
+
+Failure modes are closed by default: an action without a policy function is denied.
+
+Sensitive actions additionally require:
+
+- Typed confirmation (destructive/financial).
+- Reason field (moderation, suspension, refund, revocation).
+- Second role where configured (payout approval).
+
+Detail: [ACCESS-CONTROL-MODEL](ACCESS-CONTROL-MODEL.md).
+
+---
+
+## 6. DATA PROTECTION
+
+| Data class | Examples | Protection |
+|---|---|---|
+| Secret | Provider keys, signing keys, DB service role | Server env only; never logged; rotatable |
+| Sensitive personal | Bank account number, identity reference | Application-layer encryption; masked display; restricted read |
+| Personal | Email, name, progress, orders | RLS; access logging for staff reads; export/deletion support |
+| Financial | Ledger entries, payouts | Append-only; restricted roles; 7-year retention |
+| Content | Course media, resources | Signed URLs; no public gated paths |
+| Operational | Logs, metrics | No secrets or full personal identifiers; hashed where needed |
+
+Data minimisation rules:
+
+- Logs carry actor IDs, not emails.
+- IP addresses are hashed for retention beyond rate-limiting needs.
+- Referral clicks store hashed IP and user agent.
+- Analytics receives aggregate counts and event names, not personal identifiers.
+
+---
+
+## 7. PAYMENT SECURITY
+
+| Control | Requirement |
+|---|---|
+| Server-side amount | Client cannot set or influence price |
+| Verified fulfilment | Signature plus authoritative lookup before fulfilling |
+| Idempotency | Unique provider reference; duplicate events harmless |
+| Replay resistance | Timestamp tolerance ±5 minutes; payload hash uniqueness |
+| Amount integrity | Provider amount and currency must equal the order exactly |
+| Refund control | Finance role only; policy validation; reversal entries |
+| Payout control | Finance approval; verified bank account; audit record |
+| Secret handling | Provider secret only in server env; webhook secret separate |
+| Monitoring | Alerts on signature failures, amount mismatch, fulfilment anomalies |
+
+---
+
+## 8. CONTENT PROTECTION
+
+| Control | Implementation |
+|---|---|
+| Signed playback | Short-lived URLs (≤ 4 h) bound to the learner session context |
+| No direct URLs | Object storage paths for gated media are never public |
+| Download control | Gated resources via ≤ 15-minute signed URLs, entitlement checked per request |
+| Watermarking | Optional provider feature; recommended for premium video |
+| Scraping resistance | Rate limits on lesson payload and media endpoints |
+| Contractual | Instructor agreement assigns platform distribution rights and permits takedown |
+| Detection | Monitor for anomalous watch patterns and credential sharing signals |
+
+---
+
+## 9. APPLICATION SECURITY CONTROLS
+
+| Threat | Control |
+|---|---|
+| SQL injection | Parameterised queries only; no string-built SQL |
+| XSS | React escaping by default; sanitised CMS HTML; CSP |
+| CSRF | SameSite cookies plus origin validation on mutations |
+| SSRF | No user-supplied URLs fetched server-side except validated provider callbacks |
+| Mass assignment | Explicit input schemas; no object spread into persistence |
+| IDOR | Every record access filtered by owner or role policy |
+| Open redirect | Callback URLs validated against an allow-list |
+| File upload abuse | Type/size validation, server-side scanning hook, no execution from upload paths |
+| Enumeration | Rate limits and neutral responses on lookup endpoints |
+| Clickjacking | Frame-ancestors directive restricting embedding |
+| Security headers | HSTS, CSP, X-Content-Type-Options, Referrer-Policy, Permissions-Policy |
+
+---
+
+## 10. INFRASTRUCTURE SECURITY
+
+| Area | Control |
+|---|---|
+| Environments | Separate credentials and data per environment; no production data in staging |
+| Access to systems | Least privilege; individual accounts; MFA on provider dashboards |
+| Deployments | Only through CI with required checks; no manual production database edits |
+| Secrets | Managed in platform settings; rotation procedure documented |
+| Database | Private networking; connection pooling; restricted grants per role |
+| Backups | Encrypted; restore tested; access limited to technical lead |
+| Logging | Centralised; retention ≥ 90 days; access restricted |
+| Dependencies | Pinned versions; automated vulnerability scanning; scheduled updates |
+
+---
+
+## 11. AUDIT AND MONITORING
+
+Audited events include: login success/failure for staff, role changes, status changes, moderation decisions,
+publication changes, settings changes, refunds, payout approvals, entitlement grants/revocations, referral
+revocations, data exports, secret rotations.
+
+Alerts:
+
+| Condition | Severity |
+|---|---|
+| Webhook signature failures > 5/hour | High |
+| Payment amount mismatch | Critical |
+| Reconciliation variance ≠ 0 | Critical |
+| Spike in 403s on lesson endpoints from one account | High |
+| Multiple failed staff logins | High |
+| Referral cluster detection | Medium |
+| Error rate > 2% for 5 minutes | High |
+| Backup failure | High |
+
+---
+
+## 12. INCIDENT RESPONSE
+
+| Phase | Actions |
+|---|---|
+| Detect | Alert or report; assign severity; open incident record |
+| Contain | Disable feature flag, revoke sessions, rotate secret, block account or IP |
+| Assess | Determine scope: data, money, access, content |
+| Eradicate | Fix root cause; deploy; verify |
+| Recover | Restore data if needed; re-enable capability; monitor |
+| Notify | Internal stakeholders; regulator and affected users where legally required |
+| Learn | Post-incident review, action items, register updates |
+
+Severity definitions: **S1** data breach or financial loss in progress; **S2** capability broken with security
+implication; **S3** isolated security defect; **S4** hardening opportunity.
+
+---
+
+## 13. THIRD-PARTY SECURITY REVIEW
+
+Before integrating any provider, confirm: data processed, hosting region, encryption, authentication model,
+webhook verification method, sub-processor list, breach notification terms, data deletion terms and pricing
+implications for retention. Record the outcome in
+[COMPLIANCE-REGISTER](../08-LEGAL-AND-COMPLIANCE/COMPLIANCE-REGISTER.md).
+
+---
+
+## 14. SECURITY TESTING REQUIREMENTS
+
+1. Authorisation matrix tested per role and per resource.
+2. RLS tested per table with anonymous, owner and other-user identities.
+3. Entitlement bypass attempts: direct API calls, modified IDs, expired URLs, replayed requests.
+4. Webhook replay, tampering and amount mismatch.
+5. Rate-limit verification on authentication and lookup endpoints.
+6. Dependency and secret scanning in CI.
+7. Manual review of payment and payout flows before enabling the payment feature flag.
+
+Detail: [TEST-PLAN](TEST-PLAN.md).
+
+---
+
+## 15. APPROVAL
+
+| Name | Role | Signature | Date |
+|---|---|---|---|
+| | Technical Lead | | |
+| | Project Sponsor | | |

@@ -1,0 +1,402 @@
+# API Specification — SkillNation
+
+| Field | Value |
+|---|---|
+| Document ID | SN-API-001 |
+| Title | API Specification |
+| Version | 1.0 |
+| Status | Draft — Awaiting Stakeholder Approval |
+| Owner | Technical Lead |
+| Classification | Internal — Confidential |
+| Date | 15 November 2026 |
+| Related | SN-SRS-001, SN-SDD-001, SN-DBD-001, SN-SEC-003 |
+
+---
+
+## 1. SCOPE AND STYLE
+
+The platform exposes a REST-style HTTP API under `/api/v1`, consumed by the web application's own client
+components. The API is designed so that a mobile application in Release 5 can use it without redesign.
+
+| Aspect | Decision |
+|---|---|
+| Protocol | HTTPS only |
+| Format | JSON request and response bodies (`application/json; charset=utf-8`) |
+| Authentication | Session cookie for browser; bearer token permitted for future clients |
+| Versioning | Path version `/api/v1`; breaking changes require a new version |
+| Naming | Plural nouns for resources; kebab-case paths; camelCase JSON fields |
+| Idempotency | `Idempotency-Key` header required on financial mutations |
+| Time format | ISO 8601 UTC (`2026-11-15T10:30:00Z`) |
+| Money format | `{ "amount": 1000000, "currency": "NGN" }` where amount is minor units (kobo) |
+| Pagination | Cursor-based: `?limit=20&cursor=<opaque>` |
+| Filtering | Query parameters, validated against allow-lists |
+| Sorting | `?sort=field` or `?sort=-field` for descending |
+
+---
+
+## 2. AUTHENTICATION AND AUTHORISATION
+
+| Concern | Rule |
+|---|---|
+| Session | HttpOnly, Secure, SameSite=Lax cookie issued after login |
+| Token refresh | Session rotation on privilege change; absolute expiry default 30 days |
+| CSRF | Same-site cookie plus origin check on mutations |
+| Roles | `student` (default capability), `instructor`, `moderator`, `course_manager`, `admin`, `finance` |
+| Authorisation | Every endpoint declares required capability; server checks ownership and entitlement |
+| Anonymous access | Catalogue read endpoints only |
+
+### 2.1 Error format
+
+```json
+{
+  "error": {
+    "code": "entitlement_required",
+    "message": "You do not have access to this lesson.",
+    "fields": {},
+    "correlationId": "01HBX3Z6K4G8S2V9QY7T0M5R1C"
+  }
+}
+```
+
+| HTTP | When | Example codes |
+|---|---|---|
+| 400 | Malformed request | `invalid_json` |
+| 401 | Not authenticated | `unauthenticated`, `session_expired` |
+| 403 | Authenticated but not allowed | `forbidden`, `entitlement_required`, `instructor_not_approved` |
+| 404 | Resource absent or not visible | `course_not_found` |
+| 409 | State conflict | `course_not_published`, `order_already_fulfilled`, `insufficient_balance` |
+| 422 | Validation failure | `validation_failed` with `fields` |
+| 429 | Rate limited | `rate_limited` with `Retry-After` |
+| 500 | Unexpected error | `internal_error` (no internal detail) |
+| 502 | Provider failure | `provider_error` |
+
+---
+
+## 3. ENDPOINT CATALOGUE
+
+### 3.1 Authentication (SN-MOD-002)
+
+| ID | Method | Path | Auth | Purpose |
+|---|---|---|---|---|
+| SN-API-001 | POST | `/api/v1/auth/register` | Public | Create account, send verification |
+| SN-API-002 | POST | `/api/v1/auth/verify-email` | Public | Verify email token |
+| SN-API-003 | POST | `/api/v1/auth/resend-verification` | Public | Resend verification (rate limited) |
+| SN-API-004 | POST | `/api/v1/auth/login` | Public | Create session |
+| SN-API-005 | POST | `/api/v1/auth/logout` | Session | Revoke session |
+| SN-API-006 | POST | `/api/v1/auth/forgot-password` | Public | Send reset email (rate limited) |
+| SN-API-007 | POST | `/api/v1/auth/reset-password` | Public | Consume reset token |
+| SN-API-008 | GET | `/api/v1/me` | Session | Current actor, capabilities, instructor status |
+| SN-API-009 | PATCH | `/api/v1/me` | Session | Update profile |
+| SN-API-010 | POST | `/api/v1/me/password` | Session | Change password |
+
+### 3.2 Catalogue (SN-MOD-001, SN-MOD-005)
+
+| ID | Method | Path | Auth | Purpose |
+|---|---|---|---|---|
+| SN-API-011 | GET | `/api/v1/courses` | Public | Published catalogue with search/filter/sort |
+| SN-API-012 | GET | `/api/v1/courses/{slug}` | Optional | Course detail with curriculum outline |
+| SN-API-013 | GET | `/api/v1/categories` | Public | Category taxonomy |
+| SN-API-014 | GET | `/api/v1/courses/{slug}/reviews` | Public | Published reviews (R4) |
+| SN-API-015 | GET | `/api/v1/instructors/{slug}` | Public | Instructor profile and published courses |
+
+### 3.3 Enrolment and learning (SN-MOD-003, SN-MOD-004)
+
+| ID | Method | Path | Auth | Purpose |
+|---|---|---|---|---|
+| SN-API-020 | POST | `/api/v1/courses/{slug}/enrol` | Session | Enrol in a free course |
+| SN-API-021 | GET | `/api/v1/me/enrolments` | Session | Learner dashboard list |
+| SN-API-022 | GET | `/api/v1/me/enrolments/{courseId}` | Session | Progress detail |
+| SN-API-023 | GET | `/api/v1/learn/{courseId}/lessons/{lessonId}` | Session | Lesson payload + signed media URL |
+| SN-API-024 | POST | `/api/v1/learn/{courseId}/lessons/{lessonId}/complete` | Session | Mark lesson complete (idempotent) |
+| SN-API-025 | POST | `/api/v1/learn/{courseId}/lessons/{lessonId}/position` | Session | Save playback position |
+| SN-API-026 | GET | `/api/v1/learn/{courseId}/resources/{resourceId}` | Session | Signed download URL |
+
+### 3.4 Orders and payments (SN-MOD-009)
+
+| ID | Method | Path | Auth | Purpose |
+|---|---|---|---|---|
+| SN-API-030 | POST | `/api/v1/orders` | Session | Create order for a paid course |
+| SN-API-031 | POST | `/api/v1/orders/{reference}/pay` | Session | Initialise provider transaction |
+| SN-API-032 | GET | `/api/v1/orders/{reference}` | Session | Order status |
+| SN-API-033 | GET | `/api/v1/me/orders` | Session | Purchase history |
+| SN-API-034 | POST | `/api/v1/orders/{reference}/verify` | Session | Client-triggered verification (server re-checks provider) |
+| SN-API-035 | GET | `/api/v1/receipts/{reference}` | Session | Receipt rendering |
+| SN-API-036 | POST | `/api/v1/orders/{reference}/refund-request` | Session | Request refund per policy |
+| SN-API-037 | POST | `/api/v1/webhooks/payments` | Signed | Provider webhook (no session) |
+
+### 3.5 Instructor (SN-MOD-006, SN-MOD-007)
+
+| ID | Method | Path | Auth | Purpose |
+|---|---|---|---|---|
+| SN-API-040 | POST | `/api/v1/instructor/applications` | Session | Submit instructor application |
+| SN-API-041 | GET | `/api/v1/instructor/applications/me` | Session | Application status |
+| SN-API-042 | GET | `/api/v1/instructor/courses` | Instructor | Owned courses |
+| SN-API-043 | POST | `/api/v1/instructor/courses` | Instructor | Create course draft |
+| SN-API-044 | PATCH | `/api/v1/instructor/courses/{courseId}` | Instructor | Update metadata |
+| SN-API-045 | POST | `/api/v1/instructor/courses/{courseId}/chapters` | Instructor | Add chapter |
+| SN-API-046 | PATCH | `/api/v1/instructor/courses/{courseId}/chapters/reorder` | Instructor | Reorder chapters |
+| SN-API-047 | POST | `/api/v1/instructor/courses/{courseId}/chapters/{chapterId}/lessons` | Instructor | Add lesson |
+| SN-API-048 | PATCH | `/api/v1/instructor/courses/{courseId}/lessons/{lessonId}` | Instructor | Update lesson |
+| SN-API-049 | POST | `/api/v1/instructor/courses/{courseId}/submit` | Instructor | Submit for review |
+| SN-API-050 | POST | `/api/v1/uploads/intent` | Instructor/Admin | Request upload authorisation |
+| SN-API-051 | GET | `/api/v1/instructor/analytics` | Instructor | Own-course analytics |
+| SN-API-052 | GET | `/api/v1/instructor/earnings` | Instructor | Earnings list with commission shown |
+
+### 3.6 Withdrawals (SN-MOD-011)
+
+| ID | Method | Path | Auth | Purpose |
+|---|---|---|---|---|
+| SN-API-060 | GET | `/api/v1/instructor/balance` | Instructor | Available and pending balance |
+| SN-API-061 | POST | `/api/v1/instructor/withdrawals` | Instructor | Request withdrawal |
+| SN-API-062 | GET | `/api/v1/instructor/withdrawals` | Instructor | Withdrawal history |
+| SN-API-063 | GET | `/api/v1/instructor/bank-accounts` | Instructor | Saved bank accounts |
+| SN-API-064 | POST | `/api/v1/instructor/bank-accounts` | Instructor | Add account (name verification) |
+
+### 3.7 Referral (SN-MOD-008)
+
+| ID | Method | Path | Auth | Purpose |
+|---|---|---|---|---|
+| SN-API-070 | GET | `/api/v1/me/referral` | Session | Referral code and stats |
+| SN-API-071 | POST | `/api/v1/referrals/click` | Public | Record click (server-side attribution attempt) |
+| SN-API-072 | GET | `/api/v1/me/referrals` | Session | Referral list with qualification state |
+| SN-API-073 | GET | `/api/v1/me/unlocks` | Session | Courses unlocked and progress toward threshold |
+
+### 3.8 Reviews and certificates (SN-MOD-016, SN-MOD-014)
+
+| ID | Method | Path | Auth | Purpose |
+|---|---|---|---|---|
+| SN-API-080 | POST | `/api/v1/courses/{courseId}/reviews` | Enrolled session | Submit review |
+| SN-API-081 | PATCH | `/api/v1/reviews/{reviewId}` | Owner | Update own review |
+| SN-API-090 | GET | `/api/v1/me/certificates` | Session | Own certificates |
+| SN-API-091 | GET | `/api/v1/certificates/{reference}` | Public | Verify certificate facts |
+| SN-API-092 | GET | `/api/v1/certificates/{reference}/document` | Owner/Public per policy | Signed document URL |
+
+### 3.9 Admin (SN-MOD-017)
+
+| ID | Method | Path | Auth | Purpose |
+|---|---|---|---|---|
+| SN-API-100 | GET | `/api/v1/admin/users` | Admin | User search and list |
+| SN-API-101 | PATCH | `/api/v1/admin/users/{userId}` | Admin | Status or role change |
+| SN-API-102 | GET | `/api/v1/admin/instructors/applications` | Moderator/Admin | Review queue |
+| SN-API-103 | POST | `/api/v1/admin/instructors/applications/{id}/decision` | Moderator/Admin | Approve/reject/request changes |
+| SN-API-104 | POST | `/api/v1/admin/courses/{courseId}/decision` | Moderator/Admin | Moderation decision |
+| SN-API-105 | POST | `/api/v1/admin/courses/{courseId}/publish` | Admin | Publish/unpublish |
+| SN-API-106 | CRUD | `/api/v1/admin/categories` | Admin | Category management |
+| SN-API-107 | GET | `/api/v1/admin/withdrawals` | Finance | Withdrawal queue |
+| SN-API-108 | POST | `/api/v1/admin/withdrawals/{id}/decision` | Finance | Approve/reject payout |
+| SN-API-109 | GET | `/api/v1/admin/ledger/summary` | Finance | Period totals and reconciliation |
+| SN-API-110 | GET | `/api/v1/admin/audit-log` | Admin | Filterable audit entries |
+| SN-API-111 | GET/PUT | `/api/v1/admin/settings` | Admin | Platform policy settings |
+| SN-API-112 | GET | `/api/v1/admin/reports/{report}` | Admin/Finance | CSV export |
+| SN-API-113 | POST | `/api/v1/admin/entitlements/grant` | Admin | Manual entitlement grant |
+| SN-API-114 | POST | `/api/v1/admin/referrals/{id}/revoke` | Admin | Revoke fraudulent unlock |
+
+---
+
+## 4. REPRESENTATIVE CONTRACTS
+
+### 4.1 `GET /api/v1/courses`
+
+```json
+{
+  "data": [
+    {
+      "id": "crs_01HBX3",
+      "slug": "ui-ux-design-foundations",
+      "title": "UI/UX Design Foundations",
+      "subtitle": "From research to interface",
+      "category": { "id": "cat_design", "name": "UI/UX Design" },
+      "level": "beginner",
+      "accessType": "paid",
+      "price": { "amount": 1000000, "currency": "NGN" },
+      "thumbnailUrl": "https://cdn.example.com/thumbs/uiux.jpg",
+      "instructor": { "id": "ins_01HBX9", "displayName": "Tunde A." },
+      "rating": { "average": 4.6, "count": 128 },
+      "lessonCount": 24,
+      "durationMinutes": 320
+    }
+  ],
+  "page": { "nextCursor": "eyJpZCI6ImNyc18wMUhCWDMifQ", "hasMore": true }
+}
+```
+
+### 4.2 `POST /api/v1/courses/{slug}/enrol`
+
+Request: empty body. Response `201`:
+
+```json
+{
+  "enrolmentId": "enr_01HBX4",
+  "courseId": "crs_01HBX3",
+  "entitlement": { "id": "ent_01HBX4", "source": "free", "revokedAt": null },
+  "progress": { "completedLessons": 0, "totalLessons": 24, "percent": 0 }
+}
+```
+
+Errors: `403 entitlement_required` (paid course), `409 already_enrolled`, `404 course_not_found`.
+
+### 4.3 `GET /api/v1/learn/{courseId}/lessons/{lessonId}`
+
+```json
+{
+  "lesson": {
+    "id": "lsn_01HBY1",
+    "title": "Wireframing basics",
+    "type": "video",
+    "durationSeconds": 742,
+    "media": { "playbackUrl": "https://stream.example.com/signed/…", "expiresAt": "2026-11-15T14:30:00Z" },
+    "resources": [{ "id": "res_01", "name": "wireframe-template.fig", "sizeBytes": 248000 }]
+  },
+  "navigation": { "previousLessonId": null, "nextLessonId": "lsn_01HBY2" },
+  "progress": { "completed": false, "positionSeconds": 120 }
+}
+```
+
+Errors: `403 entitlement_required`, `403 preview_not_available`, `404 lesson_not_found`.
+
+### 4.4 `POST /api/v1/orders`
+
+Headers: `Idempotency-Key: 6f0c…`
+Request:
+
+```json
+{ "courseId": "crs_01HBX3", "currency": "NGN" }
+```
+
+Response `201`:
+
+```json
+{
+  "order": {
+    "reference": "ORD-20261115-8F2K1",
+    "status": "pending",
+    "amount": { "amount": 1000000, "currency": "NGN" },
+    "courseId": "crs_01HBX3",
+    "expiresAt": "2026-11-15T15:00:00Z"
+  }
+}
+```
+
+Errors: `409 course_not_published`, `409 price_changed` (client must refetch), `403 already_entitled`.
+
+### 4.5 `POST /api/v1/orders/{reference}/pay`
+
+```json
+{
+  "authorizationUrl": "https://checkout.provider.com/…",
+  "provider": "paystack",
+  "reference": "ORD-20261115-8F2K1"
+}
+```
+
+The client redirects to `authorizationUrl`. It never receives a secret or a price it can alter.
+
+### 4.6 Payment webhook (inbound)
+
+```
+POST /api/v1/webhooks/payments
+X-Provider-Signature: <hmac>
+```
+
+Processing:
+
+1. Verify signature and timestamp tolerance (±5 minutes).
+2. Persist the raw event with payload hash.
+3. Extract reference; look up the order.
+4. Perform authoritative provider lookup.
+5. Fulfil inside a transaction (idempotent).
+6. Return `200` even for duplicates; return `4xx` only for invalid signatures or unknown resources.
+
+Response `200`:
+
+```json
+{ "received": true, "status": "fulfilled" }
+```
+
+### 4.7 `POST /api/v1/instructor/withdrawals`
+
+```json
+{ "amount": { "amount": 5000000, "currency": "NGN" }, "bankAccountId": "bank_01" }
+```
+
+Response `201`:
+
+```json
+{
+  "withdrawal": {
+    "id": "wdr_01HBZ",
+    "amount": { "amount": 5000000, "currency": "NGN" },
+    "status": "requested",
+    "requestedAt": "2026-11-15T11:00:00Z",
+    "estimatedSettlementAt": "2026-11-18T11:00:00Z"
+  }
+}
+```
+
+Errors: `409 insufficient_balance`, `422 amount_below_minimum`, `403 bank_account_unverified`.
+
+### 4.8 `POST /api/v1/referrals/click`
+
+```json
+{ "code": "SN7K2QP", "courseId": "crs_01HBX3", "context": "course_detail" }
+```
+
+Response `204 No Content`. Attribution is decided at registration, not at click time.
+
+### 4.9 Admin moderation decision
+
+```json
+{ "decision": "reject", "reason": "Audio quality below platform standard in lessons 3 and 4.", "notify": true }
+```
+
+Response `200` with the updated course state and the recorded moderation entry.
+
+---
+
+## 5. RATE LIMITS
+
+| Endpoint group | Limit |
+|---|---|
+| Registration, login, password reset | 5 / 15 min per IP and per account |
+| Verification resend | 3 / hour per account |
+| Referral click | 60 / hour per IP |
+| Course search | 120 / minute per IP |
+| Lesson payload | 240 / minute per user |
+| Order creation | 10 / hour per user |
+| Refund request | 5 / day per user |
+| Admin mutations | 300 / hour per staff account |
+| Webhook | 600 / minute per source |
+
+`429` responses include `Retry-After`.
+
+---
+
+## 6. SECURITY REQUIREMENTS ON THE API
+
+| ID | Requirement |
+|---|---|
+| SN-SEC-API-01 | No endpoint accepts a price, commission, entitlement, role or progress value from the client |
+| SN-SEC-API-02 | Every mutation checks origin and CSRF protections |
+| SN-SEC-API-03 | Admin endpoints require role capability and write audit entries |
+| SN-SEC-API-04 | Media and resource endpoints return only signed, short-lived URLs |
+| SN-SEC-API-05 | Webhook endpoints verify signatures and tolerate replays |
+| SN-SEC-API-06 | Error responses never reveal internal identifiers, SQL or stack traces |
+| SN-SEC-API-07 | Personal data appears only in responses to the owning actor or authorised staff |
+
+---
+
+## 7. VERSIONING AND COMPATIBILITY
+
+- Additive fields are non-breaking and may appear without a version change; clients must ignore unknown fields.
+- Removing or renaming a field, changing a type, or changing validation semantics is breaking and requires
+  `/api/v2` plus a deprecation window of at least one release.
+- Deprecated endpoints return `Deprecation` and `Sunset` headers.
+
+---
+
+## 8. APPROVAL
+
+| Name | Role | Signature | Date |
+|---|---|---|---|
+| | Technical Lead | | |
+| | Product Owner | | |

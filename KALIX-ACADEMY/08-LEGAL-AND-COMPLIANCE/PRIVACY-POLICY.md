@@ -1,0 +1,203 @@
+# Privacy Policy (Draft) — SkillNation
+
+| Field | Value |
+|---|---|
+| Document ID | SN-LEG-002 |
+| Title | Privacy Policy |
+| Version | 1.0 |
+| Status | Draft — Requires Legal Review |
+| Owner | Legal Reviewer |
+| Classification | Public (once approved) |
+| Date | 15 November 2026 |
+| Related | SN-LEG-001, SN-LEG-005, SN-SEC-001, SN-DBD-001 |
+
+> **Status note:** Operational draft prepared for legal review. Not legal advice. Nigeria's Nigeria Data Protection
+> Act (NDPA) 2023 and subsidiary regulations should be confirmed as the governing framework by counsel, along with
+> any registration obligations with the Nigeria Data Protection Commission. Placeholders in `{braces}` must be
+> completed before publication.
+
+---
+
+## 1. WHO WE ARE
+
+SkillNation is operated by **Kalix Digital Solutions** ("we"), the data controller for personal data processed on
+the platform. Contact: `{privacy email}`, `{address}`.
+
+---
+
+## 2. SCOPE
+
+This policy explains what personal data we collect, why, how we use and protect it, and the rights you have. It
+applies to learners, instructors, applicants and visitors.
+
+---
+
+## 3. DATA WE COLLECT
+
+| Category | Examples | Source | Required |
+|---|---|---|---|
+| Account data | Name, email, password hash, locale | You | Yes |
+| Profile data | Display name, bio, avatar | You | No (except display name) |
+| Learning data | Enrolments, lesson completions, playback position, quiz results, certificates | Your activity | Yes (core service) |
+| Transaction data | Orders, amounts, payment status, provider reference, receipts | You and provider | Yes for purchases |
+| Instructor data | Expertise, biography, portfolio links, identity reference, bank account details | You | Yes for payouts |
+| Referral data | Referral code, clicks, attributions, qualification status, hashed device/network identifiers | Your activity | Yes for referral courses |
+| Support data | Messages and correspondence | You | No |
+| Technical data | IP address (hashed where retained), device and browser type, error diagnostics | Automatic | Yes (security) |
+| Usage analytics | Page views and funnel events, aggregated | Automatic | Optional where consent is required |
+
+We do not collect card numbers; payment details are handled by the payment provider.
+
+---
+
+## 4. LAWFUL BASES
+
+| Purpose | Basis |
+|---|---|
+| Creating and operating your account | Contract |
+| Delivering courses and tracking progress | Contract |
+| Processing payments, refunds and payouts | Contract, legal obligation (tax and financial records) |
+| Preventing fraud, abuse and piracy | Legitimate interests; legal obligation where applicable |
+| Security monitoring and audit | Legitimate interests; legal obligation |
+| Service emails (verification, receipts, security notices) | Contract |
+| Marketing emails | Consent (opt-in), withdrawable at any time |
+| Analytics and product improvement | Legitimate interests, minimised and aggregated; consent where required |
+| Advertising personalisation | Consent (not used for personalised ads by default) |
+
+---
+
+## 5. HOW WE USE DATA
+
+1. Provide access to courses and record progress.
+2. Verify identity and email ownership.
+3. Process payments and reconcile transactions.
+4. Calculate instructor earnings and process payouts.
+5. Operate referral unlocking and detect fraudulent referrals.
+6. Issue and verify certificates.
+7. Send service notifications.
+8. Protect the platform, investigate abuse and maintain audit records.
+9. Produce aggregate reporting for business decisions.
+10. Comply with legal, tax and regulatory obligations.
+
+---
+
+## 6. SHARING
+
+| Recipient | Purpose | Safeguards |
+|---|---|---|
+| Payment provider | Process payments, refunds, payouts | Contract; provider compliance obligations |
+| Video streaming provider | Deliver course video | Signed access; no learner financial data |
+| Email provider | Send transactional email | Contract; minimal data (email, name, template variables) |
+| Hosting and database provider | Run the platform | Contract; encrypted storage; access controls |
+| Analytics provider | Aggregate usage measurement | No personal identifiers; consent where required |
+| Advertising provider (free areas) | Serve ads | No learner identity or course progress shared |
+| Professional advisers | Legal, accounting | Confidentiality obligations |
+| Authorities | Legal obligations, lawful requests | Minimum necessary disclosure, reviewed |
+
+We do not sell personal data.
+
+---
+
+## 7. INTERNATIONAL TRANSFERS
+
+Some providers process data outside Nigeria. Where this happens, we rely on contractual safeguards and provider
+commitments consistent with NDPA requirements. A list of providers and processing locations is maintained in the
+[Compliance Register](COMPLIANCE-REGISTER.md).
+
+---
+
+## 8. RETENTION
+
+| Data | Retention |
+|---|---|
+| Account and profile | While the account is active, then per deletion policy |
+| Learning records | 3 years after last activity, or until deletion request |
+| Financial records (orders, ledger, payouts) | 7 years (legal and tax) |
+| Audit records | 7 years |
+| Referral click data | 12 months (hashed identifiers) |
+| Support correspondence | 2 years |
+| Marketing consent records | While consent is active plus 2 years |
+| Analytics aggregates | 14 months |
+
+Where a deletion request conflicts with a legal retention obligation, the obligation prevails for the affected
+records only.
+
+---
+
+## 9. YOUR RIGHTS
+
+Subject to applicable law, you may:
+
+1. Access a copy of your personal data.
+2. Correct inaccurate data.
+3. Request deletion of data no longer required.
+4. Restrict or object to certain processing.
+5. Withdraw consent for marketing at any time.
+6. Request portability of data you provided, in a machine-readable format.
+7. Lodge a complaint with the Nigeria Data Protection Commission.
+
+Requests: `{privacy email}`. We respond within the period required by law and may ask for identity verification.
+Requests are logged; a record of the request and outcome is retained.
+
+---
+
+## 10. SECURITY
+
+We protect data with access controls, row-level security, encryption in transit and at rest, least-privilege
+access, audit logging and vendor review. No system is perfectly secure; if a breach affects your rights, we will
+notify you and the regulator as required by law.
+
+---
+
+## 11. CHILDREN
+
+The platform is intended for users aged 18 and over, or those with verifiable guardian consent. If we learn that a
+child's data was collected without appropriate consent, we will delete it.
+
+---
+
+## 12. COOKIES AND SIMILAR TECHNOLOGIES
+
+| Type | Purpose | Consent |
+|---|---|---|
+| Essential | Session, security, load balancing | Not required |
+| Preference | Language, playback settings | Not required (functional) |
+| Analytics | Aggregate usage measurement | Where required |
+| Advertising | Ad delivery in free areas | Where required; no personalised ads by default |
+
+A cookie banner will present non-essential categories with equal accept/reject options where consent is required.
+
+---
+
+## 13. AUTOMATED DECISIONS
+
+Referral qualification and fraud signals may be evaluated automatically. These affect access to free content, not
+paid entitlements. You may request human review of an automated decision affecting your access.
+
+---
+
+## 14. CHANGES
+
+Material changes will be notified by email or in-platform notice before they take effect, with the updated
+effective date recorded.
+
+---
+
+## 15. LEGAL REVIEW CHECKLIST
+
+1. Confirm controller identity, registration and contact details.
+2. Confirm NDPA registration or filing obligations.
+3. Confirm lawful basis wording for each processing purpose.
+4. Confirm international transfer mechanism and provider list.
+5. Confirm retention periods against tax and financial obligations.
+6. Confirm cookie consent implementation matches the policy.
+7. Confirm breach notification procedure and timelines.
+
+---
+
+## 16. APPROVAL
+
+| Name | Role | Signature | Date |
+|---|---|---|---|
+| | Legal Reviewer | | |
+| | Project Sponsor | | |

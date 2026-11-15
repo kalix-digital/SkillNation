@@ -1,0 +1,170 @@
+# Glossary — SkillNation
+
+| Field | Value |
+|---|---|
+| Document ID | SN-GLS-001 |
+| Title | Glossary |
+| Version | 1.0 |
+| Status | Draft — Awaiting Stakeholder Approval |
+| Owner | Documentation Lead |
+| Classification | Internal — Confidential |
+| Date | 15 November 2026 |
+| Related | SN-DDD-001, SN-DOC-REG-001, SN-PRD-001 |
+
+---
+
+## 1. PURPOSE
+
+Establish one definition per term across the suite. Where a term is used in code, the technical meaning in
+[DDD](../03-SOFTWARE-ENGINEERING/DDD.md) takes precedence.
+
+---
+
+## 2. PRODUCT AND BUSINESS TERMS
+
+| Term | Definition |
+|---|---|
+| **SkillNation** | The digital learning platform owned and operated by Kalix Digital Solutions |
+| **Kalix Digital Solutions** | The parent company that owns, operates and contracts for SkillNation |
+| **Platform** | The SkillNation website, APIs and supporting services |
+| **Learner / Student** | A user who enrols in or purchases courses |
+| **Instructor** | An approved user permitted to create and publish courses |
+| **Course creator** | A user who builds course content; at launch, a capability of approved instructors |
+| **Administrator** | Kalix staff with platform operations permissions |
+| **Course Manager** | Staff role responsible for catalogue and content operations |
+| **Moderator** | Staff role that approves, rejects or requests changes on submitted content |
+| **Finance Controller** | Staff role that owns commission configuration, payouts and reconciliation |
+| **Course** | A publishable educational product with metadata, pricing, curriculum and access rules |
+| **Chapter** | A grouping of lessons inside a course |
+| **Lesson** | The smallest learning unit: video, text, image or downloadable resource |
+| **Curriculum** | The ordered structure of chapters and lessons in a course |
+| **Category** | Taxonomy value used for discovery (for example UI/UX Design) |
+| **Platform-owned course** | A course owned by Kalix with 100% platform revenue share |
+| **Instructor-owned course** | A course owned by an instructor with a commission split |
+| **Enrolment** | The record of a learner's participation in a course |
+| **Entitlement** | The explicit right to access a course's gated content, with a source and validity |
+| **Preview** | Access to designated chapters of a referral-restricted free course without an entitlement |
+| **Access type** | One of free, free with referrals (free_referral) or paid |
+| **Referral code** | A stable identifier unique to an account used in referral links |
+| **Referral click** | A recorded visit through a referral link |
+| **Attribution** | The immutable binding of a new account to the referrer who introduced it |
+| **Qualified referral** | An attributed account that satisfies every qualification condition |
+| **Unlock** | The permanent entitlement granted when a referral threshold is met |
+| **Threshold** | The number of qualified referrals required to unlock a course |
+| **Order** | A purchase intent for a paid course with an amount, currency and state |
+| **Checkout** | The provider-hosted payment step a learner is redirected to |
+| **Payment** | The provider transaction that settles an order |
+| **Fulfilment** | Granting the entitlement and recording ledger entries after verified payment |
+| **Receipt** | The learner-facing record of a completed purchase |
+| **Refund** | A return of funds to a learner, producing reversal entries |
+| **Chargeback** | A provider-initiated reversal requested by a cardholder's bank |
+| **Commission** | The platform's share of an instructor sale, captured per sale |
+| **Earning** | An instructor's net share of a sale, with a lifecycle state |
+| **Settlement** | The transition of earnings from pending to available after the holding period |
+| **Withdrawal** | An instructor's request to move available earnings to a bank account |
+| **Payout** | The executed bank transfer satisfying a withdrawal |
+| **Ledger** | The append-only record of every financial movement |
+| **Reconciliation** | The comparison of provider settlement totals with ledger totals |
+| **Certificate** | A verifiable record that a learner completed a course |
+| **Review** | A rating and optional comment from an entitled learner |
+| **Moderation** | The staff decision to approve, reject or request changes on submitted content |
+| **Advertisement slot** | A configured advertising placement in an eligible free-learning area |
+| **Feature flag** | A runtime switch controlling whether a capability is active |
+
+---
+
+## 3. TECHNICAL TERMS
+
+| Term | Definition |
+|---|---|
+| **Modular monolith** | One deployable application with internally separated modules |
+| **Bounded context** | A domain boundary within which a model and its language are consistent |
+| **Aggregate** | A cluster of domain objects with one root that enforces invariants |
+| **Domain event** | A record that something meaningful happened in the domain |
+| **Application service** | The use-case layer orchestrating domain logic, persistence and authorisation |
+| **Port / adapter** | An interface defining a capability, with an implementation that talks to the outside world |
+| **RLS (Row Level Security)** | PostgreSQL policies restricting rows by the authenticated identity |
+| **Service role key** | A privileged database credential that must never reach a browser |
+| **Signed URL** | A time-limited URL granting access to a private object or stream |
+| **Idempotency** | The property that repeating an operation has no additional effect |
+| **Outbox pattern** | Writing side-effect intents in the same transaction for reliable later dispatch |
+| **Cursor pagination** | Pagination using an opaque pointer instead of offsets |
+| **Minor units** | The smallest unit of a currency (kobo for NGN) used for integer-safe money arithmetic |
+| **Correlation ID** | An identifier attached to a request and all its downstream logs |
+| **RPO** | Recovery Point Objective — maximum acceptable data loss |
+| **RTO** | Recovery Time Objective — maximum acceptable restoration time |
+| **Feature gate** | A release gate that must pass before a capability is enabled |
+| **Soft delete** | Marking a record as deleted while retaining it for integrity |
+
+---
+
+## 4. REQUIREMENT AND GOVERNANCE TERMS
+
+| Term | Definition |
+|---|---|
+| **PRD** | Product Requirements Document — what the product must do |
+| **BRD** | Business Requirements Document — what the business needs |
+| **MRD** | Market Requirements Document — market context and competitive requirements |
+| **SRS** | Software Requirements Specification — system-level requirements |
+| **SAD** | Software Architecture Document |
+| **SDD** | Software Design Description |
+| **DDD** | Domain-Driven Design model (also the practice) |
+| **TDD** | In this suite, the Test Design Document; also the test-driven development practice |
+| **RTM** | Requirements Traceability Matrix |
+| **ADR** | Architecture Decision Record |
+| **DoR / DoD** | Definition of Ready / Definition of Done |
+| **Gate** | A pass/fail checkpoint between documentation stages or releases |
+| **Baseline requirement** | A requirement approved for a specific release |
+| **Proposed requirement** | An expected requirement not yet approved |
+| **Deferred** | Documented but not planned for any release |
+| **Change request** | A formally assessed request to change approved scope or requirements |
+| **Technical debt** | A recorded compromise with a deliberate repayment plan |
+
+---
+
+## 5. ABBREVIATIONS
+
+| Abbreviation | Meaning |
+|---|---|
+| NGN | Nigerian Naira |
+| LMS | Learning Management System |
+| RLS | Row Level Security |
+| RBAC | Role-Based Access Control |
+| NDPA | Nigeria Data Protection Act |
+| FCCPC | Federal Competition and Consumer Protection Commission |
+| KYC | Know Your Customer |
+| SLA | Service Level Agreement |
+| PII | Personally Identifiable Information |
+| CSV | Comma-Separated Values |
+| HLS | HTTP Live Streaming |
+| CSP | Content Security Policy |
+| MFA | Multi-Factor Authentication |
+
+---
+
+## 6. TERMS TO AVOID
+
+| Avoid | Use instead | Reason |
+|---|---|---|
+| "User" when meaning a learner | Learner | Ambiguous across roles |
+| "Member" | Learner or instructor | Not defined in the domain |
+| "Subscription" for a one-off purchase | Purchase | Different commercial model |
+| "Free tier" | Free course | Avoids implying a paid tier at launch |
+| "Wallet" | Provider settlement / ledger | Implies stored funds the platform does not hold |
+| "Locked content" in technical writing | Gated content / entitlement required | Precision |
+
+---
+
+## 7. MAINTENANCE
+
+New terms are added when they first appear in an approved document. The glossary is reviewed at each gate; terms
+used inconsistently across documents are reported in the consistency audit.
+
+---
+
+## 8. APPROVAL
+
+| Name | Role | Signature | Date |
+|---|---|---|---|
+| | Documentation Lead | | |
+| | Product Owner | | |

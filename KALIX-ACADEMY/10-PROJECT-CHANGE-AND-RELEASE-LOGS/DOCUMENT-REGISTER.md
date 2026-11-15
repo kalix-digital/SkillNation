@@ -1,0 +1,188 @@
+# Document Register — SkillNation
+
+| Field | Value |
+|---|---|
+| Document ID | SN-DOC-REG-001 |
+| Title | Document Register |
+| Version | 1.0 |
+| Status | Draft — Awaiting Stakeholder Approval |
+| Owner | Documentation Lead |
+| Classification | Internal — Confidential |
+| Date | 15 November 2026 |
+| Related | SN-PLC-001, SN-RTM-001, SN-DEC-REG-001 |
+
+---
+
+## 1. PURPOSE
+
+The authoritative list of every controlled document in the SkillNation suite: identifier, version, status, owner
+and location. This register is the reference for the consistency audit (Gate G-10).
+
+---
+
+## 2. REGISTER
+
+### 2.1 Project foundation
+
+| ID | Document | Version | Status | Owner |
+|---|---|---|---|---|
+| SN-PDPR-001 | Project Discovery and Documentation Preparation Report | 1.0 | Draft | Kalix Digital Solutions |
+| SN-PCH-001 | Project Charter | 1.0 | Draft | Sponsor |
+| SN-PLC-001 | Project Lifecycle and Governance Plan | 1.0 | Draft | Sponsor |
+| SN-PVS-001 | Product Vision | 1.0 | Draft | Product Owner |
+| SN-PSC-001 | Product Scope | 1.0 | Draft | Product Owner |
+| SN-STR-001 | Stakeholder Register | 1.0 | Draft | Product Owner |
+| SN-RSK-REG-001 | Risk Register | 1.0 | Draft | Product Owner |
+| SN-ASM-REG-001 | Assumptions Register | 1.0 | Draft | Product Owner |
+
+### 2.2 Product and business
+
+| ID | Document | Version | Status | Owner |
+|---|---|---|---|---|
+| SN-BRD-001 | Business Requirements Document | 1.0 | Draft | Product Owner |
+| SN-PRD-001 | Product Requirements Document | 1.0 | Draft | Product Owner |
+| SN-MRD-001 | Market Requirements Document | 1.0 | Draft | Product Owner |
+| SN-BM-001 | Business Model | 1.0 | Draft | Finance Controller |
+| SN-RDM-001 | Product Roadmap | 1.0 | Draft | Product Owner |
+
+### 2.3 Software engineering
+
+| ID | Document | Version | Status | Owner |
+|---|---|---|---|---|
+| SN-SRS-001 | Software Requirements Specification | 1.0 | Draft | Technical Lead |
+| SN-SAD-001 | Software Architecture Document | 1.0 | Draft | Technical Lead |
+| SN-SDD-001 | Software Design Description | 1.0 | Draft | Technical Lead |
+| SN-DDD-001 | Domain-Driven Design Model | 1.0 | Draft | Technical Lead |
+| SN-TDD-001 | Test Design Document | 1.0 | Draft | QA Lead |
+| SN-API-001 | API Specification | 1.0 | Draft | Technical Lead |
+| SN-DBD-001 | Database Design | 1.0 | Draft | Technical Lead |
+| SN-ADR-REG-001 | Architecture Decision Register | 1.0 | Draft | Technical Lead |
+
+### 2.4 UI/UX
+
+| ID | Document | Version | Status | Owner |
+|---|---|---|---|---|
+| SN-UXDD-001 | User Experience Design Document | 1.0 | Draft | Design Lead |
+| SN-UIS-001 | UI Specification | 1.0 | Draft | Design Lead |
+| SN-DS-001 | Design System | 1.0 | Draft | Design Lead |
+| SN-UJ-001 | User Journeys | 1.0 | Draft | Product Owner |
+| SN-WF-001 | Wireframe Specifications | 1.0 | Draft | Design Lead |
+
+### 2.5 Functional specifications
+
+| ID | Document | Version | Status | Owner |
+|---|---|---|---|---|
+| SN-FS-SM-001 | Student Management | 1.0 | Draft | Product Owner |
+| SN-FS-IM-001 | Instructor Management | 1.0 | Draft | Product Owner |
+| SN-FS-CM-001 | Course Management | 1.0 | Draft | Product Owner |
+| SN-FS-MKT-001 | Marketplace | 1.0 | Draft | Product Owner |
+| SN-FS-REF-001 | Referral System | 1.0 | Draft | Product Owner |
+| SN-FS-PAY-001 | Payment and Financial System | 1.0 | Draft | Finance Controller |
+| SN-FS-ADM-001 | Admin Console | 1.0 | Draft | Product Owner |
+| SN-FS-OTH-001 | Remaining Modules | 1.0 | Draft | Product Owner |
+
+### 2.6 Security and QA
+
+| ID | Document | Version | Status | Owner |
+|---|---|---|---|---|
+| SN-SEC-001 | Security Architecture | 1.0 | Draft | Technical Lead |
+| SN-SEC-002 | Threat Model | 1.0 | Draft | Technical Lead |
+| SN-SEC-003 | Access Control Model | 1.0 | Draft | Technical Lead |
+| SN-TP-001 | Test Plan | 1.0 | Draft | QA Lead |
+| SN-TC-001 | Test Case Catalogue | 1.0 | Draft | QA Lead |
+| SN-QG-001 | Quality Gates | 1.0 | Draft | QA Lead |
+
+### 2.7 DevOps
+
+| ID | Document | Version | Status | Owner |
+|---|---|---|---|---|
+| SN-ENV-001 | Environment Strategy | 1.0 | Draft | Technical Lead |
+| SN-CICD-001 | CI/CD Pipeline | 1.0 | Draft | Technical Lead |
+| SN-DRB-001 | Deployment Runbook | 1.0 | Draft | Technical Lead |
+| SN-OBS-001 | Observability and Operations | 1.0 | Draft | Technical Lead |
+| SN-BCP-001 | Backup and Recovery | 1.0 | Draft | Technical Lead |
+
+### 2.8 Legal and compliance
+
+| ID | Document | Version | Status | Owner |
+|---|---|---|---|---|
+| SN-LEG-001 | Terms of Service | 1.0 | Draft — Requires Legal Review | Legal Reviewer |
+| SN-LEG-002 | Privacy Policy | 1.0 | Draft — Requires Legal Review | Legal Reviewer |
+| SN-LEG-003 | Instructor Agreement | 1.0 | Draft — Requires Legal Review | Legal Reviewer |
+| SN-LEG-004 | Refund and Cancellation Policy | 1.0 | Draft — Requires Legal Review | Legal Reviewer |
+| SN-LEG-005 | Compliance Register | 1.0 | Draft — Requires Legal Review | Legal Reviewer |
+
+### 2.9 Implementation roadmap
+
+| ID | Document | Version | Status | Owner |
+|---|---|---|---|---|
+| SN-IMP-001 | Implementation Plan | 1.0 | Draft | Technical Lead |
+| SN-REL-001 | Release Plan | 1.0 | Draft | Product Owner |
+| SN-RTM-001 | Requirements Traceability Matrix | 1.0 | Draft | Documentation Lead |
+| SN-EST-001 | Effort and Resource Model | 1.0 | Draft | Technical Lead |
+| SN-DOD-001 | Definition of Ready and Done | 1.0 | Draft | Technical Lead |
+
+### 2.10 Governance records
+
+| ID | Document | Version | Status | Owner |
+|---|---|---|---|---|
+| SN-DOC-REG-001 | Document Register | 1.0 | Draft | Documentation Lead |
+| SN-DEC-REG-001 | Project Decision Register | 1.0 | Draft | Product Owner |
+| SN-CR-REG-001 | Change Request Register | 1.0 | Draft | Product Owner |
+| SN-REL-HIST-001 | Release History | 1.0 | Draft | Technical Lead |
+| SN-TD-REG-001 | Technical Debt Register | 1.0 | Draft | Technical Lead |
+| SN-GLS-001 | Glossary | 1.0 | Draft | Documentation Lead |
+
+---
+
+## 3. STATUS SUMMARY
+
+| Status | Count |
+|---|---|
+| Draft | 56 |
+| Draft — Requires Legal Review | 5 |
+| In review | 0 |
+| Awaiting approval | 0 |
+| Approved | 0 |
+| Superseded | 0 |
+
+Total controlled documents: 61 (plus the suite `README.md` index). Note: the suite is delivered at version 1.0 in draft form. The first approval cycle moves each document to
+`Awaiting Approval`, then `Approved`.
+
+---
+
+## 4. VERSION HISTORY POLICY
+
+| Change | Version effect |
+|---|---|
+| Typographical or link repair | 1.0 → 1.0.x |
+| Clarification without behaviour change | 1.0 → 1.1 |
+| Requirement, scope or decision change | 1.0 → 2.0 (with change request) |
+
+Each document records its own change log in Git history; material changes are also noted in
+[RELEASE-HISTORY](RELEASE-HISTORY.md).
+
+---
+
+## 5. OWNERSHIP AND REVIEW REQUIREMENTS
+
+| Owner | Documents |
+|---|---|
+| Product Owner | Vision, scope, PRD, roadmap, module specs (non-payment), journeys |
+| Technical Lead | Architecture, design, API, database, ADRs, security, DevOps |
+| Finance Controller | Business model, payment specification, compliance financial items |
+| QA Lead | Test design, test plan, test cases, quality gates |
+| Design Lead | Design system, UI spec, wireframes, UXDD |
+| Legal Reviewer | All legal and compliance documents |
+| Documentation Lead | Registers, traceability matrix, glossary |
+
+Every document requires review by at least one person who did not author it before approval.
+
+---
+
+## 6. APPROVAL
+
+| Name | Role | Signature | Date |
+|---|---|---|---|
+| | Documentation Lead | | |
+| | Project Sponsor | | |
