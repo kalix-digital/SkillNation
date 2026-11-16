@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
+| Date | 16 November 2026 |
 | Related | SN-SRS-001, SN-SDD-001, SN-DBD-001, SN-SEC-003 |
 
 ---
@@ -233,7 +233,10 @@ Request: empty body. Response `201`:
 }
 ```
 
-Errors: `403 entitlement_required` (paid course), `409 already_enrolled`, `404 course_not_found`.
+Errors: `403 entitlement_required` (paid course), `409 course_not_published`, `404 course_not_found`.
+
+Idempotent: enrolling again is not an error. The call returns `201` with the existing enrolment,
+entitlement and current progress, and never creates a second enrolment (SN-FS-SM s7, SN-TEST-061).
 
 ### 4.3 `GET /api/v1/learn/{courseId}/lessons/{lessonId}`
 

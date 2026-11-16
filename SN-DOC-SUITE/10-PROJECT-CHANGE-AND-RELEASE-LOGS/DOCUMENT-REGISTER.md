@@ -54,7 +54,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-SDD-001 | Software Design Description | 1.2 | Draft | Technical Lead |
 | SN-DDD-001 | Domain-Driven Design Model | 1.0 | Draft | Technical Lead |
 | SN-TDD-001 | Test Design Document | 1.1 | Draft | QA Lead |
-| SN-API-001 | API Specification | 1.0 | Draft | Technical Lead |
+| SN-API-001 | API Specification | 1.1 | Draft | Technical Lead |
 | SN-DBD-001 | Database Design | 1.0 | Draft | Technical Lead |
 | SN-ADR-REG-001 | Architecture Decision Register | 2.0 | Approved — 16 Nov 2026 | Technical Lead |
 

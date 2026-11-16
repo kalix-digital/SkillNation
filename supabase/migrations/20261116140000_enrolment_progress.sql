@@ -144,18 +144,28 @@ declare
   v_recompute boolean := false;
   v_percent int;
 begin
+  -- Only completion changes can alter the projection. A position save creates a lesson_progress
+  -- row with completed_at null, and recomputing on that insert would make every playback tick
+  -- recompute the whole course (SN-FS-SM s11).
   if tg_op = 'DELETE' then
     v_account := old.account_id;
     v_course := old.course_id;
-    v_recompute := true;
+    v_recompute := old.completed_at is not null;
   else
     v_account := new.account_id;
     v_course := new.course_id;
     if tg_op = 'INSERT' then
-      v_recompute := true;
-    elsif new.completed_at is distinct from old.completed_at then
-      v_recompute := true;
+      v_recompute := new.completed_at is not null;
+    else
+      v_recompute := new.completed_at is distinct from old.completed_at;
     end if;
+  end if;
+
+  -- Deleting an account or a course cascades into lesson_progress. By the time this fires the parent
+  -- row is gone, and recomputing would insert a projection whose foreign key no longer exists.
+  if not exists (select 1 from identity.accounts a where a.id = v_account)
+     or not exists (select 1 from catalogue.courses c where c.id = v_course) then
+    return null;
   end if;
 
   if v_recompute then
