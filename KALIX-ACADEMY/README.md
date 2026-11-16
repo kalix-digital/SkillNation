@@ -141,6 +141,7 @@ The suite is organised in the eleven documentation stages defined in the discove
 
 | ID | Document | Status |
 |---|---|---|
+| SN-CHK-001 | [Setup Checklist — What Still Needs a Human](09-IMPLEMENTATION-ROADMAP/SETUP-CHECKLIST.md) | Draft |
 | SN-IMP-001 | [Implementation Plan](09-IMPLEMENTATION-ROADMAP/IMPLEMENTATION-PLAN.md) | Draft |
 | SN-REL-001 | [Release Plan](09-IMPLEMENTATION-ROADMAP/RELEASE-PLAN.md) | Draft |
 | SN-RTM-001 | [Requirements Traceability Matrix](09-IMPLEMENTATION-ROADMAP/REQUIREMENTS-TRACEABILITY-MATRIX.md) | Draft |

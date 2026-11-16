@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -116,6 +116,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
+| SN-CHK-001 | Setup Checklist (Human Tasks) | 1.0 | Draft | Product Owner |
 | SN-IMP-001 | Implementation Plan | 1.0 | Draft | Technical Lead |
 | SN-REL-001 | Release Plan | 1.0 | Draft | Product Owner |
 | SN-RTM-001 | Requirements Traceability Matrix | 1.0 | Draft | Documentation Lead |
@@ -126,7 +127,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
-| SN-DOC-REG-001 | Document Register | 1.2 | Draft | Documentation Lead |
+| SN-DOC-REG-001 | Document Register | 1.3 | Draft | Documentation Lead |
 | SN-DEC-REG-001 | Project Decision Register | 3.0 | Approved — 16 Nov 2026 | Product Owner |
 | SN-CR-REG-001 | Change Request Register | 1.3 | Draft | Product Owner |
 | SN-REL-HIST-001 | Release History | 1.2 | Draft | Technical Lead |
@@ -139,7 +140,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 
 | Status | Count |
 |---|---|
-| Draft | 54 |
+| Draft | 55 |
 | Draft — Requires Legal Review | 5 |
 | In review | 0 |
 | Awaiting approval | 0 |
@@ -156,7 +157,10 @@ Scope, Assumptions Register, Payment System, SAD, SDD, TDD, UXDD, Instructor Agr
 Architecture, Compliance Register, Technical Debt Register, Change Request Register, Release History, ADR Register
 (v2.0), Decision Register (v3.0).
 
-Total controlled documents: 61 (plus the suite `README.md` index). Note: the suite is delivered at version 1.0 in draft form. The first approval cycle moves each document to
+**Revision 1.3 — 16 November 2026:** added SN-CHK-001, the plain-English setup checklist of human tasks, to the
+implementation roadmap group.
+
+Total controlled documents: 62 (plus the suite `README.md` index). Note: the suite is delivered at version 1.0 in draft form. The first approval cycle moves each document to
 `Awaiting Approval`, then `Approved`.
 
 ---
