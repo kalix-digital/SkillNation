@@ -9,13 +9,3 @@ export {
   setUserStatus,
   updateCategory,
 } from './application/admin';
-export type {
-  AccountStatus,
-  AdminCategory,
-  AdminCourse,
-  AdminFailure,
-  AdminResult,
-  AdminUser,
-  AuditEntry,
-  CourseLifecycle,
-} from './domain/admin';

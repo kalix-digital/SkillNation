@@ -7,8 +7,6 @@ export type AdminUser = {
   displayName: string | null;
   status: AccountStatus;
   roles: string[];
-  emailVerified: boolean;
-  createdAt: string;
   enrolments: number;
 };
 
@@ -19,7 +17,6 @@ export type AdminCourse = {
   lifecycle: CourseLifecycle;
   moderation: string;
   ownerType: string;
-  publishedAt: string | null;
   lessonCount: number;
   enrolments: number;
 };
@@ -49,7 +46,6 @@ export type AdminFailure =
   | 'not_found'
   | 'conflict'
   | 'validation_failed'
-  | 'forbidden'
   | 'course_not_approved'
   | 'course_has_no_lessons'
   | 'invalid_transition';

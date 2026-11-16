@@ -11,14 +11,18 @@ import type {
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const STATUSES: AccountStatus[] = ['active', 'suspended', 'deactivated'];
 
+/** The only place the API's page size is bounded, so the adapter can trust what it is given. */
+function pageSize(value: string | null | undefined, max: number): number | null {
+  const limit = Number(value ?? 50);
+  return Number.isInteger(limit) && limit >= 1 && limit <= max ? limit : null;
+}
+
 /** GET /api/v1/admin/users (SN-API-100, SN-FS-ADM-F10). */
 export async function listUsers(actorId: string, query: { search?: string | null; limit?: string | null }): Promise<
   { ok: true; users: AdminUser[] } | { ok: false; field: string; message: string }
 > {
-  const limit = Number(query.limit ?? 50);
-  if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
-    return { ok: false, field: 'limit', message: 'Use 1–100.' };
-  }
+  const limit = pageSize(query.limit, 100);
+  if (limit === null) return { ok: false, field: 'limit', message: 'Use 1–100.' };
   return { ok: true, users: await postgresAdminRepository.listUsers(actorId, { search: query.search, limit }) };
 }
 
@@ -44,17 +48,15 @@ export async function setUserStatus(
     reason.trim(),
   );
   if (!updated) return { ok: false, code: 'not_found' };
-  return { ok: true, value: { id: updated.id, status: updated.status } };
+  return { ok: true, value: updated };
 }
 
 /** GET /api/v1/admin/courses (SN-FS-ADM-F30). */
 export async function listCourses(actorId: string, query: { lifecycle?: string | null; limit?: string | null }): Promise<
   { ok: true; courses: AdminCourse[] } | { ok: false; field: string; message: string }
 > {
-  const limit = Number(query.limit ?? 50);
-  if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
-    return { ok: false, field: 'limit', message: 'Use 1–100.' };
-  }
+  const limit = pageSize(query.limit, 100);
+  if (limit === null) return { ok: false, field: 'limit', message: 'Use 1–100.' };
   return { ok: true, courses: await postgresAdminRepository.listCourses(actorId, { lifecycle: query.lifecycle, limit }) };
 }
 
@@ -78,8 +80,7 @@ export async function setCourseLifecycle(
     action,
     reason.trim(),
   );
-  if (!result.ok) return { ok: false, code: result.code };
-  return { ok: true, value: { lifecycle: result.lifecycle } };
+  return result.ok ? { ok: true, value: { lifecycle: result.lifecycle } } : { ok: false, code: result.code };
 }
 
 /** GET /api/v1/admin/categories (SN-API-106). */
@@ -107,7 +108,7 @@ export async function createCategory(
       description: typeof description === 'string' ? description.trim() : null,
     });
     if (!created) return { ok: false, code: 'not_found' };
-    return { ok: true, value: { id: created.id, slug: created.slug } };
+    return { ok: true, value: created };
   } catch (error) {
     const message = error instanceof Error ? error.message : '';
     if (message.includes('duplicate key')) {
@@ -142,7 +143,7 @@ export async function updateCategory(
     position: typeof position === 'number' ? position : undefined,
   });
   if (!updated) return { ok: false, code: 'not_found' };
-  return { ok: true, value: { id: updated.id } };
+  return { ok: true, value: updated };
 }
 
 /** GET /api/v1/admin/audit-log (SN-API-110, SN-FS-ADM-F70). */
@@ -151,11 +152,10 @@ export async function listAudit(actorId: string, query: {
   targetType?: string | null;
   limit?: string | null;
 }): Promise<AuditEntry[]> {
-  const limit = Number(query.limit ?? 50);
   return postgresAdminRepository.listAudit(actorId, {
     action: query.action,
     targetType: query.targetType,
-    limit: Number.isInteger(limit) ? limit : 50,
+    limit: pageSize(query.limit, 200) ?? 50,
   });
 }
 

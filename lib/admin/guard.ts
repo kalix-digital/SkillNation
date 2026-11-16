@@ -5,6 +5,7 @@ export type AdminArea = 'users' | 'courses' | 'categories' | 'audit';
 /**
  * Which staff role may do what, per the SN-FS-ADM role table. Kept beside the routes rather than
  * derived from capabilities: the console is a privileged surface and each area names its roles.
+ * Writing uses the same table minus the audit log, which is append-only from server code.
  */
 const AREA_ROLES: Record<AdminArea, StaffRole[]> = {
   users: ['admin'],
@@ -20,12 +21,5 @@ export function canAccess(actor: Actor | null, area: AdminArea): actor is Actor 
 
 /** Roles that may mutate, as opposed to read. */
 export function canWrite(actor: Actor | null, area: Exclude<AdminArea, 'audit'>): actor is Actor {
-  if (!actor) return false;
-  if (area === 'users') return actor.roles.includes('admin');
-  if (area === 'categories') {
-    return actor.roles.includes('admin') || actor.roles.includes('course_manager');
-  }
-  return actor.roles.some((role) =>
-    (['admin', 'course_manager', 'moderator'] as StaffRole[]).includes(role),
-  );
+  return canAccess(actor, area);
 }

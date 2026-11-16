@@ -19,7 +19,7 @@ export interface AdminRepository {
     userId: string,
     status: AccountStatus,
     reason: string,
-  ): Promise<AdminUser | null>;
+  ): Promise<{ id: string; email: string; status: AccountStatus } | null>;
   listCourses(actorId: string, query: CoursesQuery): Promise<AdminCourse[]>;
   /** `action` is publish / unpublish / archive (SN-FS-ADM-F32). */
   setCourseLifecycle(
@@ -35,12 +35,15 @@ export interface AdminRepository {
       }
   >;
   listCategories(actorId: string): Promise<AdminCategory[]>;
-  createCategory(actorId: string, input: { slug: string; name: string; description?: string | null }): Promise<AdminCategory | null>;
+  createCategory(
+    actorId: string,
+    input: { slug: string; name: string; description?: string | null },
+  ): Promise<{ id: string; slug: string } | null>;
   updateCategory(
     actorId: string,
     id: string,
     input: { name?: string; description?: string | null; isActive?: boolean; position?: number },
-  ): Promise<AdminCategory | null>;
+  ): Promise<{ id: string } | null>;
   listAudit(actorId: string, query: AuditQuery): Promise<AuditEntry[]>;
   counts(actorId: string): Promise<{ accounts: number; courses: number; published: number; enrolments: number; categories: number }>;
 }

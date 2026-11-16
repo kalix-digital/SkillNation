@@ -14,7 +14,7 @@ const asJson = (value: unknown): string => JSON.stringify(value ?? null);
 
 export const postgresAdminRepository: AdminRepository = {
   async listUsers(actorId: string, query: UsersQuery): Promise<AdminUser[]> {
-    const limit = Math.min(Math.max(query.limit ?? 50, 1), 100);
+    const limit = query.limit ?? 50;
     const search = (query.search ?? '').trim();
 
     return readAs('authenticated', async (client: PoolClient) => {
@@ -23,12 +23,10 @@ export const postgresAdminRepository: AdminRepository = {
         email: string;
         display_name: string | null;
         status: AccountStatus;
-        email_verified_at: Date | null;
-        created_at: Date;
         roles: string[] | null;
         enrolments: number;
       }>(
-        `select a.id, a.email::text, p.display_name, a.status::text, a.email_verified_at, a.created_at,
+        `select a.id, a.email::text, p.display_name, a.status::text,
                 (select array_agg(r.role::text) from identity.role_assignments r
                   where r.account_id = a.id) as roles,
                 (select count(*) from enrolment.enrolments e
@@ -50,8 +48,6 @@ export const postgresAdminRepository: AdminRepository = {
         displayName: row.display_name,
         status: row.status,
         roles: row.roles ?? [],
-        emailVerified: row.email_verified_at !== null,
-        createdAt: row.created_at.toISOString(),
         enrolments: row.enrolments,
       }));
     }, actorId);
@@ -61,8 +57,8 @@ export const postgresAdminRepository: AdminRepository = {
     return readAs(
       'authenticated',
       async (client) => {
-        const before = await client.query<{ status: string; email: string }>(
-          'select status::text, email::text from identity.accounts where id = $1',
+        const before = await client.query<{ status: string }>(
+          'select status::text from identity.accounts where id = $1',
           [userId],
         );
         if (!before.rows[0]) return null;
@@ -84,25 +80,14 @@ export const postgresAdminRepository: AdminRepository = {
           ],
         );
 
-        const user = updated.rows[0];
-        if (!user) return null;
-        return {
-          id: user.id,
-          email: user.email,
-          displayName: null,
-          status: user.status,
-          roles: [],
-          emailVerified: false,
-          createdAt: new Date(0).toISOString(),
-          enrolments: 0,
-        } satisfies AdminUser;
+        return updated.rows[0] ?? null;
       },
       actorId,
     );
   },
 
   async listCourses(actorId: string, query: CoursesQuery): Promise<AdminCourse[]> {
-    const limit = Math.min(Math.max(query.limit ?? 50, 1), 100);
+    const limit = query.limit ?? 50;
     const lifecycle = query.lifecycle && query.lifecycle !== 'all' ? query.lifecycle : null;
 
     return readAs('authenticated', async (client) => {
@@ -113,13 +98,11 @@ export const postgresAdminRepository: AdminRepository = {
         lifecycle: CourseLifecycle;
         moderation: string;
         owner_type: string;
-        published_at: Date | null;
         lesson_count: number;
         enrolments: number;
       }>(
         `select c.id, c.slug, c.title, c.lifecycle_state::text as lifecycle,
                 c.moderation_state::text as moderation, c.owner_type::text as owner_type,
-                c.published_at,
                 (select count(*) from catalogue.lessons l where l.course_id = c.id and l.is_published)::int as lesson_count,
                 (select count(*) from enrolment.enrolments e where e.course_id = c.id and e.status <> 'cancelled')::int as enrolments
          from catalogue.courses c
@@ -137,7 +120,6 @@ export const postgresAdminRepository: AdminRepository = {
         lifecycle: row.lifecycle,
         moderation: row.moderation,
         ownerType: row.owner_type,
-        publishedAt: row.published_at ? row.published_at.toISOString() : null,
         lessonCount: row.lesson_count,
         enrolments: row.enrolments,
       }));
@@ -247,17 +229,10 @@ export const postgresAdminRepository: AdminRepository = {
     return readAs(
       'authenticated',
       async (client) => {
-        const inserted = await client.query<{
-          id: string;
-          slug: string;
-          name: string;
-          description: string | null;
-          position: number;
-          is_active: boolean;
-        }>(
+        const inserted = await client.query<{ id: string; slug: string }>(
           `insert into catalogue.categories (slug, name, description, position)
            values ($1, $2, $3, coalesce((select max(position) + 1 from catalogue.categories), 1))
-           returning id, slug, name, description, position, is_active`,
+           returning id, slug`,
           [input.slug, input.name, input.description ?? null],
         );
 
@@ -269,7 +244,7 @@ export const postgresAdminRepository: AdminRepository = {
           ['category.created', 'category', row.id, null, asJson({ slug: input.slug, name: input.name })],
         );
 
-        return { ...row, isActive: row.is_active, courseCount: 0 } satisfies AdminCategory;
+        return row;
       },
       actorId,
     );
@@ -285,21 +260,14 @@ export const postgresAdminRepository: AdminRepository = {
         );
         if (!before.rows[0]) return null;
 
-        const updated = await client.query<{
-          id: string;
-          slug: string;
-          name: string;
-          description: string | null;
-          position: number;
-          is_active: boolean;
-        }>(
+        const updated = await client.query<{ id: string }>(
           `update catalogue.categories
            set name = coalesce($2, name),
                description = coalesce($3, description),
                is_active = coalesce($4, is_active),
                position = coalesce($5, position)
            where id = $1
-           returning id, slug, name, description, position, is_active`,
+           returning id`,
           [id, input.name ?? null, input.description ?? null, input.isActive ?? null, input.position ?? null],
         );
 
@@ -308,15 +276,14 @@ export const postgresAdminRepository: AdminRepository = {
           ['category.updated', 'category', id, asJson(before.rows[0]), asJson(input)],
         );
 
-        const row = updated.rows[0];
-        return row ? ({ ...row, isActive: row.is_active, courseCount: 0 } as AdminCategory) : null;
+        return updated.rows[0] ?? null;
       },
       actorId,
     );
   },
 
   async listAudit(actorId: string, query: AuditQuery): Promise<AuditEntry[]> {
-    const limit = Math.min(Math.max(query.limit ?? 50, 1), 200);
+    const limit = query.limit ?? 50;
     return readAs('authenticated', async (client) => {
       const result = await client.query<{
         id: string;
