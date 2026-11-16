@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-surface-base text-ink-primary antialiased;
+  }
+
+  ::selection {
+    @apply bg-ember-to/40 text-ink-primary;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ember-from ring-offset-2 ring-offset-surface-base;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-full bg-ember-gradient px-6 py-3
+      text-sm font-semibold text-surface-base transition-transform duration-200
+      hover:-translate-y-0.5 hover:shadow-lg hover:shadow-ember-to/25;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center rounded-full border border-surface-line
+      px-6 py-3 text-sm font-semibold text-ink-primary transition-colors duration-200
+      hover:border-ink-muted hover:bg-surface-raised;
+  }
+
+  .card {
+    @apply rounded-card border border-surface-line bg-surface-raised p-6;
+  }
+}
