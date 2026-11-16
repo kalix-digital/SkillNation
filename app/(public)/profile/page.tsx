@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { DeactivateForm } from '@/components/profile/deactivate-form';
 import { ExportPanel } from '@/components/profile/export-panel';
 import { PasswordForm } from '@/components/profile/password-form';
 import { ProfileForm } from '@/components/profile/profile-form';
@@ -48,6 +49,8 @@ export default async function ProfilePage() {
       <PasswordForm />
 
       <ExportPanel />
+
+      <DeactivateForm />
     </main>
   );
 }
