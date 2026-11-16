@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-LEG-005 |
 | Title | Compliance Register |
-| Version | 1.0 |
+| Version | 1.2 |
 | Status | Draft — Requires Legal Review |
 | Owner | Legal Reviewer |
 | Classification | Internal — Confidential |
@@ -63,8 +63,8 @@ owner and the review cadence.
 |---|---|---|---|---|
 | Account management | Name, email, credentials | Supabase | Confirm region | Contract |
 | Course delivery | Enrolments, progress | Supabase | Confirm region | Contract |
-| Video streaming | Account identifier, playback | Streaming provider (ADR-009) | Confirm | Contract |
-| Payment processing | Name, email, amount | Payment provider (D1) | Nigeria | Contract |
+| Video streaming | Account identifier, playback | YouTube (free/preview, `youtube-nocookie`) + protected provider (paid) per ADR-009 | Confirm | Contract |
+| Payment processing | Name, email, amount | Paystack (selected 16 Nov 2026) | Nigeria | Contract |
 | Transactional email | Name, email, event data | Email provider | Confirm | Contract |
 | Error monitoring | Diagnostics (no secrets) | Monitoring provider | Confirm | Legitimate interest |
 | Usage analytics | Aggregates | Analytics provider | Confirm | Legitimate interest / consent |

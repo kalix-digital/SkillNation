@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-SDD-001 |
 | Title | Software Design Description |
-| Version | 1.0 |
+| Version | 1.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -232,11 +232,12 @@ Arithmetic functions reject mixing currencies and reject non-integers.
 | Content | Storage | Delivery |
 |---|---|---|
 | Course thumbnail | Object storage | Optimised image URL, cacheable |
-| Lesson video | Streaming provider | Signed playback URL, TTL ≤ 4 hours |
+| Lesson video (paid) | Protected provider | Signed playback URL, TTL ≤ 4 hours |
+| Lesson video (free/preview) | YouTube unlisted | Privacy-enhanced embed; page-level gating only (ADR-009) |
 | Lesson text/image | Database + object storage | Server-rendered |
 | Downloadable resource | Object storage (private) | Signed URL, TTL ≤ 15 minutes, entitlement checked |
 | Certificate PDF | Object storage (private) | Signed URL for owner; public verification is a page, not the file |
-| Promo media | Streaming provider or storage | Public URL |
+| Promo media | YouTube or protected provider | Public or unlisted URL |
 
 Upload flow: client requests an upload intent → server validates intent (type, size, entitlement) → client
 uploads directly to provider with a limited credential or signed URL → server confirms and records metadata.
@@ -314,7 +315,7 @@ Full strategy: [TDD](TDD.md).
 | `MAIL_API_KEY` | secret | env | Server only |
 | `APP_BASE_URL` | config | env | Used in links and callbacks |
 | `DEFAULT_CURRENCY` | config | env/settings | NGN at launch |
-| `COMMISSION_BPS` | policy | settings | Default 2000 (20%) |
+| `COMMISSION_BPS` | policy | settings | Default 2500 (25%) |
 | `REFERRAL_THRESHOLD` | policy | settings | Default per decision B3 |
 | `SETTLEMENT_DAYS` | policy | settings | Default per decision D2 |
 | `MIN_WITHDRAWAL_MINOR` | policy | settings | Default per decision D3 |

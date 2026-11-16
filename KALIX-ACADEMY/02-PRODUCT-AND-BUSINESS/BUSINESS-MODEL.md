@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-BM-001 |
 | Title | Business Model |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Finance Controller / Product Owner |
 | Classification | Internal — Confidential |
@@ -52,16 +52,16 @@ to payment processing costs.
 
 ### 3.2 Instructor course commissions
 
-Instructor courses generate a configurable platform commission. The **approved** default is **20%** (decision A4,
-approved 15 November 2026), configurable by administrators with the rate snapshotted per sale.
+Instructor courses generate a configurable platform commission. The **approved** default is **25%** (decision A4, revised to 25% on 16 November 2026), configurable by
+administrators with the rate snapshotted per sale.
 
 | Description | Amount |
 |---|---|
 | Course price | ₦10,000 |
-| Platform commission (20%) | ₦2,000 |
-| Instructor earnings (80%) | ₦8,000 |
+| Platform commission (25%) | ₦2,500 |
+| Instructor earnings (75%) | ₦7,500 |
 | Payment processing fee (illustrative) | ₦250 |
-| Net to platform after processing | ₦1,750 |
+| Net to platform after processing | ₦2,250 |
 
 **Commission rules:**
 
@@ -92,22 +92,22 @@ content and enterprise licensing. Each requires a change request and its own bus
 ## 4. UNIT ECONOMICS — ILLUSTRATIVE MODEL
 
 Assumptions: average paid course price ₦8,000; blended payment cost 2.5%; instructor mix 60% of course units;
-commission 20%; refund rate 4%.
+commission 25%; refund rate 4%.
 
 | Line | Per paid order (blended) |
 |---|---|
 | Gross course revenue | ₦8,000 |
 | Payment processing | −₦200 |
-| Instructor share (60% of orders × 80%) | −₦3,840 |
-| Platform gross contribution | ₦3,960 |
+| Instructor share (60% of orders × 75%) | −₦3,600 |
+| Platform gross contribution | ₦4,200 |
 | Refund provision (4%) | −₦320 |
 | Support and delivery cost allocation | −₦350 |
-| **Platform net contribution per paid order** | **≈ ₦3,290** |
+| **Platform net contribution per paid order** | **≈ ₦3,530** |
 
 Break-even requires enough paid orders to cover fixed platform operating costs. Fixed costs are listed in
 Section 7; the volume required is set in the financial model maintained by Finance.
 
-**Sensitivity:** every 1,000 paid orders per month at this contribution yields ≈ ₦3.3m monthly contribution
+**Sensitivity:** every 1,000 paid orders per month at this contribution yields ≈ ₦3.5m monthly contribution
 before fixed costs. This sensitivity is illustrative and must be recomputed once real prices, refund rates and
 processing fees are known.
 
@@ -229,7 +229,7 @@ Instructor request ──► Admin approval ──► Bank transfer payout ─�
 | ID | Assumption | Impact if wrong |
 |---|---|---|
 | SN-ASM-002 | Free registration; revenue from premium and commission | Pricing and funnel redesign |
-| SN-ASM-003 | 20% default commission | Instructor supply and revenue both shift |
+| SN-ASM-003 | 25% default commission | Instructor supply and revenue both shift |
 | SN-ASM-004 | 7-day settlement | Cash flow and clawback exposure change |
 | SN-ASM-005 | ₦5,000 withdrawal minimum | Payout cost per naira changes |
 | SN-ASM-006 | 7-day refundable window | Reversal volume and instructor trust |

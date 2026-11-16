@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-SEC-001 |
 | Title | Security Architecture |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -164,6 +164,7 @@ Data minimisation rules:
 | Scraping resistance | Rate limits on lesson payload and media endpoints |
 | Contractual | Instructor agreement assigns platform distribution rights and permits takedown |
 | Detection | Monitor for anomalous watch patterns and credential sharing signals |
+| Free-content caveat | YouTube-hosted free/preview lessons are gated at the page level only and are inherently shareable; paid lessons must never use that path (ADR-009). Privacy-enhanced embedding (`youtube-nocookie`) is required. |
 
 ---
 

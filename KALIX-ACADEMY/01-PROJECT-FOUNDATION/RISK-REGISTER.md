@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-RSK-REG-001 |
 | Title | Risk Register |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner (Kalix Digital Solutions) |
 | Classification | Internal — Confidential |
@@ -39,7 +39,7 @@
 | SN-RSK-002 | Payment verification failures — learner pays but no entitlement, or entitlement without payment | Financial | 3 | 5 | 15 | Critical | Technical Lead | Provider webhook with signature verification **and** server-side transaction lookup; idempotent fulfilment keyed on provider reference; reconciliation job; manual resolution procedure; no client-side trust | Open |
 | SN-RSK-003 | Incorrect instructor balances | Financial | 3 | 5 | 15 | Critical | Finance Controller | Append-only ledger; every balance derived from entries, never edited; commission captured at sale time; reversals only via new entries; monthly reconciliation against provider settlement | Open |
 | SN-RSK-004 | Unauthorised course access (paid or locked content) | Security | 3 | 4 | 12 | High | Technical Lead | Entitlement checks on every server action; RLS as defence in depth; signed short-lived media URLs; access tests in CI | Open |
-| SN-RSK-005 | Instructor content theft / course re-upload elsewhere | Commercial | 4 | 4 | 16 | Critical | Product Owner | Signed streaming URLs; watermarking where provider supports it; no direct file URLs for commercial video; instructor agreement with IP and takedown terms; abuse reporting | Open |
+| SN-RSK-005 | Instructor content theft / course re-upload elsewhere | Commercial | 4 | 4 | 16 | Critical | Product Owner | Paid video only via signed streaming URLs (never YouTube); watermarking where the provider supports it; instructor agreement with IP and takedown terms; abuse reporting. **Residual risk accepted:** free/preview lessons hosted on YouTube are not protected by design (ADR-009), so only genuinely free content may use that path. | Open |
 | SN-RSK-006 | Poor video performance on Nigerian networks | Product quality | 4 | 3 | 12 | High | Technical Lead | Streaming provider with adaptive bitrate and CDN; responsive player; bandwidth-aware defaults; performance testing on throttled connections | Open |
 | SN-RSK-007 | Database security failure — privileged key leaked or RLS missing | Security | 3 | 5 | 15 | Critical | Technical Lead | Service-role key server-only; RLS enabled on all user tables; policy tests per table; least-privilege DB roles; secret scanning in CI; incident plan | Open |
 | SN-RSK-008 | Inconsistent course quality damages brand | Product | 3 | 3 | 9 | High | Product Owner | Moderation checklist; content standards; sample review; ratings signal; unpublish authority | Open |

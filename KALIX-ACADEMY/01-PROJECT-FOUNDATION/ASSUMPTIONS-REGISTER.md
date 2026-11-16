@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-ASM-REG-001 |
 | Title | Assumptions Register |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner (Kalix Digital Solutions) |
 | Classification | Internal — Confidential |
@@ -29,7 +29,7 @@ Status values: **Unvalidated**, **Validated**, **Invalidated**, **Retired**.
 |---|---|---|---|---|---|
 | SN-ASM-001 | Kalix Digital Solutions is the legal entity that contracts with learners and instructors | Parent-company statement in discovery | Contracting structure, terms and payouts change | Legal confirmation | Unvalidated |
 | SN-ASM-002 | Registration is free for learners; revenue comes from premium courses, commissions and advertising | Discovery Section 3 and 15 | Onboarding funnel and pricing model change; PRD pricing sections revised | Sponsor approval of Group A2/A3 — approved 15 Nov 2026 | Validated |
-| SN-ASM-003 | Default instructor commission is 20%, configurable per course or globally by administrators | Discovery recommendation A4 | Ledger rates, economics and instructor messaging change | Sponsor approval of A4 — approved 15 Nov 2026 | Validated |
+| SN-ASM-003 | Default instructor commission is 25%, configurable per course or globally by administrators | Discovery recommendation A4 | Ledger rates, economics and instructor messaging change | Sponsor approval of A4 — 25% approved 16 Nov 2026 | Validated |
 | SN-ASM-004 | Instructor earnings settle after a holding period (proposed 7 days) before becoming withdrawable | Industry norm for refund windows | Immediate payouts create clawback exposure; ledger settlement logic simplified | Finance decision D2 — approved 15 Nov 2026 (7 days) | Validated |
 | SN-ASM-005 | Minimum withdrawal is ₦5,000 and payouts are Nigerian bank transfers | Cost of transfers vs ticket size | Threshold or method changes; payout UI and validation change | Finance decision D3 — approved 15 Nov 2026 (bank transfer, ₦5,000) | Validated |
 | SN-ASM-006 | Refunds are permitted within 7 days of purchase with limited lesson consumption | Consumer protection expectations | Refund policy, ledger reversals and instructor balances change | Sponsor decision D5 approved 15 Nov 2026 (7 days, ≤30%); legal review outstanding | Unvalidated |
@@ -58,9 +58,9 @@ Status values: **Unvalidated**, **Validated**, **Invalidated**, **Retired**.
 |---|---|---|---|---|---|
 | SN-ASM-016 | Supabase (Auth, Postgres, Storage) supports launch scale and RLS requirements | Proposed stack | Migration to alternative platform; architecture revision | Load test with realistic data volume | Unvalidated |
 | SN-ASM-017 | Vercel hosting supports the required server-side behaviour and long-running limits for R1–R3 | Proposed stack | Background jobs move to a separate worker service | Spike during R1 | Unvalidated |
-| SN-ASM-018 | A streaming provider can issue short-lived signed playback URLs and enforce domain restrictions | Common provider capability | Content protection weakens; alternate DRM needed | Provider evaluation before R1 content load | Unvalidated |
-| SN-ASM-019 | The chosen payment provider supports NGN cards, bank transfer and USSD with signed webhooks and server-side verification endpoints | Provider documentation | Alternative provider or dual integration required | Sandbox integration test | Unvalidated |
-| SN-ASM-020 | Long-running work (email, certificate generation, reconciliation) can be handled by a queue or scheduled jobs rather than synchronous requests | Standard architecture | Additional infrastructure and cost | ADR-010 decision | Unvalidated |
+| SN-ASM-018 | A protected streaming provider can issue short-lived signed playback URLs and enforce domain restrictions; free/preview content may be hosted on YouTube unlisted | Common provider capability; ADR-009 | Paid content protection weakens if false; alternate DRM needed | ADR-009 accepted 16 Nov 2026; account setup before first paid course | Validated |
+| SN-ASM-019 | Paystack (selected 16 Nov 2026) supports NGN cards, bank transfer and USSD with signed webhooks and server-side verification endpoints | Provider documentation | Alternative provider or dual integration required | Sandbox integration test | Unvalidated |
+| SN-ASM-020 | Long-running work (email, certificate generation, reconciliation) can be handled by a queue or scheduled jobs rather than synchronous requests | Standard architecture | Additional infrastructure and cost | ADR-010 accepted 16 Nov 2026 (outbox + scheduled worker) | Validated |
 | SN-ASM-021 | Course video is delivered as streamed media, never as a direct downloadable file | Discovery Section 8.4 | Piracy risk rises to unacceptable levels | Design review | Unvalidated |
 | SN-ASM-022 | One account can hold multiple capabilities without separate instructor accounts | Discovery Section 6 | Data model and permission model change | Design review | Unvalidated |
 | SN-ASM-023 | NGN is the only currency at launch; currency is stored with every monetary value | Discovery Group F | Multi-currency work pulled forward | Architecture review | Unvalidated |

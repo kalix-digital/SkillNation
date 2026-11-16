@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-FS-PAY-001 |
 | Module IDs | SN-MOD-009, SN-MOD-010, SN-MOD-011 |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Finance Controller / Technical Lead |
 | Classification | Internal — Confidential |
@@ -149,30 +149,30 @@ on webhook(event):
 
 ## 9. LEDGER ENTRY SETS
 
-### 9.1 Instructor sale (₦10,000, 20% commission)
+### 9.1 Instructor sale (₦10,000, 25% commission)
 
 | Account | Type | Direction | Amount |
 |---|---|---|---|
 | Learner receivable → cleared | sale | credit | 10,000 |
-| Platform revenue | commission | credit | 2,000 |
-| Instructor payable | earning | credit | 8,000 |
+| Platform revenue | commission | credit | 2,500 |
+| Instructor payable | earning | credit | 7,500 |
 
 ### 9.2 Refund of the same sale
 
 | Account | Type | Direction | Amount |
 |---|---|---|---|
-| Platform revenue | reversal | debit | 2,000 |
-| Instructor payable | reversal | debit | 8,000 |
+| Platform revenue | reversal | debit | 2,500 |
+| Instructor payable | reversal | debit | 7,500 |
 | Learner refund clearing | refund | debit | 10,000 |
 
 Reversal entries reference `reverses_entry_id` of the originals.
 
-### 9.3 Withdrawal of ₦8,000
+### 9.3 Withdrawal of ₦7,500
 
 | Account | Type | Direction | Amount |
 |---|---|---|---|
-| Instructor payable | payout | debit | 8,000 |
-| Payout clearing | payout | credit | 8,000 |
+| Instructor payable | payout | debit | 7,500 |
+| Payout clearing | payout | credit | 7,500 |
 
 ---
 
@@ -193,7 +193,7 @@ withdrawal: requested → approved → paid
 
 | Key | Approved default (15 Nov 2026) | Decision ref |
 |---|---|---|
-| `commission_rate_bps` | 2000 (20%) | A4 |
+| `commission_rate_bps` | 2500 (25%) | A4, revised 16 Nov 2026 |
 | `settlement_days` | 7 | D2 |
 | `min_withdrawal_minor` | 500,000 (₦5,000) | D3 |
 | `refund_window_days` | 7 | D5 |
@@ -240,7 +240,7 @@ process notes.
 
 1. Card and transfer purchases both fulfil correctly with server-side verification.
 2. Replaying the same webhook five times produces one entitlement and one ledger set.
-3. Commission is exactly 20% of the paid amount and instructor share is the remainder.
+3. Commission is exactly 25% of the paid amount and instructor share is the remainder.
 4. A refund reverses the ledger and corrects the instructor balance.
 5. Withdrawal requires approval; approval records the payout reference.
 6. The reconciliation report shows zero variance for a period with no incidents.
@@ -250,9 +250,9 @@ process notes.
 
 ## 16. DECISION STATUS — ALL APPROVED 15 NOVEMBER 2026
 
-> Every item below was approved on 15 November 2026 and is binding (Decision Register SN-DEC-REG-001 v2.0).
-> The remaining execution task is the provider evaluation in D1 (Paystack vs Flutterwave), tracked as SN-CR-004;
-> the approved *policy* is to evaluate both and launch on one primary provider.
+> Every item below is approved and binding. **D1 is now closed: Paystack is the primary provider** (selected
+> 16 November 2026), with Flutterwave retained only as contingency if Paystack onboarding or availability fails.
+> Commission was revised to 25% on 16 November 2026. Source: SN-DEC-REG-001 v3.0.
 
 | Ref | Question | Proposed |
 |---|---|---|

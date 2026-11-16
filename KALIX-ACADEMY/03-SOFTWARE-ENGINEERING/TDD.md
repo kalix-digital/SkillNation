@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-TDD-001 |
 | Title | Test Design Document |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | QA Lead / Technical Lead |
 | Classification | Internal — Confidential |
@@ -122,8 +122,8 @@ Coverage is evidence, not a target on its own; missing branch cases are treated 
 
 | Price (kobo) | Rate (bps) | Commission | Instructor net | Assertion |
 |---|---|---|---|---|
-| 1,000,000 | 2000 | 200,000 | 800,000 | Exact split |
-| 999,999 | 2000 | 199,999.8 → banker's rule | remainder | Sum equals price exactly |
+| 1,000,000 | 2500 | 250,000 | 750,000 | Exact split |
+| 999,999 | 2500 | 249,999 (floored) | 750,000 | Sum equals price exactly |
 | 500,000 | 1000 | 50,000 | 450,000 | Configurable rate applied |
 | 500,000 | 0 | 0 | 500,000 | Zero-commission honoured |
 | Platform-owned | n/a | full amount | 0 | Platform share 100% |

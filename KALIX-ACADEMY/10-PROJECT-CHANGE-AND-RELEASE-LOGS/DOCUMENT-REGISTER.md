@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -30,19 +30,19 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-PCH-001 | Project Charter | 1.0 | Draft | Sponsor |
 | SN-PLC-001 | Project Lifecycle and Governance Plan | 1.0 | Draft | Sponsor |
 | SN-PVS-001 | Product Vision | 1.0 | Draft | Product Owner |
-| SN-PSC-001 | Product Scope | 1.1 | Draft | Product Owner |
+| SN-PSC-001 | Product Scope | 1.2 | Draft | Product Owner |
 | SN-STR-001 | Stakeholder Register | 1.0 | Draft | Product Owner |
-| SN-RSK-REG-001 | Risk Register | 1.0 | Draft | Product Owner |
-| SN-ASM-REG-001 | Assumptions Register | 1.1 | Draft | Product Owner |
+| SN-RSK-REG-001 | Risk Register | 1.1 | Draft | Product Owner |
+| SN-ASM-REG-001 | Assumptions Register | 1.2 | Draft | Product Owner |
 
 ### 2.2 Product and business
 
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
-| SN-BRD-001 | Business Requirements Document | 1.1 | Draft | Product Owner |
-| SN-PRD-001 | Product Requirements Document | 1.1 | Draft | Product Owner |
-| SN-MRD-001 | Market Requirements Document | 1.1 | Draft | Product Owner |
-| SN-BM-001 | Business Model | 1.1 | Draft | Finance Controller |
+| SN-BRD-001 | Business Requirements Document | 1.2 | Draft | Product Owner |
+| SN-PRD-001 | Product Requirements Document | 1.2 | Draft | Product Owner |
+| SN-MRD-001 | Market Requirements Document | 1.2 | Draft | Product Owner |
+| SN-BM-001 | Business Model | 1.2 | Draft | Finance Controller |
 | SN-RDM-001 | Product Roadmap | 1.0 | Draft | Product Owner |
 
 ### 2.3 Software engineering
@@ -50,19 +50,19 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
 | SN-SRS-001 | Software Requirements Specification | 1.0 | Draft | Technical Lead |
-| SN-SAD-001 | Software Architecture Document | 1.0 | Draft | Technical Lead |
-| SN-SDD-001 | Software Design Description | 1.0 | Draft | Technical Lead |
+| SN-SAD-001 | Software Architecture Document | 1.1 | Draft | Technical Lead |
+| SN-SDD-001 | Software Design Description | 1.2 | Draft | Technical Lead |
 | SN-DDD-001 | Domain-Driven Design Model | 1.0 | Draft | Technical Lead |
-| SN-TDD-001 | Test Design Document | 1.0 | Draft | QA Lead |
+| SN-TDD-001 | Test Design Document | 1.1 | Draft | QA Lead |
 | SN-API-001 | API Specification | 1.0 | Draft | Technical Lead |
 | SN-DBD-001 | Database Design | 1.0 | Draft | Technical Lead |
-| SN-ADR-REG-001 | Architecture Decision Register | 1.0 | Draft | Technical Lead |
+| SN-ADR-REG-001 | Architecture Decision Register | 2.0 | Approved — 16 Nov 2026 | Technical Lead |
 
 ### 2.4 UI/UX
 
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
-| SN-UXDD-001 | User Experience Design Document | 1.0 | Draft | Design Lead |
+| SN-UXDD-001 | User Experience Design Document | 1.1 | Draft | Design Lead |
 | SN-UIS-001 | UI Specification | 1.0 | Draft | Design Lead |
 | SN-DS-001 | Design System | 1.0 | Draft | Design Lead |
 | SN-UJ-001 | User Journeys | 1.0 | Draft | Product Owner |
@@ -77,7 +77,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-FS-CM-001 | Course Management | 1.1 | Draft | Product Owner |
 | SN-FS-MKT-001 | Marketplace | 1.1 | Draft | Product Owner |
 | SN-FS-REF-001 | Referral System | 1.1 | Draft | Product Owner |
-| SN-FS-PAY-001 | Payment and Financial System | 1.1 | Draft | Finance Controller |
+| SN-FS-PAY-001 | Payment and Financial System | 1.2 | Draft | Finance Controller |
 | SN-FS-ADM-001 | Admin Console | 1.1 | Draft | Product Owner |
 | SN-FS-OTH-001 | Remaining Modules | 1.1 | Draft | Product Owner |
 
@@ -85,7 +85,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
-| SN-SEC-001 | Security Architecture | 1.0 | Draft | Technical Lead |
+| SN-SEC-001 | Security Architecture | 1.1 | Draft | Technical Lead |
 | SN-SEC-002 | Threat Model | 1.0 | Draft | Technical Lead |
 | SN-SEC-003 | Access Control Model | 1.0 | Draft | Technical Lead |
 | SN-TP-001 | Test Plan | 1.0 | Draft | QA Lead |
@@ -108,9 +108,9 @@ and location. This register is the reference for the consistency audit (Gate G-1
 |---|---|---|---|---|
 | SN-LEG-001 | Terms of Service | 1.0 | Draft — Requires Legal Review | Legal Reviewer |
 | SN-LEG-002 | Privacy Policy | 1.0 | Draft — Requires Legal Review | Legal Reviewer |
-| SN-LEG-003 | Instructor Agreement | 1.1 | Draft — Requires Legal Review | Legal Reviewer |
+| SN-LEG-003 | Instructor Agreement | 1.2 | Draft — Requires Legal Review | Legal Reviewer |
 | SN-LEG-004 | Refund and Cancellation Policy | 1.1 | Draft — Requires Legal Review | Legal Reviewer |
-| SN-LEG-005 | Compliance Register | 1.0 | Draft — Requires Legal Review | Legal Reviewer |
+| SN-LEG-005 | Compliance Register | 1.2 | Draft — Requires Legal Review | Legal Reviewer |
 
 ### 2.9 Implementation roadmap
 
@@ -126,11 +126,11 @@ and location. This register is the reference for the consistency audit (Gate G-1
 
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
-| SN-DOC-REG-001 | Document Register | 1.1 | Draft | Documentation Lead |
-| SN-DEC-REG-001 | Project Decision Register | 2.0 | Approved — 15 Nov 2026 | Product Owner |
-| SN-CR-REG-001 | Change Request Register | 1.1 | Draft | Product Owner |
-| SN-REL-HIST-001 | Release History | 1.1 | Draft | Technical Lead |
-| SN-TD-REG-001 | Technical Debt Register | 1.0 | Draft | Technical Lead |
+| SN-DOC-REG-001 | Document Register | 1.2 | Draft | Documentation Lead |
+| SN-DEC-REG-001 | Project Decision Register | 3.0 | Approved — 16 Nov 2026 | Product Owner |
+| SN-CR-REG-001 | Change Request Register | 1.3 | Draft | Product Owner |
+| SN-REL-HIST-001 | Release History | 1.2 | Draft | Technical Lead |
+| SN-TD-REG-001 | Technical Debt Register | 1.1 | Draft | Technical Lead |
 | SN-GLS-001 | Glossary | 1.0 | Draft | Documentation Lead |
 
 ---
@@ -139,16 +139,22 @@ and location. This register is the reference for the consistency audit (Gate G-1
 
 | Status | Count |
 |---|---|
-| Draft | 55 |
+| Draft | 54 |
 | Draft — Requires Legal Review | 5 |
 | In review | 0 |
 | Awaiting approval | 0 |
-| Approved | 1 |
+| Approved | 2 |
 | Superseded | 0 |
 
 **Revision 1.1 — 15 November 2026:** the approved decision baseline (all Group A–G questions) was applied to the
 Assumptions Register, Product Scope, BRD, PRD, MRD, Business Model, all eight functional specifications, the Instructor Agreement,
 the Refund Policy and this register; the Project Decision Register is now version 2.0 and `Approved`.
+
+**Revision 1.2 — 16 November 2026:** commission revised to 25% and Paystack selected; ADR-009 (hybrid video delivery)
+and ADR-010 (outbox jobs) accepted, all ADRs now Accepted. Documents reissued: Business Model, PRD, MRD, BRD, Product
+Scope, Assumptions Register, Payment System, SAD, SDD, TDD, UXDD, Instructor Agreement, Risk Register, Security
+Architecture, Compliance Register, Technical Debt Register, Change Request Register, Release History, ADR Register
+(v2.0), Decision Register (v3.0).
 
 Total controlled documents: 61 (plus the suite `README.md` index). Note: the suite is delivered at version 1.0 in draft form. The first approval cycle moves each document to
 `Awaiting Approval`, then `Approved`.

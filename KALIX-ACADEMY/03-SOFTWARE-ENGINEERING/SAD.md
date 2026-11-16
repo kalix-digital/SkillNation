@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-SAD-001 |
 | Title | Software Architecture Document |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -88,9 +88,9 @@ flowchart LR
 | Auth service | Identity, sessions, password handling | Supabase Auth | Managed |
 | Object storage | Images, resources, certificates | Supabase Storage | Managed |
 | Payment provider | Collection and settlement | Paystack or Flutterwave | Managed |
-| Streaming provider | Video storage and delivery | Dedicated provider (ADR-009) | Managed |
+| Video delivery | Free/preview via YouTube (unlisted embed); paid via protected provider with signed tokens (ADR-009) | Managed |
 | Email provider | Transactional delivery | Managed SMTP/API | Managed |
-| Job runner | Deferred and scheduled work | Platform cron + queue (ADR-010) | Managed |
+| Job runner | Outbox table + scheduled worker invocation (ADR-010) | Postgres + platform cron | Managed |
 | Observability | Errors, logs, metrics | Error tracking + uptime monitoring | Managed |
 
 ---

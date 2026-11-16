@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-UXDD-001 |
 | Title | User Experience Design Document |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner / Design Lead |
 | Classification | Internal — Confidential |
@@ -167,7 +167,7 @@ Every data-driven screen must define: loading, empty, populated, partial, error 
 - Second person, active voice, short sentences.
 - Nigerian English conventions; prices as `₦10,000` with no decimals for whole naira.
 - Referral copy states the exact threshold and what counts as a qualified referral.
-- Commission copy: "SkillNation keeps 20%. You receive ₦8,000 of ₦10,000."
+- Commission copy: "SkillNation keeps 25%. You receive ₦7,500 of ₦10,000."
 - Never promise outcomes ("get a job") — promise structure and proof ("finish with a certificate you can verify").
 - Error copy: what happened, why, what to do next, and how to get help.
 
@@ -215,7 +215,7 @@ Every data-driven screen must define: loading, empty, populated, partial, error 
 | Instructor apply | "Apply to teach" |
 | Instructor pending | "Your application is with our team. We usually respond within 3 working days." |
 | Withdrawal minimum | "Minimum withdrawal is ₦5,000. You can withdraw ₦{amount}." |
-| Commission disclosure | "Platform commission (20%): ₦{commission}. Your earnings: ₦{net}." |
+| Commission disclosure | "Platform commission (25%): ₦{commission}. Your earnings: ₦{net}." |
 
 ---
 

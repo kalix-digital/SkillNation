@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-BRD-001 |
 | Title | Business Requirements Document |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Kalix Digital Solutions |
 | Classification | Internal — Confidential |
@@ -197,7 +197,7 @@ is retained for traceability against the discovery report's questions.
 |---|---|---|
 | A2 | Free registration, paid premium only | Pricing model |
 | A3 | No instructor registration fee | Marketplace economics |
-| A4 | Default commission 20% | Ledger and payouts |
+| A4 | Default commission 25% (revised 16 Nov 2026) | Ledger and payouts |
 | A5 | Individual courses only at launch | Scope |
 | D1 | Primary payment provider | Integration |
 | D2 | Settlement period | Ledger timing |

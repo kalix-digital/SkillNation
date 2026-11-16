@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-LEG-003 |
 | Title | Instructor Agreement |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft — Requires Legal Review |
 | Owner | Legal Reviewer |
 | Classification | Public (once approved) |
@@ -78,7 +78,7 @@ You agree to:
 ## 6. COMMISSION, PRICING AND PAYOUTS
 
 1. You set prices within the minimum and maximum bounds published by Kalix `{bounds}`.
-2. Kalix retains a platform commission of **20%** of the net course price on each sale, unless a different rate
+2. Kalix retains a platform commission of **25%** of the net course price on each sale, unless a different rate
    applies to your account and is recorded in your instructor dashboard.
 3. The commission rate applied to a sale is fixed at the time of sale and shown in your earnings record.
 4. Payment processing fees are borne by Kalix and deducted before the commission split.

@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-PSC-001 |
 | Title | Product Scope |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Kalix Digital Solutions |
 | Classification | Internal — Confidential |
@@ -218,7 +218,8 @@ Scope assumes:
 - The primary provider supports NGN cards, transfers and USSD, plus webhooks with signature verification.
 - Supabase Auth, Postgres and Storage are acceptable for launch scale (see
   [ASSUMPTIONS-REGISTER](ASSUMPTIONS-REGISTER.md) SN-ASM-004).
-- A streaming provider can issue signed, time-limited playback URLs (SN-ADR-009 pending).
+- Free and preview video is delivered from YouTube (unlisted); paid video is delivered by a protected provider that
+  issues signed, time-limited playback URLs (SN-ADR-009 accepted 16 Nov 2026).
 - Course content is produced in-house for R1; instructor supply starts in R2.
 
 ---

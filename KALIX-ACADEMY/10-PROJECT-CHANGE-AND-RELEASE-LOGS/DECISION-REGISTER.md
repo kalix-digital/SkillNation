@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-DEC-REG-001 |
 | Title | Project Decision Register |
-| Version | 2.0 |
-| Status | Approved — 15 November 2026 |
+| Version | 3.0 |
+| Status | Approved — 16 November 2026 |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
+| Date | 16 November 2026 |
 | Approval | Project Sponsor (Kalix Digital Solutions) |
 | Related | SN-PDPR-001, SN-ADR-REG-001, SN-ASM-REG-001, SN-CR-REG-001 |
 
@@ -19,9 +19,11 @@
 Record every project-level decision (business, scope, process, policy) with its status, the person accountable and
 the documents it affects.
 
-**Version 2.0 resolves the 22 stakeholder questions raised in the discovery report (Section 14, Groups A–G).** All
-items previously recorded as `Pending Approval` were approved on 15 November 2026 at the values in Section 3. Those
-values are now binding across the document suite; any change requires a change request under
+**Version 3.0 records the 16 November 2026 revisions.** Version 2.0 resolved the 22 stakeholder questions raised in
+the discovery report (Section 14, Groups A–G) at the values in Section 3. Version 3.0 applies the sponsor's later
+revisions: commission raised to **25%**, **Paystack** selected as primary provider, video delivery split between
+YouTube (free/preview) and a protected provider (paid), and background jobs implemented as a Postgres outbox with a
+scheduled worker. All values remain binding; any change requires a change request under
 [SN-CR-REG-001](CHANGE-REQUEST-REGISTER.md).
 
 ---
@@ -47,7 +49,7 @@ These values are binding for all documentation and all releases unless changed b
 | 1 | Product name and parent company | **SkillNation**, owned and operated by **Kalix Digital Solutions** | SN-DEC-A1 |
 | 2 | Registration and pricing model | **Free registration**; learners pay only for premium courses | SN-DEC-A2 |
 | 3 | Instructor fees | **No** instructor registration or subscription fee | SN-DEC-A3 |
-| 4 | Platform commission on instructor sales | **20%**, configurable by administrators (rate snapshot per sale) | SN-DEC-A4 |
+| 4 | Platform commission on instructor sales | **25%**, configurable by administrators (rate snapshot per sale) | SN-DEC-A4 |
 | 5 | Launch commercial model | **Individual course sales only**; subscriptions deferred to R5 | SN-DEC-A5 |
 | 6 | Preview access to referral-restricted courses | **First 2 chapters** accessible without referrals | SN-DEC-B1 |
 | 7 | Definition of a qualified referral | New account + registered via referral link + email verified + meets configured conditions; **no prior attribution**; not self | SN-DEC-B2 |
@@ -59,7 +61,7 @@ These values are binding for all documentation and all releases unless changed b
 | 13 | Instructor pricing | Instructors set prices **within administrator-defined bounds** | SN-DEC-C3 |
 | 14 | Course access types for instructors | **Free and paid** courses both permitted | SN-DEC-C4 |
 | 15 | Instructor analytics | **Yes** — sales (R3+), student and course performance, scoped to owned courses | SN-DEC-C5 |
-| 16 | Payment provider | **Evaluate Paystack and Flutterwave; select one primary provider for launch** | SN-DEC-D1 |
+| 16 | Payment provider | **Paystack** (selected 16 Nov 2026); Flutterwave contingency only | SN-DEC-D1 |
 | 17 | Instructor settlement period | **7 days** after verified sale before earnings become withdrawable | SN-DEC-D2 |
 | 18 | Withdrawal method and minimum | **Nigerian bank transfer**, minimum **₦5,000** | SN-DEC-D3 |
 | 19 | Administrative approval of withdrawals | **Required for every withdrawal** | SN-DEC-D4 |
@@ -79,6 +81,8 @@ These values are binding for all documentation and all releases unless changed b
 | 33 | Support ticketing system | **Deferred** — contact form and help pages at launch, revisited after R3 | SN-DEC-G3 |
 | 34 | Financial audit and approvals | **Audit logs and approval workflows required** for financial operations | SN-DEC-G4 |
 | 35 | Instructor-to-student messaging | **Deferred** beyond R4 | SN-DEC-G5 |
+| 36 | Video delivery | **YouTube (unlisted) for free and preview content; protected signed-URL provider for paid lessons**; TikTok for marketing only | SN-DEC-H1 |
+| 37 | Background job processing | **Postgres outbox table plus scheduled worker** with retries and dead-letter alerting | SN-DEC-H2 |
 
 ---
 
@@ -89,7 +93,7 @@ These values are binding for all documentation and all releases unless changed b
 | SN-DEC-A1 | Product name and parent company | SkillNation; Kalix Digital Solutions as parent | Entire suite | Approved 15 Nov 2026 |
 | SN-DEC-A2 | Registration and pricing model | Free registration; paid premium courses only | Pricing, funnel, PRD | Approved 15 Nov 2026 |
 | SN-DEC-A3 | Instructor registration or subscription fee | None | Marketplace economics | Approved 15 Nov 2026 |
-| SN-DEC-A4 | Default commission rate | 20%, administrator-configurable | Ledger, payouts, instructor terms | Approved 15 Nov 2026 |
+| SN-DEC-A4 | Default commission rate | **25%**, administrator-configurable | Ledger, payouts, instructor terms | Approved 16 Nov 2026 (revised from 20%) |
 | SN-DEC-A5 | Subscriptions in first release | Not included; deferred to R5 | Scope, pricing UI | Approved 15 Nov 2026 |
 
 ---
@@ -122,7 +126,7 @@ These values are binding for all documentation and all releases unless changed b
 
 | ID | Question | Approved value | Impact | Status |
 |---|---|---|---|---|
-| SN-DEC-D1 | Primary payment provider | Evaluate Paystack and Flutterwave in R2; select one primary provider for launch | Payment integration, fees | Approved 15 Nov 2026 — provider selection tracked as SN-CR-004 |
+| SN-DEC-D1 | Primary payment provider | **Paystack** (selected 16 Nov 2026); Flutterwave retained as contingency | Payment integration, fees | Approved 16 Nov 2026 |
 | SN-DEC-D2 | Settlement period | 7 days | Ledger settlement, cash flow | Approved 15 Nov 2026 |
 | SN-DEC-D3 | Withdrawal method and minimum | Nigerian bank transfer; ₦5,000 minimum | Payout flow | Approved 15 Nov 2026 |
 | SN-DEC-D4 | Administrative approval of withdrawals | Required for every withdrawal | Admin queue, SLAs | Approved 15 Nov 2026 |
@@ -170,7 +174,7 @@ These values are binding for all documentation and all releases unless changed b
 
 | ID | Decision | Status | Owner |
 |---|---|---|---|
-| SN-DEC-010 | Modular monolith architecture | Pending Approval — ADR-001 awaiting technical sign-off | Technical Lead |
+| SN-DEC-010 | Modular monolith architecture | Approved 16 Nov 2026 (ADR-001) | Technical Lead |
 | SN-DEC-011 | Documentation-first delivery with gate reviews | Approved | Sponsor |
 | SN-DEC-012 | Change control for all post-approval changes | Approved | Product Owner |
 | SN-DEC-013 | Quality gates block releases on S1/S2 defects | Approved | QA Lead |
@@ -183,15 +187,13 @@ These values are binding for all documentation and all releases unless changed b
 
 ## 12. ITEMS STILL OUTSTANDING (NOT STAKEHOLDER A–G DECISIONS)
 
-These are technical selections and external reviews that the approved baseline does not resolve. They are tracked
-in the [Change Request Register](CHANGE-REQUEST-REGISTER.md) and the
-[Architecture Decision Register](../03-SOFTWARE-ENGINEERING/ARCHITECTURE-DECISION-REGISTER.md).
+All architecture selections are now decided (ADR Register v2.0). What remains is onboarding and professional review.
+These tasks are tracked in the [Change Request Register](CHANGE-REQUEST-REGISTER.md).
 
 | Item | Owner | Blocking | Tracking |
 |---|---|---|---|
-| Streaming provider selection (ADR-009) | Technical Lead | R1 content load | SN-CR-002 |
-| Job processing mechanism (ADR-010) | Technical Lead | R1 email reliability | SN-CR-003 |
-| Primary payment provider selection (D1 execution) | Finance + Technical Lead | R3 live payments | SN-CR-004 |
+| Paid streaming provider account setup (ADR-009 default: Cloudflare Stream) | Technical Lead | First paid course (R3) | SN-CR-002 |
+| Paystack merchant account, KYC and settlement setup (ADR-025) | Finance + Technical Lead | R3 live payments | SN-CR-004 |
 | Legal review of terms, privacy, instructor agreement, refund policy | Legal Reviewer | Publication and launch | SN-CR-005 |
 | NDPA registration and DPO determination | Legal Reviewer | Launch compliance | Compliance Register CMP-02, CMP-03 |
 | Tax treatment of commissions and VAT | Finance Controller | R3 | Compliance Register CMP-06 |
@@ -202,14 +204,15 @@ in the [Change Request Register](CHANGE-REQUEST-REGISTER.md) and the
 
 | Status | Count |
 |---|---|
-| Approved (stakeholder Groups A–G) | 35 |
-| Approved (process decisions) | 6 |
-| Pending Approval (technical, non-stakeholder) | 1 |
+| Approved (stakeholder Groups A–G) | 37 |
+| Approved (process decisions) | 7 |
+| Pending Approval (technical, non-stakeholder) | 0 |
 | Deferred (approved deferrals G3, G5, A5, E4) | 4 |
 | Rejected | 0 |
 
-**Discovery report Section 14 status:** all 22 questions answered — 35 individual approved values recorded above,
-including the four approved deferrals.
+**Discovery report Section 14 status:** all 22 questions answered — 37 approved values recorded above, including the
+four approved deferrals and the two architecture revisions (video delivery, background jobs). No decision remains
+pending at stakeholder or architecture level.
 
 ---
 
@@ -236,6 +239,7 @@ including the four approved deferrals.
 | 15 Nov 2026 | Discovery report Group E (E1–E5) | Baseline items 21–25 | Project Sponsor | Product Owner |
 | 15 Nov 2026 | Discovery report Group F (F1–F5) | Baseline items 26–30 | Project Sponsor | Product Owner |
 | 15 Nov 2026 | Discovery report Group G (G1–G5) | Baseline items 31–35 | Project Sponsor | Product Owner |
+| 16 Nov 2026 | Revision: commission 25%, Paystack selected, ADR-009 and ADR-010 accepted | Baseline items 4, 16; new items 36–37 | Project Sponsor | Product Owner |
 
 | Name | Role | Signature | Date |
 |---|---|---|---|

@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-TD-REG-001 |
 | Title | Technical Debt Register |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -42,9 +42,9 @@ discovered later.
 
 | ID | Item | Type | Priority | Reason accepted | Repayment |
 |---|---|---|---|---|---|
-| SN-TD-001 | ADR-009 streaming provider undecided | Design | P1 | Awaiting evaluation | Decide before R1 content load |
-| SN-TD-002 | ADR-010 job mechanism undecided | Operational | P1 | Awaiting platform limit review | Decide during R1 cycle 1–2 |
-| SN-TD-003 | Single provider for payments (no dual integration) | Design | P2 | Cost and complexity | Revisit if availability issues emerge |
+| SN-TD-001 | Paid streaming provider account not yet opened (ADR-009 default: Cloudflare Stream) | Design | P2 | R1 has no paid courses, so it does not block R1 | Open account and integrate before the first paid course ships | Closed — decision made 16 Nov 2026; setup tracked in SN-CR-002 |
+| SN-TD-002 | Job processing initially limited to a single scheduled worker | Operational | P2 | Sufficient at launch volume | Replace with a managed queue behind the same interface if volume or latency demands | Closed — decision made 16 Nov 2026 (ADR-010) |
+| SN-TD-003 | Single payment provider (Paystack; Flutterwave not integrated) | Design | P2 | Cost and reconciliation complexity; port allows a second adapter | Activate the Flutterwave adapter if availability problems emerge | Accepted 16 Nov 2026 (ADR-025) |
 | SN-TD-004 | Search implemented with database trigram matching | Design | P3 | Sufficient at launch catalogue size | Revisit beyond ~5,000 courses |
 | SN-TD-005 | No native mobile app | Design | P3 | Web-first constraint | R5 candidate |
 | SN-TD-006 | Referral fraud controls partly manual | Operational | P1 | Automated detection needs data | Automate thresholds after R4 metrics |

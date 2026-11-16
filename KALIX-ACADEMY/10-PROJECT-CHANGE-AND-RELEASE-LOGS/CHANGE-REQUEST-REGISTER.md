@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-CR-REG-001 |
 | Title | Change Request Register |
-| Version | 1.1 |
+| Version | 1.3 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
@@ -64,9 +64,9 @@ relevant stakeholder decides.
 | ID | Title | Type | Description | Affected documents | Status |
 |---|---|---|---|---|---|
 | SN-CR-001 | Confirm and apply stakeholder decisions A–G | Requirement | Replace proposed defaults with approved values across PRD, payment spec, referral spec and decision register | SN-PRD-001, SN-FS-PAY-001, SN-FS-REF-001, SN-DEC-REG-001 | Closed — approved and applied 15 Nov 2026 |
-| SN-CR-002 | Select streaming provider (ADR-009) | Architecture | Record provider choice and pricing basis; update architecture and environment docs | SN-ADR-REG-001, SN-SAD-001, SN-ENV-001 | Open |
-| SN-CR-003 | Select job processing mechanism (ADR-010) | Architecture | Decide queue/scheduler approach for email, settlement and reconciliation | SN-ADR-REG-001, SN-SDD-001 | Open |
-| SN-CR-004 | Select primary payment provider (D1) | Architecture / Policy | Evaluate Paystack vs Flutterwave; record decision and fees | SN-ADR-REG-001, SN-FS-PAY-001, SN-BM-001 | Open |
+| SN-CR-002 | Select streaming provider (ADR-009) | Architecture | Record provider choice and pricing basis; update architecture and environment docs | SN-ADR-REG-001, SN-SAD-001, SN-ENV-001 | Closed — ADR-009 accepted 16 Nov 2026 (YouTube for free/preview; protected provider for paid, default Cloudflare Stream) |
+| SN-CR-003 | Select job processing mechanism (ADR-010) | Architecture | Decide queue/scheduler approach for email, settlement and reconciliation | SN-ADR-REG-001, SN-SDD-001 | Closed — ADR-010 accepted 16 Nov 2026 (Postgres outbox + scheduled worker) |
+| SN-CR-004 | Select primary payment provider (D1) | Architecture / Policy | Evaluate Paystack vs Flutterwave; record decision and fees | SN-ADR-REG-001, SN-FS-PAY-001, SN-BM-001 | Closed — **Paystack selected 16 Nov 2026** |
 | SN-CR-005 | Legal review of published policies | Policy | Review terms, privacy, instructor agreement and refund policy; complete placeholders | SN-LEG-001…004 | Open |
 | SN-CR-006 | Add support ticketing module (G3) | Scope | If approved, add specification, data model and release assignment | SN-FS-OTH-001, SN-SRS-001, SN-PRD-001 | Deferred |
 | SN-CR-007 | Enable subscriptions (A5) | Scope | If approved, extend entitlement model and pricing; significant re-plan | SN-PRD-001, SN-PSC-001, SN-DBD-001 | Deferred |
@@ -105,11 +105,11 @@ For production incidents:
 
 | Status | Count |
 |---|---|
-| Open | 4 |
-| Deferred | 4 |
+| Open | 1 |
+| Deferred | 3 |
 | Rejected | 1 |
-| Approved and applied | 1 |
-| Closed | 1 |
+| Approved and applied | 2 |
+| Closed | 3 |
 
 Note: SN-CR-004 records the *execution* of decision D1 (selecting Paystack or Flutterwave). The policy itself —
 evaluate both, launch on one primary provider — is approved and closed.
