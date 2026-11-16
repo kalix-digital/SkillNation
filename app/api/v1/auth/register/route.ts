@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { signUp } from '@/lib/auth/supabase';
 import { fail, serverError, type ApiErrorCode } from '@/lib/http/response';
+import { AUTH_RULE, clientAddress, enforceRateLimit } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,6 +32,15 @@ export async function POST(request: Request): Promise<Response> {
   if (Object.keys(fields).length > 0) {
     return fail(422, 'validation_failed', 'Please correct the highlighted fields.', fields);
   }
+
+  const limited = await enforceRateLimit(
+    [
+      { namespace: 'register:ip', subject: clientAddress(request) },
+      { namespace: 'register:account', subject: (email as string).trim().toLowerCase() },
+    ],
+    AUTH_RULE,
+  );
+  if (limited) return limited;
 
   try {
     const result = await signUp(

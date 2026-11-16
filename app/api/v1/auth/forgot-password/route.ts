@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requestPasswordReset } from '@/lib/auth/supabase';
 import { fail, serverError } from '@/lib/http/response';
+import { AUTH_RULE, clientAddress, enforceRateLimit } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,8 +19,18 @@ export async function POST(request: Request): Promise<Response> {
     return fail(422, 'validation_failed', 'Enter a valid email address.', { email: 'Invalid email.' });
   }
 
+  const normalisedEmail = email.trim().toLowerCase();
+  const limited = await enforceRateLimit(
+    [
+      { namespace: 'forgot:ip', subject: clientAddress(request) },
+      { namespace: 'forgot:account', subject: normalisedEmail },
+    ],
+    AUTH_RULE,
+  );
+  if (limited) return limited;
+
   try {
-    await requestPasswordReset(email.trim().toLowerCase());
+    await requestPasswordReset(normalisedEmail);
     return NextResponse.json({ data: { status: 'email_sent' } });
   } catch {
     return serverError();

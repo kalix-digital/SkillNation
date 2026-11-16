@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { updatePassword, verifyTokenHash } from '@/lib/auth/supabase';
 import { setSessionCookie } from '@/lib/auth/session';
 import { fail, serverError } from '@/lib/http/response';
+import { AUTH_RULE, clientAddress, enforceRateLimit } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,6 +26,14 @@ export async function POST(request: Request): Promise<Response> {
   if (Object.keys(fields).length > 0) {
     return fail(422, 'validation_failed', 'Please correct the highlighted fields.', fields);
   }
+
+  // The account is unknown until the token is verified, so this route is limited per IP
+  // (SN-API-001 s5 groups password reset with the 5 / 15 min rule).
+  const limited = await enforceRateLimit(
+    [{ namespace: 'reset:ip', subject: clientAddress(request) }],
+    AUTH_RULE,
+  );
+  if (limited) return limited;
 
   try {
     const verified = await verifyTokenHash(tokenHash as string, 'recovery');

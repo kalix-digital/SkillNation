@@ -11,6 +11,7 @@ export type Actor = {
   instructorStatus: 'pending' | 'approved' | 'rejected' | 'revoked' | null;
   displayName: string;
   bio: string | null;
+  locale: string;
   emailVerified: boolean;
 };
 
@@ -83,6 +84,8 @@ export function capabilitiesFor(roles: StaffRole[], instructorStatus: Actor['ins
 type ActorRow = {
   display_name: string | null;
   bio: string | null;
+  locale: string | null;
+  status: string | null;
   roles: StaffRole[] | null;
   instructor_status: Actor['instructorStatus'];
   email_verified_at: Date | null;
@@ -105,6 +108,9 @@ export async function getActor(request: Request): Promise<Actor | null> {
       const result = await client.query<ActorRow>(
         `select p.display_name,
                 p.bio,
+                p.locale,
+                (select a.status::text from identity.accounts a
+                  where a.id = $1) as status,
                 (select array_agg(r.role::text) from identity.role_assignments r
                   where r.account_id = $1) as roles,
                 (select ip.status::text from instructor.instructor_profiles ip
@@ -121,6 +127,11 @@ export async function getActor(request: Request): Promise<Actor | null> {
   );
 
   const row = rows[0];
+
+  // Suspended and deactivated accounts are refused everywhere, including an already-issued session
+  // (SN-FR-017, SN-SEC-003: 401/403 everywhere). Their data is retained, so nothing is deleted here.
+  if (row?.status !== 'active') return null;
+
   return {
     id: user.value.id,
     email: user.value.email,
@@ -129,6 +140,7 @@ export async function getActor(request: Request): Promise<Actor | null> {
     instructorStatus: row?.instructor_status ?? null,
     displayName: row?.display_name ?? '',
     bio: row?.bio ?? null,
+    locale: row?.locale ?? 'en-NG',
     emailVerified: row?.email_verified_at != null,
   };
 }

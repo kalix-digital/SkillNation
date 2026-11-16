@@ -18,6 +18,7 @@ export async function GET(request: Request): Promise<Response> {
           email: actor.email,
           displayName: actor.displayName,
           bio: actor.bio,
+          locale: actor.locale,
           roles: actor.roles,
           instructorStatus: actor.instructorStatus,
         },
@@ -38,13 +39,16 @@ export async function PATCH(request: Request): Promise<Response> {
     return fail(400, 'invalid_json', 'The request body is not valid JSON.');
   }
 
-  const { displayName, bio } = (body ?? {}) as Record<string, unknown>;
+  const { displayName, bio, locale } = (body ?? {}) as Record<string, unknown>;
   const fields: Record<string, string> = {};
   if (displayName !== undefined && (typeof displayName !== 'string' || displayName.trim().length < 2 || displayName.trim().length > 80)) {
     fields.displayName = 'Enter your name (2–80 characters).';
   }
   if (bio !== undefined && (typeof bio !== 'string' || bio.length > 1000)) {
     fields.bio = 'Keep your bio under 1,000 characters.';
+  }
+  if (locale !== undefined && (typeof locale !== 'string' || !/^[a-z]{2}(-[A-Z]{2})?$/.test(locale))) {
+    fields.locale = 'Choose a language tag such as en-NG.';
   }
   if (Object.keys(fields).length > 0) {
     return fail(422, 'validation_failed', 'Please correct the highlighted fields.', fields);
@@ -60,9 +64,15 @@ export async function PATCH(request: Request): Promise<Response> {
         await client.query(
           `update identity.profiles
            set display_name = coalesce($2, display_name),
-               bio = coalesce($3, bio)
+               bio = coalesce($3, bio),
+               locale = coalesce($4, locale)
            where account_id = $1`,
-          [actor.id, typeof displayName === 'string' ? displayName.trim() : null, typeof bio === 'string' ? bio : null],
+          [
+            actor.id,
+            typeof displayName === 'string' ? displayName.trim() : null,
+            typeof bio === 'string' ? bio : null,
+            typeof locale === 'string' ? locale : null,
+          ],
         );
       },
       actor.id,

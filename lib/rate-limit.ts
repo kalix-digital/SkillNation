@@ -1,0 +1,78 @@
+import { createHash } from 'node:crypto';
+import { getPool } from '@/lib/db';
+import { rateLimited } from '@/lib/http/response';
+
+/**
+ * Fixed-window rate limiting (SN-API-001 s5, SN-SEC-005).
+ *
+ * Counters live in Postgres because serverless instances share no memory. Subjects are hashed, so the
+ * table never holds an email address or an IP (SN-SEC-003: addresses are hashed for this purpose).
+ * A limiter outage fails open and is logged: refusing every sign-in because the counter table is
+ * unreachable would turn an infrastructure fault into a total authentication outage.
+ */
+
+export type RateLimitRule = { limit: number; windowSeconds: number };
+
+export type RateLimitResult = { allowed: true } | { allowed: false; retryAfterSeconds: number };
+
+export function limitBucket(namespace: string, subject: string): string {
+  return `${namespace}:${createHash('sha256').update(subject.trim().toLowerCase()).digest('hex')}`;
+}
+
+export function clientAddress(request: Request): string {
+  const forwarded = request.headers.get('x-forwarded-for');
+  const first = forwarded?.split(',')[0]?.trim();
+  if (first) return first;
+  return request.headers.get('x-real-ip')?.trim() || 'unknown';
+}
+
+export async function consumeRateLimit(bucket: string, rule: RateLimitRule): Promise<RateLimitResult> {
+  const now = Date.now();
+  const windowMs = rule.windowSeconds * 1000;
+  const windowStart = new Date(Math.floor(now / windowMs) * windowMs);
+
+  try {
+    const result = await getPool().query<{ hits: number }>(
+      `insert into ops.rate_limit_counters (bucket, window_start, hits)
+       values ($1, $2, 1)
+       on conflict (bucket, window_start) do update
+         set hits = ops.rate_limit_counters.hits + 1
+       returning hits`,
+      [bucket, windowStart.toISOString()],
+    );
+
+    const hits = result.rows[0]?.hits ?? 1;
+    if (hits > rule.limit) {
+      const retryAfterSeconds = Math.max(1, Math.ceil((windowStart.getTime() + windowMs - now) / 1000));
+      return { allowed: false, retryAfterSeconds };
+    }
+    return { allowed: true };
+  } catch (error) {
+    console.error('[rate-limit] counter unavailable:', error instanceof Error ? error.message : 'unknown error');
+    return { allowed: true };
+  }
+}
+
+/**
+ * Applies the same rule to every supplied subject and answers the first refusal.
+ * Returns null when the request may proceed.
+ */
+export async function enforceRateLimit(
+  subjects: { namespace: string; subject: string }[],
+  rule: RateLimitRule,
+): Promise<Response | null> {
+  const results = await Promise.all(
+    subjects.map(({ namespace, subject }) => consumeRateLimit(limitBucket(namespace, subject), rule)),
+  );
+
+  for (const result of results) {
+    if (!result.allowed) return rateLimited(result.retryAfterSeconds);
+  }
+  return null;
+}
+
+/** SN-API-001 s5: registration, login and password reset — 5 per 15 minutes per IP and per account. */
+export const AUTH_RULE: RateLimitRule = { limit: 5, windowSeconds: 15 * 60 };
+
+/** SN-API-001 s5: verification resend — 3 per hour per account. */
+export const RESEND_RULE: RateLimitRule = { limit: 3, windowSeconds: 60 * 60 };

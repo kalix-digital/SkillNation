@@ -620,4 +620,84 @@ select public.assert_true(
   (select length(recipient_hash) from notify.email_deliveries where template = 'enrolment_confirmed@1') = 64,
   'the queue stores a digest rather than an address');
 
+-- -------------------------------- identity hardening: states, grants, export (0019)
+-- SN-FR-017/SN-BR-106: a suspended account keeps its data but cannot act, and must not be able to
+-- lift its own suspension. SN-FS-SM-F13: export requests are recorded by the service, readable by
+-- their owner only.
+
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-000000000007', 'suspended@example.test');
+insert into identity.accounts (id, email, status)
+values ('00000000-0000-0000-0000-000000000007', 'suspended@example.test', 'suspended')
+on conflict (id) do update set status = 'suspended';
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000007';
+
+with changed as (
+  update identity.accounts set status = 'active'
+  where id = '00000000-0000-0000-0000-000000000007'
+  returning 1
+)
+select public.assert_true(
+  (select count(*) from changed) = 0,
+  'a suspended account cannot reactivate itself');
+
+do $$
+begin
+  begin
+    update identity.accounts set email = 'attacker@example.test'
+    where id = '00000000-0000-0000-0000-000000000007';
+    raise exception 'ASSERT FAILED: an account could rewrite its own email';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+
+select public.assert_true(
+  (select count(*) from identity.data_export_requests) = 0,
+  'export history is empty before any request');
+
+do $$
+begin
+  begin
+    insert into identity.data_export_requests (account_id)
+    values ('00000000-0000-0000-0000-000000000007');
+    raise exception 'ASSERT FAILED: a learner could record their own export request';
+  exception when insufficient_privilege then
+    null;
+  end;
+  begin
+    perform 1 from ops.rate_limit_counters;
+    raise exception 'ASSERT FAILED: rate-limit counters are readable by a client role';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+
+reset role;
+
+-- Staff still change account state through the admin policy and the narrowed column grant.
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000004';
+
+with changed as (
+  update identity.accounts set status = 'suspended'
+  where id = '00000000-0000-0000-0000-000000000001'
+  returning 1
+)
+select public.assert_true(
+  (select count(*) from changed) = 1,
+  'an admin can suspend an account');
+
+reset role;
+
+select public.assert_true(
+  (select status::text from identity.accounts
+    where id = '00000000-0000-0000-0000-000000000001') = 'suspended',
+  'the suspension is persisted');
+
+update identity.accounts set status = 'active'
+where id = '00000000-0000-0000-0000-000000000001';
+
 select 'RLS smoke test passed' as result;

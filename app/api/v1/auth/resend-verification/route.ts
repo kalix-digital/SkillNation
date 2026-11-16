@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { resendVerification } from '@/lib/auth/supabase';
 import { fail, serverError } from '@/lib/http/response';
+import { RESEND_RULE, enforceRateLimit } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,8 +19,16 @@ export async function POST(request: Request): Promise<Response> {
     return fail(422, 'validation_failed', 'Enter a valid email address.', { email: 'Invalid email.' });
   }
 
+  const normalisedEmail = email.trim().toLowerCase();
+  // SN-API-001 s5: 3 per hour per account. Counted before the provider call, and neutral either way.
+  const limited = await enforceRateLimit(
+    [{ namespace: 'resend:account', subject: normalisedEmail }],
+    RESEND_RULE,
+  );
+  if (limited) return limited;
+
   try {
-    const result = await resendVerification(email.trim().toLowerCase());
+    const result = await resendVerification(normalisedEmail);
     if (!result.ok && result.error.code === 'rate_limited') {
       return fail(429, 'rate_limited', result.error.message);
     }

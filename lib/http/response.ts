@@ -43,6 +43,25 @@ export function serverError(): Response {
   return fail(500, 'internal_error', 'Something went wrong. Please try again.');
 }
 
+/** 429 with a Retry-After header (SN-API-001 s5). */
+export function rateLimited(retryAfterSeconds: number): Response {
+  const seconds = Math.max(1, Math.ceil(retryAfterSeconds));
+  return Response.json(
+    {
+      error: {
+        code: 'rate_limited',
+        message:
+          seconds >= 3600
+            ? `Too many requests. Try again in ${Math.ceil(seconds / 3600)} hour(s).`
+            : `Too many requests. Try again in ${Math.max(1, Math.ceil(seconds / 60))} minute(s).`,
+        fields: {},
+        correlationId: randomUUID(),
+      },
+    },
+    { status: 429, headers: { 'Retry-After': String(seconds) } },
+  );
+}
+
 /**
  * Maps a use-case failure onto the shared envelope (SN-API-001 s2.1). Domain refusals that are
  * really about the resource's state — a published course whose curriculum is frozen — answer 409,

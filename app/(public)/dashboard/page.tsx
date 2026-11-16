@@ -40,7 +40,12 @@ export default async function DashboardPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-6 py-10">
-      <h1 className="text-3xl font-semibold tracking-tight">Hi, {actor.displayName || 'learner'}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-3xl font-semibold tracking-tight">Hi, {actor.displayName || 'learner'}</h1>
+        <Link className="btn-ghost !py-2" href="/profile">
+          Profile and settings
+        </Link>
+      </div>
 
       {!actor.emailVerified && (
         <p

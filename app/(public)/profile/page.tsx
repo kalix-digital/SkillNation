@@ -1,0 +1,53 @@
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { ExportPanel } from '@/components/profile/export-panel';
+import { PasswordForm } from '@/components/profile/password-form';
+import { ProfileForm } from '@/components/profile/profile-form';
+import { getPageActor } from '@/lib/auth/page-actor';
+
+/** Profile and settings (SN-UIS-001 s5: display name, bio, avatar, password change). */
+export const dynamic = 'force-dynamic';
+
+export default async function ProfilePage() {
+  const actor = await getPageActor();
+  if (!actor) redirect('/login?next=/profile');
+
+  const initials = (actor.displayName || actor.email)
+    .split(/\s+/)
+    .map((part) => part[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+
+  return (
+    <main className="mx-auto max-w-2xl px-6 py-10">
+      <Link className="text-sm text-ink-secondary hover:text-ink-primary" href="/dashboard">
+        ← Back to dashboard
+      </Link>
+      <h1 className="mt-4 text-3xl font-semibold tracking-tight">Profile and settings</h1>
+
+      <section className="mt-6 flex items-center gap-4 rounded-card border border-surface-line bg-surface-raised p-6">
+        <div
+          aria-hidden="true"
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-ember-from text-lg font-semibold text-white"
+        >
+          {initials || 'SN'}
+        </div>
+        <div>
+          <p className="text-sm font-medium">{actor.email}</p>
+          <p className="mt-1 text-xs text-ink-muted">
+            {actor.emailVerified ? 'Email verified' : 'Email not verified'}
+          </p>
+          {/* Avatar uploads need object storage, which arrives with the media increment. */}
+        </div>
+      </section>
+
+      <ProfileForm initialDisplayName={actor.displayName} initialBio={actor.bio ?? ''} initialLocale={actor.locale} />
+
+      <PasswordForm />
+
+      <ExportPanel />
+    </main>
+  );
+}
