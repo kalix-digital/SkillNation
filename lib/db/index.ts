@@ -1,4 +1,4 @@
-import { Pool, type PoolClient } from 'pg';
+import { Pool, type PoolClient, type PoolConfig } from 'pg';
 
 /**
  * Database access (SN-SDD-001 s2, s16).
@@ -27,9 +27,57 @@ function connectionString(): string {
   return url;
 }
 
+function sslMode(url: string): string | null {
+  const query = url.indexOf('?');
+  if (query === -1) return null;
+  for (const pair of url.slice(query + 1).split('&')) {
+    const equals = pair.indexOf('=');
+    const key = equals === -1 ? pair : pair.slice(0, equals);
+    if (key.toLowerCase() === 'sslmode') {
+      return (equals === -1 ? '' : pair.slice(equals + 1)).toLowerCase();
+    }
+  }
+  return null;
+}
+
+function withoutSslMode(url: string): string {
+  const query = url.indexOf('?');
+  if (query === -1) return url;
+  const params = url
+    .slice(query + 1)
+    .split('&')
+    .filter((pair) => !/^sslmode=/i.test(pair));
+  return params.length > 0 ? `${url.slice(0, query)}?${params.join('&')}` : url.slice(0, query);
+}
+
+/**
+ * Connection options, with TLS settled here rather than left to the connection string.
+ *
+ * node-postgres 8 resolves `sslmode=require` to `verify-full`, and Supabase presents a
+ * certificate chain that Node does not trust, so a Supabase connection string copied from the
+ * dashboard fails the handshake with `SELF_SIGNED_CERT_IN_CHAIN` before authentication. Passing
+ * `ssl` as an option does not help: the parsed parameter wins. The mode is therefore removed from
+ * the string and TLS is configured directly — still encrypted, but without a CA check the server
+ * cannot satisfy. A hosted URL carries no mode by default, which would otherwise connect in the
+ * clear and put the database password on the wire.
+ *
+ * `sslmode=verify-full` is honoured untouched, `disable` is left alone, and a local URL keeps its
+ * existing behaviour so development against a socket or a local server is unchanged.
+ */
+function poolConfig(url: string): PoolConfig {
+  const mode = sslMode(url);
+  const hosted = /\.supabase\.(co|com)([:/]|$)/i.test(url);
+
+  if (mode === 'verify-full' || mode === 'disable' || (!mode && !hosted)) {
+    return { connectionString: url };
+  }
+
+  return { connectionString: withoutSslMode(url), ssl: { rejectUnauthorized: false } };
+}
+
 export function getPool(): Pool {
   if (!pool) {
-    pool = new Pool({ connectionString: connectionString(), max: 5, idleTimeoutMillis: 10_000 });
+    pool = new Pool({ ...poolConfig(connectionString()), max: 5, idleTimeoutMillis: 10_000 });
   }
   return pool;
 }
