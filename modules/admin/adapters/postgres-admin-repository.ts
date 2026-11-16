@@ -7,6 +7,7 @@ import type {
   AdminUser,
   AuditEntry,
   CourseLifecycle,
+  OperationalMetrics,
 } from '../domain/admin';
 import type { AdminRepository, AuditQuery, CoursesQuery, UsersQuery } from '../ports/admin-repository';
 
@@ -336,6 +337,39 @@ export const postgresAdminRepository: AdminRepository = {
                 (select count(*) from catalogue.categories)::int as categories`,
       );
       return result.rows[0]!;
+    }, actorId);
+  },
+
+  async operationalMetrics(actorId: string): Promise<OperationalMetrics> {
+    return readAs('authenticated', async (client) => {
+      const result = await client.query<{
+        accounts: number;
+        enrolments: number;
+        completions: number;
+        registrations_7: number;
+        enrolments_7: number;
+        completions_7: number;
+        registrations_30: number;
+        enrolments_30: number;
+        completions_30: number;
+      }>(
+        `select
+           (select count(*) from identity.accounts)::int as accounts,
+           (select count(*) from enrolment.enrolments where status <> 'cancelled')::int as enrolments,
+           (select count(*) from enrolment.enrolments where completed_at is not null)::int as completions,
+           (select count(*) from identity.accounts where created_at >= now() - interval '7 days')::int as registrations_7,
+           (select count(*) from enrolment.enrolments where status <> 'cancelled' and enrolled_at >= now() - interval '7 days')::int as enrolments_7,
+           (select count(*) from enrolment.enrolments where completed_at >= now() - interval '7 days')::int as completions_7,
+           (select count(*) from identity.accounts where created_at >= now() - interval '30 days')::int as registrations_30,
+           (select count(*) from enrolment.enrolments where status <> 'cancelled' and enrolled_at >= now() - interval '30 days')::int as enrolments_30,
+           (select count(*) from enrolment.enrolments where completed_at >= now() - interval '30 days')::int as completions_30`,
+      );
+      const row = result.rows[0]!;
+      return {
+        totals: { accounts: row.accounts, enrolments: row.enrolments, completions: row.completions },
+        last7Days: { registrations: row.registrations_7, enrolments: row.enrolments_7, completions: row.completions_7 },
+        last30Days: { registrations: row.registrations_30, enrolments: row.enrolments_30, completions: row.completions_30 },
+      };
     }, actorId);
   },
 };

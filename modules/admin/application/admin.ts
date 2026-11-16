@@ -162,3 +162,8 @@ export async function listAudit(actorId: string, query: {
 export async function dashboardCounts(actorId: string) {
   return postgresAdminRepository.counts(actorId);
 }
+
+/** Basic operational reporting (SN-FR-148, SN-FR-151 R1). */
+export async function operationalMetrics(actorId: string) {
+  return postgresAdminRepository.operationalMetrics(actorId);
+}

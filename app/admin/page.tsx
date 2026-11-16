@@ -1,17 +1,18 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getPageActor } from '@/lib/auth/page-actor';
-import { dashboardCounts, listAudit } from '@/modules/admin';
+import { dashboardCounts, listAudit, operationalMetrics } from '@/modules/admin';
 
-/** Overview (SN-FS-ADM-F01…F03). Financial tiles arrive with R3. */
+/** Overview and basic operational reporting (SN-FS-ADM-F01…F03, SN-FR-148, SN-FR-151 R1). */
 export const dynamic = 'force-dynamic';
 
 export default async function AdminOverviewPage() {
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/admin');
 
-  const [counts, recent] = await Promise.all([
+  const [counts, metrics, recent] = await Promise.all([
     dashboardCounts(actor.id),
+    operationalMetrics(actor.id),
     listAudit(actor.id, { limit: '8' }),
   ]);
 
@@ -21,6 +22,12 @@ export default async function AdminOverviewPage() {
     { label: 'Courses', value: counts.courses, href: '/admin/courses' },
     { label: 'Published', value: counts.published, href: '/admin/courses?lifecycle=published' },
     { label: 'Categories', value: counts.categories, href: '/admin/categories' },
+  ];
+
+  const rows = [
+    { label: 'Registrations', total: metrics.totals.accounts, days7: metrics.last7Days.registrations, days30: metrics.last30Days.registrations },
+    { label: 'Enrolments', total: metrics.totals.enrolments, days7: metrics.last7Days.enrolments, days30: metrics.last30Days.enrolments },
+    { label: 'Completions', total: metrics.totals.completions, days7: metrics.last7Days.completions, days30: metrics.last30Days.completions },
   ];
 
   return (
@@ -37,6 +44,35 @@ export default async function AdminOverviewPage() {
           </li>
         ))}
       </ul>
+
+      <section className="mt-12">
+        <h2 className="text-lg font-semibold">Operational reporting</h2>
+        <p className="mt-1 text-sm text-ink-secondary">
+          Registrations, enrolments and course completions from source records. Revenue and payouts arrive with payments in R3.
+        </p>
+        <div className="mt-4 overflow-x-auto rounded-card border border-surface-line">
+          <table className="min-w-full text-left text-sm">
+            <thead className="bg-surface-muted text-ink-secondary">
+              <tr>
+                <th className="px-4 py-3 font-medium">Metric</th>
+                <th className="px-4 py-3 font-medium">Last 7 days</th>
+                <th className="px-4 py-3 font-medium">Last 30 days</th>
+                <th className="px-4 py-3 font-medium">All time</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-surface-line">
+              {rows.map((row) => (
+                <tr key={row.label}>
+                  <td className="px-4 py-3 font-medium">{row.label}</td>
+                  <td className="px-4 py-3">{row.days7}</td>
+                  <td className="px-4 py-3">{row.days30}</td>
+                  <td className="px-4 py-3">{row.total}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       <section className="mt-12">
         <h2 className="text-lg font-semibold">Recent privileged activity</h2>

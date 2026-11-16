@@ -51,3 +51,20 @@ export type AdminFailure =
   | 'invalid_transition';
 
 export type AdminResult<T> = { ok: true; value: T } | { ok: false; code: AdminFailure; message?: string };
+
+export type OperationalPeriod = {
+  registrations: number;
+  enrolments: number;
+  completions: number;
+};
+
+/** Basic operational reporting (SN-FR-148, SN-FR-151 R1): source-table counts for the admin console. */
+export type OperationalMetrics = {
+  totals: {
+    accounts: number;
+    enrolments: number;
+    completions: number;
+  };
+  last7Days: OperationalPeriod;
+  last30Days: OperationalPeriod;
+};

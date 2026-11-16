@@ -5,6 +5,7 @@ export {
   listCategories,
   listCourses,
   listUsers,
+  operationalMetrics,
   setCourseLifecycle,
   setUserStatus,
   updateCategory,

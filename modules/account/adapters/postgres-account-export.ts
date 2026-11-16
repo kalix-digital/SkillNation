@@ -3,8 +3,6 @@ import type { AccountExport, ExportedEnrolment } from '../domain/account-export'
 
 /** Reads the learner's own rows through RLS and records the export request (SN-FS-SM-F13). */
 
-const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
-
 type ProfileRow = {
   display_name: string | null;
   bio: string | null;
@@ -132,26 +130,41 @@ export async function collectExport(accountId: string, email: string): Promise<A
   );
 }
 
-/** Seconds until the learner may export again, or null when they may export now (one per 24 h). */
-export async function exportCooldownSeconds(accountId: string): Promise<number | null> {
-  const result = await getPool().query<{ requested_at: Date }>(
+export type ExportReservation =
+  | { ok: true }
+  | { ok: false; retryAfterSeconds: number };
+
+/**
+ * Atomically reserves the learner's 24-hour export window (SN-FS-SM-F13).
+ *
+ * A conditional insert records the request only when none exists in the last 24 hours, so concurrent
+ * requests cannot both pass the check. The reservation is committed before the export is built: a later
+ * collection failure consumes the window, which is preferable to issuing two exports.
+ */
+export async function reserveExport(accountId: string): Promise<ExportReservation> {
+  const pool = getPool();
+
+  const reserved = await pool.query<{ requested_at: Date }>(
+    `insert into identity.data_export_requests (account_id, format)
+     select $1, 'json'
+     where not exists (
+       select 1 from identity.data_export_requests
+       where account_id = $1 and requested_at > now() - interval '24 hours'
+     )
+     returning requested_at`,
+    [accountId],
+  );
+
+  if (reserved.rows[0]) return { ok: true };
+
+  const latest = await pool.query<{ requested_at: Date }>(
     `select requested_at from identity.data_export_requests
      where account_id = $1
      order by requested_at desc
      limit 1`,
     [accountId],
   );
-
-  const last = result.rows[0]?.requested_at;
-  if (!last) return null;
-
-  const remaining = TWENTY_FOUR_HOURS_MS - (Date.now() - last.getTime());
-  return remaining > 0 ? Math.ceil(remaining / 1000) : null;
-}
-
-export async function recordExportRequest(accountId: string): Promise<void> {
-  await getPool().query(
-    `insert into identity.data_export_requests (account_id, format) values ($1, 'json')`,
-    [accountId],
-  );
+  const last = latest.rows[0]?.requested_at;
+  const remainingMs = last ? last.getTime() + 24 * 60 * 60 * 1000 - Date.now() : 1000;
+  return { ok: false, retryAfterSeconds: Math.max(1, Math.ceil(remainingMs / 1000)) };
 }

@@ -32,6 +32,11 @@ export async function consumeRateLimit(bucket: string, rule: RateLimitRule): Pro
   const windowStart = new Date(Math.floor(now / windowMs) * windowMs);
 
   try {
+    // Drop windows older than a day so the counter table stays bounded (max live window is 1 hour).
+    await getPool().query(
+      `delete from ops.rate_limit_counters where window_start < now() - interval '24 hours'`,
+    );
+
     const result = await getPool().query<{ hits: number }>(
       `insert into ops.rate_limit_counters (bucket, window_start, hits)
        values ($1, $2, 1)

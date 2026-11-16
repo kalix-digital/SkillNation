@@ -5,6 +5,7 @@ import type {
   AdminUser,
   AuditEntry,
   CourseLifecycle,
+  OperationalMetrics,
 } from '../domain/admin';
 
 export type UsersQuery = { search?: string | null; limit?: number };
@@ -46,4 +47,5 @@ export interface AdminRepository {
   ): Promise<{ id: string } | null>;
   listAudit(actorId: string, query: AuditQuery): Promise<AuditEntry[]>;
   counts(actorId: string): Promise<{ accounts: number; courses: number; published: number; enrolments: number; categories: number }>;
+  operationalMetrics(actorId: string): Promise<OperationalMetrics>;
 }
