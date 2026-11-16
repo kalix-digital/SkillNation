@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { NotificationBell } from '@/components/notifications/bell';
 
 /** Marketing shell (SN-UIS-001 s2.1). Authenticated states arrive with the identity flow. */
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
@@ -14,9 +15,12 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             <Link className="transition-colors hover:text-ink-primary" href="/courses">Courses</Link>
             <Link className="transition-colors hover:text-ink-primary" href="/courses?price=free">Free courses</Link>
           </nav>
-          <Link href="/courses" className="btn-primary !px-5 !py-2.5">
-            Start learning
-          </Link>
+          <div className="flex items-center gap-3">
+            <NotificationBell />
+            <Link href="/courses" className="btn-primary !px-5 !py-2.5">
+              Start learning
+            </Link>
+          </div>
         </div>
       </header>
 

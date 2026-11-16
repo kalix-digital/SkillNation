@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { CourseCard } from '@/components/catalogue/course-card';
 import { ProgressBar } from '@/components/learning/progress-bar';
+import { NotificationList } from '@/components/notifications/list';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { listCourses } from '@/modules/catalogue';
 import { listMyEnrolments, type EnrolmentSummary } from '@/modules/enrolment';
@@ -117,6 +118,8 @@ export default async function DashboardPage() {
           </ul>
         </section>
       )}
+
+      <NotificationList />
 
       {recommendations.length > 0 && (
         <section className="mt-12">
