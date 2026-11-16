@@ -236,4 +236,195 @@ select public.assert_true(
   (select title from catalogue.courses where id = '00000000-0000-0000-0000-0000000000c1') = 'Paid Course',
   'course title unchanged after denied update');
 
+-- ---------------------------------------- enrolment and progress (migration 0014)
+-- Fixtures are added after the count assertions above so those expectations still hold.
+
+insert into catalogue.courses
+  (id, slug, title, category_id, owner_type, access_type, lifecycle_state, moderation_state, published_at)
+select '00000000-0000-0000-0000-0000000000c3', 'smoke-free-course', 'Smoke Free Course',
+       c.id, 'platform', 'free', 'published', 'approved', now()
+from catalogue.categories c where c.slug = 'web-development';
+
+insert into catalogue.chapters (id, course_id, title, position, is_preview)
+values ('00000000-0000-0000-0000-0000000000d3', '00000000-0000-0000-0000-0000000000c3',
+        'Free chapter', 1, false);
+
+insert into catalogue.lessons
+  (id, chapter_id, course_id, title, lesson_type, position, media_source, duration_seconds)
+values
+  ('00000000-0000-0000-0000-0000000000e3', '00000000-0000-0000-0000-0000000000d3',
+   '00000000-0000-0000-0000-0000000000c3', 'Free lesson one', 'video', 1, null, 60),
+  ('00000000-0000-0000-0000-0000000000e4', '00000000-0000-0000-0000-0000000000d3',
+   '00000000-0000-0000-0000-0000000000c3', 'Free lesson two', 'video', 2, null, 60);
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+
+-- SN-FS-SM-F02: enrolment and entitlement are created together, by the function, for the caller.
+select public.assert_true(
+  (select already_enrolled from enrolment.enrol_free('00000000-0000-0000-0000-0000000000c3')) is false,
+  'first enrol reports a new enrolment');
+select public.assert_true(
+  (select count(*) from enrolment.enrolments
+    where account_id = auth.uid() and course_id = '00000000-0000-0000-0000-0000000000c3') = 1,
+  'enrol creates exactly one enrolment');
+select public.assert_true(
+  (select count(*) from enrolment.entitlements
+    where account_id = auth.uid()
+      and course_id = '00000000-0000-0000-0000-0000000000c3'
+      and revoked_at is null) = 1,
+  'enrol creates the matching entitlement');
+
+-- SN-FS-SM s7 / SN-TEST-061: a repeat enrol is idempotent, not a conflict.
+select public.assert_true(
+  (select already_enrolled from enrolment.enrol_free('00000000-0000-0000-0000-0000000000c3')) is true,
+  'repeat enrol reports the existing enrolment');
+select public.assert_true(
+  (select count(*) from enrolment.enrolments
+    where account_id = auth.uid() and course_id = '00000000-0000-0000-0000-0000000000c3') = 1,
+  'repeat enrol creates no second enrolment');
+select public.assert_true(
+  (select count(*) from enrolment.entitlements
+    where account_id = auth.uid()
+      and course_id = '00000000-0000-0000-0000-0000000000c3'
+      and revoked_at is null) = 1,
+  'repeat enrol creates no second entitlement');
+
+-- Paid courses need a purchase; draft courses are not open. Both are refused inside the function.
+do $$
+begin
+  begin
+    perform * from enrolment.enrol_free('00000000-0000-0000-0000-0000000000c1');
+    raise exception 'ASSERT FAILED: enrolled in a paid course without purchase';
+  exception when insufficient_privilege then
+    null;
+  end;
+  begin
+    perform * from enrolment.enrol_free('00000000-0000-0000-0000-0000000000c2');
+    raise exception 'ASSERT FAILED: enrolled in an unpublished course';
+  exception when raise_exception then
+    null;
+  end;
+end $$;
+
+-- SN-FS-SM s11: position writes are cheap and never recompute the projection.
+select pg_sleep(0.02);
+select updated_at as baseline_at, percent as baseline_percent
+from enrolment.course_progress
+where account_id = auth.uid() and course_id = '00000000-0000-0000-0000-0000000000c3'
+\gset
+
+insert into enrolment.lesson_progress (account_id, lesson_id, course_id, position_seconds)
+values (auth.uid(), '00000000-0000-0000-0000-0000000000e3',
+        '00000000-0000-0000-0000-0000000000c3', 15);
+
+select public.assert_true(
+  (select updated_at from enrolment.course_progress
+    where account_id = auth.uid() and course_id = '00000000-0000-0000-0000-0000000000c3')
+    = :'baseline_at'::timestamptz,
+  'first position save on an incomplete lesson does not recompute progress');
+select public.assert_true(
+  (select percent from enrolment.course_progress
+    where account_id = auth.uid() and course_id = '00000000-0000-0000-0000-0000000000c3')
+    = :'baseline_percent'::int,
+  'position save leaves the percentage unchanged');
+
+update enrolment.lesson_progress set position_seconds = 45
+where account_id = auth.uid() and lesson_id = '00000000-0000-0000-0000-0000000000e3';
+
+select public.assert_true(
+  (select updated_at from enrolment.course_progress
+    where account_id = auth.uid() and course_id = '00000000-0000-0000-0000-0000000000c3')
+    = :'baseline_at'::timestamptz,
+  'later position writes do not recompute progress');
+
+-- Completion is the one write that must recompute.
+update enrolment.lesson_progress set completed_at = now()
+where account_id = auth.uid() and lesson_id = '00000000-0000-0000-0000-0000000000e3';
+
+select public.assert_true(
+  (select percent from enrolment.course_progress
+    where account_id = auth.uid() and course_id = '00000000-0000-0000-0000-0000000000c3') = 50,
+  'completing one of two lessons recomputes progress to 50 percent');
+
+select updated_at as complete_at
+from enrolment.course_progress
+where account_id = auth.uid() and course_id = '00000000-0000-0000-0000-0000000000c3'
+\gset
+
+select public.assert_true(
+  :'complete_at'::timestamptz is distinct from :'baseline_at'::timestamptz,
+  'completion refreshes the projection timestamp');
+
+update enrolment.lesson_progress set position_seconds = 90
+where account_id = auth.uid() and lesson_id = '00000000-0000-0000-0000-0000000000e3';
+
+select public.assert_true(
+  (select updated_at from enrolment.course_progress
+    where account_id = auth.uid() and course_id = '00000000-0000-0000-0000-0000000000c3')
+    = :'complete_at'::timestamptz,
+  'position write after completion does not recompute progress');
+select public.assert_true(
+  (select percent from enrolment.course_progress
+    where account_id = auth.uid() and course_id = '00000000-0000-0000-0000-0000000000c3') = 50,
+  'position write after completion leaves the percentage unchanged');
+
+reset role;
+
+-- ------------------------------- suspended account and cascade delete (0014)
+insert into auth.users (id, email)
+values ('00000000-0000-0000-0000-000000000005', 'cascade@example.test');
+select public.assert_true(
+  (select count(*) from identity.accounts where id = '00000000-0000-0000-0000-000000000005') = 1,
+  'account provisioned for the cascade test');
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000005';
+
+select public.assert_true(
+  (select already_enrolled from enrolment.enrol_free('00000000-0000-0000-0000-0000000000c3')) is false,
+  'second learner enrols in the free course');
+insert into enrolment.lesson_progress (account_id, lesson_id, course_id, completed_at, position_seconds)
+values (auth.uid(), '00000000-0000-0000-0000-0000000000e4',
+        '00000000-0000-0000-0000-0000000000c3', now(), 12);
+
+reset role;
+
+-- SN-BR-106: a suspended account cannot enrol.
+update identity.accounts set status = 'suspended'
+where id = '00000000-0000-0000-0000-000000000005';
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000005';
+do $$
+begin
+  begin
+    perform * from enrolment.enrol_free('00000000-0000-0000-0000-0000000000c3');
+    raise exception 'ASSERT FAILED: a suspended account could enrol';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+reset role;
+
+-- Deleting the account must cascade cleanly: the progress trigger runs after the parent row is
+-- gone and must not try to write a projection for a missing account.
+delete from auth.users where id = '00000000-0000-0000-0000-000000000005';
+
+select public.assert_true(
+  (select count(*) from identity.accounts where id = '00000000-0000-0000-0000-000000000005') = 0,
+  'account delete cascades to identity.accounts');
+select public.assert_true(
+  (select count(*) from enrolment.enrolments
+    where account_id = '00000000-0000-0000-0000-000000000005') = 0,
+  'account delete cascades to enrolments');
+select public.assert_true(
+  (select count(*) from enrolment.lesson_progress
+    where account_id = '00000000-0000-0000-0000-000000000005') = 0,
+  'account delete cascades to lesson progress');
+select public.assert_true(
+  (select count(*) from enrolment.course_progress
+    where account_id = '00000000-0000-0000-0000-000000000005') = 0,
+  'account delete cascades to course progress without a foreign key error');
+
 select 'RLS smoke test passed' as result;
