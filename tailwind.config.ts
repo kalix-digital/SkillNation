@@ -6,7 +6,7 @@ import type { Config } from 'tailwindcss';
  * and the four category gradients.
  */
 const config: Config = {
-  content: ['./src/**/*.{ts,tsx,mdx}'],
+  content: ['./app/**/*.{ts,tsx,mdx}', './components/**/*.{ts,tsx}', './modules/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {

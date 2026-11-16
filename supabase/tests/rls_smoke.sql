@@ -104,9 +104,20 @@ set role anon;
 select public.assert_true(
   (select count(*) from catalogue.courses) = 1,
   'anonymous sees exactly the published course');
+-- Anonymous sees every lesson *title* for the curriculum, but no content columns (migration 0012).
 select public.assert_true(
-  (select count(*) from catalogue.lessons) = 1,
-  'anonymous sees only the preview lesson of a published paid course');
+  (select count(*) from catalogue.lessons) = 2,
+  'anonymous sees lesson metadata for a published course');
+
+do $$
+begin
+  begin
+    perform body_markdown from catalogue.lessons limit 1;
+    raise exception 'ASSERT FAILED: anonymous could read lesson bodies';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
 -- Anonymous has no grant on the enrolment schema at all: the stronger outcome.
 do $$
 begin

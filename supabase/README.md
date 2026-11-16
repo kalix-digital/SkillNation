@@ -17,9 +17,9 @@ Do not paste migration SQL into the dashboard editor. The CLI records each appli
 
 ## History status
 
-Migrations `20261116090000`–`20261116090009` were applied on 16 November 2026 and then recorded in
+Every migration in this folder is applied to the hosted project and recorded in
 `supabase_migrations.schema_migrations`, so `supabase migration list` reports local and remote in
-parity. Nothing is pending; the next `db push` will apply only new files.
+parity. Nothing is pending; the next `db push` applies only new files.
 
 ## Local verification
 

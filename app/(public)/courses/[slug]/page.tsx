@@ -1,0 +1,137 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { getCourseBySlug, type CurriculumChapter } from '@/modules/catalogue';
+import { formatDuration, formatMoney } from '@/lib/money';
+
+/** Course detail (SN-UIS-001 s3.3, SN-WF-001 s4). Lesson content is gated server-side. */
+export const dynamic = 'force-dynamic';
+
+function LockIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4 text-ink-muted" fill="currentColor">
+      <path d="M10 1a4 4 0 0 0-4 4v2H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-1V5a4 4 0 0 0-4-4Zm-2 6V5a2 2 0 1 1 4 0v2H8Z" />
+    </svg>
+  );
+}
+
+function Curriculum({ chapters }: { chapters: CurriculumChapter[] }) {
+  return (
+    <div className="mt-4 space-y-3">
+      {chapters.map((chapter) => (
+        <details
+          key={chapter.id}
+          open={chapter.position === 1}
+          className="rounded-card border border-surface-line bg-surface-raised p-4"
+        >
+          <summary className="cursor-pointer text-sm font-semibold text-ink-primary">
+            Chapter {chapter.position} · {chapter.title}
+            <span className="ml-2 font-normal text-ink-muted">({chapter.lessons.length})</span>
+          </summary>
+          <ul className="mt-3 space-y-2">
+            {chapter.lessons.map((lesson) => (
+              <li key={lesson.id} className="flex items-center justify-between gap-3 text-sm">
+                <span className="flex items-center gap-2 text-ink-secondary">
+                  {lesson.locked ? <LockIcon /> : null}
+                  <span className={lesson.locked ? 'text-ink-muted' : 'text-ink-primary'}>
+                    {lesson.title}
+                  </span>
+                  {lesson.isPreview && (
+                    <span className="rounded-full bg-ember-from/15 px-2 py-0.5 text-[11px] uppercase tracking-wide text-ember-from">
+                      Preview
+                    </span>
+                  )}
+                </span>
+                <span className="text-xs text-ink-muted">
+                  {lesson.durationSeconds ? formatDuration(Math.round(lesson.durationSeconds / 60)) : '—'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
+  );
+}
+
+export default async function CourseDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const course = await getCourseBySlug(slug).catch(() => null);
+  if (!course) notFound();
+
+  const isPaid = course.accessType === 'paid';
+  const totalLessons = course.lessonCount;
+
+  return (
+    <main className="mx-auto max-w-6xl px-6 py-10">
+      <div className="grid gap-10 lg:grid-cols-[1fr_360px]">
+        <div>
+          <p className="text-sm text-ink-secondary">
+            {course.category.name} · <span className="capitalize">{course.level}</span>
+          </p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{course.title}</h1>
+          {course.subtitle && <p className="mt-2 text-lg text-ink-secondary">{course.subtitle}</p>}
+
+          <p className="mt-4 text-sm text-ink-secondary">
+            {totalLessons} lessons · {formatDuration(course.durationMinutes)}
+            {course.instructor ? ` · ${course.instructor.displayName}` : ''}
+          </p>
+
+          {course.description && (
+            <p className="mt-6 leading-relaxed text-ink-secondary">{course.description}</p>
+          )}
+
+          {course.outcomes.length > 0 && (
+            <section className="mt-8">
+              <h2 className="text-lg font-semibold">What you will learn</h2>
+              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                {course.outcomes.map((outcome) => (
+                  <li key={outcome} className="flex gap-2 text-sm text-ink-secondary">
+                    <span aria-hidden="true" className="text-ember-from">✓</span>
+                    {outcome}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <section className="mt-8">
+            <h2 className="text-lg font-semibold">Curriculum</h2>
+            <Curriculum chapters={course.chapters} />
+          </section>
+        </div>
+
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <div className="rounded-card border border-surface-line bg-surface-raised p-6">
+            <p className="text-2xl font-semibold">
+              {isPaid ? formatMoney(course.price) : 'Free'}
+            </p>
+            <p className="mt-1 text-sm text-ink-muted">
+              {course.accessType === 'paid'
+                ? 'One-time payment · lifetime access'
+                : 'Free course · lifetime access'}
+            </p>
+
+            <Link className="btn-primary mt-5 w-full" href="/courses">
+              {isPaid ? 'Buy now' : 'Enrol'}
+            </Link>
+
+            <ul className="mt-5 space-y-2 text-sm text-ink-secondary">
+              <li>✓ {totalLessons} lessons</li>
+              <li>✓ Downloadable resources</li>
+              <li>✓ Certificate on completion (R4)</li>
+              <li>✓ Lifetime access</li>
+            </ul>
+
+            <p className="mt-5 text-xs text-ink-muted">
+              {isPaid ? '7-day refund policy applies.' : 'No payment required.'}
+            </p>
+          </div>
+        </aside>
+      </div>
+    </main>
+  );
+}
