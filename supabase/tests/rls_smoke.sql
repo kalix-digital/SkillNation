@@ -427,4 +427,60 @@ select public.assert_true(
     where account_id = '00000000-0000-0000-0000-000000000005') = 0,
   'account delete cascades to course progress without a foreign key error');
 
+-- ------------------------------------------- privileged console (0015)
+-- SN-BR-701: only staff can read the audit log, write to it, or move a course lifecycle.
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+
+select public.assert_true(
+  (select count(*) from admin.audit_log) = 0,
+  'a learner sees no audit entries');
+
+do $$
+begin
+  begin
+    perform admin.record_audit('course.publish', 'course', '00000000-0000-0000-0000-0000000000c3');
+    raise exception 'ASSERT FAILED: a learner could write an audit entry';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+
+with changed as (
+  update catalogue.courses set title = title || ' (learner edit)'
+  where id = '00000000-0000-0000-0000-0000000000c3'
+  returning 1
+)
+select public.assert_true(
+  (select count(*) from changed) = 0,
+  'a learner cannot update a course lifecycle row');
+
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000004';
+
+select public.assert_true(
+  admin.record_audit(
+    'course.unpublish', 'course', '00000000-0000-0000-0000-0000000000c3',
+    '{"lifecycle":"published"}'::jsonb, '{"lifecycle":"unpublished"}'::jsonb
+  ) is not null,
+  'an admin can record an audit entry');
+
+select public.assert_true(
+  (select count(*) from admin.audit_log
+    where action = 'course.unpublish'
+      and actor_account_id = '00000000-0000-0000-0000-000000000004') = 1,
+  'the audit entry is attributed to the acting admin');
+
+with changed as (
+  update catalogue.courses set lifecycle_state = 'unpublished'
+  where id = '00000000-0000-0000-0000-0000000000c3'
+  returning 1
+)
+select public.assert_true(
+  (select count(*) from changed) = 1,
+  'an admin can change a course lifecycle');
+
+reset role;
+
 select 'RLS smoke test passed' as result;
