@@ -180,7 +180,7 @@ These values are binding for all documentation and all releases unless changed b
 | SN-DEC-013 | Quality gates block releases on S1/S2 defects | Approved | QA Lead |
 | SN-DEC-014 | Financial controls (ledger, reconciliation) built in R3, not deferred | Approved | Finance |
 | SN-DEC-015 | Legal review required before publishing policies | Approved | Legal |
-| SN-DEC-016 | Governance folders fixed as `KALIX-ACADEMY/01-…10-` | Approved | Sponsor |
+| SN-DEC-016 | Governance folders fixed as `SN-DOC-SUITE/01-…10-` | Approved | Sponsor |
 | SN-DEC-017 | No implementation before Gate G-11 | Approved | Sponsor |
 
 ---

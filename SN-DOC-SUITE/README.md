@@ -3,7 +3,7 @@
 **Parent Company:** Kalix Digital Solutions
 **Product:** SkillNation
 **Tagline:** Learn. Create. Teach. Earn.
-**Documentation Root:** `KALIX-ACADEMY/`
+**Documentation Root:** `SN-DOC-SUITE/`
 **Suite Version:** 1.0
 **Date:** 15 November 2026
 **Status:** Draft — Awaiting Stakeholder Approval
