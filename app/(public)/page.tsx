@@ -13,16 +13,17 @@ const CATEGORY_GRADIENTS: Record<string, string> = {
 };
 
 async function loadHomeData(): Promise<{ categories: Category[]; featured: CourseSummary[] }> {
-  // The page still renders before DATABASE_URL is configured, so a failed read degrades to empty
-  // sections rather than a 500 for the whole marketing site.
+  // Dropping the sections silently made a broken deployment look like a quiet homepage. A failed
+  // read is logged and rethrown so the public error boundary answers with a server error instead.
   try {
     const [categories, courses] = await Promise.all([
       listCategories(),
       listCourses({ limit: '6', sort: 'newest' }),
     ]);
     return { categories, featured: courses.result.items };
-  } catch {
-    return { categories: [], featured: [] };
+  } catch (error) {
+    console.error('[catalogue] home read failed:', error instanceof Error ? error.message : 'unknown error');
+    throw error;
   }
 }
 

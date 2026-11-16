@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { CourseCard } from '@/components/catalogue/course-card';
-import { ReadError } from '@/components/catalogue/read-error';
 import { listCategories, listCourses } from '@/modules/catalogue';
 
 /** Catalogue (SN-UIS-001 s3.2, SN-WF-001 s3). Filters live in the URL so they are shareable. */
@@ -8,15 +7,17 @@ export const dynamic = 'force-dynamic';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-type Read<T> = { ok: true; value: T } | { ok: false };
-
-/** Keeps a failed read distinguishable from an empty result, and leaves the cause in the server log. */
-async function read<T>(run: () => Promise<T>): Promise<Read<T>> {
+/**
+ * Logs the cause and rethrows, so a failed read reaches this route's error boundary. The response
+ * then carries a server error status while the visitor sees the error state — an empty catalogue
+ * and a broken one must never look the same, in the browser or in monitoring.
+ */
+async function read<T>(run: () => Promise<T>): Promise<T> {
   try {
-    return { ok: true, value: await run() };
+    return await run();
   } catch (error) {
     console.error('[catalogue] read failed:', error instanceof Error ? error.message : 'unknown error');
-    return { ok: false };
+    throw error;
   }
 }
 
@@ -43,7 +44,9 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
   const cursor = first(params.cursor);
 
   const [categories, courses] = await Promise.all([
-    read(listCategories),
+    // The filter chips are the only thing lost when categories fail, so the page still renders and
+    // says so in place; a failed course read is fatal and throws.
+    read(listCategories).catch(() => null),
     read(() => listCourses({ search, category, price, sort, cursor, limit: '20' })),
   ]);
 
@@ -88,13 +91,13 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
         <button type="submit" className="btn-primary !py-2.5">Apply</button>
       </form>
 
-      {!categories.ok && (
+      {categories === null && (
         <p role="status" className="mt-5 text-sm text-ink-muted">
           Categories are unavailable right now.
         </p>
       )}
 
-      {categories.ok && categories.value.length > 0 && (
+      {categories && categories.length > 0 && (
         <nav aria-label="Categories" className="mt-5 flex gap-2 overflow-x-auto pb-1">
           <Link
             href={buildHref(current, { category: undefined, cursor: undefined })}
@@ -104,7 +107,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
           >
             All
           </Link>
-          {categories.value.map((item) => (
+          {categories.map((item) => (
             <Link
               key={item.id}
               href={buildHref(current, { category: item.slug, cursor: undefined })}
@@ -120,13 +123,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
         </nav>
       )}
 
-      {!courses.ok ? (
-        <ReadError
-          title="We couldn't load the courses"
-          detail="This is a problem on our side — the catalogue is not empty, it failed to load. Nothing has been lost."
-          retryHref={buildHref(current, {})}
-        />
-      ) : courses.value.result.items.length === 0 ? (
+      {courses.result.items.length === 0 ? (
         <div className="mt-12 rounded-card border border-surface-line bg-surface-raised p-10 text-center">
           <p className="text-lg font-semibold">No courses found</p>
           <p className="mt-2 text-sm text-ink-secondary">
@@ -138,17 +135,17 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
         </div>
       ) : (
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {courses.value.result.items.map((course) => (
+          {courses.result.items.map((course) => (
             <CourseCard key={course.id} course={course} />
           ))}
         </div>
       )}
 
-      {courses.ok && courses.value.result.nextCursor && (
+      {courses.result.nextCursor && (
         <div className="mt-10 text-center">
           <Link
             className="btn-ghost"
-            href={buildHref(current, { cursor: courses.value.result.nextCursor ?? undefined })}
+            href={buildHref(current, { cursor: courses.result.nextCursor ?? undefined })}
           >
             Load more
           </Link>
