@@ -1,0 +1,160 @@
+'use client';
+
+import { useState } from 'react';
+import type { LessonKind } from '@/modules/authoring/domain/authoring';
+
+const FIELD = 'mt-1 w-full rounded border border-surface-line bg-surface-raised px-3 py-2 text-sm';
+const LABEL = 'text-xs font-medium text-ink-secondary';
+
+const TYPES: LessonKind[] = ['video', 'text', 'image', 'resource'];
+
+const TYPE_LABELS: Record<LessonKind, string> = {
+  video: 'Video (YouTube)',
+  text: 'Text',
+  image: 'Image',
+  resource: 'Resource (download link)',
+};
+
+export type LessonDefaults = {
+  title?: string;
+  type?: LessonKind;
+  body?: string | null;
+  mediaUrl?: string | null;
+  durationSeconds?: number | null;
+  imageUrl?: string | null;
+  resourceUrl?: string | null;
+  resourceName?: string | null;
+};
+
+/**
+ * Lesson inputs for SN-FS-CM-F04. Only the fields of the chosen type are rendered, so the form can
+ * never submit a video id alongside an image url; the use case validates whichever set arrives.
+ */
+export function LessonFields({
+  defaults = {},
+  lockedType = false,
+}: {
+  defaults?: LessonDefaults;
+  lockedType?: boolean;
+}) {
+  const [type, setType] = useState<LessonKind>(defaults.type ?? 'video');
+
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      <label className="sm:col-span-2">
+        <span className={LABEL}>Title</span>
+        <input
+          name="title"
+          required
+          minLength={2}
+          maxLength={120}
+          defaultValue={defaults.title ?? ''}
+          className={FIELD}
+        />
+      </label>
+
+      <label>
+        <span className={LABEL}>Type</span>
+        {lockedType ? (
+          <>
+            <input type="hidden" name="type" value={type} />
+            <input value={TYPE_LABELS[type]} disabled className={`${FIELD} opacity-70`} />
+          </>
+        ) : (
+          <select
+            name="type"
+            value={type}
+            onChange={(event) => setType(event.target.value as LessonKind)}
+            className={FIELD}
+          >
+            {TYPES.map((kind) => (
+              <option key={kind} value={kind}>
+                {TYPE_LABELS[kind]}
+              </option>
+            ))}
+          </select>
+        )}
+      </label>
+
+      {type === 'video' && (
+        <>
+          <label>
+            <span className={LABEL}>YouTube link or id</span>
+            <input
+              name="mediaUrl"
+              required
+              placeholder="https://youtu.be/dQw4w9WgXcQ"
+              defaultValue={defaults.mediaUrl ?? ''}
+              className={FIELD}
+            />
+          </label>
+          <label>
+            <span className={LABEL}>Duration (seconds)</span>
+            <input
+              name="durationSeconds"
+              type="number"
+              min={1}
+              max={10800}
+              defaultValue={defaults.durationSeconds ?? ''}
+              className={FIELD}
+            />
+          </label>
+        </>
+      )}
+
+      {type === 'text' && (
+        <label className="sm:col-span-2">
+          <span className={LABEL}>Lesson text</span>
+          <textarea
+            name="body"
+            required
+            rows={8}
+            maxLength={20000}
+            defaultValue={defaults.body ?? ''}
+            className={FIELD}
+          />
+        </label>
+      )}
+
+      {type === 'image' && (
+        <label className="sm:col-span-2">
+          <span className={LABEL}>Image link</span>
+          <input
+            name="imageUrl"
+            required
+            placeholder="https://cdn.example.com/diagram.png"
+            defaultValue={defaults.imageUrl ?? ''}
+            className={FIELD}
+          />
+          <span className="mt-1 block text-xs text-ink-muted">Direct https link to a JPEG, PNG or WebP file.</span>
+        </label>
+      )}
+
+      {type === 'resource' && (
+        <>
+          <label>
+            <span className={LABEL}>Resource name</span>
+            <input
+              name="resourceName"
+              required
+              minLength={2}
+              maxLength={120}
+              defaultValue={defaults.resourceName ?? ''}
+              className={FIELD}
+            />
+          </label>
+          <label>
+            <span className={LABEL}>Resource link</span>
+            <input
+              name="resourceUrl"
+              required
+              placeholder="https://cdn.example.com/worksheet.pdf"
+              defaultValue={defaults.resourceUrl ?? ''}
+              className={FIELD}
+            />
+          </label>
+        </>
+      )}
+    </div>
+  );
+}

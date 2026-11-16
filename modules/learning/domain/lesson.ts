@@ -14,6 +14,8 @@ export type LessonPayload = {
     type: string;
     durationSeconds: number | null;
     body: string | null;
+    /** SN-FS-CM-F04 image lessons: an https reference rendered inline instead of a video. */
+    imageUrl: string | null;
     media: LessonMedia | null;
     resources: LessonResource[];
   };

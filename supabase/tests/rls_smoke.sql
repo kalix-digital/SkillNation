@@ -483,4 +483,85 @@ select public.assert_true(
 
 reset role;
 
+-- --------------------------------------- platform course authoring (0017)
+-- The console creates courses, chapters and lessons instead of seed SQL (SN-FS-CM-F01…F05,
+-- SN-FS-ADM-F34). Authoring is staff work gated by identity.can_author_course.
+
+select public.assert_true(
+  'image' = any (enum_range(null::catalogue.lesson_type)::text[]),
+  'lesson_type carries image for SN-FS-CM-F04 image lessons');
+
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-000000000006', 'manager@example.test');
+insert into identity.role_assignments (account_id, role)
+values ('00000000-0000-0000-0000-000000000006', 'course_manager');
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000006';
+
+insert into catalogue.courses
+  (id, slug, title, category_id, owner_type, access_type, lifecycle_state, moderation_state)
+select '00000000-0000-0000-0000-0000000000c4', 'authored-course', 'Authored Course',
+       c.id, 'platform', 'free', 'draft', 'approved'
+from catalogue.categories c where c.slug = 'web-development';
+
+select public.assert_true(
+  identity.can_author_course('00000000-0000-0000-0000-0000000000c4'),
+  'a course manager is recognised as an author');
+select public.assert_true(
+  (select count(*) from catalogue.courses
+    where id = '00000000-0000-0000-0000-0000000000c4' and owner_type = 'platform') = 1,
+  'a course manager can create a platform draft');
+
+insert into catalogue.chapters (id, course_id, title, position)
+values ('00000000-0000-0000-0000-0000000000d4', '00000000-0000-0000-0000-0000000000c4',
+        'Authored chapter', 1);
+
+insert into catalogue.lessons
+  (id, chapter_id, course_id, title, lesson_type, position, image_path)
+values ('00000000-0000-0000-0000-0000000000e5', '00000000-0000-0000-0000-0000000000d4',
+        '00000000-0000-0000-0000-0000000000c4', 'Authored image lesson', 'image', 1,
+        'https://cdn.example.test/diagram.png');
+
+select public.assert_true(
+  (select lesson_type::text from catalogue.lessons where id = '00000000-0000-0000-0000-0000000000e5')
+    = 'image',
+  'a course manager can store an image lesson');
+
+-- Drafts stay editable, which is what the console relies on while a course is being built.
+update catalogue.chapters set title = 'Authored chapter v2'
+where id = '00000000-0000-0000-0000-0000000000d4';
+select public.assert_true(
+  (select title from catalogue.chapters where id = '00000000-0000-0000-0000-0000000000d4')
+    = 'Authored chapter v2',
+  'a course manager can rename a draft chapter');
+
+reset role;
+
+-- Learners never author, whatever the console sends.
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+
+do $$
+begin
+  begin
+    insert into catalogue.courses (slug, title, category_id, owner_type, access_type)
+    select 'learner-course', 'Learner Course', c.id, 'platform', 'free'
+    from catalogue.categories c where c.slug = 'web-development';
+    raise exception 'ASSERT FAILED: a learner could create a course';
+  exception when insufficient_privilege then
+    null;
+  end;
+  begin
+    insert into catalogue.lessons (chapter_id, course_id, title, lesson_type, position)
+    values ('00000000-0000-0000-0000-0000000000d4', '00000000-0000-0000-0000-0000000000c4',
+            'Learner lesson', 'text', 2);
+    raise exception 'ASSERT FAILED: a learner could add a lesson';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+
+reset role;
+
 select 'RLS smoke test passed' as result;

@@ -1,0 +1,349 @@
+import { postgresAuthoringRepository } from '../adapters/postgres-authoring-repository';
+import type { AuthoringCourse, AuthoringResult, CourseLevel, LessonKind } from '../domain/authoring';
+import type { CoursePatch, LessonInput, WriteOutcome } from '../ports/authoring-repository';
+
+/** Content rules from SN-FS-CM s7. Values the schema also enforces are still checked here so the
+ *  console can name the field instead of surfacing a database error. */
+const LEVELS: CourseLevel[] = ['beginner', 'intermediate', 'advanced'];
+const KINDS: LessonKind[] = ['video', 'text', 'image', 'resource'];
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const LANGUAGE = /^[a-z]{2}(?:-[A-Z]{2})?$/;
+const HTTPS = /^https:\/\/\S+$/i;
+const IMAGE = /\.(jpe?g|png|webp)(\?.*)?$/i;
+
+const MAX_OUTCOMES = 12;
+const MAX_OUTCOME_CHARS = 120;
+const MAX_DESCRIPTION = 5_000;
+const MAX_SUBTITLE = 160;
+const MAX_BODY = 20_000;
+const MAX_VIDEO_SECONDS = 3 * 60 * 60;
+const MAX_PATH = 500;
+
+const failed = (message: string, code: 'validation_failed' | 'not_found' = 'validation_failed') =>
+  ({ ok: false as const, code, message });
+
+function trimmed(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+function optional(value: unknown): string | null {
+  const text = trimmed(value);
+  return text === '' ? null : text;
+}
+
+function id(value: unknown): string | null {
+  const text = trimmed(value);
+  return UUID.test(text) ? text : null;
+}
+
+function list(value: unknown): string[] | null {
+  if (!Array.isArray(value) || !value.every((item) => typeof item === 'string')) return null;
+  return (value as string[]).map((item) => item.trim()).filter(Boolean);
+}
+
+/** Accepts a full YouTube link (watch, share, embed, shorts) or the bare 11-character id. */
+function youtubeId(value: string): string | null {
+  if (/^[A-Za-z0-9_-]{11}$/.test(value)) return value;
+  const match = value.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})/);
+  return match?.[1] ?? null;
+}
+
+function map<T>(
+  outcome: WriteOutcome<T>,
+  messages: { missing: string; locked: string },
+): AuthoringResult<T> {
+  if (outcome.ok) return { ok: true, value: outcome.value };
+  return outcome.code === 'not_found'
+    ? failed(messages.missing, 'not_found')
+    : { ok: false, code: 'not_editable', message: messages.locked };
+}
+
+/** GET the editor payload (SN-FS-ADM-F34: full authoring rights over platform courses). */
+export async function getAuthoringCourse(actorId: string, courseId: string): Promise<AuthoringCourse | null> {
+  return postgresAuthoringRepository.getCourse(actorId, courseId);
+}
+
+/** POST /api/v1/admin/courses, console "New course" (SN-FS-CM-F01). */
+export async function createCourse(
+  actorId: string,
+  body: unknown,
+): Promise<AuthoringResult<{ id: string; slug: string }>> {
+  const input = (body ?? {}) as Record<string, unknown>;
+
+  const title = trimmed(input.title);
+  if (title.length < 5 || title.length > 120) return failed('Title must be 5–120 characters.');
+
+  const categoryId = id(input.categoryId);
+  if (!categoryId) return failed('Choose a category.');
+
+  const level = LEVELS.find((value) => value === input.level);
+  if (!level) return failed('Choose beginner, intermediate or advanced.');
+
+  const language = trimmed(input.language) || 'en';
+  if (!LANGUAGE.test(language)) return failed('Use a language code such as en or en-NG.');
+
+  // F01 fixes the owner type for this surface: the console only authors platform courses.
+  if (!(await postgresAuthoringRepository.categoryExists(actorId, categoryId))) {
+    return failed('That category does not exist.', 'not_found');
+  }
+
+  const created = await postgresAuthoringRepository.createCourse(actorId, {
+    title,
+    categoryId,
+    level,
+    language,
+  });
+  return { ok: true, value: created };
+}
+
+/** PATCH /api/v1/admin/courses/{courseId} (SN-FS-CM-F02). */
+export async function updateCourse(
+  actorId: string,
+  courseId: string,
+  body: unknown,
+): Promise<AuthoringResult<{ id: string }>> {
+  const input = (body ?? {}) as Record<string, unknown>;
+  const patch: CoursePatch = {};
+
+  if (input.title !== undefined) {
+    const title = trimmed(input.title);
+    if (title.length < 5 || title.length > 120) return failed('Title must be 5–120 characters.');
+    patch.title = title;
+  }
+
+  if (input.subtitle !== undefined) {
+    const subtitle = optional(input.subtitle);
+    if (subtitle && subtitle.length > MAX_SUBTITLE) {
+      return failed(`Subtitle must be ${MAX_SUBTITLE} characters or fewer.`);
+    }
+    patch.subtitle = subtitle;
+  }
+
+  if (input.description !== undefined) {
+    const description = optional(input.description);
+    if (description && description.length > MAX_DESCRIPTION) {
+      return failed('Description is limited to 5,000 characters.');
+    }
+    patch.description = description;
+  }
+
+  for (const key of ['outcomes', 'requirements'] as const) {
+    if (input[key] === undefined) continue;
+    const items = list(input[key]);
+    if (!items) return failed(`${key === 'outcomes' ? 'Outcomes' : 'Requirements'} must be a list of lines.`);
+    if (items.length > MAX_OUTCOMES) return failed(`Use at most ${MAX_OUTCOMES} items.`);
+    if (items.some((item) => item.length > MAX_OUTCOME_CHARS)) {
+      return failed(`Each item must be ${MAX_OUTCOME_CHARS} characters or fewer.`);
+    }
+    patch[key] = items;
+  }
+
+  if (input.categoryId !== undefined) {
+    const categoryId = id(input.categoryId);
+    if (!categoryId) return failed('Choose a category.');
+    if (!(await postgresAuthoringRepository.categoryExists(actorId, categoryId))) {
+      return failed('That category does not exist.', 'not_found');
+    }
+    patch.categoryId = categoryId;
+  }
+
+  if (input.level !== undefined) {
+    const level = LEVELS.find((value) => value === input.level);
+    if (!level) return failed('Choose beginner, intermediate or advanced.');
+    patch.level = level;
+  }
+
+  if (input.language !== undefined) {
+    const language = trimmed(input.language);
+    if (!LANGUAGE.test(language)) return failed('Use a language code such as en or en-NG.');
+    patch.language = language;
+  }
+
+  for (const key of ['thumbnailUrl', 'promoMediaUrl'] as const) {
+    if (input[key] === undefined) continue;
+    const value = optional(input[key]);
+    if (!value) {
+      patch[key] = null;
+      continue;
+    }
+    if (value.length > MAX_PATH || !HTTPS.test(value)) {
+      return failed('Use an https link, or leave the field empty.');
+    }
+    patch[key] = value;
+  }
+
+  return map(
+    await postgresAuthoringRepository.updateCourse(actorId, courseId, patch),
+    { missing: 'That course does not exist.', locked: 'This course can no longer be edited.' },
+  );
+}
+
+/** POST …/chapters (SN-FS-CM-F03). */
+export async function addChapter(
+  actorId: string,
+  courseId: string,
+  body: unknown,
+): Promise<AuthoringResult<{ id: string }>> {
+  const title = trimmed((body as Record<string, unknown> | null)?.title);
+  if (title.length < 2 || title.length > 120) return failed('Chapter title must be 2–120 characters.');
+
+  return map(await postgresAuthoringRepository.addChapter(actorId, courseId, title), {
+    missing: 'That course does not exist.',
+    locked: 'Unpublish the course before changing its curriculum.',
+  });
+}
+
+/** PATCH …/chapters/{chapterId} (SN-FS-CM-F03: rename). */
+export async function renameChapter(
+  actorId: string,
+  courseId: string,
+  chapterId: string,
+  body: unknown,
+): Promise<AuthoringResult<{ id: string }>> {
+  const title = trimmed((body as Record<string, unknown> | null)?.title);
+  if (title.length < 2 || title.length > 120) return failed('Chapter title must be 2–120 characters.');
+
+  return map(await postgresAuthoringRepository.renameChapter(actorId, courseId, chapterId, title), {
+    missing: 'That chapter does not exist.',
+    locked: 'Unpublish the course before changing its curriculum.',
+  });
+}
+
+/** PATCH …/chapters/{chapterId} with a direction (SN-FS-CM-F03: reorder). */
+export async function moveChapter(
+  actorId: string,
+  courseId: string,
+  chapterId: string,
+  body: unknown,
+): Promise<AuthoringResult<{ id: string }>> {
+  const direction = (body as Record<string, unknown> | null)?.direction;
+  if (direction !== 'up' && direction !== 'down') return failed('Choose up or down.');
+
+  return map(await postgresAuthoringRepository.moveChapter(actorId, courseId, chapterId, direction), {
+    missing: 'That chapter does not exist.',
+    locked: 'Unpublish the course before changing its curriculum.',
+  });
+}
+
+/** DELETE …/chapters/{chapterId} (SN-FS-CM-F03: draft-only structural deletion). */
+export async function deleteChapter(
+  actorId: string,
+  courseId: string,
+  chapterId: string,
+): Promise<AuthoringResult<{ id: string }>> {
+  return map(await postgresAuthoringRepository.deleteChapter(actorId, courseId, chapterId), {
+    missing: 'That chapter does not exist.',
+    locked: 'Only a draft course can have chapters deleted.',
+  });
+}
+
+function readLesson(body: unknown): { ok: true; value: LessonInput } | { ok: false; message: string } {
+  const input = (body ?? {}) as Record<string, unknown>;
+
+  const title = trimmed(input.title);
+  if (title.length < 2 || title.length > 120) return { ok: false, message: 'Lesson title must be 2–120 characters.' };
+
+  const type = KINDS.find((value) => value === input.type);
+  if (!type) return { ok: false, message: 'Choose video, text, image or resource.' };
+
+  const lesson: LessonInput = {
+    title,
+    type,
+    body: null,
+    youtubeId: null,
+    imageUrl: null,
+    resourceUrl: null,
+    resourceName: null,
+    durationSeconds: null,
+  };
+
+  if (type === 'video') {
+    const video = youtubeId(trimmed(input.mediaUrl));
+    if (!video) return { ok: false, message: 'Paste a YouTube link or the 11-character video id.' };
+
+    const raw = input.durationSeconds;
+    if (raw !== undefined && raw !== null && raw !== '') {
+      const seconds = Number(raw);
+      if (!Number.isInteger(seconds) || seconds < 1 || seconds > MAX_VIDEO_SECONDS) {
+        return { ok: false, message: 'Duration must be whole seconds, up to 3 hours.' };
+      }
+      lesson.durationSeconds = seconds;
+    }
+    lesson.youtubeId = video;
+    return { ok: true, value: lesson };
+  }
+
+  if (type === 'text') {
+    const content = typeof input.body === 'string' ? input.body.trim() : '';
+    if (content.length === 0) return { ok: false, message: 'Write the lesson text.' };
+    if (content.length > MAX_BODY) return { ok: false, message: 'Lesson text is limited to 20,000 characters.' };
+    lesson.body = content;
+    return { ok: true, value: lesson };
+  }
+
+  if (type === 'image') {
+    const url = trimmed(input.imageUrl);
+    if (!HTTPS.test(url) || url.length > MAX_PATH || !IMAGE.test(url)) {
+      return { ok: false, message: 'Use an https link to a JPEG, PNG or WebP image.' };
+    }
+    lesson.imageUrl = url;
+    return { ok: true, value: lesson };
+  }
+
+  const url = trimmed(input.resourceUrl);
+  const name = trimmed(input.resourceName);
+  if (!HTTPS.test(url) || url.length > MAX_PATH) {
+    return { ok: false, message: 'Use an https link to the resource file.' };
+  }
+  if (name.length < 2 || name.length > 120) {
+    return { ok: false, message: 'Resource name must be 2–120 characters.' };
+  }
+  lesson.resourceUrl = url;
+  lesson.resourceName = name;
+  return { ok: true, value: lesson };
+}
+
+/** POST …/chapters/{chapterId}/lessons (SN-FS-CM-F04, media rules in F05). */
+export async function addLesson(
+  actorId: string,
+  courseId: string,
+  chapterId: string,
+  body: unknown,
+): Promise<AuthoringResult<{ id: string }>> {
+  const lesson = readLesson(body);
+  if (!lesson.ok) return failed(lesson.message);
+
+  return map(await postgresAuthoringRepository.addLesson(actorId, courseId, chapterId, lesson.value), {
+    missing: 'That chapter does not exist.',
+    locked: 'Unpublish the course before changing its curriculum.',
+  });
+}
+
+/** PATCH …/lessons/{lessonId} (SN-FS-CM-F04). Content is replaced for the submitted type. */
+export async function updateLesson(
+  actorId: string,
+  courseId: string,
+  lessonId: string,
+  body: unknown,
+): Promise<AuthoringResult<{ id: string }>> {
+  const lesson = readLesson(body);
+  if (!lesson.ok) return failed(lesson.message);
+
+  return map(await postgresAuthoringRepository.updateLesson(actorId, courseId, lessonId, lesson.value), {
+    missing: 'That lesson does not exist.',
+    locked: 'Unpublish the course before changing its curriculum.',
+  });
+}
+
+/** DELETE …/lessons/{lessonId} (draft-only, SN-BR-305 keeps completions out of reach). */
+export async function deleteLesson(
+  actorId: string,
+  courseId: string,
+  lessonId: string,
+): Promise<AuthoringResult<{ id: string }>> {
+  return map(await postgresAuthoringRepository.deleteLesson(actorId, courseId, lessonId), {
+    missing: 'That lesson does not exist.',
+    locked: 'Only a draft course can have lessons deleted.',
+  });
+}

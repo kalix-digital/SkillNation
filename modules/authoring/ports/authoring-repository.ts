@@ -1,0 +1,80 @@
+import type { AuthoringCourse, CourseLevel, LessonKind } from '../domain/authoring';
+
+export type CreateCourseInput = {
+  title: string;
+  categoryId: string;
+  level: CourseLevel;
+  language: string;
+};
+
+/** Only the keys that are present are written; an explicit null clears a nullable column. */
+export type CoursePatch = Partial<{
+  title: string;
+  subtitle: string | null;
+  description: string | null;
+  outcomes: string[];
+  requirements: string[];
+  categoryId: string;
+  level: CourseLevel;
+  language: string;
+  thumbnailUrl: string | null;
+  promoMediaUrl: string | null;
+}>;
+
+export type LessonInput = {
+  title: string;
+  type: LessonKind;
+  body: string | null;
+  /** YouTube video id; stored as media_asset_id with media_source = 'youtube'. */
+  youtubeId: string | null;
+  imageUrl: string | null;
+  resourceUrl: string | null;
+  resourceName: string | null;
+  durationSeconds: number | null;
+};
+
+/** `not_found` and `not_editable` are decided against the stored row, so they belong to the port. */
+export type WriteOutcome<T> =
+  | { ok: true; value: T }
+  | { ok: false; code: 'not_found' | 'not_editable' };
+
+/**
+ * Persistence port (SN-SDD-001 s4). Every mutation records its audit entry in the same transaction
+ * (SN-BR-701), and lifecycle guards are evaluated against the row being changed, never the client.
+ */
+export interface AuthoringRepository {
+  getCourse(actorId: string, courseId: string): Promise<AuthoringCourse | null>;
+  categoryExists(actorId: string, categoryId: string): Promise<boolean>;
+  createCourse(actorId: string, input: CreateCourseInput): Promise<{ id: string; slug: string }>;
+  updateCourse(actorId: string, courseId: string, patch: CoursePatch): Promise<WriteOutcome<{ id: string }>>;
+
+  addChapter(actorId: string, courseId: string, title: string): Promise<WriteOutcome<{ id: string }>>;
+  renameChapter(
+    actorId: string,
+    courseId: string,
+    chapterId: string,
+    title: string,
+  ): Promise<WriteOutcome<{ id: string }>>;
+  /** Swaps positions with the neighbouring chapter; the ends of the list are a no-op. */
+  moveChapter(
+    actorId: string,
+    courseId: string,
+    chapterId: string,
+    direction: 'up' | 'down',
+  ): Promise<WriteOutcome<{ id: string }>>;
+  deleteChapter(actorId: string, courseId: string, chapterId: string): Promise<WriteOutcome<{ id: string }>>;
+
+  addLesson(
+    actorId: string,
+    courseId: string,
+    chapterId: string,
+    input: LessonInput,
+  ): Promise<WriteOutcome<{ id: string }>>;
+  updateLesson(
+    actorId: string,
+    courseId: string,
+    lessonId: string,
+    input: LessonInput,
+  ): Promise<WriteOutcome<{ id: string }>>;
+  deleteLesson(actorId: string, courseId: string, lessonId: string): Promise<WriteOutcome<{ id: string }>>;
+}

@@ -104,6 +104,7 @@ export const postgresLearningRepository: LearningRepository = {
             type: row.lesson_type,
             durationSeconds: row.duration_seconds,
             body: row.body_markdown,
+            imageUrl: row.image_path,
             media,
             resources: row.resource_name ? [{ id: row.id, name: row.resource_name, sizeBytes: null }] : [],
           },

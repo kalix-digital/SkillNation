@@ -162,6 +162,8 @@ export function LessonPlayer({
             onContextMenu={(event) => event.preventDefault()}
             src={lesson.media.playbackUrl}
           />
+        ) : lesson.imageUrl ? (
+          <img src={lesson.imageUrl} alt={lesson.title} className="h-full w-full object-contain" />
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-ink-secondary">
             This lesson has no video. Read the notes below.

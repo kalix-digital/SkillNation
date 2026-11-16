@@ -23,3 +23,12 @@ export function canAccess(actor: Actor | null, area: AdminArea): actor is Actor 
 export function canWrite(actor: Actor | null, area: Exclude<AdminArea, 'audit'>): actor is Actor {
   return canAccess(actor, area);
 }
+
+/**
+ * Platform-owned authoring (SN-FS-CM s9, SN-FS-ADM-F34). A moderator reviews courses but never
+ * writes them, so this is narrower than the courses area. It matches `courses_staff_insert` and
+ * identity.can_author_course in the database, which grant authoring to admin and course_manager.
+ */
+export function canAuthor(actor: Actor | null): actor is Actor {
+  return actor !== null && actor.roles.some((role) => role === 'admin' || role === 'course_manager');
+}

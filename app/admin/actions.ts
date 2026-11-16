@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { canWrite } from '@/lib/admin/guard';
+import { canAuthor, canWrite } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import {
   createCategory,
@@ -10,6 +10,29 @@ import {
   setUserStatus,
   updateCategory,
 } from '@/modules/admin';
+import {
+  addChapter,
+  addLesson,
+  createCourse,
+  deleteChapter,
+  deleteLesson,
+  moveChapter,
+  renameChapter,
+  updateCourse,
+  updateLesson,
+} from '@/modules/authoring';
+
+/** Console textareas carry one item per line, so the same list validation can serve API and forms. */
+function lines(value: FormDataEntryValue | null): string[] {
+  return String(value ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+function editorHref(courseId: string, params: Record<string, string>): string {
+  return `/admin/courses/${courseId}?${new URLSearchParams(params).toString()}`;
+}
 
 /**
  * Console mutations (SN-FS-ADM). Server actions keep the auditor in one place: each call goes
@@ -65,6 +88,204 @@ export async function addCategory(formData: FormData): Promise<void> {
     result.ok
       ? '/admin/categories?ok=Category%20created'
       : `/admin/categories?error=${encodeURIComponent(result.message ?? result.code)}`,
+  );
+}
+
+export async function addCourse(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canAuthor(actor)) redirect('/admin/courses?error=forbidden');
+
+  const result = await createCourse(actor.id, {
+    title: formData.get('title'),
+    categoryId: formData.get('categoryId'),
+    level: formData.get('level'),
+    language: formData.get('language'),
+  });
+
+  if (!result.ok) redirect(`/admin/courses/new?error=${encodeURIComponent(result.message)}`);
+
+  revalidatePath('/admin/courses');
+  redirect(editorHref(result.value.id, { ok: 'Course created' }));
+}
+
+/** SN-FS-CM-F02: subtitle, description, outcomes, requirements, thumbnail and promo media. */
+export async function saveCourseMetadata(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  const courseId = String(formData.get('courseId') ?? '');
+  if (!canAuthor(actor)) redirect('/admin/courses?error=forbidden');
+
+  const result = await updateCourse(actor.id, courseId, {
+    title: formData.get('title'),
+    subtitle: formData.get('subtitle'),
+    description: formData.get('description'),
+    outcomes: lines(formData.get('outcomes')),
+    requirements: lines(formData.get('requirements')),
+    categoryId: formData.get('categoryId'),
+    level: formData.get('level'),
+    language: formData.get('language'),
+    thumbnailUrl: formData.get('thumbnailUrl'),
+    promoMediaUrl: formData.get('promoMediaUrl'),
+  });
+
+  revalidatePath('/admin/courses');
+  revalidatePath(`/admin/courses/${courseId}`);
+  redirect(
+    result.ok
+      ? editorHref(courseId, { ok: 'Course saved' })
+      : editorHref(courseId, { error: result.message }),
+  );
+}
+
+export async function addCourseChapter(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  const courseId = String(formData.get('courseId') ?? '');
+  if (!canAuthor(actor)) redirect('/admin/courses?error=forbidden');
+
+  const result = await addChapter(actor.id, courseId, { title: formData.get('title') });
+
+  revalidatePath(`/admin/courses/${courseId}`);
+  redirect(
+    result.ok
+      ? editorHref(courseId, { ok: 'Chapter added' })
+      : editorHref(courseId, { error: result.message }),
+  );
+}
+
+export async function renameCourseChapter(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  const courseId = String(formData.get('courseId') ?? '');
+  if (!canAuthor(actor)) redirect('/admin/courses?error=forbidden');
+
+  const result = await renameChapter(
+    actor.id,
+    courseId,
+    String(formData.get('chapterId') ?? ''),
+    { title: formData.get('title') },
+  );
+
+  revalidatePath(`/admin/courses/${courseId}`);
+  redirect(
+    result.ok
+      ? editorHref(courseId, { ok: 'Chapter renamed' })
+      : editorHref(courseId, { error: result.message }),
+  );
+}
+
+export async function moveCourseChapter(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  const courseId = String(formData.get('courseId') ?? '');
+  if (!canAuthor(actor)) redirect('/admin/courses?error=forbidden');
+
+  const result = await moveChapter(
+    actor.id,
+    courseId,
+    String(formData.get('chapterId') ?? ''),
+    { direction: formData.get('direction') },
+  );
+
+  revalidatePath(`/admin/courses/${courseId}`);
+  redirect(
+    result.ok
+      ? editorHref(courseId, { ok: 'Chapter moved' })
+      : editorHref(courseId, { error: result.message }),
+  );
+}
+
+/** SN-FS-CM-F03: structural deletion is bound to drafts, and UIS s8 requires typed confirmation. */
+export async function removeCourseChapter(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  const courseId = String(formData.get('courseId') ?? '');
+  if (!canAuthor(actor)) redirect('/admin/courses?error=forbidden');
+
+  if (String(formData.get('confirm') ?? '').trim().toLowerCase() !== 'delete') {
+    redirect(editorHref(courseId, { error: 'Type delete to confirm.' }));
+  }
+
+  const result = await deleteChapter(actor.id, courseId, String(formData.get('chapterId') ?? ''));
+
+  revalidatePath(`/admin/courses/${courseId}`);
+  redirect(
+    result.ok
+      ? editorHref(courseId, { ok: 'Chapter deleted' })
+      : editorHref(courseId, { error: result.message }),
+  );
+}
+
+/** SN-FS-CM-F04: lesson fields depend on the type; the use case validates the chosen set. */
+export async function addCourseLesson(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  const courseId = String(formData.get('courseId') ?? '');
+  if (!canAuthor(actor)) redirect('/admin/courses?error=forbidden');
+
+  const result = await addLesson(
+    actor.id,
+    courseId,
+    String(formData.get('chapterId') ?? ''),
+    {
+      title: formData.get('title'),
+      type: formData.get('type'),
+      body: formData.get('body'),
+      mediaUrl: formData.get('mediaUrl'),
+      durationSeconds: formData.get('durationSeconds'),
+      imageUrl: formData.get('imageUrl'),
+      resourceUrl: formData.get('resourceUrl'),
+      resourceName: formData.get('resourceName'),
+    },
+  );
+
+  revalidatePath(`/admin/courses/${courseId}`);
+  redirect(
+    result.ok
+      ? editorHref(courseId, { ok: 'Lesson added' })
+      : editorHref(courseId, { error: result.message }),
+  );
+}
+
+export async function saveCourseLesson(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  const courseId = String(formData.get('courseId') ?? '');
+  if (!canAuthor(actor)) redirect('/admin/courses?error=forbidden');
+
+  const result = await updateLesson(
+    actor.id,
+    courseId,
+    String(formData.get('lessonId') ?? ''),
+    {
+      title: formData.get('title'),
+      type: formData.get('type'),
+      body: formData.get('body'),
+      mediaUrl: formData.get('mediaUrl'),
+      durationSeconds: formData.get('durationSeconds'),
+      imageUrl: formData.get('imageUrl'),
+      resourceUrl: formData.get('resourceUrl'),
+      resourceName: formData.get('resourceName'),
+    },
+  );
+
+  revalidatePath(`/admin/courses/${courseId}`);
+  redirect(
+    result.ok
+      ? editorHref(courseId, { ok: 'Lesson saved' })
+      : editorHref(courseId, { error: result.message }),
+  );
+}
+
+export async function removeCourseLesson(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  const courseId = String(formData.get('courseId') ?? '');
+  if (!canAuthor(actor)) redirect('/admin/courses?error=forbidden');
+
+  if (String(formData.get('confirm') ?? '').trim().toLowerCase() !== 'delete') {
+    redirect(editorHref(courseId, { error: 'Type delete to confirm.' }));
+  }
+
+  const result = await deleteLesson(actor.id, courseId, String(formData.get('lessonId') ?? ''));
+
+  revalidatePath(`/admin/courses/${courseId}`);
+  redirect(
+    result.ok
+      ? editorHref(courseId, { ok: 'Lesson deleted' })
+      : editorHref(courseId, { error: result.message }),
   );
 }
 

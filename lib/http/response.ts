@@ -42,3 +42,21 @@ export function serverError(): Response {
   // Never leak internals (SN-SEC-API-06).
   return fail(500, 'internal_error', 'Something went wrong. Please try again.');
 }
+
+/**
+ * Maps a use-case failure onto the shared envelope (SN-API-001 s2.1). Domain refusals that are
+ * really about the resource's state — a published course whose curriculum is frozen — answer 409,
+ * because the request was well formed and the caller cannot fix it by editing the body.
+ */
+export function failFor(failure: { code: string; message?: string }): Response {
+  const message = failure.message ?? 'Please correct the request.';
+  switch (failure.code) {
+    case 'not_found':
+      return fail(404, 'not_found', message);
+    case 'conflict':
+    case 'not_editable':
+      return fail(409, 'conflict', message);
+    default:
+      return fail(422, 'validation_failed', message);
+  }
+}

@@ -1,0 +1,91 @@
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { addCourse } from '../../actions';
+import { canAuthor } from '@/lib/admin/guard';
+import { getPageActor } from '@/lib/auth/page-actor';
+import { listCategories } from '@/modules/admin';
+
+/** Create a platform course (SN-FS-CM-F01, SN-FS-ADM-F34). Chapters and lessons follow. */
+export const dynamic = 'force-dynamic';
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+const FIELD = 'mt-1 w-full rounded border border-surface-line bg-surface-raised px-3 py-2 text-sm';
+const LABEL = 'text-xs font-medium text-ink-secondary';
+
+export default async function NewCoursePage({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams;
+  const error = Array.isArray(params.error) ? params.error[0] : params.error;
+
+  const actor = await getPageActor();
+  if (!actor) redirect('/login?next=/admin/courses/new');
+  if (!canAuthor(actor)) redirect('/admin/courses?error=forbidden');
+
+  const categories = (await listCategories(actor.id)).filter((category) => category.isActive);
+
+  return (
+    <>
+      <Link href="/admin/courses" className="text-sm text-ink-secondary hover:text-ink-primary">
+        ← Courses
+      </Link>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight">New course</h1>
+      <p className="mt-1 text-sm text-ink-secondary">
+        The course is created as a draft owned by SkillNation. Add chapters and lessons next, then publish it
+        from the courses list.
+      </p>
+
+      {error && (
+        <p role="alert" className="mt-3 text-sm text-ink-secondary">
+          {error}
+        </p>
+      )}
+
+      <form action={addCourse} className="mt-6 max-w-2xl rounded-card border border-surface-line p-5">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="sm:col-span-2">
+            <span className={LABEL}>Title</span>
+            <input name="title" required minLength={5} maxLength={120} className={FIELD} />
+          </label>
+
+          <label>
+            <span className={LABEL}>Category</span>
+            <select name="categoryId" required className={FIELD} defaultValue="">
+              <option value="" disabled>
+                Choose a category
+              </option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label>
+            <span className={LABEL}>Level</span>
+            <select name="level" required className={FIELD} defaultValue="beginner">
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
+          </label>
+
+          <label>
+            <span className={LABEL}>Language</span>
+            <input name="language" defaultValue="en" required pattern="[a-z]{2}(-[A-Z]{2})?" className={FIELD} />
+            <span className="mt-1 block text-xs text-ink-muted">For example en or en-NG.</span>
+          </label>
+        </div>
+
+        <button type="submit" className="btn-primary mt-5" disabled={categories.length === 0}>
+          Create draft
+        </button>
+        {categories.length === 0 && (
+          <p className="mt-2 text-xs text-ink-muted">
+            Add an active category first — every course belongs to one.
+          </p>
+        )}
+      </form>
+    </>
+  );
+}

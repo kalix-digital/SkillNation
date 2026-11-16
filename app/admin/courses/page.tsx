@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { changeCourseLifecycle } from '../actions';
+import { canAuthor } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { listCourses } from '@/modules/admin';
 
@@ -22,10 +23,19 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
 
   const result = await listCourses(actor.id, { lifecycle });
   const courses = result.ok ? result.courses : [];
+  // Authoring endpoints and the editor are closed to moderators, who review rather than write.
+  const authoring = canAuthor(actor);
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Courses</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight">Courses</h1>
+        {authoring && (
+          <Link href="/admin/courses/new" className="btn-primary !py-2 text-sm">
+            New course
+          </Link>
+        )}
+      </div>
 
       {ok && <p className="mt-3 text-sm text-ember-from">{ok}</p>}
       {error && (
@@ -66,11 +76,18 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
             {courses.map((course) => (
               <tr key={course.id}>
                 <td className="px-4 py-3">
-                  <Link href={`/courses/${course.slug}`} className="font-medium hover:text-ember-from">
-                    {course.title}
-                  </Link>
+                  {authoring ? (
+                    <Link href={`/admin/courses/${course.id}`} className="font-medium hover:text-ember-from">
+                      {course.title}
+                    </Link>
+                  ) : (
+                    <span className="font-medium">{course.title}</span>
+                  )}
                   <p className="text-xs text-ink-muted">
-                    {course.ownerType} · {course.slug}
+                    {course.ownerType} · {course.slug} ·{' '}
+                    <Link href={`/courses/${course.slug}`} className="hover:text-ink-secondary">
+                      view listing
+                    </Link>
                   </p>
                 </td>
                 <td className="px-4 py-3 capitalize">{course.lifecycle}</td>
