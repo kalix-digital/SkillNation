@@ -1,0 +1,48 @@
+"""Local verification: start a temporary Postgres, apply the shim and migrations, run RLS tests."""
+import glob
+import os
+import subprocess
+import sys
+
+import pgserver
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+PSQL = os.path.join(os.path.dirname(pgserver.__file__), "pginstall", "bin", "psql")
+PGDATA = os.environ.get("SN_PGDATA", "/tmp/pgdata-verify")
+
+server = pgserver.get_server(PGDATA, cleanup_mode="stop")
+uri = server.get_uri()
+print("postgres ready:", uri.split("@")[-1])
+
+# The bundled PostgreSQL has no contrib extensions, so these two migrations are skipped locally:
+# 0000 creates pgcrypto/citext/pg_trgm (the shim substitutes a citext domain), and 0009 builds
+# trigram indexes that require pg_trgm. Everything else runs verbatim.
+SKIP = {"20261116090000_extensions.sql", "20261116090009_search_indexes.sql"}
+
+files = ["supabase/tests/local_shim.sql"]
+for path in sorted(glob.glob(os.path.join(ROOT, "supabase/migrations/*.sql"))):
+    name = os.path.basename(path)
+    if name in SKIP:
+        print(f"skip {name} (needs contrib extensions; Supabase-only)")
+        continue
+    files.append(os.path.relpath(path, ROOT))
+files.append("supabase/tests/rls_smoke.sql")
+
+failures = []
+for rel in files:
+    path = os.path.join(ROOT, rel)
+    with open(path, "rb") as handle:
+        result = subprocess.run(
+            [PSQL, uri, "-v", "ON_ERROR_STOP=1", "-q", "-o", "/dev/null"],
+            stdin=handle,
+            capture_output=True,
+        )
+    if result.returncode != 0:
+        failures.append((rel, result.stderr.decode().strip()[:1200]))
+        print(f"FAIL {rel}")
+        print(result.stderr.decode()[:1200])
+        break
+    print(f"ok   {rel}")
+
+server.cleanup()
+sys.exit(1 if failures else 0)
