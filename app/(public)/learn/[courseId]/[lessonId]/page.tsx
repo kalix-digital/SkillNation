@@ -1,0 +1,124 @@
+import Link from 'next/link';
+import { notFound, redirect } from 'next/navigation';
+import { LessonPlayer } from '@/components/learning/lesson-player';
+import { getPageActor } from '@/lib/auth/page-actor';
+import { getMyEnrolment } from '@/modules/enrolment';
+import { getLesson } from '@/modules/learning';
+
+/** Player (SN-UIS-001 s5.2, SN-API-023). Lesson bodies are gated by the server, never the client. */
+export const dynamic = 'force-dynamic';
+
+export default async function LessonPage({
+  params,
+}: {
+  params: Promise<{ courseId: string; lessonId: string }>;
+}) {
+  const { courseId, lessonId } = await params;
+
+  const actor = await getPageActor();
+  if (!actor) redirect(`/login?next=/learn/${courseId}/${lessonId}`);
+
+  const result = await getLesson(actor.id, courseId, lessonId);
+
+  if (!result.ok) {
+    if (result.code === 'lesson_not_found') notFound();
+
+    return (
+      <main className="mx-auto max-w-3xl px-6 py-16">
+        <div className="rounded-card border border-surface-line bg-surface-raised p-10 text-center">
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {result.code === 'entitlement_required'
+              ? 'This lesson is part of the course'
+              : 'This lesson is not available yet'}
+          </h1>
+          <p className="mx-auto mt-3 max-w-md text-sm text-ink-secondary">
+            {result.code === 'entitlement_required'
+              ? 'Enrol in the course to unlock every lesson and keep your progress.'
+              : 'The course is being prepared. Please check back soon.'}
+          </p>
+          <Link className="btn-primary mt-6" href="/courses">
+            Browse courses
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  const { payload } = result;
+  const enrolment = await getMyEnrolment(actor.id, courseId);
+  const entitled = enrolment !== null;
+
+  return (
+    <main className="mx-auto max-w-6xl px-6 py-8">
+      <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+        <div>
+          <p className="text-xs uppercase tracking-wide text-ink-muted">
+            {entitled && enrolment.progress.totalLessons > 0
+              ? `${enrolment.progress.completedLessons} of ${enrolment.progress.totalLessons} lessons · ${enrolment.progress.percent}%`
+              : 'Preview lesson'}
+          </p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
+            {payload.lesson.title}
+          </h1>
+
+          <div className="mt-5">
+            <LessonPlayer
+              courseId={courseId}
+              lesson={payload.lesson}
+              navigation={payload.navigation}
+              initialCompleted={payload.progress.completed}
+              initialPositionSeconds={payload.progress.positionSeconds}
+              entitled={entitled}
+              resumeAt={payload.progress.positionSeconds}
+            />
+          </div>
+        </div>
+
+        <aside aria-label="Curriculum" className="lg:sticky lg:top-24 lg:self-start">
+          <div className="rounded-card border border-surface-line bg-surface-raised p-5">
+            <p className="text-sm font-semibold">Curriculum</p>
+            {enrolment ? (
+              <ol className="mt-3 space-y-4">
+                {enrolment.chapters.map((chapter) => (
+                  <li key={chapter.id}>
+                    <p className="text-xs uppercase tracking-wide text-ink-muted">
+                      Chapter {chapter.position}
+                    </p>
+                    <p className="text-sm font-medium">{chapter.title}</p>
+                    <ul className="mt-2 space-y-1">
+                      {chapter.lessons.map((lesson) => {
+                        const current = lesson.id === lessonId;
+                        return (
+                          <li key={lesson.id}>
+                            <Link
+                              href={`/learn/${courseId}/${lesson.id}`}
+                              aria-current={current ? 'page' : undefined}
+                              className={`flex items-start gap-2 rounded px-2 py-1.5 text-sm ${
+                                current
+                                  ? 'bg-surface-line/60 text-ink-primary'
+                                  : 'text-ink-secondary hover:text-ink-primary'
+                              }`}
+                            >
+                              <span aria-hidden="true" className="w-4 text-ember-from">
+                                {lesson.completed ? '✓' : '•'}
+                              </span>
+                              <span>{lesson.title}</span>
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="mt-3 text-sm text-ink-secondary">
+                Enrol to see the full curriculum and track your progress.
+              </p>
+            )}
+          </div>
+        </aside>
+      </div>
+    </main>
+  );
+}

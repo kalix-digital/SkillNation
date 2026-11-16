@@ -12,7 +12,14 @@ export type ApiErrorCode =
   | 'rate_limited'
   | 'forbidden'
   | 'unauthenticated'
-  | 'internal_error';
+  | 'internal_error'
+  // Domain codes named in SN-API-001 s2.1 and SN-FS-SM s7.
+  | 'course_not_found'
+  | 'course_not_published'
+  | 'entitlement_required'
+  | 'preview_not_available'
+  | 'lesson_not_found'
+  | 'account_inactive';
 
 export function ok<T>(data: T, page?: PageInfo, init?: ResponseInit): Response {
   const body = page ? { data, page } : { data };

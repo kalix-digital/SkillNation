@@ -1,0 +1,315 @@
+import type { PoolClient } from 'pg';
+import { readAs } from '@/lib/db';
+import { decodeCursor, encodeCursor } from '@/lib/pagination/cursor';
+import type {
+  EnrolmentDetail,
+  EnrolmentSource,
+  EnrolmentStatus,
+  EnrolmentSummary,
+  Progress,
+} from '../domain/enrolment';
+import type {
+  EnrolLookup,
+  EnrolmentRepository,
+  ListEnrolmentsResult,
+} from '../ports/enrolment-repository';
+
+type EnrolmentRow = {
+  course_id: string;
+  slug: string;
+  title: string;
+  thumbnail_path: string | null;
+  status: EnrolmentStatus;
+  source: EnrolmentSource;
+  enrolled_at: Date;
+  last_activity_at: Date | null;
+  completed_at: Date | null;
+  completed_lessons: number | null;
+  total_lessons: number | null;
+  percent: number | null;
+  next_lesson_id: string | null;
+  next_lesson_title: string | null;
+  sort_key: Date;
+};
+
+const ZERO_PROGRESS: Progress = { completedLessons: 0, totalLessons: 0, percent: 0 };
+
+function toProgress(row: { completed_lessons: number | null; total_lessons: number | null; percent: number | null }): Progress {
+  return {
+    completedLessons: row.completed_lessons ?? 0,
+    totalLessons: row.total_lessons ?? 0,
+    percent: row.percent ?? 0,
+  };
+}
+
+function toSummary(row: EnrolmentRow): EnrolmentSummary {
+  return {
+    courseId: row.course_id,
+    slug: row.slug,
+    title: row.title,
+    thumbnailUrl: null, // object storage signing arrives with uploads in R2
+    status: row.status,
+    source: row.source,
+    enrolledAt: row.enrolled_at.toISOString(),
+    lastActivityAt: row.last_activity_at ? row.last_activity_at.toISOString() : null,
+    completedAt: row.completed_at ? row.completed_at.toISOString() : null,
+    progress: toProgress(row),
+    nextLesson:
+      row.next_lesson_id && row.next_lesson_title
+        ? { id: row.next_lesson_id, title: row.next_lesson_title }
+        : null,
+  };
+}
+
+export const postgresEnrolmentRepository: EnrolmentRepository = {
+  async enrol(accountId: string, slug: string): Promise<EnrolLookup> {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const course = await client.query<{
+          id: string;
+          access_type: string;
+          lifecycle_state: string;
+          moderation_state: string;
+        }>(
+          `select id, access_type::text, lifecycle_state::text, moderation_state::text
+           from catalogue.courses
+           where slug = $1 and deleted_at is null`,
+          [slug],
+        );
+
+        const row = course.rows[0];
+        if (!row) return { status: 'missing' } as EnrolLookup;
+        if (row.lifecycle_state !== 'published' || row.moderation_state !== 'approved') {
+          return { status: 'unpublished', courseId: row.id } as EnrolLookup;
+        }
+        // Paid courses need a purchase (R3) and referral unlocks are R4; both are refused here.
+        if (row.access_type !== 'free') {
+          return { status: 'not_free', courseId: row.id } as EnrolLookup;
+        }
+
+        try {
+          const result = await client.query<{
+            enrolment_id: string;
+            entitlement_id: string;
+            already_enrolled: boolean;
+          }>('select * from enrolment.enrol_free($1)', [row.id]);
+
+          const enrolment = result.rows[0];
+          if (!enrolment) throw new Error('enrol_free returned no row');
+          return {
+            status: 'ok',
+            courseId: row.id,
+            enrolmentId: enrolment.enrolment_id,
+            entitlementId: enrolment.entitlement_id,
+            alreadyEnrolled: enrolment.already_enrolled,
+          } as EnrolLookup;
+        } catch (error) {
+          const message = error instanceof Error ? error.message : '';
+          if (message.includes('account_inactive')) return { status: 'inactive_account' } as EnrolLookup;
+          if (message.includes('course_not_published')) {
+            return { status: 'unpublished', courseId: row.id } as EnrolLookup;
+          }
+          if (message.includes('course_not_found')) return { status: 'missing' } as EnrolLookup;
+          throw error;
+        }
+      },
+      accountId,
+    );
+  },
+
+  async progressFor(accountId: string, courseId: string): Promise<Progress> {
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const result = await client.query<{
+          completed_lessons: number;
+          total_lessons: number;
+          percent: number;
+        }>(
+          `select completed_lessons, total_lessons, percent
+           from enrolment.course_progress
+           where account_id = $1 and course_id = $2`,
+          [accountId, courseId],
+        );
+        return result.rows[0] ? toProgress(result.rows[0]) : ZERO_PROGRESS;
+      },
+      accountId,
+    );
+  },
+
+  async list(accountId: string, limit: number, cursor: string | null): Promise<ListEnrolmentsResult> {
+    const decoded = decodeCursor(cursor);
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const params: unknown[] = [accountId];
+        const where = [`e.account_id = $1`, `e.status <> 'cancelled'`];
+
+        if (decoded) {
+          params.push(decoded.key, decoded.id);
+          where.push(
+            `(coalesce(e.last_activity_at, e.enrolled_at), e.course_id) < ($${params.length - 1}::timestamptz, $${params.length}::uuid)`,
+          );
+        }
+
+        params.push(limit + 1);
+
+        const result = await client.query<EnrolmentRow>(
+          `select e.course_id, c.slug, c.title, c.thumbnail_path, e.status::text, e.source::text,
+                  e.enrolled_at, e.last_activity_at, e.completed_at,
+                  cp.completed_lessons, cp.total_lessons, cp.percent,
+                  nl.id as next_lesson_id, nl.title as next_lesson_title,
+                  coalesce(e.last_activity_at, e.enrolled_at) as sort_key
+           from enrolment.enrolments e
+           join catalogue.courses c on c.id = e.course_id
+           left join enrolment.course_progress cp
+             on cp.account_id = e.account_id and cp.course_id = e.course_id
+           left join lateral (
+             select l.id, l.title
+             from catalogue.chapters ch
+             join catalogue.lessons l on l.chapter_id = ch.id
+             left join enrolment.lesson_progress lp
+               on lp.account_id = e.account_id and lp.lesson_id = l.id
+             where ch.course_id = e.course_id
+               and l.is_published
+               and lp.completed_at is null
+             order by ch.position asc, l.position asc
+             limit 1
+           ) nl on true
+           where ${where.join(' and ')}
+           order by sort_key desc, e.course_id desc
+           limit $${params.length}`,
+          params,
+        );
+
+        const hasMore = result.rows.length > limit;
+        const page = hasMore ? result.rows.slice(0, limit) : result.rows;
+        const last = page.at(-1);
+
+        return {
+          items: page.map(toSummary),
+          nextCursor:
+            hasMore && last
+              ? encodeCursor({ key: last.sort_key.toISOString(), id: last.course_id })
+              : null,
+        };
+      },
+      accountId,
+    );
+  },
+
+  async detail(accountId: string, courseId: string): Promise<EnrolmentDetail | null> {
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const enrolment = await client.query<{
+          id: string;
+          status: EnrolmentStatus;
+          source: EnrolmentSource;
+          enrolled_at: Date;
+          completed_at: Date | null;
+          last_activity_at: Date | null;
+          slug: string;
+          title: string;
+          completed_lessons: number | null;
+          total_lessons: number | null;
+          percent: number | null;
+        }>(
+          `select e.id, e.status::text, e.source::text, e.enrolled_at, e.completed_at, e.last_activity_at,
+                  c.slug, c.title, cp.completed_lessons, cp.total_lessons, cp.percent
+           from enrolment.enrolments e
+           join catalogue.courses c on c.id = e.course_id
+           left join enrolment.course_progress cp
+             on cp.account_id = e.account_id and cp.course_id = e.course_id
+           where e.account_id = $1 and e.course_id = $2 and e.status <> 'cancelled'`,
+          [accountId, courseId],
+        );
+
+        const row = enrolment.rows[0];
+        if (!row) return null;
+
+        const lessons = await client.query<{
+          chapter_id: string;
+          chapter_title: string;
+          chapter_position: number;
+          lesson_id: string;
+          lesson_title: string;
+          lesson_type: string;
+          lesson_position: number;
+          duration_seconds: number | null;
+          completed_at: Date | null;
+          position_seconds: number | null;
+        }>(
+          `select ch.id as chapter_id, ch.title as chapter_title, ch.position as chapter_position,
+                  l.id as lesson_id, l.title as lesson_title, l.lesson_type::text,
+                  l.position as lesson_position, l.duration_seconds,
+                  lp.completed_at, lp.position_seconds
+           from catalogue.chapters ch
+           join catalogue.lessons l on l.chapter_id = ch.id and l.is_published
+           left join enrolment.lesson_progress lp
+             on lp.account_id = $1 and lp.lesson_id = l.id
+           where ch.course_id = $2
+           order by ch.position asc, l.position asc`,
+          [accountId, courseId],
+        );
+
+        const chapters: EnrolmentDetail['chapters'] = [];
+        const byId = new Map<string, EnrolmentDetail['chapters'][number]>();
+
+        for (const lesson of lessons.rows) {
+          let chapter = byId.get(lesson.chapter_id);
+          if (!chapter) {
+            chapter = {
+              id: lesson.chapter_id,
+              title: lesson.chapter_title,
+              position: lesson.chapter_position,
+              lessons: [],
+            };
+            byId.set(lesson.chapter_id, chapter);
+            chapters.push(chapter);
+          }
+          chapter.lessons.push({
+            id: lesson.lesson_id,
+            title: lesson.lesson_title,
+            type: lesson.lesson_type,
+            position: lesson.lesson_position,
+            durationSeconds: lesson.duration_seconds,
+            completed: lesson.completed_at !== null,
+            positionSeconds: lesson.position_seconds ?? 0,
+          });
+        }
+
+        return {
+          enrolmentId: row.id,
+          courseId,
+          slug: row.slug,
+          title: row.title,
+          status: row.status,
+          source: row.source,
+          enrolledAt: row.enrolled_at.toISOString(),
+          completedAt: row.completed_at ? row.completed_at.toISOString() : null,
+          lastActivityAt: row.last_activity_at ? row.last_activity_at.toISOString() : null,
+          progress: toProgress(row),
+          chapters,
+        };
+      },
+      accountId,
+    );
+  },
+
+  async exists(accountId: string, courseId: string): Promise<boolean> {
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const result = await client.query(
+          `select 1 from enrolment.enrolments
+           where account_id = $1 and course_id = $2 and status <> 'cancelled'`,
+          [accountId, courseId],
+        );
+        return result.rowCount !== null && result.rowCount > 0;
+      },
+      accountId,
+    );
+  },
+};

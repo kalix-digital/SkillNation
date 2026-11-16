@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { EnrolButton } from '@/components/catalogue/enrol-button';
+import { getPageActor } from '@/lib/auth/page-actor';
 import { getCourseBySlug, type CourseDetail, type CurriculumChapter } from '@/modules/catalogue';
+import { getMyEnrolment } from '@/modules/enrolment';
 import { formatDuration, formatMoney } from '@/lib/money';
 
 /** Course detail (SN-UIS-001 s3.3, SN-WF-001 s4). Lesson content is gated server-side. */
@@ -76,6 +79,11 @@ export default async function CourseDetailPage({
   const isPaid = course.accessType === 'paid';
   const totalLessons = course.lessonCount;
 
+  // SN-UIS-001 s3.3: free → enrol, entitled → "Continue learning". Both decisions are server-side.
+  const actor = await getPageActor();
+  const enrolment = actor ? await getMyEnrolment(actor.id, course.id) : null;
+  const firstLesson = course.chapters.flatMap((chapter) => chapter.lessons)[0] ?? null;
+
   return (
     <main className="mx-auto max-w-6xl px-6 py-10">
       <div className="grid gap-10 lg:grid-cols-[1fr_360px]">
@@ -126,9 +134,18 @@ export default async function CourseDetailPage({
                 : 'Free course · lifetime access'}
             </p>
 
-            <Link className="btn-primary mt-5 w-full" href="/courses">
-              {isPaid ? 'Buy now' : 'Enrol'}
-            </Link>
+            <EnrolButton
+              slug={course.slug}
+              enrolled={enrolment !== null}
+              eligible={actor !== null}
+              nextLessonHref={
+                enrolment
+                  ? `/learn/${course.id}/${enrolment.chapters.flatMap((c) => c.lessons).find((l) => !l.completed)?.id ?? firstLesson?.id ?? ''}`
+                  : firstLesson
+                    ? `/learn/${course.id}/${firstLesson.id}`
+                    : null
+              }
+            />
 
             <ul className="mt-5 space-y-2 text-sm text-ink-secondary">
               <li>✓ {totalLessons} lessons</li>

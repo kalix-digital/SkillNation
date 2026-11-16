@@ -11,6 +11,7 @@ export type Actor = {
   instructorStatus: 'pending' | 'approved' | 'rejected' | 'revoked' | null;
   displayName: string;
   bio: string | null;
+  emailVerified: boolean;
 };
 
 /**
@@ -84,6 +85,7 @@ type ActorRow = {
   bio: string | null;
   roles: StaffRole[] | null;
   instructor_status: Actor['instructorStatus'];
+  email_verified_at: Date | null;
 };
 
 /** Resolves the caller from the session cookie, returning null for anonymous requests. */
@@ -106,7 +108,9 @@ export async function getActor(request: Request): Promise<Actor | null> {
                 (select array_agg(r.role::text) from identity.role_assignments r
                   where r.account_id = $1) as roles,
                 (select ip.status::text from instructor.instructor_profiles ip
-                  where ip.account_id = $1) as instructor_status
+                  where ip.account_id = $1) as instructor_status,
+                (select a.email_verified_at from identity.accounts a
+                  where a.id = $1) as email_verified_at
          from identity.profiles p
          where p.account_id = $1`,
         [user.value.id],
@@ -125,5 +129,6 @@ export async function getActor(request: Request): Promise<Actor | null> {
     instructorStatus: row?.instructor_status ?? null,
     displayName: row?.display_name ?? '',
     bio: row?.bio ?? null,
+    emailVerified: row?.email_verified_at != null,
   };
 }
