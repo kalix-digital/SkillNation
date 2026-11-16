@@ -1,13 +1,46 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { EnrolButton } from '@/components/catalogue/enrol-button';
 import { getPageActor } from '@/lib/auth/page-actor';
+import { getSiteUrl } from '@/lib/site-url';
 import { getCourseBySlug, type CourseDetail, type CurriculumChapter } from '@/modules/catalogue';
 import { getMyEnrolment } from '@/modules/enrolment';
 import { formatDuration, formatMoney } from '@/lib/money';
 
 /** Course detail (SN-UIS-001 s3.3, SN-WF-001 s4). Lesson content is gated server-side. */
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const siteUrl = getSiteUrl();
+
+  try {
+    const course = await getCourseBySlug(slug);
+    if (!course) {
+      return { title: 'Course not found', robots: { index: false, follow: false } };
+    }
+
+    const url = `${siteUrl}/courses/${course.slug}`;
+    const description =
+      course.subtitle?.trim() || course.description?.trim() || `Learn ${course.title} on SkillNation.`;
+
+    return {
+      title: course.title,
+      description,
+      alternates: { canonical: url },
+      openGraph: {
+        title: course.title,
+        description,
+        url,
+        type: 'article',
+      },
+      robots: { index: true, follow: true },
+    };
+  } catch {
+    return { title: 'Course', robots: { index: false, follow: false } };
+  }
+}
 
 function LockIcon() {
   return (

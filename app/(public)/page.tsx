@@ -1,9 +1,25 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CourseCard } from '@/components/catalogue/course-card';
+import { getSiteUrl } from '@/lib/site-url';
 import { listCategories, listCourses, type Category, type CourseSummary } from '@/modules/catalogue';
 
 /** Home (SN-UIS-001 s3.1): hero, category entry, featured courses. */
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Learn practical skills online',
+  description:
+    'Build practical skills in design, development, marketing and more with SkillNation courses from Nigerian instructors.',
+  alternates: { canonical: `${getSiteUrl()}/` },
+  openGraph: {
+    title: 'SkillNation — Learn practical skills online',
+    description:
+      'Build practical skills in design, development, marketing and more with SkillNation courses from Nigerian instructors.',
+    url: `${getSiteUrl()}/`,
+    type: 'website',
+  },
+};
 
 const CATEGORY_GRADIENTS: Record<string, string> = {
   'ui-ux-design': 'bg-category-design',
