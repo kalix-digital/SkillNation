@@ -11,10 +11,18 @@ import { Pool, type PoolClient } from 'pg';
 
 let pool: Pool | null = null;
 
+/**
+ * The connection string, or a clear failure.
+ *
+ * `DATABASE_URL` is the documented variable (SDD s16). The Vercel Supabase integration, however,
+ * installs `POSTGRES_URL` (the Supavisor pooler, which Vercel needs because the direct
+ * `db.<ref>.supabase.co` host is IPv6-only) and never `DATABASE_URL`, so it is accepted as a
+ * fallback rather than leaving a bare "application error" in production.
+ */
 function connectionString(): string {
-  const url = process.env.DATABASE_URL;
+  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
   if (!url) {
-    throw new Error('DATABASE_URL is not set');
+    throw new Error('DATABASE_URL is not set (POSTGRES_URL may be used instead)');
   }
   return url;
 }
