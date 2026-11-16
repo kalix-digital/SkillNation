@@ -564,4 +564,60 @@ end $$;
 
 reset role;
 
+-- ------------------------------------ notifications and the email outbox (0018)
+-- In-app records are select/update own; queueing is "insert via service", narrowed to the caller
+-- (SN-DB-001 s11.1–s11.2, s12; SN-ADR-010).
+
+insert into notify.notifications (account_id, kind, title)
+values ('00000000-0000-0000-0000-000000000003', 'enrolment', 'Stranger notice');
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+
+select public.assert_true(
+  (select count(*) from notify.notifications) = 0,
+  'a learner cannot read another account''s notifications');
+
+select notify.enqueue(
+  '00000000-0000-0000-0000-000000000001'::uuid,
+  'enrolment_confirmed@1',
+  repeat('a', 64),
+  '{"courseId":"00000000-0000-0000-0000-0000000000c2","courseTitle":"Free Course"}'::jsonb,
+  'enrolment', 'You are enrolled in Free Course', 'Your progress is saved automatically.',
+  '/learn/00000000-0000-0000-0000-0000000000c2');
+
+select public.assert_true(
+  (select count(*) from notify.notifications
+    where account_id = '00000000-0000-0000-0000-000000000001') = 1,
+  'a learner can queue and read their own notice');
+
+do $$
+begin
+  begin
+    select 1 from notify.email_deliveries;
+    raise exception 'ASSERT FAILED: delivery rows were readable by a learner';
+  exception when insufficient_privilege then
+    null;
+  end;
+  begin
+    perform notify.enqueue(
+      '00000000-0000-0000-0000-000000000003'::uuid, 'enrolment_confirmed@1', repeat('b', 64),
+      '{}'::jsonb, 'enrolment', 'Not mine', null, null);
+    raise exception 'ASSERT FAILED: a learner could queue mail for another account';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+
+reset role;
+
+select public.assert_true(
+  (select count(*) from notify.email_deliveries
+    where template = 'enrolment_confirmed@1' and status = 'queued' and attempts = 0) = 1,
+  'the queued enrolment receipt is a single pending delivery');
+
+select public.assert_true(
+  (select length(recipient_hash) from notify.email_deliveries where template = 'enrolment_confirmed@1') = 64,
+  'the queue stores a digest rather than an address');
+
 select 'RLS smoke test passed' as result;

@@ -1,7 +1,8 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { getActor } from '@/lib/auth/actor';
 import { fail, serverError } from '@/lib/http/response';
 import { enrolInCourse } from '@/modules/enrolment';
+import { dispatchDue } from '@/modules/notifications';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,6 +31,18 @@ export async function POST(
         default:
           return fail(403, 'entitlement_required', 'This course needs to be purchased before you can enrol.');
       }
+    }
+
+    if (!outcome.alreadyEnrolled) {
+      // The receipt is already queued in the enrolment transaction, so delivery can happen after the
+      // response (SN-ADR-010). The scheduled worker is the retry path, not the only path.
+      after(async () => {
+        try {
+          await dispatchDue(5);
+        } catch (error) {
+          console.error('[enrol] receipt dispatch failed:', error instanceof Error ? error.message : 'unknown error');
+        }
+      });
     }
 
     return NextResponse.json(

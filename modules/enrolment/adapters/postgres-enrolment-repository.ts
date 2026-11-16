@@ -1,5 +1,6 @@
 import type { PoolClient } from 'pg';
 import { readAs } from '@/lib/db';
+import { notifyEnrolment } from '@/modules/notifications';
 import { decodeCursor, encodeCursor } from '@/lib/pagination/cursor';
 import type {
   EnrolmentDetail,
@@ -68,11 +69,13 @@ export const postgresEnrolmentRepository: EnrolmentRepository = {
       async (client: PoolClient) => {
         const course = await client.query<{
           id: string;
+          slug: string;
+          title: string;
           access_type: string;
           lifecycle_state: string;
           moderation_state: string;
         }>(
-          `select id, access_type::text, lifecycle_state::text, moderation_state::text
+          `select id, slug, title, access_type::text, lifecycle_state::text, moderation_state::text
            from catalogue.courses
            where slug = $1 and deleted_at is null`,
           [slug],
@@ -97,6 +100,17 @@ export const postgresEnrolmentRepository: EnrolmentRepository = {
 
           const enrolment = result.rows[0];
           if (!enrolment) throw new Error('enrol_free returned no row');
+
+          // Same transaction as the enrolment (SN-ADR-010): the notice exists exactly when the
+          // enrolment does, and a re-enrolment does not send a second receipt.
+          if (!enrolment.already_enrolled) {
+            await notifyEnrolment(client, {
+              accountId,
+              courseId: row.id,
+              courseTitle: row.title,
+            });
+          }
+
           return {
             status: 'ok',
             courseId: row.id,
