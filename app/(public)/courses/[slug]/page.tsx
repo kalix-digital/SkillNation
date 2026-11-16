@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getCourseBySlug, type CurriculumChapter } from '@/modules/catalogue';
+import { ReadError } from '@/components/catalogue/read-error';
+import { getCourseBySlug, type CourseDetail, type CurriculumChapter } from '@/modules/catalogue';
 import { formatDuration, formatMoney } from '@/lib/money';
 
 /** Course detail (SN-UIS-001 s3.3, SN-WF-001 s4). Lesson content is gated server-side. */
@@ -59,7 +60,25 @@ export default async function CourseDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const course = await getCourseBySlug(slug).catch(() => null);
+
+  // A failed read must not be reported as 404: that tells the visitor the course does not exist
+  // when the catalogue is merely unreachable (SN-API-012 distinguishes absent from unavailable).
+  let course: CourseDetail | null;
+  try {
+    course = await getCourseBySlug(slug);
+  } catch (error) {
+    console.error('[catalogue] course read failed:', error instanceof Error ? error.message : 'unknown error');
+    return (
+      <main className="mx-auto max-w-6xl px-6 py-10">
+        <ReadError
+          title="We couldn't load this course"
+          detail="This is a problem on our side, not a missing course. Nothing has been lost."
+          retryHref={`/courses/${slug}`}
+        />
+      </main>
+    );
+  }
+
   if (!course) notFound();
 
   const isPaid = course.accessType === 'paid';
