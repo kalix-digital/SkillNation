@@ -1,0 +1,45 @@
+import { NextResponse } from 'next/server';
+import { updatePassword, verifyTokenHash } from '@/lib/auth/supabase';
+import { setSessionCookie } from '@/lib/auth/session';
+import { fail, serverError } from '@/lib/http/response';
+
+export const dynamic = 'force-dynamic';
+
+/** POST /api/v1/auth/reset-password (SN-API-007). */
+export async function POST(request: Request): Promise<Response> {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return fail(400, 'invalid_json', 'The request body is not valid JSON.');
+  }
+
+  const { tokenHash, password } = (body ?? {}) as Record<string, unknown>;
+  const fields: Record<string, string> = {};
+  if (typeof tokenHash !== 'string' || tokenHash.length < 10) {
+    fields.tokenHash = 'This reset link is invalid.';
+  }
+  if (typeof password !== 'string' || password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+    fields.password = 'Use at least 8 characters with a letter and a number.';
+  }
+  if (Object.keys(fields).length > 0) {
+    return fail(422, 'validation_failed', 'Please correct the highlighted fields.', fields);
+  }
+
+  try {
+    const verified = await verifyTokenHash(tokenHash as string, 'recovery');
+    if (!verified.ok) {
+      return fail(422, 'validation_failed', 'This reset link has expired. Request a new one.');
+    }
+
+    const updated = await updatePassword(verified.value.accessToken, password as string);
+    if (!updated.ok) {
+      return fail(updated.error.status, 'validation_failed', updated.error.message);
+    }
+
+    const response = NextResponse.json({ data: { reset: true } });
+    return setSessionCookie(response, verified.value.refreshToken);
+  } catch {
+    return serverError();
+  }
+}

@@ -22,17 +22,25 @@ insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-000000000003', 'stranger@example.test'),
   ('00000000-0000-0000-0000-000000000004', 'admin@example.test');
 
+-- Since migration 0013 the trigger provisions these rows from auth.users, so the inserts below
+-- exist only to keep the fixture readable and to prove the trigger did its job.
 insert into identity.accounts (id, email) values
   ('00000000-0000-0000-0000-000000000001', 'learner@example.test'),
   ('00000000-0000-0000-0000-000000000002', 'instructor@example.test'),
   ('00000000-0000-0000-0000-000000000003', 'stranger@example.test'),
-  ('00000000-0000-0000-0000-000000000004', 'admin@example.test');
+  ('00000000-0000-0000-0000-000000000004', 'admin@example.test')
+  on conflict (id) do nothing;
+
+select public.assert_true(
+  (select count(*) from identity.accounts) = 4,
+  'accounts are provisioned from auth.users by trigger');
 
 insert into identity.profiles (account_id, display_name) values
   ('00000000-0000-0000-0000-000000000001', 'Learner One'),
   ('00000000-0000-0000-0000-000000000002', 'Instructor Two'),
   ('00000000-0000-0000-0000-000000000003', 'Stranger Three'),
-  ('00000000-0000-0000-0000-000000000004', 'Admin Four');
+  ('00000000-0000-0000-0000-000000000004', 'Admin Four')
+  on conflict (account_id) do nothing;
 
 insert into identity.role_assignments (account_id, role)
 values ('00000000-0000-0000-0000-000000000004', 'admin');

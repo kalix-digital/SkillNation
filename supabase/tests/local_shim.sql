@@ -27,9 +27,12 @@ begin
   end if;
 end $$;
 
+-- Mirrors the columns the application migrations rely on in Supabase's auth schema.
 create table if not exists auth.users (
   id uuid primary key,
   email text unique,
+  email_confirmed_at timestamptz,
+  raw_user_meta_data jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
 );
 
