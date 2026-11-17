@@ -230,3 +230,29 @@ Entry template:
 - Not verified: GitHub Actions was not run from this shell — the new job is validated only by running the same
   command locally. Database-level integration (`supabase/tests/verify_local.py`) was not rerun: no local Postgres
   harness in this environment, and this step changed no migrations or SQL.
+
+### 2026-11-17 — Dependency audit driven to zero (P8-4)
+- Commit: `a251de9`
+- Change: removed every npm advisory so the audit gate can stand at the SN-CICD-001 §5 target instead of
+  "critical only".
+  - The critical `tinypool` advisory (prototype pollution → RCE) and the moderate `@vitest/mocker`/`glob`/
+    `minimatch` advisories all arrived with the Vitest 3 tree added in P8-8. Upgraded to `vitest@5.1.0` and
+    `@vitest/coverage-v8@5.1.0`, whose dependency set no longer contains tinypool, test-exclude or glob. Vitest 5
+    requires Node `^22.12 || ^24 || >=26`; CI pins Node 22, which satisfies it.
+  - The remaining high advisory was `postcss` ≤ 8.5.22, reached through the copy Next 15.5.29 pins (8.4.31).
+    Fixed with `"overrides": { "next": { "postcss": "^8.5.23" } }` in `package.json`, which resolves to the
+    patched 8.5.33 and de-duplicates to the single top-level copy. Next itself is **not** upgraded: it stays on
+    15.5.29, and no non-Vitest dependency changed version.
+  - Lockfile regenerated for those changes only (568 → 491 package entries, the difference being Vitest's removed
+    transitive tree); `next`, `react`, `pg`, `eslint`, `tailwindcss`, `typescript` and `autoprefixer` entries are
+    unchanged.
+  - `.github/workflows/ci.yml`: `Security — dependency audit` now runs `npm audit --audit-level=high`, so a new
+    high or critical advisory fails the pipeline. The roadmap verification table was updated to match.
+- Result: `npm audit` — **0 vulnerabilities** (was 1 critical, 1 high, 3 moderate before this step).
+- Verified: `npm audit` exit 0 and `npm audit --audit-level=high` exit 0; `npm run test:coverage` exit 0 (13 files /
+  207 tests, 98.10% statements, 94.94% branches, 97.18% functions, thresholds still met under Vitest 5);
+  `npm run typecheck` exit 0; `npm run lint` exit 0 (0 errors, same 5 warnings); `npm run build` exit 0 — the build
+  is the check that Next 15 works against the forced PostCSS 8.5.33.
+- Not verified: GitHub Actions was not run from this shell; the changed gate is validated only by running the same
+  command locally. Database-level integration (`verify_local.py`) was not rerun — no migrations or SQL changed, and
+  no Postgres harness exists in this environment.

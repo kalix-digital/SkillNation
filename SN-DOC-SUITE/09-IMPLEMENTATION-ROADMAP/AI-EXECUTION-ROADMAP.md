@@ -133,7 +133,7 @@ Run the smallest set that covers the change; the phase rows say which.
 | Typecheck | `npm run typecheck` | exit 0, zero errors |
 | Lint | `npm run lint` | exit 0, zero errors (warnings are reported, not blocking) |
 | Build | `npm run build` | exit 0, all routes compile |
-| Dependency audit | `npm audit --audit-level=critical` | exit 0 (high advisories are reported, not blocking, until the follow-up in P8-4) |
+| Dependency audit | `npm audit --audit-level=high` | exit 0, no advisories at any level (P8-4) |
 | Database + RLS | `SN_PGDATA=/tmp/pgdata-<name> python supabase/tests/verify_local.py` | every migration applies, `rls_smoke.sql` prints `RLS smoke test passed` |
 | Production headers | `npm run build && npx next start -p <port>` then `curl -sI http://127.0.0.1:<port>/help` | CSP, nosniff, DENY, HSTS present |
 | Development preview | `npx next dev -p <port>` then `curl -sI http://127.0.0.1:<port>/help` | no `frame-ancestors`, no `X-Frame-Options` (preview panel must be able to frame) |
@@ -249,7 +249,7 @@ pipeline yet — see the recorded decision in P0-4.
 | P8-1 | Security headers: CSP, HSTS (production), nosniff, frame denial, referrer, permissions | SN-SEC-001 s9, SN-QG-001 s3.2 | Header check passes in production; preview still frames in development | DONE | `c619976`; curl evidence in EXECUTION-LOG |
 | P8-2 | Privacy-enhanced YouTube embedding | SN-SEC-001 s8, ADR-009 | Player uses `youtube-nocookie` host | DONE | `c619976` |
 | P8-3 | RLS suite for every user table | SN-SEC-011, SN-QG-001 s3.2 | `rls_smoke.sql` covers identity, catalogue, enrolment, admin, notifications, rate limits | DONE | `verify_local.py` exit 0 |
-| P8-4 | Dependency scanning in CI | SN-SEC-010, SN-CICD-001 §5 | Critical findings fail the build; high advisories tracked to zero | PARTIAL | `b169bc6` gates on critical; one high and one moderate advisory remain (likely in the Next.js tree) |
+| P8-4 | Dependency scanning in CI | SN-SEC-010, SN-CICD-001 §5 | Critical findings fail the build; high advisories tracked to zero | DONE | `npm audit` reports **0 vulnerabilities**. The critical `tinypool`/`@vitest/mocker`/`glob`/`minimatch` chain from Vitest 3 was removed by moving to Vitest 5 and `@vitest/coverage-v8` 5; the high `postcss` advisory came from the copy Next 15 pins, so `overrides.next.postcss: ^8.5.23` forces the patched release (resolved to 8.5.33) without upgrading Next. The `Security — dependency audit` job now fails on **high** as well as critical (`a251de9`) |
 | P8-5 | Lint and formatting stage | SN-CICD-001 §2 | `npm run lint` exists and CI runs it | DONE | `npm run lint` (ESLint CLI) plus the `Validate — lint` job in `.github/workflows/ci.yml` (`2b8f30a`); 0 errors, 5 warnings. Format check deferred with P0-4 |
 | P8-6 | Accessibility, responsive and performance evidence | SN-QG-001 s3.4, s3.5, SN-NFR | Automated scan clean on core flows; keyboard pass; catalogue p95 ≤ 800 ms; first frame ≤ 4 s | TODO | Human/browser work; not verifiable in the cloud shell |
 | P8-7 | Secret scanning in CI | SN-CICD-001 §2 | A committed secret fails the build | TODO | |

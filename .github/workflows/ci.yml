@@ -107,11 +107,11 @@ jobs:
           cache: npm
       - name: Install from the lockfile
         run: npm ci
-      # SN-SEC-010: builds fail on critical findings. SN-CICD-001 s5 additionally targets zero
-      # *high* advisories; the tree currently carries one high advisory, so that stricter threshold
-      # is a recorded follow-up rather than a permanently red gate.
-      - name: Audit dependencies (fail on critical)
-        run: npm audit --audit-level=critical
+      # SN-SEC-010: builds fail on critical findings. SN-CICD-001 s5 targets zero *high* advisories, and
+      # the tree is clean at every level since P8-4 (the `postcss` override in package.json keeps Next on a
+      # patched PostCSS), so the gate fails on high as well as critical and a regression cannot land quietly.
+      - name: Audit dependencies (fail on high)
+        run: npm audit --audit-level=high
 
   database:
     name: Test — migrations and RLS

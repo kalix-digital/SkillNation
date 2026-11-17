@@ -4,7 +4,7 @@
 |---|---|
 | Updated | 2026-11-17 |
 | Branch | `main` (pushed to `origin`) |
-| Last code commit | ``8ccc554`` |
+| Last code commit | ``a251de9`` |
 | Release in progress | R1 — Core Learning Platform |
 | Roadmap | [AI-EXECUTION-ROADMAP](AI-EXECUTION-ROADMAP.md) |
 | History | [EXECUTION-LOG](EXECUTION-LOG.md) |
@@ -20,6 +20,10 @@ R1 flows are implemented end to end for free courses: identity and account lifec
 catalogue, course detail, free enrolment, gated lessons, player with progress, staff console with authoring and
 basic reporting, notification outbox and in-app notices, security headers, lesson and catalogue rate limits, the
 email-verification gate, and the CI pipeline.
+
+The dependency audit is clean at every level: `npm audit` reports 0 vulnerabilities, and the CI audit job now fails on
+high as well as critical (P8-4). Vitest was moved to 5 to drop the tinypool/glob/mocker advisory chain, and a
+`postcss` override keeps Next on a patched PostCSS without upgrading Next.
 
 The unit suite now exists: `npm test` / `npm run test:coverage` run Vitest over `tests/unit` (13 files, 207 tests)
 against the use cases and pure helpers with adapter mocks, and `vitest.config.ts` enforces 80% lines, statements,
@@ -44,12 +48,13 @@ worker/webhook configuration. See **Blocked on humans** below.
 
 | Order | Step | Why |
 |---|---|---|
-| 1 | **P8-4** — drive the remaining high advisory to zero | SN-CICD-001 §5 |
-| 2 | **P8-6** — accessibility, responsive and performance evidence | Blocked: needs a browser session |
+| 1 | **P8-6** — accessibility, responsive and performance evidence | Blocked: needs a browser session |
+| 2 | **P8-7** — secret scanning in CI | Unblocked; needs a scanner choice recorded as a decision |
 | 3 | **P9-x** — launch readiness | Blocked; needs the owner (below) |
 
-If the user asks for "the next R1 increment", take the first row unless they name another. Record the choice in the
-log either way.
+No unblocked step is in progress. If the user asks for "the next R1 increment", take the first row they can supply
+an environment for — P8-6 needs a browser, P8-7 needs a decision on the scanner — unless they name another step.
+Record the choice in the log either way.
 
 ---
 
@@ -58,10 +63,10 @@ log either way.
 | Date | Check | Result |
 |---|---|---|
 | 2026-11-17 | `./node_modules/.bin/tsc --noEmit` | exit 0 |
-| 2026-11-17 | `npm run test:coverage` | exit 0, 13 files / 207 tests, 98.31% statements / 94.59% branches / 96.82% functions (thresholds 80) |
+| 2026-11-17 | `npm run test:coverage` | exit 0, 13 files / 207 tests, 98.10% statements / 94.94% branches / 97.18% functions (thresholds 80) |
 | 2026-11-17 | `npm run lint` | exit 0, 0 errors / 5 warnings |
 | 2026-11-17 | `npm run build` | exit 0, all routes compile (including `/api/internal/webhooks/email`) |
-| 2026-11-17 | `npm audit --audit-level=critical` | not rerun in this turn (previously exit 0 with 1 high, 1 moderate) |
+| 2026-11-17 | `npm audit` / `npm audit --audit-level=high` | exit 0, 0 vulnerabilities |
 | 2026-11-17 | `verify_local.py` (migrations + RLS) | not rerun in this turn (local pg harness not present; new migration `20261117140000_email_bounce_handling.sql` added) |
 | 2026-11-17 | Visual/keyboard/responsive browser checks | not performed (no browser in cloud shell) |
 
@@ -82,7 +87,7 @@ Re-run these before starting a new step; earlier green runs do not cover later c
   `domain`, `ports`, `adapters`, `application`.
 - **Migrations:** `supabase/migrations/`, applied in filename order. Latest:
   `20261117140000_email_bounce_handling.sql`.
-- **Tests:** unit suite in `tests/unit/` (Vitest 3 + `@vitest/coverage-v8`, config in `vitest.config.ts`), run with
+- **Tests:** unit suite in `tests/unit/` (Vitest 5 + `@vitest/coverage-v8` 5, config in `vitest.config.ts`), run with
   `npm test` / `npm run test:coverage`. Database-level integration stays in `supabase/tests/verify_local.py`. The
   unit suite needs no database and no environment variables; adapters are mocked.
 - **Lint:** `npm run lint` runs the ESLint CLI (`eslint.config.mjs`, ESLint 9 + `eslint-config-next`).
@@ -122,8 +127,11 @@ database has not had the latest migrations applied.
 2. **Lint is `eslint .`, not `next lint`.** `next lint` is deprecated in this Next version; the script calls
    the ESLint CLI directly. `next build` also lints `app/`, `components/` and `lib/` and prints warnings,
    but only errors fail it.
-3. **Dependency audit has one high and one moderate advisory.** The gate fails only on critical (SN-SEC-010);
-   SN-CICD-001 §5's stricter target is tracked in P8-4.
+3. **Dependency audit is clean and the gate is strict.** `npm audit` reports 0 vulnerabilities and the CI job fails
+   on high or critical. Two things keep it clean: Vitest must stay on 5 (v3 and v4 pull a critical `tinypool`), and
+   the `"overrides": { "next": { "postcss": "^8.5.23" } }` entry in `package.json` must stay while Next 15 pins
+   the vulnerable PostCSS 8.4.31. Removing either re-opens an advisory; upgrading Next to fix it properly is a
+   separate major upgrade, not a quiet dependency bump.
 4. **Contact submissions** are accepted and logged even when no inbox is configured; they only email support when
    `RESEND_API_KEY` and `SUPPORT_EMAIL` are set.
 5. **CSP still allows `'unsafe-inline'` scripts** because Next's hydration bootstrap needs it without a nonce
