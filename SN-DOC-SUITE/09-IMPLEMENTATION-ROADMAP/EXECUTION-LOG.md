@@ -362,7 +362,7 @@ Entry template:
   in the pipeline, so a future token change can regress these numbers without failing CI.
 
 ### 2026-11-17 — P8-6 fix the five moderate accessibility findings
-- Commit: `e87a5ba`
+- Commit: `cbd6f59`
 - Change: A11Y-05 to A11Y-09 from SN-A11Y-001 §4.2.
   - **A11Y-05** every submit outcome is in a live region. Login, register, reset-password and verify errors are
     `role="alert"`; the register success panel, forgot-password confirmation, reset success and verify success are

@@ -4,7 +4,7 @@
 |---|---|
 | Updated | 2026-11-17 |
 | Branch | `main` (pushed to `origin`) |
-| Last code commit | ``e87a5ba`` |
+| Last code commit | ``cbd6f59`` |
 | Release in progress | R1 — Core Learning Platform |
 | Roadmap | [AI-EXECUTION-ROADMAP](AI-EXECUTION-ROADMAP.md) |
 | History | [EXECUTION-LOG](EXECUTION-LOG.md) |
@@ -30,7 +30,7 @@ static audit of the UI, the token-contrast numbers and the complete script for t
 serious findings are **fixed** (`cabb634`, §9.1): muted text is now 5.46:1 (was 3.70), form controls carry a
 `line-strong` border at 3.05:1 (was 1.24), category-card body text is solid white at ≥4.5:1 (was 3.85), and 12 form
 controls now expose `aria-invalid`/`aria-describedby` with focus moved to the first rejected field (previously none).
-The five moderate findings are fixed too (`e87a5ba`, §9.3): live regions on submit outcomes (A11Y-05), a shared dialog
+The five moderate findings are fixed too (`cbd6f59`, §9.3): live regions on submit outcomes (A11Y-05), a shared dialog
 focus contract that moves, traps and restores focus (A11Y-06), the avatar menu's unbacked `role="menu"` replaced by a
 plain disclosure (A11Y-07), media titles plus `cc_load_policy` for YouTube (A11Y-08 — captions for protected media
 accepted, no captions asset exists), and an `sr-only` heading over the catalogue grid (A11Y-09).

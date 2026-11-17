@@ -304,7 +304,7 @@ run in §6 exists to confirm.
 
 A11Y-10 to A11Y-16 (§4.3, minor) and the captions half of A11Y-08. The next step after that is the §6 browser run.
 
-### 9.3 A11Y-05 to A11Y-09 — fixed in `e87a5ba`
+### 9.3 A11Y-05 to A11Y-09 — fixed in `cbd6f59`
 
 | ID | Change | Files |
 |---|---|---|
