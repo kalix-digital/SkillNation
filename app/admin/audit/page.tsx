@@ -47,15 +47,21 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: S
         </Link>
       </form>
 
-      <div className="mt-6 overflow-x-auto rounded-card border border-surface-line">
+      <div
+        role="region"
+        aria-label="Audit log table"
+        tabIndex={0}
+        className="mt-6 overflow-x-auto rounded-card border border-surface-line"
+      >
         <table className="w-full text-left text-sm">
+          <caption className="sr-only">Audit log entries</caption>
           <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
             <tr>
-              <th className="px-4 py-3">When</th>
-              <th className="px-4 py-3">Actor</th>
-              <th className="px-4 py-3">Action</th>
-              <th className="px-4 py-3">Target</th>
-              <th className="px-4 py-3">Change</th>
+              <th scope="col" className="px-4 py-3">When</th>
+              <th scope="col" className="px-4 py-3">Actor</th>
+              <th scope="col" className="px-4 py-3">Action</th>
+              <th scope="col" className="px-4 py-3">Target</th>
+              <th scope="col" className="px-4 py-3">Change</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-surface-line">

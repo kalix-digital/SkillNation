@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-A11Y-001 |
 | Title | Accessibility, Responsive and Performance Evidence |
-| Version | 0.3 |
+| Version | 0.4 |
 | Status | Draft — browser evidence pending |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -104,12 +104,12 @@ it or proves it moot.
 
 | ID | Finding | SC | Where | Fix |
 |---|---|---|---|---|
-| A11Y-10 | The active catalogue filter is conveyed by colour alone (border and text colour) with no `aria-current`; colour-blind and screen-reader users cannot tell which category is applied. | 1.4.1, 4.1.2 | [courses/page.tsx:103](../../app/%28public%29/courses/page.tsx#L103) | Add `aria-current="page"` to the active chip and a non-colour cue (underline or weight). |
-| A11Y-11 | Horizontally scrollable admin tables sit in `overflow-x-auto` divs that cannot be reached by keyboard, so keyboard-only users cannot scroll a table at 320 px. | 2.1.1 | [users/page.tsx:48](../../app/admin/users/page.tsx#L48) and four siblings | `tabindex="0"`, `role="region"`, `aria-label` on the scroll container. |
-| A11Y-12 | 25 `<th>` cells, none with `scope`, and no `<caption>` on any table. Association relies on inference. | 1.3.1 | `app/admin/**` tables | Add `scope="col"`/`scope="row"` and a caption (may be visually hidden). |
-| A11Y-13 | Reduced motion is ignored: `scroll-behavior: smooth` and translate transitions run regardless of `prefers-reduced-motion`. | 2.3.3 | [globals.css:12](../../app/globals.css#L12) | Add a `@media (prefers-reduced-motion: reduce)` block that sets `scroll-behavior: auto` and neutralises the lift transforms. |
-| A11Y-14 | Decorative `✓` characters in the course sidebar list are read aloud ("check mark 5 lessons"); only some marks are `aria-hidden`. | 1.1.1 | [courses/[slug]/page.tsx:185](../../app/%28public%29/courses/%5Bslug%5D/page.tsx#L185) | Wrap the mark in `<span aria-hidden="true">`, as the outcomes list already does. |
-| A11Y-15 | No custom `not-found` page: unknown routes fall through to Next's default 404, which is outside the site shell. | — | `app/not-found.tsx` (absent) | Add a branded 404 with `h1`, one link back to `/courses`, and the shell's landmarks. |
+| A11Y-10 | **Fixed** (§9.4). The active catalogue filter is conveyed by colour alone (border and text colour) with no `aria-current`; colour-blind and screen-reader users cannot tell which category is applied. | 1.4.1, 4.1.2 | [courses/page.tsx:103](../../app/%28public%29/courses/page.tsx#L103) | Add `aria-current="page"` to the active chip and a non-colour cue (underline or weight). |
+| A11Y-11 | **Fixed** (§9.4). Horizontally scrollable admin tables sit in `overflow-x-auto` divs that cannot be reached by keyboard, so keyboard-only users cannot scroll a table at 320 px. | 2.1.1 | [users/page.tsx:48](../../app/admin/users/page.tsx#L48) and four siblings | `tabindex="0"`, `role="region"`, `aria-label` on the scroll container. |
+| A11Y-12 | **Fixed** (§9.4). 25 `<th>` cells, none with `scope`, and no `<caption>` on any table. Association relies on inference. | 1.3.1 | `app/admin/**` tables | Add `scope="col"`/`scope="row"` and a caption (may be visually hidden). |
+| A11Y-13 | **Fixed** (§9.4). Reduced motion is ignored: `scroll-behavior: smooth` and translate transitions run regardless of `prefers-reduced-motion`. | 2.3.3 | [globals.css:12](../../app/globals.css#L12) | Add a `@media (prefers-reduced-motion: reduce)` block that sets `scroll-behavior: auto` and neutralises the lift transforms. |
+| A11Y-14 | **Fixed** (§9.4). Decorative `✓` characters in the course sidebar list are read aloud ("check mark 5 lessons"); only some marks are `aria-hidden`. | 1.1.1 | [courses/[slug]/page.tsx:185](../../app/%28public%29/courses/%5Bslug%5D/page.tsx#L185) | Wrap the mark in `<span aria-hidden="true">`, as the outcomes list already does. |
+| A11Y-15 | **Fixed** (§9.4). No custom `not-found` page: unknown routes fall through to Next's default 404, which is outside the site shell. | — | `app/not-found.tsx` (absent) | Add a branded 404 with `h1`, one link back to `/courses`, and the shell's landmarks. |
 | A11Y-16 | Header controls are hidden below `sm` (`hidden sm:inline-flex`) and re-exposed inside the mobile menu. Verify at exactly 640 px that no control disappears or duplicates. | — | [marketing-header.tsx:72](../../components/marketing/marketing-header.tsx#L72) | Browser check only; no change unless the 640 px boundary misbehaves. |
 
 ### 4.4 Verified good by inspection
@@ -213,9 +213,9 @@ because it exercises reflow without changing CSS pixels.
 3. On F2 and F8: reach the `<details>` disclosure, press `Enter`/`Space` — it must expand and collapse, and focus must stay on the summary.
 4. On F3 and F4: submit an empty form. Expect an error; with the fix for A11Y-04, focus should land on the first invalid field and the message must be announced.
 5. On F1 and F9 at ≤768 px: open the menu/drawer with `Enter`. Focus must enter the panel, `Tab` must cycle inside it, `Escape` must close it and return focus to the trigger (A11Y-06).
-6. On F1: open the avatar menu (signed in) and drive it with `ArrowDown`/`Enter` if A11Y-07 was fixed, otherwise confirm it is now a plain list.
+6. On F1: open the avatar menu (signed in) with `Enter`, confirm it is a disclosure rather than a menu (no `ArrowDown` behaviour expected), and that `Escape` closes it and puts focus back on the trigger.
 7. On F5: tab to the video, confirm native controls are reachable and that "Mark complete", "Next lesson" and curriculum links follow.
-8. On F9: tab to a table scroll container at 320 px — with A11Y-11 fixed it must take focus and scroll with arrow keys.
+8. On F9: tab to a table scroll container at 320 px — it is now a focusable `region` with a visible ring, and arrow keys must scroll it.
 9. Leave the page with `Shift+Tab` from the first control: focus must not be trapped anywhere.
 
 ### 6.4 Screen-reader spot checks
@@ -234,10 +234,11 @@ because it exercises reflow without changing CSS pixels.
 Run axe on every F1–F9 page in its default state, plus: empty-result catalogue, form-error state, signed-out
 lesson (`/learn/...` → sign-in), 404, and both error boundaries (`/courses` with the database stopped).
 
-Record violations by rule id. The rules this audit expects to fire today: `color-contrast` (A11Y-01, A11Y-02,
-A11Y-03), `label`/`aria-input-field-name` (A11Y-04 if a field is ever unlabelled), `heading-order` (A11Y-09),
-`frame-title` (A11Y-08), `scrollable-region-focusable` (A11Y-11). A clean run means **no critical or serious
-violation**; anything remaining must be listed with a reason.
+Record violations by rule id. This audit originally predicted `color-contrast` (A11Y-01…03),
+`label`/`aria-input-field-name` (A11Y-04), `heading-order` (A11Y-09), `frame-title` (A11Y-08) and
+`scrollable-region-focusable` (A11Y-11); all five were then fixed in code (§9.1, §9.3, §9.4), so the run's purpose
+is now to confirm they are gone and to catch what the static pass could not see. A clean run means **no critical or
+serious violation**; anything remaining must be listed with a reason.
 
 ### 6.6 Performance
 
@@ -302,7 +303,8 @@ run in §6 exists to confirm.
 
 ### 9.2 Still open
 
-A11Y-10 to A11Y-16 (§4.3, minor) and the captions half of A11Y-08. The next step after that is the §6 browser run.
+A11Y-16 alone (a `sm`-boundary behaviour that needs a 640 px viewport to judge), the captions half of A11Y-08, and
+the entire §6 browser run. Every finding that can be closed by reading and editing code is now closed.
 
 ### 9.3 A11Y-05 to A11Y-09 — fixed in `cbd6f59`
 
@@ -319,3 +321,26 @@ Accepted residue in A11Y-08: a self-hosted/protected video still has no `<track 
 Verified after the change: `tsc --noEmit` exit 0, `npm run lint` 0 errors with the same 5 pre-existing warnings,
 `npm run build` exit 0, `npm test` 207/207. Not verified: no dialog was opened, no Tab key was pressed and no screen
 reader was attached — the focus script and the live-region behaviour are exactly what §6.3 and §6.4 measure.
+
+### 9.4 A11Y-10 to A11Y-15 — fixed in `e4d9a99`; A11Y-16 deferred
+
+| ID | Change | Files |
+|---|---|---|
+| A11Y-10 | Both the "All" chip and each category chip now carry `aria-current="page"` when applied, and the active chip also gains semibold weight and an underline, so the state survives both a screen reader and a colour-blind user without relying on the ember border. | `app/(public)/courses/page.tsx` |
+| A11Y-11 | All five admin scroll containers are `role="region"` with an `aria-label` and `tabIndex={0}`, so keyboard users can tab to them and scroll with the arrow keys at 320 px. They inherit the global `:focus-visible` ring, so the new Tab stop is visible. | `app/admin/{page,users,courses,categories,audit}/page.tsx` |
+| A11Y-12 | All 25 `<th>` cells now have `scope="col"` and each of the five tables has a visually hidden `<caption>` naming what it lists. | same five admin pages |
+| A11Y-13 | A `@media (prefers-reduced-motion: reduce)` block sets `scroll-behavior: auto`, clamps animation and transition durations to `0.01ms`, and removes the decorative lift (`transform: none`) on `hover:-translate-*` utilities — removed rather than shortened, because the movement is what the preference is asking to avoid. | `app/globals.css` |
+| A11Y-14 | The four sidebar benefits on the course page render their `✓` in an `aria-hidden` span, matching the outcomes list; the mark is decoration next to text that already says it. | `app/(public)/courses/[slug]/page.tsx` |
+| A11Y-15 | New `app/not-found.tsx`: `<main>` landmark, wordmark link, `h1`, one sentence of explanation, and "Browse courses" / "Back to home" actions. Carries its own `robots: noindex` metadata. | `app/not-found.tsx` (new) |
+
+**A11Y-16 is not fixed and cannot be, from here.** It asks whether header controls that are `hidden` below `sm` and
+re-exposed inside the mobile menu are all present at exactly 640 px, with none duplicated or missing. That is a
+rendered measurement at one viewport width — the §6.2 viewport table already lists 640 px for it, and it stays open
+until that run happens. No code was changed for it, so it must not be marked fixed on the strength of this pass.
+
+Verified after the change: `tsc --noEmit` exit 0, `npm run lint` 0 errors with the same 5 pre-existing warnings,
+`npm run build` exit 0 (`/_not-found` route present in the route table), `npm test` 207/207. The compiled stylesheet
+was inspected for the reduced-motion block and the `[class*='hover:-translate-']` override, both present and both
+with `!important` so Tailwind's later utility rules cannot win. Not verified: nothing was rendered, so the chip
+state, the table regions' focus behaviour, the 404 page's appearance and the reduced-motion effect on a real
+animation are all untouched by this pass — §6.2, §6.3 and §6.5 cover them.

@@ -45,15 +45,21 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
         </button>
       </form>
 
-      <div className="mt-6 overflow-x-auto rounded-card border border-surface-line">
+      <div
+        role="region"
+        aria-label="Accounts table"
+        tabIndex={0}
+        className="mt-6 overflow-x-auto rounded-card border border-surface-line"
+      >
         <table className="w-full text-left text-sm">
+          <caption className="sr-only">Accounts with status, roles and enrolment counts</caption>
           <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
             <tr>
-              <th className="px-4 py-3">Account</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Roles</th>
-              <th className="px-4 py-3">Enrolments</th>
-              <th className="px-4 py-3">Change status</th>
+              <th scope="col" className="px-4 py-3">Account</th>
+              <th scope="col" className="px-4 py-3">Status</th>
+              <th scope="col" className="px-4 py-3">Roles</th>
+              <th scope="col" className="px-4 py-3">Enrolments</th>
+              <th scope="col" className="px-4 py-3">Change status</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-surface-line">

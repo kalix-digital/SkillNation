@@ -393,3 +393,30 @@ Entry template:
   dependency rather than suppressed; `npm run build` exit 0, all routes compile; `npm test` 207/207 passing.
 - Not verified: **no dialog was opened and no key was pressed.** The focus trap, the announcements and the restored
   focus are unexercised — they are precisely what SN-A11Y-001 §6.3 and §6.4 measure, and P8-6 stays `IN PROGRESS`.
+
+### 2026-11-17 — P8-6 close the minor accessibility findings
+- Commit: `e4d9a99`
+- Change: A11Y-10 to A11Y-15 from SN-A11Y-001 §4.3.
+  - **A11Y-10** the applied catalogue chip gets `aria-current="page"`, plus semibold and an underline. Colour was
+    the only cue; a screen reader had none and a colour-blind user had the ember border and nothing else.
+  - **A11Y-11** each of the five admin table scroll containers becomes `role="region"` with an `aria-label` and
+    `tabIndex={0}`. A container that scrolls but cannot be focused is unreachable at 320 px without a mouse.
+  - **A11Y-12** `scope="col"` on all 25 header cells and a visually hidden `<caption>` per table. Header association
+    stops depending on inference.
+  - **A11Y-13** one `@media (prefers-reduced-motion: reduce)` block: `scroll-behavior: auto`, durations clamped,
+    and `[class*='hover:-translate-']:hover { transform: none !important }`. The lift is removed rather than
+    shortened — a 0.01ms lift is still a jump, and the point of the preference is no movement. The attribute
+    substring selector avoids escaping every Tailwind class name.
+  - **A11Y-14** the four sidebar benefits render `✓` inside `aria-hidden`, as the outcomes list already did.
+  - **A11Y-15** new `app/not-found.tsx` — `main` landmark, `h1`, explanation, links to courses and home,
+    `noindex`. Next's default 404 was outside the shell and had no landmark structure.
+- Not done: **A11Y-16** (header controls at exactly 640 px) is a rendered measurement at one width. No code change
+  was invented for it; it stays open for the §6.2 viewport run. Recorded explicitly so it is not mistaken for fixed.
+- Verified: `tsc --noEmit` exit 0; `npm run lint` exit 0, 0 errors, the same 5 warnings; `npm run build` exit 0 with
+  `/_not-found` in the route table; `npm test` 207/207. Compiled CSS checked for the reduced-motion block, the
+  `transform: none !important` override and `.sr-only` — all present, with `!important` so Tailwind's later utility
+  rules cannot win.
+- Not verified: nothing was rendered. Chip state, table-region focus, the 404's appearance and the reduced-motion
+  effect on a real animation are all still open until §6.2/§6.3/§6.5 run.
+- Next: the P8-6 browser pass itself (axe, keyboard script, screen-reader spot checks, 320/640 reflow). P8-6 remains
+  `IN PROGRESS` until §8 of SN-A11Y-001 is satisfied.

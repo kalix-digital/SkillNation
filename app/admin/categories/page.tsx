@@ -64,15 +64,21 @@ export default async function AdminCategoriesPage({ searchParams }: { searchPara
         </button>
       </form>
 
-      <div className="mt-6 overflow-x-auto rounded-card border border-surface-line">
+      <div
+        role="region"
+        aria-label="Categories table"
+        tabIndex={0}
+        className="mt-6 overflow-x-auto rounded-card border border-surface-line"
+      >
         <table className="w-full text-left text-sm">
+          <caption className="sr-only">Categories with slug, course count and active state</caption>
           <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
             <tr>
-              <th className="px-4 py-3">Name</th>
-              <th className="px-4 py-3">Slug</th>
-              <th className="px-4 py-3">Courses</th>
-              <th className="px-4 py-3">Active</th>
-              <th className="px-4 py-3">Action</th>
+              <th scope="col" className="px-4 py-3">Name</th>
+              <th scope="col" className="px-4 py-3">Slug</th>
+              <th scope="col" className="px-4 py-3">Courses</th>
+              <th scope="col" className="px-4 py-3">Active</th>
+              <th scope="col" className="px-4 py-3">Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-surface-line">

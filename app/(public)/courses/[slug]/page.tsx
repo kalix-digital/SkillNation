@@ -182,10 +182,19 @@ export default async function CourseDetailPage({
             />
 
             <ul className="mt-5 space-y-2 text-sm text-ink-secondary">
-              <li>✓ {totalLessons} lessons</li>
-              <li>✓ Downloadable resources</li>
-              <li>✓ Certificate on completion (R4)</li>
-              <li>✓ Lifetime access</li>
+              {[
+                `${totalLessons} lessons`,
+                'Downloadable resources',
+                'Certificate on completion (R4)',
+                'Lifetime access',
+              ].map((item) => (
+                <li key={item}>
+                  <span aria-hidden="true" className="mr-2 text-ember-from">
+                    ✓
+                  </span>
+                  {item}
+                </li>
+              ))}
             </ul>
 
             <p className="mt-5 text-xs text-ink-muted">

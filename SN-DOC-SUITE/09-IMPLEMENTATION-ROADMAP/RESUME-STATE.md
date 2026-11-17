@@ -4,7 +4,7 @@
 |---|---|
 | Updated | 2026-11-17 |
 | Branch | `main` (pushed to `origin`) |
-| Last code commit | ``cbd6f59`` |
+| Last code commit | ``e4d9a99`` |
 | Release in progress | R1 — Core Learning Platform |
 | Roadmap | [AI-EXECUTION-ROADMAP](AI-EXECUTION-ROADMAP.md) |
 | History | [EXECUTION-LOG](EXECUTION-LOG.md) |
@@ -35,9 +35,15 @@ focus contract that moves, traps and restores focus (A11Y-06), the avatar menu's
 plain disclosure (A11Y-07), media titles plus `cc_load_policy` for YouTube (A11Y-08 — captions for protected media
 accepted, no captions asset exists), and an `sr-only` heading over the catalogue grid (A11Y-09).
 
-Seven minor findings remain open — A11Y-10 to A11Y-16. **The browser half has not been run** — nothing has been
-rendered, so no ratio above is a screen sample, no screen reader has confirmed the error wiring, and no key has been
-pressed through the new focus trap.
+The six actionable minor findings are fixed as well (`e4d9a99`, §9.4): `aria-current` and a non-colour cue on the
+catalogue chips (A11Y-10), focusable labelled `region` wrappers around the five admin table scrollers (A11Y-11),
+`scope="col"` and hidden captions on every table (A11Y-12), a `prefers-reduced-motion` block that also removes the
+hover lift (A11Y-13), `aria-hidden` check marks (A11Y-14), and a branded `app/not-found.tsx` (A11Y-15).
+
+**A11Y-16 is still open and only a browser can close it**: it asks whether the header controls hidden below `sm` are
+all present and unduplicated at exactly 640 px. **The browser half has not been run** — nothing has been rendered, so
+no ratio above is a screen sample, no screen reader has confirmed the error wiring, no key has been pressed through
+the focus trap, and the 404 and reduced-motion paths have not been seen.
 
 The dependency audit is clean at every level: `npm audit` reports 0 vulnerabilities, and the CI audit job now fails on
 high as well as critical (P8-4). Vitest was moved to 5 to drop the tinypool/glob/mocker advisory chain, and a
@@ -66,14 +72,14 @@ worker/webhook configuration. See **Blocked on humans** below.
 
 | Order | Step | Why |
 |---|---|---|
-| 1 | **P8-6** — close A11Y-10…A11Y-16 (minor) in SN-A11Y-001 §4.3 | Code work, unblocked |
+| 1 | **P8-6** — run the browser pass in SN-A11Y-001 §6 (axe, keyboard, screen reader, 320/640 reflow) and close A11Y-16 | Needs a browser: not available in this environment |
 | 2 | **P8-6** — run the browser/keyboard/perf script in SN-A11Y-001 §6 | Blocked: needs a browser session |
 | 3 | **P9-x** — launch readiness | Blocked; needs the owner (below) |
 
-**State of P8-6:** the static half is done, the four serious and five moderate findings are fixed and verified by
-build; seven minor findings and the entire runtime pass remain. A11Y-11 (keyboard-unreachable table scroll
-containers) is the one to do before the browser run, since the §6.3 keyboard script expects those containers to take
-focus. The step stays `IN PROGRESS` until §8 of SN-A11Y-001 is satisfied.
+**State of P8-6:** the static half is done and every finding that code can close is closed — A11Y-01…09 and
+A11Y-10…15, verified by typecheck, lint, build and unit tests. What is left is the entire runtime pass plus A11Y-16,
+which is one of its measurements. The step stays `IN PROGRESS` until §8 of SN-A11Y-001 is satisfied, and nothing in
+this shell can satisfy §8.
 
 Beyond that, every remaining row needs something this shell cannot supply: a browser (the second half of P8-6) or
 the repository owner (P9-x). Do not invent work to fill the gap; ask the user which blocked item they want
@@ -128,7 +134,8 @@ Re-run these before starting a new step; earlier green runs do not cover later c
   paragraphs, or the association this fix added will drift apart again. Modal surfaces use
   `components/shells/use-dialog-focus.ts` (move, trap, restore) and must keep `role="dialog" aria-modal="true"` +
   `tabIndex={-1}` on the panel; the avatar menu is deliberately a plain disclosure, not an ARIA menu — adding
-  `role="menu"` back without the keyboard model would re-open A11Y-07.
+  `role="menu"` back without the keyboard model would re-open A11Y-07. Reduced motion is handled once, in
+  `app/globals.css`, and unknown routes are served by `app/not-found.tsx` — add pages, not another pair of those.
 
 ### Configuration names (values never recorded here)
 
@@ -202,10 +209,10 @@ database has not had the latest migrations applied.
 14. **There is no checkout flow.** Payments are R4; `app/`, `components/` and `modules/` contain no cart, checkout or
     payment route. The checkout keyboard pass named in SN-QG-001 §3.5 therefore has no target in R1 and is recorded
     as not applicable in SN-A11Y-001 §3 — do not go looking for the flow, and do not treat its absence as a gap.
-15. **Accessibility findings: A11Y-01…09 fixed, A11Y-10…16 open.** The serious ones are closed with measured
-    replacements (§9.1 of SN-A11Y-001) and the moderate ones in §9.3; A11Y-08's captions half is explicitly accepted
-    with a reason because the schema has no captions column. The seven remaining are minor. Do not mark P8-6 done
-    with them open unless each is fixed or accepted the same way.
+15. **Accessibility findings: A11Y-01…15 fixed, A11Y-16 open, captions half of A11Y-08 accepted.** The serious
+    findings are closed with measured replacements (§9.1 of SN-A11Y-001), the moderate ones in §9.3, the minor ones in
+    §9.4; A11Y-08's captions half is accepted with a reason because the schema has no captions column, and A11Y-16 is
+    a 640 px rendered measurement. Do not mark P8-6 done on code alone — §8 requires the §6 run.
 16. **Contrast is not checked by CI.** The ratios in SN-A11Y-001 §5 are computed by hand from the tokens; nothing in
     the pipeline fails if a token regresses. Re-measure with the one-liner in §5 after touching `tailwind.config.ts`.
 

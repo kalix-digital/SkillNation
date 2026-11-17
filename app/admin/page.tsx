@@ -50,14 +50,20 @@ export default async function AdminOverviewPage() {
         <p className="mt-1 text-sm text-ink-secondary">
           Registrations, enrolments and course completions from source records. Revenue and payouts arrive with payments in R3.
         </p>
-        <div className="mt-4 overflow-x-auto rounded-card border border-surface-line">
+        <div
+          role="region"
+          aria-label="Platform metrics table"
+          tabIndex={0}
+          className="mt-4 overflow-x-auto rounded-card border border-surface-line"
+        >
           <table className="min-w-full text-left text-sm">
+            <caption className="sr-only">Platform metrics for the last 7 days, 30 days and all time</caption>
             <thead className="bg-surface-muted text-ink-secondary">
               <tr>
-                <th className="px-4 py-3 font-medium">Metric</th>
-                <th className="px-4 py-3 font-medium">Last 7 days</th>
-                <th className="px-4 py-3 font-medium">Last 30 days</th>
-                <th className="px-4 py-3 font-medium">All time</th>
+                <th scope="col" className="px-4 py-3 font-medium">Metric</th>
+                <th scope="col" className="px-4 py-3 font-medium">Last 7 days</th>
+                <th scope="col" className="px-4 py-3 font-medium">Last 30 days</th>
+                <th scope="col" className="px-4 py-3 font-medium">All time</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-surface-line">

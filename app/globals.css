@@ -25,6 +25,28 @@
   }
 }
 
+/* WCAG 2.3.3: honour the OS reduced-motion preference (SN-A11Y-001 A11Y-13). The lift-on-hover effects are
+   decorative movement, so they are removed rather than merely shortened. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  [class*='hover:-translate-']:hover,
+  [class*='hover:translate-']:hover {
+    transform: none !important;
+  }
+}
+
 @layer components {
   .btn-primary {
     @apply inline-flex items-center justify-center rounded-full bg-ember-gradient px-6 py-3

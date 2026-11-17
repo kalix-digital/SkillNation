@@ -101,8 +101,11 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
         <nav aria-label="Categories" className="mt-5 flex gap-2 overflow-x-auto pb-1">
           <Link
             href={buildHref(current, { category: undefined, cursor: undefined })}
+            aria-current={category ? undefined : 'page'}
             className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-sm ${
-              category ? 'border-surface-line text-ink-secondary' : 'border-ember-from text-ink-primary'
+              category
+                ? 'border-surface-line text-ink-secondary'
+                : 'border-ember-from font-semibold text-ink-primary underline underline-offset-4'
             }`}
           >
             All
@@ -111,9 +114,10 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
             <Link
               key={item.id}
               href={buildHref(current, { category: item.slug, cursor: undefined })}
+              aria-current={category === item.slug ? 'page' : undefined}
               className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-sm ${
                 category === item.slug
-                  ? 'border-ember-from text-ink-primary'
+                  ? 'border-ember-from font-semibold text-ink-primary underline underline-offset-4'
                   : 'border-surface-line text-ink-secondary'
               }`}
             >
