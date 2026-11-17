@@ -4,7 +4,7 @@
 |---|---|
 | Updated | 2026-11-17 |
 | Branch | `main` (pushed to `origin`) |
-| Last code commit | ``20a8ba1`` |
+| Last code commit | ``5d02397`` |
 | Release in progress | R1 — Core Learning Platform |
 | Roadmap | [AI-EXECUTION-ROADMAP](AI-EXECUTION-ROADMAP.md) |
 | History | [EXECUTION-LOG](EXECUTION-LOG.md) |
@@ -20,6 +20,10 @@ R1 flows are implemented end to end for free courses: identity and account lifec
 catalogue, course detail, free enrolment, gated lessons, player with progress, staff console with authoring and
 basic reporting, notification outbox and in-app notices, security headers, lesson and catalogue rate limits, the
 email-verification gate, and the CI pipeline.
+
+CI now has a secret-scan gate: the `Security — secret scan` job runs gitleaks 8.30.1 over the full git history, so a
+committed secret fails the build (P8-7). The scanner choice and the reasons for the alternatives are recorded in the
+`EXECUTION-LOG` entry for that step.
 
 The dependency audit is clean at every level: `npm audit` reports 0 vulnerabilities, and the CI audit job now fails on
 high as well as critical (P8-4). Vitest was moved to 5 to drop the tinypool/glob/mocker advisory chain, and a
@@ -49,12 +53,11 @@ worker/webhook configuration. See **Blocked on humans** below.
 | Order | Step | Why |
 |---|---|---|
 | 1 | **P8-6** — accessibility, responsive and performance evidence | Blocked: needs a browser session |
-| 2 | **P8-7** — secret scanning in CI | Unblocked; needs a scanner choice recorded as a decision |
-| 3 | **P9-x** — launch readiness | Blocked; needs the owner (below) |
+| 2 | **P9-x** — launch readiness | Blocked; needs the owner (below) |
 
-No unblocked step is in progress. If the user asks for "the next R1 increment", take the first row they can supply
-an environment for — P8-6 needs a browser, P8-7 needs a decision on the scanner — unless they name another step.
-Record the choice in the log either way.
+**No unblocked roadmap step remains.** Every remaining row needs something this shell cannot supply: a browser
+(P8-6) or the repository owner (P9-x). Do not invent work to fill the gap; ask the user which blocked item they
+want prepared, or run a check from §3 that has not been re-run. Record the choice in the log either way.
 
 ---
 
@@ -67,6 +70,7 @@ Record the choice in the log either way.
 | 2026-11-17 | `npm run lint` | exit 0, 0 errors / 5 warnings |
 | 2026-11-17 | `npm run build` | exit 0, all routes compile (including `/api/internal/webhooks/email`) |
 | 2026-11-17 | `npm audit` / `npm audit --audit-level=high` | exit 0, 0 vulnerabilities |
+| 2026-11-17 | `gitleaks git . --redact --no-banner --exit-code 1` | exit 0, no leaks in 50 commits (gate proven to fail in a throwaway repo) |
 | 2026-11-17 | `verify_local.py` (migrations + RLS) | not rerun in this turn (local pg harness not present; new migration `20261117140000_email_bounce_handling.sql` added) |
 | 2026-11-17 | Visual/keyboard/responsive browser checks | not performed (no browser in cloud shell) |
 
@@ -85,6 +89,8 @@ Re-run these before starting a new step; earlier green runs do not cover later c
 - **Local database harness:** `pgserver` in a venv; see AI-EXECUTION-ROADMAP §6.
 - **Modules:** `account`, `admin`, `authoring`, `catalogue`, `enrolment`, `learning`, `notifications` — each with
   `domain`, `ports`, `adapters`, `application`.
+- **Secret scan:** gitleaks 8.30.1, pinned in `.github/workflows/ci.yml` with a sha256-verified download. Locally the
+  binary is not installed; fetch the same release tarball if a scan is needed outside CI.
 - **Migrations:** `supabase/migrations/`, applied in filename order. Latest:
   `20261117140000_email_bounce_handling.sql`.
 - **Tests:** unit suite in `tests/unit/` (Vitest 5 + `@vitest/coverage-v8` 5, config in `vitest.config.ts`), run with
@@ -156,6 +162,10 @@ database has not had the latest migrations applied.
     `tests/unit/domain/domain-is-declarative.test.ts` fails if that stops being true. Add a module's domain
     directory to the coverage `include` list (and tests) the moment it gains runtime code. Adapters, routes and
     React components are covered by the database suite and by review, not by this unit suite.
+13. **The secret scan reads git history, and a finding means rotation.** `gitleaks git .` scans committed history, so
+    deleting the offending commit does not clear the gate. Rotate the credential first, then record the incident
+    (SN-RSK-007). A `gitleaks dir` working-tree scan is not the gate: it matches vendored code in `node_modules` and
+    build output.
 
 ---
 

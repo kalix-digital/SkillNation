@@ -256,3 +256,35 @@ Entry template:
 - Not verified: GitHub Actions was not run from this shell; the changed gate is validated only by running the same
   command locally. Database-level integration (`verify_local.py`) was not rerun — no migrations or SQL changed, and
   no Postgres harness exists in this environment.
+
+### 2026-11-17 — Secret scanning in CI (P8-7)
+- Commit: `5d02397`
+- Change: added the secret-scan gate the Security stage of SN-CICD-001 §2 names ("secret scan", §5 "secrets in
+  diff: 0").
+  - New `Security — secret scan` job in `.github/workflows/ci.yml`. It checks out with `fetch-depth: 0` and runs
+    `gitleaks git . --redact --no-banner --exit-code 1`, so every commit is scanned — a secret that was committed
+    and later removed in a follow-up commit is still caught — and any finding fails the job.
+  - gitleaks is installed from its pinned release (`v8.30.1`, `gitleaks_8.30.1_linux_x64.tar.gz`) and the tarball's
+    sha256 (`551f6fc8…2470eb`) is verified before extraction, so the gate cannot change under the build and a
+    tampered download fails instead of executing.
+- Decision: **gitleaks** over the alternatives, recorded here because the suite names no scanner.
+  - It is a single static binary with an embedded default ruleset, so the gate needs no account, no hosted service
+    and no licence — `gitleaks/gitleaks-action` does require a licence for organisations, so the CLI is used
+    directly instead of the action.
+  - Alternative `trufflehog` was rejected because its verification step calls provider APIs, which would need
+    credentials in CI and produce network-dependent results; `detect-secrets` was rejected because it needs a
+    Python toolchain and a committed baseline file to stay useful.
+  - Scanning **history** rather than only the diff is deliberate: SN-CICD-001 §5 counts secrets ever committed, and
+    the current history is clean, so the stricter scope costs nothing today.
+  - The scan reads the git history only. A `gitleaks dir` working-tree scan is not part of the gate: it reports
+    hundreds of matches inside `node_modules` and build output, which are vendored third-party files, not our
+    commits.
+- Result: `gitleaks git .` over the repository reports **no leaks in 50 commits**. The gate was also proven to fail:
+  in a throwaway repository with a committed `ghp_…` token, a custom rule and the default `generic-api-key` rule
+  both returned exit 1 and printed the redacted finding.
+- Verified: the two CI steps were executed verbatim in this shell — checksum line printed `gitleaks.tar.gz: OK`, the
+  binary extracted and ran, and the repository scan exited 0 with "no leaks found". The workflow file parses
+  (7 jobs, `secrets` present) and the local commands above match it exactly.
+- Not verified: GitHub Actions itself was not run from this shell, so the job's behaviour on a runner is inferred
+  from running the same commands locally. No application code, dependency or migration changed; the unit suite,
+  typecheck, lint, build and audit were therefore not re-run for this step.
