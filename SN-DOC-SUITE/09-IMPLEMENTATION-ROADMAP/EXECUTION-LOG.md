@@ -117,7 +117,7 @@ Entry template:
 - Notes: implementation of the shells is the next step (P2-7); nothing was claimed as fixed.
 
 ### 2026-11-17 — Learner app shell and marketing header completion (P2-1, P2-7, P2-8)
-- Commit: `c4ee0e5`
+- Commit: `cf572e2`
 - Change: implemented the learner app shell and completed the marketing header to close the R1 navigation gaps.
   - P2-7: added `app/(learner)/layout.tsx` and `components/shells/{learner-shell,learner-nav,course-search,avatar-menu}.tsx`
     providing a fixed 260 px sidebar at ≥1024 px (Dashboard, My Learning, Explore, Profile), an icon rail at `md`, a
