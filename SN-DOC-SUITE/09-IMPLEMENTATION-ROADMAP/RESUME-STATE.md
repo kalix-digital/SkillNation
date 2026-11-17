@@ -16,10 +16,14 @@ new agent should still run `git log -1` to see the real HEAD.
 
 ## 1. WHERE THE PROJECT IS
 
-R1 learner-facing code is feature-complete for free courses: identity and account lifecycle, public site and SEO,
+R1 flows are implemented end to end for free courses: identity and account lifecycle, public site and SEO,
 catalogue, course detail, free enrolment, gated lessons, player with progress, staff console with authoring and
 basic reporting, notification outbox and in-app notices, security headers, lesson rate limits, the
 email-verification gate, and the CI pipeline.
+
+**However, navigation is not.** The authenticated learner shell from SN-UIS-001 §2.2 (sidebar, top bar, mobile bottom
+tabs) does not exist, the marketing header hides its links below 768 px without a replacement menu, and the admin
+area uses a top bar instead of the specified sidebar. These are R1 gaps tracked as P2-7, P2-8 and P6-7.
 
 Launch is blocked on human configuration, not code: deployment, hosted migrations, auth mail/SMTP, and the email
 worker schedule. See **Blocked on humans** below.
@@ -30,11 +34,14 @@ worker schedule. See **Blocked on humans** below.
 
 | Order | Step | Why |
 |---|---|---|
-| 1 | **P3-4** — course search rate limit, 120/min per IP | Only unblocked R1 code gap in the catalogue |
-| 2 | **P7-6** — bounce/complaint handling | R1 requirement (SN-MOD-015, SN-NFR-015) |
-| 3 | **P0-4 / P8-5** — lint stage | CI stage missing; needs an ESLint decision |
-| 4 | **P8-8** — unit/integration tests with coverage | QA gate evidence |
-| 5 | **P9-x** — launch readiness | Blocked; needs the owner (below) |
+| 1 | **P2-7** — learner app shell (sidebar, top bar, mobile tabs) | User-reported: the site has no persistent navigation |
+| 2 | **P2-8** — marketing header completion (mobile sheet, Categories, session-aware CTA) | Links are unreachable below 768 px |
+| 3 | **P3-4** — course search rate limit, 120/min per IP | R1 catalogue gap |
+| 4 | **P6-7** — admin sidebar shell | Specified admin layout is missing |
+| 5 | **P7-6** — bounce/complaint handling | R1 requirement (SN-MOD-015, SN-NFR-015) |
+| 6 | **P0-4 / P8-5** — lint stage | CI stage missing; needs an ESLint decision |
+| 7 | **P8-8** — unit/integration tests with coverage | QA gate evidence |
+| 8 | **P9-x** — launch readiness | Blocked; needs the owner (below) |
 
 If the user asks for "the next R1 increment", take the first row unless they name another. Record the choice in the
 log either way.
@@ -114,6 +121,9 @@ database has not had the verification-gate migration applied.
    table row added by someone else. It is deliberately left uncommitted; do not delete it silently.
 8. **Legacy roadmap documents remain authoritative for scope** (SN-IMP-001, SN-REL-001). This file tracks
    execution only.
+9. **Navigation is incomplete, not absent.** The marketing header exists but hides its links below 768 px with no
+   menu button; dashboard, learn and profile pages reuse that header instead of the specified learner shell; the
+   admin area has a top nav instead of a sidebar. Do not mark P2-1/P6-1 as covering this — it is P2-7, P2-8 and P6-7.
 
 ---
 
