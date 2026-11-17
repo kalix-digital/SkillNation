@@ -64,7 +64,7 @@ grids ran 4–5 columns at `lg` inside the 260 px inset and are 3-up there now (
 overflowed a 768 px window for signed-in visitors** (≈810 px of content), fixed with a tighter nav gap at `md` and by
 showing the non-spec fifth link only from `lg` (RWD-11). Tailwind's `sm` (640 px) against the design's 480 px band stays as it is — do not re-base the shared breakpoint (RWD-12/13);
 surfaces the spec places in that band take explicit `min-[480px]:grid-cols-2` steps instead: the catalogue (`0a7af73`) and,
-in `a1ca984`, the home, dashboard, course-outcome and admin-tile grids. Two-field authoring forms and horizontal action
+in `f3c34c9`, the home, dashboard, course-outcome and admin-tile grids. Two-field authoring forms and horizontal action
 rows stay stacked at 640 on purpose.
 
 The dependency audit is clean at every level: `npm audit` reports 0 vulnerabilities, and the CI audit job now fails on

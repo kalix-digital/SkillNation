@@ -513,7 +513,7 @@ Entry template:
 - Next: unchanged — the P8-6 browser pass over 320/768/1024 px plus this 480–639 px check.
 
 ### 2026-11-17 — P8-6 480–639 px card-grid audit
-- Commit: `a1ca984`
+- Commit: `f3c34c9`
 - Change: repeated the RWD-12 question across the rest of the site for the 480–767 band (SN-A11Y-001 §12, RWD-13).
   The catalogue was already fixed; five other card/content grids were still single-column until Tailwind's 640 px
   `sm`: the home category and featured grids, the learner dashboard "My courses" and "Recommended free courses"
