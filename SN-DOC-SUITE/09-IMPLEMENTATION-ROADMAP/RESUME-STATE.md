@@ -72,8 +72,7 @@ worker/webhook configuration. See **Blocked on humans** below.
 
 | Order | Step | Why |
 |---|---|---|
-| 1 | **P8-6** — run the browser pass in SN-A11Y-001 §6 (axe, keyboard, screen reader, 320/640 reflow) and close A11Y-16 | Needs a browser: not available in this environment |
-| 2 | **P8-6** — run the browser/keyboard/perf script in SN-A11Y-001 §6 | Blocked: needs a browser session |
+| 1 | **P8-6** — run the browser pass in [SN-A11Y-002](../06-SECURITY-AND-QA/P8-6-BROWSER-PASS-CHECKLIST.md) (covering SN-A11Y-001 §6: axe, keyboard, screen reader, 320/640 reflow) and close A11Y-16 | Needs a browser: not available in this environment |
 | 3 | **P9-x** — launch readiness | Blocked; needs the owner (below) |
 
 **State of P8-6:** the static half is done and every finding that code can close is closed — A11Y-01…09 and

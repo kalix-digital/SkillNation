@@ -420,3 +420,16 @@ Entry template:
   effect on a real animation are all still open until §6.2/§6.3/§6.5 run.
 - Next: the P8-6 browser pass itself (axe, keyboard script, screen-reader spot checks, 320/640 reflow). P8-6 remains
   `IN PROGRESS` until §8 of SN-A11Y-001 is satisfied.
+
+### 2026-11-17 — P8-6 browser-pass run sheet
+- Commit: `cce65b8`
+- Change: added [SN-A11Y-002](../06-SECURITY-AND-QA/P8-6-BROWSER-PASS-CHECKLIST.md), a standalone checklist for
+  running the P8-6 browser pass (SN-A11Y-001 §6) outside this environment. It restates the flows (F1–F9, checkout
+  not applicable), the viewport matrix with A11Y-16 called out at 640 px, the keyboard and screen-reader scripts,
+  the axe page/state matrix, the performance measurements, and the §8 exit criteria, with result tables and a note on
+  what is already fixed (A11Y-01–A11Y-15), accepted (A11Y-08 captions residue) or still open (A11Y-16). Results are
+  to be recorded in SN-A11Y-001 §7.
+- Decision: write a run sheet rather than mark P8-6 further along. Every item it describes is a browser observation;
+  producing the checklist makes the pass repeatable, but it does not satisfy any §8 criterion.
+- Verified: documentation only (`tsc`, lint, build and tests were not rerun — no application code changed).
+- Not verified: the browser pass itself. P8-6 remains `IN PROGRESS`.
