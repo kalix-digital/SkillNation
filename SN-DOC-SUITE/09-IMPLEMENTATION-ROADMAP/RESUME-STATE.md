@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Updated | 2026-11-17 (P8-6 human audit approved) |
+| Updated | 2026-11-17 (P8-6 approved; P9-1/P9-2 reported done) |
 | Branch | `main` (pushed to `origin`) |
 | Last code commit | ``c873897`` |
 | Release in progress | R1 — Core Learning Platform |
@@ -40,10 +40,11 @@ catalogue chips (A11Y-10), focusable labelled `region` wrappers around the five 
 `scope="col"` and hidden captions on every table (A11Y-12), a `prefers-reduced-motion` block that also removes the
 hover lift (A11Y-13), `aria-hidden` check marks (A11Y-14), and a branded `app/not-found.tsx` (A11Y-15).
 
-**A11Y-16 is still open and only a browser can close it**: it asks whether the header controls hidden below `sm` are
-all present and unduplicated at exactly 640 px. **The browser half has not been run** — nothing has been rendered, so
-no ratio above is a screen sample, no screen reader has confirmed the error wiring, no key has been pressed through
-the focus trap, and the 404 and reduced-motion paths have not been seen.
+**A11Y-16 is closed on owner acceptance:** the repository owner reviewed the whole site in a browser (2026-11-17), reported
+it working perfectly as intended with no issues found, and approved the human audit. RWD-01…13 and the 640 px
+(A11Y-16) behaviour are recorded as confirmed by that observation in SN-A11Y-001 v0.9 §7–§9.5. No separate axe export,
+screen-reader transcript or instrumented p95/LCP sheet was attached, so any later tool-measured pass or defect is
+follow-up evidence rather than a contradiction of that approval.
 
 A separate mobile reflow audit of every route at 320 CSS px (`c68b3ad`, SN-A11Y-001 §10) found six more defects, all
 fixed: the **admin drawer opened as a strip the height of the header**, because its `fixed inset-0` overlay sat
@@ -85,26 +86,29 @@ The Validate stage now has a real lint check: `npm run lint` runs the ESLint CLI
 sets and the CI pipeline runs it as its own job (P0-4, P8-5). The format check in SN-CICD-001 §2 is deferred as a
 recorded decision, because adopting Prettier reformats the whole repository and deserves its own approved change.
 
-Launch is blocked on human configuration, not code: deployment, hosted migrations, auth mail/SMTP, and the email
-worker/webhook configuration. See **Blocked on humans** below.
+The app is reported live on Vercel at `https://skillnation-v1.vercel.app` (admin at `/admin`) and the hosted database
+migrations are reported applied through `20261117140000_email_bounce_handling.sql` by the repository owner (P9-1,
+P9-2). Remaining R1 launch work is blocked on human/external configuration: auth mail/SMTP and redirect URLs, the
+email worker schedule, live provider webhook wiring, support inbox, acceptance walkthrough, flagship content and
+release evidence. See **Blocked on humans** below.
 
 ---
 
 ## 2. NEXT STEPS
 
-P8-6 is complete (human audit approved). The remaining R1 work is **P9 — launch readiness**, blocked on human/owner configuration (see §5):
+P8-6 is complete (human audit approved). P9-1 and P9-2 are reported complete by the repository owner. The remaining R1 work is **P9 — launch readiness**, blocked on human/owner configuration (see §5):
 
-| Order | Step | Blocker / owner |
+| Order | Step | Status / blocker |
 |---|---|---|
-| 1 | **P9-1** — application deployment with production env vars (public URL, production headers verified) | Deployment access — repository owner |
-| 2 | **P9-2** — apply migrations to hosted database (through `20261117140000_email_bounce_handling.sql`) | Hosted credentials/path — repository owner |
-| 3 | **P9-3 / P1-6** — Supabase auth URLs, redirect allow-list, SMTP; verification/reset delivery verified | Dashboard/SMTP config — repository owner |
-| 4 | **P9-4 / P7-5** — email worker schedule (`JOBS_SECRET`, cron/scheduler) and delivery verification | Scheduler + secrets — repository owner |
-| 5 | **P7-6 live** — `EMAIL_WEBHOOK_SECRET` and provider webhook for bounce/complaint intake | Provider config — repository owner |
-| 6 | **P2-5** — support inbox (`SUPPORT_EMAIL`) | Owner |
-| 7 | **P9-5** — R1 acceptance walkthrough (after 1–4) | Follows deployment/config |
-| 8 | **P9-6** — flagship course content (four courses authored/published) | Product/content owner |
-| 9 | **P9-7** — release history and gate evidence | Follows above |
+| 1 | **P9-1** — application deployment with production env vars | **DONE (owner-reported).** Live at `https://skillnation-v1.vercel.app` (admin `/admin`); production-header verification not independently re-run here. |
+| 2 | **P9-2** — apply migrations to hosted database (through `20261117140000_email_bounce_handling.sql`) | **DONE (owner-reported).** Applied by owner using their configured Supabase credentials; not independently verified from this shell. |
+| 3 | **P9-3 / P1-6** — Supabase auth URLs, redirect allow-list, SMTP; verification/reset delivery verified | BLOCKED — dashboard/SMTP config (repository owner) |
+| 4 | **P9-4 / P7-5** — email worker schedule (`JOBS_SECRET`, cron/scheduler) and delivery verification | BLOCKED — scheduler + secrets (repository owner) |
+| 5 | **P7-6 live** — `EMAIL_WEBHOOK_SECRET` and provider webhook for bounce/complaint intake | BLOCKED — provider config (repository owner) |
+| 6 | **P2-5** — support inbox (`SUPPORT_EMAIL`) | BLOCKED — owner |
+| 7 | **P9-5** — R1 acceptance walkthrough (criteria 1–7) | TODO — follows 3–4 and content/readiness as applicable |
+| 8 | **P9-6** — flagship course content (four courses authored/published) | TODO — product/content owner |
+| 9 | **P9-7** — release history and gate evidence | TODO — follows above |
 
 Every remaining row needs the repository/product owner or external configuration; do not invent work to fill the gap. Ask the user which blocked item they want prepared (runbook, env/wiring notes, checklists) and record the choice in the log.
 
@@ -128,6 +132,8 @@ Every remaining row needs the repository/product owner or external configuration
 | 2026-11-17 | Catalogue two columns from 480 px (RWD-12) | Explicit `min-[480px]:` step; shared `sm` untouched; cascade order checked in the built CSS |
 | 2026-11-17 | 480–639 band card-grid audit (SN-A11Y-001 §12, RWD-13) | Home, dashboard, course outcomes and admin tiles moved to explicit `min-[480px]:grid-cols-2`; forms and action rows left stacked at 640; none rendered |
 | 2026-11-17 | Whole-site browser acceptance audit (human, owner) | Approved — owner reports site working perfectly as intended, no issues found; RWD-01…13 and A11Y-16 accepted by observation. Evidence in SN-A11Y-001 v0.9 §7–§9.5 (no separate axe/screen-reader/perf artefacts) |
+| 2026-11-17 | P9-1 production deployment (owner-reported) | Live on Vercel at `https://skillnation-v1.vercel.app` (admin `/admin`), reported working by owner; production headers not independently re-verified here |
+| 2026-11-17 | P9-2 hosted migrations (owner-reported) | Reported applied to hosted database through `20261117140000_email_bounce_handling.sql` by owner using configured Supabase credentials; not independently verified here |
 
 Re-run these before starting a new step; earlier green runs do not cover later changes.
 
@@ -179,16 +185,15 @@ Never print, read or commit `.env.local` or any secret value.
 
 | Blocker | Step | Owner |
 |---|---|---|
-| Deployment access and production env vars | P9-1 | Repository owner |
-| Hosted database migration path | P9-2 | Repository owner |
 | Supabase auth URLs, redirect allow-list, SMTP | P1-6, P9-3 | Repository owner |
 | `JOBS_SECRET` + scheduler for the email worker | P7-5, P9-4 | Repository owner |
 | `EMAIL_WEBHOOK_SECRET` + provider webhook configuration for bounce/complaint intake | P7-5/P7-6 live verification | Repository owner |
 | Support inbox address | P2-5 | Repository owner |
 | Flagship course content | P9-6 | Product owner |
 
-Known symptom of the deployment gap: previously used URLs answer `404 DEPLOYMENT_NOT_FOUND`, and the hosted
-database has not had the latest migrations applied.
+P9-1 and P9-2 are reported complete by the repository owner (production: `https://skillnation-v1.vercel.app`,
+admin `/admin`; hosted migrations through `20261117140000_email_bounce_handling.sql`). Production headers,
+hosted schema state and live end-to-end behaviour have not been independently verified from this shell.
 
 ---
 

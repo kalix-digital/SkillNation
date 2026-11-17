@@ -260,11 +260,11 @@ pipeline yet — see the recorded decision in P0-4.
 
 | ID | Step | Authority | Done when | Status | Evidence |
 |---|---|---|---|---|---|
-| P9-1 | Application deployment with environment variables | SN-DRB-001, SN-REL-001 §8 | Public URL serves the app; production headers verified | BLOCKED | No deployment access; known URLs answer `DEPLOYMENT_NOT_FOUND` |
-| P9-2 | Apply migrations to the hosted database | SN-CICD-001 §6 | Hosted schema is at the latest migration | BLOCKED | Needs hosted credentials; the verification-gate migration is not applied there |
+| P9-1 | Application deployment with environment variables | SN-DRB-001, SN-REL-001 §8 | Public URL serves the app; production headers verified | DONE | Owner-reported 2026-11-17: live on Vercel at `https://skillnation-v1.vercel.app` (admin `/admin`), reported working; production headers not independently re-verified here |
+| P9-2 | Apply migrations to the hosted database | SN-CICD-001 §6 | Hosted schema is at the latest migration | DONE | Owner-reported 2026-11-17: applied to hosted database through `20261117140000_email_bounce_handling.sql` using configured Supabase credentials; not independently verified here |
 | P9-3 | Supabase auth URLs, redirect allow-list and SMTP | SN-ENV-001 | Verification and reset links return to the deployed origin; mail is delivered | BLOCKED | Dashboard configuration |
 | P9-4 | Email worker schedule | SN-ADR-010 | Worker runs at least every few minutes | BLOCKED | Needs `JOBS_SECRET` and a scheduler |
-| P9-5 | R1 acceptance walkthrough (criteria 1–7) | SN-REL-001 §3 | Register → verify → enrol → complete in one session; gating, admin publish, email timing, a11y and performance evidenced | TODO | Requires P9-1..P9-4 |
+| P9-5 | R1 acceptance walkthrough (criteria 1–7) | SN-REL-001 §3 | Register → verify → enrol → complete in one session; gating, admin publish, email timing, a11y and performance evidenced | TODO | P9-1/P9-2 reported done; still requires P9-3/P9-4 and content/readiness as applicable |
 | P9-6 | Flagship course content | SN-IMP-001 §3 (1.9) | Four courses authored and published | TODO | Content production, human work |
 | P9-7 | Release history and gate evidence | SN-REL-001 §8, SN-QG-001 | Release entry records checks, migrations, flags, approver | TODO | |
 
@@ -344,8 +344,6 @@ next unblocked step; do not idle. Record the blocker in `RESUME-STATE.md` under 
 
 | Blocker | Needed for | Who can unblock |
 |---|---|---|
-| Vercel project access and environment variables | P9-1 | Repository owner |
-| Hosted Postgres credentials / deploy path | P9-2 | Repository owner |
 | Supabase auth URL/SMTP settings | P1-6, P9-3 | Repository owner |
 | Scheduler + `JOBS_SECRET` | P7-5, P9-4 | Repository owner |
 | Support inbox address (`SUPPORT_EMAIL`) | P2-5 | Repository owner |
