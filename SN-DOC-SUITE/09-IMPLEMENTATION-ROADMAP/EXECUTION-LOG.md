@@ -496,3 +496,18 @@ Entry template:
   computed from the classes as they now stand; SN-A11Y-002 §3.2 lists the six observations that close them.
 - Next: the P8-6 browser pass, now covering 320 px (RWD-01…06), 768 px and 1024 px (RWD-07…11). P8-6 stays
   `IN PROGRESS`.
+
+### 2026-11-17 — RWD-12: catalogue two-column step at 480 px
+- Commit: `e074ebe`
+- Change: the catalogue now shows two cards per row from 480 px, as UI-SPEC §11 asks, without touching the shared
+  `sm` breakpoint. `app/(public)/courses/page.tsx` uses `grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3
+  xl:grid-cols-4`; every other surface keeps Tailwind's 640 px `sm`, so nothing that was verified in the earlier
+  passes moves.
+- Why not re-base `sm`: a 480 px `sm` would shift every `sm:` utility in the codebase — the 320 px stacking from
+  RWD-01…06, the auth/profile forms, the admin filter rows — none of which was in scope for this fix.
+- Verified: built stylesheet inspected — `.min-[480px]:grid-cols-2` is emitted before `lg:grid-cols-3` and
+  `xl:grid-cols-4`, so the cascade steps 1 → 2 → 3 → 4. `tsc --noEmit` exit 0; `npm run lint` exit 0 (0 errors, the
+  same 5 warnings); `npm run build` exit 0.
+- Not verified: not rendered. At 480 px the cards are 216 px wide; the card's aspect-video thumb and two-line title
+  clamp should absorb that, but only a browser shows it. SN-A11Y-002 §3.2 lists `/courses` at 560, 700 and 1100 px.
+- Next: unchanged — the P8-6 browser pass over 320/768/1024 px plus this 480–639 px check.

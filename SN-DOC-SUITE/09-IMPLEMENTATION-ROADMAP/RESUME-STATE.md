@@ -62,8 +62,9 @@ the same breakpoint at which the shell's own sidebar widens from 64 to 260 px, s
 scroll-locked** when the viewport crossed 768 px while open, and now close themselves at the boundary (RWD-09); two
 grids ran 4–5 columns at `lg` inside the 260 px inset and are 3-up there now (RWD-10); and the **marketing header
 overflowed a 768 px window for signed-in visitors** (≈810 px of content), fixed with a tighter nav gap at `md` and by
-showing the non-spec fifth link only from `lg` (RWD-11). Tailwind's `sm` (640 px) against the design's 480 px band is
-recorded as an accepted deviation (RWD-12) — do not re-base the breakpoint to "fix" it.
+showing the non-spec fifth link only from `lg` (RWD-11). Tailwind's `sm` (640 px) against the design's 480 px band stays as it is — do not re-base the shared breakpoint (RWD-12);
+the catalogue, the one surface the spec singles out, instead takes an explicit `min-[480px]:grid-cols-2` step so it
+shows two columns from 480 px (`e074ebe`).
 
 The dependency audit is clean at every level: `npm audit` reports 0 vulnerabilities, and the CI audit job now fails on
 high as well as critical (P8-4). Vitest was moved to 5 to drop the tinypool/glob/mocker advisory chain, and a
@@ -96,9 +97,10 @@ worker/webhook configuration. See **Blocked on humans** below.
 | 3 | **P9-x** — launch readiness | Blocked; needs the owner (below) |
 
 **State of P8-6:** the static half is done and every finding that code can close is closed — A11Y-01…09,
-A11Y-10…15 and the eleven responsive findings RWD-01…RWD-11, verified by typecheck, lint, build and unit tests. What
-is left is the entire runtime pass plus A11Y-16, which is one of its measurements, and a rendered confirmation that
-the reflow fixes behave as intended at 320, 768 and 1024 px (RWD-12 is accepted, not fixed). The step stays `IN PROGRESS` until §8 of SN-A11Y-001 is satisfied, and nothing in
+A11Y-10…15 and the twelve responsive findings RWD-01…RWD-12 (RWD-12 fixed per surface rather than by re-basing `sm`),
+verified by typecheck, lint, build and unit tests. What is left is the entire runtime pass plus A11Y-16, which is one
+of its measurements, and a rendered confirmation that the reflow fixes behave as intended at 320, 480, 768 and
+1024 px. The step stays `IN PROGRESS` until §8 of SN-A11Y-001 is satisfied, and nothing in
 this shell can satisfy §8.
 
 Beyond that, every remaining row needs something this shell cannot supply: a browser (the second half of P8-6) or
@@ -121,7 +123,8 @@ prepared, or run a check from §3 that has not been re-run. Record the choice in
 | 2026-11-17 | Token contrast (static, WCAG 2.1 formula) | after the A11Y fix: muted 5.46/5.79, control border 3.05/3.23, category-card body ≥5.18 — all pass; focus ring, primary/secondary text and button labels already passed |
 | 2026-11-17 | Compiled stylesheet contains both new tokens | `rgb(138 138 150)` (ink-muted) and `rgb(97 97 109)` (line-strong) present in `.next/static/css`, so neither class is a silent no-op |
 | 2026-11-17 | Mobile reflow audit at 320 px (static, SN-A11Y-001 §10) | 6 findings (RWD-01…06), all fixed in source; none rendered |
-| 2026-11-17 | Tablet reflow audit at 768/1024 px (static, SN-A11Y-001 §11) | 5 findings fixed (RWD-07…11), 1 accepted (RWD-12); none rendered |
+| 2026-11-17 | Tablet reflow audit at 768/1024 px (static, SN-A11Y-001 §11) | 5 findings fixed (RWD-07…11); none rendered |
+| 2026-11-17 | Catalogue two columns from 480 px (RWD-12) | Explicit `min-[480px]:` step; shared `sm` untouched; cascade order checked in the built CSS |
 | 2026-11-17 | Visual/keyboard/responsive browser checks | not performed (no browser in cloud shell); script and exit criteria in SN-A11Y-001 |
 
 Re-run these before starting a new step; earlier green runs do not cover later changes.
@@ -243,9 +246,10 @@ database has not had the latest migrations applied.
 17. **Shell breakpoints are load-bearing.** Both consoles use a 64 px rail at `md` and a 260 px panel at `lg`
     (DESIGN-SYSTEM §9, UI-SPEC §8). A page inside a shell that wants a second column must wait for `xl`, because the
     shell has already taken 260 px by `lg` — splitting the lesson page at `lg` squeezed the player from 911 px to
-    364 px (RWD-08). The theme's `sm` is 640 px, 160 px later than the design's 480 px band; that is accepted
-    (RWD-12), so do not re-base the breakpoint to "fix" it. Overlay menus must also close themselves when the
-    viewport crosses 768 px, or the body scroll lock outlives the visible panel (RWD-09).
+    364 px (RWD-08). The theme's `sm` is 640 px, 160 px later than the design's 480 px band; do not re-base the shared
+    token to "fix" a single surface — add an explicit `min-[480px]:` step where the spec needs one, as the catalogue
+    does (RWD-12). Overlay menus must also close themselves when the viewport crosses 768 px, or the body scroll lock
+    outlives the visible panel (RWD-09).
 18. **Contrast is not checked by CI.** The ratios in SN-A11Y-001 §5 are computed by hand from the tokens; nothing in
     the pipeline fails if a token regresses. Re-measure with the one-liner in §5 after touching `tailwind.config.ts`.
 

@@ -132,6 +132,10 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
       {/* Keeps the card headings one level below the page title (SN-A11Y-001 A11Y-09). */}
       <h2 className="sr-only">Course results</h2>
 
+      {/*
+        Two columns from 480 px per UI-SPEC s11. The theme's `sm` is Tailwind's 640 px (RWD-12), so the 480 px step
+        is an explicit variant here instead of a change to the shared breakpoint.
+      */}
       {courses.result.items.length === 0 ? (
         <div className="mt-12 rounded-card border border-surface-line bg-surface-raised p-10 text-center">
           <p className="text-lg font-semibold">No courses found</p>
@@ -143,7 +147,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
           )}
         </div>
       ) : (
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="mt-8 grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {courses.result.items.map((course) => (
             <CourseCard key={course.id} course={course} />
           ))}

@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Companion to | [SN-A11Y-001 — Accessibility, Responsive and Performance Evidence](ACCESSIBILITY-EVIDENCE.md) (v0.6) |
+| Companion to | [SN-A11Y-001 — Accessibility, Responsive and Performance Evidence](ACCESSIBILITY-EVIDENCE.md) (v0.7) |
 | Roadmap step | P8-6 — Accessibility, responsive and performance evidence |
 | Purpose | A self-contained run sheet for executing SN-A11Y-001 §6 somewhere a browser is available, and for recording the results so §8 can be judged. |
-| Status | Ready to run. The code fixes A11Y-01–A11Y-15 and the reflow fixes RWD-01–RWD-11 are merged and built (RWD-12 is an accepted deviation); nothing below has been observed in a browser. |
+| Status | Ready to run. The code fixes A11Y-01–A11Y-15 and the reflow fixes RWD-01–RWD-12 are merged and built (for RWD-12 the catalogue takes an explicit 480 px step; the global `sm` token is unchanged); nothing below has been observed in a browser. |
 
 This checklist does not replace SN-A11Y-001. SN-A11Y-001 is the evidence file and the authority for findings,
 measurements and exit criteria; record the outcome of this pass in its §7 (and, for any new or reopened issue, in
@@ -132,7 +132,7 @@ Same rule: these are source-level fixes that have not been seen rendered.
 | RWD-08 | A lesson at 1024 px, then at 1280 px | One column at 1024 (video ≈716 px, curriculum below); two columns at 1280 (video ≈620 px, curriculum sticky at the side) |
 | RWD-09 | Open the admin drawer at 375 px, then widen the window past 768 px | The drawer closes by itself and the page scrolls normally afterwards. Repeat with the marketing menu |
 | RWD-11 | A signed-in session on `/` at 768 px | Wordmark, four primary links, bell, Dashboard and avatar all on one line, no horizontal scrollbar |
-| RWD-12 | `/courses` at 560 px, if a window that size is available | Currently one column; UI-SPEC asks for two. Confirm the current behaviour is acceptable before leaving it recorded as accepted |
+| RWD-12 | `/courses` at 560 px, then at 700 px, then at 1100 px | Two columns at 560 (cards ≈216 px, titles clamp to two lines), two at 700, three at 1100. One column only below 480 px |
 
 ---
 
@@ -282,8 +282,8 @@ P8-6 is `DONE` only when all of the following are true and recorded:
       confirms them and resolves A11Y-16.)
 - [ ] **7.** The §3.1 reflow checks (RWD-01…06) pass at 320 px, so the six responsive fixes are confirmed rendered
       rather than only written.
-- [ ] **8.** The §3.2 tablet checks (RWD-07…RWD-11) pass at 768 and 1024 px, and RWD-12 is either accepted again or
-      fixed for the catalogue.
+- [ ] **8.** The §3.2 tablet checks (RWD-07…RWD-11) pass at 768 and 1024 px, and the catalogue shows two columns at
+      480–639 px (RWD-12).
 
 When these are satisfied, update SN-A11Y-001 (status, §7, §8, §9 as needed), mark P8-6 `DONE` in the roadmap with
 evidence, add an `EXECUTION-LOG.md` entry, and refresh `RESUME-STATE.md`. If anything fails or is deferred, keep
