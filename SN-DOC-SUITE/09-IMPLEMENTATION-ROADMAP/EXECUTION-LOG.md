@@ -435,7 +435,7 @@ Entry template:
 - Not verified: the browser pass itself. P8-6 remains `IN PROGRESS`.
 
 ### 2026-11-17 — P8-6 mobile reflow audit and fixes
-- Commit: `97d21bf`
+- Commit: `c68b3ad`
 - Change: the user reported the admin sidebar opening as a strip at the top on a phone, plus other cramped mobile
   controls. Every route and shared shell was re-read at 320 CSS px and six responsive defects were found and fixed
   (SN-A11Y-001 §10, findings RWD-01 to RWD-06).

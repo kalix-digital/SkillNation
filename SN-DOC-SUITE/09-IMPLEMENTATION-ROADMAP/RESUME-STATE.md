@@ -45,7 +45,7 @@ all present and unduplicated at exactly 640 px. **The browser half has not been 
 no ratio above is a screen sample, no screen reader has confirmed the error wiring, no key has been pressed through
 the focus trap, and the 404 and reduced-motion paths have not been seen.
 
-A separate mobile reflow audit of every route at 320 CSS px (`97d21bf`, SN-A11Y-001 §10) found six more defects, all
+A separate mobile reflow audit of every route at 320 CSS px (`c68b3ad`, SN-A11Y-001 §10) found six more defects, all
 fixed: the **admin drawer opened as a strip the height of the header**, because its `fixed inset-0` overlay sat
 inside the `backdrop-blur` header — a filter makes the element a containing block for fixed descendants — so overlays
 now portal into `document.body` via `components/shells/dialog-layer.tsx` (RWD-01); the marketing menu could not
