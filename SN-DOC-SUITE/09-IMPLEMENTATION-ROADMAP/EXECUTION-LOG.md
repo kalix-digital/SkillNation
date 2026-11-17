@@ -232,7 +232,7 @@ Entry template:
   harness in this environment, and this step changed no migrations or SQL.
 
 ### 2026-11-17 — Dependency audit driven to zero (P8-4)
-- Commit: `a251de9`
+- Commit: `20a8ba1`
 - Change: removed every npm advisory so the audit gate can stand at the SN-CICD-001 §5 target instead of
   "critical only".
   - The critical `tinypool` advisory (prototype pollution → RCE) and the moderate `@vitest/mocker`/`glob`/
