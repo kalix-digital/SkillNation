@@ -56,4 +56,13 @@ export type EnrolmentDetail = {
 
 export type EnrolOutcome =
   | { ok: true; enrolmentId: string; courseId: string; entitlement: { id: string; source: EnrolmentSource; revokedAt: null }; progress: Progress; alreadyEnrolled: boolean }
-  | { ok: false; code: 'course_not_found' | 'course_not_published' | 'entitlement_required' | 'account_inactive' | 'unauthenticated' };
+  | {
+      ok: false;
+      code:
+        | 'course_not_found'
+        | 'course_not_published'
+        | 'entitlement_required'
+        | 'account_inactive'
+        | 'email_unverified'
+        | 'unauthenticated';
+    };

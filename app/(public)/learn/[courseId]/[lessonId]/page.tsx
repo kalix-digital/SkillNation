@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { VerificationNotice } from '@/components/auth/verification-notice';
 import { LessonPlayer } from '@/components/learning/lesson-player';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { consumeRateLimit, LESSON_RULE, limitBucket } from '@/lib/rate-limit';
@@ -18,6 +19,20 @@ export default async function LessonPage({
 
   const actor = await getPageActor();
   if (!actor) redirect(`/login?next=/learn/${courseId}/${lessonId}`);
+
+  // PRD US-02: an unverified account cannot reach protected learning content. Answer with the
+  // verification prompt and a working resend action rather than a bare refusal.
+  if (!actor.emailVerified) {
+    return (
+      <main className="mx-auto max-w-3xl px-6 py-16">
+        <VerificationNotice
+          email={actor.email}
+          heading="Verify your email to start learning"
+          body="We sent a verification link when you created your account. Confirm your email address to enrol in courses and open lessons."
+        />
+      </main>
+    );
+  }
 
   // The rendered page carries the same gated body as the payload API, so it shares the
   // SN-API-001 s5 lesson limit (240 per minute per user) instead of being an unthrottled copy.

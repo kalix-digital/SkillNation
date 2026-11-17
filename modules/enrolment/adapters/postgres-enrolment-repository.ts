@@ -121,6 +121,8 @@ export const postgresEnrolmentRepository: EnrolmentRepository = {
         } catch (error) {
           const message = error instanceof Error ? error.message : '';
           if (message.includes('account_inactive')) return { status: 'inactive_account' } as EnrolLookup;
+          // 0020: the function refuses protected actions for an unverified address (PRD US-02).
+          if (message.includes('email_unverified')) return { status: 'email_unverified' } as EnrolLookup;
           if (message.includes('course_not_published')) {
             return { status: 'unpublished', courseId: row.id } as EnrolLookup;
           }

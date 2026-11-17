@@ -23,6 +23,8 @@ export async function enrolInCourse(
       return { ok: false, code: 'course_not_published' };
     case 'inactive_account':
       return { ok: false, code: 'account_inactive' };
+    case 'email_unverified':
+      return { ok: false, code: 'email_unverified' };
     case 'not_free':
       return { ok: false, code: 'entitlement_required' };
     default: {

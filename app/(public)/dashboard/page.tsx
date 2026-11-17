@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { ResendVerification } from '@/components/auth/resend-verification';
 import { CourseCard } from '@/components/catalogue/course-card';
 import { ProgressBar } from '@/components/learning/progress-bar';
 import { NotificationList } from '@/components/notifications/list';
@@ -48,15 +49,16 @@ export default async function DashboardPage() {
       </div>
 
       {!actor.emailVerified && (
-        <p
+        <div
           role="status"
-          className="mt-4 rounded-card border border-ember-from/40 bg-surface-raised px-4 py-3 text-sm text-ink-secondary"
+          className="mt-4 flex flex-wrap items-center gap-3 rounded-card border border-ember-from/40 bg-surface-raised px-4 py-3 text-sm text-ink-secondary"
         >
-          Verify your email to keep your account secure.{' '}
-          <Link className="text-ember-from" href="/verify">
-            Resend the link
-          </Link>
-        </p>
+          <span>
+            Verify your email to enrol in courses and open lessons. Until then, protected actions are
+            unavailable.
+          </span>
+          <ResendVerification email={actor.email} />
+        </div>
       )}
 
       {current ? (

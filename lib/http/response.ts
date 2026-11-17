@@ -19,7 +19,9 @@ export type ApiErrorCode =
   | 'entitlement_required'
   | 'preview_not_available'
   | 'lesson_not_found'
-  | 'account_inactive';
+  | 'account_inactive'
+  // PRD US-02 / SN-MOD-002 s2: protected actions need a verified address.
+  | 'email_verification_required';
 
 export function ok<T>(data: T, page?: PageInfo, init?: ResponseInit): Response {
   const body = page ? { data, page } : { data };

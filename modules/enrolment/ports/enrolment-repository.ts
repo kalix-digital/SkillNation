@@ -10,6 +10,7 @@ export type EnrolLookup =
   | { status: 'missing' }
   | { status: 'unpublished'; courseId: string }
   | { status: 'inactive_account' }
+  | { status: 'email_unverified' }
   | { status: 'not_free'; courseId: string }
   | { status: 'ok'; courseId: string; enrolmentId: string; entitlementId: string; alreadyEnrolled: boolean };
 

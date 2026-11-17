@@ -35,6 +35,16 @@ select public.assert_true(
   (select count(*) from identity.accounts) = 4,
   'accounts are provisioned from auth.users by trigger');
 
+-- The fixture learners represent verified accounts; the email-verification gate (0020) is exercised
+-- separately at the end of this file with an explicitly unverified account.
+update identity.accounts set email_verified_at = now()
+where id in (
+  '00000000-0000-0000-0000-000000000001',
+  '00000000-0000-0000-0000-000000000002',
+  '00000000-0000-0000-0000-000000000003',
+  '00000000-0000-0000-0000-000000000004'
+);
+
 insert into identity.profiles (account_id, display_name) values
   ('00000000-0000-0000-0000-000000000001', 'Learner One'),
   ('00000000-0000-0000-0000-000000000002', 'Instructor Two'),
@@ -378,6 +388,10 @@ select public.assert_true(
   (select count(*) from identity.accounts where id = '00000000-0000-0000-0000-000000000005') = 1,
   'account provisioned for the cascade test');
 
+-- This learner is a normal verified learner; the unverified case is covered at the end (0020).
+update identity.accounts set email_verified_at = now()
+where id = '00000000-0000-0000-0000-000000000005';
+
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000005';
 
@@ -699,5 +713,77 @@ select public.assert_true(
 
 update identity.accounts set status = 'active'
 where id = '00000000-0000-0000-0000-000000000001';
+
+-- -------------------------------- email verification gate (0020)
+-- PRD US-02 / SN-MOD-002 s2: an unverified address cannot take protected actions. A pre-existing
+-- entitlement must not unlock lesson bodies either, so the rule lives in the policy helper as well as
+-- in the enrolment function. A dedicated published free course is used because the earlier fixture
+-- course is unpublished by the admin-console test above.
+
+insert into catalogue.courses
+  (id, slug, title, category_id, owner_type, access_type, lifecycle_state, moderation_state, published_at)
+select '00000000-0000-0000-0000-0000000000c5', 'smoke-verified-course', 'Smoke Verified Course',
+       c.id, 'platform', 'free', 'published', 'approved', now()
+from catalogue.categories c where c.slug = 'web-development';
+
+insert into catalogue.chapters (id, course_id, title, position, is_preview)
+values ('00000000-0000-0000-0000-0000000000d5', '00000000-0000-0000-0000-0000000000c5',
+        'Verified chapter', 1, false);
+
+insert into catalogue.lessons
+  (id, chapter_id, course_id, title, lesson_type, position, media_source, duration_seconds)
+values ('00000000-0000-0000-0000-0000000000e6', '00000000-0000-0000-0000-0000000000d5',
+        '00000000-0000-0000-0000-0000000000c5', 'Verified lesson', 'video', 1, null, 60);
+
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-000000000008', 'unverified@example.test');
+insert into identity.accounts (id, email) values
+  ('00000000-0000-0000-0000-000000000008', 'unverified@example.test')
+on conflict (id) do nothing;
+insert into enrolment.entitlements (account_id, course_id, source)
+values ('00000000-0000-0000-0000-000000000008', '00000000-0000-0000-0000-0000000000c5', 'admin_grant')
+on conflict do nothing;
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000008';
+
+select public.assert_true(
+  not identity.email_verified(),
+  'a freshly provisioned account is unverified');
+
+select public.assert_true(
+  identity.can_read_lesson('00000000-0000-0000-0000-0000000000e6') is false,
+  'an unverified account cannot read a lesson body even with an entitlement');
+
+do $$
+begin
+  begin
+    perform * from enrolment.enrol_free('00000000-0000-0000-0000-0000000000c5');
+    raise exception 'ASSERT FAILED: an unverified account enrolled in a course';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+
+reset role;
+update identity.accounts set email_verified_at = now()
+where id = '00000000-0000-0000-0000-000000000008';
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000008';
+
+select public.assert_true(
+  identity.email_verified(),
+  'verifying the address clears the gate');
+
+select public.assert_true(
+  identity.can_read_lesson('00000000-0000-0000-0000-0000000000e6'),
+  'a verified entitled account can read the lesson body');
+
+select public.assert_true(
+  (select already_enrolled from enrolment.enrol_free('00000000-0000-0000-0000-0000000000c5')) is false,
+  'a verified account can enrol');
+
+reset role;
 
 select 'RLS smoke test passed' as result;

@@ -9,6 +9,11 @@ const isProduction = process.env.NODE_ENV === 'production';
  * and `X-Frame-Options` block clickjacking of the gated player; `object-src 'none'` and
  * `base-uri 'self'` close the usual injection escape hatches. HSTS is production-only because
  * SN-ENV-001 enables it after the domain stabilises.
+ *
+ * Framing is also production-only: the development build is reviewed inside the editor's preview
+ * panel, which is an iframe, so denying frames in development would block the app from rendering
+ * where developers actually look at it. Production keeps `frame-ancestors 'none'` and
+ * `X-Frame-Options: DENY` (SN-SEC-001 s9 clickjacking control).
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -22,14 +27,13 @@ const contentSecurityPolicy = [
   "form-action 'self'",
   "base-uri 'self'",
   "object-src 'none'",
-  "frame-ancestors 'none'",
-  ...(isProduction ? ['upgrade-insecure-requests'] : []),
+  ...(isProduction ? ["frame-ancestors 'none'", 'upgrade-insecure-requests'] : []),
 ].join('; ');
 
 const securityHeaders = [
   { key: 'Content-Security-Policy', value: contentSecurityPolicy },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
-  { key: 'X-Frame-Options', value: 'DENY' },
+  ...(isProduction ? [{ key: 'X-Frame-Options', value: 'DENY' }] : []),
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
   ...(isProduction ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000' }] : []),

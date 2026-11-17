@@ -17,6 +17,12 @@ export async function POST(
     const actor = await getActor(request);
     if (!actor) return fail(401, 'unauthenticated', 'Sign in to enrol.');
 
+    // PRD US-02 / SN-MOD-002 s2: enrolment is a protected action, so the address must be verified.
+    // The database enforces the same rule, this check just answers with the useful code.
+    if (!actor.emailVerified) {
+      return fail(403, 'email_verification_required', 'Verify your email address before enrolling.');
+    }
+
     const outcome = await enrolInCourse(actor.id, slug);
     if (!outcome.ok) {
       switch (outcome.code) {
@@ -26,6 +32,8 @@ export async function POST(
           return fail(409, 'course_not_published', 'This course is not open for enrolment yet.');
         case 'account_inactive':
           return fail(403, 'account_inactive', 'This account cannot enrol. Contact support.');
+        case 'email_unverified':
+          return fail(403, 'email_verification_required', 'Verify your email address before enrolling.');
         case 'unauthenticated':
           return fail(401, 'unauthenticated', 'Sign in to enrol.');
         default:

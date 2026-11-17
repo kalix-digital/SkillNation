@@ -26,6 +26,10 @@ export async function POST(
     const actor = await getActor(request);
     if (!actor) return fail(401, 'unauthenticated', 'Sign in to continue.');
 
+    if (!actor.emailVerified) {
+      return fail(403, 'email_verification_required', 'Verify your email address to open lessons.');
+    }
+
     const limited = await enforceRateLimit([{ namespace: 'lesson:progress', subject: actor.id }], LESSON_RULE);
     if (limited) return limited;
 

@@ -16,6 +16,11 @@ export async function GET(
     const actor = await getActor(request);
     if (!actor) return fail(401, 'unauthenticated', 'Sign in to continue.');
 
+    // PRD US-02: unverified accounts cannot reach protected learning content.
+    if (!actor.emailVerified) {
+      return fail(403, 'email_verification_required', 'Verify your email address to open lessons.');
+    }
+
     // SN-API-001 s5: the lesson payload is 240 per minute per user (scraping resistance).
     const limited = await enforceRateLimit([{ namespace: 'lesson:payload', subject: actor.id }], LESSON_RULE);
     if (limited) return limited;

@@ -171,6 +171,7 @@ export default async function CourseDetailPage({
               slug={course.slug}
               enrolled={enrolment !== null}
               eligible={actor !== null}
+              email={actor?.email ?? null}
               nextLessonHref={
                 enrolment
                   ? `/learn/${course.id}/${enrolment.chapters.flatMap((c) => c.lessons).find((l) => !l.completed)?.id ?? firstLesson?.id ?? ''}`
