@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { NotificationBell } from '@/components/notifications/bell';
 import { AvatarMenu } from '@/components/shells/avatar-menu';
+import { useDialogFocus } from '@/components/shells/use-dialog-focus';
 
 type MarketingActor = {
   displayName: string;
@@ -21,6 +22,7 @@ const LINKS = [
 
 export function MarketingHeader({ actor }: { actor: MarketingActor }) {
   const [open, setOpen] = useState(false);
+  const panelRef = useDialogFocus(open);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -102,11 +104,14 @@ export function MarketingHeader({ actor }: { actor: MarketingActor }) {
           <button
             type="button"
             className="absolute inset-0 bg-black/60"
-            aria-label="Close menu"
+            aria-hidden="true"
+            tabIndex={-1}
             onClick={() => setOpen(false)}
           />
           <div
+            ref={panelRef}
             id="marketing-mobile-menu"
+            tabIndex={-1}
             className="absolute inset-y-0 right-0 flex h-full w-full max-w-sm flex-col border-l border-surface-line bg-surface-base p-6 shadow-2xl"
           >
             <div className="flex items-center justify-between">

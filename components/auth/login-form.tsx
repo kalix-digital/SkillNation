@@ -55,7 +55,11 @@ export function LoginForm() {
           {...fieldA11y('password', fields.password)} />
         <FieldError field="password" message={fields.password} />
       </div>
-      {message && <p className="text-sm text-red-400">{message}</p>}
+      {message && (
+        <p role="alert" className="text-sm text-red-400">
+          {message}
+        </p>
+      )}
       <button type="submit" className="btn-primary w-full" disabled={pending}>
         {pending ? 'Signing in…' : 'Sign in'}
       </button>

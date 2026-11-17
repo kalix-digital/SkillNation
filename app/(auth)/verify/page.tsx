@@ -44,7 +44,10 @@ function VerifyRunner() {
   if (state === 'done') {
     return (
       <div className="mt-6 space-y-4">
-        <div className="rounded-card border border-surface-line bg-surface-raised p-6 text-sm text-ink-secondary">
+        <div
+          role="status"
+          className="rounded-card border border-surface-line bg-surface-raised p-6 text-sm text-ink-secondary"
+        >
           Your email is verified and you are signed in.
         </div>
         <Link className="btn-primary" href="/courses">Browse courses</Link>
@@ -54,7 +57,9 @@ function VerifyRunner() {
 
   return (
     <div className="mt-6 space-y-4">
-      <p className="text-sm text-red-400">{message}</p>
+      <p role="alert" className="text-sm text-red-400">
+        {message}
+      </p>
       <Link className="btn-ghost" href="/login">Back to sign in</Link>
     </div>
   );

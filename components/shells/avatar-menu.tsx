@@ -20,6 +20,7 @@ export function AvatarMenu({ displayName, email }: AvatarMenuProps) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const router = useRouter();
   const initials = initialsFor(displayName, email);
 
@@ -29,7 +30,9 @@ export function AvatarMenu({ displayName, email }: AvatarMenuProps) {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     }
     function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      triggerRef.current?.focus();
     }
     document.addEventListener('mousedown', onPointerDown);
     document.addEventListener('keydown', onKey);
@@ -53,10 +56,11 @@ export function AvatarMenu({ displayName, email }: AvatarMenuProps) {
   return (
     <div ref={rootRef} className="relative">
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((value) => !value)}
-        aria-haspopup="menu"
         aria-expanded={open}
+        aria-controls="account-menu"
         aria-label="Account menu"
         className="flex h-9 w-9 items-center justify-center rounded-full bg-ember-from text-xs font-semibold text-white transition-transform hover:-translate-y-0.5"
       >
@@ -64,8 +68,7 @@ export function AvatarMenu({ displayName, email }: AvatarMenuProps) {
       </button>
       {open && (
         <div
-          role="menu"
-          aria-label="Account"
+          id="account-menu"
           className="absolute right-0 z-30 mt-2 w-56 rounded-card border border-surface-line bg-surface-raised p-2 shadow-xl"
         >
           <div className="border-b border-surface-line px-3 py-2">
@@ -73,7 +76,6 @@ export function AvatarMenu({ displayName, email }: AvatarMenuProps) {
             <p className="truncate text-xs text-ink-muted">{email}</p>
           </div>
           <Link
-            role="menuitem"
             href="/profile"
             className="mt-1 block rounded-lg px-3 py-2 text-sm text-ink-secondary hover:bg-surface-overlay hover:text-ink-primary"
             onClick={() => setOpen(false)}
@@ -81,7 +83,6 @@ export function AvatarMenu({ displayName, email }: AvatarMenuProps) {
             Profile and settings
           </Link>
           <button
-            role="menuitem"
             type="button"
             onClick={() => void signOut()}
             disabled={busy}

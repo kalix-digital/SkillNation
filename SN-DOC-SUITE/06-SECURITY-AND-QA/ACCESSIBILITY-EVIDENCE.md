@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-A11Y-001 |
 | Title | Accessibility, Responsive and Performance Evidence |
-| Version | 0.2 |
+| Version | 0.3 |
 | Status | Draft — browser evidence pending |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -94,11 +94,11 @@ it or proves it moot.
 
 | ID | Finding | SC | Where | Fix |
 |---|---|---|---|---|
-| A11Y-05 | Status messages are inconsistent. Register success swaps the form for a plain `<div>` (no `role="status"`, focus left on a removed button); the login error is a bare `<p>` while enrol/contact use `role="alert"`. | 4.1.3 | [register-form.tsx:45](../../components/auth/register-form.tsx#L45), [login-form.tsx:54](../../components/auth/login-form.tsx#L54) | Announce both: `role="status"` for the success panel, `role="alert"` for submit failures; move focus to the panel. |
-| A11Y-06 | Dialogs claim modality but do not manage focus. The mobile menu and admin drawer set `role="dialog" aria-modal="true"`, yet focus is never moved into the panel, never trapped, and not restored to the trigger on close — so Tab walks into the page behind a dialog declared modal. Escape is handled. | 2.4.3, 4.1.2 | [marketing-header.tsx:101](../../components/marketing/marketing-header.tsx#L101), [admin-nav.tsx:134](../../components/admin/admin-nav.tsx#L134) | Move focus to the panel's first control (or the close button) on open, trap Tab within it, restore focus to the trigger on close. |
-| A11Y-07 | The avatar menu declares `role="menu"` with `role="menuitem"` children but implements no menu keyboard model — no roving `tabindex`, no Arrow/Home/End handling. The ARIA pattern promises keys the component does not answer. | 4.1.2, 2.1.1 | [avatar-menu.tsx:67](../../components/shells/avatar-menu.tsx#L67) | Either implement the menu pattern or drop the roles and expose a plain list of links/buttons (simpler and honest). |
-| A11Y-08 | Lesson media has no text alternative. The `<video>` element has no `<track kind="captions">` and no `title`; the YouTube iframe the IFrame API creates carries no `title`, so it is announced as an untitled frame. Captions cannot be delivered even if authored. | 1.2.2, 4.1.2 | [lesson-player.tsx:159](../../components/learning/lesson-player.tsx#L159) | Accept a captions URL in the lesson payload and render `<track default kind="captions">`; set `title` on the video and on the YT player container/iframe. |
-| A11Y-09 | Heading order skips a level: the catalogue and home grids place `h3` cards directly under `h1` with no `h2` for the section. | 1.3.1 | [course-card.tsx:20](../../components/catalogue/course-card.tsx#L20), [courses/page.tsx:137](../../app/%28public%29/courses/page.tsx#L137) | Wrap the grid in a section with an `h2` ("All courses" result set) or demote cards to `h2`. |
+| A11Y-05 | **Fixed** (§9.3). Status messages are inconsistent. Register success swaps the form for a plain `<div>` (no `role="status"`, focus left on a removed button); the login error is a bare `<p>` while enrol/contact use `role="alert"`. | 4.1.3 | [register-form.tsx:45](../../components/auth/register-form.tsx#L45), [login-form.tsx:54](../../components/auth/login-form.tsx#L54) | Announce both: `role="status"` for the success panel, `role="alert"` for submit failures; move focus to the panel. |
+| A11Y-06 | **Fixed** (§9.3). Dialogs claim modality but do not manage focus. The mobile menu and admin drawer set `role="dialog" aria-modal="true"`, yet focus is never moved into the panel, never trapped, and not restored to the trigger on close — so Tab walks into the page behind a dialog declared modal. Escape is handled. | 2.4.3, 4.1.2 | [marketing-header.tsx:101](../../components/marketing/marketing-header.tsx#L101), [admin-nav.tsx:134](../../components/admin/admin-nav.tsx#L134) | Move focus to the panel's first control (or the close button) on open, trap Tab within it, restore focus to the trigger on close. |
+| A11Y-07 | **Fixed** (§9.3) by dropping the roles, not by implementing the pattern. The avatar menu declared `role="menu"` with `role="menuitem"` children but implemented no menu keyboard model — no roving `tabindex`, no Arrow/Home/End handling. The ARIA pattern promises keys the component does not answer. | 4.1.2, 2.1.1 | [avatar-menu.tsx:67](../../components/shells/avatar-menu.tsx#L67) | Either implement the menu pattern or drop the roles and expose a plain list of links/buttons (simpler and honest). |
+| A11Y-08 | **Partly fixed** (§9.3). Lesson media has no text alternative. The `<video>` element has no `<track kind="captions">` and no `title`; the YouTube iframe the IFrame API creates carries no `title`, so it is announced as an untitled frame. Captions cannot be delivered even if authored. | 1.2.2, 4.1.2 | [lesson-player.tsx:159](../../components/learning/lesson-player.tsx#L159) | Accept a captions URL in the lesson payload and render `<track default kind="captions">`; set `title` on the video and on the YT player container/iframe. |
+| A11Y-09 | **Fixed** (§9.3). Heading order skips a level: the catalogue and home grids place `h3` cards directly under `h1` with no `h2` for the section. | 1.3.1 | [course-card.tsx:20](../../components/catalogue/course-card.tsx#L20), [courses/page.tsx:137](../../app/%28public%29/courses/page.tsx#L137) | Wrap the grid in a section with an `h2` ("All courses" result set) or demote cards to `h2`. |
 
 ### 4.3 Minor
 
@@ -302,6 +302,20 @@ run in §6 exists to confirm.
 
 ### 9.2 Still open
 
-A11Y-05 to A11Y-16 (§4.2, §4.3). They are independent of the four fixed above; the next step is to close the
-moderate ones (status announcements, dialog focus management, the avatar menu's ARIA pattern, media titles and the
-skipped heading level) and then run §6.
+A11Y-10 to A11Y-16 (§4.3, minor) and the captions half of A11Y-08. The next step after that is the §6 browser run.
+
+### 9.3 A11Y-05 to A11Y-09 — fixed in `e87a5ba`
+
+| ID | Change | Files |
+|---|---|---|
+| A11Y-05 | Every submit outcome now has a live region. Login, register, reset-password and verify errors are `role="alert"`; the register success panel, the forgot-password confirmation, the reset success and the verify success are `role="status"`. Where a panel replaces the form — register and forgot-password — focus is moved to the panel (`tabIndex={-1}` + ref), because the control that had focus no longer exists. | `components/auth/login-form.tsx`, `register-form.tsx`, `app/(auth)/forgot-password/page.tsx`, `reset-password/page.tsx`, `verify/page.tsx` |
+| A11Y-06 | New `components/shells/use-dialog-focus.ts`: on open, focus moves to the first control in the panel, Tab and Shift+Tab cycle inside it, and on close focus returns to the element that opened it. Applied to both `role="dialog" aria-modal="true"` surfaces (marketing mobile menu, admin drawer); the click-catching backdrop is now `tabIndex={-1} aria-hidden="true"` so Tab cannot land on it and it is not announced as a second close button. | `components/shells/use-dialog-focus.ts` (new), `components/marketing/marketing-header.tsx`, `components/admin/admin-nav.tsx` |
+| A11Y-07 | Roles removed rather than a menu pattern half-implemented: the avatar trigger keeps `aria-expanded` and gains `aria-controls`, the panel keeps an `id` and no longer claims `role="menu"`, its links and button are no longer `menuitem`, and Escape closes the panel and returns focus to the trigger. What is left is a disclosure containing ordinary links, which is what it always was. | `components/shells/avatar-menu.tsx` |
+| A11Y-08 | The `<video>` element now carries `aria-label="Video: {title}"`, and the YouTube player is created with `cc_load_policy: 1` so captions the video already has are shown; once the IFrame API swaps the mount node for a frame, the frame's `title` is set to the lesson title. | `components/learning/lesson-player.tsx` |
+| A11Y-09 | The catalogue result grid gets an `sr-only` `<h2>` ("Course results") so card `h3` headings sit one level under it instead of skipping from the page `h1`. Home and dashboard already had an `h2` above their grids; the audit's claim covered courses only. | `app/(public)/courses/page.tsx` |
+
+Accepted residue in A11Y-08: a self-hosted/protected video still has no `<track kind="captions">`, because the schema has no captions column (`catalogue.lessons` stores `media_asset_id`, `media_source`, `image_path`, `resource_*` only) and inventing an authoring field is a spec change, not a fix. YouTube lessons are covered by the provider's captions. **Reason for acceptance:** no captions asset exists to serve; adding one needs a migration, an authoring field and a validation rule, which belongs with the protected-media work rather than an accessibility patch. **Follow-up:** add `captions_path` when protected media ships (R4 payments/media) and render the track from it; tracked in the roadmap under that step.
+
+Verified after the change: `tsc --noEmit` exit 0, `npm run lint` 0 errors with the same 5 pre-existing warnings,
+`npm run build` exit 0, `npm test` 207/207. Not verified: no dialog was opened, no Tab key was pressed and no screen
+reader was attached — the focus script and the live-region behaviour are exactly what §6.3 and §6.4 measure.

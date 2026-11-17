@@ -1,11 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export default function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);
   const [pending, setPending] = useState(false);
+  const sentRef = useRef<HTMLDivElement>(null);
+
+  // The form is replaced by the confirmation panel, so focus has to follow it.
+  useEffect(() => {
+    if (sent) sentRef.current?.focus();
+  }, [sent]);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -29,7 +35,12 @@ export default function ForgotPasswordPage() {
       </p>
 
       {sent ? (
-        <div className="mt-6 rounded-card border border-surface-line bg-surface-raised p-6 text-sm text-ink-secondary">
+        <div
+          ref={sentRef}
+          role="status"
+          tabIndex={-1}
+          className="mt-6 rounded-card border border-surface-line bg-surface-raised p-6 text-sm text-ink-secondary"
+        >
           If that address has an account, a reset link is on its way. Check your inbox.
         </div>
       ) : (

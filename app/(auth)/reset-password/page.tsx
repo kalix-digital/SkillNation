@@ -29,7 +29,10 @@ function ResetForm() {
 
   if (state === 'done') {
     return (
-      <div className="mt-6 rounded-card border border-surface-line bg-surface-raised p-6 text-sm text-ink-secondary">
+      <div
+        role="status"
+        className="mt-6 rounded-card border border-surface-line bg-surface-raised p-6 text-sm text-ink-secondary"
+      >
         Your password has been updated and you are signed in.
       </div>
     );
@@ -40,7 +43,11 @@ function ResetForm() {
       <input name="password" type="password" required minLength={8} placeholder="New password" aria-label="New password"
         className="w-full rounded-xl border border-line-strong bg-surface-raised px-4 py-2.5 text-sm" />
       <p className="text-xs text-ink-muted">At least 8 characters, including a letter and a number.</p>
-      {message && <p className="text-sm text-red-400">{message}</p>}
+      {message && (
+        <p role="alert" className="text-sm text-red-400">
+          {message}
+        </p>
+      )}
       <button type="submit" className="btn-primary w-full" disabled={state === 'pending'}>
         {state === 'pending' ? 'Saving…' : 'Set new password'}
       </button>

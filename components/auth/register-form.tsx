@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FieldError, fieldA11y, focusFirstInvalid } from '../forms/field-error';
 
 type ErrorBody = { error?: { message?: string; fields?: Record<string, string> } };
@@ -10,6 +10,12 @@ export function RegisterForm() {
   const [done, setDone] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});
+  const doneRef = useRef<HTMLDivElement>(null);
+
+  // The form is replaced by the confirmation panel, so focus has to follow it.
+  useEffect(() => {
+    if (done) doneRef.current?.focus();
+  }, [done]);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,7 +50,12 @@ export function RegisterForm() {
 
   if (done) {
     return (
-      <div className="rounded-card border border-surface-line bg-surface-raised p-6 text-sm text-ink-secondary">
+      <div
+        ref={doneRef}
+        role="status"
+        tabIndex={-1}
+        className="rounded-card border border-surface-line bg-surface-raised p-6 text-sm text-ink-secondary"
+      >
         Check your inbox. We sent a verification link to the address you entered — follow it to finish
         setting up your account.
       </div>
@@ -78,7 +89,11 @@ export function RegisterForm() {
         </p>
         <FieldError field="password" message={fields.password} />
       </div>
-      {message && <p className="text-sm text-red-400">{message}</p>}
+      {message && (
+        <p role="alert" className="text-sm text-red-400">
+          {message}
+        </p>
+      )}
       <button type="submit" className="btn-primary w-full" disabled={pending}>
         {pending ? 'Creating account…' : 'Create account'}
       </button>

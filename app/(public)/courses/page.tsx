@@ -123,6 +123,9 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
         </nav>
       )}
 
+      {/* Keeps the card headings one level below the page title (SN-A11Y-001 A11Y-09). */}
+      <h2 className="sr-only">Course results</h2>
+
       {courses.result.items.length === 0 ? (
         <div className="mt-12 rounded-card border border-surface-line bg-surface-raised p-10 text-center">
           <p className="text-lg font-semibold">No courses found</p>

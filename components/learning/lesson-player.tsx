@@ -124,11 +124,19 @@ export function LessonPlayer({
     void loadYouTubeApi().then(() => {
       if (cancelled || !mountRef.current || !window.YT) return;
       const id = new URL(lesson.media!.playbackUrl).pathname.split('/').filter(Boolean).at(-1) ?? '';
+      // The IFrame API replaces the mount node, so keep its parent to find the frame afterwards.
+      const host = mountRef.current.parentElement;
       playerRef.current = new window.YT.Player(mountRef.current, {
         videoId: id,
         // ADR-009/SN-SEC-001 s8: free and preview lessons must use the privacy-enhanced player.
         host: 'https://www.youtube-nocookie.com',
-        playerVars: { rel: 0, modestbranding: 1, start: Math.floor(resumeAt) },
+        // cc_load_policy shows the captions the video already carries (SN-UIS-001 s5.2).
+        playerVars: { rel: 0, modestbranding: 1, cc_load_policy: 1, start: Math.floor(resumeAt) },
+        events: {
+          onReady: () => {
+            host?.querySelector('iframe')?.setAttribute('title', `Video: ${lesson.title}`);
+          },
+        },
       });
     });
 
@@ -137,7 +145,7 @@ export function LessonPlayer({
       playerRef.current?.destroy();
       playerRef.current = null;
     };
-  }, [lesson.media, resumeAt]);
+  }, [lesson.media, lesson.title, resumeAt]);
 
   // Position saving and auto-completion.
   useEffect(() => {
@@ -159,6 +167,7 @@ export function LessonPlayer({
           <video
             ref={videoRef}
             className="h-full w-full"
+            aria-label={`Video: ${lesson.title}`}
             controls
             controlsList="nodownload"
             onContextMenu={(event) => event.preventDefault()}

@@ -360,3 +360,36 @@ Entry template:
   `aria-describedby`/`aria-invalid` wiring has not been driven by a real screen reader or keyboard — that is exactly
   what the §6 browser script covers, and P8-6 stays `IN PROGRESS` until it runs. No automated contrast check exists
   in the pipeline, so a future token change can regress these numbers without failing CI.
+
+### 2026-11-17 — P8-6 fix the five moderate accessibility findings
+- Commit: `e87a5ba`
+- Change: A11Y-05 to A11Y-09 from SN-A11Y-001 §4.2.
+  - **A11Y-05** every submit outcome is in a live region. Login, register, reset-password and verify errors are
+    `role="alert"`; the register success panel, forgot-password confirmation, reset success and verify success are
+    `role="status"`. Where a panel replaces the form (register, forgot-password) focus moves to the panel, because the
+    button that had focus is destroyed — that was the real loss, not the missing announcement alone.
+  - **A11Y-06** new `components/shells/use-dialog-focus.ts`: focus enters the panel on open, Tab and Shift+Tab cycle
+    inside it, and focus returns to the opener on close. Applied to the marketing mobile menu and the admin drawer,
+    the two surfaces that already claimed `role="dialog" aria-modal="true"`. The click-catching backdrop is now
+    `tabIndex={-1} aria-hidden="true"` so it is neither a Tab stop nor a third "Close menu" in the a11y tree.
+  - **A11Y-07** the avatar menu's `role="menu"`/`role="menuitem"`/`aria-haspopup` are gone. Implementing the full
+    menu pattern (roving tabindex, arrows, Home/End, type-ahead) for two links would have been more machinery than
+    the surface needs; a disclosure with ordinary links is the honest description. Escape still closes it and now
+    restores focus to the trigger.
+  - **A11Y-08** `<video>` carries `aria-label="Video: {title}"`; the YouTube player is created with
+    `cc_load_policy: 1` and, once the IFrame API replaces the mount node, the iframe's `title` is set to the lesson
+    title. Captions for self-hosted/protected media remain impossible: `catalogue.lessons` has no captions column,
+    and adding one is a schema and authoring change, not an accessibility patch. Recorded as accepted with a reason
+    and a follow-up in §9.3.
+  - **A11Y-09** the catalogue grid gets an `sr-only` `<h2>` ("Course results") so card `h3` headings no longer skip
+    from the page `h1`. Re-checking the other two grids showed home and dashboard already had an `h2` above them, so
+    the audit's "card grids" plural was wider than the defect.
+- Decision: fix the moderates before the browser run for the same reason as the serious ones — §8 item 6 wants every
+  finding fixed or explicitly accepted, and A11Y-11 (keyboard-unreachable table scroll containers) is the one minor
+  that the §6.3 keyboard script would otherwise trip over, so it stays on the list for the next pass rather than
+  being silently absorbed here.
+- Verified: `tsc --noEmit` exit 0; `npm run lint` exit 0, 0 errors, 5 warnings — the same five as before. Adding
+  `lesson.title` to the player effect first produced a sixth (missing dependency); it was fixed by adding the
+  dependency rather than suppressed; `npm run build` exit 0, all routes compile; `npm test` 207/207 passing.
+- Not verified: **no dialog was opened and no key was pressed.** The focus trap, the announcements and the restored
+  focus are unexercised — they are precisely what SN-A11Y-001 §6.3 and §6.4 measure, and P8-6 stays `IN PROGRESS`.

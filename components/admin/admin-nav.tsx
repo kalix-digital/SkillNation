@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { useDialogFocus } from '@/components/shells/use-dialog-focus';
 
 const NAV = [
   { href: '/admin', label: 'Overview', icon: 'overview' },
@@ -91,6 +92,7 @@ export function AdminMobileDrawer({
   environmentBadge?: string | null;
 }) {
   const [open, setOpen] = useState(false);
+  const panelRef = useDialogFocus(open);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -135,11 +137,14 @@ export function AdminMobileDrawer({
           <button
             type="button"
             className="absolute inset-0 bg-black/60"
-            aria-label="Close menu"
+            aria-hidden="true"
+            tabIndex={-1}
             onClick={() => setOpen(false)}
           />
           <div
+            ref={panelRef}
             id="admin-drawer"
+            tabIndex={-1}
             className="absolute inset-y-0 left-0 flex h-full w-full max-w-xs flex-col overflow-y-auto border-r border-surface-line bg-surface-raised shadow-2xl"
           >
             <div className="flex h-16 items-center justify-between border-b border-surface-line/60 px-4">
