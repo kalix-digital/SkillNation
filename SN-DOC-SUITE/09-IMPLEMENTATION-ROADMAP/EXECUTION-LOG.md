@@ -433,3 +433,34 @@ Entry template:
   producing the checklist makes the pass repeatable, but it does not satisfy any §8 criterion.
 - Verified: documentation only (`tsc`, lint, build and tests were not rerun — no application code changed).
 - Not verified: the browser pass itself. P8-6 remains `IN PROGRESS`.
+
+### 2026-11-17 — P8-6 mobile reflow audit and fixes
+- Commit: `97d21bf`
+- Change: the user reported the admin sidebar opening as a strip at the top on a phone, plus other cramped mobile
+  controls. Every route and shared shell was re-read at 320 CSS px and six responsive defects were found and fixed
+  (SN-A11Y-001 §10, findings RWD-01 to RWD-06).
+  - **RWD-01 (blocker)** the admin drawer's `fixed inset-0` overlay was a descendant of the sticky admin header,
+    which carries `backdrop-blur`. A non-`none` `filter`/`backdrop-filter` makes an element a containing block for
+    fixed-position descendants, so the overlay resolved against the 64 px header — the reported strip — and the
+    header's filter also made it a stacking context, trapping the drawer's `z-40` inside it. New
+    `components/shells/dialog-layer.tsx` portals overlay dialogs into `document.body`; applied to the admin drawer
+    and to the marketing mobile menu, which has the same structure and was only working because its header carries
+    no filter. Chose the portal over deleting `backdrop-blur`, which is a visual design decision.
+  - **RWD-02** the marketing mobile menu panel had no `overflow-y-auto` while its content is ~500 px tall, leaving
+    its last actions unreachable on short viewports. Added it, matching the admin drawer.
+  - **RWD-03** the admin user search was `flex gap-3` at every width, so the input was squeezed to ~190 px at
+    320 px. It now stacks below `sm`, with the button full width there.
+  - **RWD-04** the catalogue Price/Sort selects sized to their text while the search input and Apply spanned the
+    column. All three are `w-full` below `sm` and auto above it.
+  - **RWD-05** the audit filters and the add-category form were wrap-only flex rows, each field sized by its
+    placeholder. Both are a single-column `grid` below `sm`.
+  - **RWD-06** five button-plus-status rows (contact, profile, password, export, deactivate) could not wrap, so a
+    result message was squeezed beside the button at 320 px. They wrap now.
+- Verified: `tsc --noEmit` exit 0; `npm run lint` exit 0, 0 errors, the same 5 warnings; `npm run build` exit 0;
+  `npm test` 207/207 (13 files).
+- Not verified: nothing was rendered — there is no browser here. RWD-01 is reasoned from the CSS containing-block
+  rule plus the reported symptom, and RWD-02 to RWD-06 are source-level layout judgements at 320 px. The portal
+  moves the overlays in the DOM, so the drawer, its Escape/Tab behaviour and focus return are the first things to
+  confirm in the §6.2/§6.3 run; exit criterion 7 of SN-A11Y-001 §8 exists for that and is open.
+- Next: the P8-6 browser pass (SN-A11Y-002), now also re-checking the six RWD fixes at 320 px. P8-6 stays
+  `IN PROGRESS`.

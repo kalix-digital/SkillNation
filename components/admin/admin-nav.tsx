@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { DialogLayer } from '@/components/shells/dialog-layer';
 import { useDialogFocus } from '@/components/shells/use-dialog-focus';
 
 const NAV = [
@@ -132,53 +133,55 @@ export function AdminMobileDrawer({
         </svg>
       </button>
 
-      {open && (
-        <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Admin menu">
-          <button
-            type="button"
-            className="absolute inset-0 bg-black/60"
-            aria-hidden="true"
-            tabIndex={-1}
-            onClick={() => setOpen(false)}
-          />
-          <div
-            ref={panelRef}
-            id="admin-drawer"
-            tabIndex={-1}
-            className="absolute inset-y-0 left-0 flex h-full w-full max-w-xs flex-col overflow-y-auto border-r border-surface-line bg-surface-raised shadow-2xl"
-          >
-            <div className="flex h-16 items-center justify-between border-b border-surface-line/60 px-4">
-              <div className="flex items-center gap-2">
-                <span className="text-lg font-extrabold tracking-tight">
-                  SkillNation<span className="text-ember-from">.</span> admin
-                </span>
-                {environmentBadge && (
-                  <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300">
-                    {environmentBadge}
+      <DialogLayer>
+        {open && (
+          <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Admin menu">
+            <button
+              type="button"
+              className="absolute inset-0 bg-black/60"
+              aria-hidden="true"
+              tabIndex={-1}
+              onClick={() => setOpen(false)}
+            />
+            <div
+              ref={panelRef}
+              id="admin-drawer"
+              tabIndex={-1}
+              className="absolute inset-y-0 left-0 flex h-full w-full max-w-xs flex-col overflow-y-auto border-r border-surface-line bg-surface-raised shadow-2xl"
+            >
+              <div className="flex h-16 items-center justify-between border-b border-surface-line/60 px-4">
+                <div className="flex items-center gap-2">
+                  <span className="text-lg font-extrabold tracking-tight">
+                    SkillNation<span className="text-ember-from">.</span> admin
                   </span>
-                )}
+                  {environmentBadge && (
+                    <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300">
+                      {environmentBadge}
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-surface-line text-ink-secondary"
+                  aria-label="Close menu"
+                  onClick={() => setOpen(false)}
+                >
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 6l12 12M18 6 6 18" />
+                  </svg>
+                </button>
               </div>
-              <button
-                type="button"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-surface-line text-ink-secondary"
-                aria-label="Close menu"
-                onClick={() => setOpen(false)}
-              >
-                <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 6l12 12M18 6 6 18" />
-                </svg>
-              </button>
-            </div>
-            <AdminSidebarNav onNavigate={() => setOpen(false)} />
-            <div className="border-t border-surface-line/60 px-4 py-4 text-xs text-ink-muted">
-              <p className="truncate">{actorLabel}</p>
-              <Link href="/dashboard" className="mt-2 inline-block text-ink-secondary hover:text-ink-primary">
-                ← Back to site
-              </Link>
+              <AdminSidebarNav onNavigate={() => setOpen(false)} />
+              <div className="border-t border-surface-line/60 px-4 py-4 text-xs text-ink-muted">
+                <p className="truncate">{actorLabel}</p>
+                <Link href="/dashboard" className="mt-2 inline-block text-ink-secondary hover:text-ink-primary">
+                  ← Back to site
+                </Link>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </DialogLayer>
     </>
   );
 }

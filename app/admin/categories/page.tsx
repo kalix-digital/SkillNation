@@ -29,7 +29,7 @@ export default async function AdminCategoriesPage({ searchParams }: { searchPara
         </p>
       )}
 
-      <form action={addCategory} className="mt-5 flex flex-wrap items-end gap-3">
+      <form action={addCategory} className="mt-5 grid gap-3 sm:flex sm:flex-wrap sm:items-end">
         <label className="text-sm">
           <span className="block text-xs uppercase tracking-wide text-ink-muted">Slug</span>
           <input
@@ -37,7 +37,7 @@ export default async function AdminCategoriesPage({ searchParams }: { searchPara
             required
             pattern="[a-z0-9]+(-[a-z0-9]+)*"
             placeholder="product-design"
-            className="mt-1 rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm"
+            className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm sm:w-auto"
           />
         </label>
         <label className="text-sm">
@@ -48,7 +48,7 @@ export default async function AdminCategoriesPage({ searchParams }: { searchPara
             minLength={2}
             maxLength={60}
             placeholder="Product Design"
-            className="mt-1 rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm"
+            className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm sm:w-auto"
           />
         </label>
         <label className="text-sm">
@@ -56,10 +56,10 @@ export default async function AdminCategoriesPage({ searchParams }: { searchPara
           <input
             name="description"
             placeholder="Optional"
-            className="mt-1 rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm"
+            className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm sm:w-auto"
           />
         </label>
-        <button type="submit" className="btn-primary !py-2.5">
+        <button type="submit" className="btn-primary !py-2.5 w-full sm:w-auto">
           Add category
         </button>
       </form>

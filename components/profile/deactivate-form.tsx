@@ -64,7 +64,7 @@ export function DeactivateForm() {
           <span>I understand this will deactivate my account and block sign-in.</span>
         </label>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="submit"
             disabled={status === 'saving'}

@@ -105,7 +105,7 @@ export function ContactForm() {
         <FieldError field="message" message={fields.message} />
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <button type="submit" className="btn-primary !py-2.5" disabled={status === 'sending'}>
           {status === 'sending' ? 'Sending…' : 'Send message'}
         </button>

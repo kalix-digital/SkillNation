@@ -70,7 +70,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
           name="price"
           defaultValue={price}
           aria-label="Price"
-          className="rounded-full border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
+          className="w-full rounded-full border border-line-strong bg-surface-raised px-4 py-2.5 text-sm sm:w-auto"
         >
           <option value="all">All prices</option>
           <option value="free">Free</option>
@@ -80,7 +80,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
           name="sort"
           defaultValue={sort}
           aria-label="Sort"
-          className="rounded-full border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
+          className="w-full rounded-full border border-line-strong bg-surface-raised px-4 py-2.5 text-sm sm:w-auto"
         >
           <option value="newest">Newest</option>
           <option value="popular">Popular</option>
@@ -88,7 +88,9 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
           <option value="price_desc">Price high–low</option>
         </select>
         {category && <input type="hidden" name="category" value={category} />}
-        <button type="submit" className="btn-primary !py-2.5">Apply</button>
+        <button type="submit" className="btn-primary !py-2.5 w-full sm:w-auto">
+          Apply
+        </button>
       </form>
 
       {categories === null && (

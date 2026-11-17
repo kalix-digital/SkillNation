@@ -91,8 +91,8 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-TP-001 | Test Plan | 1.0 | Draft | QA Lead |
 | SN-TC-001 | Test Case Catalogue | 1.0 | Draft | QA Lead |
 | SN-QG-001 | Quality Gates | 1.0 | Draft | QA Lead |
-| SN-A11Y-001 | Accessibility, Responsive and Performance Evidence | 0.4 | Draft — browser evidence pending | Technical Lead |
-| SN-A11Y-002 | P8-6 Browser Pass Checklist | 1.0 | Draft — ready to run | Technical Lead |
+| SN-A11Y-001 | Accessibility, Responsive and Performance Evidence | 0.5 | Draft — browser evidence pending | Technical Lead |
+| SN-A11Y-002 | P8-6 Browser Pass Checklist | 1.1 | Draft — ready to run | Technical Lead |
 
 ### 2.7 DevOps
 

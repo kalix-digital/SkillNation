@@ -24,25 +24,25 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: S
     <>
       <h1 className="text-2xl font-semibold tracking-tight">Audit log</h1>
 
-      <form className="mt-5 flex flex-wrap gap-3" action="/admin/audit" method="get">
+      <form className="mt-5 grid gap-3 sm:flex sm:flex-wrap" action="/admin/audit" method="get">
         <input
           name="action"
           defaultValue={action}
           placeholder="Action (e.g. course.publish)"
           aria-label="Filter by action"
-          className="rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm"
+          className="w-full rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm sm:w-auto"
         />
         <input
           name="targetType"
           defaultValue={targetType}
           placeholder="Target type (course, account, category)"
           aria-label="Filter by target type"
-          className="rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm"
+          className="w-full rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm sm:w-auto"
         />
-        <button type="submit" className="btn-primary !py-2.5">
+        <button type="submit" className="btn-primary !py-2.5 w-full sm:w-auto">
           Filter
         </button>
-        <Link href="/admin/audit" className="btn-ghost !py-2.5">
+        <Link href="/admin/audit" className="btn-ghost !py-2.5 w-full sm:w-auto">
           Clear
         </Link>
       </form>

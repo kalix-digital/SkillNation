@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { NotificationBell } from '@/components/notifications/bell';
 import { AvatarMenu } from '@/components/shells/avatar-menu';
+import { DialogLayer } from '@/components/shells/dialog-layer';
 import { useDialogFocus } from '@/components/shells/use-dialog-focus';
 
 type MarketingActor = {
@@ -99,74 +100,76 @@ export function MarketingHeader({ actor }: { actor: MarketingActor }) {
         </div>
       </div>
 
-      {open && (
-        <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-          <button
-            type="button"
-            className="absolute inset-0 bg-black/60"
-            aria-hidden="true"
-            tabIndex={-1}
-            onClick={() => setOpen(false)}
-          />
-          <div
-            ref={panelRef}
-            id="marketing-mobile-menu"
-            tabIndex={-1}
-            className="absolute inset-y-0 right-0 flex h-full w-full max-w-sm flex-col border-l border-surface-line bg-surface-base p-6 shadow-2xl"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-lg font-extrabold tracking-tight">
-                SkillNation<span className="text-ember-from">.</span>
-              </span>
-              <button
-                type="button"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-surface-line text-ink-secondary"
-                aria-label="Close menu"
-                onClick={() => setOpen(false)}
-              >
-                <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 6l12 12M18 6 6 18" />
-                </svg>
-              </button>
-            </div>
-
-            <nav aria-label="Mobile" className="mt-8 flex flex-1 flex-col gap-2">
-              {LINKS.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="rounded-xl px-4 py-3 text-base font-medium text-ink-secondary hover:bg-surface-raised hover:text-ink-primary"
+      <DialogLayer>
+        {open && (
+          <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+            <button
+              type="button"
+              className="absolute inset-0 bg-black/60"
+              aria-hidden="true"
+              tabIndex={-1}
+              onClick={() => setOpen(false)}
+            />
+            <div
+              ref={panelRef}
+              id="marketing-mobile-menu"
+              tabIndex={-1}
+              className="absolute inset-y-0 right-0 flex h-full w-full max-w-sm flex-col overflow-y-auto border-l border-surface-line bg-surface-base p-6 shadow-2xl"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-lg font-extrabold tracking-tight">
+                  SkillNation<span className="text-ember-from">.</span>
+                </span>
+                <button
+                  type="button"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-surface-line text-ink-secondary"
+                  aria-label="Close menu"
                   onClick={() => setOpen(false)}
                 >
-                  {link.label}
-                </Link>
-              ))}
-            </nav>
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 6l12 12M18 6 6 18" />
+                  </svg>
+                </button>
+              </div>
 
-            <div className="mt-6 border-t border-surface-line pt-6">
-              {actor ? (
-                <div className="space-y-3">
-                  <Link href="/dashboard" className="btn-primary w-full" onClick={() => setOpen(false)}>
-                    Dashboard
+              <nav aria-label="Mobile" className="mt-8 flex flex-1 flex-col gap-2">
+                {LINKS.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className="rounded-xl px-4 py-3 text-base font-medium text-ink-secondary hover:bg-surface-raised hover:text-ink-primary"
+                    onClick={() => setOpen(false)}
+                  >
+                    {link.label}
                   </Link>
-                  <Link href="/profile" className="btn-ghost w-full" onClick={() => setOpen(false)}>
-                    Profile and settings
-                  </Link>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  <Link href="/register" className="btn-primary w-full" onClick={() => setOpen(false)}>
-                    Sign up
-                  </Link>
-                  <Link href="/login" className="btn-ghost w-full" onClick={() => setOpen(false)}>
-                    Log in
-                  </Link>
-                </div>
-              )}
+                ))}
+              </nav>
+
+              <div className="mt-6 border-t border-surface-line pt-6">
+                {actor ? (
+                  <div className="space-y-3">
+                    <Link href="/dashboard" className="btn-primary w-full" onClick={() => setOpen(false)}>
+                      Dashboard
+                    </Link>
+                    <Link href="/profile" className="btn-ghost w-full" onClick={() => setOpen(false)}>
+                      Profile and settings
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <Link href="/register" className="btn-primary w-full" onClick={() => setOpen(false)}>
+                      Sign up
+                    </Link>
+                    <Link href="/login" className="btn-ghost w-full" onClick={() => setOpen(false)}>
+                      Log in
+                    </Link>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </DialogLayer>
     </header>
   );
 }

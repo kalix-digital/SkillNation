@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-A11Y-001 |
 | Title | Accessibility, Responsive and Performance Evidence |
-| Version | 0.4 |
+| Version | 0.5 |
 | Status | Draft — browser evidence pending |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -276,9 +276,14 @@ P8-6 can be marked `DONE` when all of the following are recorded in §7:
 5. §6.6 records catalogue p95, lesson payload p95, lesson first frame and marketing LCP against their thresholds.
 6. Every A11Y finding in §4 is either fixed with a re-run recorded, or explicitly accepted with a reason and a
    follow-up step id.
+7. The 320 px column of §6.2 shows the admin drawer filling the viewport height, the marketing menu scrolling to its
+   last action, and every form control stacked and full width — the six RWD findings in §10 re-confirmed in a real
+   browser, not only in source.
 
 Findings A11Y-01 to A11Y-04 were code changes, not test results: they are now fixed (§9) so the scan is not measuring
 known failures. A11Y-05 to A11Y-16 remain open and must be either fixed or explicitly accepted before P8-6 closes.
+The six responsive findings found by the §10 reflow audit are already fixed in source; they still need the §6.2
+confirmation that no reflow defect was missed and that the fixes render as intended.
 
 ---
 
@@ -304,7 +309,8 @@ run in §6 exists to confirm.
 ### 9.2 Still open
 
 A11Y-16 alone (a `sm`-boundary behaviour that needs a 640 px viewport to judge), the captions half of A11Y-08, and
-the entire §6 browser run. Every finding that can be closed by reading and editing code is now closed.
+the entire §6 browser run. Every accessibility finding that can be closed by reading and editing code is now closed;
+the separate reflow audit in §10 found six more, all fixed.
 
 ### 9.3 A11Y-05 to A11Y-09 — fixed in `cbd6f59`
 
@@ -344,3 +350,66 @@ was inspected for the reduced-motion block and the `[class*='hover:-translate-']
 with `!important` so Tailwind's later utility rules cannot win. Not verified: nothing was rendered, so the chip
 state, the table regions' focus behaviour, the 404 page's appearance and the reduced-motion effect on a real
 animation are all untouched by this pass — §6.2, §6.3 and §6.5 cover them.
+
+---
+
+## 10. REFLOW AND MOBILE AUDIT — RWD-01 to RWD-06
+
+The complaint that opened this pass was concrete: on a phone the admin sidebar opened as "a small edge at the top",
+and other controls — search bars and similar — were uncomfortable to use. Rather than patch that one screen, every
+route and shared shell was re-read for reflow (WCAG 2.2 SC 1.4.10 is already in §6.2's viewport matrix) and six
+defects were found. All six are fixed.
+
+### 10.1 Method, and what it is worth
+
+The audit is a **source-level reflow pass**: each layout was recomputed at 320 CSS px by subtracting the width the
+classes actually reserve, then checked against the intrinsic widths of the content inside it. That finds the defects
+that are structural — a fixed-position box resolving against the wrong ancestor, a row that cannot wrap, a control
+that cannot stretch — and it is why RWD-01 was found from source at all. It cannot see: text that wraps by one word
+too many, a tap target that clears 24 px but not 44 px, a soft keyboard covering a field, or anything about how a
+fixed layout behaves once real fonts load. Those remain §6.2 work.
+
+| Surface | 320 px viewport | Usable content width |
+|---|---|---|
+| Marketing / catalogue pages (`px-6`, `max-w-6xl`) | 320 | 272 |
+| Learner pages (`px-4`) | 320 | 288 |
+| Admin main (`px-4`) | 320 | 288 |
+| Inside an admin card (`p-5`) | 320 | 248 |
+| Auth card (`max-w-md px-6`, `p-6`) | 320 | 224 |
+
+### 10.2 Findings
+
+| ID | Severity | Finding | Where | Fix |
+|---|---|---|---|---|
+| RWD-01 | **Blocker** | The admin drawer opens as a strip the height of the header. The overlay is `fixed inset-0`, but it is a descendant of the sticky header, which carries `backdrop-blur`. A non-`none` `filter`/`backdrop-filter` makes the element a containing block for fixed-position descendants, so the overlay resolved against the 64 px header instead of the viewport — and, separately, the header's use of a filter also makes it a stacking context, trapping the drawer's `z-40` inside it. | [admin-shell.tsx:53](../../components/admin/admin-shell.tsx#L53), [admin-nav.tsx:135](../../components/admin/admin-nav.tsx#L135) | New `DialogLayer` portals overlay dialogs into `document.body`, so no ancestor filter can size them. The panel keeps its own `max-w-xs` / `h-full` sizing and the focus trap is untouched. |
+| RWD-02 | Serious | The marketing mobile menu cannot scroll. The panel is `h-full … flex-col p-6` with no `overflow-y-auto`; its content is ≈500 px tall, so on a 320 px-tall viewport (phone in landscape) the sign-up and log-in buttons are simply unreachable, whatever the height of the phone. | [marketing-header.tsx:116](../../components/marketing/marketing-header.tsx#L116) | `overflow-y-auto` on the panel, matching the admin drawer, which already had it. |
+| RWD-03 | Serious | The admin user search never stacks: `flex gap-3` holds a `w-full` input and the Search button on one line at every width. At 320 px the input is left with ~190 px and the pair sits at the bottom edge of a usable control. | [users/page.tsx:34](../../app/admin/users/page.tsx#L34) | `flex flex-col gap-3 sm:flex-row`, button `w-full sm:w-auto`. |
+| RWD-04 | Moderate | The catalogue filters do not line up: search and Apply span the column while the Price and Sort selects size to their text, so at 320 px the form is two full-width controls with two narrow pills between them. | [courses/page.tsx:69](../../app/%28public%29/courses/page.tsx#L69) | `w-full … sm:w-auto` on both selects, `w-full sm:w-auto` on Apply. |
+| RWD-05 | Moderate | The admin audit filters and the add-category form were `flex-wrap` only: each field took its placeholder's intrinsic width (150–220 px), producing a ragged two-per-line arrangement at 320 px with no alignment between label and control. | [audit/page.tsx:29](../../app/admin/audit/page.tsx#L29), [categories/page.tsx:32](../../app/admin/categories/page.tsx#L32) | A single-column `grid` below `sm`, the original flex wrap from `sm` up; controls `w-full sm:w-auto`. Grid items stretch, so a `w-full` control is genuinely full width, which it is not inside a wrapping flex row. |
+| RWD-06 | Moderate | Five surfaces put a submit button and its result message on one non-wrapping row (contact, profile, password, data export, deactivate). At 320 px the message is squeezed into the ~100 px left beside the button and breaks into two or three words per line, directly under the control the user just pressed. | `components/contact/contact-form.tsx`, `components/profile/{profile,password,deactivate}-form.tsx`, `components/profile/export-panel.tsx` | `flex flex-wrap items-center gap-3`; the message drops to its own line when it does not fit. |
+
+### 10.3 Checked and found sound (do not regress)
+
+- No unprefixed multi-column grid survives below `sm` except the learner bottom tab bar (`grid-cols-4`), where four
+  equal tabs are the design.
+- Both drawer panels are `w-full` under `max-w-xs` / `max-w-sm`, so they fit 320 px rather than overflowing it.
+- Every admin table stays inside a keyboard-reachable `overflow-x-auto` region (A11Y-11), and its `<table>` is
+  `w-full` with auto layout, so wide content widens the table and scrolls the region instead of crushing columns.
+- The chapter-title label in the course editor has `min-w-56` (224 px): it fits the 248 px card interior at 320 px
+  and its sibling buttons wrap beneath it.
+- Type steps down at `sm` on the marketing hero and page headings; the learner header fits 320 px with its wordmark,
+  Search pill, bell and avatar on one line.
+- All form controls are already `w-full`; nothing relies on a placeholder to size an input except the two admin forms
+  fixed in RWD-05.
+
+### 10.4 Verified after the change
+
+`tsc --noEmit` exit 0, `npm run lint` 0 errors (the same 5 pre-existing warnings), `npm run build` exit 0,
+`npm test` 207/207 (13 files).
+
+**Not verified: none of this was rendered.** There is no browser in this environment, so RWD-01 is reasoned from the
+CSS containing-block rule and the reported symptom rather than observed after the fix, and RWD-02 to RWD-06 are
+source-level judgements of layout at 320 px. The portal also changes where the overlay sits in the DOM, which is the
+one thing here most worth a real confirmation: open the admin drawer and the marketing menu at 320 px, confirm the
+drawer fills the height, that Escape and Tab still behave, and that focus returns to the trigger (§6.3). Until that
+run is recorded in §7, exit criterion 7 is open.

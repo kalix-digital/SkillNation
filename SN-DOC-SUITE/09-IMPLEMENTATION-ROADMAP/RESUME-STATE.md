@@ -45,6 +45,14 @@ all present and unduplicated at exactly 640 px. **The browser half has not been 
 no ratio above is a screen sample, no screen reader has confirmed the error wiring, no key has been pressed through
 the focus trap, and the 404 and reduced-motion paths have not been seen.
 
+A separate mobile reflow audit of every route at 320 CSS px (`97d21bf`, SN-A11Y-001 §10) found six more defects, all
+fixed: the **admin drawer opened as a strip the height of the header**, because its `fixed inset-0` overlay sat
+inside the `backdrop-blur` header — a filter makes the element a containing block for fixed descendants — so overlays
+now portal into `document.body` via `components/shells/dialog-layer.tsx` (RWD-01); the marketing menu could not
+scroll on short viewports (RWD-02); and four control rows could not stack or wrap — admin user search (RWD-03),
+catalogue filters (RWD-04), audit and add-category forms (RWD-05), and five button-with-status-message rows (RWD-06).
+These are source-level findings and fixes: none of them has been seen rendered.
+
 The dependency audit is clean at every level: `npm audit` reports 0 vulnerabilities, and the CI audit job now fails on
 high as well as critical (P8-4). Vitest was moved to 5 to drop the tinypool/glob/mocker advisory chain, and a
 `postcss` override keeps Next on a patched PostCSS without upgrading Next.
@@ -72,12 +80,13 @@ worker/webhook configuration. See **Blocked on humans** below.
 
 | Order | Step | Why |
 |---|---|---|
-| 1 | **P8-6** — run the browser pass in [SN-A11Y-002](../06-SECURITY-AND-QA/P8-6-BROWSER-PASS-CHECKLIST.md) (covering SN-A11Y-001 §6: axe, keyboard, screen reader, 320/640 reflow) and close A11Y-16 | Needs a browser: not available in this environment |
+| 1 | **P8-6** — run the browser pass in [SN-A11Y-002](../06-SECURITY-AND-QA/P8-6-BROWSER-PASS-CHECKLIST.md) (covering SN-A11Y-001 §6: axe, keyboard, screen reader, 320/640 reflow), re-check the six RWD fixes at 320 px, and close A11Y-16 | Needs a browser: not available in this environment |
 | 3 | **P9-x** — launch readiness | Blocked; needs the owner (below) |
 
-**State of P8-6:** the static half is done and every finding that code can close is closed — A11Y-01…09 and
-A11Y-10…15, verified by typecheck, lint, build and unit tests. What is left is the entire runtime pass plus A11Y-16,
-which is one of its measurements. The step stays `IN PROGRESS` until §8 of SN-A11Y-001 is satisfied, and nothing in
+**State of P8-6:** the static half is done and every finding that code can close is closed — A11Y-01…09,
+A11Y-10…15 and the six responsive findings RWD-01…06, verified by typecheck, lint, build and unit tests. What is left
+is the entire runtime pass plus A11Y-16, which is one of its measurements, and a rendered confirmation that the six
+reflow fixes behave as intended. The step stays `IN PROGRESS` until §8 of SN-A11Y-001 is satisfied, and nothing in
 this shell can satisfy §8.
 
 Beyond that, every remaining row needs something this shell cannot supply: a browser (the second half of P8-6) or
@@ -99,6 +108,7 @@ prepared, or run a check from §3 that has not been re-run. Record the choice in
 | 2026-11-17 | `verify_local.py` (migrations + RLS) | not rerun in this turn (local pg harness not present; new migration `20261117140000_email_bounce_handling.sql` added) |
 | 2026-11-17 | Token contrast (static, WCAG 2.1 formula) | after the A11Y fix: muted 5.46/5.79, control border 3.05/3.23, category-card body ≥5.18 — all pass; focus ring, primary/secondary text and button labels already passed |
 | 2026-11-17 | Compiled stylesheet contains both new tokens | `rgb(138 138 150)` (ink-muted) and `rgb(97 97 109)` (line-strong) present in `.next/static/css`, so neither class is a silent no-op |
+| 2026-11-17 | Mobile reflow audit at 320 px (static, SN-A11Y-001 §10) | 6 findings (RWD-01…06), all fixed in source; none rendered |
 | 2026-11-17 | Visual/keyboard/responsive browser checks | not performed (no browser in cloud shell); script and exit criteria in SN-A11Y-001 |
 
 Re-run these before starting a new step; earlier green runs do not cover later changes.
@@ -212,7 +222,12 @@ database has not had the latest migrations applied.
     findings are closed with measured replacements (§9.1 of SN-A11Y-001), the moderate ones in §9.3, the minor ones in
     §9.4; A11Y-08's captions half is accepted with a reason because the schema has no captions column, and A11Y-16 is
     a 640 px rendered measurement. Do not mark P8-6 done on code alone — §8 requires the §6 run.
-16. **Contrast is not checked by CI.** The ratios in SN-A11Y-001 §5 are computed by hand from the tokens; nothing in
+16. **Overlay dialogs must go through `DialogLayer`.** A `fixed` overlay rendered inside an ancestor with
+    `backdrop-blur`, `filter` or `transform` is sized and positioned against that ancestor, not the viewport — that is
+    what made the admin drawer a 64 px strip (RWD-01). Render any new modal or mobile drawer inside
+    `components/shells/dialog-layer.tsx`, keep `role="dialog" aria-modal="true"` plus `tabIndex={-1}` on the panel,
+    and keep `useDialogFocus` for move/trap/restore. Do not remove the header's blur to "fix" a future recurrence.
+17. **Contrast is not checked by CI.** The ratios in SN-A11Y-001 §5 are computed by hand from the tokens; nothing in
     the pipeline fails if a token regresses. Re-measure with the one-liner in §5 after touching `tailwind.config.ts`.
 
 ---

@@ -56,7 +56,7 @@ export function ExportPanel() {
         Download your profile, enrolments and learning progress as a JSON file. Exports are limited to one
         every 24 hours.
       </p>
-      <div className="mt-4 flex items-center gap-3">
+      <div className="mt-4 flex flex-wrap items-center gap-3">
         <button type="button" className="btn-ghost !py-2.5" onClick={download} disabled={status === 'fetching'}>
           {status === 'fetching' ? 'Preparing…' : 'Download my data'}
         </button>

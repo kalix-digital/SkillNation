@@ -31,7 +31,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
         </p>
       )}
 
-      <form className="mt-5 flex gap-3" action="/admin/users" method="get">
+      <form className="mt-5 flex flex-col gap-3 sm:flex-row" action="/admin/users" method="get">
         <input
           type="search"
           name="search"
@@ -40,7 +40,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
           aria-label="Search users"
           className="w-full rounded-full border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
         />
-        <button className="btn-primary !py-2.5" type="submit">
+        <button className="btn-primary !py-2.5 w-full sm:w-auto" type="submit">
           Search
         </button>
       </form>

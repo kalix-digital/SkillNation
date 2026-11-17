@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Companion to | [SN-A11Y-001 — Accessibility, Responsive and Performance Evidence](ACCESSIBILITY-EVIDENCE.md) (v0.4) |
+| Companion to | [SN-A11Y-001 — Accessibility, Responsive and Performance Evidence](ACCESSIBILITY-EVIDENCE.md) (v0.5) |
 | Roadmap step | P8-6 — Accessibility, responsive and performance evidence |
 | Purpose | A self-contained run sheet for executing SN-A11Y-001 §6 somewhere a browser is available, and for recording the results so §8 can be judged. |
-| Status | Ready to run. The code fixes A11Y-01–A11Y-15 are merged and built; nothing below has been observed in a browser. |
+| Status | Ready to run. The code fixes A11Y-01–A11Y-15 and the six reflow fixes RWD-01–RWD-06 are merged and built; nothing below has been observed in a browser. |
 
 This checklist does not replace SN-A11Y-001. SN-A11Y-001 is the evidence file and the authority for findings,
 measurements and exit criteria; record the outcome of this pass in its §7 (and, for any new or reopened issue, in
@@ -92,7 +92,7 @@ exercises reflow without changing CSS pixels. For each cell, confirm there is **
 
 | Width | Represents | Watch for | F1 | F2 | F3 | F4 | F5 | F6 | F7 | F8 | F9 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 320 | Smallest phone | Horizontal scroll anywhere; bottom tabs overlapping content; tables scrollable within their region | | | | | | | | | |
+| 320 | Smallest phone | Horizontal scroll anywhere; bottom tabs overlapping content; tables scrollable within their region; the six RWD checks in §3.1 | | | | | | | | | |
 | 360 | Common Android | Bottom-tab labels truncating; sticky header | | | | | | | | | |
 | 390 | Common iPhone | Bottom-tab labels truncating; sticky header | | | | | | | | | |
 | 640 | `sm` boundary | **A11Y-16:** header controls move between hidden and the mobile menu — none missing, none duplicated | | | | | | | | | |
@@ -104,6 +104,22 @@ exercises reflow without changing CSS pixels. For each cell, confirm there is **
 | 667×375 landscape | Player | Video controls and progress text reachable | | | | | | | | | |
 
 Mark each cell Pass / Fail / n/a and describe any failure in the results log.
+
+### 3.1 Reflow fixes to re-confirm at 320 px (SN-A11Y-001 §10)
+
+The mobile reflow audit found six defects and fixed them from source; none has been rendered. These are the specific
+observations that close them — all at 320 px unless stated.
+
+| ID | What to do | Pass looks like |
+|---|---|---|
+| RWD-01 | Open the admin drawer from `/admin` at 320 px; then the marketing menu from `/` | Overlay covers the whole viewport top to bottom; panel is full height and its content scrolls inside it. Focus lands in the panel, Tab stays inside, Escape closes and returns focus to the trigger |
+| RWD-02 | Open the marketing menu at 667×375 **landscape** | The menu scrolls; "Dashboard"/"Sign up" and the second action are reachable |
+| RWD-03 | `/admin/users` at 320 px | The search field and the Search button are stacked, both full width |
+| RWD-04 | `/courses` at 320 px | Search, Price, Sort and Apply are stacked and all the same width |
+| RWD-05 | `/admin/audit` and `/admin/categories` at 320 px | Each field is on its own line, full width, label above control; no ragged two-per-line wrap |
+| RWD-06 | Trigger a save on `/profile` (profile, password, export, deactivate) and a send on `/contact` with the response visible | The result message sits below the button, not squeezed beside it |
+
+Any failure is a defect against SN-A11Y-001 §10, not a new finding: record it there and fix before marking P8-6 done.
 
 ---
 
@@ -251,6 +267,8 @@ P8-6 is `DONE` only when all of the following are true and recorded:
 - [ ] **6.** Every A11Y finding in SN-A11Y-001 §4 is either fixed with a re-run recorded, or explicitly accepted
       with a reason and a follow-up step id. (A11Y-01–A11Y-15 are code-fixed or accepted in §9.1–§9.4; this pass
       confirms them and resolves A11Y-16.)
+- [ ] **7.** The §3.1 reflow checks (RWD-01…06) pass at 320 px, so the six responsive fixes are confirmed rendered
+      rather than only written.
 
 When these are satisfied, update SN-A11Y-001 (status, §7, §8, §9 as needed), mark P8-6 `DONE` in the roadmap with
 evidence, add an `EXECUTION-LOG.md` entry, and refresh `RESUME-STATE.md`. If anything fails or is deferred, keep

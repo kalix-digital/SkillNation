@@ -79,7 +79,7 @@ export function PasswordForm() {
         />
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <button type="submit" className="btn-ghost !py-2.5" disabled={status === 'saving'}>
           {status === 'saving' ? 'Saving…' : 'Change password'}
         </button>

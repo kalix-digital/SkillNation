@@ -106,7 +106,7 @@ export function ProfileForm({
         <FieldError field="locale" message={fields.locale} />
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <button type="submit" className="btn-primary !py-2.5" disabled={status === 'saving'}>
           {status === 'saving' ? 'Saving…' : 'Save profile'}
         </button>
