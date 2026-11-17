@@ -422,7 +422,7 @@ Entry template:
   `IN PROGRESS` until §8 of SN-A11Y-001 is satisfied.
 
 ### 2026-11-17 — P8-6 browser-pass run sheet
-- Commit: `cce65b8`
+- Commit: `ce98ef2`
 - Change: added [SN-A11Y-002](../06-SECURITY-AND-QA/P8-6-BROWSER-PASS-CHECKLIST.md), a standalone checklist for
   running the P8-6 browser pass (SN-A11Y-001 §6) outside this environment. It restates the flows (F1–F9, checkout
   not applicable), the viewport matrix with A11Y-16 called out at 640 px, the keyboard and screen-reader scripts,
