@@ -139,7 +139,7 @@ export default async function CourseDetailPage({
           {course.outcomes.length > 0 && (
             <section className="mt-8">
               <h2 className="text-lg font-semibold">What you will learn</h2>
-              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              <ul className="mt-3 grid gap-2 min-[480px]:grid-cols-2">
                 {course.outcomes.map((outcome) => (
                   <li key={outcome} className="flex gap-2 text-sm text-ink-secondary">
                     <span aria-hidden="true" className="text-ember-from">✓</span>

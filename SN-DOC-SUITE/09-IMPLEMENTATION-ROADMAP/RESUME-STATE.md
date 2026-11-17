@@ -62,9 +62,10 @@ the same breakpoint at which the shell's own sidebar widens from 64 to 260 px, s
 scroll-locked** when the viewport crossed 768 px while open, and now close themselves at the boundary (RWD-09); two
 grids ran 4–5 columns at `lg` inside the 260 px inset and are 3-up there now (RWD-10); and the **marketing header
 overflowed a 768 px window for signed-in visitors** (≈810 px of content), fixed with a tighter nav gap at `md` and by
-showing the non-spec fifth link only from `lg` (RWD-11). Tailwind's `sm` (640 px) against the design's 480 px band stays as it is — do not re-base the shared breakpoint (RWD-12);
-the catalogue, the one surface the spec singles out, instead takes an explicit `min-[480px]:grid-cols-2` step so it
-shows two columns from 480 px (`0a7af73`).
+showing the non-spec fifth link only from `lg` (RWD-11). Tailwind's `sm` (640 px) against the design's 480 px band stays as it is — do not re-base the shared breakpoint (RWD-12/13);
+surfaces the spec places in that band take explicit `min-[480px]:grid-cols-2` steps instead: the catalogue (`0a7af73`) and,
+in `a1ca984`, the home, dashboard, course-outcome and admin-tile grids. Two-field authoring forms and horizontal action
+rows stay stacked at 640 on purpose.
 
 The dependency audit is clean at every level: `npm audit` reports 0 vulnerabilities, and the CI audit job now fails on
 high as well as critical (P8-4). Vitest was moved to 5 to drop the tinypool/glob/mocker advisory chain, and a
@@ -93,14 +94,14 @@ worker/webhook configuration. See **Blocked on humans** below.
 
 | Order | Step | Why |
 |---|---|---|
-| 1 | **P8-6** — run the browser pass in [SN-A11Y-002](../06-SECURITY-AND-QA/P8-6-BROWSER-PASS-CHECKLIST.md) (covering SN-A11Y-001 §6: axe, keyboard, screen reader, 320/640 reflow), re-check the RWD fixes at 320/768/1024 px (§3.1–§3.2 of that sheet), and close A11Y-16 | Needs a browser: not available in this environment |
+| 1 | **P8-6** — run the browser pass in [SN-A11Y-002](../06-SECURITY-AND-QA/P8-6-BROWSER-PASS-CHECKLIST.md) (covering SN-A11Y-001 §6: axe, keyboard, screen reader, 320/640 reflow), re-check the RWD fixes at 320/480/768/1024 px (§3.1–§3.2 of that sheet), and close A11Y-16 | Needs a browser: not available in this environment |
 | 3 | **P9-x** — launch readiness | Blocked; needs the owner (below) |
 
 **State of P8-6:** the static half is done and every finding that code can close is closed — A11Y-01…09,
-A11Y-10…15 and the twelve responsive findings RWD-01…RWD-12 (RWD-12 fixed per surface rather than by re-basing `sm`),
-verified by typecheck, lint, build and unit tests. What is left is the entire runtime pass plus A11Y-16, which is one
-of its measurements, and a rendered confirmation that the reflow fixes behave as intended at 320, 480, 768 and
-1024 px. The step stays `IN PROGRESS` until §8 of SN-A11Y-001 is satisfied, and nothing in
+A11Y-10…15 and the thirteen responsive findings RWD-01…RWD-13 (the 480 px band fixed per surface with explicit
+`min-[480px]:` steps rather than by re-basing `sm`), verified by typecheck, lint, build and the built stylesheet.
+What is left is the entire runtime pass plus A11Y-16, which is one of its measurements, and a rendered
+confirmation that the reflow fixes behave as intended at 320, 480, 768 and 1024 px. The step stays `IN PROGRESS` until §8 of SN-A11Y-001 is satisfied, and nothing in
 this shell can satisfy §8.
 
 Beyond that, every remaining row needs something this shell cannot supply: a browser (the second half of P8-6) or
@@ -125,6 +126,7 @@ prepared, or run a check from §3 that has not been re-run. Record the choice in
 | 2026-11-17 | Mobile reflow audit at 320 px (static, SN-A11Y-001 §10) | 6 findings (RWD-01…06), all fixed in source; none rendered |
 | 2026-11-17 | Tablet reflow audit at 768/1024 px (static, SN-A11Y-001 §11) | 5 findings fixed (RWD-07…11); none rendered |
 | 2026-11-17 | Catalogue two columns from 480 px (RWD-12) | Explicit `min-[480px]:` step; shared `sm` untouched; cascade order checked in the built CSS |
+| 2026-11-17 | 480–639 band card-grid audit (SN-A11Y-001 §12, RWD-13) | Home, dashboard, course outcomes and admin tiles moved to explicit `min-[480px]:grid-cols-2`; forms and action rows left stacked at 640; none rendered |
 | 2026-11-17 | Visual/keyboard/responsive browser checks | not performed (no browser in cloud shell); script and exit criteria in SN-A11Y-001 |
 
 Re-run these before starting a new step; earlier green runs do not cover later changes.

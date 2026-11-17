@@ -34,7 +34,7 @@ export default async function AdminOverviewPage() {
     <>
       <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
 
-      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      <ul className="mt-6 grid gap-4 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {tiles.map((tile) => (
           <li key={tile.label} className="rounded-card border border-surface-line bg-surface-raised p-5">
             <Link href={tile.href} className="text-sm text-ink-secondary hover:text-ink-primary">

@@ -76,7 +76,7 @@ export default async function HomePage() {
               Browse all
             </Link>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 min-[480px]:grid-cols-2 lg:grid-cols-4">
             {categories.map((category) => (
               <Link
                 key={category.id}
@@ -96,7 +96,7 @@ export default async function HomePage() {
       {featured.length > 0 && (
         <section className="mx-auto max-w-6xl px-6 py-10">
           <h2 className="mb-5 text-2xl font-semibold tracking-tight sm:text-3xl">Featured courses</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 min-[480px]:grid-cols-2 lg:grid-cols-4">
             {featured.map((course) => (
               <CourseCard key={course.id} course={course} />
             ))}

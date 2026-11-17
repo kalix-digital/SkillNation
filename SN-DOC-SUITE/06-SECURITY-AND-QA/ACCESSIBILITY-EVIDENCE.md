@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-A11Y-001 |
 | Title | Accessibility, Responsive and Performance Evidence |
-| Version | 0.7 |
+| Version | 0.8 |
 | Status | Draft — browser evidence pending |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -281,8 +281,8 @@ P8-6 can be marked `DONE` when all of the following are recorded in §7:
    browser, not only in source.
 8. The 768 px and 1024 px columns of §6.2 show the admin rail rather than the full sidebar, a marketing header that
    fits a signed-in visitor on one line, and the lesson page still in one column at 1024 then two at 1280 — the
-   §11 findings (RWD-07 to RWD-11) re-confirmed, and the catalogue shows two columns at 480–639 px as RWD-12 asks
-   (the global `sm` token stays as it is).
+   §11 findings (RWD-07 to RWD-11) re-confirmed, the catalogue shows two columns at 480–639 px (RWD-12), and the
+   home, dashboard, course and admin card grids do the same (RWD-13), with the global `sm` token left at 640.
 
 Findings A11Y-01 to A11Y-04 were code changes, not test results: they are now fixed (§9) so the scan is not measuring
 known failures. A11Y-05 to A11Y-16 remain open and must be either fixed or explicitly accepted before P8-6 closes.
@@ -469,3 +469,46 @@ before `lg:grid-cols-3` and `xl:grid-cols-4`, so the cascade steps 1 → 2 → 3
 are all computed from the classes as they now stand. The three worth watching in the browser run are: an admin page
 at 768 (rail present, no horizontal scroll), the lesson page at 1024 and 1280 (one column, then two), and a
 signed-in marketing page at 768 (nav and account controls on one line). §3.2 of SN-A11Y-002 lists them.
+
+---
+
+## 12. THE 480–639 px BAND — RWD-13
+
+RWD-12 fixed the catalogue by adding an explicit 480 px step to that one grid, and left the shared `sm` token at 640.
+This pass repeated the same question across the rest of the site: any surface that should become a two-column layout
+at 480 px (DESIGN-SYSTEM §9: `sm` 480–767 is a two-column card grid; UI-SPEC §11 gives the catalogue the same
+boundary) was still single-column until 640 because the theme's token is 160 px late. `md`, `lg` and `xl` align with
+the design, so only this band was in scope.
+
+### 12.1 Findings
+
+| ID | Severity | Finding | Where | Fix |
+|---|---|---|---|---|
+| RWD-13 | Moderate | Five card and content grids stayed single-column through 480–639 px, where two columns fit comfortably (a full-width surface at 480 px gives each card ≈216 px, the same width the catalogue cards now take): the home page's category and featured grids, the learner dashboard's "My courses" and "Recommended free courses" grids, the course page's outcome list, and the admin overview's metric tiles. The catalogue had already been corrected (RWD-12); these were the same class of problem on other surfaces. | [page.tsx](../../app/%28public%29/page.tsx) (categories, featured), [dashboard/page.tsx](../../app/%28learner%29/dashboard/page.tsx) (My courses, recommendations), [courses/[slug]/page.tsx](../../app/%28public%29/courses/%5Bslug%5D/page.tsx) (outcomes), [admin/page.tsx](../../app/admin/page.tsx) (tiles) | Each grid takes an explicit `min-[480px]:grid-cols-2` step, keeping the higher breakpoints unchanged: home and dashboard recommendations reach 2 at 480, 4 at `lg`/`xl` as before (dashboard recommendations 3 at `lg`, 4 at `xl`); outcomes and dashboard courses reach 2 at 480; admin tiles reach 2 at 480, 3 at `lg`, 5 at `xl`. The compiled stylesheet emits the single `.min-[480px]:grid-cols-2` rule before the `lg`/`xl` rules, so the cascade steps in the right order. |
+
+### 12.2 Intentionally left at 640 px
+
+These `sm:` switches stay on the shared 640 px token because a two-up layout at 480 px would be cramped, not merely
+narrow, and the spec does not ask for it:
+
+- **Two-field authoring forms** — the new-course and edit-course metadata grids and the lesson fields grid
+  (`sm:grid-cols-2`) keep their inputs stacked through 639 px; side-by-side fields at ~200 px each leave too little
+  room for labels and values.
+- **Horizontal action rows** — the hero and not-found buttons, the catalogue and admin-users filter rows, and the
+  public footer (`sm:flex-row` / `sm:items-center`) stay stacked, which is the safer layout for 480–639 and matches
+  the stacking already required at 320 px.
+- **The footer link columns** are already two columns at base and step to three at 640; two columns remain comfortable
+  in this band.
+
+This is the same rule as RWD-12: fix the surfaces the spec identifies, do not redefine `sm`.
+
+### 12.3 Verified after the change
+
+`tsc --noEmit` exit 0, `npm run lint` 0 errors (the same 5 pre-existing warnings), `npm run build` exit 0. The built
+stylesheet was inspected: `.min-[480px]:grid-cols-2` is present and emitted before the `lg`/`xl` grid rules. Unit
+tests were not re-run because the change is class lists only; the previous `207/207` result is unchanged.
+
+**Not verified: none of it was rendered.** The band worth checking in the browser run is `/`, `/courses/:slug`,
+`/dashboard` and `/admin` at ~560 px: each should show two columns of cards/tiles without the card content (outcome
+text, course titles, metric numbers) overflowing its box.
+

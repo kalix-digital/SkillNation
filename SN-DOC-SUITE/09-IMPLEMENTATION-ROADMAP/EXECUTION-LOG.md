@@ -511,3 +511,21 @@ Entry template:
 - Not verified: not rendered. At 480 px the cards are 216 px wide; the card's aspect-video thumb and two-line title
   clamp should absorb that, but only a browser shows it. SN-A11Y-002 §3.2 lists `/courses` at 560, 700 and 1100 px.
 - Next: unchanged — the P8-6 browser pass over 320/768/1024 px plus this 480–639 px check.
+
+### 2026-11-17 — P8-6 480–639 px card-grid audit
+- Commit: `a1ca984`
+- Change: repeated the RWD-12 question across the rest of the site for the 480–767 band (SN-A11Y-001 §12, RWD-13).
+  The catalogue was already fixed; five other card/content grids were still single-column until Tailwind's 640 px
+  `sm`: the home category and featured grids, the learner dashboard "My courses" and "Recommended free courses"
+  grids, the course page outcome list, and the admin overview metric tiles. Each now takes an explicit
+  `min-[480px]:grid-cols-2` step, with higher breakpoints unchanged. The shared `sm` token stays at 640.
+- Left at 640 px on purpose: the two-field authoring forms (new/edit course metadata, lesson fields) and the
+  horizontal action rows (hero/not-found buttons, catalogue and admin-users filters, footer layout) keep stacking
+  through 639 px — two-up inputs would be cramped, and the spec does not call for them. Footer link columns were
+  already two-up at base.
+- Verified: `tsc --noEmit` exit 0; `npm run lint` exit 0, 0 errors, the same 5 warnings; `npm run build` exit 0.
+  The built stylesheet emits `.min-[480px]:grid-cols-2` before the `lg`/`xl` grid rules. Unit tests were not re-run
+  (class lists only; prior 207/207 unchanged).
+- Not verified: nothing was rendered. The worth-watching views are `/`, `/courses/:slug`, `/dashboard` and `/admin`
+  at ~560 px — cards/tiles should be two columns without overflow. SN-A11Y-002 §3.2 lists the checks.
+- Next: the P8-6 browser pass (320/480/768/1024 px) and A11Y-16. P8-6 stays `IN PROGRESS`.

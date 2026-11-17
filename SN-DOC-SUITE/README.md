@@ -116,7 +116,7 @@ The suite is organised in the eleven documentation stages defined in the discove
 | SN-TP-001 | [Test Plan](06-SECURITY-AND-QA/TEST-PLAN.md) | Draft |
 | SN-TC-001 | [Test Case Catalogue](06-SECURITY-AND-QA/TEST-CASES.md) | Draft |
 | SN-QG-001 | [Quality Gates](06-SECURITY-AND-QA/QUALITY-GATES.md) | Draft |
-| SN-A11Y-001 | [Accessibility, Responsive and Performance Evidence](06-SECURITY-AND-QA/ACCESSIBILITY-EVIDENCE.md) | Draft — browser evidence pending (v0.7) |
+| SN-A11Y-001 | [Accessibility, Responsive and Performance Evidence](06-SECURITY-AND-QA/ACCESSIBILITY-EVIDENCE.md) | Draft — browser evidence pending (v0.8) |
 | SN-A11Y-002 | [P8-6 Browser Pass Checklist](06-SECURITY-AND-QA/P8-6-BROWSER-PASS-CHECKLIST.md) | Draft — ready to run |
 
 ### 07 — DevOps and Deployment
