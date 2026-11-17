@@ -4,7 +4,7 @@
 |---|---|
 | Updated | 2026-11-17 |
 | Branch | `main` (pushed to `origin`) |
-| Last code commit | ``38b4794`` |
+| Last code commit | ``346d12f`` |
 | Release in progress | R1 — Core Learning Platform |
 | Roadmap | [AI-EXECUTION-ROADMAP](AI-EXECUTION-ROADMAP.md) |
 | History | [EXECUTION-LOG](EXECUTION-LOG.md) |
@@ -20,6 +20,12 @@ R1 flows are implemented end to end for free courses: identity and account lifec
 catalogue, course detail, free enrolment, gated lessons, player with progress, staff console with authoring and
 basic reporting, notification outbox and in-app notices, security headers, lesson and catalogue rate limits, the
 email-verification gate, and the CI pipeline.
+
+The unit suite now exists: `npm test` / `npm run test:coverage` run Vitest over `tests/unit` (13 files, 207 tests)
+against the use cases and pure helpers with adapter mocks, and `vitest.config.ts` enforces 80% lines, statements,
+functions and branches for `modules/*/application` and the pure `lib` helpers. Domain modules are declarations only
+(guarded by a test), so their rules are covered where they are enforced: the use cases here and the SQL in
+`supabase/tests`. The CI pipeline runs the same command as `Test — unit suite and coverage` (P8-8).
 
 Navigation shells match the R1 specs for the implemented surfaces (learner P2-7, marketing P2-8, admin P6-7). The
 notification system records provider bounce/complaint events and suppresses invalid addresses after repeated hard
@@ -38,8 +44,8 @@ worker/webhook configuration. See **Blocked on humans** below.
 
 | Order | Step | Why |
 |---|---|---|
-| 1 | **P8-8** — unit/integration tests with coverage | QA gate evidence; the last missing Validate/Test stage |
-| 2 | **P8-4** — drive the remaining high advisory to zero | SN-CICD-001 §5 |
+| 1 | **P8-4** — drive the remaining high advisory to zero | SN-CICD-001 §5 |
+| 2 | **P8-6** — accessibility, responsive and performance evidence | Blocked: needs a browser session |
 | 3 | **P9-x** — launch readiness | Blocked; needs the owner (below) |
 
 If the user asks for "the next R1 increment", take the first row unless they name another. Record the choice in the
@@ -52,6 +58,7 @@ log either way.
 | Date | Check | Result |
 |---|---|---|
 | 2026-11-17 | `./node_modules/.bin/tsc --noEmit` | exit 0 |
+| 2026-11-17 | `npm run test:coverage` | exit 0, 13 files / 207 tests, 98.31% statements / 94.59% branches / 96.82% functions (thresholds 80) |
 | 2026-11-17 | `npm run lint` | exit 0, 0 errors / 5 warnings |
 | 2026-11-17 | `npm run build` | exit 0, all routes compile (including `/api/internal/webhooks/email`) |
 | 2026-11-17 | `npm audit --audit-level=critical` | not rerun in this turn (previously exit 0 with 1 high, 1 moderate) |
@@ -75,7 +82,9 @@ Re-run these before starting a new step; earlier green runs do not cover later c
   `domain`, `ports`, `adapters`, `application`.
 - **Migrations:** `supabase/migrations/`, applied in filename order. Latest:
   `20261117140000_email_bounce_handling.sql`.
-- **Tests:** database-level only (`supabase/tests/`). There is no unit test framework yet (P8-8).
+- **Tests:** unit suite in `tests/unit/` (Vitest 3 + `@vitest/coverage-v8`, config in `vitest.config.ts`), run with
+  `npm test` / `npm run test:coverage`. Database-level integration stays in `supabase/tests/verify_local.py`. The
+  unit suite needs no database and no environment variables; adapters are mocked.
 - **Lint:** `npm run lint` runs the ESLint CLI (`eslint.config.mjs`, ESLint 9 + `eslint-config-next`).
 
 ### Configuration names (values never recorded here)
@@ -134,6 +143,11 @@ database has not had the latest migrations applied.
     (`POST /api/internal/webhooks/email`, `EMAIL_WEBHOOK_SECRET`) and Resend-shaped event parsing. It suppresses
     after repeated hard bounces (threshold 2) or any complaint and skips suppressed addresses at send time. Not
     verified against a live provider/DB in this shell; requires provider webhook config and applied migration.
+12. **Coverage scope is deliberate.** `vitest.config.ts` counts `modules/<module>/application` and the pure `lib`
+    helpers. The domain directories are excluded because they export only types —
+    `tests/unit/domain/domain-is-declarative.test.ts` fails if that stops being true. Add a module's domain
+    directory to the coverage `include` list (and tests) the moment it gains runtime code. Adapters, routes and
+    React components are covered by the database suite and by review, not by this unit suite.
 
 ---
 

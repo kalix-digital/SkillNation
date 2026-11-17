@@ -196,3 +196,37 @@ Entry template:
   lints `app/`, `components/` and `lib/` and prints the same warnings).
 - Not verified: GitHub Actions itself was not run from this shell; the new job is validated only by running the
   same command locally.
+
+### 2026-11-17 — Unit test suite with coverage thresholds (P8-8)
+- Commit: `346d12f`
+- Change: added the missing unit test stage so the domain rules and use cases are covered without a database
+  (SN-DOD-001 §3.2, SN-CICD-001 §5).
+  - Added `vitest` 3 and `@vitest/coverage-v8` as dev dependencies (lockfile updated) and `vitest.config.ts` with the
+    `@/` alias, a node environment, `tests/unit` as the test root, and 80% thresholds for lines, statements,
+    functions and branches over `modules/*/application` plus the pure `lib` helpers (`lib/http`, `lib/money`,
+    `lib/pagination`, `lib/rate-limit`, `lib/site-url`).
+  - Added `npm test` (`vitest run`) and `npm run test:coverage` (`vitest run --coverage`).
+  - Added 13 test files / 207 tests covering: catalogue filter allow-lists and slug guard; authoring title, level,
+    language, media, curriculum and lesson rules (YouTube id extraction, duration bounds, image/resource links,
+    locked-course mapping); admin paging bounds, account-status and lifecycle reasons, category slug/name rules and
+    duplicate-key handling; enrolment outcome mapping and idempotency; lesson access gating, completion entitlement
+    and playback-position bounds; notification template parsing, variable validation, HTML escaping and link
+    encoding, plus dispatch worker outcomes (missing account, suppressed address, render failure, retry, dead
+    letter); account export window and enrolment notice; response envelopes, `failFor`, `rateLimited`; cursor
+    round-trip and rejection; money/duration formatting; site URL resolution; the same-origin guard; rate-limit
+    bucket hashing, client address extraction, fail-open behaviour and the 429 path.
+  - Added `tests/unit/domain/domain-is-declarative.test.ts`: every `modules/<module>/domain` file must export no
+    runtime values. That is why the domain layer needs no branch coverage — it is declarations only, with the
+    policies enforced by the database functions and the use cases the suite covers.
+  - Added the `Test — unit suite and coverage` job to `.github/workflows/ci.yml`, running `npm run test:coverage`
+    after `npm ci`, so a coverage regression fails the pipeline.
+- Result: `npm run test:coverage` exit 0 with 13 files / 207 tests passing and 98.31% statements, 94.59% branches,
+  96.82% functions (lowest modules: `modules/admin/application/admin.ts` 93.75% statements / 89.39% branches,
+  `modules/notifications/application/templates.ts` 84.21% branches). Thresholds are enforced by Vitest, so the
+  numbers are a floor, not a report.
+- Verified: `npm run test:coverage` exit 0; `npm run test` exit 0; `npm run typecheck` exit 0 (the test files are
+  inside `tsconfig`'s include, so they are typechecked); `npm run lint` exit 0 (0 errors, the same 5 pre-existing
+  warnings); `npm run build` exit 0.
+- Not verified: GitHub Actions was not run from this shell — the new job is validated only by running the same
+  command locally. Database-level integration (`supabase/tests/verify_local.py`) was not rerun: no local Postgres
+  harness in this environment, and this step changed no migrations or SQL.
