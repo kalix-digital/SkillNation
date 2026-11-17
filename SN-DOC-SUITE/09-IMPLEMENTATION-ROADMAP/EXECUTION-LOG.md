@@ -290,7 +290,7 @@ Entry template:
   typecheck, lint, build and audit were therefore not re-run for this step.
 
 ### 2026-11-17 — P8-6 static accessibility audit and browser evidence plan
-- Commit: `2a0e071`
+- Commit: `68f8ece`
 - Change: the browser half of P8-6 cannot run here, so the step was moved as far forward as the source allows.
   - New controlled document [SN-A11Y-001](../06-SECURITY-AND-QA/ACCESSIBILITY-EVIDENCE.md) (registered in
     `README.md` and `DOCUMENT-REGISTER.md`) holding the static audit, the token measurements and the script the
