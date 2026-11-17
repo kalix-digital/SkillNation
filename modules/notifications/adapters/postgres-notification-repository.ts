@@ -18,6 +18,8 @@ import { templateKey } from '../application/templates';
  */
 
 const MAX_ATTEMPTS = 5;
+/** A complaint suppresses immediately; repeated hard bounces suppress after this many events. */
+const HARD_BOUNCE_SUPPRESSION_THRESHOLD = 2;
 
 export type EnrolmentNotice = {
   accountId: string;
@@ -169,12 +171,29 @@ export async function claimDue(limit: number): Promise<ClaimedEmail[]> {
   }
 }
 
-export async function resolveRecipient(accountId: string): Promise<string | null> {
-  const result = await getPool().query<{ email: string }>(
-    `select email::text as email from identity.accounts where id = $1 and deleted_at is null`,
+export type RecipientResolution =
+  | { ok: true; email: string }
+  | { ok: false; reason: string };
+
+/**
+ * Resolves the current address for a delivery. Suppressed or missing/deleted accounts are not
+ * emailable, so the caller must not send (SN-MOD-015 bounce/complaint handling).
+ */
+export async function resolveRecipient(accountId: string): Promise<RecipientResolution> {
+  const result = await getPool().query<{
+    email: string;
+    suppressed_at: Date | null;
+  }>(
+    `select a.email::text as email, s.suppressed_at
+     from identity.accounts a
+     left join notify.email_suppressions s on s.account_id = a.id
+     where a.id = $1 and a.deleted_at is null`,
     [accountId],
   );
-  return result.rows[0]?.email ?? null;
+  const row = result.rows[0];
+  if (!row) return { ok: false, reason: 'recipient account is missing or deleted' };
+  if (row.suppressed_at) return { ok: false, reason: 'recipient address is suppressed after bounce/complaint' };
+  return { ok: true, email: row.email };
 }
 
 export async function markSent(id: string, messageId: string | null): Promise<void> {
@@ -186,7 +205,7 @@ export async function markSent(id: string, messageId: string | null): Promise<vo
   );
 }
 
-/** A failure that retrying cannot fix (unknown template, missing variables, deleted account). */
+/** A failure that retrying cannot fix (unknown template, missing variables, deleted/suppressed account). */
 export async function deadLetter(id: string, error: string): Promise<void> {
   await getPool().query(
     `update notify.email_deliveries
@@ -210,3 +229,144 @@ export async function markFailed(id: string, attempts: number, error: string): P
   );
   return dead ? 'dead_letter' : 'queued';
 }
+
+export type ProviderEventKind = 'hard_bounce' | 'soft_bounce' | 'complaint' | 'delivered' | 'other';
+
+export type ProviderEventInput = {
+  providerEventId: string | null;
+  providerMessageId: string | null;
+  kind: ProviderEventKind;
+  recipientEmails: string[];
+  raw: unknown;
+};
+
+export type ProviderEventResult = {
+  recorded: boolean;
+  duplicate: boolean;
+  accountId: string | null;
+  suppressed: boolean;
+};
+
+/**
+ * Records a provider delivery event idempotently (SN-MOD-015, SN-NFR-015).
+ *
+ * Hard bounces are counted; repeated hard bounces suppress further sends for the account. Complaints
+ * suppress immediately. Soft bounces and deliveries are recorded but do not suppress on their own.
+ * When a provider message id is known, the matching delivery status is updated and the owning
+ * account is resolved from the delivery row; otherwise the account is resolved by recipient email.
+ */
+export async function recordProviderEvent(input: ProviderEventInput): Promise<ProviderEventResult> {
+  const pool = getPool();
+  const client = await pool.connect();
+  try {
+    await client.query('begin');
+
+    if (input.providerEventId) {
+      const existing = await client.query('select 1 from notify.email_provider_events where provider_event_id = $1', [
+        input.providerEventId,
+      ]);
+      if ((existing.rowCount ?? 0) > 0) {
+        await client.query('rollback');
+        return { recorded: false, duplicate: true, accountId: null, suppressed: false };
+      }
+    }
+
+    let accountId: string | null = null;
+    let recipientHash: string | null = null;
+
+    if (input.providerMessageId) {
+      const delivery = await client.query<{ account_id: string | null; recipient_hash: string | null }>(
+        `select account_id, recipient_hash from notify.email_deliveries where provider_message_id = $1 limit 1`,
+        [input.providerMessageId],
+      );
+      accountId = delivery.rows[0]?.account_id ?? null;
+      recipientHash = delivery.rows[0]?.recipient_hash ?? null;
+
+      if (input.kind === 'hard_bounce') {
+        await client.query(
+          `update notify.email_deliveries
+           set status = 'bounced', last_error = coalesce(last_error, 'hard bounce reported by provider'), updated_at = now()
+           where provider_message_id = $1 and status in ('queued', 'sent', 'failed')`,
+          [input.providerMessageId],
+        );
+      } else if (input.kind === 'delivered') {
+        await client.query(
+          `update notify.email_deliveries
+           set status = 'delivered', updated_at = now()
+           where provider_message_id = $1 and status in ('queued', 'sent')`,
+          [input.providerMessageId],
+        );
+      }
+    }
+
+    if (!accountId && input.recipientEmails.length > 0) {
+      const email = input.recipientEmails[0]!.trim().toLowerCase();
+      recipientHash = digest(email);
+      const acc = await client.query<{ id: string }>(
+        `select id from identity.accounts where lower(email::text) = $1 and deleted_at is null limit 1`,
+        [email],
+      );
+      accountId = acc.rows[0]?.id ?? null;
+    }
+
+    await client.query(
+      `insert into notify.email_provider_events
+         (provider_event_id, provider_message_id, event_type, recipient_hash, account_id, payload)
+       values ($1, $2, $3, $4, $5, $6::jsonb)`,
+      [
+        input.providerEventId,
+        input.providerMessageId,
+        input.kind,
+        recipientHash,
+        accountId,
+        JSON.stringify(input.raw ?? null),
+      ],
+    );
+
+    let suppressed = false;
+    if (accountId && (input.kind === 'hard_bounce' || input.kind === 'complaint')) {
+      const row = await client.query<{ hard_bounce_count: number; complaint_count: number; suppressed_at: Date | null }>(
+        `insert into notify.email_suppressions (account_id, hard_bounce_count, complaint_count, last_event_at, updated_at)
+         values ($1,
+                 case when $2 = 'hard_bounce' then 1 else 0 end,
+                 case when $2 = 'complaint' then 1 else 0 end,
+                 now(), now())
+         on conflict (account_id) do update set
+           hard_bounce_count = notify.email_suppressions.hard_bounce_count + case when $2 = 'hard_bounce' then 1 else 0 end,
+           complaint_count = notify.email_suppressions.complaint_count + case when $2 = 'complaint' then 1 else 0 end,
+           last_event_at = now(),
+           updated_at = now()
+         returning hard_bounce_count, complaint_count, suppressed_at`,
+        [accountId, input.kind],
+      );
+      const counts = row.rows[0]!;
+      const shouldSuppress =
+        !counts.suppressed_at &&
+        (counts.complaint_count >= 1 || counts.hard_bounce_count >= HARD_BOUNCE_SUPPRESSION_THRESHOLD);
+      if (shouldSuppress) {
+        const reason = counts.complaint_count >= 1 ? 'complaint' : 'hard_bounce';
+        await client.query(
+          `update notify.email_suppressions
+           set suppressed_at = now(), suppression_reason = $2, updated_at = now()
+           where account_id = $1 and suppressed_at is null`,
+          [accountId, reason],
+        );
+        suppressed = true;
+      } else {
+        suppressed = Boolean(counts.suppressed_at);
+      }
+    }
+
+    await client.query('commit');
+    return { recorded: true, duplicate: false, accountId, suppressed };
+  } catch (error) {
+    await client.query('rollback');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+export const bounceHandling = {
+  hardBounceThreshold: HARD_BOUNCE_SUPPRESSION_THRESHOLD,
+};

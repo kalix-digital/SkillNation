@@ -140,7 +140,7 @@ export function AdminMobileDrawer({
           />
           <div
             id="admin-drawer"
-            className="absolute inset-y-0 left-0 flex h-full w-full max-w-xs flex-col border-r border-surface-line bg-surface-raised shadow-2xl"
+            className="absolute inset-y-0 left-0 flex h-full w-full max-w-xs flex-col overflow-y-auto border-r border-surface-line bg-surface-raised shadow-2xl"
           >
             <div className="flex h-16 items-center justify-between border-b border-surface-line/60 px-4">
               <div className="flex items-center gap-2">

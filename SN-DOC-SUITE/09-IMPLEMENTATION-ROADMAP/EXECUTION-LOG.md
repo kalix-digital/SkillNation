@@ -160,3 +160,21 @@ Entry template:
     counters and fails open on counter outages, consistent with other limiters.
 - Verified: `./node_modules/.bin/tsc --noEmit` exit 0; `npm run build` exit 0. No database migrations.
 - Not verified: runtime 429 behaviour under load against a live counter store was not exercised in this cloud shell.
+
+### 2026-11-17 — Bounce and complaint handling (P7-6)
+- Commit: `9bfd37b`
+- Change: implemented provider event intake and suppression so invalid addresses stop receiving mail
+  (SN-MOD-015, SN-NFR-015).
+  - Added migration `supabase/migrations/20261117140000_email_bounce_handling.sql` creating
+    `notify.email_suppressions` and `notify.email_provider_events` to record hard bounces/complaints and mark
+    addresses suppressed after repeated hard bounces (threshold 2) or any complaint.
+  - Added `POST /api/internal/webhooks/email` (authenticated by `Authorization: Bearer $EMAIL_WEBHOOK_SECRET`,
+    fail-closed when unconfigured) to ingest provider events (Resend-shaped types/payloads), idempotently
+    record them, and update delivery status where a provider message id matches.
+  - Updated notification dispatch/recipient resolution to skip suppressed addresses and dead-letter affected
+    deliveries; exported `recordProviderEvent`. Added `EMAIL_WEBHOOK_SECRET` to `.env.example`.
+  - Minor admin mobile drawer hardening (`overflow-y-auto`) in `components/admin/admin-nav.tsx` in response to a
+    reported mobile background issue (not visually verifiable in this shell).
+- Verified: `./node_modules/.bin/tsc --noEmit` exit 0; `npm run build` exit 0.
+- Not verified: `verify_local.py` (local pg harness not present in this environment), `npm audit`, runtime intake
+  against a live provider/database, and visual/mobile browser behaviour.

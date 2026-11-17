@@ -4,7 +4,7 @@
 |---|---|
 | Updated | 2026-11-17 |
 | Branch | `main` (pushed to `origin`) |
-| Last code commit | ``ecd40e6`` |
+| Last code commit | ``9bfd37b`` |
 | Release in progress | R1 — Core Learning Platform |
 | Roadmap | [AI-EXECUTION-ROADMAP](AI-EXECUTION-ROADMAP.md) |
 | History | [EXECUTION-LOG](EXECUTION-LOG.md) |
@@ -18,14 +18,15 @@ new agent should still run `git log -1` to see the real HEAD.
 
 R1 flows are implemented end to end for free courses: identity and account lifecycle, public site and SEO,
 catalogue, course detail, free enrolment, gated lessons, player with progress, staff console with authoring and
-basic reporting, notification outbox and in-app notices, security headers, lesson rate limits, the
+basic reporting, notification outbox and in-app notices, security headers, lesson and catalogue rate limits, the
 email-verification gate, and the CI pipeline.
 
 Navigation shells match the R1 specs for the implemented surfaces (learner P2-7, marketing P2-8, admin P6-7). The
-catalogue search endpoint now enforces the specified per-IP rate limit (P3-4).
+notification system now records provider bounce/complaint events and suppresses invalid addresses after repeated
+hard bounces or a complaint (P7-6); provider/webhook configuration and live delivery verification remain blocked.
 
 Launch is blocked on human configuration, not code: deployment, hosted migrations, auth mail/SMTP, and the email
-worker schedule. See **Blocked on humans** below.
+worker/webhook configuration. See **Blocked on humans** below.
 
 ---
 
@@ -33,10 +34,9 @@ worker schedule. See **Blocked on humans** below.
 
 | Order | Step | Why |
 |---|---|---|
-| 1 | **P7-6** — bounce/complaint handling | R1 requirement (SN-MOD-015, SN-NFR-015) |
-| 2 | **P0-4 / P8-5** — lint stage | CI stage missing; needs an ESLint decision |
-| 3 | **P8-8** — unit/integration tests with coverage | QA gate evidence |
-| 4 | **P9-x** — launch readiness | Blocked; needs the owner (below) |
+| 1 | **P0-4 / P8-5** — lint stage | CI stage missing; needs an ESLint decision |
+| 2 | **P8-8** — unit/integration tests with coverage | QA gate evidence |
+| 3 | **P9-x** — launch readiness | Blocked; needs the owner (below) |
 
 If the user asks for "the next R1 increment", take the first row unless they name another. Record the choice in the
 log either way.
@@ -48,9 +48,9 @@ log either way.
 | Date | Check | Result |
 |---|---|---|
 | 2026-11-17 | `./node_modules/.bin/tsc --noEmit` | exit 0 |
-| 2026-11-17 | `npm run build` | exit 0, all routes compile |
+| 2026-11-17 | `npm run build` | exit 0, all routes compile (including `/api/internal/webhooks/email`) |
 | 2026-11-17 | `npm audit --audit-level=critical` | not rerun in this turn (previously exit 0 with 1 high, 1 moderate) |
-| 2026-11-17 | `verify_local.py` (migrations + RLS) | not rerun in this turn (no DB changes; previously exit 0) |
+| 2026-11-17 | `verify_local.py` (migrations + RLS) | not rerun in this turn (local pg harness not present; new migration `20261117140000_email_bounce_handling.sql` added) |
 | 2026-11-17 | Visual/keyboard/responsive browser checks | not performed (no browser in cloud shell) |
 
 Re-run these before starting a new step; earlier green runs do not cover later changes.
@@ -69,15 +69,15 @@ Re-run these before starting a new step; earlier green runs do not cover later c
 - **Modules:** `account`, `admin`, `authoring`, `catalogue`, `enrolment`, `learning`, `notifications` — each with
   `domain`, `ports`, `adapters`, `application`.
 - **Migrations:** `supabase/migrations/`, applied in filename order. Latest:
-  `20261117130000_email_verification_gate.sql`.
+  `20261117140000_email_bounce_handling.sql`.
 - **Tests:** database-level only (`supabase/tests/`). There is no unit test framework and no lint command.
 
 ### Configuration names (values never recorded here)
 
 `DATABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
-`RESEND_API_KEY`, `EMAIL_FROM`, `APP_URL`, `JOBS_SECRET`, `SUPPORT_EMAIL` (read by the contact route but absent from
-`.env.example`), `STREAM_API_TOKEN`, `PAYSTACK_SECRET_KEY`, `COMMISSION_BPS`, `SETTLEMENT_DAYS`,
-`MIN_WITHDRAWAL_MINOR`.
+`RESEND_API_KEY`, `EMAIL_FROM`, `APP_URL`, `JOBS_SECRET`, `EMAIL_WEBHOOK_SECRET`, `SUPPORT_EMAIL` (read by the
+contact route but absent from `.env.example`), `STREAM_API_TOKEN`, `PAYSTACK_SECRET_KEY`, `COMMISSION_BPS`,
+`SETTLEMENT_DAYS`, `MIN_WITHDRAWAL_MINOR`.
 
 Never print, read or commit `.env.local` or any secret value.
 
@@ -91,11 +91,12 @@ Never print, read or commit `.env.local` or any secret value.
 | Hosted database migration path | P9-2 | Repository owner |
 | Supabase auth URLs, redirect allow-list, SMTP | P1-6, P9-3 | Repository owner |
 | `JOBS_SECRET` + scheduler for the email worker | P7-5, P9-4 | Repository owner |
+| `EMAIL_WEBHOOK_SECRET` + provider webhook configuration for bounce/complaint intake | P7-5/P7-6 live verification | Repository owner |
 | Support inbox address | P2-5 | Repository owner |
 | Flagship course content | P9-6 | Product owner |
 
 Known symptom of the deployment gap: previously used URLs answer `404 DEPLOYMENT_NOT_FOUND`, and the hosted
-database has not had the verification-gate migration applied.
+database has not had the latest migrations applied.
 
 ---
 
@@ -118,6 +119,10 @@ database has not had the verification-gate migration applied.
    execution only.
 9. **Admin nav beyond R1:** the sidebar currently shows the R1 set (Overview, Users, Courses, Categories, Audit);
    later-release destinations (Instructors, Orders, Withdrawals, Ledger, Settings, Reports) are deferred.
+10. **Email bounce/complaint intake:** implemented with a bearer-secret endpoint
+    (`POST /api/internal/webhooks/email`, `EMAIL_WEBHOOK_SECRET`) and Resend-shaped event parsing. It suppresses
+    after repeated hard bounces (threshold 2) or any complaint and skips suppressed addresses at send time. Not
+    verified against a live provider/DB in this shell; requires provider webhook config and applied migration.
 
 ---
 

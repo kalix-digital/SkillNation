@@ -15,16 +15,23 @@ import type { EmailProvider } from '../ports/email-provider';
  *
  * Rows are claimed before delivery, so a crash after claiming delays the message instead of losing
  * it. Transient failures are retried with backoff; a template that cannot render can never succeed, so
- * it is dead-lettered immediately rather than burning four pointless attempts.
+ * it is dead-lettered immediately rather than burning four pointless attempts. Suppressed or missing
+ * recipients are dead-lettered without sending (SN-MOD-015 bounce/complaint handling).
  */
 export async function dispatchDue(limit = 25, provider: EmailProvider = emailProvider()): Promise<DispatchSummary> {
   const claimed = await claimDue(limit);
   const summary: DispatchSummary = { claimed: claimed.length, sent: 0, failed: 0, deadLettered: 0 };
 
   for (const email of claimed) {
-    const recipient = email.accountId ? await resolveRecipient(email.accountId) : null;
-    if (!recipient) {
+    if (!email.accountId) {
       await deadLetter(email.id, 'recipient account is missing or deleted');
+      summary.deadLettered += 1;
+      continue;
+    }
+
+    const recipient = await resolveRecipient(email.accountId);
+    if (!recipient.ok) {
+      await deadLetter(email.id, recipient.reason);
       summary.deadLettered += 1;
       continue;
     }
@@ -37,7 +44,7 @@ export async function dispatchDue(limit = 25, provider: EmailProvider = emailPro
     }
 
     const result = await provider.send({
-      to: recipient,
+      to: recipient.email,
       subject: rendered.subject,
       text: rendered.text,
       html: rendered.html,

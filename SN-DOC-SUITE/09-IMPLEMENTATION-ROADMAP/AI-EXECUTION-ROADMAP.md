@@ -113,7 +113,7 @@ the handoff. An agent that stops mid-step must not leave the repo without it.
 | [P4](#p4--curriculum-and-delivery) | Lessons, player, gating | R1 | DONE for free content |
 | [P5](#p5--enrolment-and-progress) | Enrolment, entitlements, progress | R1 | DONE for free courses |
 | [P6](#p6--administration) | Staff console, authoring, reporting | R1 | DONE for platform courses |
-| [P7](#p7--notifications-and-email) | Outbox, in-app notices, email | R1 | PARTIAL — provider config and bounce handling open |
+| [P7](#p7--notifications-and-email) | Outbox, in-app notices, email | R1 | PARTIAL — provider config/scheduler verification open (P7-5 blocked) |
 | [P8](#p8--hardening-and-quality-gates) | Security, tests, gates | R1 | PARTIAL — lint, tests, a11y/perf evidence open |
 | [P9](#p9--release-1-launch-readiness) | Deployment, acceptance, content | R1 | BLOCKED on human configuration |
 | [P10](#p10--release-2-instructor-marketplace) | Instructor marketplace, uploads, CMS | R2 | DEFERRED-R2 |
@@ -235,7 +235,7 @@ There is deliberately **no lint command** yet: `next lint` is not configured (se
 | P7-3 | Worker: claim with lease, exponential backoff, dead-letter after 5, secret-authenticated endpoint | SN-FR-134, SN-ADR-010 | Failed send is retried and final status recorded | DONE | `50e8ac3`; endpoint `/api/internal/jobs/email` |
 | P7-4 | In-app notifications with read state and bell | SN-FR-131 | Learner sees and can mark notices read | DONE | `c7098fe` |
 | P7-5 | Provider, scheduler and delivery verification | SN-FR-130, SN-REL-001 §3.5 | Verification email arrives within 2 minutes; worker runs on a schedule | BLOCKED | Needs `RESEND_API_KEY`, `EMAIL_FROM`, `APP_URL`, `JOBS_SECRET`, Supabase SMTP, cron |
-| P7-6 | Bounce and complaint handling (mark address invalid after repeated hard bounces) | SN-MOD-015 rules, SN-NFR-015 | Hard bounces recorded; repeated bounces stop further sends | TODO | No provider event intake exists |
+| P7-6 | Bounce and complaint handling (mark address invalid after repeated hard bounces) | SN-MOD-015 rules, SN-NFR-015 | Hard bounces recorded; repeated bounces stop further sends | DONE | `supabase/migrations/20261117140000_email_bounce_handling.sql`, `modules/notifications/**`, `app/api/internal/webhooks/email/route.ts` (`9bfd37b`); intake records hard bounces/complaints, suppresses after repeated hard bounces or complaint, dispatch skips suppressed addresses; `tsc`/`npm run build` exit 0 |
 | P7-7 | Notification preferences for optional notices | SN-FR-133 | Optional categories opt-in; essential notices unsuppressible | DEFERRED-R4 | |
 | P7-8 | Remaining R1+ event templates (purchase, refund, moderation, withdrawal) | SN-FR-130 | Each event has a versioned template | DEFERRED-R3 | Events do not exist before their releases |
 

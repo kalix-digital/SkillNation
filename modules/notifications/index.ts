@@ -3,6 +3,7 @@ export { dispatchDue } from './application/dispatch';
 export {
   listMyNotifications,
   markNotificationsRead,
+  recordProviderEvent,
 } from './adapters/postgres-notification-repository';
 export type {
   ClaimedEmail,
