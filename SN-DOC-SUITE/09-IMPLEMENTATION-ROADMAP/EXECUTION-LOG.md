@@ -198,7 +198,7 @@ Entry template:
   same command locally.
 
 ### 2026-11-17 — Unit test suite with coverage thresholds (P8-8)
-- Commit: `346d12f`
+- Commit: `8ccc554`
 - Change: added the missing unit test stage so the domain rules and use cases are covered without a database
   (SN-DOD-001 §3.2, SN-CICD-001 §5).
   - Added `vitest` 3 and `@vitest/coverage-v8` as dev dependencies (lockfile updated) and `vitest.config.ts` with the
