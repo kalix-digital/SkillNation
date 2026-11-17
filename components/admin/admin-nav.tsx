@@ -1,0 +1,179 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
+
+const NAV = [
+  { href: '/admin', label: 'Overview', icon: 'overview' },
+  { href: '/admin/users', label: 'Users', icon: 'users' },
+  { href: '/admin/courses', label: 'Courses', icon: 'courses' },
+  { href: '/admin/categories', label: 'Categories', icon: 'categories' },
+  { href: '/admin/audit', label: 'Audit', icon: 'audit' },
+] as const;
+
+type IconName = (typeof NAV)[number]['icon'];
+
+function Icon({ name }: { name: IconName }) {
+  const common = 'h-5 w-5 shrink-0';
+  if (name === 'overview') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 13.5h6v6h-6v-6Zm9-9h6v6h-6v-6Zm0 9h6v6h-6v-6Zm-9-9h6v6h-6v-6Z" />
+      </svg>
+    );
+  }
+  if (name === 'users') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M16 19.5v-1.2a4.3 4.3 0 0 0-4.3-4.3H7.3A4.3 4.3 0 0 0 3 18.3v1.2M11.5 10.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm9.5 9v-1.2a4.3 4.3 0 0 0-3.2-4.15M15 3.64a3.5 3.5 0 0 1 0 6.72" />
+      </svg>
+    );
+  }
+  if (name === 'courses') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 5.5A2 2 0 0 1 6.5 3.5H19v15.5H6.5a2 2 0 0 0-2 2v-15.5Zm0 15.5A2 2 0 0 1 6.5 19H19M8 7.5h7" />
+      </svg>
+    );
+  }
+  if (name === 'categories') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 4.5h6v6h-6v-6Zm9 0h6v6h-6v-6Zm0 9h6v6h-6v-6Zm-9 0h6v6h-6v-6Z" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M7 4.5h7l4 4V19.5A1.5 1.5 0 0 1 16.5 21h-9.5A1.5 1.5 0 0 1 5.5 19.5v-13.5A1.5 1.5 0 0 1 7 4.5Zm4 6v5m-2.5-2.5h5" />
+    </svg>
+  );
+}
+
+function isActive(pathname: string, href: string): boolean {
+  if (href === '/admin') return pathname === '/admin';
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+export function AdminSidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+  const pathname = usePathname() || '';
+  return (
+    <nav aria-label="Admin" className="mt-2 flex flex-1 flex-col gap-1 px-2">
+      {NAV.map((item) => {
+        const active = isActive(pathname, item.href);
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={active ? 'page' : undefined}
+            onClick={onNavigate}
+            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+              active
+                ? 'bg-surface-overlay text-ink-primary'
+                : 'text-ink-secondary hover:bg-surface-overlay/70 hover:text-ink-primary'
+            }`}
+          >
+            <Icon name={item.icon} />
+            <span>{item.label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function AdminMobileDrawer({
+  actorLabel,
+  environmentBadge,
+}: {
+  actorLabel: string;
+  environmentBadge?: string | null;
+}) {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false);
+    }
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <>
+      <button
+        type="button"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-surface-line text-ink-secondary hover:text-ink-primary md:hidden"
+        aria-label={open ? 'Close menu' : 'Open menu'}
+        aria-expanded={open}
+        aria-controls="admin-drawer"
+        onClick={() => setOpen((value) => !value)}
+      >
+        <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+          {open ? (
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 6l12 12M18 6 6 18" />
+          ) : (
+            <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+          )}
+        </svg>
+      </button>
+
+      {open && (
+        <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Admin menu">
+          <button
+            type="button"
+            className="absolute inset-0 bg-black/60"
+            aria-label="Close menu"
+            onClick={() => setOpen(false)}
+          />
+          <div
+            id="admin-drawer"
+            className="absolute inset-y-0 left-0 flex h-full w-full max-w-xs flex-col border-r border-surface-line bg-surface-raised shadow-2xl"
+          >
+            <div className="flex h-16 items-center justify-between border-b border-surface-line/60 px-4">
+              <div className="flex items-center gap-2">
+                <span className="text-lg font-extrabold tracking-tight">
+                  SkillNation<span className="text-ember-from">.</span> admin
+                </span>
+                {environmentBadge && (
+                  <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300">
+                    {environmentBadge}
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-surface-line text-ink-secondary"
+                aria-label="Close menu"
+                onClick={() => setOpen(false)}
+              >
+                <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 6l12 12M18 6 6 18" />
+                </svg>
+              </button>
+            </div>
+            <AdminSidebarNav onNavigate={() => setOpen(false)} />
+            <div className="border-t border-surface-line/60 px-4 py-4 text-xs text-ink-muted">
+              <p className="truncate">{actorLabel}</p>
+              <Link href="/dashboard" className="mt-2 inline-block text-ink-secondary hover:text-ink-primary">
+                ← Back to site
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

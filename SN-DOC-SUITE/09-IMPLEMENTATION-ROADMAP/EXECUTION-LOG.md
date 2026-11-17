@@ -135,3 +135,18 @@ Entry template:
   behaviour of the mobile sheet and avatar menu, and screen-reader announcements.
 - Notes: admin sidebar remains outstanding (P6-7). `My Learning` maps to the dashboard and to `/learn/*` routes per
   current IA; there is no separate `/my-learning` route.
+
+### 2026-11-17 — Admin sidebar shell (P6-7)
+- Commit: `ad1d95a`
+- Change: replaced the admin top-bar navigation with the specified staff shell.
+  - Added `components/admin/admin-shell.tsx` and `components/admin/admin-nav.tsx` and rewired `app/admin/layout.tsx`
+    to render a fixed 260 px sidebar on desktop (Overview, Users, Courses, Categories, Audit), a mobile drawer, and an
+    environment badge outside production (derived from `VERCEL_ENV`/`NODE_ENV`).
+  - Preserved the existing staff guard, actor label, and "Back to site" link; admin page content continues to render in
+    the shell main area.
+- Verified: `./node_modules/.bin/tsc --noEmit` exit 0; `npm run build` exit 0 (all routes compiled). No database
+  changes. `npm audit --audit-level=critical` and `verify_local.py` not rerun in this turn.
+- Not verified (cloud shell has no browser): visual layout, drawer interaction/focus behaviour at mobile widths, and
+  keyboard/screen-reader checks.
+- Notes: later-release admin destinations (Instructors, Orders, Withdrawals, Ledger, Settings, Reports) remain
+  deferred per P6-7.

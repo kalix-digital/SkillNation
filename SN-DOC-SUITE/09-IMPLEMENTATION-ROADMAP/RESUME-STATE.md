@@ -4,7 +4,7 @@
 |---|---|
 | Updated | 2026-11-17 |
 | Branch | `main` (pushed to `origin`) |
-| Last code commit | `cf572e2` |
+| Last code commit | `ad1d95a` |
 | Release in progress | R1 — Core Learning Platform |
 | Roadmap | [AI-EXECUTION-ROADMAP](AI-EXECUTION-ROADMAP.md) |
 | History | [EXECUTION-LOG](EXECUTION-LOG.md) |
@@ -21,11 +21,9 @@ catalogue, course detail, free enrolment, gated lessons, player with progress, s
 basic reporting, notification outbox and in-app notices, security headers, lesson rate limits, the
 email-verification gate, and the CI pipeline.
 
-The authenticated learner app shell (P2-7) and marketing header completion (P2-8) are now implemented: dashboard,
-profile and learning pages render in a learner shell with sidebar (260 px at ≥1024 px, icon rail at `md`) and mobile
-bottom tabs, with a top bar providing course search, notifications and an avatar menu; the marketing header has a
-Categories link, a session-aware Sign up/Dashboard action and a full-height mobile sheet menu. The admin area still
-uses a top bar instead of the specified sidebar (P6-7).
+Navigation shells now match the R1 specs for the implemented surfaces: the authenticated learner app shell (P2-7) and
+marketing header (P2-8) are in place, and the admin area uses the specified sidebar shell with a mobile drawer and an
+environment badge outside production (P6-7).
 
 Launch is blocked on human configuration, not code: deployment, hosted migrations, auth mail/SMTP, and the email
 worker schedule. See **Blocked on humans** below.
@@ -37,11 +35,10 @@ worker schedule. See **Blocked on humans** below.
 | Order | Step | Why |
 |---|---|---|
 | 1 | **P3-4** — course search rate limit, 120/min per IP | R1 catalogue gap |
-| 2 | **P6-7** — admin sidebar shell | Specified admin layout is missing |
-| 3 | **P7-6** — bounce/complaint handling | R1 requirement (SN-MOD-015, SN-NFR-015) |
-| 4 | **P0-4 / P8-5** — lint stage | CI stage missing; needs an ESLint decision |
-| 5 | **P8-8** — unit/integration tests with coverage | QA gate evidence |
-| 6 | **P9-x** — launch readiness | Blocked; needs the owner (below) |
+| 2 | **P7-6** — bounce/complaint handling | R1 requirement (SN-MOD-015, SN-NFR-015) |
+| 3 | **P0-4 / P8-5** — lint stage | CI stage missing; needs an ESLint decision |
+| 4 | **P8-8** — unit/integration tests with coverage | QA gate evidence |
+| 5 | **P9-x** — launch readiness | Blocked; needs the owner (below) |
 
 If the user asks for "the next R1 increment", take the first row unless they name another. Record the choice in the
 log either way.
@@ -52,8 +49,8 @@ log either way.
 
 | Date | Check | Result |
 |---|---|---|
-| 2026-11-17 | `./node_modules/.bin/tsc --noEmit` | exit 0 (after `npm run build` regenerated `.next` types) |
-| 2026-11-17 | `npm run build` | exit 0, all routes compile (incl. `(learner)` shell routes) |
+| 2026-11-17 | `./node_modules/.bin/tsc --noEmit` | exit 0 |
+| 2026-11-17 | `npm run build` | exit 0, all routes compile (incl. admin shell) |
 | 2026-11-17 | `npm audit --audit-level=critical` | not rerun in this turn (previously exit 0 with 1 high, 1 moderate) |
 | 2026-11-17 | `verify_local.py` (migrations + RLS) | not rerun in this turn (no DB changes; previously exit 0) |
 | 2026-11-17 | Visual/keyboard/responsive browser checks | not performed (no browser in cloud shell) |
@@ -121,7 +118,8 @@ database has not had the verification-gate migration applied.
    table row added by someone else. It is deliberately left uncommitted; do not delete it silently.
 8. **Legacy roadmap documents remain authoritative for scope** (SN-IMP-001, SN-REL-001). This file tracks
    execution only.
-9. **Admin navigation is incomplete.** The admin area uses a top nav instead of the specified sidebar (P6-7).
+9. **Admin nav beyond R1:** the sidebar currently shows the R1 set (Overview, Users, Courses, Categories, Audit);
+   later-release destinations (Instructors, Orders, Withdrawals, Ledger, Settings, Reports) are deferred.
 
 ---
 

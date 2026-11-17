@@ -224,7 +224,7 @@ There is deliberately **no lint command** yet: `next lint` is not configured (se
 | P6-4 | Platform course authoring: metadata, chapters, lessons, reorder, publish/unpublish | SN-FS-CM-F01…F08 | Staff can author and publish a course end to end | DONE | `1ef0e7f`, `20261116170000_course_authoring.sql` |
 | P6-5 | Basic operational reporting (registrations, enrolments, completions, 7/30 days) | SN-FR-148, SN-FR-151 (R1) | Admin overview shows totals from source tables | DONE | `84db9be` |
 | P6-6 | Moderation queue and publication workflow for instructor submissions | SN-FS-CM-F20+, SN-MOD-007 | Submission, review, decision with reason, re-review on structural edits | DEFERRED-R2 | Instructor marketplace |
-| P6-7 | Admin sidebar shell (Overview, Users, Courses, Categories, Audit; later releases add Instructors, Orders, Withdrawals, Ledger, Settings, Reports) with a drawer on mobile and environment badge outside production | SN-UIS-001 s2.4, DESIGN-SYSTEM s5.3 | Admin pages render in the specified sidebar; navigation works from a phone | TODO | Current admin navigation is a top bar, not the specified sidebar |
+| P6-7 | Admin sidebar shell (Overview, Users, Courses, Categories, Audit; later releases add Instructors, Orders, Withdrawals, Ledger, Settings, Reports) with a drawer on mobile and environment badge outside production | SN-UIS-001 s2.4, DESIGN-SYSTEM s5.3 | Admin pages render in the specified sidebar; navigation works from a phone | DONE | `app/admin/layout.tsx`, `components/admin/{admin-shell,admin-nav}.tsx` (`ad1d95a`); sidebar (260 px) on desktop, mobile drawer, environment badge when not production; `npm run build` and `tsc --noEmit` exit 0 |
 
 ### P7 — Notifications and email
 
