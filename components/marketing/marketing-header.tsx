@@ -17,9 +17,10 @@ const LINKS = [
   { href: '/', label: 'Home' },
   { href: '/#categories', label: 'Categories' },
   { href: '/courses', label: 'Courses' },
-  { href: '/courses?price=free', label: 'Free courses' },
+  // Not in UI-SPEC s4's four-link nav; it shows from `lg`, where the bar has room for it (RWD-11).
+  { href: '/courses?price=free', label: 'Free courses', wideOnly: true },
   { href: '/help', label: 'Help' },
-];
+] as const;
 
 export function MarketingHeader({ actor }: { actor: MarketingActor }) {
   const [open, setOpen] = useState(false);
@@ -44,6 +45,17 @@ export function MarketingHeader({ actor }: { actor: MarketingActor }) {
     };
   }, [open]);
 
+  // Crossing `md` hides the panel with CSS; without this the body would stay scroll-locked with no
+  // visible control to release it (RWD-09).
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 768px)');
+    function onChange(event: MediaQueryListEvent) {
+      if (event.matches) setOpen(false);
+    }
+    wide.addEventListener('change', onChange);
+    return () => wide.removeEventListener('change', onChange);
+  }, []);
+
   return (
     <header className="border-b border-surface-line/60">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-6 py-5">
@@ -51,9 +63,15 @@ export function MarketingHeader({ actor }: { actor: MarketingActor }) {
           SkillNation<span className="text-ember-from">.</span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-8 text-sm text-ink-secondary md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-4 text-sm text-ink-secondary md:flex lg:gap-8">
           {LINKS.map((link) => (
-            <Link key={link.href} className="transition-colors hover:text-ink-primary" href={link.href}>
+            <Link
+              key={link.href}
+              className={`transition-colors hover:text-ink-primary ${
+                'wideOnly' in link && link.wideOnly ? 'hidden lg:inline' : ''
+              }`}
+              href={link.href}
+            >
               {link.label}
             </Link>
           ))}

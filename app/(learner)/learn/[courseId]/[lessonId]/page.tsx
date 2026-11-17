@@ -94,7 +94,12 @@ export default async function LessonPage({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-      <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+      {/*
+        The two-column split waits for xl: the learner sidebar is a 64 px rail up to lg and 260 px from lg,
+        so splitting at lg in a 1024 px window would leave the player 364 px wide — narrower than the same
+        window one pixel below the breakpoint (RWD-08).
+      */}
+      <div className="grid gap-8 xl:grid-cols-[1fr_320px]">
         <div>
           <p className="text-xs uppercase tracking-wide text-ink-muted">
             {entitled && enrolment.progress.totalLessons > 0
@@ -118,7 +123,7 @@ export default async function LessonPage({
           </div>
         </div>
 
-        <aside aria-label="Curriculum" className="lg:sticky lg:top-24 lg:self-start">
+        <aside aria-label="Curriculum" className="xl:sticky xl:top-24 xl:self-start">
           <div className="rounded-card border border-surface-line bg-surface-raised p-5">
             <p className="text-sm font-semibold">Curriculum</p>
             {enrolment ? (

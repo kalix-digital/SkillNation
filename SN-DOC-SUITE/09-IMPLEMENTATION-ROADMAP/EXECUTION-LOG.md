@@ -464,3 +464,35 @@ Entry template:
   confirm in the §6.2/§6.3 run; exit criterion 7 of SN-A11Y-001 §8 exists for that and is open.
 - Next: the P8-6 browser pass (SN-A11Y-002), now also re-checking the six RWD fixes at 320 px. P8-6 stays
   `IN PROGRESS`.
+
+### 2026-11-17 — P8-6 tablet-range reflow audit (768–1024 px)
+- Commit: `e1dda4f`
+- Change: the same source-level reflow pass, run over the two bands where the layout actually changes (SN-A11Y-001
+  §11, RWD-07 to RWD-12). Five defects fixed; one accepted.
+  - **RWD-07 (serious)** the admin console showed its full 260 px sidebar from `md`, against DESIGN-SYSTEM §9
+    ("sidebar collapses to rail") and UI-SPEC §8 (260 px is a ≥1024 affordance), leaving 460 px of content at 768
+    px — and rendering the environment badge both in the aside and the header. The aside now mirrors the learner
+    shell: 64 px rail at `md`, 260 px at `lg`, with `AdminSidebarNav compact` (icon only, `sr-only` label, `title`
+    tooltip), a labelled back-to-site icon in the rail footer, and `md:pl-16 lg:pl-[260px]` on the content.
+  - **RWD-08 (serious)** the lesson page split into two columns at `lg` — the same breakpoint at which the learner
+    shell widens its sidebar from 64 to 260 px. The player was 911 px wide at 1023 px and 364 px at 1024 px. The
+    split now waits for `xl`, where the player gets 620 px; 1024–1279 keeps the single column it already had.
+  - **RWD-09** both overlay menus set `body { overflow: hidden }` and are then hidden by `md:hidden`; crossing 768 px
+    while one was open (rotation, resize) left the page unscrollable with no visible control to release it. Each now
+    closes itself on `matchMedia('(min-width: 768px)')`.
+  - **RWD-10** the admin overview ran five tiles and the dashboard recommendations four cards at `lg`, inside a shell
+    that has already taken 260 px. Both are 3-up at `lg` and reach their full count at `xl`, per DESIGN-SYSTEM §9.
+  - **RWD-11 (serious)** the marketing header revealed five links at `gap-8` at `md` plus bell, Dashboard and avatar
+    for a signed-in visitor — ≈810 px of content in a 768 px bar, so every marketing page scrolled horizontally
+    between 768 and ≈840 px when signed in. The nav is `gap-4` at `md` and `gap-8` at `lg`, and "Free courses" (not
+    one of the four links UI-SPEC §4 names) shows from `lg`. The signed-in bar now measures ≈650 px at 768.
+  - **RWD-12 accepted** Tailwind's `sm` is 640 px while DESIGN-SYSTEM's `sm` band is 480–767, so `sm:` utilities
+    switch 160 px late (the catalogue is one column at 480–639 where UI-SPEC §11 asks for two). Not changed:
+    re-basing `sm` would move every responsive rule written against it, including the 320 px stacking just fixed.
+    `md`, `lg` and `xl` align exactly. Recorded as a decision with the browser pass as follow-up.
+- Verified: `tsc --noEmit` exit 0; `npm run lint` exit 0, 0 errors, the same 5 warnings; `npm run build` exit 0;
+  `npm test` 207/207 (13 files).
+- Not verified: nothing was rendered. The rail, the `xl` split, the 768 px header fit and the media-query close are
+  computed from the classes as they now stand; SN-A11Y-002 §3.2 lists the six observations that close them.
+- Next: the P8-6 browser pass, now covering 320 px (RWD-01…06), 768 px and 1024 px (RWD-07…11). P8-6 stays
+  `IN PROGRESS`.

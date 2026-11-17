@@ -18,6 +18,7 @@ export function AdminShell({
   actorLabel: string;
   children: ReactNode;
 }) {
+  // Rendered once, in the header, from `md`; the aside carried a second copy of the same badge (RWD-07).
   const badge = environmentBadge();
 
   return (
@@ -29,20 +30,29 @@ export function AdminShell({
         Skip to content
       </a>
 
-      {/* Desktop sidebar (SN-UIS-001 s2.4, DESIGN-SYSTEM s5.3). */}
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-[260px] flex-col border-r border-surface-line/60 bg-surface-raised md:flex">
-        <div className="flex h-16 items-center justify-between border-b border-surface-line/60 px-4">
+      {/*
+        Sidebar: icon rail at md, full 260 px at lg+ (SN-UIS-001 s2.4 and s8 "Sidebar (≥1024 px) 260 px",
+        DESIGN-SYSTEM s9 "md: sidebar collapses to rail"). Full width from md left the console 460 px of content
+        at 768 px (RWD-07).
+      */}
+      <aside className="fixed inset-y-0 left-0 z-20 hidden border-r border-surface-line/60 bg-surface-raised md:flex md:w-16 md:flex-col lg:w-[260px]">
+        <div className="flex h-16 items-center justify-between gap-2 border-b border-surface-line/60 px-3 lg:px-4">
           <Link href="/admin" className="text-lg font-extrabold tracking-tight">
-            SkillNation<span className="text-ember-from">.</span> admin
-          </Link>
-          {badge && (
-            <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300">
-              {badge}
+            <span className="hidden lg:inline">
+              SkillNation<span className="text-ember-from">.</span> admin
             </span>
-          )}
+            <span className="lg:hidden" aria-label="SkillNation admin">
+              S<span className="text-ember-from">.</span>
+            </span>
+          </Link>
         </div>
-        <AdminSidebarNav />
-        <div className="border-t border-surface-line/60 px-4 py-4 text-xs text-ink-muted">
+        <div className="hidden flex-1 lg:flex lg:flex-col">
+          <AdminSidebarNav />
+        </div>
+        <div className="flex flex-1 flex-col lg:hidden">
+          <AdminSidebarNav compact />
+        </div>
+        <div className="hidden border-t border-surface-line/60 px-4 py-4 text-xs text-ink-muted lg:block">
           <p className="truncate" title={actorLabel}>
             {actorLabel}
           </p>
@@ -50,9 +60,19 @@ export function AdminShell({
             ← Back to site
           </Link>
         </div>
+        <div className="flex justify-center border-t border-surface-line/60 py-3 lg:hidden">
+          <Link
+            href="/dashboard"
+            aria-label="Back to site"
+            title="Back to site"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-sm text-ink-muted hover:bg-surface-overlay hover:text-ink-primary"
+          >
+            <span aria-hidden="true">←</span>
+          </Link>
+        </div>
       </aside>
 
-      <div className="flex min-h-screen flex-col md:pl-[260px]">
+      <div className="flex min-h-screen flex-col md:pl-16 lg:pl-[260px]">
         <header className="sticky top-0 z-10 border-b border-surface-line/60 bg-surface-base/95 backdrop-blur">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
             <AdminMobileDrawer actorLabel={actorLabel} environmentBadge={badge} />

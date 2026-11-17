@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Companion to | [SN-A11Y-001 — Accessibility, Responsive and Performance Evidence](ACCESSIBILITY-EVIDENCE.md) (v0.5) |
+| Companion to | [SN-A11Y-001 — Accessibility, Responsive and Performance Evidence](ACCESSIBILITY-EVIDENCE.md) (v0.6) |
 | Roadmap step | P8-6 — Accessibility, responsive and performance evidence |
 | Purpose | A self-contained run sheet for executing SN-A11Y-001 §6 somewhere a browser is available, and for recording the results so §8 can be judged. |
-| Status | Ready to run. The code fixes A11Y-01–A11Y-15 and the six reflow fixes RWD-01–RWD-06 are merged and built; nothing below has been observed in a browser. |
+| Status | Ready to run. The code fixes A11Y-01–A11Y-15 and the reflow fixes RWD-01–RWD-11 are merged and built (RWD-12 is an accepted deviation); nothing below has been observed in a browser. |
 
 This checklist does not replace SN-A11Y-001. SN-A11Y-001 is the evidence file and the authority for findings,
 measurements and exit criteria; record the outcome of this pass in its §7 (and, for any new or reopened issue, in
@@ -96,8 +96,8 @@ exercises reflow without changing CSS pixels. For each cell, confirm there is **
 | 360 | Common Android | Bottom-tab labels truncating; sticky header | | | | | | | | | |
 | 390 | Common iPhone | Bottom-tab labels truncating; sticky header | | | | | | | | | |
 | 640 | `sm` boundary | **A11Y-16:** header controls move between hidden and the mobile menu — none missing, none duplicated | | | | | | | | | |
-| 768 | `md` (sidebar appears) | Admin: fixed 260 px sidebar offset correct, drawer button gone; learner shell stable | | | | | | | | | |
-| 1024 | `lg` (lesson grid) | Curriculum sidebar and sticky positioning | | | | | | | | | |
+| 768 | `md` (sidebar appears) | Admin: **64 px rail, not the 260 px panel** (RWD-07), offset correct, drawer button gone, badge once; marketing header fits signed in (RWD-11); learner shell stable | | | | | | | | | |
+| 1024 | `lg` (full sidebar) | Admin sidebar 260 px and overview tiles 3-up; **lesson page still one column** (RWD-08); curriculum sticky only from 1280 | | | | | | | | | |
 | 1280 | Desktop | Line length; card grid columns | | | | | | | | | |
 | 1440 | Wide desktop | Line length; card grid columns | | | | | | | | | |
 | 200% @ 1280 | WCAG 1.4.4 / 1.4.10 | No content lost, no two-dimensional scrolling | | | | | | | | | |
@@ -120,6 +120,19 @@ observations that close them — all at 320 px unless stated.
 | RWD-06 | Trigger a save on `/profile` (profile, password, export, deactivate) and a send on `/contact` with the response visible | The result message sits below the button, not squeezed beside it |
 
 Any failure is a defect against SN-A11Y-001 §10, not a new finding: record it there and fix before marking P8-6 done.
+
+### 3.2 Tablet-range fixes to re-confirm (SN-A11Y-001 §11)
+
+Same rule: these are source-level fixes that have not been seen rendered.
+
+| ID | What to do | Pass looks like |
+|---|---|---|
+| RWD-07 | `/admin` and `/admin/users` at 768 px | The sidebar is a 64 px icon rail with tooltips, not the 260 px panel; the content offset leaves no horizontal scrollbar; the environment badge appears once; the rail's ← returns to `/dashboard` |
+| RWD-07 | The same pages at 1024 px | Full 260 px sidebar with labels, `aria-current` on the active item, badge still once |
+| RWD-08 | A lesson at 1024 px, then at 1280 px | One column at 1024 (video ≈716 px, curriculum below); two columns at 1280 (video ≈620 px, curriculum sticky at the side) |
+| RWD-09 | Open the admin drawer at 375 px, then widen the window past 768 px | The drawer closes by itself and the page scrolls normally afterwards. Repeat with the marketing menu |
+| RWD-11 | A signed-in session on `/` at 768 px | Wordmark, four primary links, bell, Dashboard and avatar all on one line, no horizontal scrollbar |
+| RWD-12 | `/courses` at 560 px, if a window that size is available | Currently one column; UI-SPEC asks for two. Confirm the current behaviour is acceptable before leaving it recorded as accepted |
 
 ---
 
@@ -269,6 +282,8 @@ P8-6 is `DONE` only when all of the following are true and recorded:
       confirms them and resolves A11Y-16.)
 - [ ] **7.** The §3.1 reflow checks (RWD-01…06) pass at 320 px, so the six responsive fixes are confirmed rendered
       rather than only written.
+- [ ] **8.** The §3.2 tablet checks (RWD-07…RWD-11) pass at 768 and 1024 px, and RWD-12 is either accepted again or
+      fixed for the catalogue.
 
 When these are satisfied, update SN-A11Y-001 (status, §7, §8, §9 as needed), mark P8-6 `DONE` in the roadmap with
 evidence, add an `EXECUTION-LOG.md` entry, and refresh `RESUME-STATE.md`. If anything fails or is deferred, keep

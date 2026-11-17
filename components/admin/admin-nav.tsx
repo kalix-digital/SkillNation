@@ -58,7 +58,17 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function AdminSidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+/**
+ * Admin destinations. `compact` renders the 64 px rail used between `md` and `lg` (DESIGN-SYSTEM s9:
+ * "Sidebar collapses to rail"): icon only, with the label kept for screen readers and as a tooltip.
+ */
+export function AdminSidebarNav({
+  onNavigate,
+  compact = false,
+}: {
+  onNavigate?: () => void;
+  compact?: boolean;
+}) {
   const pathname = usePathname() || '';
   return (
     <nav aria-label="Admin" className="mt-2 flex flex-1 flex-col gap-1 px-2">
@@ -70,14 +80,15 @@ export function AdminSidebarNav({ onNavigate }: { onNavigate?: () => void }) {
             href={item.href}
             aria-current={active ? 'page' : undefined}
             onClick={onNavigate}
+            title={compact ? item.label : undefined}
             className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
               active
                 ? 'bg-surface-overlay text-ink-primary'
                 : 'text-ink-secondary hover:bg-surface-overlay/70 hover:text-ink-primary'
-            }`}
+            } ${compact ? 'justify-center' : ''}`}
           >
             <Icon name={item.icon} />
-            <span>{item.label}</span>
+            <span className={compact ? 'sr-only' : ''}>{item.label}</span>
           </Link>
         );
       })}
@@ -113,6 +124,17 @@ export function AdminMobileDrawer({
       document.removeEventListener('keydown', onKey);
     };
   }, [open]);
+
+  // Crossing `md` hides the drawer with CSS, so nothing on screen could close it — and the body
+  // scroll lock above would stay on, leaving the page unscrollable (RWD-09). Close it instead.
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 768px)');
+    function onChange(event: MediaQueryListEvent) {
+      if (event.matches) setOpen(false);
+    }
+    wide.addEventListener('change', onChange);
+    return () => wide.removeEventListener('change', onChange);
+  }, []);
 
   return (
     <>

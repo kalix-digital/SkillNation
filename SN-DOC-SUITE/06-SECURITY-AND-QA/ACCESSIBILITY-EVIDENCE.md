@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-A11Y-001 |
 | Title | Accessibility, Responsive and Performance Evidence |
-| Version | 0.5 |
+| Version | 0.6 |
 | Status | Draft — browser evidence pending |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -279,6 +279,9 @@ P8-6 can be marked `DONE` when all of the following are recorded in §7:
 7. The 320 px column of §6.2 shows the admin drawer filling the viewport height, the marketing menu scrolling to its
    last action, and every form control stacked and full width — the six RWD findings in §10 re-confirmed in a real
    browser, not only in source.
+8. The 768 px and 1024 px columns of §6.2 show the admin rail rather than the full sidebar, a marketing header that
+   fits a signed-in visitor on one line, and the lesson page still in one column at 1024 then two at 1280 — the
+   §11 findings (RWD-07 to RWD-11) re-confirmed; RWD-12 stays an accepted deviation.
 
 Findings A11Y-01 to A11Y-04 were code changes, not test results: they are now fixed (§9) so the scan is not measuring
 known failures. A11Y-05 to A11Y-16 remain open and must be either fixed or explicitly accepted before P8-6 closes.
@@ -413,3 +416,54 @@ source-level judgements of layout at 320 px. The portal also changes where the o
 one thing here most worth a real confirmation: open the admin drawer and the marketing menu at 320 px, confirm the
 drawer fills the height, that Escape and Tab still behave, and that focus returns to the trigger (§6.3). Until that
 run is recorded in §7, exit criterion 7 is open.
+
+---
+
+## 11. TABLET RANGE — RWD-07 to RWD-12
+
+The same source-level reflow pass, run over the range where the layout actually changes rather than where it only
+reflows: **768–1023 px** (`md`) and **1024–1279 px** (`lg`). Those two bands are where the admin console gains its
+sidebar and where the learner shell widens it, so a mistake here costs far more width than one at 320 px.
+
+### 11.1 What the specifications require
+
+| Source | Requirement |
+|---|---|
+| DESIGN-SYSTEM §9 | `md` 768–1023: **"Sidebar collapses to rail"**, 2–3 column grid. `lg` 1024–1279: standard desktop layout, 3-column grid. `xl` ≥1280: 4-column grid |
+| UI-SPECIFICATION §4 | Marketing primary links (Home, Categories, Courses, Help) hidden **below 768 px** |
+| UI-SPECIFICATION §8 | Learner sidebar is 260 px **at ≥1024 px** |
+| UI-SPECIFICATION §11 | Catalogue: 2 columns 480–767, 2–3 at 768–1023, 3–4 at ≥1024. Player at 768–1023: video with the curriculum behind a drawer. Admin tables at 768–1023: table with horizontal scroll |
+
+### 11.2 Findings
+
+| ID | Severity | Finding | Where | Fix |
+|---|---|---|---|---|
+| RWD-07 | **Serious** | The admin console showed its full 260 px sidebar from 768 px, against DESIGN-SYSTEM §9 ("sidebar collapses to rail") and UI-SPEC §8 (260 px is a ≥1024 affordance). At exactly 768 that left 508 px of console and 460 px of content for authoring tables and forms, and the environment badge rendered twice — once in the aside, once in the header, both from `md`. | [admin-shell.tsx:31](../../components/admin/admin-shell.tsx#L31), [admin-nav.tsx](../../components/admin/admin-nav.tsx) | The aside mirrors the learner shell: 64 px rail at `md`, 260 px at `lg`; `AdminSidebarNav` gains `compact` (icon only, `sr-only` label, `title` tooltip); the rail's footer keeps a labelled "Back to site" icon link because the text block does not fit; the content offset follows (`md:pl-16 lg:pl-[260px]`); the badge is rendered once, in the header. |
+| RWD-08 | **Serious** | The lesson page split into two columns at `lg` — the same breakpoint at which the learner shell widens its own sidebar from 64 to 260 px. The two effects compound: the player is **911 px wide at 1023 px** and **364 px wide at 1024 px**, so growing the window by one pixel shrank the video by 547 px and made it narrower than the curriculum beside it. | [learn/[courseId]/[lessonId]/page.tsx:97](../../app/%28learner%29/learn/%5BcourseId%5D/%5BlessonId%5D/page.tsx#L97) | The split waits for `xl` (player 620 px at 1280); the sticky curriculum column follows it. 1024–1279 keeps the single column it already had at 768–1023. |
+| RWD-09 | Moderate | Both overlay menus set `body { overflow: hidden }` while open and are removed by `md:hidden` above 768 px. Crossing that boundary with one open — tablet rotation, a window resize, the browser UI collapsing — left the page permanently unscrollable with no visible control to release the lock, because the only close buttons were inside the now-hidden panel. | [admin-nav.tsx](../../components/admin/admin-nav.tsx), [marketing-header.tsx](../../components/marketing/marketing-header.tsx) | Each listens to `matchMedia('(min-width: 768px)')` and closes itself when the query matches, which also runs the existing cleanup and restores `overflow`. |
+| RWD-10 | Minor | Two grids asked for 4–5 columns at `lg` inside a shell that has already given 260 px to its sidebar: the admin overview ran five tiles (130 px each at 1024) and the dashboard's recommendations four cards (167 px). DESIGN-SYSTEM §9 specifies three columns at `lg`. | [admin/page.tsx:37](../../app/admin/page.tsx#L37), [dashboard/page.tsx:134](../../app/%28learner%29/dashboard/page.tsx#L134) | `lg:grid-cols-3 xl:grid-cols-5` and `lg:grid-cols-3 xl:grid-cols-4`. |
+| RWD-11 | **Serious** | The marketing header revealed its primary nav at `md`, as UI-SPEC §4 requires, but from `md` it had to hold five links at `gap-8` **plus** the bell, the "Dashboard" button and the avatar for a signed-in visitor: ≈810 px of content in a 768 px bar. Every marketing page therefore acquired a horizontal scrollbar between 768 and ≈840 px for signed-in users. | [marketing-header.tsx:53](../../components/marketing/marketing-header.tsx#L53) | The nav tightens to `gap-4` at `md` and returns to `gap-8` at `lg`, and the fifth link — "Free courses", which is not one of the four the spec names — shows from `lg`, where there is room. A signed-in bar now measures ≈650 px at 768. |
+| RWD-12 | **Accepted** | Tailwind's `sm` is 640 px, while DESIGN-SYSTEM's `sm` band is 480–767. Every `sm:` utility therefore switches 160 px later than the spec intends — visible in the catalogue, which is one column at 480–639 where UI-SPEC §11 asks for two. `md`, `lg` and `xl` align exactly with the spec, which is why the 768 and 1024 boundaries behave as written. | `tailwind.config.ts` (no custom breakpoints) | **Not changed.** Re-basing `sm` to 480 px would move every responsive rule written against it — the mobile stacking fixed in §10, the auth and profile forms, the admin filter rows — and re-open work that has just been verified at 320 px. Recorded as a decision: the offset is a per-surface question, to be taken surface by surface if the 480 px layout is wanted, not by redefining the token. Follow-up owner: the P8-6 browser pass (a real 480–639 px window is the only way to judge whether two catalogue columns are better than one there). |
+
+### 11.3 Checked and found sound in this range
+
+- The learner shell already matched the spec: 64 px rail at `md`, 260 px from `lg`, bottom tabs removed at `md` with
+  the `pb-24` reserve going with them.
+- Public surfaces have no fixed sidebar, so the course page's `lg:grid-cols-[1fr_360px]` still leaves ≈576 px of
+  content at 1024 and needs no change.
+- Admin tables keep their keyboard-reachable scroll regions at `md` (A11Y-11), which is exactly what UI-SPEC §11
+  asks for at 768–1023.
+- Auth, profile and contact forms are single-column at these widths; nothing about the §10 stacking is disturbed by
+  the `md`/`lg` boundaries.
+- The two-column outcome list on the course page (2 × ≈340 px at 768) and the catalogue's 2 columns at 768–1023 both
+  match the spec without change.
+
+### 11.4 Verified after the change
+
+`tsc --noEmit` exit 0, `npm run lint` 0 errors (the same 5 pre-existing warnings), `npm run build` exit 0,
+`npm test` 207/207 (13 files).
+
+**Not verified: none of it was rendered.** The rail, the `xl` split, the header fit at 768 and the media-query close
+are all computed from the classes as they now stand. The three worth watching in the browser run are: an admin page
+at 768 (rail present, no horizontal scroll), the lesson page at 1024 and 1280 (one column, then two), and a
+signed-in marketing page at 768 (nav and account controls on one line). §3.2 of SN-A11Y-002 lists them.
