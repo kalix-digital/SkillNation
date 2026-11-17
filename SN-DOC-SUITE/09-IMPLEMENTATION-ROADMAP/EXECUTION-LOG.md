@@ -178,3 +178,21 @@ Entry template:
 - Verified: `./node_modules/.bin/tsc --noEmit` exit 0; `npm run build` exit 0.
 - Not verified: `verify_local.py` (local pg harness not present in this environment), `npm audit`, runtime intake
   against a live provider/database, and visual/mobile browser behaviour.
+
+### 2026-11-17 — Lint stage in the Validate pipeline (P0-4, P8-5)
+- Commit: `c304ee7`
+- Change: added a real lint stage so the Validate job in SN-CICD-001 §2 has its lint check.
+  - Added `eslint` 9, `eslint-config-next` and `@eslint/eslintrc` as dev dependencies (lockfile updated).
+  - Added `eslint.config.mjs` (flat config, `next/core-web-vitals` + `next/typescript`, ignoring `.next`,
+    `node_modules`, `artifacts` and `next-env.d.ts`).
+  - `npm run lint` now runs `eslint .` instead of the unusable `next lint`.
+  - Added a `Validate — lint` job to `.github/workflows/ci.yml`, running `npm run lint` after `npm ci`.
+- Result: 0 errors, 5 warnings (two unused imports/destructured variables, one `<img>` suggestion in the lesson
+  player, one unused `Link` import). Warnings do not fail the stage.
+- Decision: SN-CICD-001 §2 also names a **format check**. Prettier is not installed and the tree is not
+  Prettier-formatted, so `prettier --check` would fail repo-wide. Rather than bundle a whole-repository reformat
+  into a lint step, the format check is recorded as a separate follow-up in P0-4.
+- Verified: `npm run lint` exit 0; `./node_modules/.bin/tsc --noEmit` exit 0; `npm run build` exit 0 (build now
+  lints `app/`, `components/` and `lib/` and prints the same warnings).
+- Not verified: GitHub Actions itself was not run from this shell; the new job is validated only by running the
+  same command locally.

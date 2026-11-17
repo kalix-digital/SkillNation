@@ -38,6 +38,25 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+  lint:
+    name: Validate — lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install from the lockfile
+        run: npm ci
+      # SN-CICD-001 s5: zero lint errors. Warnings are reported but do not fail the stage, matching
+      # the shared Next.js rule set the project adopted in P0-4/P8-5.
+      - name: Lint
+        run: npm run lint
+
   build:
     name: Build — production bundle
     runs-on: ubuntu-latest
