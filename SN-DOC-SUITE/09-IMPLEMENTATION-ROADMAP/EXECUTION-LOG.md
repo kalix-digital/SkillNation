@@ -103,3 +103,15 @@ Entry template:
   migration/RLS suite on pull requests and pushes to `main`; actions pinned to commit SHAs.
 - Verified: all four commands run locally with exit 0; workflow YAML parsed.
 - Notes: lint stage absent (P0-4); one high advisory tolerated (P8-4); hosted run of the workflow not observed.
+
+### 2026-11-17 — Navigation gap identified and tracked (P2-1, P2-7, P2-8, P6-7)
+- Commit: `bf09618` (tracking correction; no application code changed)
+- Change: a user reported that the site has no navigation bar or sidebar. Audit confirmed three distinct gaps against
+  SN-UIS-001 §2: the marketing header hides its links below 768 px with no replacement menu and does not switch its
+  CTA when signed in; the learner shell from §2.2 (260 px sidebar, top bar with search/bell/avatar, mobile bottom
+  tabs) was never built, so dashboard, learn and profile render in the marketing header; the admin area uses a top
+  bar instead of the §2.4 sidebar. The roadmap previously marked the public shell `DONE`; that was wrong and is now
+  `PARTIAL`, with P2-7, P2-8 and P6-7 added and prioritised first.
+- Verified: inspected `app/(public)/layout.tsx`, `app/admin/layout.tsx`, `app/(auth)/layout.tsx`; compared with
+  UI-SPECIFICATION §2.1–2.4, DESIGN-SYSTEM §5.3 and WIREFRAMES §5; roadmap links and tables re-checked.
+- Notes: implementation of the shells is the next step (P2-7); nothing was claimed as fixed.
