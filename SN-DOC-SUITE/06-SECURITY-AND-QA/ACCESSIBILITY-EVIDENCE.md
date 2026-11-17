@@ -1,0 +1,274 @@
+# Accessibility, Responsive and Performance Evidence — SkillNation
+
+| Field | Value |
+|---|---|
+| Document ID | SN-A11Y-001 |
+| Title | Accessibility, Responsive and Performance Evidence |
+| Version | 0.1 |
+| Status | Draft — browser evidence pending |
+| Owner | Technical Lead |
+| Classification | Internal — Confidential |
+| Date | 17 November 2026 |
+| Related | SN-QG-001 §3.4, §3.5, SN-CICD-001 §2, SN-UIS-001, SN-SRS-001 |
+
+---
+
+## 1. PURPOSE
+
+SN-QG-001 answers three questions before a release candidate: is the product accessible (§3.5), does it hold
+together across viewports (§3.4 reflow), and does it meet its latency budgets (§3.4). Those answers need a browser,
+a keyboard and a screen reader, so they cannot be produced from a terminal.
+
+This document is the working evidence file for that pass — roadmap step **P8-6**. It does two things:
+
+1. Records the **static audit** already done against the source: every defect that could be found by reading code
+   and measuring design tokens, with file references and a proposed fix. These are real failures, not hypotheses.
+2. Records the **browser script** that finishes the job: what to open, at which sizes, which keys, what to expect,
+   and where to write the result. It is written so a tester can work through it without re-deriving the plan.
+
+P8-6 becomes `DONE` only when §8 is satisfied. Until then it stays `IN PROGRESS` in the roadmap, with this file as
+its state.
+
+---
+
+## 2. WHAT THE STATIC PASS COVERED
+
+| Checked from source | Method |
+|---|---|
+| Landmarks, skip links, page heading structure | Read every layout and page; counted `<main>`, `<h1>`, skip-link targets |
+| Form labelling and error association | Read every form component; searched for `aria-describedby`/`aria-invalid` |
+| Interactive semantics (dialogs, menus, disclosure) | Read each `role="dialog"`/`role="menu"` component |
+| Focus visibility | Read `app/globals.css` base layer |
+| Colour contrast against design tokens | Computed WCAG 2.1 relative-luminance ratios for every token pair in use (`tailwind.config.ts`) |
+| Media alternatives | Read the player; searched for `<track>`, `alt`, `title` on embeds |
+| Table semantics | Searched every `<th>`, `<table>`, `overflow-x` wrapper |
+| Reduced motion | Searched `globals.css` and component transitions |
+| Motion/reflow risks | Read grid and flex sizing rules for fixed widths and overflow |
+
+**Not covered by the static pass, by nature:** anything that depends on rendered layout (actual overflow, clipping,
+truncation, stacking order), runtime focus behaviour, screen-reader output, and every performance number.
+
+**No browser was available in this environment.** Nothing in §5 has been observed on a rendered page.
+
+---
+
+## 3. FLOWS IN SCOPE
+
+SN-QG-001 §3.5 names registration, enrolment, player and checkout. Checkout does not exist in R1 — there is no
+payment route, no cart and no `checkout` module in `app/`, `components/` or `modules/` (payments are R4). The
+checkout keyboard pass is therefore **not applicable** and is recorded as such rather than skipped silently.
+
+| ID | Flow | Entry point | Why it is in scope |
+|---|---|---|---|
+| F1 | Marketing home and catalogue search | `/`, `/courses` | Public first impression; filter form, card grid |
+| F2 | Course detail and enrolment | `/courses/[slug]` | Enrol CTA, curriculum disclosure, gate messages |
+| F3 | Registration and verification | `/register`, `/verify` | Named in §3.5 |
+| F4 | Sign-in and password reset | `/login`, `/forgot-password`, `/reset-password` | Auth path into every protected flow |
+| F5 | Lesson player | `/learn/[courseId]/[lessonId]` | Named in §3.5; video, progress, curriculum |
+| F6 | Dashboard and notifications | `/dashboard` | Progress bars, resume CTA, notification list |
+| F7 | Profile and account safety | `/profile` | Forms, destructive action confirmation |
+| F8 | Static pages (legal, help, contact) | `/terms`, `/privacy`, `/refunds`, `/help`, `/contact`, `/about` | Disclosure widgets, contact form |
+| F9 | Staff console | `/admin/*` | Tables, filters, dialogs |
+| — | Checkout | none | **Not applicable in R1** — no flow exists |
+
+---
+
+## 4. STATIC FINDINGS
+
+Severity: **Blocker** = fails a core flow and blocks release; **Serious** = fails WCAG 2.2 AA; **Moderate** =
+impedes assistive-technology users without failing a named success criterion outright; **Minor** = hygiene.
+
+Each finding names the axe rule that will confirm or clear it in the browser, so the runtime pass either reproduces
+it or proves it moot.
+
+### 4.1 Blocker / Serious
+
+| ID | Finding | SC | Where | Fix |
+|---|---|---|---|---|
+| A11Y-01 | Muted text is below 4.5:1. `--ink-muted` (#6E6E7A) is **3.93:1** on `surface-base` and **3.70:1** on `surface-raised`. Used for 54 elements in 29 files at 11–14 px: password hint, "Last updated", card meta, placeholders, char counter, timestamps. | 1.4.3 | `tailwind.config.ts` (ink.muted); e.g. [register-form.tsx:70](../../components/auth/register-form.tsx#L70), [static-page.tsx:14](../../components/site/static-page.tsx#L14) | Raise `ink.muted` to `#8A8A96` → **5.46:1** on raised, 5.79:1 on base. Keep `ink.secondary` as the mid tone. |
+| A11Y-02 | Control borders are invisible to low vision. `--surface-line` (#26262F) on `surface-raised` is **1.24:1**, and the input fill differs from the page by ~1.06:1, so an input has no perceivable boundary. | 1.4.11 | `tailwind.config.ts` (surface.line); inputs throughout, e.g. [login-form.tsx:45](../../components/auth/login-form.tsx#L45) | Add a `line-strong` token (≈`#61616D`, **3.05:1** on raised) for form-control borders and keep `surface.line` for dividers. |
+| A11Y-03 | Category card body text fails contrast: `text-white/80` at 14 px measures **3.85:1** on the `code` gradient and **4.04:1** on `growth` where the text sits (card bottom = gradient end). Titles pass (5.18–8.98:1 at 18 px semibold). | 1.4.3 | [page.tsx:88](../../app/%28public%29/page.tsx#L88) | Use solid white (or `text-white/90` at ≥4.5:1 readback) for the description, or darken the gradient end stops. |
+| A11Y-04 | Form errors are never associated with their field. There is **no `aria-describedby` and no `aria-invalid` anywhere** in `app/` or `components/`. `FieldError` renders a bare `<p>`; the field keeps focusing as though valid, and a screen reader reads the label but not the reason. | 3.3.1, 4.1.3 | [form-shell.tsx:29](../../components/auth/form-shell.tsx#L29); used by login, register, contact, profile, password forms | Give each error an `id`, set `aria-describedby` and `aria-invalid` on the control, and move focus to the first invalid field (or an error summary) on submit failure. |
+
+### 4.2 Moderate
+
+| ID | Finding | SC | Where | Fix |
+|---|---|---|---|---|
+| A11Y-05 | Status messages are inconsistent. Register success swaps the form for a plain `<div>` (no `role="status"`, focus left on a removed button); the login error is a bare `<p>` while enrol/contact use `role="alert"`. | 4.1.3 | [register-form.tsx:45](../../components/auth/register-form.tsx#L45), [login-form.tsx:54](../../components/auth/login-form.tsx#L54) | Announce both: `role="status"` for the success panel, `role="alert"` for submit failures; move focus to the panel. |
+| A11Y-06 | Dialogs claim modality but do not manage focus. The mobile menu and admin drawer set `role="dialog" aria-modal="true"`, yet focus is never moved into the panel, never trapped, and not restored to the trigger on close — so Tab walks into the page behind a dialog declared modal. Escape is handled. | 2.4.3, 4.1.2 | [marketing-header.tsx:101](../../components/marketing/marketing-header.tsx#L101), [admin-nav.tsx:134](../../components/admin/admin-nav.tsx#L134) | Move focus to the panel's first control (or the close button) on open, trap Tab within it, restore focus to the trigger on close. |
+| A11Y-07 | The avatar menu declares `role="menu"` with `role="menuitem"` children but implements no menu keyboard model — no roving `tabindex`, no Arrow/Home/End handling. The ARIA pattern promises keys the component does not answer. | 4.1.2, 2.1.1 | [avatar-menu.tsx:67](../../components/shells/avatar-menu.tsx#L67) | Either implement the menu pattern or drop the roles and expose a plain list of links/buttons (simpler and honest). |
+| A11Y-08 | Lesson media has no text alternative. The `<video>` element has no `<track kind="captions">` and no `title`; the YouTube iframe the IFrame API creates carries no `title`, so it is announced as an untitled frame. Captions cannot be delivered even if authored. | 1.2.2, 4.1.2 | [lesson-player.tsx:159](../../components/learning/lesson-player.tsx#L159) | Accept a captions URL in the lesson payload and render `<track default kind="captions">`; set `title` on the video and on the YT player container/iframe. |
+| A11Y-09 | Heading order skips a level: the catalogue and home grids place `h3` cards directly under `h1` with no `h2` for the section. | 1.3.1 | [course-card.tsx:20](../../components/catalogue/course-card.tsx#L20), [courses/page.tsx:137](../../app/%28public%29/courses/page.tsx#L137) | Wrap the grid in a section with an `h2` ("All courses" result set) or demote cards to `h2`. |
+
+### 4.3 Minor
+
+| ID | Finding | SC | Where | Fix |
+|---|---|---|---|---|
+| A11Y-10 | The active catalogue filter is conveyed by colour alone (border and text colour) with no `aria-current`; colour-blind and screen-reader users cannot tell which category is applied. | 1.4.1, 4.1.2 | [courses/page.tsx:103](../../app/%28public%29/courses/page.tsx#L103) | Add `aria-current="page"` to the active chip and a non-colour cue (underline or weight). |
+| A11Y-11 | Horizontally scrollable admin tables sit in `overflow-x-auto` divs that cannot be reached by keyboard, so keyboard-only users cannot scroll a table at 320 px. | 2.1.1 | [users/page.tsx:48](../../app/admin/users/page.tsx#L48) and four siblings | `tabindex="0"`, `role="region"`, `aria-label` on the scroll container. |
+| A11Y-12 | 25 `<th>` cells, none with `scope`, and no `<caption>` on any table. Association relies on inference. | 1.3.1 | `app/admin/**` tables | Add `scope="col"`/`scope="row"` and a caption (may be visually hidden). |
+| A11Y-13 | Reduced motion is ignored: `scroll-behavior: smooth` and translate transitions run regardless of `prefers-reduced-motion`. | 2.3.3 | [globals.css:12](../../app/globals.css#L12) | Add a `@media (prefers-reduced-motion: reduce)` block that sets `scroll-behavior: auto` and neutralises the lift transforms. |
+| A11Y-14 | Decorative `✓` characters in the course sidebar list are read aloud ("check mark 5 lessons"); only some marks are `aria-hidden`. | 1.1.1 | [courses/[slug]/page.tsx:185](../../app/%28public%29/courses/%5Bslug%5D/page.tsx#L185) | Wrap the mark in `<span aria-hidden="true">`, as the outcomes list already does. |
+| A11Y-15 | No custom `not-found` page: unknown routes fall through to Next's default 404, which is outside the site shell. | — | `app/not-found.tsx` (absent) | Add a branded 404 with `h1`, one link back to `/courses`, and the shell's landmarks. |
+| A11Y-16 | Header controls are hidden below `sm` (`hidden sm:inline-flex`) and re-exposed inside the mobile menu. Verify at exactly 640 px that no control disappears or duplicates. | — | [marketing-header.tsx:72](../../components/marketing/marketing-header.tsx#L72) | Browser check only; no change unless the 640 px boundary misbehaves. |
+
+### 4.4 Verified good by inspection
+
+These matter as much as the gaps and the runtime pass should not regress them:
+
+- `<html lang="en">` and a viewport declaration with `initialScale: 1` ([layout.tsx:35](../../app/layout.tsx#L35)).
+- Skip links in the learner and admin shells, each targeting an existing `<main id>` ([learner-shell.tsx:14](../../components/shells/learner-shell.tsx#L14), [admin-shell.tsx:27](../../components/admin/admin-shell.tsx#L27)).
+- A global `:focus-visible` ring with offset, never removed without replacement ([globals.css:23](../../app/globals.css#L23)).
+- `ProgressBar` exposes `role="progressbar"` with `aria-valuenow`/`min`/`max` and a label.
+- `aria-current="page"` on learner nav, admin nav, lesson curriculum and bottom tabs.
+- Search inputs are labelled (`aria-label` or a visually hidden `<label>`), never placeholder-only.
+- All decorative SVG icons carry `aria-hidden="true"`; the notification bell's only label is its `aria-label`, which includes the unread count.
+- Honeypot field is `display:none` with `tabIndex={-1}`, so it is neither seen nor tabbed.
+- Enrolment and contact failures use `role="alert"`; save confirmations use `role="status"`.
+- Tables are wrapped in scroll containers, so no page acquires a horizontal scrollbar from a wide table.
+
+---
+
+## 5. TOKEN CONTRAST MEASUREMENTS
+
+Method: WCAG 2.1 relative luminance, `(L1 + 0.05) / (L2 + 0.05)`. Text threshold 4.5:1 (3:1 at ≥18.66 px bold or
+24 px); non-text UI threshold 3:1. `text-white/80` is composited over its background before measuring, as the
+browser does.
+
+| Pair | Ratio | Needs | Result |
+|---|---|---|---|
+| ink-primary on surface-base | 18.14 | 4.5 | Pass |
+| ink-primary on surface-raised | 17.11 | 4.5 | Pass |
+| ink-secondary on surface-base | 7.74 | 4.5 | Pass |
+| ink-secondary on surface-raised | 7.30 | 4.5 | Pass |
+| **ink-muted on surface-base** | **3.93** | 4.5 | **Fail** (A11Y-01) |
+| **ink-muted on surface-raised** | **3.70** | 4.5 | **Fail** (A11Y-01) |
+| **placeholder ink-muted on raised input** | **3.70** | 4.5 | **Fail** (A11Y-01) |
+| ember-from as text on surface-raised | 7.94 | 4.5 | Pass |
+| violet-accent headline on surface-base | 7.26 | 4.5 | Pass |
+| red-400 error text on surface-raised | 6.74 | 4.5 | Pass |
+| btn-primary label on ember gradient (start → end) | 8.42 → 6.33 | 4.5 | Pass |
+| **input border surface-line on surface-raised** | **1.24** | 3 | **Fail** (A11Y-02) |
+| focus ring ember-from on surface-raised | 7.94 | 3 | Pass |
+
+Category cards, measured at the text position (gradient end) and at the gradient start:
+
+| Card | Title (white, 18 px semibold, 3:1) | Body (`white/80`, 14 px, 4.5:1) |
+|---|---|---|
+| design | 3.09 → 6.34 pass | 2.44 → 4.53 **fails at start** |
+| code | 2.60 → 5.18 pass at text position | 2.14 → **3.85 fail** (A11Y-03) |
+| growth | 1.79 → 5.36 pass at text position | 1.57 → **4.04 fail** (A11Y-03) |
+| practical | 4.23 → 8.98 pass | 3.29 → 6.28 pass at text position |
+
+Candidate replacements, measured: `ink.muted = #8A8A96` (5.46 on raised, 5.79 on base); `line.strong = #61616D`
+(3.05 on raised, 3.23 on base). Both are the smallest changes that clear their threshold.
+
+Reproduce with:
+
+```bash
+node -e 'const L=h=>{const[r,g,b]=h.replace("#","").match(/../g).map(p=>parseInt(p,16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};const R=(a,b)=>{const[x,y]=[L(a),L(b)].sort((m,n)=>n-m);return((x+.05)/(y+.05)).toFixed(2)};console.log(R("#6E6E7A","#12121A"))'
+```
+
+---
+
+## 6. BROWSER RUN — PREPARATION
+
+### 6.1 Tooling to record
+
+| Item | Value to record |
+|---|---|
+| Browser and version | |
+| axe DevTools (or `@axe-core/cli`) version | |
+| Lighthouse version and Chrome version | |
+| Screen reader and version (NVDA on Windows or VoiceOver on macOS) | |
+| Build under test | commit SHA from `git rev-parse --short HEAD` |
+| Run date and tester | |
+
+### 6.2 Viewport matrix
+
+Test each flow at the widths below. 320 px is the reflow floor in WCAG 1.4.10; 200 % zoom is checked separately
+because it exercises reflow without changing CSS pixels.
+
+| Width | Represents | Watch for |
+|---|---|---|
+| 320 | Smallest supported phone | Horizontal scrollbar anywhere; bottom tabs overlapping content; tables |
+| 360 / 390 | Common Android / iPhone | Bottom tab labels truncating; sticky header |
+| 640 | `sm` boundary | Header controls switching between hidden and visible (A11Y-16) |
+| 768 | `md` — sidebar appears | Content offset under the fixed 260 px admin sidebar; drawer button gone |
+| 1024 | `lg` — lesson two-column grid | Curriculum sidebar and sticky positioning |
+| 1280 / 1440 | Desktop | Line length; card grid at four columns |
+| 200 % zoom @ 1280 | WCAG 1.4.4 / 1.4.10 | No content lost, no two-dimensional scrolling |
+| Landscape 667×375 | Player | Video controls and progress text still reachable |
+
+### 6.3 Keyboard script (per flow)
+
+1. Load the page, press `Tab` once. Expect a visible focus ring (ember, with offset) on the first control — for F5/F6/F9 the skip link must appear first and `Enter` must move focus to `<main>`.
+2. Tab through the whole page: order must follow reading order, every control reachable, no control reachable only by mouse, no focus lost to the document body.
+3. On F2 and F8: reach the `<details>` disclosure, press `Enter`/`Space` — it must expand and collapse, and focus must stay on the summary.
+4. On F3 and F4: submit an empty form. Expect an error; with the fix for A11Y-04, focus should land on the first invalid field and the message must be announced.
+5. On F1 and F9 at ≤768 px: open the menu/drawer with `Enter`. Focus must enter the panel, `Tab` must cycle inside it, `Escape` must close it and return focus to the trigger (A11Y-06).
+6. On F1: open the avatar menu (signed in) and drive it with `ArrowDown`/`Enter` if A11Y-07 was fixed, otherwise confirm it is now a plain list.
+7. On F5: tab to the video, confirm native controls are reachable and that "Mark complete", "Next lesson" and curriculum links follow.
+8. On F9: tab to a table scroll container at 320 px — with A11Y-11 fixed it must take focus and scroll with arrow keys.
+9. Leave the page with `Shift+Tab` from the first control: focus must not be trapped anywhere.
+
+### 6.4 Screen-reader spot checks
+
+| Where | Expect to hear |
+|---|---|
+| F3 register, empty submit | Field label, then "invalid" plus the reason (today: silent) |
+| F4 login, wrong password | The error announced once, not repeated per field |
+| F5 player | Video title, then the page's `h1` as heading level 1; "Course progress" progressbar with value |
+| F5 curriculum | The current lesson announced as "current page" |
+| F6 dashboard | Progress bars announcing "x of y lessons, z percent" |
+| F1 catalogue filters | Which category chip is applied (`aria-current`) |
+
+### 6.5 Automated scan
+
+Run axe on every F1–F9 page in its default state, plus: empty-result catalogue, form-error state, signed-out
+lesson (`/learn/...` → sign-in), 404, and both error boundaries (`/courses` with the database stopped).
+
+Record violations by rule id. The rules this audit expects to fire today: `color-contrast` (A11Y-01, A11Y-02,
+A11Y-03), `label`/`aria-input-field-name` (A11Y-04 if a field is ever unlabelled), `heading-order` (A11Y-09),
+`frame-title` (A11Y-08), `scrollable-region-focusable` (A11Y-11). A clean run means **no critical or serious
+violation**; anything remaining must be listed with a reason.
+
+### 6.6 Performance
+
+| Metric | Threshold (SN-QG-001 §3.4) | How to measure |
+|---|---|---|
+| Catalogue p95 | ≤ 800 ms | 30 sequential requests to `/courses` against a warm database, timing server response: `for i in $(seq 30); do curl -s -o /dev/null -w '%{time_total}\n' http://127.0.0.1:3000/courses; done | sort -n | awk '{a[NR]=$1} END {print "p95:", a[int(NR*0.95)]}'` |
+| Lesson payload p95 | ≤ 300 ms | Same loop against `/api/v1/learn/<courseId>/lessons/<lessonId>` with a signed-in session cookie |
+| Lesson first frame (3G-fast) | ≤ 4 s | DevTools Performance with network throttling "Fast 3G"; time from navigation start to the video's first painted frame |
+| Marketing LCP | ≤ 2.5 s | Lighthouse mobile preset on `/` |
+| 500 concurrent lesson sessions | No errors, latency within target | Deferred to the load-test step; not part of P8-6 |
+
+Record the raw number, the date and the machine class. A threshold that is missed is recorded as a miss and a
+follow-up step, not rounded into a pass.
+
+---
+
+## 7. EVIDENCE RECORD
+
+Fill one row per page per check. Attach screenshots or exports beside this file, never in the repository.
+
+| Date | Flow | Viewport / tool | Check | Result | Evidence ref | Defect |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+
+---
+
+## 8. EXIT CRITERIA
+
+P8-6 can be marked `DONE` when all of the following are recorded in §7:
+
+1. axe reports **no critical or serious violation** on every F1–F9 page in its default and error states.
+2. The keyboard script in §6.3 passes for F1, F2, F3, F4, F5, F7 and F9.
+3. The screen-reader spot checks in §6.4 pass for the same flows.
+4. All viewports in §6.2 show no horizontal scrollbar except inside the intended table and filter-strip containers.
+5. §6.6 records catalogue p95, lesson payload p95, lesson first frame and marketing LCP against their thresholds.
+6. Every A11Y finding in §4 is either fixed with a re-run recorded, or explicitly accepted with a reason and a
+   follow-up step id.
+
+Findings A11Y-01 to A11Y-04 are code changes, not test results: they should be fixed before the browser run so the
+scan is not measuring known failures.

@@ -288,3 +288,43 @@ Entry template:
 - Not verified: GitHub Actions itself was not run from this shell, so the job's behaviour on a runner is inferred
   from running the same commands locally. No application code, dependency or migration changed; the unit suite,
   typecheck, lint, build and audit were therefore not re-run for this step.
+
+### 2026-11-17 — P8-6 static accessibility audit and browser evidence plan
+- Commit: `2a0e071`
+- Change: the browser half of P8-6 cannot run here, so the step was moved as far forward as the source allows.
+  - New controlled document [SN-A11Y-001](../06-SECURITY-AND-QA/ACCESSIBILITY-EVIDENCE.md) (registered in
+    `README.md` and `DOCUMENT-REGISTER.md`) holding the static audit, the token measurements and the script the
+    browser run will follow: flows F1–F9, the viewport matrix (320 px reflow floor through 1440 px plus 200 % zoom),
+    a nine-step keyboard script, screen-reader spot checks, axe rules to expect, the four SN-QG-001 §3.4 metrics
+    with the commands to measure them, an evidence table and the exit criteria.
+  - Checkout is recorded as **not applicable** in R1: there is no payment route, cart or `checkout` module, so the
+    §3.5 checkout keyboard pass has no flow to exercise. It will be added with the R4 payment work.
+- Static audit: 16 findings, 4 of them serious, each with a file reference and a proposed fix.
+  - A11Y-01 muted text (`ink.muted` #6E6E7A) measures **3.93:1** on `surface-base` and **3.70:1** on
+    `surface-raised`; it is used for 54 elements in 29 files at 11–14 px.
+  - A11Y-02 control borders (`surface.line` #26262F) measure **1.24:1** on `surface-raised`, so inputs have no
+    perceivable boundary (1.4.11).
+  - A11Y-03 category-card body text (`text-white/80`, 14 px) measures **3.85:1** on the code gradient and 4.04:1 on
+    growth where the text sits; titles pass at 5.18–8.98:1.
+  - A11Y-04 no `aria-describedby` and no `aria-invalid` exist anywhere in `app/` or `components/`, so every form
+    error is unassociated with its field (3.3.1, 4.1.3).
+  - Moderate: inconsistent status announcements, dialogs that claim `aria-modal` without moving or trapping focus,
+    a `role="menu"` with no menu keyboard model, no captions `<track>` or frame title on lesson media, a skipped
+    heading level in the card grids.
+  - Minor: colour-only filter state, keyboard-unreachable table scroll containers, 25 `<th>` without `scope`,
+    `scroll-behavior: smooth` ignoring reduced motion, decorative check marks read aloud, no custom 404.
+  - Also recorded as verified good, so the runtime pass does not regress them: `lang`, viewport, skip links in both
+    shells, the global `:focus-visible` ring, progressbar semantics, `aria-current` in three navigations, labelled
+    search inputs, `aria-hidden` icons, the hidden honeypot, `role="alert"`/`role="status"` in the newer forms.
+- Decision: findings are **recorded, not fixed, in this commit.** P8-6 is evidence work; changing tokens and adding
+  `aria-describedby` across seven forms is a code change that deserves its own step and its own verification, and
+  the fixes should exist before the browser run measures them. The recommended values are measured and written
+  down (`ink.muted → #8A8A96` = 5.46:1 on raised; a `line.strong → #61616D` = 3.05:1 for control borders) so the
+  fix step does not re-litigate the numbers.
+- Verified: the contrast figures come from computing WCAG 2.1 relative luminance for every token pair in use, and
+  the reproduction one-liner is in §5 of the document. File and line references in every finding were re-read
+  against the working tree after the document was written.
+- Not verified: **nothing was rendered.** No browser, no screen reader, no Lighthouse, no p95 measurement, no axe
+  run — the static pass cannot see rendered layout, focus behaviour or runtime announcements, and P8-6 stays
+  `IN PROGRESS` with those remaining. No application code was changed, so build, typecheck, lint, tests and audit
+  were not re-run.

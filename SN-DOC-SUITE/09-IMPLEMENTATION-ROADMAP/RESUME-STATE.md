@@ -25,6 +25,12 @@ CI now has a secret-scan gate: the `Security — secret scan` job runs gitleaks 
 committed secret fails the build (P8-7). The scanner choice and the reasons for the alternatives are recorded in the
 `EXECUTION-LOG` entry for that step.
 
+Accessibility work has a controlled document: [SN-A11Y-001](../06-SECURITY-AND-QA/ACCESSIBILITY-EVIDENCE.md) holds the
+static audit of the UI (16 findings, 4 serious, each with a file reference and a measured fix), the token-contrast
+numbers and the complete script for the browser half of P8-6. **The browser half has not been run** — nothing in it
+was rendered. The serious findings are contrast (muted text 3.93:1, control borders 1.24:1, category-card body
+3.85:1) and form errors carrying no `aria-describedby`/`aria-invalid`; they should be fixed before the browser run.
+
 The dependency audit is clean at every level: `npm audit` reports 0 vulnerabilities, and the CI audit job now fails on
 high as well as critical (P8-4). Vitest was moved to 5 to drop the tinypool/glob/mocker advisory chain, and a
 `postcss` override keeps Next on a patched PostCSS without upgrading Next.
@@ -52,12 +58,17 @@ worker/webhook configuration. See **Blocked on humans** below.
 
 | Order | Step | Why |
 |---|---|---|
-| 1 | **P8-6** — accessibility, responsive and performance evidence | Blocked: needs a browser session |
-| 2 | **P9-x** — launch readiness | Blocked; needs the owner (below) |
+| 1 | **P8-6** — fix A11Y-01…A11Y-04 from SN-A11Y-001 | Code work, unblocked — do this before the browser run |
+| 2 | **P8-6** — run the browser/keyboard/perf script in SN-A11Y-001 §6 | Blocked: needs a browser session |
+| 3 | **P9-x** — launch readiness | Blocked; needs the owner (below) |
 
-**No unblocked roadmap step remains.** Every remaining row needs something this shell cannot supply: a browser
-(P8-6) or the repository owner (P9-x). Do not invent work to fill the gap; ask the user which blocked item they
-want prepared, or run a check from §3 that has not been re-run. Record the choice in the log either way.
+**State of P8-6:** static half done and written up; the four serious findings are recorded but not fixed, and no
+page has been rendered. The next actionable command is the token and form-error fix (A11Y-01…A11Y-04), then the
+browser script. The step stays `IN PROGRESS` until §8 of SN-A11Y-001 is satisfied.
+
+Beyond that, every remaining row needs something this shell cannot supply: a browser (the second half of P8-6) or
+the repository owner (P9-x). Do not invent work to fill the gap; ask the user which blocked item they want
+prepared, or run a check from §3 that has not been re-run. Record the choice in the log either way.
 
 ---
 
@@ -72,7 +83,8 @@ want prepared, or run a check from §3 that has not been re-run. Record the choi
 | 2026-11-17 | `npm audit` / `npm audit --audit-level=high` | exit 0, 0 vulnerabilities |
 | 2026-11-17 | `gitleaks git . --redact --no-banner --exit-code 1` | exit 0, no leaks in 50 commits (gate proven to fail in a throwaway repo) |
 | 2026-11-17 | `verify_local.py` (migrations + RLS) | not rerun in this turn (local pg harness not present; new migration `20261117140000_email_bounce_handling.sql` added) |
-| 2026-11-17 | Visual/keyboard/responsive browser checks | not performed (no browser in cloud shell) |
+| 2026-11-17 | Token contrast (static, WCAG 2.1 formula) | 4 serious failures measured: muted 3.93/3.70:1, control border 1.24:1, category-card body 3.85:1; focus ring, primary/secondary text and button labels pass |
+| 2026-11-17 | Visual/keyboard/responsive browser checks | not performed (no browser in cloud shell); script and exit criteria in SN-A11Y-001 |
 
 Re-run these before starting a new step; earlier green runs do not cover later changes.
 
@@ -97,6 +109,9 @@ Re-run these before starting a new step; earlier green runs do not cover later c
   `npm test` / `npm run test:coverage`. Database-level integration stays in `supabase/tests/verify_local.py`. The
   unit suite needs no database and no environment variables; adapters are mocked.
 - **Lint:** `npm run lint` runs the ESLint CLI (`eslint.config.mjs`, ESLint 9 + `eslint-config-next`).
+- **Accessibility:** no axe, pa11y or Lighthouse dependency exists. Static findings, token contrast numbers and the
+  browser script live in `SN-DOC-SUITE/06-SECURITY-AND-QA/ACCESSIBILITY-EVIDENCE.md` (SN-A11Y-001); `jsx-a11y` rules
+  reach lint only through `next/core-web-vitals`, which does not check contrast, label association or focus order.
 
 ### Configuration names (values never recorded here)
 
@@ -129,7 +144,8 @@ database has not had the latest migrations applied.
 ## 6. KNOWN TRAPS AND LIMITS
 
 1. **No browser in the cloud shell.** Visual, keyboard, accessibility and performance checks must be reported as
-   not performed unless the user provides a browser session.
+   not performed unless the user provides a browser session. The full script for that session is in SN-A11Y-001 §6;
+   do not re-invent it, and do not mark P8-6 done from static analysis alone.
 2. **Lint is `eslint .`, not `next lint`.** `next lint` is deprecated in this Next version; the script calls
    the ESLint CLI directly. `next build` also lints `app/`, `components/` and `lib/` and prints warnings,
    but only errors fail it.
@@ -166,6 +182,12 @@ database has not had the latest migrations applied.
     deleting the offending commit does not clear the gate. Rotate the credential first, then record the incident
     (SN-RSK-007). A `gitleaks dir` working-tree scan is not the gate: it matches vendored code in `node_modules` and
     build output.
+14. **There is no checkout flow.** Payments are R4; `app/`, `components/` and `modules/` contain no cart, checkout or
+    payment route. The checkout keyboard pass named in SN-QG-001 §3.5 therefore has no target in R1 and is recorded
+    as not applicable in SN-A11Y-001 §3 — do not go looking for the flow, and do not treat its absence as a gap.
+15. **Accessibility findings are recorded in SN-A11Y-001, not fixed.** A11Y-01…A11Y-16 are open with file references
+    and measured fixes. Fixing them is the next code step; the browser run should not start before the four serious
+    ones are closed, or the scan will just re-measure known failures.
 
 ---
 
