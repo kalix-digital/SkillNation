@@ -23,8 +23,7 @@ export function EnrolButton({
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [needsVerification, setNeedsVerification] = useState(false);
+  const [error, setError] = useState<{ message: string; verification?: boolean } | null>(null);
 
   if (enrolled && nextLessonHref) {
     return (
@@ -45,7 +44,6 @@ export function EnrolButton({
   async function enrol() {
     setBusy(true);
     setError(null);
-    setNeedsVerification(false);
     try {
       const response = await fetch(`/api/v1/courses/${encodeURIComponent(slug)}/enrol`, {
         method: 'POST',
@@ -56,19 +54,18 @@ export function EnrolButton({
       };
 
       if (!response.ok) {
-        if (body.error?.code === 'email_verification_required') {
-          setNeedsVerification(true);
-          setError(body.error.message ?? 'Verify your email address before enrolling.');
-          return;
-        }
-        setError(body.error?.message ?? 'We could not enrol you. Please try again.');
+        const verification = body.error?.code === 'email_verification_required';
+        setError({
+          message: body.error?.message ?? 'We could not enrol you. Please try again.',
+          verification,
+        });
         return;
       }
 
       router.push(`/learn/${body.courseId}/${firstLessonId ?? ''}`);
       router.refresh();
     } catch {
-      setError('We could not enrol you. Check your connection and try again.');
+      setError({ message: 'We could not enrol you. Check your connection and try again.' });
     } finally {
       setBusy(false);
     }
@@ -83,10 +80,10 @@ export function EnrolButton({
       </button>
       {error && (
         <p role="alert" className="mt-3 text-sm text-ink-secondary">
-          {error}
+          {error.message}
         </p>
       )}
-      {needsVerification && email && (
+      {error?.verification && email && (
         <div className="mt-3 rounded-card border border-ember-from/40 bg-surface-raised px-4 py-3">
           <ResendVerification email={email} />
         </div>

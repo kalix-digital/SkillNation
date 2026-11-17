@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { VerificationNotice } from '@/components/auth/verification-notice';
+import { ResendVerification } from '@/components/auth/resend-verification';
 import { LessonPlayer } from '@/components/learning/lesson-player';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { consumeRateLimit, LESSON_RULE, limitBucket } from '@/lib/rate-limit';
@@ -25,11 +25,19 @@ export default async function LessonPage({
   if (!actor.emailVerified) {
     return (
       <main className="mx-auto max-w-3xl px-6 py-16">
-        <VerificationNotice
-          email={actor.email}
-          heading="Verify your email to start learning"
-          body="We sent a verification link when you created your account. Confirm your email address to enrol in courses and open lessons."
-        />
+        <div className="rounded-card border border-surface-line bg-surface-raised p-8 text-center">
+          <h1 className="text-2xl font-semibold tracking-tight">Verify your email to start learning</h1>
+          <p className="mx-auto mt-3 max-w-md text-sm text-ink-secondary">
+            We sent a verification link when you created your account. Confirm your email address to
+            enrol in courses and open lessons.
+          </p>
+          <div className="mt-5 flex justify-center">
+            <ResendVerification email={actor.email} />
+          </div>
+          <Link className="mt-4 inline-block text-sm text-ink-muted underline" href="/dashboard">
+            Back to dashboard
+          </Link>
+        </div>
       </main>
     );
   }
