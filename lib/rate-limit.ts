@@ -81,3 +81,10 @@ export const AUTH_RULE: RateLimitRule = { limit: 5, windowSeconds: 15 * 60 };
 
 /** SN-API-001 s5: verification resend — 3 per hour per account. */
 export const RESEND_RULE: RateLimitRule = { limit: 3, windowSeconds: 60 * 60 };
+
+/**
+ * SN-API-001 s5: lesson payload — 240 per minute per user. The same rule covers the lesson page and
+ * the two progress writes so the gated payload cannot be scraped faster than it is specified
+ * (SN-SEC-001 s8 scraping resistance).
+ */
+export const LESSON_RULE: RateLimitRule = { limit: 240, windowSeconds: 60 };

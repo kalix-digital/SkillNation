@@ -1,6 +1,7 @@
 import { getActor } from '@/lib/auth/actor';
 import { isSameOrigin } from '@/lib/http/origin';
 import { fail, ok, serverError } from '@/lib/http/response';
+import { enforceRateLimit, LESSON_RULE } from '@/lib/rate-limit';
 import { completeLesson } from '@/modules/learning';
 
 export const dynamic = 'force-dynamic';
@@ -17,6 +18,9 @@ export async function POST(
 
     const actor = await getActor(request);
     if (!actor) return fail(401, 'unauthenticated', 'Sign in to continue.');
+
+    const limited = await enforceRateLimit([{ namespace: 'lesson:progress', subject: actor.id }], LESSON_RULE);
+    if (limited) return limited;
 
     const result = await completeLesson(actor.id, courseId, lessonId);
     if (!result.ok) {

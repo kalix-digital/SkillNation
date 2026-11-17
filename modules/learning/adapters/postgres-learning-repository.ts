@@ -10,10 +10,13 @@ type GateRow = {
   course_published: boolean;
 };
 
-/** YouTube unlisted embeds are how free and preview lessons are delivered (SN-ADR-009). */
+/**
+ * YouTube unlisted embeds are how free and preview lessons are delivered (SN-ADR-009). The
+ * privacy-enhanced host is required by SN-SEC-001 s8 and ADR-009 consent rules.
+ */
 function youtubeUrl(assetId: string): string {
   const params = new URLSearchParams({ rel: '0', modestbranding: '1', enablejsapi: '1' });
-  return `https://www.youtube.com/embed/${encodeURIComponent(assetId)}?${params.toString()}`;
+  return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(assetId)}?${params.toString()}`;
 }
 
 export const postgresLearningRepository: LearningRepository = {

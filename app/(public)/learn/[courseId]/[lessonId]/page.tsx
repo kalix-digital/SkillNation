@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { LessonPlayer } from '@/components/learning/lesson-player';
 import { getPageActor } from '@/lib/auth/page-actor';
+import { consumeRateLimit, LESSON_RULE, limitBucket } from '@/lib/rate-limit';
 import { getMyEnrolment } from '@/modules/enrolment';
 import { getLesson } from '@/modules/learning';
 
@@ -17,6 +18,26 @@ export default async function LessonPage({
 
   const actor = await getPageActor();
   if (!actor) redirect(`/login?next=/learn/${courseId}/${lessonId}`);
+
+  // The rendered page carries the same gated body as the payload API, so it shares the
+  // SN-API-001 s5 lesson limit (240 per minute per user) instead of being an unthrottled copy.
+  const allowed = await consumeRateLimit(limitBucket('lesson:page', actor.id), LESSON_RULE);
+  if (!allowed.allowed) {
+    return (
+      <main className="mx-auto max-w-3xl px-6 py-16">
+        <div className="rounded-card border border-surface-line bg-surface-raised p-10 text-center">
+          <h1 className="text-2xl font-semibold tracking-tight">Too many requests</h1>
+          <p className="mx-auto mt-3 max-w-md text-sm text-ink-secondary">
+            You are opening lessons faster than the platform allows. Try again in about{' '}
+            {allowed.retryAfterSeconds} seconds.
+          </p>
+          <Link className="btn-primary mt-6" href="/dashboard">
+            Back to dashboard
+          </Link>
+        </div>
+      </main>
+    );
+  }
 
   const result = await getLesson(actor.id, courseId, lessonId);
 

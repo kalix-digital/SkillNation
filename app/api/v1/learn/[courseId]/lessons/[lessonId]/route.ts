@@ -1,5 +1,6 @@
 import { getActor } from '@/lib/auth/actor';
 import { fail, ok, serverError } from '@/lib/http/response';
+import { enforceRateLimit, LESSON_RULE } from '@/lib/rate-limit';
 import { getLesson } from '@/modules/learning';
 
 export const dynamic = 'force-dynamic';
@@ -14,6 +15,10 @@ export async function GET(
   try {
     const actor = await getActor(request);
     if (!actor) return fail(401, 'unauthenticated', 'Sign in to continue.');
+
+    // SN-API-001 s5: the lesson payload is 240 per minute per user (scraping resistance).
+    const limited = await enforceRateLimit([{ namespace: 'lesson:payload', subject: actor.id }], LESSON_RULE);
+    if (limited) return limited;
 
     const result = await getLesson(actor.id, courseId, lessonId);
     if (!result.ok) {

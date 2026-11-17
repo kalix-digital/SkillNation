@@ -126,6 +126,8 @@ export function LessonPlayer({
       const id = new URL(lesson.media!.playbackUrl).pathname.split('/').filter(Boolean).at(-1) ?? '';
       playerRef.current = new window.YT.Player(mountRef.current, {
         videoId: id,
+        // ADR-009/SN-SEC-001 s8: free and preview lessons must use the privacy-enhanced player.
+        host: 'https://www.youtube-nocookie.com',
         playerVars: { rel: 0, modestbranding: 1, start: Math.floor(resumeAt) },
       });
     });
