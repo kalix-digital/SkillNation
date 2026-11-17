@@ -54,7 +54,7 @@ catalogue filters (RWD-04), audit and add-category forms (RWD-05), and five butt
 These are source-level findings and fixes: none of them has been seen rendered.
 
 A second pass over the two bands where the layout changes — **768–1023 px** and **1024–1279 px** — found five more
-(`e1dda4f`, SN-A11Y-001 §11): the **admin console ran its full 260 px sidebar from 768 px**, against DESIGN-SYSTEM §9
+(`f16c234`, SN-A11Y-001 §11): the **admin console ran its full 260 px sidebar from 768 px**, against DESIGN-SYSTEM §9
 ("sidebar collapses to rail") and UI-SPEC §8 (260 px is a ≥1024 affordance), so it now mirrors the learner shell with a
 64 px rail at `md` and the labelled 260 px panel at `lg` (RWD-07); the **lesson page split into two columns at `lg`**,
 the same breakpoint at which the shell's own sidebar widens from 64 to 260 px, squeezing the player from 911 px to

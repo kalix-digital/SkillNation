@@ -466,7 +466,7 @@ Entry template:
   `IN PROGRESS`.
 
 ### 2026-11-17 — P8-6 tablet-range reflow audit (768–1024 px)
-- Commit: `e1dda4f`
+- Commit: `f16c234`
 - Change: the same source-level reflow pass, run over the two bands where the layout actually changes (SN-A11Y-001
   §11, RWD-07 to RWD-12). Five defects fixed; one accepted.
   - **RWD-07 (serious)** the admin console showed its full 260 px sidebar from `md`, against DESIGN-SYSTEM §9
