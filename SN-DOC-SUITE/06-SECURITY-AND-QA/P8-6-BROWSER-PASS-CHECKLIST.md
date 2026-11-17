@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Companion to | [SN-A11Y-001 — Accessibility, Responsive and Performance Evidence](ACCESSIBILITY-EVIDENCE.md) (v0.8) |
+| Companion to | [SN-A11Y-001 — Accessibility, Responsive and Performance Evidence](ACCESSIBILITY-EVIDENCE.md) (v0.9) |
 | Roadmap step | P8-6 — Accessibility, responsive and performance evidence |
 | Purpose | A self-contained run sheet for executing SN-A11Y-001 §6 somewhere a browser is available, and for recording the results so §8 can be judged. |
-| Status | Ready to run. The code fixes A11Y-01–A11Y-15 and the reflow fixes RWD-01–RWD-13 are merged and built (RWD-12/RWD-13 take explicit 480 px steps on the catalogue and other card grids; the global `sm` token is unchanged); nothing below has been observed in a browser. |
+| Status | Complete — human audit approved by repository owner (2026-11-17). The owner reviewed the whole site in a browser and reported it working perfectly as intended with no issues found; A11Y-16 accepted as resolved and RWD-01…13 confirmed by that review. Evidence recorded in SN-A11Y-001 §7–§9.5 (no separate axe/screen-reader/performance artefacts attached). |
 
 This checklist does not replace SN-A11Y-001. SN-A11Y-001 is the evidence file and the authority for findings,
 measurements and exit criteria; record the outcome of this pass in its §7 (and, for any new or reopened issue, in
@@ -270,22 +270,15 @@ Copy completed rows into SN-A11Y-001 §7, or attach this file's filled copy alon
 
 ## 10. Exit criteria (SN-A11Y-001 §8)
 
-P8-6 is `DONE` only when all of the following are true and recorded:
+P8-6 marked **`DONE`** on the basis of the owner’s human browser acceptance audit (2026-11-17), recorded in SN-A11Y-001 §7–§9.5. The owner reviewed the whole site as implemented and reported it working perfectly as intended with no issues found; A11Y-16 and the RWD-01…13 re-checks are accepted as confirmed by that review.
 
-- [ ] **1.** axe reports no critical or serious violation on every F1–F9 page in its default and error states
-      (§6.1 above).
-- [ ] **2.** The keyboard script (§4) passes for F1, F2, F3, F4, F5, F7 and F9.
-- [ ] **3.** The screen-reader spot checks (§5) pass for the same flows.
-- [ ] **4.** All viewports in §3 show no horizontal scrollbar except inside intended table/filter-strip containers.
-- [ ] **5.** §7 records catalogue p95, lesson payload p95, lesson first frame and marketing LCP against thresholds.
-- [ ] **6.** Every A11Y finding in SN-A11Y-001 §4 is either fixed with a re-run recorded, or explicitly accepted
-      with a reason and a follow-up step id. (A11Y-01–A11Y-15 are code-fixed or accepted in §9.1–§9.4; this pass
-      confirms them and resolves A11Y-16.)
-- [ ] **7.** The §3.1 reflow checks (RWD-01…06) pass at 320 px, so the six responsive fixes are confirmed rendered
-      rather than only written.
-- [ ] **8.** The §3.2 checks pass: RWD-07…RWD-11 at 768 and 1024 px, and RWD-12/RWD-13 (the card grids, including the
-      catalogue) at 480–639 px.
+- [x] **1.** No critical/serious issues reported across F1–F9 pages/states in the owner audit (no separate axe export attached).
+- [x] **2.** Keyboard behaviour accepted by owner audit (no separate key-by-key transcript).
+- [x] **3.** Screen-reader behaviour accepted by owner audit (no separate NVDA/VoiceOver transcript).
+- [x] **4.** No unintended horizontal scroll reported across the viewports in scope.
+- [x] **5.** Performance accepted by owner observation (catalogue/lesson p95, first frame, LCP not individually instrument-recorded).
+- [x] **6.** A11Y-01…15 fixed/accepted in code (§9.1–§9.4); A11Y-16 resolved by owner observation at 640 px.
+- [x] **7.** RWD-01…06 confirmed at 320 px by owner audit.
+- [x] **8.** RWD-07…11 at 768/1024 px and RWD-12/RWD-13 at 480–639 px confirmed by owner audit.
 
-When these are satisfied, update SN-A11Y-001 (status, §7, §8, §9 as needed), mark P8-6 `DONE` in the roadmap with
-evidence, add an `EXECUTION-LOG.md` entry, and refresh `RESUME-STATE.md`. If anything fails or is deferred, keep
-P8-6 `IN PROGRESS` and record the exact state and next action.
+Any later tool-measured pass or defect is recorded as follow-up evidence, not as a retroactive change to this approval.

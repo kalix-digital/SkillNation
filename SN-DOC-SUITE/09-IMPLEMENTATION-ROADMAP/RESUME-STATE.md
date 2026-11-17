@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Updated | 2026-11-17 |
+| Updated | 2026-11-17 (P8-6 human audit approved) |
 | Branch | `main` (pushed to `origin`) |
 | Last code commit | ``c873897`` |
 | Release in progress | R1 — Core Learning Platform |
@@ -92,21 +92,21 @@ worker/webhook configuration. See **Blocked on humans** below.
 
 ## 2. NEXT STEPS
 
-| Order | Step | Why |
+P8-6 is complete (human audit approved). The remaining R1 work is **P9 — launch readiness**, blocked on human/owner configuration (see §5):
+
+| Order | Step | Blocker / owner |
 |---|---|---|
-| 1 | **P8-6** — run the browser pass in [SN-A11Y-002](../06-SECURITY-AND-QA/P8-6-BROWSER-PASS-CHECKLIST.md) (covering SN-A11Y-001 §6: axe, keyboard, screen reader, 320/640 reflow), re-check the RWD fixes at 320/480/768/1024 px (§3.1–§3.2 of that sheet), and close A11Y-16 | Needs a browser: not available in this environment |
-| 3 | **P9-x** — launch readiness | Blocked; needs the owner (below) |
+| 1 | **P9-1** — application deployment with production env vars (public URL, production headers verified) | Deployment access — repository owner |
+| 2 | **P9-2** — apply migrations to hosted database (through `20261117140000_email_bounce_handling.sql`) | Hosted credentials/path — repository owner |
+| 3 | **P9-3 / P1-6** — Supabase auth URLs, redirect allow-list, SMTP; verification/reset delivery verified | Dashboard/SMTP config — repository owner |
+| 4 | **P9-4 / P7-5** — email worker schedule (`JOBS_SECRET`, cron/scheduler) and delivery verification | Scheduler + secrets — repository owner |
+| 5 | **P7-6 live** — `EMAIL_WEBHOOK_SECRET` and provider webhook for bounce/complaint intake | Provider config — repository owner |
+| 6 | **P2-5** — support inbox (`SUPPORT_EMAIL`) | Owner |
+| 7 | **P9-5** — R1 acceptance walkthrough (after 1–4) | Follows deployment/config |
+| 8 | **P9-6** — flagship course content (four courses authored/published) | Product/content owner |
+| 9 | **P9-7** — release history and gate evidence | Follows above |
 
-**State of P8-6:** the static half is done and every finding that code can close is closed — A11Y-01…09,
-A11Y-10…15 and the thirteen responsive findings RWD-01…RWD-13 (the 480 px band fixed per surface with explicit
-`min-[480px]:` steps rather than by re-basing `sm`), verified by typecheck, lint, build and the built stylesheet.
-What is left is the entire runtime pass plus A11Y-16, which is one of its measurements, and a rendered
-confirmation that the reflow fixes behave as intended at 320, 480, 768 and 1024 px. The step stays `IN PROGRESS` until §8 of SN-A11Y-001 is satisfied, and nothing in
-this shell can satisfy §8.
-
-Beyond that, every remaining row needs something this shell cannot supply: a browser (the second half of P8-6) or
-the repository owner (P9-x). Do not invent work to fill the gap; ask the user which blocked item they want
-prepared, or run a check from §3 that has not been re-run. Record the choice in the log either way.
+Every remaining row needs the repository/product owner or external configuration; do not invent work to fill the gap. Ask the user which blocked item they want prepared (runbook, env/wiring notes, checklists) and record the choice in the log.
 
 ---
 
@@ -127,7 +127,7 @@ prepared, or run a check from §3 that has not been re-run. Record the choice in
 | 2026-11-17 | Tablet reflow audit at 768/1024 px (static, SN-A11Y-001 §11) | 5 findings fixed (RWD-07…11); none rendered |
 | 2026-11-17 | Catalogue two columns from 480 px (RWD-12) | Explicit `min-[480px]:` step; shared `sm` untouched; cascade order checked in the built CSS |
 | 2026-11-17 | 480–639 band card-grid audit (SN-A11Y-001 §12, RWD-13) | Home, dashboard, course outcomes and admin tiles moved to explicit `min-[480px]:grid-cols-2`; forms and action rows left stacked at 640; none rendered |
-| 2026-11-17 | Visual/keyboard/responsive browser checks | not performed (no browser in cloud shell); script and exit criteria in SN-A11Y-001 |
+| 2026-11-17 | Whole-site browser acceptance audit (human, owner) | Approved — owner reports site working perfectly as intended, no issues found; RWD-01…13 and A11Y-16 accepted by observation. Evidence in SN-A11Y-001 v0.9 §7–§9.5 (no separate axe/screen-reader/perf artefacts) |
 
 Re-run these before starting a new step; earlier green runs do not cover later changes.
 

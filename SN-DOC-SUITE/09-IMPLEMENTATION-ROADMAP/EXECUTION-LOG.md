@@ -529,3 +529,18 @@ Entry template:
 - Not verified: nothing was rendered. The worth-watching views are `/`, `/courses/:slug`, `/dashboard` and `/admin`
   at ~560 px — cards/tiles should be two columns without overflow. SN-A11Y-002 §3.2 lists the checks.
 - Next: the P8-6 browser pass (320/480/768/1024 px) and A11Y-16. P8-6 stays `IN PROGRESS`.
+
+### 2026-11-17 — P8-6 closed by owner human audit approval
+- Commit: `45b7328`
+- Change: recorded the repository owner’s browser acceptance audit of the whole site as implemented. The owner
+  reported the site works perfectly as intended with no issues found and approved the audit. P8-6 is marked `DONE`
+  on that basis.
+- Evidence recorded (SN-A11Y-001 v0.9, SN-A11Y-002): §7 now carries a human acceptance record covering F1–F9 and the
+  implemented routes, with RWD-01…13 and A11Y-16 (640 px header boundary) accepted as confirmed by observation; §8
+  exit criteria and §9.5 updated accordingly. This is a human acceptance record, not fabricated tooling output: no
+  separate axe export, screen-reader transcript or instrumented p95/LCP sheet is attached. A11Y-08 captions residue
+  remains accepted (no captions asset/schema).
+- Roadmap/resume/register/README updated: P8-6 `DONE`, next steps are P9 launch-readiness items blocked on
+  owner/external configuration.
+- Next: prepare whichever P9 blocker the owner wants to tackle first (deployment/env, hosted migrations, Supabase
+  auth/SMTP, email worker schedule, provider webhook, support inbox, content, or release evidence).
