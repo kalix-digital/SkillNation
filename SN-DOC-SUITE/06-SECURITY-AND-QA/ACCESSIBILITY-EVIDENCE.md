@@ -322,7 +322,7 @@ Verified after the change: `tsc --noEmit` exit 0, `npm run lint` 0 errors with t
 `npm run build` exit 0, `npm test` 207/207. Not verified: no dialog was opened, no Tab key was pressed and no screen
 reader was attached — the focus script and the live-region behaviour are exactly what §6.3 and §6.4 measure.
 
-### 9.4 A11Y-10 to A11Y-15 — fixed in `e4d9a99`; A11Y-16 deferred
+### 9.4 A11Y-10 to A11Y-15 — fixed in `c873897`; A11Y-16 deferred
 
 | ID | Change | Files |
 |---|---|---|

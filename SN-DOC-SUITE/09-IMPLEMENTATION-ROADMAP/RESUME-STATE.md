@@ -4,7 +4,7 @@
 |---|---|
 | Updated | 2026-11-17 |
 | Branch | `main` (pushed to `origin`) |
-| Last code commit | ``e4d9a99`` |
+| Last code commit | ``c873897`` |
 | Release in progress | R1 — Core Learning Platform |
 | Roadmap | [AI-EXECUTION-ROADMAP](AI-EXECUTION-ROADMAP.md) |
 | History | [EXECUTION-LOG](EXECUTION-LOG.md) |
@@ -35,7 +35,7 @@ focus contract that moves, traps and restores focus (A11Y-06), the avatar menu's
 plain disclosure (A11Y-07), media titles plus `cc_load_policy` for YouTube (A11Y-08 — captions for protected media
 accepted, no captions asset exists), and an `sr-only` heading over the catalogue grid (A11Y-09).
 
-The six actionable minor findings are fixed as well (`e4d9a99`, §9.4): `aria-current` and a non-colour cue on the
+The six actionable minor findings are fixed as well (`c873897`, §9.4): `aria-current` and a non-colour cue on the
 catalogue chips (A11Y-10), focusable labelled `region` wrappers around the five admin table scrollers (A11Y-11),
 `scope="col"` and hidden captions on every table (A11Y-12), a `prefers-reduced-motion` block that also removes the
 hover lift (A11Y-13), `aria-hidden` check marks (A11Y-14), and a branded `app/not-found.tsx` (A11Y-15).

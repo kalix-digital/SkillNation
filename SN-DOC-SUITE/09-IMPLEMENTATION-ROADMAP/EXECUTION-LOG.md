@@ -395,7 +395,7 @@ Entry template:
   focus are unexercised — they are precisely what SN-A11Y-001 §6.3 and §6.4 measure, and P8-6 stays `IN PROGRESS`.
 
 ### 2026-11-17 — P8-6 close the minor accessibility findings
-- Commit: `e4d9a99`
+- Commit: `c873897`
 - Change: A11Y-10 to A11Y-15 from SN-A11Y-001 §4.3.
   - **A11Y-10** the applied catalogue chip gets `aria-current="page"`, plus semibold and an underline. Colour was
     the only cue; a screen reader had none and a colour-blind user had the ember border and nothing else.
