@@ -137,7 +137,7 @@ Entry template:
   current IA; there is no separate `/my-learning` route.
 
 ### 2026-11-17 — Admin sidebar shell (P6-7)
-- Commit: `ad1d95a`
+- Commit: `564708e`
 - Change: replaced the admin top-bar navigation with the specified staff shell.
   - Added `components/admin/admin-shell.tsx` and `components/admin/admin-nav.tsx` and rewired `app/admin/layout.tsx`
     to render a fixed 260 px sidebar on desktop (Overview, Users, Courses, Categories, Audit), a mobile drawer, and an
