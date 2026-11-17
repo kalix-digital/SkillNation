@@ -4,7 +4,7 @@
 |---|---|
 | Updated | 2026-11-17 |
 | Branch | `main` (pushed to `origin`) |
-| Last code commit | ``1d9d637`` |
+| Last code commit | ``cabb634`` |
 | Release in progress | R1 — Core Learning Platform |
 | Roadmap | [AI-EXECUTION-ROADMAP](AI-EXECUTION-ROADMAP.md) |
 | History | [EXECUTION-LOG](EXECUTION-LOG.md) |
@@ -27,7 +27,7 @@ committed secret fails the build (P8-7). The scanner choice and the reasons for 
 
 Accessibility work has a controlled document: [SN-A11Y-001](../06-SECURITY-AND-QA/ACCESSIBILITY-EVIDENCE.md) holds the
 static audit of the UI, the token-contrast numbers and the complete script for the browser half of P8-6. The four
-serious findings are **fixed** (`1d9d637`, §9.1): muted text is now 5.46:1 (was 3.70), form controls carry a
+serious findings are **fixed** (`cabb634`, §9.1): muted text is now 5.46:1 (was 3.70), form controls carry a
 `line-strong` border at 3.05:1 (was 1.24), category-card body text is solid white at ≥4.5:1 (was 3.85), and 12 form
 controls now expose `aria-invalid`/`aria-describedby` with focus moved to the first rejected field (previously none).
 Twelve findings remain open — A11Y-05 to A11Y-16, moderate/minor. **The browser half has not been run** — nothing

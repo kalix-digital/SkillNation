@@ -283,7 +283,7 @@ known failures. A11Y-05 to A11Y-16 remain open and must be either fixed or expli
 
 ## 9. RESOLUTION LOG
 
-### 9.1 A11Y-01 to A11Y-04 — fixed in `1d9d637`
+### 9.1 A11Y-01 to A11Y-04 — fixed in `cabb634`
 
 | ID | Change | Files | Re-measured |
 |---|---|---|---|

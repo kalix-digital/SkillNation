@@ -330,7 +330,7 @@ Entry template:
   were not re-run.
 
 ### 2026-11-17 — P8-6 fix the four serious accessibility findings
-- Commit: `1d9d637`
+- Commit: `cabb634`
 - Change: A11Y-01 to A11Y-04 from SN-A11Y-001 §4.1, the defects that failed WCAG 2.2 AA outright.
   - **A11Y-01** `ink.muted` `#6E6E7A` → `#8A8A96` in `tailwind.config.ts`. All 54 `text-ink-muted` uses and every
     `placeholder:text-ink-muted` inherit it. Measured 5.46:1 on `surface-raised`, 5.79:1 on `surface-base`
