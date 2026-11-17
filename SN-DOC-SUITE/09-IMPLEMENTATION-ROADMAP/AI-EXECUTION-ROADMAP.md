@@ -191,7 +191,7 @@ There is deliberately **no lint command** yet: `next lint` is not configured (se
 | P3-1 | Categories and taxonomy | SN-FS-ADM-F22, SN-API-013 | Category listing and admin management work | DONE | `09fc1a8` |
 | P3-2 | Listing with search, category filter, price, sort, pagination | SN-API-011, SN-FS-MKT | Published courses only; invalid filters rejected | DONE | `app/api/v1/courses` |
 | P3-3 | Course detail with curriculum outline and enrol state | SN-API-012, SN-UIS-001 s3.3 | Public detail renders; gated bodies never included | DONE | `app/(public)/courses/[slug]` |
-| P3-4 | Course search rate limit (120/min per IP) | SN-API-001 §5 | Exceeding the limit returns 429 with `Retry-After` | TODO | Not implemented on `GET /api/v1/courses` |
+| P3-4 | Course search rate limit (120/min per IP) | SN-API-001 §5 | Exceeding the limit returns 429 with `Retry-After` | DONE | `app/api/v1/courses/route.ts`, `lib/rate-limit.ts` (`5b6603b`); 120/min per IP via `enforceRateLimit`/Postgres counters; `tsc --noEmit` and `npm run build` exit 0 |
 | P3-5 | Public instructor profile and course list | SN-API-015 | Instructor page renders published courses | DEFERRED-R2 | Requires instructor marketplace |
 
 ### P4 — Curriculum and delivery

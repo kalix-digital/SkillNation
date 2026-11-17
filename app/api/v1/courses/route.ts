@@ -1,10 +1,17 @@
 import { listCourses } from '@/modules/catalogue';
 import { fail, ok, serverError } from '@/lib/http/response';
+import { clientAddress, COURSE_SEARCH_RULE, enforceRateLimit } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
 /** GET /api/v1/courses (SN-API-011). */
 export async function GET(request: Request): Promise<Response> {
+  const limited = await enforceRateLimit(
+    [{ namespace: 'course-search', subject: clientAddress(request) }],
+    COURSE_SEARCH_RULE,
+  );
+  if (limited) return limited;
+
   const params = new URL(request.url).searchParams;
   try {
     const { result, error } = await listCourses({

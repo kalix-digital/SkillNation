@@ -150,3 +150,13 @@ Entry template:
   keyboard/screen-reader checks.
 - Notes: later-release admin destinations (Instructors, Orders, Withdrawals, Ledger, Settings, Reports) remain
   deferred per P6-7.
+
+### 2026-11-17 — Course search rate limit (P3-4)
+- Commit: `5b6603b`
+- Change: enforced the catalogue search rate limit on `GET /api/v1/courses` (SN-API-001 §5).
+  - Added `COURSE_SEARCH_RULE` (120 requests / 60 s per IP) in `lib/rate-limit.ts`.
+  - Applied `enforceRateLimit` in `app/api/v1/courses/route.ts` using the client IP; requests over the limit return
+    429 with `Retry-After` (via the shared rate-limit/response helpers). Uses the existing Postgres-backed fixed-window
+    counters and fails open on counter outages, consistent with other limiters.
+- Verified: `./node_modules/.bin/tsc --noEmit` exit 0; `npm run build` exit 0. No database migrations.
+- Not verified: runtime 429 behaviour under load against a live counter store was not exercised in this cloud shell.

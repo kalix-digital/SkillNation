@@ -88,3 +88,6 @@ export const RESEND_RULE: RateLimitRule = { limit: 3, windowSeconds: 60 * 60 };
  * (SN-SEC-001 s8 scraping resistance).
  */
 export const LESSON_RULE: RateLimitRule = { limit: 240, windowSeconds: 60 };
+
+/** SN-API-001 s5: course search — 120 per minute per IP. */
+export const COURSE_SEARCH_RULE: RateLimitRule = { limit: 120, windowSeconds: 60 };

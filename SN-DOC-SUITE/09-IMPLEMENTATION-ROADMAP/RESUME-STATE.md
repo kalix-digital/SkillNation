@@ -4,7 +4,7 @@
 |---|---|
 | Updated | 2026-11-17 |
 | Branch | `main` (pushed to `origin`) |
-| Last code commit | `564708e` |
+| Last code commit | ``5b6603b`` |
 | Release in progress | R1 — Core Learning Platform |
 | Roadmap | [AI-EXECUTION-ROADMAP](AI-EXECUTION-ROADMAP.md) |
 | History | [EXECUTION-LOG](EXECUTION-LOG.md) |
@@ -21,9 +21,8 @@ catalogue, course detail, free enrolment, gated lessons, player with progress, s
 basic reporting, notification outbox and in-app notices, security headers, lesson rate limits, the
 email-verification gate, and the CI pipeline.
 
-Navigation shells now match the R1 specs for the implemented surfaces: the authenticated learner app shell (P2-7) and
-marketing header (P2-8) are in place, and the admin area uses the specified sidebar shell with a mobile drawer and an
-environment badge outside production (P6-7).
+Navigation shells match the R1 specs for the implemented surfaces (learner P2-7, marketing P2-8, admin P6-7). The
+catalogue search endpoint now enforces the specified per-IP rate limit (P3-4).
 
 Launch is blocked on human configuration, not code: deployment, hosted migrations, auth mail/SMTP, and the email
 worker schedule. See **Blocked on humans** below.
@@ -34,11 +33,10 @@ worker schedule. See **Blocked on humans** below.
 
 | Order | Step | Why |
 |---|---|---|
-| 1 | **P3-4** — course search rate limit, 120/min per IP | R1 catalogue gap |
-| 2 | **P7-6** — bounce/complaint handling | R1 requirement (SN-MOD-015, SN-NFR-015) |
-| 3 | **P0-4 / P8-5** — lint stage | CI stage missing; needs an ESLint decision |
-| 4 | **P8-8** — unit/integration tests with coverage | QA gate evidence |
-| 5 | **P9-x** — launch readiness | Blocked; needs the owner (below) |
+| 1 | **P7-6** — bounce/complaint handling | R1 requirement (SN-MOD-015, SN-NFR-015) |
+| 2 | **P0-4 / P8-5** — lint stage | CI stage missing; needs an ESLint decision |
+| 3 | **P8-8** — unit/integration tests with coverage | QA gate evidence |
+| 4 | **P9-x** — launch readiness | Blocked; needs the owner (below) |
 
 If the user asks for "the next R1 increment", take the first row unless they name another. Record the choice in the
 log either way.
@@ -50,7 +48,7 @@ log either way.
 | Date | Check | Result |
 |---|---|---|
 | 2026-11-17 | `./node_modules/.bin/tsc --noEmit` | exit 0 |
-| 2026-11-17 | `npm run build` | exit 0, all routes compile (incl. admin shell) |
+| 2026-11-17 | `npm run build` | exit 0, all routes compile |
 | 2026-11-17 | `npm audit --audit-level=critical` | not rerun in this turn (previously exit 0 with 1 high, 1 moderate) |
 | 2026-11-17 | `verify_local.py` (migrations + RLS) | not rerun in this turn (no DB changes; previously exit 0) |
 | 2026-11-17 | Visual/keyboard/responsive browser checks | not performed (no browser in cloud shell) |
