@@ -1,0 +1,118 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+
+type NavItem = {
+  href: string;
+  label: string;
+  icon: 'dashboard' | 'learning' | 'explore' | 'profile';
+};
+
+const NAV: NavItem[] = [
+  { href: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
+  { href: '/dashboard', label: 'My Learning', icon: 'learning' },
+  { href: '/courses', label: 'Explore', icon: 'explore' },
+  { href: '/profile', label: 'Profile', icon: 'profile' },
+];
+
+const BOTTOM_NAV: NavItem[] = [
+  { href: '/dashboard', label: 'Home', icon: 'dashboard' },
+  { href: '/dashboard', label: 'My Learning', icon: 'learning' },
+  { href: '/courses', label: 'Explore', icon: 'explore' },
+  { href: '/profile', label: 'Profile', icon: 'profile' },
+];
+
+function Icon({ name }: { name: NavItem['icon'] }) {
+  const common = 'h-5 w-5 shrink-0';
+  if (name === 'dashboard') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-5.5h-5V21H5a1 1 0 0 1-1-1v-8.5Z" />
+      </svg>
+    );
+  }
+  if (name === 'learning') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 6.5 12 3l7.5 3.5L12 10 4.5 6.5Zm0 0V14L12 17.5M19.5 6.5V14M12 10v7.5" />
+      </svg>
+    );
+  }
+  if (name === 'explore') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
+        <circle cx="12" cy="12" r="8.5" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="m14.8 9.2-1.6 4-4 1.6 1.6-4 4-1.6Z" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0" />
+    </svg>
+  );
+}
+
+function activeFor(pathname: string, item: NavItem): boolean {
+  if (item.label === 'My Learning') return pathname.startsWith('/learn');
+  if (item.label === 'Explore') return pathname.startsWith('/courses');
+  if (item.href === '/dashboard' && item.label === 'Dashboard') {
+    return pathname === '/dashboard' || pathname.startsWith('/dashboard/');
+  }
+  return pathname === item.href || pathname.startsWith(`${item.href}/`);
+}
+
+export function LearnerSidebarNav({ compact = false }: { compact?: boolean }) {
+  const pathname = usePathname() || '';
+  return (
+    <nav aria-label="Learner" className="mt-2 flex flex-1 flex-col gap-1 px-2">
+      {NAV.map((item) => {
+        const active = activeFor(pathname, item);
+        return (
+          <Link
+            key={`${item.label}-${item.href}-${item.icon}`}
+            href={item.href}
+            aria-current={active ? 'page' : undefined}
+            title={compact ? item.label : undefined}
+            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+              active
+                ? 'bg-surface-overlay text-ink-primary'
+                : 'text-ink-secondary hover:bg-surface-overlay/70 hover:text-ink-primary'
+            } ${compact ? 'justify-center' : ''}`}
+          >
+            <Icon name={item.icon} />
+            <span className={compact ? 'sr-only' : ''}>{item.label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function LearnerBottomTabs() {
+  const pathname = usePathname() || '';
+  return (
+    <nav
+      aria-label="Learner tabs"
+      className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-surface-line/60 bg-surface-raised/95 backdrop-blur md:hidden"
+    >
+      {BOTTOM_NAV.map((item) => {
+        const active = activeFor(pathname, item);
+        return (
+          <Link
+            key={`${item.label}-tab`}
+            href={item.href}
+            aria-current={active ? 'page' : undefined}
+            className={`flex flex-col items-center gap-1 px-2 py-2 text-[11px] font-medium ${
+              active ? 'text-ember-from' : 'text-ink-secondary'
+            }`}
+          >
+            <Icon name={item.icon} />
+            <span>{item.label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

@@ -22,7 +22,7 @@ export default async function ProfilePage() {
     .toUpperCase();
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-10">
+    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
       <Link className="text-sm text-ink-secondary hover:text-ink-primary" href="/dashboard">
         ← Back to dashboard
       </Link>
@@ -51,6 +51,6 @@ export default async function ProfilePage() {
       <ExportPanel />
 
       <DeactivateForm />
-    </main>
+    </div>
   );
 }

@@ -24,7 +24,7 @@ export default async function LessonPage({
   // verification prompt and a working resend action rather than a bare refusal.
   if (!actor.emailVerified) {
     return (
-      <main className="mx-auto max-w-3xl px-6 py-16">
+      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         <div className="rounded-card border border-surface-line bg-surface-raised p-8 text-center">
           <h1 className="text-2xl font-semibold tracking-tight">Verify your email to start learning</h1>
           <p className="mx-auto mt-3 max-w-md text-sm text-ink-secondary">
@@ -38,7 +38,7 @@ export default async function LessonPage({
             Back to dashboard
           </Link>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -47,7 +47,7 @@ export default async function LessonPage({
   const allowed = await consumeRateLimit(limitBucket('lesson:page', actor.id), LESSON_RULE);
   if (!allowed.allowed) {
     return (
-      <main className="mx-auto max-w-3xl px-6 py-16">
+      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         <div className="rounded-card border border-surface-line bg-surface-raised p-10 text-center">
           <h1 className="text-2xl font-semibold tracking-tight">Too many requests</h1>
           <p className="mx-auto mt-3 max-w-md text-sm text-ink-secondary">
@@ -58,7 +58,7 @@ export default async function LessonPage({
             Back to dashboard
           </Link>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -68,7 +68,7 @@ export default async function LessonPage({
     if (result.code === 'lesson_not_found') notFound();
 
     return (
-      <main className="mx-auto max-w-3xl px-6 py-16">
+      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         <div className="rounded-card border border-surface-line bg-surface-raised p-10 text-center">
           <h1 className="text-2xl font-semibold tracking-tight">
             {result.code === 'entitlement_required'
@@ -84,7 +84,7 @@ export default async function LessonPage({
             Browse courses
           </Link>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -93,7 +93,7 @@ export default async function LessonPage({
   const entitled = enrolment !== null;
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-8">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
         <div>
           <p className="text-xs uppercase tracking-wide text-ink-muted">
@@ -163,6 +163,6 @@ export default async function LessonPage({
           </div>
         </aside>
       </div>
-    </main>
+    </div>
   );
 }

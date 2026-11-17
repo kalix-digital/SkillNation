@@ -115,3 +115,23 @@ Entry template:
 - Verified: inspected `app/(public)/layout.tsx`, `app/admin/layout.tsx`, `app/(auth)/layout.tsx`; compared with
   UI-SPECIFICATION §2.1–2.4, DESIGN-SYSTEM §5.3 and WIREFRAMES §5; roadmap links and tables re-checked.
 - Notes: implementation of the shells is the next step (P2-7); nothing was claimed as fixed.
+
+### 2026-11-17 — Learner app shell and marketing header completion (P2-1, P2-7, P2-8)
+- Commit: `c4ee0e5`
+- Change: implemented the learner app shell and completed the marketing header to close the R1 navigation gaps.
+  - P2-7: added `app/(learner)/layout.tsx` and `components/shells/{learner-shell,learner-nav,course-search,avatar-menu}.tsx`
+    providing a fixed 260 px sidebar at ≥1024 px (Dashboard, My Learning, Explore, Profile), an icon rail at `md`, a
+    mobile bottom tab bar (Home, My Learning, Explore, Profile), and a sticky top bar with course search, notification
+    bell and avatar menu (profile/sign out). Moved `/dashboard`, `/profile` and `/learn/*` from `(public)` into the
+    `(learner)` route group and replaced nested `<main>` wrappers with containers.
+  - P2-8/P2-1: replaced the marketing header with `components/marketing/marketing-header.tsx` — all links reachable via
+    a full-height sheet menu below 768 px, added a Categories link (`/#categories`, anchored on the home page), and a
+    session-aware primary action (Sign up for anonymous, Dashboard for signed-in users). `app/(public)/layout.tsx` now
+    resolves the actor for the header.
+- Verified: `./node_modules/.bin/tsc --noEmit` exit 0 (after build); `npm run build` exit 0 (all routes compiled,
+  including `(learner)` routes). No database changes. `npm audit --audit-level=critical` and `verify_local.py` not
+  rerun in this turn.
+- Not verified (cloud shell has no browser): visual layout, responsive breakpoints at 360/768/1024 px, keyboard/focus
+  behaviour of the mobile sheet and avatar menu, and screen-reader announcements.
+- Notes: admin sidebar remains outstanding (P6-7). `My Learning` maps to the dashboard and to `/learn/*` routes per
+  current IA; there is no separate `/my-learning` route.

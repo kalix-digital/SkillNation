@@ -4,7 +4,7 @@
 |---|---|
 | Updated | 2026-11-17 |
 | Branch | `main` (pushed to `origin`) |
-| Last code commit | `b169bc6` |
+| Last code commit | `c4ee0e5` |
 | Release in progress | R1 — Core Learning Platform |
 | Roadmap | [AI-EXECUTION-ROADMAP](AI-EXECUTION-ROADMAP.md) |
 | History | [EXECUTION-LOG](EXECUTION-LOG.md) |
@@ -21,9 +21,11 @@ catalogue, course detail, free enrolment, gated lessons, player with progress, s
 basic reporting, notification outbox and in-app notices, security headers, lesson rate limits, the
 email-verification gate, and the CI pipeline.
 
-**However, navigation is not.** The authenticated learner shell from SN-UIS-001 §2.2 (sidebar, top bar, mobile bottom
-tabs) does not exist, the marketing header hides its links below 768 px without a replacement menu, and the admin
-area uses a top bar instead of the specified sidebar. These are R1 gaps tracked as P2-7, P2-8 and P6-7.
+The authenticated learner app shell (P2-7) and marketing header completion (P2-8) are now implemented: dashboard,
+profile and learning pages render in a learner shell with sidebar (260 px at ≥1024 px, icon rail at `md`) and mobile
+bottom tabs, with a top bar providing course search, notifications and an avatar menu; the marketing header has a
+Categories link, a session-aware Sign up/Dashboard action and a full-height mobile sheet menu. The admin area still
+uses a top bar instead of the specified sidebar (P6-7).
 
 Launch is blocked on human configuration, not code: deployment, hosted migrations, auth mail/SMTP, and the email
 worker schedule. See **Blocked on humans** below.
@@ -34,14 +36,12 @@ worker schedule. See **Blocked on humans** below.
 
 | Order | Step | Why |
 |---|---|---|
-| 1 | **P2-7** — learner app shell (sidebar, top bar, mobile tabs) | User-reported: the site has no persistent navigation |
-| 2 | **P2-8** — marketing header completion (mobile sheet, Categories, session-aware CTA) | Links are unreachable below 768 px |
-| 3 | **P3-4** — course search rate limit, 120/min per IP | R1 catalogue gap |
-| 4 | **P6-7** — admin sidebar shell | Specified admin layout is missing |
-| 5 | **P7-6** — bounce/complaint handling | R1 requirement (SN-MOD-015, SN-NFR-015) |
-| 6 | **P0-4 / P8-5** — lint stage | CI stage missing; needs an ESLint decision |
-| 7 | **P8-8** — unit/integration tests with coverage | QA gate evidence |
-| 8 | **P9-x** — launch readiness | Blocked; needs the owner (below) |
+| 1 | **P3-4** — course search rate limit, 120/min per IP | R1 catalogue gap |
+| 2 | **P6-7** — admin sidebar shell | Specified admin layout is missing |
+| 3 | **P7-6** — bounce/complaint handling | R1 requirement (SN-MOD-015, SN-NFR-015) |
+| 4 | **P0-4 / P8-5** — lint stage | CI stage missing; needs an ESLint decision |
+| 5 | **P8-8** — unit/integration tests with coverage | QA gate evidence |
+| 6 | **P9-x** — launch readiness | Blocked; needs the owner (below) |
 
 If the user asks for "the next R1 increment", take the first row unless they name another. Record the choice in the
 log either way.
@@ -52,11 +52,11 @@ log either way.
 
 | Date | Check | Result |
 |---|---|---|
-| 2026-11-17 | `npm run typecheck` | exit 0 |
-| 2026-11-17 | `npm run build` | exit 0, all routes compile |
-| 2026-11-17 | `npm audit --audit-level=critical` | exit 0 (1 high, 1 moderate advisory reported) |
-| 2026-11-17 | `verify_local.py` (migrations + RLS) | exit 0, `RLS smoke test passed` |
-| 2026-11-17 | dev vs production framing headers | dev: no frame denial; production: `frame-ancestors 'none'` + `X-Frame-Options: DENY` + HSTS |
+| 2026-11-17 | `./node_modules/.bin/tsc --noEmit` | exit 0 (after `npm run build` regenerated `.next` types) |
+| 2026-11-17 | `npm run build` | exit 0, all routes compile (incl. `(learner)` shell routes) |
+| 2026-11-17 | `npm audit --audit-level=critical` | not rerun in this turn (previously exit 0 with 1 high, 1 moderate) |
+| 2026-11-17 | `verify_local.py` (migrations + RLS) | not rerun in this turn (no DB changes; previously exit 0) |
+| 2026-11-17 | Visual/keyboard/responsive browser checks | not performed (no browser in cloud shell) |
 
 Re-run these before starting a new step; earlier green runs do not cover later changes.
 
@@ -121,9 +121,7 @@ database has not had the verification-gate migration applied.
    table row added by someone else. It is deliberately left uncommitted; do not delete it silently.
 8. **Legacy roadmap documents remain authoritative for scope** (SN-IMP-001, SN-REL-001). This file tracks
    execution only.
-9. **Navigation is incomplete, not absent.** The marketing header exists but hides its links below 768 px with no
-   menu button; dashboard, learn and profile pages reuse that header instead of the specified learner shell; the
-   admin area has a top nav instead of a sidebar. Do not mark P2-1/P6-1 as covering this — it is P2-7, P2-8 and P6-7.
+9. **Admin navigation is incomplete.** The admin area uses a top nav instead of the specified sidebar (P6-7).
 
 ---
 
@@ -132,5 +130,5 @@ database has not had the verification-gate migration applied.
 - [ ] `git status` clean apart from known drift (trap 7)
 - [ ] `git log -1` matches the HEAD above (or the state was updated deliberately)
 - [ ] Verification commands from §3 re-run and green
-- [ ] Current step marked `IN PROGRESS` in the roadmap with a State paragraph here
+- [ ] Current step marked appropriately in the roadmap
 - [ ] Log entry written when the step closes, with commit and evidence

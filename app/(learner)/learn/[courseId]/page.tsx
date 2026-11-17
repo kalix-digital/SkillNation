@@ -27,7 +27,7 @@ export default async function LearnIndexPage({
   if (next) redirect(`/learn/${courseId}/${next.id}`);
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-16">
+    <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <div className="rounded-card border border-surface-line bg-surface-raised p-10 text-center">
         <h1 className="text-2xl font-semibold tracking-tight">Nothing to play yet</h1>
         <p className="mx-auto mt-3 max-w-md text-sm text-ink-secondary">
@@ -38,6 +38,6 @@ export default async function LearnIndexPage({
           Browse courses
         </Link>
       </div>
-    </main>
+    </div>
   );
 }

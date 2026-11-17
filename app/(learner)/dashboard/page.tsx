@@ -40,7 +40,7 @@ export default async function DashboardPage() {
   const recommendations = recent.result.items.filter((course) => !enrolledIds.has(course.id));
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-10">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-semibold tracking-tight">Hi, {actor.displayName || 'learner'}</h1>
         <Link className="btn-ghost !py-2" href="/profile">
@@ -138,6 +138,6 @@ export default async function DashboardPage() {
           </div>
         </section>
       )}
-    </main>
+    </div>
   );
 }

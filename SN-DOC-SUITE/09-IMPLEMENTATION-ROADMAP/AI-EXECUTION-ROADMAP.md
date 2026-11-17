@@ -108,7 +108,7 @@ the handoff. An agent that stops mid-step must not leave the repo without it.
 |---|---|---|---|
 | [P0](#p0--foundation) | Foundation, database, CI | R1 | DONE except lint |
 | [P1](#p1--identity-and-accounts) | Identity, sessions, account lifecycle | R1 | DONE except auth mail config |
-| [P2](#p2--public-site-and-seo) | Public site, static pages, SEO, contact | R1 | PARTIAL — learner shell and mobile navigation missing |
+| [P2](#p2--public-site-and-seo) | Public site, static pages, SEO, contact | R1 | PARTIAL — contact inbox routing and course search rate limit remain |
 | [P3](#p3--catalogue) | Catalogue, search, course detail | R1 | DONE except search rate limit |
 | [P4](#p4--curriculum-and-delivery) | Lessons, player, gating | R1 | DONE for free content |
 | [P5](#p5--enrolment-and-progress) | Enrolment, entitlements, progress | R1 | DONE for free courses |
@@ -175,14 +175,14 @@ There is deliberately **no lint command** yet: `next lint` is not configured (se
 
 | ID | Step | Authority | Done when | Status | Evidence |
 |---|---|---|---|---|---|
-| P2-1 | Marketing header and footer: wordmark, links, notification bell, footer navigation | SN-UIS-001 s2.1 | Shared marketing layout wraps every public page | PARTIAL | `app/(public)/layout.tsx` — header links are hidden below 768 px with no replacement menu, the CTA does not switch to Dashboard when signed in, and there is no Categories link (P2-8) |
+| P2-1 | Marketing header and footer: wordmark, links, notification bell, footer navigation | SN-UIS-001 s2.1 | Shared marketing layout wraps every public page | DONE | `app/(public)/layout.tsx`, `components/marketing/marketing-header.tsx` — mobile sheet menu, Categories link, session-aware Sign up/Dashboard CTA, footer retained (`c4ee0e5`) |
 | P2-2 | Home page: value proposition, categories, featured courses | SN-UIS-001 s3.1 | Renders published data only, resilient to empty catalogue | DONE | `app/(public)/page.tsx` |
 | P2-3 | Required static pages with visible last-updated dates | SN-MOD-001, SN-UIS-001 s3.4 | `/about`, `/help`, `/terms`, `/privacy`, `/refunds` render content records with dates | DONE | `f55ac6c` |
 | P2-4 | Contact form: validation, honeypot, rate limit, reference ID | SN-MOD-001, SN-MOD-020 | Acceptance returns `SUP-*` reference; abuse paths limited | DONE | `f55ac6c` |
 | P2-5 | Contact routing to the shared inbox | SN-MOD-020 | A submitted message reaches the support inbox | PARTIAL | Code sends through Resend when `RESEND_API_KEY` and `SUPPORT_EMAIL` are set; `SUPPORT_EMAIL` is **not yet in `.env.example`** and no inbox is configured |
 | P2-6 | Indexing: metadata, canonical, Open Graph, robots, sitemap | SN-MOD-001, SN-FR-005 | Published pages indexable; unpublished courses absent from sitemap and metadata | DONE | `f55ac6c` |
-| P2-7 | Learner app shell: fixed 260 px sidebar (Dashboard, My Learning, Explore, Profile), top bar with course search, bell and avatar menu, mobile bottom tab bar | SN-UIS-001 s2.2, DESIGN-SYSTEM s5.3, WIREFRAMES s5 | Dashboard and learning pages render inside the shell at ≥1024 px, collapse to an icon rail at `md`, and use the bottom tab bar on mobile | TODO | Reported missing 2026-11-17; dashboard, learn and profile pages currently render in the marketing shell with no persistent navigation |
-| P2-8 | Marketing header completion: full-height sheet menu below 768 px, Categories link, Sign Up/Dashboard CTA that reflects the session | SN-UIS-001 s2.1 | Every header link is reachable at 360 px; the primary action reads Sign Up when anonymous and Dashboard when signed in | TODO | — |
+| P2-7 | Learner app shell: fixed 260 px sidebar (Dashboard, My Learning, Explore, Profile), top bar with course search, bell and avatar menu, mobile bottom tab bar | SN-UIS-001 s2.2, DESIGN-SYSTEM s5.3, WIREFRAMES s5 | Dashboard and learning pages render inside the shell at ≥1024 px, collapse to an icon rail at `md`, and use the bottom tab bar on mobile | DONE | `app/(learner)/layout.tsx`, `components/shells/*`; dashboard/profile/learn moved to `(learner)` route group (`c4ee0e5`); `npm run build` and `tsc --noEmit` exit 0 |
+| P2-8 | Marketing header completion: full-height sheet menu below 768 px, Categories link, Sign Up/Dashboard CTA that reflects the session | SN-UIS-001 s2.1 | Every header link is reachable at 360 px; the primary action reads Sign Up when anonymous and Dashboard when signed in | DONE | `components/marketing/marketing-header.tsx`, `app/(public)/layout.tsx`, `app/(public)/page.tsx#categories` (`c4ee0e5`); `npm run build` and `tsc --noEmit` exit 0 |
 
 ### P3 — Catalogue
 

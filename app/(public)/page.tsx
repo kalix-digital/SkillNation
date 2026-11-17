@@ -67,7 +67,7 @@ export default async function HomePage() {
       </section>
 
       {categories.length > 0 && (
-        <section className="mx-auto max-w-6xl px-6 py-8">
+        <section id="categories" className="mx-auto max-w-6xl scroll-mt-24 px-6 py-8">
           <div className="mb-5 flex items-end justify-between gap-4">
             <h2 className="max-w-md text-2xl font-semibold tracking-tight sm:text-3xl">
               Browse top essential career courses
