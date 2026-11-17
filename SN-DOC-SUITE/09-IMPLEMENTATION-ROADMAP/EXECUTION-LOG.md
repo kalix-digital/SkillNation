@@ -152,7 +152,7 @@ Entry template:
   deferred per P6-7.
 
 ### 2026-11-17 — Course search rate limit (P3-4)
-- Commit: `5b6603b`
+- Commit: `ecd40e6`
 - Change: enforced the catalogue search rate limit on `GET /api/v1/courses` (SN-API-001 §5).
   - Added `COURSE_SEARCH_RULE` (120 requests / 60 s per IP) in `lib/rate-limit.ts`.
   - Applied `enforceRateLimit` in `app/api/v1/courses/route.ts` using the client IP; requests over the limit return
