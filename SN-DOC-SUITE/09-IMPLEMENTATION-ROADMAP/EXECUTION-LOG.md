@@ -162,7 +162,7 @@ Entry template:
 - Not verified: runtime 429 behaviour under load against a live counter store was not exercised in this cloud shell.
 
 ### 2026-11-17 — Bounce and complaint handling (P7-6)
-- Commit: `9bfd37b`
+- Commit: `38b4794`
 - Change: implemented provider event intake and suppression so invalid addresses stop receiving mail
   (SN-MOD-015, SN-NFR-015).
   - Added migration `supabase/migrations/20261117140000_email_bounce_handling.sql` creating
