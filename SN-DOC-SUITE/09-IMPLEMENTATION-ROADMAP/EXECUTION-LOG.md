@@ -498,7 +498,7 @@ Entry template:
   `IN PROGRESS`.
 
 ### 2026-11-17 — RWD-12: catalogue two-column step at 480 px
-- Commit: `e074ebe`
+- Commit: `0a7af73`
 - Change: the catalogue now shows two cards per row from 480 px, as UI-SPEC §11 asks, without touching the shared
   `sm` breakpoint. `app/(public)/courses/page.tsx` uses `grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3
   xl:grid-cols-4`; every other surface keeps Tailwind's 640 px `sm`, so nothing that was verified in the earlier

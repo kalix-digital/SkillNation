@@ -64,7 +64,7 @@ grids ran 4–5 columns at `lg` inside the 260 px inset and are 3-up there now (
 overflowed a 768 px window for signed-in visitors** (≈810 px of content), fixed with a tighter nav gap at `md` and by
 showing the non-spec fifth link only from `lg` (RWD-11). Tailwind's `sm` (640 px) against the design's 480 px band stays as it is — do not re-base the shared breakpoint (RWD-12);
 the catalogue, the one surface the spec singles out, instead takes an explicit `min-[480px]:grid-cols-2` step so it
-shows two columns from 480 px (`e074ebe`).
+shows two columns from 480 px (`0a7af73`).
 
 The dependency audit is clean at every level: `npm audit` reports 0 vulnerabilities, and the CI audit job now fails on
 high as well as critical (P8-4). Vitest was moved to 5 to drop the tinypool/glob/mocker advisory chain, and a
