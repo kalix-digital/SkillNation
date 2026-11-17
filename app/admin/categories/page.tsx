@@ -37,7 +37,7 @@ export default async function AdminCategoriesPage({ searchParams }: { searchPara
             required
             pattern="[a-z0-9]+(-[a-z0-9]+)*"
             placeholder="product-design"
-            className="mt-1 rounded border border-surface-line bg-surface-raised px-3 py-2 text-sm"
+            className="mt-1 rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm"
           />
         </label>
         <label className="text-sm">
@@ -48,7 +48,7 @@ export default async function AdminCategoriesPage({ searchParams }: { searchPara
             minLength={2}
             maxLength={60}
             placeholder="Product Design"
-            className="mt-1 rounded border border-surface-line bg-surface-raised px-3 py-2 text-sm"
+            className="mt-1 rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm"
           />
         </label>
         <label className="text-sm">
@@ -56,7 +56,7 @@ export default async function AdminCategoriesPage({ searchParams }: { searchPara
           <input
             name="description"
             placeholder="Optional"
-            className="mt-1 rounded border border-surface-line bg-surface-raised px-3 py-2 text-sm"
+            className="mt-1 rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm"
           />
         </label>
         <button type="submit" className="btn-primary !py-2.5">

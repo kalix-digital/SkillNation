@@ -328,3 +328,35 @@ Entry template:
   run — the static pass cannot see rendered layout, focus behaviour or runtime announcements, and P8-6 stays
   `IN PROGRESS` with those remaining. No application code was changed, so build, typecheck, lint, tests and audit
   were not re-run.
+
+### 2026-11-17 — P8-6 fix the four serious accessibility findings
+- Commit: `1d9d637`
+- Change: A11Y-01 to A11Y-04 from SN-A11Y-001 §4.1, the defects that failed WCAG 2.2 AA outright.
+  - **A11Y-01** `ink.muted` `#6E6E7A` → `#8A8A96` in `tailwind.config.ts`. All 54 `text-ink-muted` uses and every
+    `placeholder:text-ink-muted` inherit it. Measured 5.46:1 on `surface-raised`, 5.79:1 on `surface-base`
+    (was 3.70 / 3.93 against a 4.5 threshold).
+  - **A11Y-02** new `line.strong` token `#61616D`, applied as `border-line-strong` to all 33 form controls —
+    inputs, selects and textareas in the auth, profile, contact, catalogue, admin and audit surfaces. Measured
+    3.05:1 on raised, 3.23:1 on base (was 1.24:1 against a 3:1 threshold). `surface.line` stays for dividers, card
+    outlines and the ghost-button border, which are not controls and are not identified by their border alone.
+  - **A11Y-03** category-card description `text-white/80` → `text-white`. Solid white measures 5.18:1 at the
+    `code` gradient end and 5.36:1 on `growth`, 6.34 on `design`, 8.98 on `practical`. `text-white/90` was
+    measured first and rejected at 4.48:1 on `code` — under the threshold by 0.02.
+  - **A11Y-04** new `components/forms/field-error.tsx` holding the error semantics in one place: `FieldError`
+    emits `id="{field}-error"`, `fieldA11y()` returns `aria-invalid` + `aria-describedby` for a control that has an
+    error, and `focusFirstInvalid()` puts focus on the first rejected field after a failed submit. Applied to 12
+    controls: login (email, password), register (displayName, email, password), contact (name, email, subject,
+    message), profile (displayName, bio, locale). The register password hint is referenced through
+    `aria-describedby` alongside its error. `FieldError` moved out of `form-shell.tsx`, which no longer exports it.
+- Decision: fix the four serious findings now rather than after the browser run. §8 item 6 of SN-A11Y-001 requires
+  every finding to be fixed or accepted, and a scan over known failures wastes the one browser session we get.
+  The remaining 12 findings (A11Y-05…16) are left open and listed; they are moderate/minor and do not change the
+  outcome of the runtime scan for the four above.
+- Verified: `tsc --noEmit` exit 0; `npm run lint` exit 0, 0 errors, same 5 pre-existing warnings (`<img>` elements,
+  unused `cursorKey`/`cursorId`); `npm run build` exit 0, all routes compile; `npm test` 207/207 passing in 13 files;
+  the compiled stylesheet contains `rgb(138 138 150)` and `rgb(97 97 109)`, so both tokens were emitted and neither
+  change is a no-op class Tailwind silently dropped.
+- Not verified: **nothing was rendered.** The new ratios are computed from the token values, and the
+  `aria-describedby`/`aria-invalid` wiring has not been driven by a real screen reader or keyboard — that is exactly
+  what the §6 browser script covers, and P8-6 stays `IN PROGRESS` until it runs. No automated contrast check exists
+  in the pipeline, so a future token change can regress these numbers without failing CI.

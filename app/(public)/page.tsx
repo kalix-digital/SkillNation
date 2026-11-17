@@ -85,7 +85,7 @@ export default async function HomePage() {
               >
                 <h3 className="text-lg font-semibold text-white">{category.name}</h3>
                 {category.description && (
-                  <p className="mt-1 text-sm leading-snug text-white/80">{category.description}</p>
+                  <p className="mt-1 text-sm leading-snug text-white">{category.description}</p>
                 )}
               </Link>
             ))}

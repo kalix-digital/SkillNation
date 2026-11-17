@@ -56,7 +56,7 @@ export function PasswordForm() {
           id="newPassword"
           type="password"
           autoComplete="new-password"
-          className="mt-2 w-full rounded-xl border border-surface-line bg-surface-raised px-4 py-2.5 text-sm"
+          className="mt-2 w-full rounded-xl border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           required
@@ -72,7 +72,7 @@ export function PasswordForm() {
           id="confirmPassword"
           type="password"
           autoComplete="new-password"
-          className="mt-2 w-full rounded-xl border border-surface-line bg-surface-raised px-4 py-2.5 text-sm"
+          className="mt-2 w-full rounded-xl border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
           value={confirm}
           onChange={(event) => setConfirm(event.target.value)}
           required

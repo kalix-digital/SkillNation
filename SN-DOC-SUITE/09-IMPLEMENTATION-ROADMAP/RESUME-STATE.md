@@ -4,7 +4,7 @@
 |---|---|
 | Updated | 2026-11-17 |
 | Branch | `main` (pushed to `origin`) |
-| Last code commit | ``97d2232`` |
+| Last code commit | ``1d9d637`` |
 | Release in progress | R1 — Core Learning Platform |
 | Roadmap | [AI-EXECUTION-ROADMAP](AI-EXECUTION-ROADMAP.md) |
 | History | [EXECUTION-LOG](EXECUTION-LOG.md) |
@@ -26,10 +26,12 @@ committed secret fails the build (P8-7). The scanner choice and the reasons for 
 `EXECUTION-LOG` entry for that step.
 
 Accessibility work has a controlled document: [SN-A11Y-001](../06-SECURITY-AND-QA/ACCESSIBILITY-EVIDENCE.md) holds the
-static audit of the UI (16 findings, 4 serious, each with a file reference and a measured fix), the token-contrast
-numbers and the complete script for the browser half of P8-6. **The browser half has not been run** — nothing in it
-was rendered. The serious findings are contrast (muted text 3.93:1, control borders 1.24:1, category-card body
-3.85:1) and form errors carrying no `aria-describedby`/`aria-invalid`; they should be fixed before the browser run.
+static audit of the UI, the token-contrast numbers and the complete script for the browser half of P8-6. The four
+serious findings are **fixed** (`1d9d637`, §9.1): muted text is now 5.46:1 (was 3.70), form controls carry a
+`line-strong` border at 3.05:1 (was 1.24), category-card body text is solid white at ≥4.5:1 (was 3.85), and 12 form
+controls now expose `aria-invalid`/`aria-describedby` with focus moved to the first rejected field (previously none).
+Twelve findings remain open — A11Y-05 to A11Y-16, moderate/minor. **The browser half has not been run** — nothing
+has been rendered, so no ratio above is a screen sample and no screen reader has confirmed the new error wiring.
 
 The dependency audit is clean at every level: `npm audit` reports 0 vulnerabilities, and the CI audit job now fails on
 high as well as critical (P8-4). Vitest was moved to 5 to drop the tinypool/glob/mocker advisory chain, and a
@@ -58,13 +60,15 @@ worker/webhook configuration. See **Blocked on humans** below.
 
 | Order | Step | Why |
 |---|---|---|
-| 1 | **P8-6** — fix A11Y-01…A11Y-04 from SN-A11Y-001 | Code work, unblocked — do this before the browser run |
+| 1 | **P8-6** — close A11Y-05…A11Y-16 (moderate/minor) in SN-A11Y-001 §4.2/§4.3 | Code work, unblocked |
 | 2 | **P8-6** — run the browser/keyboard/perf script in SN-A11Y-001 §6 | Blocked: needs a browser session |
 | 3 | **P9-x** — launch readiness | Blocked; needs the owner (below) |
 
-**State of P8-6:** static half done and written up; the four serious findings are recorded but not fixed, and no
-page has been rendered. The next actionable command is the token and form-error fix (A11Y-01…A11Y-04), then the
-browser script. The step stays `IN PROGRESS` until §8 of SN-A11Y-001 is satisfied.
+**State of P8-6:** the static half is done and the four serious findings are fixed and verified by build; twelve
+lesser findings and the entire runtime pass remain. Closing A11Y-05…09 first is worthwhile (status announcements,
+dialog focus management, the avatar menu's ARIA pattern, media titles, heading level) because they are the ones a
+screen reader exposes most loudly, but none of them blocks the browser run. The step stays `IN PROGRESS` until §8
+of SN-A11Y-001 is satisfied.
 
 Beyond that, every remaining row needs something this shell cannot supply: a browser (the second half of P8-6) or
 the repository owner (P9-x). Do not invent work to fill the gap; ask the user which blocked item they want
@@ -83,7 +87,8 @@ prepared, or run a check from §3 that has not been re-run. Record the choice in
 | 2026-11-17 | `npm audit` / `npm audit --audit-level=high` | exit 0, 0 vulnerabilities |
 | 2026-11-17 | `gitleaks git . --redact --no-banner --exit-code 1` | exit 0, no leaks in 50 commits (gate proven to fail in a throwaway repo) |
 | 2026-11-17 | `verify_local.py` (migrations + RLS) | not rerun in this turn (local pg harness not present; new migration `20261117140000_email_bounce_handling.sql` added) |
-| 2026-11-17 | Token contrast (static, WCAG 2.1 formula) | 4 serious failures measured: muted 3.93/3.70:1, control border 1.24:1, category-card body 3.85:1; focus ring, primary/secondary text and button labels pass |
+| 2026-11-17 | Token contrast (static, WCAG 2.1 formula) | after the A11Y fix: muted 5.46/5.79, control border 3.05/3.23, category-card body ≥5.18 — all pass; focus ring, primary/secondary text and button labels already passed |
+| 2026-11-17 | Compiled stylesheet contains both new tokens | `rgb(138 138 150)` (ink-muted) and `rgb(97 97 109)` (line-strong) present in `.next/static/css`, so neither class is a silent no-op |
 | 2026-11-17 | Visual/keyboard/responsive browser checks | not performed (no browser in cloud shell); script and exit criteria in SN-A11Y-001 |
 
 Re-run these before starting a new step; earlier green runs do not cover later changes.
@@ -112,6 +117,10 @@ Re-run these before starting a new step; earlier green runs do not cover later c
 - **Accessibility:** no axe, pa11y or Lighthouse dependency exists. Static findings, token contrast numbers and the
   browser script live in `SN-DOC-SUITE/06-SECURITY-AND-QA/ACCESSIBILITY-EVIDENCE.md` (SN-A11Y-001); `jsx-a11y` rules
   reach lint only through `next/core-web-vitals`, which does not check contrast, label association or focus order.
+- **Accessibility tokens and helpers:** `ink.muted` is `#8A8A96` and `line.strong` is `#61616D` in `tailwind.config.ts`;
+  form controls use `border-line-strong` while dividers and cards keep `surface-line`. Field errors go through
+  `components/forms/field-error.tsx` (`FieldError`, `fieldA11y`, `focusFirstInvalid`) — do not hand-roll error
+  paragraphs, or the association this fix added will drift apart again.
 
 ### Configuration names (values never recorded here)
 
@@ -185,9 +194,12 @@ database has not had the latest migrations applied.
 14. **There is no checkout flow.** Payments are R4; `app/`, `components/` and `modules/` contain no cart, checkout or
     payment route. The checkout keyboard pass named in SN-QG-001 §3.5 therefore has no target in R1 and is recorded
     as not applicable in SN-A11Y-001 §3 — do not go looking for the flow, and do not treat its absence as a gap.
-15. **Accessibility findings are recorded in SN-A11Y-001, not fixed.** A11Y-01…A11Y-16 are open with file references
-    and measured fixes. Fixing them is the next code step; the browser run should not start before the four serious
-    ones are closed, or the scan will just re-measure known failures.
+15. **Accessibility findings: A11Y-01…04 fixed, A11Y-05…16 open.** The four serious ones are closed with measured
+    replacements (§9.1 of SN-A11Y-001). The remaining twelve are moderate/minor and still describe the code; a
+    browser run before they are fixed will surface them in axe, which is acceptable, but do not mark P8-6 done with
+    them open unless each is explicitly accepted with a reason.
+16. **Contrast is not checked by CI.** The ratios in SN-A11Y-001 §5 are computed by hand from the tokens; nothing in
+    the pipeline fails if a token regresses. Re-measure with the one-liner in §5 after touching `tailwind.config.ts`.
 
 ---
 

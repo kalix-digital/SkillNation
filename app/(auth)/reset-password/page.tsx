@@ -38,7 +38,7 @@ function ResetForm() {
   return (
     <form onSubmit={onSubmit} className="mt-6 space-y-4">
       <input name="password" type="password" required minLength={8} placeholder="New password" aria-label="New password"
-        className="w-full rounded-xl border border-surface-line bg-surface-raised px-4 py-2.5 text-sm" />
+        className="w-full rounded-xl border border-line-strong bg-surface-raised px-4 py-2.5 text-sm" />
       <p className="text-xs text-ink-muted">At least 8 characters, including a letter and a number.</p>
       {message && <p className="text-sm text-red-400">{message}</p>}
       <button type="submit" className="btn-primary w-full" disabled={state === 'pending'}>

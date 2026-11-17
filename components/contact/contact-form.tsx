@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { FieldError, fieldA11y, focusFirstInvalid } from '../forms/field-error';
 
 type Fields = { name?: string; email?: string; subject?: string; message?: string };
 
@@ -46,6 +47,7 @@ export function ContactForm() {
       setFields(body?.error?.fields ?? {});
       setMessage(body?.error?.message ?? 'Could not send your message. Please try again.');
       setStatus('error');
+      focusFirstInvalid(form, body?.error?.fields ?? {});
     } catch {
       setMessage('Could not send your message. Check your connection and try again.');
       setStatus('error');
@@ -74,29 +76,33 @@ export function ContactForm() {
       <div>
         <label htmlFor="name" className="text-sm font-medium">Full name</label>
         <input id="name" name="name" required minLength={2} maxLength={80}
-          className="mt-2 w-full rounded-xl border border-surface-line bg-surface-raised px-4 py-2.5 text-sm" />
-        {fields.name && <p className="mt-1 text-xs text-red-400">{fields.name}</p>}
+          className="mt-2 w-full rounded-xl border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
+          {...fieldA11y('name', fields.name)} />
+        <FieldError field="name" message={fields.name} />
       </div>
 
       <div>
         <label htmlFor="email" className="text-sm font-medium">Email</label>
         <input id="email" name="email" type="email" required
-          className="mt-2 w-full rounded-xl border border-surface-line bg-surface-raised px-4 py-2.5 text-sm" />
-        {fields.email && <p className="mt-1 text-xs text-red-400">{fields.email}</p>}
+          className="mt-2 w-full rounded-xl border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
+          {...fieldA11y('email', fields.email)} />
+        <FieldError field="email" message={fields.email} />
       </div>
 
       <div>
         <label htmlFor="subject" className="text-sm font-medium">Subject</label>
         <input id="subject" name="subject" required minLength={3} maxLength={120}
-          className="mt-2 w-full rounded-xl border border-surface-line bg-surface-raised px-4 py-2.5 text-sm" />
-        {fields.subject && <p className="mt-1 text-xs text-red-400">{fields.subject}</p>}
+          className="mt-2 w-full rounded-xl border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
+          {...fieldA11y('subject', fields.subject)} />
+        <FieldError field="subject" message={fields.subject} />
       </div>
 
       <div>
         <label htmlFor="message" className="text-sm font-medium">Message</label>
         <textarea id="message" name="message" required minLength={10} maxLength={2000}
-          className="mt-2 min-h-36 w-full rounded-xl border border-surface-line bg-surface-raised px-4 py-2.5 text-sm" />
-        {fields.message && <p className="mt-1 text-xs text-red-400">{fields.message}</p>}
+          className="mt-2 min-h-36 w-full rounded-xl border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
+          {...fieldA11y('message', fields.message)} />
+        <FieldError field="message" message={fields.message} />
       </div>
 
       <div className="flex items-center gap-3">

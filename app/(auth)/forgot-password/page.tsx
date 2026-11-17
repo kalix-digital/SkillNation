@@ -35,7 +35,7 @@ export default function ForgotPasswordPage() {
       ) : (
         <form onSubmit={onSubmit} className="mt-6 space-y-4">
           <input name="email" type="email" required placeholder="you@example.com" aria-label="Email"
-            className="w-full rounded-xl border border-surface-line bg-surface-raised px-4 py-2.5 text-sm" />
+            className="w-full rounded-xl border border-line-strong bg-surface-raised px-4 py-2.5 text-sm" />
           <button type="submit" className="btn-primary w-full" disabled={pending}>
             {pending ? 'Sending…' : 'Send reset link'}
           </button>

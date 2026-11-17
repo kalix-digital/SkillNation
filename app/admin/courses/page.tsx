@@ -101,7 +101,7 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
                       name="action"
                       defaultValue={course.lifecycle === 'published' ? 'unpublish' : 'publish'}
                       aria-label={`Action for ${course.title}`}
-                      className="rounded border border-surface-line bg-surface-raised px-2 py-1 text-xs"
+                      className="rounded border border-line-strong bg-surface-raised px-2 py-1 text-xs"
                     >
                       <option value="publish">publish</option>
                       <option value="unpublish">unpublish</option>
@@ -113,7 +113,7 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
                       minLength={3}
                       placeholder="Reason"
                       aria-label={`Reason for ${course.title}`}
-                      className="w-28 rounded border border-surface-line bg-surface-raised px-2 py-1 text-xs"
+                      className="w-28 rounded border border-line-strong bg-surface-raised px-2 py-1 text-xs"
                     />
                     <button type="submit" className="btn-ghost !px-3 !py-1 text-xs">
                       Apply

@@ -64,13 +64,13 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
           defaultValue={search}
           placeholder="Search courses…"
           aria-label="Search courses"
-          className="w-full rounded-full border border-surface-line bg-surface-raised px-4 py-2.5 text-sm text-ink-primary placeholder:text-ink-muted"
+          className="w-full rounded-full border border-line-strong bg-surface-raised px-4 py-2.5 text-sm text-ink-primary placeholder:text-ink-muted"
         />
         <select
           name="price"
           defaultValue={price}
           aria-label="Price"
-          className="rounded-full border border-surface-line bg-surface-raised px-4 py-2.5 text-sm"
+          className="rounded-full border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
         >
           <option value="all">All prices</option>
           <option value="free">Free</option>
@@ -80,7 +80,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
           name="sort"
           defaultValue={sort}
           aria-label="Sort"
-          className="rounded-full border border-surface-line bg-surface-raised px-4 py-2.5 text-sm"
+          className="rounded-full border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
         >
           <option value="newest">Newest</option>
           <option value="popular">Popular</option>

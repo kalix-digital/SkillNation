@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import type { LessonKind } from '@/modules/authoring/domain/authoring';
 
-const FIELD = 'mt-1 w-full rounded border border-surface-line bg-surface-raised px-3 py-2 text-sm';
+const FIELD = 'mt-1 w-full rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm';
 const LABEL = 'text-xs font-medium text-ink-secondary';
 
 const TYPES: LessonKind[] = ['video', 'text', 'image', 'resource'];

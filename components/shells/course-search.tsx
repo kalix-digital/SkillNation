@@ -25,7 +25,7 @@ export function CourseSearch({ className = '' }: { className?: string }) {
         value={value}
         onChange={(event) => setValue(event.target.value)}
         placeholder="Search courses"
-        className="w-full rounded-full border border-surface-line bg-surface-base px-4 py-2 text-sm text-ink-primary placeholder:text-ink-muted"
+        className="w-full rounded-full border border-line-strong bg-surface-base px-4 py-2 text-sm text-ink-primary placeholder:text-ink-muted"
       />
     </form>
   );

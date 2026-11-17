@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-A11Y-001 |
 | Title | Accessibility, Responsive and Performance Evidence |
-| Version | 0.1 |
+| Version | 0.2 |
 | Status | Draft — browser evidence pending |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -85,10 +85,10 @@ it or proves it moot.
 
 | ID | Finding | SC | Where | Fix |
 |---|---|---|---|---|
-| A11Y-01 | Muted text is below 4.5:1. `--ink-muted` (#6E6E7A) is **3.93:1** on `surface-base` and **3.70:1** on `surface-raised`. Used for 54 elements in 29 files at 11–14 px: password hint, "Last updated", card meta, placeholders, char counter, timestamps. | 1.4.3 | `tailwind.config.ts` (ink.muted); e.g. [register-form.tsx:70](../../components/auth/register-form.tsx#L70), [static-page.tsx:14](../../components/site/static-page.tsx#L14) | Raise `ink.muted` to `#8A8A96` → **5.46:1** on raised, 5.79:1 on base. Keep `ink.secondary` as the mid tone. |
-| A11Y-02 | Control borders are invisible to low vision. `--surface-line` (#26262F) on `surface-raised` is **1.24:1**, and the input fill differs from the page by ~1.06:1, so an input has no perceivable boundary. | 1.4.11 | `tailwind.config.ts` (surface.line); inputs throughout, e.g. [login-form.tsx:45](../../components/auth/login-form.tsx#L45) | Add a `line-strong` token (≈`#61616D`, **3.05:1** on raised) for form-control borders and keep `surface.line` for dividers. |
-| A11Y-03 | Category card body text fails contrast: `text-white/80` at 14 px measures **3.85:1** on the `code` gradient and **4.04:1** on `growth` where the text sits (card bottom = gradient end). Titles pass (5.18–8.98:1 at 18 px semibold). | 1.4.3 | [page.tsx:88](../../app/%28public%29/page.tsx#L88) | Use solid white (or `text-white/90` at ≥4.5:1 readback) for the description, or darken the gradient end stops. |
-| A11Y-04 | Form errors are never associated with their field. There is **no `aria-describedby` and no `aria-invalid` anywhere** in `app/` or `components/`. `FieldError` renders a bare `<p>`; the field keeps focusing as though valid, and a screen reader reads the label but not the reason. | 3.3.1, 4.1.3 | [form-shell.tsx:29](../../components/auth/form-shell.tsx#L29); used by login, register, contact, profile, password forms | Give each error an `id`, set `aria-describedby` and `aria-invalid` on the control, and move focus to the first invalid field (or an error summary) on submit failure. |
+| A11Y-01 | **Fixed** (§9). Muted text is below 4.5:1. `--ink-muted` (#6E6E7A) is **3.93:1** on `surface-base` and **3.70:1** on `surface-raised`. Used for 54 elements in 29 files at 11–14 px: password hint, "Last updated", card meta, placeholders, char counter, timestamps. | 1.4.3 | `tailwind.config.ts` (ink.muted); e.g. [register-form.tsx:70](../../components/auth/register-form.tsx#L70), [static-page.tsx:14](../../components/site/static-page.tsx#L14) | Raise `ink.muted` to `#8A8A96` → **5.46:1** on raised, 5.79:1 on base. Keep `ink.secondary` as the mid tone. |
+| A11Y-02 | **Fixed** (§9). Control borders are invisible to low vision. `--surface-line` (#26262F) on `surface-raised` is **1.24:1**, and the input fill differs from the page by ~1.06:1, so an input has no perceivable boundary. | 1.4.11 | `tailwind.config.ts` (surface.line); inputs throughout, e.g. [login-form.tsx:45](../../components/auth/login-form.tsx#L45) | Add a `line-strong` token (≈`#61616D`, **3.05:1** on raised) for form-control borders and keep `surface.line` for dividers. |
+| A11Y-03 | **Fixed** (§9). Category card body text fails contrast: `text-white/80` at 14 px measures **3.85:1** on the `code` gradient and **4.04:1** on `growth` where the text sits (card bottom = gradient end). Titles pass (5.18–8.98:1 at 18 px semibold). | 1.4.3 | [page.tsx:88](../../app/%28public%29/page.tsx#L88) | Use solid white (or `text-white/90` at ≥4.5:1 readback) for the description, or darken the gradient end stops. |
+| A11Y-04 | **Fixed** (§9). Form errors are never associated with their field. There is **no `aria-describedby` and no `aria-invalid` anywhere** in `app/` or `components/`. `FieldError` renders a bare `<p>`; the field keeps focusing as though valid, and a screen reader reads the label but not the reason. | 3.3.1, 4.1.3 | [form-shell.tsx:29](../../components/auth/form-shell.tsx#L29); used by login, register, contact, profile, password forms | Give each error an `id`, set `aria-describedby` and `aria-invalid` on the control, and move focus to the first invalid field (or an error summary) on submit failure. |
 
 ### 4.2 Moderate
 
@@ -141,27 +141,33 @@ browser does.
 | ink-primary on surface-raised | 17.11 | 4.5 | Pass |
 | ink-secondary on surface-base | 7.74 | 4.5 | Pass |
 | ink-secondary on surface-raised | 7.30 | 4.5 | Pass |
-| **ink-muted on surface-base** | **3.93** | 4.5 | **Fail** (A11Y-01) |
-| **ink-muted on surface-raised** | **3.70** | 4.5 | **Fail** (A11Y-01) |
-| **placeholder ink-muted on raised input** | **3.70** | 4.5 | **Fail** (A11Y-01) |
+| ink-muted on surface-base (`#8A8A96`) | 5.79 (was 3.93) | 4.5 | Pass — A11Y-01 fixed |
+| ink-muted on surface-raised (`#8A8A96`) | 5.46 (was 3.70) | 4.5 | Pass — A11Y-01 fixed |
+| placeholder ink-muted on raised input | 5.46 (was 3.70) | 4.5 | Pass — A11Y-01 fixed |
 | ember-from as text on surface-raised | 7.94 | 4.5 | Pass |
 | violet-accent headline on surface-base | 7.26 | 4.5 | Pass |
 | red-400 error text on surface-raised | 6.74 | 4.5 | Pass |
 | btn-primary label on ember gradient (start → end) | 8.42 → 6.33 | 4.5 | Pass |
-| **input border surface-line on surface-raised** | **1.24** | 3 | **Fail** (A11Y-02) |
+| input border `line-strong` on surface-raised (`#61616D`) | 3.05 (was 1.24) | 3 | Pass — A11Y-02 fixed |
+| input border `line-strong` on surface-base | 3.23 | 3 | Pass — A11Y-02 fixed |
 | focus ring ember-from on surface-raised | 7.94 | 3 | Pass |
 
 Category cards, measured at the text position (gradient end) and at the gradient start:
 
-| Card | Title (white, 18 px semibold, 3:1) | Body (`white/80`, 14 px, 4.5:1) |
-|---|---|---|
-| design | 3.09 → 6.34 pass | 2.44 → 4.53 **fails at start** |
-| code | 2.60 → 5.18 pass at text position | 2.14 → **3.85 fail** (A11Y-03) |
-| growth | 1.79 → 5.36 pass at text position | 1.57 → **4.04 fail** (A11Y-03) |
-| practical | 4.23 → 8.98 pass | 3.29 → 6.28 pass at text position |
+| Card | Title and body (solid white) at gradient start → text position |
+|---|---|
+| design | 3.09 → 6.34 |
+| code | 2.60 → 5.18 |
+| growth | 1.79 → 5.36 |
+| practical | 4.23 → 8.98 |
 
-Candidate replacements, measured: `ink.muted = #8A8A96` (5.46 on raised, 5.79 on base); `line.strong = #61616D`
-(3.05 on raised, 3.23 on base). Both are the smallest changes that clear their threshold.
+Text sits at the card bottom, i.e. the gradient end, so the right-hand figure is the one that applies; all four clear
+4.5:1 there. Before the fix the body used `white/80` and measured 3.85 (code) and 4.04 (growth) at the same position,
+and 4.53 on design — which is why the description is now solid white rather than a lighter tone: at 90% opacity the
+code gradient still measured 4.48:1.
+
+Applied replacements: `ink.muted = #8A8A96` (5.46 on raised, 5.79 on base); `line.strong = #61616D` (3.05 on raised,
+3.23 on base). Both were the smallest changes that clear their threshold, and both are in `tailwind.config.ts`.
 
 Reproduce with:
 
@@ -270,5 +276,32 @@ P8-6 can be marked `DONE` when all of the following are recorded in §7:
 6. Every A11Y finding in §4 is either fixed with a re-run recorded, or explicitly accepted with a reason and a
    follow-up step id.
 
-Findings A11Y-01 to A11Y-04 are code changes, not test results: they should be fixed before the browser run so the
-scan is not measuring known failures.
+Findings A11Y-01 to A11Y-04 were code changes, not test results: they are now fixed (§9) so the scan is not measuring
+known failures. A11Y-05 to A11Y-16 remain open and must be either fixed or explicitly accepted before P8-6 closes.
+
+---
+
+## 9. RESOLUTION LOG
+
+### 9.1 A11Y-01 to A11Y-04 — fixed in `1d9d637`
+
+| ID | Change | Files | Re-measured |
+|---|---|---|---|
+| A11Y-01 | `ink.muted` `#6E6E7A` → `#8A8A96`. Every `text-ink-muted` use (54 elements) and every `placeholder:text-ink-muted` inherits the new value; `ink.secondary` is untouched. | `tailwind.config.ts` | 5.46:1 on raised, 5.79:1 on base (was 3.70 / 3.93) |
+| A11Y-02 | New `line.strong` token `#61616D`, applied as `border-line-strong` on all 33 form controls (inputs, selects, textareas) across the auth, profile, contact, catalogue, admin and audit surfaces. `surface.line` remains for dividers, card outlines and focus-neutral borders. | `tailwind.config.ts` plus 16 route/component files | 3.05:1 on raised, 3.23:1 on base (was 1.24:1) |
+| A11Y-03 | Category-card description `text-white/80` → `text-white`. `white/90` was measured first and rejected: 4.48:1 on the `code` gradient, under the 4.5 threshold. | `app/(public)/page.tsx` | 5.18–8.98:1 at the text position (was 3.85 / 4.04) |
+| A11Y-04 | New `components/forms/field-error.tsx`: `FieldError` takes the field name and emits `id="{field}-error"`, `fieldA11y()` returns `aria-invalid` + `aria-describedby` for a control with an error, and `focusFirstInvalid()` moves focus to the first rejected control after a failed submit. Applied to login (email, password), register (displayName, email, password — the password hint is also referenced through `aria-describedby`), contact (name, email, subject, message) and profile (displayName, bio, locale). `FieldError` is no longer exported from `form-shell.tsx`. | `components/forms/field-error.tsx` (new), login/register/contact/profile forms, `components/auth/form-shell.tsx` | 12 controls now expose `aria-invalid` and `aria-describedby` when invalid (was 0) |
+
+Verified after the change: `tsc --noEmit` exit 0, `npm run lint` 0 errors (same 5 pre-existing warnings),
+`npm run build` exit 0, `npm test` 207/207 passing. The compiled stylesheet contains `rgb(138 138 150)` and
+`rgb(97 97 109)`, confirming Tailwind emitted both tokens rather than silently dropping an unknown class.
+
+Not verified: none of this was rendered. The re-measured ratios are computed from the token values, not sampled from
+a screen, and the `aria-describedby` wiring has not been exercised with a screen reader — that is what the browser
+run in §6 exists to confirm.
+
+### 9.2 Still open
+
+A11Y-05 to A11Y-16 (§4.2, §4.3). They are independent of the four fixed above; the next step is to close the
+moderate ones (status announcements, dialog focus management, the avatar menu's ARIA pattern, media titles and the
+skipped heading level) and then run §6.

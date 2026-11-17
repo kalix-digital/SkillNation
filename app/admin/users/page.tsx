@@ -38,7 +38,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
           defaultValue={search}
           placeholder="Email, name or account ID"
           aria-label="Search users"
-          className="w-full rounded-full border border-surface-line bg-surface-raised px-4 py-2.5 text-sm"
+          className="w-full rounded-full border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
         />
         <button className="btn-primary !py-2.5" type="submit">
           Search
@@ -75,7 +75,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
                       name="status"
                       defaultValue={user.status}
                       aria-label={`Status for ${user.email}`}
-                      className="rounded border border-surface-line bg-surface-raised px-2 py-1 text-xs"
+                      className="rounded border border-line-strong bg-surface-raised px-2 py-1 text-xs"
                     >
                       <option value="active">active</option>
                       <option value="suspended">suspended</option>
@@ -87,7 +87,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
                       minLength={3}
                       placeholder="Reason"
                       aria-label={`Reason for ${user.email}`}
-                      className="w-32 rounded border border-surface-line bg-surface-raised px-2 py-1 text-xs"
+                      className="w-32 rounded border border-line-strong bg-surface-raised px-2 py-1 text-xs"
                     />
                     <button type="submit" className="btn-ghost !px-3 !py-1 text-xs">
                       Save

@@ -30,14 +30,14 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: S
           defaultValue={action}
           placeholder="Action (e.g. course.publish)"
           aria-label="Filter by action"
-          className="rounded border border-surface-line bg-surface-raised px-3 py-2 text-sm"
+          className="rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm"
         />
         <input
           name="targetType"
           defaultValue={targetType}
           placeholder="Target type (course, account, category)"
           aria-label="Filter by target type"
-          className="rounded border border-surface-line bg-surface-raised px-3 py-2 text-sm"
+          className="rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm"
         />
         <button type="submit" className="btn-primary !py-2.5">
           Filter

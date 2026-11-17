@@ -19,7 +19,10 @@ const config: Config = {
         ink: {
           primary: '#F5F5F7',
           secondary: '#A1A1AE',
-          muted: '#6E6E7A',
+          muted: '#8A8A96',
+        },
+        line: {
+          strong: '#61616D',
         },
         ember: {
           from: '#FF8A3D',

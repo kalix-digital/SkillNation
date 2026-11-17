@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { FieldError } from './form-shell';
+import { FieldError, fieldA11y, focusFirstInvalid } from '../forms/field-error';
 
 type ErrorBody = { error?: { message?: string; fields?: Record<string, string>; code?: string } };
 
@@ -14,6 +14,7 @@ export function LoginForm() {
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const formElement = event.currentTarget;
     setPending(true);
     setMessage(null);
     setFields({});
@@ -35,6 +36,7 @@ export function LoginForm() {
     setMessage(body.error?.message ?? 'Unable to sign in.');
     setFields(body.error?.fields ?? {});
     setPending(false);
+    focusFirstInvalid(formElement, body.error?.fields ?? {});
   }
 
   return (
@@ -42,14 +44,16 @@ export function LoginForm() {
       <div>
         <label className="block text-sm text-ink-secondary" htmlFor="email">Email</label>
         <input id="email" name="email" type="email" autoComplete="email" required
-          className="mt-1 w-full rounded-xl border border-surface-line bg-surface-raised px-4 py-2.5 text-sm" />
-        <FieldError message={fields.email} />
+          className="mt-1 w-full rounded-xl border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
+          {...fieldA11y('email', fields.email)} />
+        <FieldError field="email" message={fields.email} />
       </div>
       <div>
         <label className="block text-sm text-ink-secondary" htmlFor="password">Password</label>
         <input id="password" name="password" type="password" autoComplete="current-password" required
-          className="mt-1 w-full rounded-xl border border-surface-line bg-surface-raised px-4 py-2.5 text-sm" />
-        <FieldError message={fields.password} />
+          className="mt-1 w-full rounded-xl border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
+          {...fieldA11y('password', fields.password)} />
+        <FieldError field="password" message={fields.password} />
       </div>
       {message && <p className="text-sm text-red-400">{message}</p>}
       <button type="submit" className="btn-primary w-full" disabled={pending}>

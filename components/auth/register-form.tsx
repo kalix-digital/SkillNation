@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { FieldError } from './form-shell';
+import { FieldError, fieldA11y, focusFirstInvalid } from '../forms/field-error';
 
 type ErrorBody = { error?: { message?: string; fields?: Record<string, string> } };
 
@@ -13,6 +13,7 @@ export function RegisterForm() {
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const formElement = event.currentTarget;
     setPending(true);
     setMessage(null);
     setFields({});
@@ -38,6 +39,7 @@ export function RegisterForm() {
     setMessage(body.error?.message ?? 'Unable to create your account.');
     setFields(body.error?.fields ?? {});
     setPending(false);
+    focusFirstInvalid(formElement, body.error?.fields ?? {});
   }
 
   if (done) {
@@ -54,21 +56,27 @@ export function RegisterForm() {
       <div>
         <label className="block text-sm text-ink-secondary" htmlFor="displayName">Full name</label>
         <input id="displayName" name="displayName" autoComplete="name" required minLength={2} maxLength={80}
-          className="mt-1 w-full rounded-xl border border-surface-line bg-surface-raised px-4 py-2.5 text-sm" />
-        <FieldError message={fields.displayName} />
+          className="mt-1 w-full rounded-xl border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
+          {...fieldA11y('displayName', fields.displayName)} />
+        <FieldError field="displayName" message={fields.displayName} />
       </div>
       <div>
         <label className="block text-sm text-ink-secondary" htmlFor="email">Email</label>
         <input id="email" name="email" type="email" autoComplete="email" required
-          className="mt-1 w-full rounded-xl border border-surface-line bg-surface-raised px-4 py-2.5 text-sm" />
-        <FieldError message={fields.email} />
+          className="mt-1 w-full rounded-xl border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
+          {...fieldA11y('email', fields.email)} />
+        <FieldError field="email" message={fields.email} />
       </div>
       <div>
         <label className="block text-sm text-ink-secondary" htmlFor="password">Password</label>
         <input id="password" name="password" type="password" autoComplete="new-password" required minLength={8}
-          className="mt-1 w-full rounded-xl border border-surface-line bg-surface-raised px-4 py-2.5 text-sm" />
-        <p className="mt-1 text-xs text-ink-muted">At least 8 characters, including a letter and a number.</p>
-        <FieldError message={fields.password} />
+          className="mt-1 w-full rounded-xl border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
+          aria-invalid={fields.password ? true : undefined}
+          aria-describedby={fields.password ? 'password-hint password-error' : 'password-hint'} />
+        <p id="password-hint" className="mt-1 text-xs text-ink-muted">
+          At least 8 characters, including a letter and a number.
+        </p>
+        <FieldError field="password" message={fields.password} />
       </div>
       {message && <p className="text-sm text-red-400">{message}</p>}
       <button type="submit" className="btn-primary w-full" disabled={pending}>
