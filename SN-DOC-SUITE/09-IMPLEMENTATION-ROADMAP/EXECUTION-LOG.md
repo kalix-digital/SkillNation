@@ -258,7 +258,7 @@ Entry template:
   no Postgres harness exists in this environment.
 
 ### 2026-11-17 — Secret scanning in CI (P8-7)
-- Commit: `5d02397`
+- Commit: `97d2232`
 - Change: added the secret-scan gate the Security stage of SN-CICD-001 §2 names ("secret scan", §5 "secrets in
   diff: 0").
   - New `Security — secret scan` job in `.github/workflows/ci.yml`. It checks out with `fetch-depth: 0` and runs
