@@ -1,0 +1,105 @@
+# Execution Log
+
+Append-only. Newest entries go at the bottom. Every entry names the roadmap step(s), the commit, what changed and how
+it was verified. Never edit or delete a past entry; correct it with a new entry.
+
+Entry template:
+
+```
+### YYYY-MM-DD — Pn-x Step name
+- Commit: `<sha>` (pushed to main)
+- Change: one or two sentences, user-visible behaviour.
+- Verified: exact commands and results.
+- Notes: caveats, follow-ups, blockers discovered.
+```
+
+---
+
+### 2026-11-16 — Staff console foundation (P6-1..P6-3)
+- Commit: `09fc1a8`
+- Change: staff console for users, courses, taxonomy and audit added behind role checks.
+- Verified: `npm run build`; local migration run.
+- Notes: platform-owned authoring only at this point.
+
+### 2026-11-16 — Admin status and audit corrections (P6-2)
+- Commit: `8faba14`, `8f38438`
+- Change: status changes return the real account row; audit history survives staff deletion.
+- Verified: build + database harness.
+
+### 2026-11-16 — Postgres URL compatibility (P0-2)
+- Commit: `bf46cc8`
+- Change: accept the integration's `POSTGRES_URL` when `DATABASE_URL` is absent.
+- Verified: build; hosted connection test.
+
+### 2026-11-16 — Platform course authoring (P6-4)
+- Commit: `1ef0e7f`
+- Change: staff can create courses, chapters and lessons with ordering and publish/unpublish.
+- Verified: `npm run build`; migrations applied and RLS suite green.
+
+### 2026-11-16 — TLS for hosted Postgres (P0-2)
+- Commit: `d3a005a`
+- Change: connect over TLS regardless of `sslmode` in the connection string.
+- Verified: hosted connection established.
+
+### 2026-11-16 — Notification outbox (P7-1, P7-2, P7-3)
+- Commit: `50e8ac3`
+- Change: enrolment receipt queued in the enrolment transaction; worker claims, retries with backoff and
+  dead-letters after five attempts.
+- Verified: migrations + RLS tests; build.
+
+### 2026-11-16 — Notification UI (P7-4)
+- Commit: `c7098fe`
+- Change: in-app notices with unread count, bell and dashboard list.
+- Verified: build.
+
+### 2026-11-16 — Identity hardening and account self-service (P1-2, P1-3, P1-5)
+- Commit: `65b8fbe`
+- Change: suspended/deactivated accounts refused everywhere, auth attempts rate limited, learner data export and
+  profile password change.
+- Verified: migrations + RLS tests; build.
+
+### 2026-11-16 — Export atomicity, bounded rate limits, admin reporting (P1-5, P6-5)
+- Commit: `84db9be`
+- Change: 24-hour export window reserved atomically; expired rate-limit windows deleted; admin overview shows
+  registrations, enrolments and completions for 7/30 days.
+- Verified: `tsc --noEmit`; `npm run build`; `verify_local.py` green (all migrations + RLS smoke).
+
+### 2026-11-16 — Learner-initiated deactivation (P1-5)
+- Commit: `efac9bd`
+- Change: `POST /api/v1/me/deactivate` cancels active enrolments, audits, revokes the session and clears the cookie;
+  profile gains a confirmation action. Records retained per BR-105.
+- Verified: `tsc --noEmit`; build; `verify_local.py` green.
+
+### 2026-11-16 — Public pages, contact and SEO (P2-3, P2-4, P2-6)
+- Commit: `f55ac6c`
+- Change: about, contact, help, terms, privacy and refunds pages with content records and visible last-updated
+  dates; contact API with validation, honeypot and IP rate limit; metadata, canonical/OG, robots and dynamic sitemap.
+- Verified: `tsc --noEmit`; build; pages served 200 with headers in a production server.
+- Notes: contact delivery needs `SUPPORT_EMAIL` + `RESEND_API_KEY` (P2-5 still partial).
+
+### 2026-11-17 — Lesson delivery hardening (P4-3, P4-4, P8-1, P8-2)
+- Commit: `c619976`
+- Change: global security headers with production-only HSTS and frame denial; privacy-enhanced YouTube host;
+  240/min lesson limit across payload, player page and progress writes.
+- Verified: `tsc --noEmit`; build; production `curl -I` showed CSP, nosniff, DENY and HSTS; static page 200.
+- Notes: CSP keeps `'unsafe-inline'` for Next hydration; a nonce policy is a follow-up.
+
+### 2026-11-17 — Email-verification gate (P1-4, P4-2)
+- Commit: `43d56e5`
+- Change: unverified accounts cannot enrol or open lessons — enforced in the API, the player page and the database
+  (`identity.email_verified`, `can_read_lesson`, `enrol_free`). Resend action with cooldown added to the dashboard,
+  enrol button and lesson page.
+- Verified: `tsc --noEmit`; build; `verify_local.py` green including new gate assertions both ways.
+- Notes: staff/owner authoring access unchanged.
+
+### 2026-11-17 — Verification UI simplification (P1-4)
+- Commit: `ed92ba1`
+- Change: single-use notice component inlined; enrol button error state collapsed. Gate behaviour unchanged.
+- Verified: `tsc --noEmit`; build.
+
+### 2026-11-17 — CI pipeline (P0-3)
+- Commit: `b169bc6`
+- Change: `.github/workflows/ci.yml` runs typecheck, production build, dependency audit (critical) and the Postgres
+  migration/RLS suite on pull requests and pushes to `main`; actions pinned to commit SHAs.
+- Verified: all four commands run locally with exit 0; workflow YAML parsed.
+- Notes: lint stage absent (P0-4); one high advisory tolerated (P8-4); hosted run of the workflow not observed.

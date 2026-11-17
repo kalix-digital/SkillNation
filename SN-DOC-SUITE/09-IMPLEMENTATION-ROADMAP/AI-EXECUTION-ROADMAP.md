@@ -1,0 +1,353 @@
+# SkillNation — AI Execution Roadmap
+
+| Field | Value |
+|---|---|
+| Title | AI Execution Roadmap (living document) |
+| Authority | Operational plan. It never overrides a specification. |
+| Related | SN-IMP-001 (scope), SN-REL-001 (releases), SN-DOD-001 (ready/done), SN-QG-001 (gates), SN-RTM-001 (traceability) |
+| Updated | 2026-11-17 |
+| Owner | Whoever is executing — human or AI |
+
+---
+
+## 1. WHAT THIS IS
+
+This is the single place where **execution state** lives. A new engineer or AI with no context can read this file
+plus [RESUME-STATE](RESUME-STATE.md) and continue the build without asking anyone what happened.
+
+It answers four questions at every moment:
+
+1. What has been built, and what is the evidence?
+2. What is being built right now?
+3. What is next, and what exactly makes it "done"?
+4. What is blocked, on whom, and why?
+
+It is **not** a specification. Behaviour is defined by the documents in `SN-DOC-SUITE/`; this file only records
+what has been implemented against them. If code and spec disagree, the spec wins and the code is a defect.
+
+---
+
+## 2. READ ORDER FOR A NEW AGENT
+
+1. `RESUME-STATE.md` — current position, environment facts, blockers, last verification.
+2. This file, section 3 (protocol) then the active phase.
+3. The specification that owns the step (named in the step's **Authority** column).
+4. `git log --oneline -12` and `git status` — confirm the tree matches what RESUME-STATE claims.
+
+Do not start coding before step 4. A mismatch between the claim and the tree is itself the first task.
+
+---
+
+## 3. HOW TO UPDATE THIS ROADMAP
+
+### 3.1 Status vocabulary (use exactly these words)
+
+| Status | Meaning |
+|---|---|
+| `DONE` | Implemented **and** verified. Evidence is filled in. |
+| `IN PROGRESS` | Someone is actively working on it. Only one step should normally hold this. |
+| `PARTIAL` | Part of the outcome works; the gap is written in the Notes column. Never leave this vague. |
+| `TODO` | Ready to start; no blocker. |
+| `BLOCKED` | Cannot proceed without a human action, credential or decision. Name the blocker and owner. |
+| `DEFERRED-Rn` | Deliberately belongs to a later release (`Rn`). Do not build it early. |
+| `NOT STARTED` | Phase-level only: no step in the phase has begun. |
+
+### 3.2 The update contract (mandatory, every time)
+
+A step's status changes **only** in the same commit as the work that justifies it. One commit must contain:
+
+1. The code/migration/doc change.
+2. The step row updated here (status + evidence).
+3. A new entry in [EXECUTION-LOG](EXECUTION-LOG.md).
+4. `RESUME-STATE.md` refreshed if the current position or blockers changed.
+
+If a step cannot be finished, leave it `IN PROGRESS` and write a **State** paragraph in `RESUME-STATE.md`:
+what is done, what is left, the exact failing command and its output, and the next command to run. That paragraph is
+the handoff. An agent that stops mid-step must not leave the repo without it.
+
+### 3.3 Evidence rule
+
+`DONE` requires reproducible evidence, not assertion. Acceptable evidence:
+
+- a commit SHA plus the command(s) run and their result (for example `npm run typecheck` → 0);
+- a migration file plus a green `supabase/tests/verify_local.py` run;
+- a production response inspected with `curl -I` showing the header;
+- for human-only checks (content, visual review), the date and who performed it.
+
+"Looks fine" is not evidence.
+
+### 3.4 Adding, splitting and re-ordering
+
+- Work discovered mid-step that is out of scope becomes a **new step** with the next free ID in its phase. Do not
+  widen the current step.
+- If a step is too large, split it (`P4-2a`, `P4-2b`) and note the split in the log.
+- Never delete a completed step. History is the transparency guarantee.
+- Never renumber phases; IDs are referenced by commits and logs.
+
+---
+
+## 4. NON-NEGOTIABLE RULES
+
+1. **Specs are authoritative.** No behaviour ships that `SN-DOC-SUITE` does not define. If the spec is silent,
+   raise it as a decision (DECISION-REGISTER) rather than inventing behaviour.
+2. **No secrets** in code, logs, commits or chat. `.env*` files are never read by tools; configuration names are
+   listed in `RESUME-STATE.md` and `.env.example`.
+3. **Verify before claiming.** Run the commands in section 6 relevant to the change. Report failures as failures.
+4. **One step per commit** where practical; commit messages stay specific, authored as the repository owner with no
+   AI attribution footer.
+5. **Do not commit** `artifacts/`, `.next/`, `node_modules/` or any generated output.
+6. **Do not deploy, publish, force-push or apply production migrations** without explicit instruction.
+7. **Update the docs with the code.** If behaviour changes, the owning spec, API spec or database design changes in
+   the same commit (SN-DOD-001 §3.4).
+
+---
+
+## 5. PHASE MAP
+
+| Phase | Theme | Release | State |
+|---|---|---|---|
+| [P0](#p0--foundation) | Foundation, database, CI | R1 | DONE except lint |
+| [P1](#p1--identity-and-accounts) | Identity, sessions, account lifecycle | R1 | DONE except auth mail config |
+| [P2](#p2--public-site-and-seo) | Public site, static pages, SEO, contact | R1 | DONE except inbox routing |
+| [P3](#p3--catalogue) | Catalogue, search, course detail | R1 | DONE except search rate limit |
+| [P4](#p4--curriculum-and-delivery) | Lessons, player, gating | R1 | DONE for free content |
+| [P5](#p5--enrolment-and-progress) | Enrolment, entitlements, progress | R1 | DONE for free courses |
+| [P6](#p6--administration) | Staff console, authoring, reporting | R1 | DONE for platform courses |
+| [P7](#p7--notifications-and-email) | Outbox, in-app notices, email | R1 | PARTIAL — provider config and bounce handling open |
+| [P8](#p8--hardening-and-quality-gates) | Security, tests, gates | R1 | PARTIAL — lint, tests, a11y/perf evidence open |
+| [P9](#p9--release-1-launch-readiness) | Deployment, acceptance, content | R1 | BLOCKED on human configuration |
+| [P10](#p10--release-2-instructor-marketplace) | Instructor marketplace, uploads, CMS | R2 | DEFERRED-R2 |
+| [P11](#p11--release-3-payments-and-finance) | Payments, ledger, payouts | R3 | DEFERRED-R3 |
+| [P12](#p12--release-4-engagement) | Referrals, reviews, certificates, quizzes, ads | R4 | DEFERRED-R4 |
+| [P13](#p13--release-5-growth) | Corporate, subscriptions, mobile | R5 | DEFERRED-R5 |
+
+---
+
+## 6. VERIFICATION COMMANDS
+
+Run the smallest set that covers the change; the phase rows say which.
+
+| Check | Command | Passing means |
+|---|---|---|
+| Install | `npm ci` | Lockfile installs cleanly |
+| Typecheck | `npm run typecheck` | exit 0, zero errors |
+| Build | `npm run build` | exit 0, all routes compile |
+| Dependency audit | `npm audit --audit-level=critical` | exit 0 (high advisories are reported, not blocking, until the follow-up in P8-4) |
+| Database + RLS | `SN_PGDATA=/tmp/pgdata-<name> python supabase/tests/verify_local.py` | every migration applies, `rls_smoke.sql` prints `RLS smoke test passed` |
+| Production headers | `npm run build && npx next start -p <port>` then `curl -sI http://127.0.0.1:<port>/help` | CSP, nosniff, DENY, HSTS present |
+| Development preview | `npx next dev -p <port>` then `curl -sI http://127.0.0.1:<port>/help` | no `frame-ancestors`, no `X-Frame-Options` (preview panel must be able to frame) |
+
+The database harness needs `pgserver`:
+
+```bash
+python3 -m venv /tmp/pgvenv
+/tmp/pgvenv/bin/pip install pgserver
+SN_PGDATA=/tmp/pgdata-local /tmp/pgvenv/bin/python supabase/tests/verify_local.py
+```
+
+There is deliberately **no lint command** yet: `next lint` is not configured (see P0-4). Do not report "lint clean".
+
+---
+
+## 7. PHASES
+
+### P0 — Foundation
+
+| ID | Step | Authority | Done when | Status | Evidence |
+|---|---|---|---|---|---|
+| P0-1 | Repository, Next.js App Router, TypeScript, Tailwind, server-side Postgres access | SN-SDD-001, SN-ADR-013 | `npm run build` succeeds; structure follows `modules/<name>/{domain,ports,adapters,application}` | DONE | build exit 0 |
+| P0-2 | Database baseline, sequential migrations, local migration + RLS harness | SN-DBD-001, SN-DOD-001 §3.5 | `supabase/tests/verify_local.py` applies every migration and passes `rls_smoke.sql` | DONE | `verify_local` exit 0; latest migration `20261117130000_email_verification_gate.sql` |
+| P0-3 | CI pipeline: typecheck, build, dependency audit, RLS suite | SN-CICD-001 §2, SN-SEC-010 | `.github/workflows/ci.yml` exists; all four commands pass locally; actions pinned to SHAs | DONE | `b169bc6`; local runs exit 0 |
+| P0-4 | Lint and formatting stage | SN-CICD-001 §2, §5 | `npm run lint` runs and exits 0; wired into CI | TODO | `next lint` is unusable in this setup; requires an ESLint configuration decision |
+
+### P1 — Identity and accounts
+
+| ID | Step | Authority | Done when | Status | Evidence |
+|---|---|---|---|---|---|
+| P1-1 | Registration, email verification, login, password reset, logout through the auth provider | SN-MOD-002, SN-API-001 §3.1 | All five flows work against the provider; neutral responses on lookup endpoints | DONE | auth routes under `app/api/v1/auth/`; earlier commits |
+| P1-2 | Session cookie, actor resolution, suspended/deactivated refusal everywhere | SN-FR-017, SN-SEC-005 | Non-active accounts get 401/403 on every authenticated route | DONE | `65b8fbe` |
+| P1-3 | Profile view/update, display name, password change that revokes other sessions | SN-FS-SM, SN-FR-016 | Profile page and API work; password change revokes sessions | DONE | `65b8fbe` |
+| P1-4 | Email-verification gate for protected actions | PRD US-02, SN-MOD-002 s2 | Unverified account cannot enrol or open lessons, in API, page and database; resend action works | DONE | `43d56e5`; RLS test cases in `rls_smoke.sql` |
+| P1-5 | Account deactivation (self-service) and data export | SN-FS-SM-F12, SN-FS-SM-F13, BR-105 | Deactivation cancels active enrolments, audits, revokes session; export is atomic per 24 h | DONE | `84db9be`, `efac9bd` |
+| P1-6 | Auth mailer configuration (verification and reset delivery) | SN-FS-OTH-001 s7, SN-NFR-015 | Verification email arrives within 2 minutes in staging | BLOCKED | Needs Supabase SMTP and app URL — see P9-3 |
+
+### P2 — Public site and SEO
+
+| ID | Step | Authority | Done when | Status | Evidence |
+|---|---|---|---|---|---|
+| P2-1 | Public shell: header, navigation, footer, notification bell | SN-UIS-001 s2.1 | Shared public layout renders on all public pages | DONE | `app/(public)/layout.tsx` |
+| P2-2 | Home page: value proposition, categories, featured courses | SN-UIS-001 s3.1 | Renders published data only, resilient to empty catalogue | DONE | `app/(public)/page.tsx` |
+| P2-3 | Required static pages with visible last-updated dates | SN-MOD-001, SN-UIS-001 s3.4 | `/about`, `/help`, `/terms`, `/privacy`, `/refunds` render content records with dates | DONE | `f55ac6c` |
+| P2-4 | Contact form: validation, honeypot, rate limit, reference ID | SN-MOD-001, SN-MOD-020 | Acceptance returns `SUP-*` reference; abuse paths limited | DONE | `f55ac6c` |
+| P2-5 | Contact routing to the shared inbox | SN-MOD-020 | A submitted message reaches the support inbox | PARTIAL | Code sends through Resend when `RESEND_API_KEY` and `SUPPORT_EMAIL` are set; `SUPPORT_EMAIL` is **not yet in `.env.example`** and no inbox is configured |
+| P2-6 | Indexing: metadata, canonical, Open Graph, robots, sitemap | SN-MOD-001, SN-FR-005 | Published pages indexable; unpublished courses absent from sitemap and metadata | DONE | `f55ac6c` |
+
+### P3 — Catalogue
+
+| ID | Step | Authority | Done when | Status | Evidence |
+|---|---|---|---|---|---|
+| P3-1 | Categories and taxonomy | SN-FS-ADM-F22, SN-API-013 | Category listing and admin management work | DONE | `09fc1a8` |
+| P3-2 | Listing with search, category filter, price, sort, pagination | SN-API-011, SN-FS-MKT | Published courses only; invalid filters rejected | DONE | `app/api/v1/courses` |
+| P3-3 | Course detail with curriculum outline and enrol state | SN-API-012, SN-UIS-001 s3.3 | Public detail renders; gated bodies never included | DONE | `app/(public)/courses/[slug]` |
+| P3-4 | Course search rate limit (120/min per IP) | SN-API-001 §5 | Exceeding the limit returns 429 with `Retry-After` | TODO | Not implemented on `GET /api/v1/courses` |
+| P3-5 | Public instructor profile and course list | SN-API-015 | Instructor page renders published courses | DEFERRED-R2 | Requires instructor marketplace |
+
+### P4 — Curriculum and delivery
+
+| ID | Step | Authority | Done when | Status | Evidence |
+|---|---|---|---|---|---|
+| P4-1 | Chapters and lessons, preview flag, publish state | SN-FS-CM, SN-DBD-001 s4.4 | Admin authoring creates an ordered curriculum | DONE | `1ef0e7f` |
+| P4-2 | Lesson access gate: entitlement, preview, verification, published state | SN-SEC-012, SN-RSK-004 | Unentitled and unverified callers receive 403; draft lessons never resolve | DONE | `catalogue.lesson_gate`, `43d56e5` |
+| P4-3 | Player: privacy-enhanced YouTube, text, image, position save, completion | SN-UIS-001 s5.2, ADR-009 | Player renders allowed media; progress writes are idempotent | DONE | `c619976` |
+| P4-4 | Scraping resistance: lesson payload and progress limits | SN-API-001 §5, SN-SEC-001 s8 | 240/min per user across payload, page and progress writes | DONE | `c619976` |
+| P4-5 | Signed, expiring media URLs for protected provider | SN-SEC-004, ADR-009, SN-FS-CM-F24 | Paid lesson playback uses ≤ 4 h signed URLs; expired URLs never show raw errors | DEFERRED-R3 | No paid media exists before R3 |
+| P4-6 | Resource download via short-lived signed URL | SN-API-026, SN-SEC-004 | Entitled learner receives a working ≤ 15 min link | DEFERRED-R2 | Requires upload pipeline |
+
+### P5 — Enrolment and progress
+
+| ID | Step | Authority | Done when | Status | Evidence |
+|---|---|---|---|---|---|
+| P5-1 | Free enrolment: atomic enrolment + entitlement + receipt in one transaction | SN-FS-SM-F02, SN-ADR-010 | Repeat enrolment is idempotent, not an error | DONE | `enrolment.enrol_free`; RLS tests |
+| P5-2 | Entitlement checks on every read and write | SN-SEC-012 | No lesson payload or progress write without entitlement | DONE | RLS tests |
+| P5-3 | Progress projection, dashboard, resume to next lesson | SN-FS-SM s6.2, SN-UIS-001 s5.1 | Percentage matches completed/total; next lesson always resolvable | DONE | `20261116140000_enrolment_progress.sql` |
+| P5-4 | Paid purchase entitlement | SN-MOD-009, SN-FR-072 | Entitlement granted only after verified payment | DEFERRED-R3 | Payments release |
+
+### P6 — Administration
+
+| ID | Step | Authority | Done when | Status | Evidence |
+|---|---|---|---|---|---|
+| P6-1 | Staff guard, roles and capability checks | SN-SEC-001 s4, SN-FS-ADM | Non-staff cannot reach `/admin` or admin APIs | DONE | `09fc1a8` |
+| P6-2 | User management: list, detail, suspend/reactivate, audit | SN-FS-ADM-F10…F15 | Status change is audited and effective | DONE | `09fc1a8`, `8faba14`, `8f38438` |
+| P6-3 | Category management | SN-FS-ADM-F22 | Create/update category; assigned courses protected | DONE | `09fc1a8` |
+| P6-4 | Platform course authoring: metadata, chapters, lessons, reorder, publish/unpublish | SN-FS-CM-F01…F08 | Staff can author and publish a course end to end | DONE | `1ef0e7f`, `20261116170000_course_authoring.sql` |
+| P6-5 | Basic operational reporting (registrations, enrolments, completions, 7/30 days) | SN-FR-148, SN-FR-151 (R1) | Admin overview shows totals from source tables | DONE | `84db9be` |
+| P6-6 | Moderation queue and publication workflow for instructor submissions | SN-FS-CM-F20+, SN-MOD-007 | Submission, review, decision with reason, re-review on structural edits | DEFERRED-R2 | Instructor marketplace |
+
+### P7 — Notifications and email
+
+| ID | Step | Authority | Done when | Status | Evidence |
+|---|---|---|---|---|---|
+| P7-1 | Outbox and in-app record written inside the business transaction | SN-ADR-010, SN-DB-001 s11 | Enrolment and receipt exist or neither does | DONE | `50e8ac3` |
+| P7-2 | Versioned templates with validated variables and plain-text fallback | SN-FS-OTH-001 s7 | Missing variables dead-letter immediately, not retried | DONE | `modules/notifications/application/templates.ts` |
+| P7-3 | Worker: claim with lease, exponential backoff, dead-letter after 5, secret-authenticated endpoint | SN-FR-134, SN-ADR-010 | Failed send is retried and final status recorded | DONE | `50e8ac3`; endpoint `/api/internal/jobs/email` |
+| P7-4 | In-app notifications with read state and bell | SN-FR-131 | Learner sees and can mark notices read | DONE | `c7098fe` |
+| P7-5 | Provider, scheduler and delivery verification | SN-FR-130, SN-REL-001 §3.5 | Verification email arrives within 2 minutes; worker runs on a schedule | BLOCKED | Needs `RESEND_API_KEY`, `EMAIL_FROM`, `APP_URL`, `JOBS_SECRET`, Supabase SMTP, cron |
+| P7-6 | Bounce and complaint handling (mark address invalid after repeated hard bounces) | SN-MOD-015 rules, SN-NFR-015 | Hard bounces recorded; repeated bounces stop further sends | TODO | No provider event intake exists |
+| P7-7 | Notification preferences for optional notices | SN-FR-133 | Optional categories opt-in; essential notices unsuppressible | DEFERRED-R4 | |
+| P7-8 | Remaining R1+ event templates (purchase, refund, moderation, withdrawal) | SN-FR-130 | Each event has a versioned template | DEFERRED-R3 | Events do not exist before their releases |
+
+### P8 — Hardening and quality gates
+
+| ID | Step | Authority | Done when | Status | Evidence |
+|---|---|---|---|---|---|
+| P8-1 | Security headers: CSP, HSTS (production), nosniff, frame denial, referrer, permissions | SN-SEC-001 s9, SN-QG-001 s3.2 | Header check passes in production; preview still frames in development | DONE | `c619976`; curl evidence in EXECUTION-LOG |
+| P8-2 | Privacy-enhanced YouTube embedding | SN-SEC-001 s8, ADR-009 | Player uses `youtube-nocookie` host | DONE | `c619976` |
+| P8-3 | RLS suite for every user table | SN-SEC-011, SN-QG-001 s3.2 | `rls_smoke.sql` covers identity, catalogue, enrolment, admin, notifications, rate limits | DONE | `verify_local.py` exit 0 |
+| P8-4 | Dependency scanning in CI | SN-SEC-010, SN-CICD-001 §5 | Critical findings fail the build; high advisories tracked to zero | PARTIAL | `b169bc6` gates on critical; one high and one moderate advisory remain (likely in the Next.js tree) |
+| P8-5 | Lint and formatting stage | SN-CICD-001 §2 | `npm run lint` exists and CI runs it | TODO | Same as P0-4 |
+| P8-6 | Accessibility, responsive and performance evidence | SN-QG-001 s3.4, s3.5, SN-NFR | Automated scan clean on core flows; keyboard pass; catalogue p95 ≤ 800 ms; first frame ≤ 4 s | TODO | Human/browser work; not verifiable in the cloud shell |
+| P8-7 | Secret scanning in CI | SN-CICD-001 §2 | A committed secret fails the build | TODO | |
+| P8-8 | Unit and integration test suites with coverage thresholds | SN-DOD-001 §3.2, SN-CICD-001 §5 | Domain rules covered; ≥ 80% application-module coverage; 100% domain policy branches | TODO | No unit test framework in the repo yet; current tests are database-level |
+
+### P9 — Release 1 launch readiness
+
+| ID | Step | Authority | Done when | Status | Evidence |
+|---|---|---|---|---|---|
+| P9-1 | Application deployment with environment variables | SN-DRB-001, SN-REL-001 §8 | Public URL serves the app; production headers verified | BLOCKED | No deployment access; known URLs answer `DEPLOYMENT_NOT_FOUND` |
+| P9-2 | Apply migrations to the hosted database | SN-CICD-001 §6 | Hosted schema is at the latest migration | BLOCKED | Needs hosted credentials; the verification-gate migration is not applied there |
+| P9-3 | Supabase auth URLs, redirect allow-list and SMTP | SN-ENV-001 | Verification and reset links return to the deployed origin; mail is delivered | BLOCKED | Dashboard configuration |
+| P9-4 | Email worker schedule | SN-ADR-010 | Worker runs at least every few minutes | BLOCKED | Needs `JOBS_SECRET` and a scheduler |
+| P9-5 | R1 acceptance walkthrough (criteria 1–7) | SN-REL-001 §3 | Register → verify → enrol → complete in one session; gating, admin publish, email timing, a11y and performance evidenced | TODO | Requires P9-1..P9-4 |
+| P9-6 | Flagship course content | SN-IMP-001 §3 (1.9) | Four courses authored and published | TODO | Content production, human work |
+| P9-7 | Release history and gate evidence | SN-REL-001 §8, SN-QG-001 | Release entry records checks, migrations, flags, approver | TODO | |
+
+### P10 — Release 2 Instructor marketplace
+
+| ID | Step | Authority | Done when | Status |
+|---|---|---|---|---|
+| P10-1 | Instructor application, review queue, decisions with reasons, notifications | SN-MOD-006, SN-FS-CM | Verified user applies, receives a decision | DEFERRED-R2 |
+| P10-2 | Instructor dashboard scoped to ownership | SN-MOD-007 | Instructor sees only own courses, students, metrics | DEFERRED-R2 |
+| P10-3 | Course authoring for instructors with autosave and validation | SN-FS-CM-F01… | Incomplete course cannot be submitted | DEFERRED-R2 |
+| P10-4 | Media and resource upload pipeline with processing states | SN-FS-CM-F09…, SN-ADR-009 | Upload intents, validation, private storage, signed delivery | DEFERRED-R2 |
+| P10-5 | Submission, moderation and re-review on structural edits | SN-MOD-007, SN-FS-CM-F20+ | Decision with reason; structural edit re-enters review | DEFERRED-R2 |
+| P10-6 | CMS for static pages (replaces in-code content records) | SN-MOD-018 | Policy/help pages editable with published/draft and last-updated from the record | DEFERRED-R2 |
+| P10-7 | Instructor analytics | SN-FS-CM-F30+ | Metrics scoped by ownership | DEFERRED-R2 |
+
+### P11 — Release 3 Payments and finance
+
+| ID | Step | Authority | Done when | Status |
+|---|---|---|---|---|
+| P11-1 | Orders, checkout handoff, pending states | SN-MOD-009, SN-API-030…034 | Server sets amount; client cannot influence price | DEFERRED-R3 |
+| P11-2 | Webhook intake with signature, tolerance, idempotency, authoritative lookup | SN-SEC-003, SN-FR-072 | Replayed and concurrent webhooks produce one entitlement | DEFERRED-R3 |
+| P11-3 | Append-only ledger and balance derivation | SN-FS-PAY, SN-DBD-001 | Ledger entries immutable; commission exact at boundaries | DEFERRED-R3 |
+| P11-4 | Earnings, settlement and statements | SN-FS-PAY | Settlement job produces statements | DEFERRED-R3 |
+| P11-5 | Withdrawals with reservation and approval | SN-FS-PAY | No double spend; finance approval recorded | DEFERRED-R3 |
+| P11-6 | Refunds and reversals | SN-FS-PAY | Refund reverses ledger and corrects balance | DEFERRED-R3 |
+| P11-7 | Reconciliation and finance reporting | SN-FS-PAY | Zero variance on controlled dataset | DEFERRED-R3 |
+| P11-8 | Financial hardening: replay, tamper, finance sign-off | SN-QG-001 §3.3 | Gate signed by Finance Controller | DEFERRED-R3 |
+
+### P12 — Release 4 Engagement
+
+Referrals (codes, clicks, attribution, qualification, thresholds, unlocks, fraud signals), preview access, reviews,
+certificates with public verification, quizzes, ad placements, notification preferences, advanced analytics.
+All `DEFERRED-R4`; authority: SN-FS-REF, SN-MOD-011…014, SN-FR-100…124.
+
+### P13 — Release 5 Growth
+
+Corporate accounts, subscriptions, mobile application, multi-currency and international providers, communities,
+cohort analytics, manual grading. All `DEFERRED-R5`; each requires a change request first (SN-PLC-001).
+
+---
+
+## 8. HANDOFF PROTOCOL
+
+### 8.1 Starting a session
+
+1. Read `RESUME-STATE.md`.
+2. `git status` and `git log -1`: confirm the tree matches the state's `HEAD`. If not, reconcile before coding.
+3. Run the verification commands for the last completed step to confirm the baseline is still green.
+4. Pick the **next unblocked step** in phase order unless the user directs otherwise.
+5. Mark it `IN PROGRESS` and update `RESUME-STATE.md` in the first commit of that work.
+
+### 8.2 Stopping mid-step (including a crash)
+
+Leave the repo in a resumable state:
+
+- step still `IN PROGRESS`;
+- `RESUME-STATE.md` "State" paragraph: what changed, what remains, failing command and output, next command;
+- work committed in a coherent partial state or explicitly noted as uncommitted;
+- no half-applied migrations: either the migration file is complete and verified, or it is not committed.
+
+### 8.3 Finishing a step
+
+1. Run the phase's verification commands; capture results.
+2. Update the step to `DONE` with commit SHA and evidence.
+3. Append the log entry.
+4. Refresh `RESUME-STATE.md`.
+5. Commit those updates with the work (or immediately after) and push when delivery is expected.
+
+### 8.4 Blocked steps
+
+`BLOCKED` rows name the exact missing thing and who can provide it (for example "hosting account owner"). Move to the
+next unblocked step; do not idle. Record the blocker in `RESUME-STATE.md` under **Blocked on humans**.
+
+---
+
+## 9. BLOCKED-ON-HUMAN REGISTER
+
+| Blocker | Needed for | Who can unblock |
+|---|---|---|
+| Vercel project access and environment variables | P9-1 | Repository owner |
+| Hosted Postgres credentials / deploy path | P9-2 | Repository owner |
+| Supabase auth URL/SMTP settings | P1-6, P9-3 | Repository owner |
+| Scheduler + `JOBS_SECRET` | P7-5, P9-4 | Repository owner |
+| Support inbox address (`SUPPORT_EMAIL`) | P2-5 | Repository owner |
+| Flagship course content | P9-6 | Product owner / content |
+
+---
+
+## 10. TRANSPARENCY GUARANTEE
+
+Every completed step appears in [EXECUTION-LOG](EXECUTION-LOG.md) with its commit. Every commit that changes
+behaviour updates this file in the same commit. Therefore `git log` plus these two files reconstruct the full
+history of what was built, why, and how it was verified — from an empty repository to production, A to Z.
