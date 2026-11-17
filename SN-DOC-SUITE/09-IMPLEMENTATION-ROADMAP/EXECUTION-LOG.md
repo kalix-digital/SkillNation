@@ -180,7 +180,7 @@ Entry template:
   against a live provider/database, and visual/mobile browser behaviour.
 
 ### 2026-11-17 — Lint stage in the Validate pipeline (P0-4, P8-5)
-- Commit: `c304ee7`
+- Commit: `2b8f30a`
 - Change: added a real lint stage so the Validate job in SN-CICD-001 §2 has its lint check.
   - Added `eslint` 9, `eslint-config-next` and `@eslint/eslintrc` as dev dependencies (lockfile updated).
   - Added `eslint.config.mjs` (flat config, `next/core-web-vitals` + `next/typescript`, ignoring `.next`,
