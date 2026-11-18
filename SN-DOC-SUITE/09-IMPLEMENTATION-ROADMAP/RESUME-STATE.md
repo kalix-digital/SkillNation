@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Updated | 2026-11-18 (auth mail applied; provider webhook now verifies Svix signatures) |
+| Updated | 2026-11-18 (auth mail applied; webhook verifies Svix; support inbox routing complete) |
 | Branch | `main` (pushed to `origin`) |
 | Last code commit | ``db12424`` |
 | Release in progress | R1 — Core Learning Platform |
@@ -129,7 +129,7 @@ P8-6 is complete (human audit approved). P9-1 and P9-2 are reported complete by 
 | 3 | **P9-3 / P1-6** — Supabase auth URLs, redirect allow-list, SMTP; verification/reset delivery verified | **PARTIAL.** SMTP through Resend, both templates, the Site URL and the redirect allow-list are applied and verified through the Management API (2026-11-18). Open: a timed registration and reset delivery |
 | 4 | **P9-4 / P7-5** — email worker schedule (`JOBS_SECRET`, cron/scheduler) and delivery verification | **DONE (owner-reported).** Five-minute `Email worker` Actions schedule (`3a14269`); owner confirmed the live endpoint returns HTTP 200 with the production secret (2026-11-18). Body and delivery timing not observed here. |
 | 5 | **P7-6 live** — `EMAIL_WEBHOOK_SECRET` and provider webhook for bounce/complaint intake | BLOCKED — provider config only: signature verification is implemented, so this needs the endpoint registered in Resend with its `whsec_…` secret in `EMAIL_WEBHOOK_SECRET` |
-| 6 | **P2-5** — support inbox (`SUPPORT_EMAIL`) | BLOCKED — owner |
+| 6 | **P2-5** — support inbox (`SUPPORT_EMAIL`) | BLOCKED — owner configuration: routing code is complete and tested, so this needs `SUPPORT_EMAIL` (with `RESEND_API_KEY` and `EMAIL_FROM`) in the hosting environment and one delivered submission |
 | 7 | **P9-5** — R1 acceptance walkthrough (criteria 1–7) | TODO — follows 3–4 and content/readiness as applicable |
 | 8 | **P9-6** — flagship course content (four courses authored/published) | TODO — product/content owner |
 | 9 | **P9-7** — release history and gate evidence | TODO — follows above |
@@ -159,6 +159,7 @@ Every remaining row needs the repository/product owner or external configuration
 | 2026-11-17 | Whole-site browser acceptance audit (human, owner) | Approved — owner reports site working perfectly as intended, no issues found; RWD-01…13 and A11Y-16 accepted by observation. Evidence in SN-A11Y-001 v0.9 §7–§9.5 (no separate axe/screen-reader/perf artefacts) |
 | 2026-11-17 | P9-1 production deployment (owner-reported) | Live on Vercel at `https://skillnation-v1.vercel.app` (admin `/admin`), reported working by owner; production headers not independently re-verified here |
 | 2026-11-17 | P9-2 hosted migrations (owner-reported) | Reported applied to hosted database through `20261117140000_email_bounce_handling.sql` by owner using configured Supabase credentials; not independently verified here |
+| 2026-11-18 | `npm run typecheck` / `npm run test:coverage` / `npm run lint` / `npm run build` (support inbox routing) | exit 0 each; 223 tests pass, including `tests/unit/support/support-request.test.ts` (6 cases) and `send-support-request.ts` at 100% lines/functions, 77.77% branches; lint 0 errors, the same 5 warnings; build compiles `/api/v1/contact` |
 | 2026-11-18 | `npm run typecheck` / `npm run test:coverage` / `npm run lint` / `npm run build` (webhook Svix verification) | exit 0 each; `tests/unit/lib/svix.test.ts` adds 10 cases and `lib/webhooks/svix.ts` reports 100% lines/statements/functions, 92.59% branches; lint 0 errors, the same 5 warnings; build compiles every route including `/api/internal/webhooks/email` |
 | 2026-11-18 | Deployed origin serves both link targets | `GET https://skillnation-v1.vercel.app/verify` → 200, `/reset-password` → 200, `POST /api/v1/auth/verify-email` present (405 to `GET`); the templates' targets therefore exist on the origin now configured as the Site URL |
 | 2026-11-18 | Supabase auth config, applied and re-read (Management API) | `apply.mjs` PATCH succeeded, read-back matched all four fields (both subjects, 4688- and 4456-byte bodies); `site_url` corrected to `https://skillnation-v1.vercel.app`; allow-list contains `https://skillnation-v1.vercel.app/**`; `smtp_host` set |
@@ -208,9 +209,8 @@ Re-run these before starting a new step; earlier green runs do not cover later c
 ### Configuration names (values never recorded here)
 
 `DATABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
-`RESEND_API_KEY`, `EMAIL_FROM`, `APP_URL`, `JOBS_SECRET`, `EMAIL_WEBHOOK_SECRET`, `SUPPORT_EMAIL` (read by the
-contact route but absent from `.env.example`), `STREAM_API_TOKEN`, `PAYSTACK_SECRET_KEY`, `COMMISSION_BPS`,
-`SETTLEMENT_DAYS`, `MIN_WITHDRAWAL_MINOR`.
+`RESEND_API_KEY`, `EMAIL_FROM`, `APP_URL`, `JOBS_SECRET`, `EMAIL_WEBHOOK_SECRET`, `SUPPORT_EMAIL`, `STREAM_API_TOKEN`,
+`PAYSTACK_SECRET_KEY`, `COMMISSION_BPS`, `SETTLEMENT_DAYS`, `MIN_WITHDRAWAL_MINOR`.
 
 Never print, read or commit `.env.local` or any secret value.
 
@@ -252,8 +252,10 @@ independently verified from this shell.
    Vitest must stay on 5, and the `"overrides": { "next": { "postcss": "^8.5.23" } }` entry in `package.json` must
    stay while Next 15 pins the vulnerable PostCSS 8.4.31; upgrading Next properly is a separate major upgrade, not a
    quiet dependency bump.
-4. **Contact submissions** are accepted and logged even when no inbox is configured; they only email support when
-   `RESEND_API_KEY` and `SUPPORT_EMAIL` are set.
+4. **Contact submissions** are accepted and logged even when no inbox is configured; `modules/support` emails the
+   shared inbox through the same provider port as notifications, so delivery needs `RESEND_API_KEY`, `EMAIL_FROM` and
+   `SUPPORT_EMAIL`. A provider failure is logged with the `SUP-` reference and never shown to the sender, because the
+   message is already accepted by then.
 5. **CSP still allows `'unsafe-inline'` scripts** because Next's hydration bootstrap needs it without a nonce
    middleware. A nonce-based policy is a follow-up hardening item.
 6. **Preview framing is intentionally open in development** so the editor preview panel works; production denies it.

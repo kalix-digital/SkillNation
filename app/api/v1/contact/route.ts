@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { fail, rateLimited, serverError } from '@/lib/http/response';
 import { clientAddress, consumeRateLimit, limitBucket } from '@/lib/rate-limit';
+import { sendSupportRequest } from '@/modules/support';
 
 const RULE = { limit: 5, windowSeconds: 15 * 60 };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -9,32 +10,25 @@ function referenceId(): string {
   return `SUP-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 }
 
+/** Routes the accepted submission to the shared inbox; a provider failure is logged, not surfaced. */
 async function notifySupport(reference: string, payload: { name: string; email: string; subject: string; message: string }) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.SUPPORT_EMAIL;
-  const from = process.env.EMAIL_FROM || 'SkillNation <noreply@skillnation.ng>';
-  if (!apiKey || !to) {
+  const inbox = process.env.SUPPORT_EMAIL;
+  if (!inbox) {
     console.info('[contact] submission received (no support inbox configured):', reference);
     return;
   }
 
   try {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from,
-        to: [to],
-        subject: `[${reference}] ${payload.subject}`,
-        reply_to: payload.email,
-        text: `Reference: ${reference}\nName: ${payload.name}\nEmail: ${payload.email}\nSubject: ${payload.subject}\n\n${payload.message}`,
-      }),
-    });
-    if (!res.ok) {
-      console.error('[contact] failed to notify support inbox:', reference, res.status);
+    const result = await sendSupportRequest({ reference, ...payload }, { inbox });
+    if (!result.ok) {
+      console.error('[contact] failed to notify support inbox:', reference, result.reason);
     }
   } catch (error) {
-    console.error('[contact] failed to notify support inbox:', reference, error instanceof Error ? error.message : 'unknown error');
+    console.error(
+      '[contact] failed to notify support inbox:',
+      reference,
+      error instanceof Error ? error.message : 'unknown error',
+    );
   }
 }
 

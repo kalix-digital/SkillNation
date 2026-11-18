@@ -638,6 +638,29 @@ Entry template:
 - Next: register a test account on the deployed origin and time the confirmation mail, then request a password reset
   and time that too; record both arrival times for P9-3/P9-5.
 
+### 2026-11-18 — Contact-form routing to the shared support inbox (P2-5)
+- Authority: SN-MOD-020, SN-FR-153 (ticketing deferred)
+- Change: added `modules/support/application/send-support-request.ts`, which composes the support email (reference in
+  the subject, sender as Reply-To, escaped HTML, subject collapsed to one line) and sends it through the existing
+  notifications `EmailProvider` port, so only the provider adapter knows the vendor. `OutboundEmail` gained an optional
+  `replyTo` and the Resend adapter forwards it as `reply_to`. `POST /api/v1/contact` now calls the service instead of
+  its own `fetch`, still answers 201 with the `SUP-` reference when the provider refuses, and logs the reference with
+  the failure. `SUPPORT_EMAIL` is documented in `.env.example` and removed from the resume's list of undocumented
+  names.
+- Why: the submission only reached an inbox when an undocumented variable happened to be set, and an unverified
+  hard-coded sender domain could fail silently; the destination is now explicit configuration rather than a
+  fallback, and the reply address is carried on the message itself.
+- Verified: `npm run typecheck` exit 0; `npm run test:coverage` exit 0 with 223 tests, including six new cases in
+  `tests/unit/support/support-request.test.ts` (subject/reply-to composition, full text body, HTML escaping, success
+  mapping, unset or blank inbox, provider refusal); `send-support-request.ts` reports 100% lines and functions, 77.77%
+  branches; `npm run lint` exit 0 with 0 errors and the same 5 pre-existing warnings; `npm run build` exit 0 with
+  `/api/v1/contact` compiling.
+- Not verified: no real message was sent — this environment has no support inbox address, so the Resend request and
+  inbox arrival are unproven, and the rate-limit/DB path was not re-exercised.
+- Next: set `SUPPORT_EMAIL` (and `RESEND_API_KEY`, `EMAIL_FROM`) in the hosting environment, redeploy, submit the form
+  once on the deployed origin and confirm the mail arrives at the shared inbox with the reference in its subject and
+  Reply-To set to the sender.
+
 ### 2026-11-18 — Svix signature verification for provider email events (P7-6 live)
 - Authority: SN-MOD-015, SN-NFR-015, SN-SEC-003
 - Change: added `lib/webhooks/svix.ts`, which verifies the provider's Svix signature — HMAC-SHA256 over

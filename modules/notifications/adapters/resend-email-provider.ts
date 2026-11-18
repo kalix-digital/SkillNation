@@ -32,6 +32,7 @@ export function resendEmailProvider(): EmailProvider {
             subject: email.subject,
             text: email.text,
             html: email.html,
+            ...(email.replyTo ? { reply_to: email.replyTo } : {}),
           }),
           signal: AbortSignal.timeout(15_000),
         });
