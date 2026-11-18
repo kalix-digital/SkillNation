@@ -31,6 +31,7 @@ export default defineConfig({
         'lib/pagination/**/*.ts',
         'lib/rate-limit.ts',
         'lib/site-url.ts',
+        'lib/webhooks/**/*.ts',
       ],
       thresholds: {
         lines: 80,

@@ -637,3 +637,25 @@ Entry template:
   applied configuration alone.
 - Next: register a test account on the deployed origin and time the confirmation mail, then request a password reset
   and time that too; record both arrival times for P9-3/P9-5.
+
+### 2026-11-18 — Svix signature verification for provider email events (P7-6 live)
+- Authority: SN-MOD-015, SN-NFR-015, SN-SEC-003
+- Change: added `lib/webhooks/svix.ts`, which verifies the provider's Svix signature — HMAC-SHA256 over
+  `${id}.${timestamp}.${rawBody}` keyed by the base64 part of a `whsec_…` secret, accepting the space-delimited `v1`
+  entry list (so a rotated pair verifies), the `webhook-` header prefix, and a five-minute replay window. `POST
+  /api/internal/webhooks/email` now reads the raw body once, accepts either that signature or `Authorization: Bearer
+  $EMAIL_WEBHOOK_SECRET`, parses JSON only after authentication, and also reads `webhook-id` as the provider event id.
+  The bearer path stays for manual tests. `.env.example` now states that the value is Resend's signing secret.
+- Why: Resend signs its webhooks with Svix headers and sends no `Authorization` header, so the previous bearer-only
+  check would have rejected every real delivery with 401 and recorded no bounces or complaints (P7-6 live).
+- Verified: `npm run typecheck` exit 0; `npm run test:coverage` exit 0 with the new `tests/unit/lib/svix.test.ts`
+  (valid, rotated pair, tampered body, wrong secret, stale timestamp, window edge, negative tolerance, missing header,
+  non-`v1` entry, empty-base64 fallback), `lib/webhooks/svix.ts` at 100% lines/statements/functions and 92.59%
+  branches; `npm run lint` exit 0 with 0 errors and the same 5 pre-existing warnings; `npm run build` exit 0 with
+  `/api/internal/webhooks/email` compiling. `lib/webhooks/**` was added to the coverage `include` list so the new
+  security code is held to the same threshold as the other `lib` helpers.
+- Not verified: no delivery was sent from the provider, so signature verification is proven against the test vectors
+  rather than a live Resend request, and the database recording path is unchanged and was not exercised.
+- Next: register `https://skillnation-v1.vercel.app/api/internal/webhooks/email` in the Resend dashboard for
+  `email.bounced` and `email.complained`, store that webhook's `whsec_…` signing secret as `EMAIL_WEBHOOK_SECRET` in
+  Vercel, redeploy, then bounce a message to a known-bad address and confirm the event is recorded.

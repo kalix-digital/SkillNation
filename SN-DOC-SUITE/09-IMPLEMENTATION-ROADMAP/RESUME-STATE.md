@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Updated | 2026-11-18 (auth templates applied to the hosted project; P9-3 PARTIAL, timed delivery open) |
+| Updated | 2026-11-18 (auth mail applied; provider webhook now verifies Svix signatures) |
 | Branch | `main` (pushed to `origin`) |
 | Last code commit | ``db12424`` |
 | Release in progress | R1 — Core Learning Platform |
@@ -83,9 +83,10 @@ functions and branches for `modules/*/application` and the pure `lib` helpers. D
 
 Navigation shells match the R1 specs for the implemented surfaces (learner P2-7, marketing P2-8, admin P6-7). The
 notification system records provider bounce/complaint events and suppresses invalid addresses after repeated hard
-bounces or a complaint (P7-6). Provider configuration and live delivery verification remain blocked, and a wiring gap
-is recorded: Resend signs its webhooks with Svix headers and sends no `Authorization` header, so the intake route's
-bearer check must gain signature verification before `EMAIL_WEBHOOK_SECRET` can be pointed at a Resend webhook (trap 11).
+bounces or a complaint (P7-6). Provider configuration and live delivery verification remain blocked. The intake route now verifies the provider's
+Svix signature (`lib/webhooks/svix.ts`: `v1` HMAC over `id.timestamp.body`, five-minute replay window, `webhook-`
+header prefix accepted) and still accepts a bearer token for manual tests, so what remains for P7-6 live is
+registering the endpoint in Resend and setting its `whsec_…` secret as `EMAIL_WEBHOOK_SECRET` (trap 11).
 
 The Validate stage now has a real lint check: `npm run lint` runs the ESLint CLI against the shared Next.js rule
 sets and the CI pipeline runs it as its own job (P0-4, P8-5). The format check in SN-CICD-001 §2 is deferred as a
@@ -127,7 +128,7 @@ P8-6 is complete (human audit approved). P9-1 and P9-2 are reported complete by 
 | 2 | **P9-2** — apply migrations to hosted database (through `20261117140000_email_bounce_handling.sql`) | **DONE (owner-reported).** Applied by owner using their configured Supabase credentials; not independently verified from this shell. |
 | 3 | **P9-3 / P1-6** — Supabase auth URLs, redirect allow-list, SMTP; verification/reset delivery verified | **PARTIAL.** SMTP through Resend, both templates, the Site URL and the redirect allow-list are applied and verified through the Management API (2026-11-18). Open: a timed registration and reset delivery |
 | 4 | **P9-4 / P7-5** — email worker schedule (`JOBS_SECRET`, cron/scheduler) and delivery verification | **DONE (owner-reported).** Five-minute `Email worker` Actions schedule (`3a14269`); owner confirmed the live endpoint returns HTTP 200 with the production secret (2026-11-18). Body and delivery timing not observed here. |
-| 5 | **P7-6 live** — `EMAIL_WEBHOOK_SECRET` and provider webhook for bounce/complaint intake | BLOCKED — provider config (repository owner) **and a code gap**: Resend signs with Svix headers while the route accepts a bearer token only, so signature verification must be added before live delivery can be accepted |
+| 5 | **P7-6 live** — `EMAIL_WEBHOOK_SECRET` and provider webhook for bounce/complaint intake | BLOCKED — provider config only: signature verification is implemented, so this needs the endpoint registered in Resend with its `whsec_…` secret in `EMAIL_WEBHOOK_SECRET` |
 | 6 | **P2-5** — support inbox (`SUPPORT_EMAIL`) | BLOCKED — owner |
 | 7 | **P9-5** — R1 acceptance walkthrough (criteria 1–7) | TODO — follows 3–4 and content/readiness as applicable |
 | 8 | **P9-6** — flagship course content (four courses authored/published) | TODO — product/content owner |
@@ -158,6 +159,7 @@ Every remaining row needs the repository/product owner or external configuration
 | 2026-11-17 | Whole-site browser acceptance audit (human, owner) | Approved — owner reports site working perfectly as intended, no issues found; RWD-01…13 and A11Y-16 accepted by observation. Evidence in SN-A11Y-001 v0.9 §7–§9.5 (no separate axe/screen-reader/perf artefacts) |
 | 2026-11-17 | P9-1 production deployment (owner-reported) | Live on Vercel at `https://skillnation-v1.vercel.app` (admin `/admin`), reported working by owner; production headers not independently re-verified here |
 | 2026-11-17 | P9-2 hosted migrations (owner-reported) | Reported applied to hosted database through `20261117140000_email_bounce_handling.sql` by owner using configured Supabase credentials; not independently verified here |
+| 2026-11-18 | `npm run typecheck` / `npm run test:coverage` / `npm run lint` / `npm run build` (webhook Svix verification) | exit 0 each; `tests/unit/lib/svix.test.ts` adds 10 cases and `lib/webhooks/svix.ts` reports 100% lines/statements/functions, 92.59% branches; lint 0 errors, the same 5 warnings; build compiles every route including `/api/internal/webhooks/email` |
 | 2026-11-18 | Deployed origin serves both link targets | `GET https://skillnation-v1.vercel.app/verify` → 200, `/reset-password` → 200, `POST /api/v1/auth/verify-email` present (405 to `GET`); the templates' targets therefore exist on the origin now configured as the Site URL |
 | 2026-11-18 | Supabase auth config, applied and re-read (Management API) | `apply.mjs` PATCH succeeded, read-back matched all four fields (both subjects, 4688- and 4456-byte bodies); `site_url` corrected to `https://skillnation-v1.vercel.app`; allow-list contains `https://skillnation-v1.vercel.app/**`; `smtp_host` set |
 | 2026-11-18 | `npm run lint` (after adding `supabase/email-templates/apply.mjs`) | exit 0, 0 errors, the same 5 pre-existing warnings; `node --check` on the script exits 0 |
@@ -270,9 +272,11 @@ independently verified from this shell.
     after repeated hard bounces (threshold 2) or any complaint and skips suppressed addresses at send time. Not
     verified against a live provider/DB in this shell; requires provider webhook config and applied migration.
     **Resend does not send `Authorization`:** its webhooks carry Svix headers (`svix-id`, `svix-timestamp`,
-    `svix-signature`) signed with a `whsec_…` secret, so the current bearer check rejects real deliveries with 401.
-    Svix (HMAC-SHA256 over `id.timestamp.body`) verification has to be added before the webhook is registered with the
-    provider; keep the bearer path for manual tests.
+    `svix-signature`) signed with a `whsec_…` secret. `lib/webhooks/svix.ts` verifies that HMAC (base64 key after
+    `whsec_`, `v1` entries, five-minute replay window, `webhook-` prefix accepted) and the route still accepts a bearer
+    token for manual tests, so the secret must be the signing secret Resend shows for the webhook rather than an
+    arbitrary string, or live deliveries return 401. The route verifies the **raw** body — do not parse and
+    re-serialise before checking, because the signature covers the exact bytes.
 12. **Coverage scope is deliberate.** `vitest.config.ts` counts `modules/<module>/application` and the pure `lib`
     helpers. The domain directories are excluded because they export only types —
     `tests/unit/domain/domain-is-declarative.test.ts` fails if that stops being true. Add a module's domain
