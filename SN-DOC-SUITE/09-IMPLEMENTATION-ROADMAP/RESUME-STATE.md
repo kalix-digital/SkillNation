@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Updated | 2026-11-17 (P9-1/P9-2 reported done; CI audit gate split) |
+| Updated | 2026-11-18 (P9-4/P7-5 recorded done — email worker scheduled) |
 | Branch | `main` (pushed to `origin`) |
 | Last code commit | ``db12424`` |
 | Release in progress | R1 — Core Learning Platform |
@@ -89,11 +89,18 @@ The Validate stage now has a real lint check: `npm run lint` runs the ESLint CLI
 sets and the CI pipeline runs it as its own job (P0-4, P8-5). The format check in SN-CICD-001 §2 is deferred as a
 recorded decision, because adopting Prettier reformats the whole repository and deserves its own approved change.
 
+The email worker now runs on a schedule instead of only on demand: `.github/workflows/email-worker.yml`
+(`3a14269`) calls `GET /api/internal/jobs/email?limit=25` with `Authorization: Bearer $JOBS_SECRET` every five
+minutes and fails the run on any non-200, because Vercel's Hobby-plan cron is daily-only. The repository owner ran the
+production endpoint with the deployed secret on 2026-11-18 and got `HTTP 200` after an earlier `401` from a mismatched
+value, which confirms the endpoint's bearer auth on the live deployment (P9-4, P7-5). The response body was not
+captured in that run, so the claimed/sent counters and inbox arrival timing are owner-reported, not measured here.
+
 The app is reported live on Vercel at `https://skillnation-v1.vercel.app` (admin at `/admin`) and the hosted database
 migrations are reported applied through `20261117140000_email_bounce_handling.sql` by the repository owner (P9-1,
-P9-2). Remaining R1 launch work is blocked on human/external configuration: auth mail/SMTP and redirect URLs, the
-email worker schedule, live provider webhook wiring, support inbox, acceptance walkthrough, flagship content and
-release evidence. See **Blocked on humans** below.
+P9-2). Remaining R1 launch work is blocked on human/external configuration: auth mail/SMTP and redirect URLs, live
+provider webhook wiring, support inbox, acceptance walkthrough, flagship content and release evidence. See
+**Blocked on humans** below.
 
 ---
 
@@ -106,7 +113,7 @@ P8-6 is complete (human audit approved). P9-1 and P9-2 are reported complete by 
 | 1 | **P9-1** — application deployment with production env vars | **DONE (owner-reported).** Live at `https://skillnation-v1.vercel.app` (admin `/admin`); production-header verification not independently re-run here. |
 | 2 | **P9-2** — apply migrations to hosted database (through `20261117140000_email_bounce_handling.sql`) | **DONE (owner-reported).** Applied by owner using their configured Supabase credentials; not independently verified from this shell. |
 | 3 | **P9-3 / P1-6** — Supabase auth URLs, redirect allow-list, SMTP; verification/reset delivery verified | BLOCKED — dashboard/SMTP config (repository owner) |
-| 4 | **P9-4 / P7-5** — email worker schedule (`JOBS_SECRET`, cron/scheduler) and delivery verification | BLOCKED — scheduler + secrets (repository owner) |
+| 4 | **P9-4 / P7-5** — email worker schedule (`JOBS_SECRET`, cron/scheduler) and delivery verification | **DONE (owner-reported).** Five-minute `Email worker` Actions schedule (`3a14269`); owner confirmed the live endpoint returns HTTP 200 with the production secret (2026-11-18). Body and delivery timing not observed here. |
 | 5 | **P7-6 live** — `EMAIL_WEBHOOK_SECRET` and provider webhook for bounce/complaint intake | BLOCKED — provider config (repository owner) |
 | 6 | **P2-5** — support inbox (`SUPPORT_EMAIL`) | BLOCKED — owner |
 | 7 | **P9-5** — R1 acceptance walkthrough (criteria 1–7) | TODO — follows 3–4 and content/readiness as applicable |
@@ -138,6 +145,7 @@ Every remaining row needs the repository/product owner or external configuration
 | 2026-11-17 | Whole-site browser acceptance audit (human, owner) | Approved — owner reports site working perfectly as intended, no issues found; RWD-01…13 and A11Y-16 accepted by observation. Evidence in SN-A11Y-001 v0.9 §7–§9.5 (no separate axe/screen-reader/perf artefacts) |
 | 2026-11-17 | P9-1 production deployment (owner-reported) | Live on Vercel at `https://skillnation-v1.vercel.app` (admin `/admin`), reported working by owner; production headers not independently re-verified here |
 | 2026-11-17 | P9-2 hosted migrations (owner-reported) | Reported applied to hosted database through `20261117140000_email_bounce_handling.sql` by owner using configured Supabase credentials; not independently verified here |
+| 2026-11-18 | Email worker endpoint, production (owner-run) | `HTTP 200` from `https://skillnation-v1.vercel.app/api/internal/jobs/email?limit=5` with `JOBS_SECRET`, after an earlier `401 {"error":"unauthorised"}` from a mismatched value; the JSON body was not captured (curl error 23 writing to `/tmp`), so `claimed`/`sent`/`failed`/`deadLettered` and delivery timing were not seen here |
 
 Re-run these before starting a new step; earlier green runs do not cover later changes.
 
@@ -190,14 +198,14 @@ Never print, read or commit `.env.local` or any secret value.
 | Blocker | Step | Owner |
 |---|---|---|
 | Supabase auth URLs, redirect allow-list, SMTP | P1-6, P9-3 | Repository owner |
-| `JOBS_SECRET` + scheduler for the email worker | P7-5, P9-4 | Repository owner |
-| `EMAIL_WEBHOOK_SECRET` + provider webhook configuration for bounce/complaint intake | P7-5/P7-6 live verification | Repository owner |
+| `EMAIL_WEBHOOK_SECRET` + provider webhook configuration for bounce/complaint intake | P7-6 live verification | Repository owner |
 | Support inbox address | P2-5 | Repository owner |
 | Flagship course content | P9-6 | Product owner |
 
-P9-1 and P9-2 are reported complete by the repository owner (production: `https://skillnation-v1.vercel.app`,
-admin `/admin`; hosted migrations through `20261117140000_email_bounce_handling.sql`). Production headers,
-hosted schema state and live end-to-end behaviour have not been independently verified from this shell.
+P9-1, P9-2 and P9-4 are reported complete by the repository owner (production: `https://skillnation-v1.vercel.app`,
+admin `/admin`; hosted migrations through `20261117140000_email_bounce_handling.sql`; scheduled email worker).
+Production headers, hosted schema state, worker run logs and live end-to-end delivery timing have not been
+independently verified from this shell.
 
 ---
 

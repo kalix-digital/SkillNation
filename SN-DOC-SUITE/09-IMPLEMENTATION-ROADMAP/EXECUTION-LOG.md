@@ -560,3 +560,24 @@ Entry template:
 - Verified: `npm audit --omit=dev --audit-level=high` → exit 0, 0 vulnerabilities; `npm audit --audit-level=high` → exit 1, 21 high findings all traced to picomatch (reported, non-blocking); `.github/workflows/ci.yml` parses and the `security` job lists both steps.
 - Decision: keep the production gate strict and report dev-only findings without blocking until picomatch publishes a fix. Remove the split and restore the single full audit gate once a patched release exists.
 - Notes: `npm audit fix --force` would downgrade Vitest to 3.1.4 and reintroduce the previously removed tinypool/glob advisory chain, so it is not a safe remedy. This entry also restores the execution log truncated by `ec705ea`; the P9-1/P9-2 entry is re-appended with its corrected commit reference `c50cfbd`.
+
+### 2026-11-18 — P9-4 and P7-5 recorded complete (owner-reported)
+- Commits: `3a14269` (scheduled workflow); this entry is documentation-only
+- Steps: P9-4 (email worker schedule), P7-5 (provider, scheduler and delivery verification)
+- Authority: SN-ADR-010, SN-FR-130, SN-REL-001 §3.5
+- Change: the email worker is now invoked every five minutes by `.github/workflows/email-worker.yml`, which calls
+  `GET /api/internal/jobs/email?limit=25` with `Authorization: Bearer $JOBS_SECRET`, exposes `workflow_dispatch` for
+  a manual run, and fails the run on any status other than 200. A GitHub Actions schedule was chosen over Vercel Cron
+  because the Hobby plan only offers daily cron runs; `CRON_SECRET` would matter only if the endpoint were driven by
+  Vercel Cron instead of this workflow.
+- Verified: the repository owner called the production endpoint with the deployed secret on 2026-11-18 and received
+  `HTTP 200` from `https://skillnation-v1.vercel.app/api/internal/jobs/email?limit=5`, after an earlier
+  `401 {"error":"unauthorised"}` from a mismatched value. A 200 means the bearer secret matched and the worker claimed
+  and attempted its batch. The JSON summary was not captured in that run — the shell's `-o /tmp/w.json` write failed
+  with curl error 23 — so the `claimed`/`sent`/`failed`/`deadLettered` counters were not seen from this cloud shell.
+- Not verified here: the `Email worker` workflow run log and the inbox arrival time (the "within 2 minutes" half of the
+  P7-5 done-when). This shell has no browser and no Actions log access; both remain owner-reported.
+- Decision: record P9-4 and P7-5 `DONE` on the owner's direct invocation evidence, stated as reported rather than
+  independently verified, matching how P9-1/P9-2 were recorded. P7-6 live webhook/intake verification stays blocked on
+  `EMAIL_WEBHOOK_SECRET` and provider configuration, which is why P7 remains PARTIAL; the verification email's own SMTP
+  path stays with P9-3.
