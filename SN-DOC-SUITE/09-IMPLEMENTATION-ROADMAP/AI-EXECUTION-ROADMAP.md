@@ -108,7 +108,7 @@ the handoff. An agent that stops mid-step must not leave the repo without it.
 |---|---|---|---|
 | [P0](#p0--foundation) | Foundation, database, CI | R1 | DONE except lint |
 | [P1](#p1--identity-and-accounts) | Identity, sessions, account lifecycle | R1 | DONE |
-| [P2](#p2--public-site-and-seo) | Public site, static pages, SEO, contact | R1 | PARTIAL — the support inbox address and one delivered submission (P2-5) are owner configuration; the course search limit is P3-4 and is implemented |
+| [P2](#p2--public-site-and-seo) | Public site, static pages, SEO, contact | R1 | DONE — contact routing delivered to the support inbox in production (P2-5); the course search limit is P3-4 |
 | [P3](#p3--catalogue) | Catalogue, search, course detail | R1 | DONE |
 | [P4](#p4--curriculum-and-delivery) | Lessons, player, gating | R1 | DONE for free content |
 | [P5](#p5--enrolment-and-progress) | Enrolment, entitlements, progress | R1 | DONE for free courses |
@@ -184,7 +184,7 @@ pipeline yet — see the recorded decision in P0-4.
 | P2-2 | Home page: value proposition, categories, featured courses | SN-UIS-001 s3.1 | Renders published data only, resilient to empty catalogue | DONE | `app/(public)/page.tsx` |
 | P2-3 | Required static pages with visible last-updated dates | SN-MOD-001, SN-UIS-001 s3.4 | `/about`, `/help`, `/terms`, `/privacy`, `/refunds` render content records with dates | DONE | `f55ac6c` |
 | P2-4 | Contact form: validation, honeypot, rate limit, reference ID | SN-MOD-001, SN-MOD-020 | Acceptance returns `SUP-*` reference; abuse paths limited | DONE | `f55ac6c` |
-| P2-5 | Contact routing to the shared inbox | SN-MOD-020 | A submitted message reaches the support inbox | PARTIAL | Routing service `modules/support/application/send-support-request.ts` sends the submission through the notifications email provider: `[SUP-…]` reference in the subject, sender address as Reply-To, escaped HTML, single-line subject, provider failure logged while the sender keeps the reference. `SUPPORT_EMAIL` is documented in `.env.example` and `tests/unit/support/support-request.test.ts` covers composition, unset inbox and provider refusal. Open: the production inbox address and provider keys are owner configuration, and no submission has been delivered yet |
+| P2-5 | Contact routing to the shared inbox | SN-MOD-020 | A submitted message reaches the support inbox | DONE | Routing service `modules/support/application/send-support-request.ts` sends the submission through the notifications email provider: `[SUP-…]` reference in the subject, sender address as Reply-To, escaped HTML, single-line subject, provider failure logged while the sender keeps the reference. `SUPPORT_EMAIL` is documented in `.env.example` and `tests/unit/support/support-request.test.ts` covers composition, unset inbox and provider refusal. **Delivered in production 2026-11-18** (owner-supplied screenshots): a submission on `/contact` answered "Your reference ID is SUP-A2E3E729", and the configured inbox received `[SUP-A2E3E729] Account Disable` at 9:01 am with the provider sender, the submitting address as Reply-To and the message body rendered, so the reference, the subject prefix and the reply path all hold end to end |
 | P2-6 | Indexing: metadata, canonical, Open Graph, robots, sitemap | SN-MOD-001, SN-FR-005 | Published pages indexable; unpublished courses absent from sitemap and metadata | DONE | `f55ac6c` |
 | P2-7 | Learner app shell: fixed 260 px sidebar (Dashboard, My Learning, Explore, Profile), top bar with course search, bell and avatar menu, mobile bottom tab bar | SN-UIS-001 s2.2, DESIGN-SYSTEM s5.3, WIREFRAMES s5 | Dashboard and learning pages render inside the shell at ≥1024 px, collapse to an icon rail at `md`, and use the bottom tab bar on mobile | DONE | `app/(learner)/layout.tsx`, `components/shells/*`; dashboard/profile/learn moved to `(learner)` route group (`cf572e2`); `npm run build` and `tsc --noEmit` exit 0 |
 | P2-8 | Marketing header completion: full-height sheet menu below 768 px, Categories link, Sign Up/Dashboard CTA that reflects the session | SN-UIS-001 s2.1 | Every header link is reachable at 360 px; the primary action reads Sign Up when anonymous and Dashboard when signed in | DONE | `components/marketing/marketing-header.tsx`, `app/(public)/layout.tsx`, `app/(public)/page.tsx#categories` (`cf572e2`); `npm run build` and `tsc --noEmit` exit 0 |
@@ -346,7 +346,6 @@ next unblocked step; do not idle. Record the blocker in `RESUME-STATE.md` under 
 | Blocker | Needed for | Who can unblock |
 |---|---|---|
 | Register the webhook endpoint in Resend and set its `whsec_…` signing secret as `EMAIL_WEBHOOK_SECRET` (the route now verifies Svix signatures) — procedure in [SN-WHK-001](../07-DEVOPS-AND-DEPLOYMENT/EMAIL-WEBHOOK-RUNBOOK.md) | P7-6 live | Repository owner |
-| Production support inbox address (`SUPPORT_EMAIL`, with `RESEND_API_KEY` and `EMAIL_FROM`) and one delivered contact submission | P2-5 | Repository owner |
 | Flagship course content | P9-6 | Product owner / content |
 
 ---

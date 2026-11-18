@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Updated | 2026-11-18 (auth mail delivered and measured; webhook verifies Svix; support inbox routing complete; search limit proven at the endpoint) |
+| Updated | 2026-11-18 (contact delivery to the support inbox verified; auth mail delivered and measured; webhook verifies Svix; search limit proven at the endpoint) |
 | Branch | `main` (pushed to `origin`) |
 | Last code commit | ``50a2c45`` |
 | Release in progress | R1 — Core Learning Platform |
@@ -112,8 +112,8 @@ whose trailing slash would have produced `//verify` in the templates — to `htt
 redirect allow-list already contained that origin and `smtp_host` is set, so the provider sends auth mail itself rather
 than the shared sender. The delivery path is now **verified end to end on the live deployment** (owner-supplied screenshots, 2026-11-18): the confirmation mail reached the inbox at 02:10 with a `https://skillnation-v1.vercel.app/verify?token_hash=…&type=signup` link and that page answered "Your email is verified and you are signed in."; the recovery mail arrived at 02:12 with a `/reset-password?token_hash=…&type=recovery` link, its form accepted a new password, and the page reported the account signed in at 02:15. The owner reports each mail landing within a second of the request, so P1-6's 2-minute criterion is met with a wide margin (P9-3, P1-6).
 
-Remaining R1 launch work is now small and mostly external: the live provider webhook wiring, the support inbox
-address, the acceptance walkthrough, flagship content and release evidence. See **Blocked on humans** below.
+Remaining R1 launch work is now small and mostly external: the live provider webhook wiring, the acceptance
+walkthrough, flagship content and release evidence. See **Blocked on humans** below.
 
 ---
 
@@ -130,7 +130,7 @@ owner configuration and human content (see §5):
 | 3 | **P9-3 / P1-6** — Supabase auth URLs, redirect allow-list, SMTP; verification/reset delivery verified | **DONE (owner-verified 2026-11-18).** Both mails arrived in the inbox (02:10 and 02:12), landed on `/verify` and `/reset-password` on the deployed origin with the `token_hash` intact, and both flows completed on screen; the owner reports sub-second delivery, well inside the 2-minute criterion. Evidence is owner-supplied screenshots |
 | 4 | **P9-4 / P7-5** — email worker schedule (`JOBS_SECRET`, cron/scheduler) and delivery verification | **DONE (owner-reported).** Five-minute `Email worker` Actions schedule (`3a14269`); owner confirmed the live endpoint returns HTTP 200 with the production secret (2026-11-18). Body and delivery timing not observed here. |
 | 5 | **P7-6 live** — `EMAIL_WEBHOOK_SECRET` and provider webhook for bounce/complaint intake | BLOCKED — provider config only: signature verification is implemented, so this needs the endpoint registered in Resend with its `whsec_…` secret in `EMAIL_WEBHOOK_SECRET`. Procedure and checks: [SN-WHK-001](../07-DEVOPS-AND-DEPLOYMENT/EMAIL-WEBHOOK-RUNBOOK.md) |
-| 6 | **P2-5** — support inbox (`SUPPORT_EMAIL`) | BLOCKED — owner configuration: routing code is complete and tested, so this needs `SUPPORT_EMAIL` (with `RESEND_API_KEY` and `EMAIL_FROM`) in the hosting environment and one delivered submission |
+| 6 | **P2-5** — contact routing to the support inbox (`SUPPORT_EMAIL`) | **DONE (owner-verified 2026-11-18).** `SUPPORT_EMAIL` is live in the hosting environment: a submission on `/contact` answered `SUP-A2E3E729` and that mail reached the inbox with the reference in the subject and the sender as Reply-To. Evidence is owner-supplied screenshots; the delivery interval is not measurable from them |
 | 7 | **P9-5** — R1 acceptance walkthrough (criteria 1–7) | TODO — run sheet ready in [SN-ACC-001](../06-SECURITY-AND-QA/ACCEPTANCE-EVIDENCE.md). Register/verify (C1) and mail timing (C5) have live evidence, C6 is approved by the human audit, and C3 is `N/A` for R1 (no signed media before R3). To run: C1's enrol → complete leg, C2 gating, C4 admin authoring/publish/audit, C6's flow-level keyboard and width checks, C7's two latency measurements |
 | 8 | **P9-6** — flagship course content (four courses authored/published) | TODO — product/content owner |
 | 9 | **P9-7** — release history and gate evidence | TODO — follows above |
@@ -168,6 +168,7 @@ Every remaining row needs the repository/product owner or external configuration
 | 2026-11-18 | Supabase Auth SMTP + Resend–Vercel link (owner-reported) | Reported configured by the owner: Supabase Auth sends through Resend and the Resend integration is linked to the Vercel project (`RESEND_API_KEY`). Not observed here — no template, redirect or delivery-time check was performed |
 | 2026-11-18 | `npm run typecheck` / `npm run test:coverage` / `npm run lint` (course search limit at the endpoint) | exit 0 each; 16 files / 227 tests, including `tests/unit/catalogue/course-search-limit.test.ts` (4 cases: 429 + `Retry-After`, hashed `course-search` bucket, no catalogue query when refused, 200 at the 120th request); 98.50% lines / 94.44% branches overall; lint 0 errors, the same 5 warnings |
 | 2026-11-18 | Auth mail delivery and landing pages, production (owner-supplied screenshots) | Confirmation mail in the inbox at 02:10 → `/verify?token_hash=…&type=signup` reports "Your email is verified and you are signed in."; recovery mail at 02:12 → `/reset-password?token_hash=…&type=recovery` accepts a new password and reports signed in at 02:15. Owner reports sub-second delivery; not independently timed from this shell |
+| 2026-11-18 | Contact delivery to the support inbox, production (owner-supplied screenshots) | Submission on `https://skillnation-v1.vercel.app/contact` returned "Your reference ID is SUP-A2E3E729"; the configured inbox received `[SUP-A2E3E729] Account Disable` from the provider sender with `Reply to` set to the submitting address, subject/name/email/body rendered, TLS, dated 18 Nov 2026 9:01 am. Both clocks read 9:01 (one marked P, one `am`), so the delivery interval is not measurable here |
 | 2026-11-18 | Email worker endpoint, production (owner-run) | `HTTP 200` from `https://skillnation-v1.vercel.app/api/internal/jobs/email?limit=5` with `JOBS_SECRET`, after an earlier `401 {"error":"unauthorised"}` from a mismatched value; the JSON body was not captured (curl error 23 writing to `/tmp`), so `claimed`/`sent`/`failed`/`deadLettered` and delivery timing were not seen here |
 
 Re-run these before starting a new step; earlier green runs do not cover later changes.
@@ -229,13 +230,13 @@ Never print, read or commit `.env.local` or any secret value.
 |---|---|---|
 | Resend webhook endpoint + signing secret for bounce/complaint intake | P7-6 live | Repository owner |
 | `EMAIL_WEBHOOK_SECRET` + provider webhook configuration for bounce/complaint intake | P7-6 live verification | Repository owner |
-| Support inbox address | P2-5 | Repository owner |
 | Flagship course content | P9-6 | Product owner |
 
 P9-1, P9-2 and P9-4 are reported complete by the repository owner (production: `https://skillnation-v1.vercel.app`,
 admin `/admin`; hosted migrations through `20261117140000_email_bounce_handling.sql`; scheduled email worker), and the
 auth SMTP path, the Resend–Vercel link, the auth templates, the Site URL and the redirect allow-list are all in place.
-The owner verified both auth mails end to end on the live origin on 2026-11-18, so P1-6 and P9-3 are closed.
+The owner verified both auth mails end to end on the live origin on 2026-11-18, so P1-6 and P9-3 are closed, and
+delivered a production contact submission to the support inbox, which closes P2-5.
 Production headers, hosted schema state, worker run logs and the delivery timings themselves have not been
 independently measured from this shell; they rest on the owner's reports and screenshots.
 
@@ -260,7 +261,9 @@ independently measured from this shell; they rest on the owner's reports and scr
 4. **Contact submissions** are accepted and logged even when no inbox is configured; `modules/support` emails the
    shared inbox through the same provider port as notifications, so delivery needs `RESEND_API_KEY`, `EMAIL_FROM` and
    `SUPPORT_EMAIL`. A provider failure is logged with the `SUP-` reference and never shown to the sender, because the
-   message is already accepted by then.
+   message is already accepted by then. **Delivered end to end in production on 2026-11-18** (owner screenshots): a
+   submission answered with `SUP-A2E3E729` and arrived at the configured inbox with that reference in the subject and
+   the sender as Reply-To, so the destination and the reply path are proven rather than merely configured.
 5. **CSP still allows `'unsafe-inline'` scripts** because Next's hydration bootstrap needs it without a nonce
    middleware. A nonce-based policy is a follow-up hardening item.
 6. **Preview framing is intentionally open in development** so the editor preview panel works; production denies it.

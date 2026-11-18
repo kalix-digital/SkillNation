@@ -769,3 +769,22 @@ Entry template:
   the owner's run; P7-6 live stays open until then.
 - Next: follow SN-WHK-001 §3–§6, then mark P7-6 live DONE with the date and evidence and drop the resume state's
   "not verified against a live provider" clause.
+
+### 2026-11-18 — Contact delivery verified in production (P2-5)
+- Authority: SN-MOD-020
+- Change: no code. P2-5 moves to DONE on owner-supplied screenshots from the deployed origin. A submission on
+  `https://skillnation-v1.vercel.app/contact` answered "Message received … Your reference ID is SUP-A2E3E729", and the
+  configured support inbox received `[SUP-A2E3E729] Account Disable` — provider sender on the configured `EMAIL_FROM`
+  domain, `Reply to` set to the submitting address (`mudathirolaadua@gmail.com`), the reference prefixed to the subject,
+  and the name/email/subject/body block rendered, over TLS, dated 18 Nov 2026 9:01 am.
+- Why: the routing service, its six unit cases and the 201-with-reference behaviour were proven only against mocks. The
+  destination address and the provider keys live in the hosting environment, not in this repository, so nothing
+  showed that a real submission left the app, reached a person and carried a working reply path.
+- Verified: owner-supplied screenshots of the on-screen confirmation and of the received mail. The reference matches on
+  both sides, the subject carries the `[SUP-…]` prefix, and Reply-To is the sender's own address — the three parts of
+  SN-MOD-020's routing contract that only a real send can show.
+- Not verified: the screenshots carry phone status-bar clocks (the form at 9:01 P, the mail at 9:01 am), so the
+  delivery interval is not measurable from here; the provider webhook is still unregistered (P7-6 live), so a
+  provider failure on this path would be logged with the reference and not surfaced to the sender.
+- Next: P7-6 live (register the Resend webhook and set `EMAIL_WEBHOOK_SECRET`, then run SN-WHK-001 §5), then the P9-5
+  walkthrough and P9-6 content.
