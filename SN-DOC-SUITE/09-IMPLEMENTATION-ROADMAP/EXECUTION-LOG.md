@@ -682,3 +682,22 @@ Entry template:
 - Next: register `https://skillnation-v1.vercel.app/api/internal/webhooks/email` in the Resend dashboard for
   `email.bounced` and `email.complained`, store that webhook's `whsec_…` signing secret as `EMAIL_WEBHOOK_SECRET` in
   Vercel, redeploy, then bounce a message to a known-bad address and confirm the event is recorded.
+
+### 2026-11-18 — Course search limit proven at the endpoint and the stale phase notes corrected (P3-4)
+- Authority: SN-API-001 §5
+- Change: added `tests/unit/catalogue/course-search-limit.test.ts`, which drives the real
+  `GET /api/v1/courses` handler with the counter store and the catalogue mocked. It asserts the 429 with a positive
+  `Retry-After` and `rate_limited` body once the window passes 120, that the bucket is the `course-search` namespace
+  holding a hash rather than the caller's address, that the catalogue is never queried when the limit refuses, and
+  that the 120th request still answers 200. No production code changed: `app/api/v1/courses/route.ts` already called
+  `enforceRateLimit` with `COURSE_SEARCH_RULE` from `ecd40e6`. The phase map still described the limit as outstanding
+  in both P2 and P3, left over from the P3-4 hand-off, so P2's note now points at P3-4 and P3 reads DONE.
+- Why: P3-4 was recorded as done on the strength of `tsc` and `build` alone, which cannot show that an
+  over-limit request is refused; the helper was tested but the endpoint composition was not, and the stale phase text
+  made the P2 phase look unfinished for work that had already shipped.
+- Verified: `npm run typecheck` exit 0; `npm run test:coverage` exit 0 with the new file included; `npm run lint` exit 0
+  with 0 errors and the same pre-existing warnings. Verification output captured in the commit's working session.
+- Not verified: no request was made against a deployed instance, so the live Postgres counter and the 429 over the
+  network are unobserved here; the unit tests use the documented counter contract.
+- Next: no code work remains for P3-4. The open P2 and P3 items are owner configuration (contact inbox, P2-5) and the
+  R2-only instructor profile (P3-5, deferred).

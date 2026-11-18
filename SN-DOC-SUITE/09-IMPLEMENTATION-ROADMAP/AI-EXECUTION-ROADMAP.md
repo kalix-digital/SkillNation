@@ -108,8 +108,8 @@ the handoff. An agent that stops mid-step must not leave the repo without it.
 |---|---|---|---|
 | [P0](#p0--foundation) | Foundation, database, CI | R1 | DONE except lint |
 | [P1](#p1--identity-and-accounts) | Identity, sessions, account lifecycle | R1 | DONE except the auth mail delivery measurement |
-| [P2](#p2--public-site-and-seo) | Public site, static pages, SEO, contact | R1 | PARTIAL — support inbox address is owner configuration; course search rate limit remains |
-| [P3](#p3--catalogue) | Catalogue, search, course detail | R1 | DONE except search rate limit |
+| [P2](#p2--public-site-and-seo) | Public site, static pages, SEO, contact | R1 | PARTIAL — the support inbox address and one delivered submission (P2-5) are owner configuration; the course search limit is P3-4 and is implemented |
+| [P3](#p3--catalogue) | Catalogue, search, course detail | R1 | DONE |
 | [P4](#p4--curriculum-and-delivery) | Lessons, player, gating | R1 | DONE for free content |
 | [P5](#p5--enrolment-and-progress) | Enrolment, entitlements, progress | R1 | DONE for free courses |
 | [P6](#p6--administration) | Staff console, authoring, reporting | R1 | DONE for platform courses |
@@ -196,7 +196,7 @@ pipeline yet — see the recorded decision in P0-4.
 | P3-1 | Categories and taxonomy | SN-FS-ADM-F22, SN-API-013 | Category listing and admin management work | DONE | `09fc1a8` |
 | P3-2 | Listing with search, category filter, price, sort, pagination | SN-API-011, SN-FS-MKT | Published courses only; invalid filters rejected | DONE | `app/api/v1/courses` |
 | P3-3 | Course detail with curriculum outline and enrol state | SN-API-012, SN-UIS-001 s3.3 | Public detail renders; gated bodies never included | DONE | `app/(public)/courses/[slug]` |
-| P3-4 | Course search rate limit (120/min per IP) | SN-API-001 §5 | Exceeding the limit returns 429 with `Retry-After` | DONE | `app/api/v1/courses/route.ts`, `lib/rate-limit.ts` (`ecd40e6`); 120/min per IP via `enforceRateLimit`/Postgres counters; `tsc --noEmit` and `npm run build` exit 0 |
+| P3-4 | Course search rate limit (120/min per IP) | SN-API-001 §5 | Exceeding the limit returns 429 with `Retry-After` | DONE | `app/api/v1/courses/route.ts`, `lib/rate-limit.ts` (`ecd40e6`); 120/min per IP via `enforceRateLimit`/Postgres counters. `tests/unit/catalogue/course-search-limit.test.ts` pins the route behaviour: the 429 with `Retry-After`, the `course-search` namespace holding a hashed address, no catalogue query when refused, and a 200 at the 120th request; `tsc --noEmit`, `npm run test:coverage` and `npm run build` exit 0 |
 | P3-5 | Public instructor profile and course list | SN-API-015 | Instructor page renders published courses | DEFERRED-R2 | Requires instructor marketplace |
 
 ### P4 — Curriculum and delivery
