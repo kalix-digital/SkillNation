@@ -622,6 +622,18 @@ Entry template:
   environment holds no `SUPABASE_ACCESS_TOKEN` and no linked CLI project (`supabase/config.toml` does not exist), so
   the dashboard/API write was not performed here and no mail was sent. The templates are unverified against a real
   client until they are applied and a test registration is timed.
-- Next: set the Site URL `https://skillnation-v1.vercel.app` plus the redirect allow-list, paste both templates (or run
-  `node supabase/email-templates/apply.mjs` with an access token), then register a test account and record the arrival
-  time for the P1-6 "within 2 minutes" criterion.
+- Applied (same day): the repository owner pointed at `.env.local` for credentials. That file was sourced into the
+  process rather than read or printed, so no value entered this session; `SUPABASE_ACCESS_TOKEN` and
+  `NEXT_PUBLIC_SUPABASE_URL` were only checked for presence. `apply.mjs` PATCHed the project and the read-back matched
+  all four fields byte for byte (`confirmation` 4688 bytes, `recovery` 4456 bytes).
+- Correction found in the same read-back: `site_url` held `https://skillnation-v1-kalix-digital.vercel.app/` — a
+  different alias, and the trailing slash would have rendered the template links as `…app//verify`. A follow-up PATCH
+  set it to `https://skillnation-v1.vercel.app`, the origin recorded throughout this roadmap and used by the worker
+  workflow; the kalix-digital alias remains in the redirect allow-list, which already contained
+  `https://skillnation-v1.vercel.app/**`. `smtp_host` is set, so auth mail goes through the provider's SMTP rather than
+  the shared sender.
+- Still unverified: no mail was sent or received through this configuration from here, so neither landing page nor the
+  P1-6 "within 2 minutes" criterion has been exercised. P9-3 moves from `BLOCKED` to `PARTIAL` on the strength of the
+  applied configuration alone.
+- Next: register a test account on the deployed origin and time the confirmation mail, then request a password reset
+  and time that too; record both arrival times for P9-3/P9-5.
