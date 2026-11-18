@@ -104,7 +104,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-DRB-001 | Deployment Runbook | 1.0 | Draft | Technical Lead |
 | SN-OBS-001 | Observability and Operations | 1.0 | Draft | Technical Lead |
 | SN-BCP-001 | Backup and Recovery | 1.0 | Draft | Technical Lead |
-| SN-WHK-001 | Email Webhook Runbook (bounce and complaint intake) | 0.1 | Working — endpoint not yet registered with the provider | Technical Lead |
+| SN-WHK-001 | Email Webhook Runbook (bounce and complaint intake) | 0.2 | Working — endpoint not yet registered with the provider | Technical Lead |
 
 ### 2.8 Legal and compliance
 

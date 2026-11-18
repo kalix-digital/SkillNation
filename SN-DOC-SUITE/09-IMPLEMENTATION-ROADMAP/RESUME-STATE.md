@@ -289,7 +289,10 @@ independently measured from this shell; they rest on the owner's reports and scr
     re-serialise before checking, because the signature covers the exact bytes. **Wiring and verification:**
     [SN-WHK-001](../07-DEVOPS-AND-DEPLOYMENT/EMAIL-WEBHOOK-RUNBOOK.md) (webhook registration, redeploy, the
     `503`/`401`/`400` checks, a genuine delivery, and the two-hard-bounce suppression test). Note that a bounce to a
-    provider test address records an event but suppresses nobody, because no account owns that address.
+    provider test address records an event but suppresses nobody, because no account owns that address. **The two
+    tables are in the `notify` schema, which the API does not expose**, so they never appear in the dashboard's Table
+    Editor even when they exist — query them from the SQL Editor with the schema qualified, and do not add `notify` to
+    the exposed schemas to make them visible (SN-WHK-001 §5.0).
 12. **Coverage scope is deliberate.** `vitest.config.ts` counts `modules/<module>/application` and the pure `lib`
     helpers. The domain directories are excluded because they export only types —
     `tests/unit/domain/domain-is-declarative.test.ts` fails if that stops being true. Add a module's domain

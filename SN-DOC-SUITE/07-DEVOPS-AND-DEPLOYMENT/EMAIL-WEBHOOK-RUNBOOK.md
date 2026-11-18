@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-WHK-001 |
 | Title | Email Webhook Runbook (bounce and complaint intake) |
-| Version | 0.1 |
+| Version | 0.2 |
 | Status | Working — endpoint not yet registered with the provider |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -92,6 +92,31 @@ that protection must not cover `/api/internal/webhooks/*`.
 ## 5. STEP 3 — PROVE IT, IN THIS ORDER
 
 Run 5.1 first: it separates "the secret is right" from "Resend is reaching us".
+
+### 5.0 Where the tables live — and why the dashboard hides them
+
+Both tables this step proves are in the **`notify`** schema, not `public`
+(`supabase/migrations/20261117140000_email_bounce_handling.sql`). `notify` is deliberately not exposed through the
+API — that migration revokes all on both tables from `anon` and `authenticated` — and the dashboard's Table Editor
+only lists schemas exposed to the API, so `notify.email_provider_events` does **not** appear there even when it
+exists.
+
+Do not add `notify` to Settings → API → Exposed schemas to make it visible; that exposure is exactly what keeps
+delivery and suppression state off learner-facing endpoints. Run every query in this section in the SQL Editor (or
+with `psql`), where the `notify.` prefix already qualifies the table.
+
+Confirm what the database actually holds before anything else:
+
+```sql
+select table_schema, table_name
+from information_schema.tables
+where table_name in ('email_provider_events', 'email_suppressions');
+```
+
+- Two rows, both in `notify` → the migration is applied and only the table browser was hiding them.
+- No rows → the migration is not on this database. Apply `supabase/migrations/20261117140000_email_bounce_handling.sql`
+  (it needs the `notify` schema from `20261116180000_notifications.sql` and `identity.accounts`, so apply in filename
+  order). A `500 {"error":"record_failed"}` from the endpoint means the same thing.
 
 ### 5.1 The secret is loaded
 

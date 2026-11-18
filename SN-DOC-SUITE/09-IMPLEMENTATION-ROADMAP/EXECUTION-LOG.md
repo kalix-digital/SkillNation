@@ -788,3 +788,21 @@ Entry template:
   provider failure on this path would be logged with the reference and not surfaced to the sender.
 - Next: P7-6 live (register the Resend webhook and set `EMAIL_WEBHOOK_SECRET`, then run SN-WHK-001 §5), then the P9-5
   walkthrough and P9-6 content.
+
+### 2026-11-18 — Say where the webhook tables live; SN-WHK-001 v0.2
+- Authority: SN-MOD-015, SN-NFR-015
+- Change: the owner's P7-6 run could not find `email_provider_events`, because both tables are in the `notify` schema
+  rather than `public` and the dashboard's Table Editor only lists schemas exposed to the API — `notify` is
+  deliberately unexposed (migration `20261117140000` revokes all on both tables from `anon` and `authenticated`), so it
+  shortlists neither table even when they exist. `EMAIL-WEBHOOK-RUNBOOK.md` gains §5.0 with the schema fact, the
+  `information_schema.tables` existence query, the two readings of its result, and an explicit do-not-add-`notify`-to-
+  exposed-schemas warning; the register now shows v0.2, and resume trap 11 carries the same note with a pointer to §5.0.
+- Why: the runbook said which tables to query but never where they live, so a missing table reads as an unapplied
+  migration and invites either a re-run or — worse — exposing `notify` through the API, which is exactly what keeps
+  delivery and suppression state off learner-facing endpoints.
+- Verified: documentation only. Schema placement, the revokes, the `notify` schema creation in
+  `20261116180000_notifications.sql` and the unique `provider_event_id` were read from the migrations and
+  `modules/notifications/adapters/postgres-notification-repository.ts`; `git diff --check` clean.
+- Not verified: no hosted database was reached from this shell, so whether the migration is applied in production is
+  still unconfirmed. The §5.0 query settles it: two `notify` rows means applied, none means unapplied.
+- Next: run the §5.0 query on the hosted database; if applied, continue at §5.1 (secret loaded, `401` not `503`).
