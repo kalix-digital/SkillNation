@@ -581,3 +581,27 @@ Entry template:
   independently verified, matching how P9-1/P9-2 were recorded. P7-6 live webhook/intake verification stays blocked on
   `EMAIL_WEBHOOK_SECRET` and provider configuration, which is why P7 remains PARTIAL; the verification email's own SMTP
   path stays with P9-3.
+
+### 2026-11-18 — Auth SMTP moved to Resend; webhook signing gap identified (P9-3/P1-6, P7-6 live)
+- Steps: P9-3 / P1-6 (Supabase auth URLs, redirect allow-list, SMTP), P7-6 live wiring
+- Authority: SN-ENV-001, SN-FS-OTH-001 s7, SN-NFR-015
+- Change: recorded the repository owner's report that Supabase Auth SMTP now delivers through Resend and that the
+  Resend integration has been linked to the Vercel project, which supplies `RESEND_API_KEY` to the deployment. No
+  `.env*` file or secret value was read, printed or committed; this entry is documentation-only.
+- Still open for P9-3: the Supabase **Site URL** and redirect allow-list must cover the deployed origin, and the
+  confirmation/recovery templates must hand the token to this app's own pages
+  (`/verify?token_hash={{ .TokenHash }}&type=signup`, `/reset-password?token_hash={{ .TokenHash }}&type=recovery`).
+  The default `{{ .ConfirmationURL }}` template resolves against Supabase's `/auth/v1/verify` and therefore never
+  populates the pages in `app/(auth)`, which read `token_hash` from the query string. The "mail arrives within 2
+  minutes" criterion has not been measured.
+- Finding (P7-6 live): Resend signs webhook deliveries with Svix headers (`svix-id`, `svix-timestamp`,
+  `svix-signature`) against a `whsec_…` signing secret, and sends no `Authorization` header.
+  `POST /api/internal/webhooks/email` authenticates with `Authorization: Bearer $EMAIL_WEBHOOK_SECRET`, so a real
+  Resend delivery would be rejected with 401. Signature verification in the route is the missing code step before the
+  endpoint can be registered with the provider; it is recorded here rather than changed silently in a documentation
+  commit.
+- Verified: documentation only. No dashboard, provider account or production deployment is reachable from this shell,
+  so the SMTP path, allow-list, templates and delivery timing are owner-reported, not verified here.
+- Next: add Svix signature verification to the webhook route (keeping the bearer path for manual tests), then the owner
+  can register `https://skillnation-v1.vercel.app/api/internal/webhooks/email` in Resend and set
+  `EMAIL_WEBHOOK_SECRET` to that webhook's signing secret.

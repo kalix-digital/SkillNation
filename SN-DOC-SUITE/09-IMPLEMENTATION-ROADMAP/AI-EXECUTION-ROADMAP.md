@@ -113,9 +113,9 @@ the handoff. An agent that stops mid-step must not leave the repo without it.
 | [P4](#p4--curriculum-and-delivery) | Lessons, player, gating | R1 | DONE for free content |
 | [P5](#p5--enrolment-and-progress) | Enrolment, entitlements, progress | R1 | DONE for free courses |
 | [P6](#p6--administration) | Staff console, authoring, reporting | R1 | DONE for platform courses |
-| [P7](#p7--notifications-and-email) | Outbox, in-app notices, email | R1 | PARTIAL — live provider webhook verification open (P7-6 live) |
+| [P7](#p7--notifications-and-email) | Outbox, in-app notices, email | R1 | PARTIAL — live provider webhook verification open (P7-6 live; Resend signs with Svix, the route accepts a bearer only) |
 | [P8](#p8--hardening-and-quality-gates) | Security, tests, gates | R1 | PARTIAL — lint, tests, a11y/perf evidence open |
-| [P9](#p9--release-1-launch-readiness) | Deployment, acceptance, content | R1 | PARTIAL — P9-1, P9-2 and P9-4 done; P9-3 blocked on human configuration |
+| [P9](#p9--release-1-launch-readiness) | Deployment, acceptance, content | R1 | PARTIAL — P9-1, P9-2 and P9-4 done; P9-3 SMTP configured through Resend, URL/template configuration and delivery test open |
 | [P10](#p10--release-2-instructor-marketplace) | Instructor marketplace, uploads, CMS | R2 | DEFERRED-R2 |
 | [P11](#p11--release-3-payments-and-finance) | Payments, ledger, payouts | R3 | DEFERRED-R3 |
 | [P12](#p12--release-4-engagement) | Referrals, reviews, certificates, quizzes, ads | R4 | DEFERRED-R4 |
@@ -174,7 +174,7 @@ pipeline yet — see the recorded decision in P0-4.
 | P1-3 | Profile view/update, display name, password change that revokes other sessions | SN-FS-SM, SN-FR-016 | Profile page and API work; password change revokes sessions | DONE | `65b8fbe` |
 | P1-4 | Email-verification gate for protected actions | PRD US-02, SN-MOD-002 s2 | Unverified account cannot enrol or open lessons, in API, page and database; resend action works | DONE | `43d56e5`; RLS test cases in `rls_smoke.sql` |
 | P1-5 | Account deactivation (self-service) and data export | SN-FS-SM-F12, SN-FS-SM-F13, BR-105 | Deactivation cancels active enrolments, audits, revokes session; export is atomic per 24 h | DONE | `84db9be`, `efac9bd` |
-| P1-6 | Auth mailer configuration (verification and reset delivery) | SN-FS-OTH-001 s7, SN-NFR-015 | Verification email arrives within 2 minutes in staging | BLOCKED | Needs Supabase SMTP and app URL — see P9-3 |
+| P1-6 | Auth mailer configuration (verification and reset delivery) | SN-FS-OTH-001 s7, SN-NFR-015 | Verification email arrives within 2 minutes in staging | BLOCKED | Supabase Auth SMTP now sends through Resend (owner-reported 2026-11-18), and the Resend integration supplies `RESEND_API_KEY` to the Vercel project. Still open: Site URL + redirect allow-list, the `token_hash` mail templates the app's own pages expect, and a measured delivery time — see P9-3 |
 
 ### P2 — Public site and SEO
 
@@ -240,7 +240,7 @@ pipeline yet — see the recorded decision in P0-4.
 | P7-3 | Worker: claim with lease, exponential backoff, dead-letter after 5, secret-authenticated endpoint | SN-FR-134, SN-ADR-010 | Failed send is retried and final status recorded | DONE | `50e8ac3`; endpoint `/api/internal/jobs/email` |
 | P7-4 | In-app notifications with read state and bell | SN-FR-131 | Learner sees and can mark notices read | DONE | `c7098fe` |
 | P7-5 | Provider, scheduler and delivery verification | SN-FR-130, SN-REL-001 §3.5 | Verification email arrives within 2 minutes; worker runs on a schedule | DONE | Scheduler: `.github/workflows/email-worker.yml` (`3a14269`) calls `GET /api/internal/jobs/email?limit=25` with `Authorization: Bearer $JOBS_SECRET` every five minutes (`*/5 * * * *`), with `workflow_dispatch`, and fails the run on any non-200. GitHub Actions rather than Vercel Cron because Hobby-plan cron is daily-only. Owner-reported 2026-11-18: the production endpoint returns **HTTP 200** with the deployed secret (previously 401 from a mismatched value). The JSON summary and inbox arrival time were not captured here, and the verification mail's own SMTP path stays with P9-3 |
-| P7-6 | Bounce and complaint handling (mark address invalid after repeated hard bounces) | SN-MOD-015 rules, SN-NFR-015 | Hard bounces recorded; repeated bounces stop further sends | DONE | `supabase/migrations/20261117140000_email_bounce_handling.sql`, `modules/notifications/**`, `app/api/internal/webhooks/email/route.ts` (`38b4794`); intake records hard bounces/complaints, suppresses after repeated hard bounces or complaint, dispatch skips suppressed addresses; `tsc`/`npm run build` exit 0 |
+| P7-6 | Bounce and complaint handling (mark address invalid after repeated hard bounces) | SN-MOD-015 rules, SN-NFR-015 | Hard bounces recorded; repeated bounces stop further sends | DONE | `supabase/migrations/20261117140000_email_bounce_handling.sql`, `modules/notifications/**`, `app/api/internal/webhooks/email/route.ts` (`38b4794`); intake records hard bounces/complaints, suppresses after repeated hard bounces or complaint, dispatch skips suppressed addresses; `tsc`/`npm run build` exit 0. **Live wiring gap found 2026-11-18:** Resend signs webhooks with Svix headers (`svix-id`, `svix-timestamp`, `svix-signature`) and a `whsec_…` signing secret, and sends no `Authorization` header, so a real Resend delivery cannot pass the route's bearer check — Svix signature verification must be added before the provider webhook can be enabled (P7-6 live) |
 | P7-7 | Notification preferences for optional notices | SN-FR-133 | Optional categories opt-in; essential notices unsuppressible | DEFERRED-R4 | |
 | P7-8 | Remaining R1+ event templates (purchase, refund, moderation, withdrawal) | SN-FR-130 | Each event has a versioned template | DEFERRED-R3 | Events do not exist before their releases |
 
@@ -263,7 +263,7 @@ pipeline yet — see the recorded decision in P0-4.
 |---|---|---|---|---|---|
 | P9-1 | Application deployment with environment variables | SN-DRB-001, SN-REL-001 §8 | Public URL serves the app; production headers verified | DONE | Owner-reported 2026-11-17: live on Vercel at `https://skillnation-v1.vercel.app` (admin `/admin`), reported working; production headers not independently re-verified here |
 | P9-2 | Apply migrations to the hosted database | SN-CICD-001 §6 | Hosted schema is at the latest migration | DONE | Owner-reported 2026-11-17: applied to hosted database through `20261117140000_email_bounce_handling.sql` using configured Supabase credentials; not independently verified here |
-| P9-3 | Supabase auth URLs, redirect allow-list and SMTP | SN-ENV-001 | Verification and reset links return to the deployed origin; mail is delivered | BLOCKED | Dashboard configuration |
+| P9-3 | Supabase auth URLs, redirect allow-list and SMTP | SN-ENV-001 | Verification and reset links return to the deployed origin; mail is delivered | BLOCKED | **SMTP half done (owner-reported 2026-11-18):** Supabase Auth sends through Resend, and the Resend integration is linked to the Vercel project (supplies `RESEND_API_KEY`). **Still open:** Site URL `https://skillnation-v1.vercel.app` plus the redirect allow-list, confirmation/recovery templates that hand the token to the app (`/verify?token_hash={{ .TokenHash }}&type=signup`, `/reset-password?token_hash={{ .TokenHash }}&type=recovery` — the default `{{ .ConfirmationURL }}` template resolves against Supabase's own `/auth/v1/verify` and never populates `app/(auth)`), and a measured delivery test |
 | P9-4 | Email worker schedule | SN-ADR-010 | Worker runs at least every few minutes | DONE | `*/5 * * * *` GitHub Actions schedule in `.github/workflows/email-worker.yml` plus a manual `workflow_dispatch` trigger (`3a14269`); owner confirmed the production endpoint returns HTTP 200 with `JOBS_SECRET` (2026-11-18). The Actions run log was not observed from this shell |
 | P9-5 | R1 acceptance walkthrough (criteria 1–7) | SN-REL-001 §3 | Register → verify → enrol → complete in one session; gating, admin publish, email timing, a11y and performance evidenced | TODO | P9-1/P9-2/P9-4 reported done; still requires P9-3 and content/readiness as applicable |
 | P9-6 | Flagship course content | SN-IMP-001 §3 (1.9) | Four courses authored and published | TODO | Content production, human work |
@@ -345,7 +345,8 @@ next unblocked step; do not idle. Record the blocker in `RESUME-STATE.md` under 
 
 | Blocker | Needed for | Who can unblock |
 |---|---|---|
-| Supabase auth URL/SMTP settings | P1-6, P9-3 | Repository owner |
+| Supabase auth Site URL + redirect allow-list and the `token_hash` mail templates (SMTP now sends through Resend) | P1-6, P9-3 | Repository owner |
+| Resend webhook endpoint and signing secret for bounce/complaint intake | P7-6 live | Repository owner |
 | Support inbox address (`SUPPORT_EMAIL`) | P2-5 | Repository owner |
 | Flagship course content | P9-6 | Product owner / content |
 
