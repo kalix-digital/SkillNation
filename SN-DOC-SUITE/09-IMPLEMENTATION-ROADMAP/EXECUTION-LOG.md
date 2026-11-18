@@ -701,3 +701,23 @@ Entry template:
   network are unobserved here; the unit tests use the documented counter contract.
 - Next: no code work remains for P3-4. The open P2 and P3 items are owner configuration (contact inbox, P2-5) and the
   R2-only instructor profile (P3-5, deferred).
+
+### 2026-11-18 — Auth mail delivery verified on the live origin (P1-6, P9-3)
+- Authority: SN-ENV-001, SN-FS-OTH-001 s7, SN-NFR-015
+- Change: no code. P1-6 and P9-3 move to DONE on owner-supplied evidence: the confirmation mail reached the inbox at
+  02:10 with a `https://skillnation-v1.vercel.app/verify?token_hash=…&type=signup` link, and that page answered "Your
+  email is verified and you are signed in."; the recovery mail arrived at 02:12 with a
+  `/reset-password?token_hash=…&type=recovery` link, its form accepted a new password, and the page reported the
+  account signed in at 02:15. The owner reports each message arriving within a second of the request.
+- Why: the applied configuration had never actually produced a message, so the SMTP path, the `token_hash` templates
+  and the Site URL were only proven to be *set*, not to work. Both legs now show the full circuit — Supabase Auth →
+  provider → inbox → the app's own landing page → a completed action — and the 2-minute criterion in P1-6 is met with a
+  wide margin.
+- Verified: owner-supplied screenshots of the two mailboxes and the two landing pages (verification success, password
+  form, password-updated confirmation). Roadmap P1-6/P9-3 rows, the phase map, the blocked-on-human register and the
+  resume state were updated in the same change.
+- Not verified: delivery timing was not measured from this shell and the screenshots carry phone clock times rather
+  than a request/arrival pair, so the sub-second figure is owner-reported. P7-5's worker path is unaffected, and the
+  bounce/complaint webhook is still unregistered (P7-6 live).
+- Next: the remaining P9 work is the acceptance walkthrough (P9-5), flagship content (P9-6) and release evidence
+  (P9-7); P9-5's register → verify leg now has live evidence.

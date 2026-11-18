@@ -2,9 +2,9 @@
 
 | Field | Value |
 |---|---|
-| Updated | 2026-11-18 (auth mail applied; webhook verifies Svix; support inbox routing complete) |
+| Updated | 2026-11-18 (auth mail delivered and measured; webhook verifies Svix; support inbox routing complete; search limit proven at the endpoint) |
 | Branch | `main` (pushed to `origin`) |
-| Last code commit | ``db12424`` |
+| Last code commit | ``50a2c45`` |
 | Release in progress | R1 — Core Learning Platform |
 | Roadmap | [AI-EXECUTION-ROADMAP](AI-EXECUTION-ROADMAP.md) |
 | History | [EXECUTION-LOG](EXECUTION-LOG.md) |
@@ -75,7 +75,7 @@ release and only reaches development tooling; that report is non-blocking until 
 moved to 5 to drop the tinypool/glob/mocker advisory chain, and a `postcss` override keeps Next on a patched PostCSS
 without upgrading Next.
 
-The unit suite now exists: `npm test` / `npm run test:coverage` run Vitest over `tests/unit` (13 files, 207 tests)
+The unit suite now exists: `npm test` / `npm run test:coverage` run Vitest over `tests/unit` (16 files, 227 tests)
 against the use cases and pure helpers with adapter mocks, and `vitest.config.ts` enforces 80% lines, statements,
 functions and branches for `modules/*/application` and the pure `lib` helpers. Domain modules are declarations only
 (guarded by a test), so their rules are covered where they are enforced: the use cases here and the SQL in
@@ -110,27 +110,28 @@ They were applied to the hosted project on 2026-11-18 through `apply.mjs`, with 
 byte for byte, and `site_url` was corrected from `https://skillnation-v1-kalix-digital.vercel.app/` — a different alias
 whose trailing slash would have produced `//verify` in the templates — to `https://skillnation-v1.vercel.app`. The
 redirect allow-list already contained that origin and `smtp_host` is set, so the provider sends auth mail itself rather
-than the shared sender. No mail has been sent through that configuration from here, so delivery timing is unmeasured.
+than the shared sender. The delivery path is now **verified end to end on the live deployment** (owner-supplied screenshots, 2026-11-18): the confirmation mail reached the inbox at 02:10 with a `https://skillnation-v1.vercel.app/verify?token_hash=…&type=signup` link and that page answered "Your email is verified and you are signed in."; the recovery mail arrived at 02:12 with a `/reset-password?token_hash=…&type=recovery` link, its form accepted a new password, and the page reported the account signed in at 02:15. The owner reports each mail landing within a second of the request, so P1-6's 2-minute criterion is met with a wide margin (P9-3, P1-6).
 
-Remaining R1 launch work is blocked on human/external configuration: the Supabase auth Site URL/redirect allow-list
-and mail templates, live provider webhook wiring, support inbox, acceptance walkthrough, flagship content and release
-evidence. See **Blocked on humans** below.
+Remaining R1 launch work is now small and mostly external: the live provider webhook wiring, the support inbox
+address, the acceptance walkthrough, flagship content and release evidence. See **Blocked on humans** below.
 
 ---
 
 ## 2. NEXT STEPS
 
-P8-6 is complete (human audit approved). P9-1 and P9-2 are reported complete by the repository owner. The remaining R1 work is **P9 — launch readiness**, blocked on human/owner configuration (see §5):
+P8-6 is complete (human audit approved), and P9-1, P9-2, P9-3 and P9-4 are complete on the repository owner's
+reports, with auth mail delivery now measured live. The remaining R1 work is **P9 — launch readiness**, mostly
+owner configuration and human content (see §5):
 
 | Order | Step | Status / blocker |
 |---|---|---|
 | 1 | **P9-1** — application deployment with production env vars | **DONE (owner-reported).** Live at `https://skillnation-v1.vercel.app` (admin `/admin`); production-header verification not independently re-run here. |
 | 2 | **P9-2** — apply migrations to hosted database (through `20261117140000_email_bounce_handling.sql`) | **DONE (owner-reported).** Applied by owner using their configured Supabase credentials; not independently verified from this shell. |
-| 3 | **P9-3 / P1-6** — Supabase auth URLs, redirect allow-list, SMTP; verification/reset delivery verified | **PARTIAL.** SMTP through Resend, both templates, the Site URL and the redirect allow-list are applied and verified through the Management API (2026-11-18). Open: a timed registration and reset delivery |
+| 3 | **P9-3 / P1-6** — Supabase auth URLs, redirect allow-list, SMTP; verification/reset delivery verified | **DONE (owner-verified 2026-11-18).** Both mails arrived in the inbox (02:10 and 02:12), landed on `/verify` and `/reset-password` on the deployed origin with the `token_hash` intact, and both flows completed on screen; the owner reports sub-second delivery, well inside the 2-minute criterion. Evidence is owner-supplied screenshots |
 | 4 | **P9-4 / P7-5** — email worker schedule (`JOBS_SECRET`, cron/scheduler) and delivery verification | **DONE (owner-reported).** Five-minute `Email worker` Actions schedule (`3a14269`); owner confirmed the live endpoint returns HTTP 200 with the production secret (2026-11-18). Body and delivery timing not observed here. |
 | 5 | **P7-6 live** — `EMAIL_WEBHOOK_SECRET` and provider webhook for bounce/complaint intake | BLOCKED — provider config only: signature verification is implemented, so this needs the endpoint registered in Resend with its `whsec_…` secret in `EMAIL_WEBHOOK_SECRET` |
 | 6 | **P2-5** — support inbox (`SUPPORT_EMAIL`) | BLOCKED — owner configuration: routing code is complete and tested, so this needs `SUPPORT_EMAIL` (with `RESEND_API_KEY` and `EMAIL_FROM`) in the hosting environment and one delivered submission |
-| 7 | **P9-5** — R1 acceptance walkthrough (criteria 1–7) | TODO — follows 3–4 and content/readiness as applicable |
+| 7 | **P9-5** — R1 acceptance walkthrough (criteria 1–7) | TODO — register/verify and reset legs now have live evidence; the enrol → complete session, admin publish check and criteria record remain |
 | 8 | **P9-6** — flagship course content (four courses authored/published) | TODO — product/content owner |
 | 9 | **P9-7** — release history and gate evidence | TODO — follows above |
 
@@ -165,6 +166,8 @@ Every remaining row needs the repository/product owner or external configuration
 | 2026-11-18 | Supabase auth config, applied and re-read (Management API) | `apply.mjs` PATCH succeeded, read-back matched all four fields (both subjects, 4688- and 4456-byte bodies); `site_url` corrected to `https://skillnation-v1.vercel.app`; allow-list contains `https://skillnation-v1.vercel.app/**`; `smtp_host` set |
 | 2026-11-18 | `npm run lint` (after adding `supabase/email-templates/apply.mjs`) | exit 0, 0 errors, the same 5 pre-existing warnings; `node --check` on the script exits 0 |
 | 2026-11-18 | Supabase Auth SMTP + Resend–Vercel link (owner-reported) | Reported configured by the owner: Supabase Auth sends through Resend and the Resend integration is linked to the Vercel project (`RESEND_API_KEY`). Not observed here — no template, redirect or delivery-time check was performed |
+| 2026-11-18 | `npm run typecheck` / `npm run test:coverage` / `npm run lint` (course search limit at the endpoint) | exit 0 each; 16 files / 227 tests, including `tests/unit/catalogue/course-search-limit.test.ts` (4 cases: 429 + `Retry-After`, hashed `course-search` bucket, no catalogue query when refused, 200 at the 120th request); 98.50% lines / 94.44% branches overall; lint 0 errors, the same 5 warnings |
+| 2026-11-18 | Auth mail delivery and landing pages, production (owner-supplied screenshots) | Confirmation mail in the inbox at 02:10 → `/verify?token_hash=…&type=signup` reports "Your email is verified and you are signed in."; recovery mail at 02:12 → `/reset-password?token_hash=…&type=recovery` accepts a new password and reports signed in at 02:15. Owner reports sub-second delivery; not independently timed from this shell |
 | 2026-11-18 | Email worker endpoint, production (owner-run) | `HTTP 200` from `https://skillnation-v1.vercel.app/api/internal/jobs/email?limit=5` with `JOBS_SECRET`, after an earlier `401 {"error":"unauthorised"}` from a mismatched value; the JSON body was not captured (curl error 23 writing to `/tmp`), so `claimed`/`sent`/`failed`/`deadLettered` and delivery timing were not seen here |
 
 Re-run these before starting a new step; earlier green runs do not cover later changes.
@@ -220,7 +223,6 @@ Never print, read or commit `.env.local` or any secret value.
 
 | Blocker | Step | Owner |
 |---|---|---|
-| Timed verification/reset delivery through a real inbox (SMTP, templates, Site URL and allow-list are applied) | P1-6, P9-3 | Repository owner |
 | Resend webhook endpoint + signing secret for bounce/complaint intake | P7-6 live | Repository owner |
 | `EMAIL_WEBHOOK_SECRET` + provider webhook configuration for bounce/complaint intake | P7-6 live verification | Repository owner |
 | Support inbox address | P2-5 | Repository owner |
@@ -228,11 +230,10 @@ Never print, read or commit `.env.local` or any secret value.
 
 P9-1, P9-2 and P9-4 are reported complete by the repository owner (production: `https://skillnation-v1.vercel.app`,
 admin `/admin`; hosted migrations through `20261117140000_email_bounce_handling.sql`; scheduled email worker), and the
-auth SMTP path plus the Resend–Vercel link are reported configured on 2026-11-18, and the auth templates, Site URL and
-redirect allow-list were applied and verified through the Management API. The remaining P9-3 evidence is a timed
-delivery.
-Production headers, hosted schema state, worker run logs and live end-to-end delivery timing have not been
-independently verified from this shell.
+auth SMTP path, the Resend–Vercel link, the auth templates, the Site URL and the redirect allow-list are all in place.
+The owner verified both auth mails end to end on the live origin on 2026-11-18, so P1-6 and P9-3 are closed.
+Production headers, hosted schema state, worker run logs and the delivery timings themselves have not been
+independently measured from this shell; they rest on the owner's reports and screenshots.
 
 ---
 
