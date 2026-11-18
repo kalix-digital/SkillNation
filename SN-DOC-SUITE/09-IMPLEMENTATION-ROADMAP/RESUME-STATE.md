@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Updated | 2026-11-18 (contact delivery to the support inbox verified; auth mail delivered and measured; webhook verifies Svix; search limit proven at the endpoint) |
+| Updated | 2026-11-18 (contact delivery to the support inbox verified; auth mail delivered and measured; webhook verifies Svix and its secret is live in production; search limit proven at the endpoint) |
 | Branch | `main` (pushed to `origin`) |
 | Last code commit | ``50a2c45`` |
 | Release in progress | R1 — Core Learning Platform |
@@ -85,8 +85,10 @@ Navigation shells match the R1 specs for the implemented surfaces (learner P2-7,
 notification system records provider bounce/complaint events and suppresses invalid addresses after repeated hard
 bounces or a complaint (P7-6). Provider configuration and live delivery verification remain blocked. The intake route now verifies the provider's
 Svix signature (`lib/webhooks/svix.ts`: `v1` HMAC over `id.timestamp.body`, five-minute replay window, `webhook-`
-header prefix accepted) and still accepts a bearer token for manual tests, so what remains for P7-6 live is
-registering the endpoint in Resend and setting its `whsec_…` secret as `EMAIL_WEBHOOK_SECRET` (trap 11).
+header prefix accepted) and still accepts a bearer token for manual tests. The secret itself is now loaded: checked
+from this shell on 2026-11-18, the production endpoint answers `401 {"error":"unauthorised"}` rather than `503`, and
+refuses a wrong bearer and a malformed body with the same `401`, so authentication runs before parsing. What remains
+for P7-6 live is a genuine provider delivery (trap 11).
 
 The Validate stage now has a real lint check: `npm run lint` runs the ESLint CLI against the shared Next.js rule
 sets and the CI pipeline runs it as its own job (P0-4, P8-5). The format check in SN-CICD-001 §2 is deferred as a
@@ -129,7 +131,7 @@ owner configuration and human content (see §5):
 | 2 | **P9-2** — apply migrations to hosted database (through `20261117140000_email_bounce_handling.sql`) | **DONE (owner-reported).** Applied by owner using their configured Supabase credentials; not independently verified from this shell. |
 | 3 | **P9-3 / P1-6** — Supabase auth URLs, redirect allow-list, SMTP; verification/reset delivery verified | **DONE (owner-verified 2026-11-18).** Both mails arrived in the inbox (02:10 and 02:12), landed on `/verify` and `/reset-password` on the deployed origin with the `token_hash` intact, and both flows completed on screen; the owner reports sub-second delivery, well inside the 2-minute criterion. Evidence is owner-supplied screenshots |
 | 4 | **P9-4 / P7-5** — email worker schedule (`JOBS_SECRET`, cron/scheduler) and delivery verification | **DONE (owner-reported).** Five-minute `Email worker` Actions schedule (`3a14269`); owner confirmed the live endpoint returns HTTP 200 with the production secret (2026-11-18). Body and delivery timing not observed here. |
-| 5 | **P7-6 live** — `EMAIL_WEBHOOK_SECRET` and provider webhook for bounce/complaint intake | BLOCKED — provider config only: signature verification is implemented, so this needs the endpoint registered in Resend with its `whsec_…` secret in `EMAIL_WEBHOOK_SECRET`. Procedure and checks: [SN-WHK-001](../07-DEVOPS-AND-DEPLOYMENT/EMAIL-WEBHOOK-RUNBOOK.md) |
+| 5 | **P7-6 live** — bounce/complaint intake against the live provider | **PARTIAL — `EMAIL_WEBHOOK_SECRET` is live** (production answers `401`, not `503`; checked 2026-11-18). Remaining: one genuine `email.bounced` delivery recorded in `notify.email_provider_events`, and a two-hard-bounce suppression against a real account. Procedure: [SN-WHK-001](../07-DEVOPS-AND-DEPLOYMENT/EMAIL-WEBHOOK-RUNBOOK.md) §5.4 |
 | 6 | **P2-5** — contact routing to the support inbox (`SUPPORT_EMAIL`) | **DONE (owner-verified 2026-11-18).** `SUPPORT_EMAIL` is live in the hosting environment: a submission on `/contact` answered `SUP-A2E3E729` and that mail reached the inbox with the reference in the subject and the sender as Reply-To. Evidence is owner-supplied screenshots; the delivery interval is not measurable from them |
 | 7 | **P9-5** — R1 acceptance walkthrough (criteria 1–7) | TODO — run sheet ready in [SN-ACC-001](../06-SECURITY-AND-QA/ACCEPTANCE-EVIDENCE.md). Register/verify (C1) and mail timing (C5) have live evidence, C6 is approved by the human audit, and C3 is `N/A` for R1 (no signed media before R3). To run: C1's enrol → complete leg, C2 gating, C4 admin authoring/publish/audit, C6's flow-level keyboard and width checks, C7's two latency measurements |
 | 8 | **P9-6** — flagship course content (four courses authored/published) | TODO — product/content owner |
@@ -169,6 +171,7 @@ Every remaining row needs the repository/product owner or external configuration
 | 2026-11-18 | `npm run typecheck` / `npm run test:coverage` / `npm run lint` (course search limit at the endpoint) | exit 0 each; 16 files / 227 tests, including `tests/unit/catalogue/course-search-limit.test.ts` (4 cases: 429 + `Retry-After`, hashed `course-search` bucket, no catalogue query when refused, 200 at the 120th request); 98.50% lines / 94.44% branches overall; lint 0 errors, the same 5 warnings |
 | 2026-11-18 | Auth mail delivery and landing pages, production (owner-supplied screenshots) | Confirmation mail in the inbox at 02:10 → `/verify?token_hash=…&type=signup` reports "Your email is verified and you are signed in."; recovery mail at 02:12 → `/reset-password?token_hash=…&type=recovery` accepts a new password and reports signed in at 02:15. Owner reports sub-second delivery; not independently timed from this shell |
 | 2026-11-18 | Contact delivery to the support inbox, production (owner-supplied screenshots) | Submission on `https://skillnation-v1.vercel.app/contact` returned "Your reference ID is SUP-A2E3E729"; the configured inbox received `[SUP-A2E3E729] Account Disable` from the provider sender with `Reply to` set to the submitting address, subject/name/email/body rendered, TLS, dated 18 Nov 2026 9:01 am. Both clocks read 9:01 (one marked P, one `am`), so the delivery interval is not measurable here |
+| 2026-11-18 | Webhook endpoint auth posture, production (from this shell) | `POST /api/internal/webhooks/email` → `401 {"error":"unauthorised"}` unauthenticated — not `503`, so `EMAIL_WEBHOOK_SECRET` is loaded in the running deployment; wrong bearer → `401`; wrong bearer + truncated body → `401` rather than `400`, so authentication precedes parsing. The stale-timestamp case was not isolated (an otherwise-valid signature needs the secret). No genuine provider delivery was sent or observed |
 | 2026-11-18 | Email worker endpoint, production (owner-run) | `HTTP 200` from `https://skillnation-v1.vercel.app/api/internal/jobs/email?limit=5` with `JOBS_SECRET`, after an earlier `401 {"error":"unauthorised"}` from a mismatched value; the JSON body was not captured (curl error 23 writing to `/tmp`), so `claimed`/`sent`/`failed`/`deadLettered` and delivery timing were not seen here |
 
 Re-run these before starting a new step; earlier green runs do not cover later changes.
@@ -228,8 +231,8 @@ Never print, read or commit `.env.local` or any secret value.
 
 | Blocker | Step | Owner |
 |---|---|---|
-| Resend webhook endpoint + signing secret for bounce/complaint intake | P7-6 live | Repository owner |
-| `EMAIL_WEBHOOK_SECRET` + provider webhook configuration for bounce/complaint intake | P7-6 live verification | Repository owner |
+| One genuine Resend delivery recorded in `notify.email_provider_events` (the signing secret is already loaded) | P7-6 live | Repository owner |
+| Two hard bounces against a real account to set `suppressed_at`, plus the hosted `notify` tables confirmed present | P7-6 live verification | Repository owner |
 | Flagship course content | P9-6 | Product owner |
 
 P9-1, P9-2 and P9-4 are reported complete by the repository owner (production: `https://skillnation-v1.vercel.app`,
@@ -279,8 +282,10 @@ independently measured from this shell; they rest on the owner's reports and scr
     reformat is a separate, recorded follow-up (see P0-4), not a silent omission.
 11. **Email bounce/complaint intake:** implemented with a bearer-secret endpoint
     (`POST /api/internal/webhooks/email`, `EMAIL_WEBHOOK_SECRET`) and Resend-shaped event parsing. It suppresses
-    after repeated hard bounces (threshold 2) or any complaint and skips suppressed addresses at send time. Not
-    verified against a live provider/DB in this shell; requires provider webhook config and applied migration.
+    after repeated hard bounces (threshold 2) or any complaint and skips suppressed addresses at send time. Beyond
+    its auth posture — production answers `401`, not `503`, so a secret is loaded (2026-11-18) — it is not verified
+    against a live provider or the hosted database: no genuine delivery or suppression has been observed, and the
+    hosted `notify` tables are still unchecked.
     **Resend does not send `Authorization`:** its webhooks carry Svix headers (`svix-id`, `svix-timestamp`,
     `svix-signature`) signed with a `whsec_…` secret. `lib/webhooks/svix.ts` verifies that HMAC (base64 key after
     `whsec_`, `v1` entries, five-minute replay window, `webhook-` prefix accepted) and the route still accepts a bearer

@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-WHK-001 |
 | Title | Email Webhook Runbook (bounce and complaint intake) |
-| Version | 0.2 |
-| Status | Working — endpoint not yet registered with the provider |
+| Version | 0.3 |
+| Status | Working — endpoint deployed with a signing secret loaded; a genuine provider delivery is still outstanding |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 18 November 2026 |
@@ -129,6 +129,11 @@ curl -i -s -X POST https://skillnation-v1.vercel.app/api/internal/webhooks/email
 - `503 {"error":"webhook secret not configured"}` → the variable is missing from **this** deployment; redeploy.
 - `401 {"error":"unauthorised"}` → the variable is set. Good; continue.
 
+**Checked against production from the cloud shell, 2026-11-18:** this exact request returned
+`401 {"error":"unauthorised"}`, so `EMAIL_WEBHOOK_SECRET` is present in the running deployment. Do not repeat this
+probe as evidence of anything further — it proves only that a secret exists, not that it is *this* webhook's signing
+secret. §5.4a is what proves the value is right.
+
 ### 5.2 The bearer path records an event
 
 Export the secret into the shell without echoing it, then send one event:
@@ -158,6 +163,13 @@ Expected `200`:
 | Wrong bearer | same as 5.2 with `-H 'Authorization: Bearer wrong'` | `401` |
 | Authenticated but malformed JSON | 5.2 with `-d '{"type":'` | `400 {"error":"invalid_json"}` — proving the body is parsed only **after** authentication |
 | Valid HMAC, stale timestamp | send a hand-made `svix-timestamp` ten minutes old | `401` (replay window) |
+
+**Checked against production from the cloud shell, 2026-11-18:** the first three rows hold — no credentials `401`,
+`Authorization: Bearer wrong` `401`, and a truncated body sent with that same wrong bearer `401` rather than `400`,
+which is the evidence that authentication runs before parsing. The stale-timestamp row was **not** isolated: a
+signature the endpoint would otherwise accept needs the signing secret, so a stale `svix-timestamp` carrying a bogus
+`v1` value only repeats the unsigned rejection. Run that row where the secret is at hand, and treat it as the one case
+still unproven.
 
 A `401` on a *real* Resend delivery means the secret in Vercel is not the signing secret of that webhook — not that
 the endpoint is broken. Fix the value, redeploy, then **Replay** the delivery from the webhook's message list; do not
@@ -209,9 +221,10 @@ the recipient lookup missed (address casing, or the account was deleted).
 
 - [ ] Webhook listed in Resend with the production endpoint and `email.bounced` + `email.complained` selected
 - [ ] `EMAIL_WEBHOOK_SECRET` set from that webhook's `whsec_…` secret, and a **new** deployment is serving
-- [ ] 5.1 returns `401` (not `503`) without credentials
+- [x] 5.1 returns `401` (not `503`) without credentials — confirmed from the cloud shell 2026-11-18
 - [ ] 5.2 returns `200` with `recorded: true` and `kind: "hard_bounce"`
-- [ ] 5.3's four rejection cases behave as listed
+- [ ] 5.3's four rejection cases behave as listed — three confirmed from the cloud shell 2026-11-18 (no credentials,
+      wrong bearer, malformed body after a wrong bearer); the stale-timestamp case needs the secret
 - [ ] 5.4a: a genuine Resend delivery appears in `notify.email_provider_events` and the webhook page shows `2xx`
 - [ ] 5.4b: two hard bounces against a real account set `suppressed_at` (`suppression_reason = 'hard_bounce'`)
 - [ ] Roadmap P7-6 live moves to `DONE` with the date and the evidence, and the resume state's trap 11 loses its

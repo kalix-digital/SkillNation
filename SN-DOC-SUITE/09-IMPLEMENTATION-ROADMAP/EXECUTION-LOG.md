@@ -806,3 +806,27 @@ Entry template:
 - Not verified: no hosted database was reached from this shell, so whether the migration is applied in production is
   still unconfirmed. The §5.0 query settles it: two `notify` rows means applied, none means unapplied.
 - Next: run the §5.0 query on the hosted database; if applied, continue at §5.1 (secret loaded, `401` not `503`).
+
+### 2026-11-18 — Live webhook auth posture checked from the cloud shell (P7-6 live)
+- Authority: SN-MOD-015, SN-NFR-015, SN-WHK-001 §5.1–§5.3
+- Change: `EMAIL-WEBHOOK-RUNBOOK.md` v0.3 records what a live probe of the production endpoint actually showed — §5.1
+  carries the result and the limit of that probe, §5.3 names which of its four rejection cases hold and which one is
+  still unproven, and the §6 checklist ticks 5.1 and three quarters of 5.3. The roadmap's P7-6 row, the P7 phase-map
+  line and the blocked-on-human register now say the secret is loaded and only the genuine delivery is outstanding;
+  the resume state's §2 row, §3 verification table, §5 register, §1 narrative and trap 11 match.
+- Why: `POST /api/internal/webhooks/email` returning `401` instead of `503` is the one piece of P7-6 that the deployed
+  system can prove by itself, and the three rejection cases establish that authentication runs before the body is
+  parsed. Recording it keeps the remaining gap precise — the value being *the right* signing secret, and suppression
+  working against a real account — instead of restating the whole step as untouched.
+- Verified (production, from this shell, 2026-11-18): `401 {"error":"unauthorised"}` unauthenticated, so
+  `EMAIL_WEBHOOK_SECRET` is loaded; `401` with `Authorization: Bearer wrong`; `401` rather than `400` for a truncated
+  body sent with that wrong bearer, which shows the auth check precedes `JSON.parse`; `401` for a stale
+  `svix-timestamp` with a bogus `v1` value (that proves rejection, **not** the five-minute window). Read against
+  `app/api/internal/webhooks/email/route.ts`, where `503` is returned only when the secret is absent.
+- Not verified: no genuine Resend delivery was sent or observed, so the value has not been shown to be that webhook's
+  signing secret; `notify.email_provider_events` and `notify.email_suppressions` were not queried (no database
+  credentials in this shell); the two-hard-bounce suppression path is untested against a live account. P7-6 live
+  therefore stays open.
+- Next: SN-WHK-001 §5.0 (hosted tables exist), then §5.4a — send to `bounced+runbook@resend.dev` and read the newest
+  `notify.email_provider_events` row — then §5.4b on a real account; §5.2 also needs the secret, which stays out of
+  chat and out of every file.
