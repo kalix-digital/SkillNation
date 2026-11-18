@@ -1,0 +1,293 @@
+# R1 Acceptance Walkthrough — SkillNation
+
+| Field | Value |
+|---|---|
+| Document ID | SN-ACC-001 |
+| Title | R1 Acceptance Walkthrough Run Sheet |
+| Version | 0.1 |
+| Status | Working — walkthrough not yet performed |
+| Owner | Technical Lead |
+| Classification | Internal — Confidential |
+| Date | 18 November 2026 |
+| Related | SN-REL-001 §3, SN-QG-001 §3.4–§3.5, SN-A11Y-001, SN-API-001 §5 |
+
+---
+
+## 1. PURPOSE
+
+SN-REL-001 §3 defines seven acceptance criteria for Release 1. Roadmap step **P9-5** is the walkthrough that
+demonstrates them against the deployed application. This document is that walkthrough's run sheet and evidence file:
+what to open, what to do, what must be observed, what to capture, and what is already settled.
+
+It exists because three of the seven criteria cannot be produced from a terminal (gating behaviour in a session,
+keyboard and responsive behaviour, frame timing), and because one of them — signed media URLs — has no R1 subject at
+all. Without this file, "P9-5 done" would rest on an impression.
+
+**Status rule.** P9-5 becomes `DONE` only when every criterion below is `PASS`, or `N/A` with the recorded reason,
+and §7 is filled in. A partially completed run stays `IN PROGRESS`, with the unfinished criteria named in the
+roadmap and the resume state.
+
+---
+
+## 2. HOW TO RUN THIS
+
+1. One tester, one browser, one session. Use a fresh private window so the run starts signed out, and keep it open:
+   criterion 1 is explicitly "in one session".
+2. Work the criteria in order. C1 creates the learner account, C2 needs a second account, C4 needs the staff account.
+3. Record for each step: the clock time when you act, and what you see. Timings only count if both ends are recorded.
+4. Capture evidence as you go, not afterwards. A screenshot must show the URL or the status in the same frame as the
+   result it proves.
+5. Never mark `PASS` on a step you did not do, or on a step whose expected text differs but "looks fine". Record the
+   deviation in §7 and leave the criterion `FAIL` until it is explained.
+
+Useful preparation: have a second inbox available (C2 needs a verified learner who is enrolled in nothing), and a
+stopwatch or the browser's network panel open for C5.
+
+---
+
+## 3. PRECONDITIONS
+
+| # | Precondition | Where it comes from |
+|---|---|---|
+| P1 | Production origin `https://skillnation-v1.vercel.app` answers | P9-1 |
+| P2 | Hosted schema at the latest migration | P9-2 |
+| P3 | At least one **published free** course with two chapters and at least three lessons, at least one text lesson and one video lesson | P9-6 content, or a course authored in C4 |
+| P4 | A staff account that can author (`canAuthor`), reachable at `/admin` | P9-1 |
+| P5 | `EMAIL_FROM`/Resend configured, auth mail arriving | P9-3 (verified 2026-11-18) |
+| P6 | Email worker scheduled | P9-4 (`*/5 * * * *`) |
+| P7 | An email address that has never registered on the platform | Free mailbox |
+
+If P3 is missing, run C4 first and publish the course you create; it then serves as the subject for C1 and C2.
+
+---
+
+## 4. WHAT IS ALREADY EVIDENCED
+
+Do not re-do these legs to "prove" them again; confirm them and move on.
+
+| Criterion | Leg | Evidence | Date |
+|---|---|---|---|
+| C1 | Register → confirmation mail → `/verify` → signed in | Owner-supplied screenshots: mail at 02:10 with `https://skillnation-v1.vercel.app/verify?token_hash=…&type=signup`; page answered "Your email is verified and you are signed in." | 2026-11-18 |
+| C1 | Password reset (same mail path, not C1's own requirement) | Mail at 02:12 → `/reset-password?token_hash=…&type=recovery` → new password accepted, signed in at 02:15 | 2026-11-18 |
+| C5 | Delivery inside 2 minutes | The two arrivals above, plus the owner's report that each landed within a second of the request | 2026-11-18 |
+| C6 | Accessibility and responsive acceptance | SN-A11Y-001 v0.9 §7–§9.5: owner's whole-site browser review approved; A11Y-01…16 and RWD-01…13 fixed or accepted. No axe export, screen-reader transcript or instrumented perf sheet was attached | 2026-11-17 |
+| C2 | Gate logic at the database and use-case layer | `supabase/tests/rls_smoke.sql`, `tests/unit/learning/lesson.test.ts` — these prove the rules, not the deployed session | continuous |
+| C7 | Nothing instrumented | Only build-time evidence exists | — |
+
+The outstanding work is therefore C1's enrol → complete leg, all of C2 in a live session, all of C4, the keyboard and
+viewport checks inside C6, and every number in C7.
+
+---
+
+## 5. THE CRITERIA
+
+### C1 — Register, verify, enrol and complete in one session
+
+**Spec (SN-REL-001 §3.1):** *New learner registers, verifies, enrols in a free course and completes lessons in one
+session.*
+
+**Start:** signed out, private window, clock noted.
+
+| Step | Action | Expected observation |
+|---|---|---|
+| 1.1 | Open `/register`, submit a new address and password | Account created; the page says a verification link was sent (the response is deliberately neutral about whether the address already existed) |
+| 1.2 | Note the submit time; wait for the mail; note the arrival time | Mail arrives within 2 minutes (target: seconds) |
+| 1.3 | Click **Confirm email** | Lands on `/verify?token_hash=…&type=signup`; shows "Your email is verified and you are signed in." — no second sign-in is needed |
+| 1.4 | Click **Browse courses**, open the course from P3 | `/courses/<slug>` renders title, price "Free", curriculum with chapters |
+| 1.5 | Sign out, then re-open the course page | CTA reads **Sign in to enrol** — the anonymous state must not offer enrolment |
+| 1.6 | Sign back in, return to the course | CTA reads **Enrol for free** |
+| 1.7 | Click **Enrol for free** | Redirected to `/learn/<courseId>/<lessonId>`; lesson title and body render |
+| 1.8 | Click **Mark complete** | Button changes to **Completed**; "Course progress NN%" appears |
+| 1.9 | Open a second lesson, then return to the first | First lesson shows a ✓ in the **Curriculum** sidebar; completion persisted |
+| 1.10 | Complete the remaining lessons | Progress reaches 100%; the dashboard hero reads **Completed** with **Review course** |
+| 1.11 | Open `/dashboard`, click **Resume lesson** / the course card | Lands on the next incomplete lesson, or the first lesson when all are complete |
+
+**Capture:** times for 1.1/1.2; screenshots of 1.3, 1.7, 1.8 and the dashboard at 1.10–1.11.
+
+**Watch for:** a verification mail that signs the learner in but leaves the session unverified (reload `/dashboard`
+to confirm the "Verify your email…" banner is gone); an enrol that returns 201 but lands on the wrong lesson.
+
+**Current status:** 1.1–1.3 evidenced 2026-11-18. 1.4–1.11 **not performed**.
+
+---
+
+### C2 — Anonymous and unentitled users cannot reach gated content or media
+
+**Spec (SN-REL-001 §3.2):** *Anonymous and unentitled users cannot access gated lesson content or media.*
+
+Two identities are required: signed out, and a **verified learner with no enrolment** in the course (use the second
+mailbox; verifying it is enough — do not enrol it).
+
+| Step | Action | Expected observation |
+|---|---|---|
+| 2.1 | Signed out, open `/learn/<courseId>/<lessonId>` for a real lesson | Redirect to `/login?next=/learn/<courseId>/<lessonId>`; no lesson body anywhere in the response |
+| 2.2 | Signed out, request the payload API (see command below) | `401` with `{"error":{"code":"unauthenticated",…}}` |
+| 2.3 | Request it with a made-up lesson id | Still `401` — identity is checked before existence |
+| 2.4 | Sign in as the un-enrolled learner, open the lesson page | "This lesson is part of the course" with a **Browse courses** link; no body, no video |
+| 2.5 | Same account, request the payload API with a valid session | `403` with `code: entitlement_required` |
+| 2.6 | Register a third, **unverified** account (or reuse an unverified one) and open the lesson page | "Verify your email to start learning" with a resend control; no lesson body |
+| 2.7 | Unverified account, request the payload API | `403` with `code: email_verification_required` |
+| 2.8 | Enrolled learner, open the lesson | Body and video render; the sidebar lists the full curriculum. This is the positive control — if it fails, C2's refusals above are meaningless |
+
+**Commands.** Anonymous:
+
+```bash
+curl -i -s "https://skillnation-v1.vercel.app/api/v1/learn/<courseId>/lessons/<lessonId>" | head -30
+```
+
+For an authenticated call, copy the request as cURL from the browser's Network panel (DevTools → the payload request →
+right-click → Copy → Copy as cURL) so the session cookie travels with it, then read the status and `error.code`.
+
+**Capture:** the status line and error body for 2.2, 2.5 and 2.7; screenshots for 2.1, 2.4, 2.6 and 2.8.
+
+**Watch for:** a page that renders the gated body and then hides it with CSS — check the response body, not the
+rendered pixels. A `200` here is a release blocker, not a cosmetic bug (SN-SEC-012).
+
+**Current status:** **not performed** against the deployment. Gate logic is covered by the RLS suite and unit tests.
+
+---
+
+### C3 — Signed media URLs and expired-URL behaviour
+
+**Spec (SN-REL-001 §3.3):** *Entitled users receive working signed URLs; expired URLs never show raw errors.*
+
+**Status: `N/A` for R1.** Paid media does not exist before R3, and the resource-upload pipeline is R2, so steps P4-5
+(≤ 4 h signed media URLs) and P4-6 (≤ 15 min resource links) are recorded as `DEFERRED-R3` and `DEFERRED-R2`. The R1
+player serves public or provider-hosted media only; nothing it plays is signed.
+
+Do not mark this `PASS` on the strength of "no signed URLs failed". Record it as `N/A — no signed media exists in R1
+(P4-5, P4-6 deferred)` and carry the criterion into the R3 gate, where the entitlement and expiry cases have a subject.
+
+---
+
+### C4 — Administrator authors, publishes, unpublishes, and the audit shows it
+
+**Spec (SN-REL-001 §3.4):** *Administrator can create a course with chapters/lessons, publish, unpublish and see audit
+entries.*
+
+Signed in as the staff account, `/admin`.
+
+| Step | Action | Expected observation |
+|---|---|---|
+| 4.1 | `/admin/courses/new` → fill **Title**, **Category**, **Level**, **Language** → **Create draft** | Editor opens with lifecycle **draft**; **Create draft** is disabled with an explanation when no category is active |
+| 4.2 | **New chapter title** → **Add chapter** | Chapter 1 appears |
+| 4.3 | Open **Add lesson** inside the chapter → title, type, body → **Add lesson** | Lesson appears; the header count rises |
+| 4.4 | Add a second chapter and a lesson in it; use the ↑/↓ controls | Order changes and survives a reload |
+| 4.5 | Open the lesson, edit the body, **Save lesson** | Edit persists after reload |
+| 4.6 | `/admin/courses` → row action `publish`, enter a reason, **Apply** | Lifecycle becomes **published**; the public `/courses` page and the course detail page show it without a manual cache clear |
+| 4.7 | `/admin/audit` → filter action `course.publish`, target type `course` | A row for the publish with actor, timestamp and the before → after change |
+| 4.8 | Back on `/admin/courses` → `unpublish` with a reason → **Apply** | Lifecycle **unpublished**; the public listing no longer offers it, and an existing learner's lesson access is preserved |
+| 4.9 | `/admin/audit` again | The unpublish entry is present; earlier entries are unchanged (append-only, no edit or delete control) |
+| 4.10 | Confirm the frozen-curriculum rule: reopen the unpublishing course's editor while it is published | Curriculum controls disabled with the explanation; **Details** still editable |
+
+**Capture:** screenshots of the published listing, the audit rows, and the public page before/after unpublish.
+
+**Watch for:** a publish with zero lessons — it must be refused with an explanation, not produce an empty course.
+
+**Current status:** **not performed** against the deployment.
+
+---
+
+### C5 — Verification and reset mail inside two minutes
+
+**Spec (SN-REL-001 §3.5):** *Verification and reset emails arrive within 2 minutes in staging tests.*
+
+**Status: `PASS` on owner-supplied evidence, 2026-11-18** — confirmation mail at 02:10 and reset mail at 02:12, both
+landing on the deployed origin's own pages, with the owner reporting sub-second delivery (records in
+`AI-EXECUTION-ROADMAP` P1-6/P9-3).
+
+Two honest notes to carry into the release record:
+
+- The criterion says "staging"; the run happened against the **production** origin, which is the deployment that
+  matters and a stricter subject than staging.
+- The mail timestamps show arrival, not a request → arrival pair. If a formal number is needed for SN-REL-001, repeat
+  C1.1–1.3 once and record the submit time beside the arrival time. Everything else about the path is settled.
+
+---
+
+### C6 — Core flows pass accessibility and responsive checks
+
+**Spec (SN-REL-001 §3.6):** *Core flows pass accessibility and responsive checks.*
+
+The human audit is **already approved** (SN-A11Y-001 v0.9 §7–§9.5, 2026-11-17) and the static findings A11Y-01…16 and
+RWD-01…13 are closed. This walkthrough does not repeat that; it re-checks the four flows it touches, at the widths the
+design distinguishes.
+
+| Step | Action | Expected observation |
+|---|---|---|
+| 6.1 | C1 without a mouse: Tab from the top of `/register` through submit | Visible focus ring on every control in order; no keyboard trap; the submit button is reachable |
+| 6.2 | On the learner shell: Tab to the sidebar, the top-bar search, the bell, the avatar disclosure | All reachable; the avatar menu is a plain disclosure (Enter/Space opens, Escape closes) — it is deliberately not an ARIA menu |
+| 6.3 | In the player: Tab to **Mark complete** and **Next lesson** | Reachable and labelled; the video has a text alternative |
+| 6.4 | In `/admin/courses`: reach the lifecycle form controls and the audit table scroller by keyboard | The table region receives focus and scrolls with the arrow keys |
+| 6.5 | Repeat C1 at 360 px, 768 px and 1024 px widths | No horizontal page scroll; the bottom tab bar appears on mobile; the sidebar is a 64 px rail at `md` and 260 px from `lg`; the player stays full width until `xl` |
+| 6.6 | Trigger a form error (short password) and submit by keyboard | Focus moves to the first rejected field; the error is associated with it and announced |
+
+**Capture:** one screenshot per width from 6.5; note any focus order deviation verbatim.
+
+**Current status:** whole-site review approved 2026-11-17; the flow-level keyboard and width checks in 6.1–6.6 are
+**not individually recorded**.
+
+---
+
+### C7 — Performance targets
+
+**Spec (SN-REL-001 §3.7):** *Performance targets met (catalogue p95 ≤ 800 ms; first frame ≤ 4 s on throttled
+connection).*
+
+**Status: `NOT MEASURED`.** No instrumented number exists; SN-A11Y-001 contains no latency figures.
+
+**Catalogue p95.** Run from one fixed location, 20 requests, discard none, compute the 95th percentile:
+
+```bash
+for i in $(seq 1 20); do
+  curl -s -o /dev/null -w '%{time_total}\n' \
+    'https://skillnation-v1.vercel.app/courses?search=design&price=free&sort=newest'
+done | sort -n | awk '{v[NR]=$1} END {p=int(NR*0.95); if (p<1) p=1; printf "n=%d p50=%.3fs p95=%.3fs max=%.3fs\n", NR, v[int(NR*0.5)], v[p], v[NR]}'
+```
+
+`time_total` is the whole response from one client, so it is a lab measurement of a server-rendered page, not a
+field p95 over real users. Record the origin, region, time of day and the result; repeat once warm.
+
+**First frame ≤ 4 s.** DevTools → Network → throttling **Fast 3G**, Performance panel CPU **4× slowdown**, disable cache,
+hard-reload `/courses`. Record **First Contentful Paint** and the time the catalogue cards are visible. Repeat for the
+course detail page, which is the heavier render.
+
+**Capture:** the command's printed line, and a screenshot or export of the Performance panel timeline.
+
+---
+
+## 6. RESULT RECORD
+
+Fill this in as the run proceeds. One row per criterion; attach the screenshots outside the repository (or in a
+private evidence store) and reference them by name here — do not commit images.
+
+| Criterion | Result | When | Observed | Evidence reference |
+|---|---|---|---|---|
+| C1 register → verify | PASS | 2026-11-18 02:10 | Confirmation mail, `/verify`, signed in | owner screenshot |
+| C1 enrol → complete | — | | | |
+| C2 gating | — | | | |
+| C3 signed URLs | N/A — no signed media in R1 (P4-5/P4-6 deferred) | — | — | roadmap P4-5, P4-6 |
+| C4 admin authoring and audit | — | | | |
+| C5 mail within 2 minutes | PASS | 2026-11-18 02:10 / 02:12 | Both mails, sub-second per owner report | owner screenshots |
+| C6 accessibility and responsive | PASS (whole-site review) / flow checks outstanding | 2026-11-17 | Owner approved; 6.1–6.6 not individually recorded | SN-A11Y-001 v0.9 §7–§9.5 |
+| C7 performance | NOT MEASURED | — | — | — |
+
+---
+
+## 7. DEVIATIONS AND OPEN QUESTIONS
+
+Record anything that does not match the expected column above, with the criterion number and the exact text or status
+seen. A deviation that is a defect is not "noted and passed": it becomes a fix, and the criterion stays `FAIL` until
+the fix is verified.
+
+| # | Criterion | Deviation observed | Decision |
+|---|---|---|---|
+| | | | |
+
+---
+
+## 8. EXIT
+
+P9-5 is `DONE` when §6 has no `—` rows except C3's recorded `N/A`, §7 holds no unresolved deviation, and the run is
+written into `EXECUTION-LOG.md` with the date, the tester, the criteria results and the evidence references. The
+release history entry (P9-7) then cites this document rather than restating it.

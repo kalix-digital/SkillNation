@@ -721,3 +721,25 @@ Entry template:
   bounce/complaint webhook is still unregistered (P7-6 live).
 - Next: the remaining P9 work is the acceptance walkthrough (P9-5), flagship content (P9-6) and release evidence
   (P9-7); P9-5's register → verify leg now has live evidence.
+
+### 2026-11-18 — R1 acceptance walkthrough run sheet (P9-5)
+- Authority: SN-REL-001 §3, SN-QG-001 §3.4–§3.5
+- Change: added `SN-DOC-SUITE/06-SECURITY-AND-QA/ACCEPTANCE-EVIDENCE.md` (SN-ACC-001, v0.1) and registered it in the
+  document register. It carries one criterion at a time — C1 register → verify → enrol → complete in one session, C2
+  anonymous/unentitled/unverified gating with the payload API statuses and error codes, C3 signed media URLs, C4
+  authoring → publish → unpublish → audit, C5 mail inside two minutes, C6 keyboard and responsive checks, C7 latency —
+  with the exact screens and control labels the app renders ("Enrol for free", "Mark complete", lifecycle
+  `publish`/`unpublish` with a reason, `/admin/audit` filters), the expected observation for each step, what to
+  capture, a result table and a deviations table. §4 separates what is already evidenced from what is not, so a tester
+  does not re-prove the 2026-11-18 mail run, and §8 states the exit condition for P9-5.
+- Why: three of the seven criteria need a browser session and one has no R1 subject at all, so "walkthrough done"
+  would otherwise be an impression. The sheet also stops a false pass on C3: signed media does not exist before R3
+  (P4-5 deferred), so it is recorded `N/A` with the reason instead of being claimed on the absence of failures.
+- Verified: documentation only — the layered paths, control labels and API statuses were read from `app/(auth)`,
+  `app/(public)`, `app/(learner)`, `app/admin`, `components/catalogue/enrol-button.tsx`,
+  `components/learning/lesson-player.tsx` and `app/api/v1/learn/[courseId]/lessons/[lessonId]/route.ts`, so the
+  expected observations match the code. No route or test was executed; no build or suite was run for a markdown change.
+- Not verified: no criterion was exercised against the deployment. C5's timings and C6's approval are owner-supplied
+  and cited as such; C7 has no number. C1's enrol → complete leg, C2, C4 and the flow-level C6 checks are `—` in §6.
+- Next: run §5 top to bottom on `https://skillnation-v1.vercel.app` with a fresh learner address and the staff
+  account, fill §6/§7, then mark P9-5 according to §8.

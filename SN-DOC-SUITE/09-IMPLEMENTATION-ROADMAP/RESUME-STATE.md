@@ -131,7 +131,7 @@ owner configuration and human content (see §5):
 | 4 | **P9-4 / P7-5** — email worker schedule (`JOBS_SECRET`, cron/scheduler) and delivery verification | **DONE (owner-reported).** Five-minute `Email worker` Actions schedule (`3a14269`); owner confirmed the live endpoint returns HTTP 200 with the production secret (2026-11-18). Body and delivery timing not observed here. |
 | 5 | **P7-6 live** — `EMAIL_WEBHOOK_SECRET` and provider webhook for bounce/complaint intake | BLOCKED — provider config only: signature verification is implemented, so this needs the endpoint registered in Resend with its `whsec_…` secret in `EMAIL_WEBHOOK_SECRET` |
 | 6 | **P2-5** — support inbox (`SUPPORT_EMAIL`) | BLOCKED — owner configuration: routing code is complete and tested, so this needs `SUPPORT_EMAIL` (with `RESEND_API_KEY` and `EMAIL_FROM`) in the hosting environment and one delivered submission |
-| 7 | **P9-5** — R1 acceptance walkthrough (criteria 1–7) | TODO — register/verify and reset legs now have live evidence; the enrol → complete session, admin publish check and criteria record remain |
+| 7 | **P9-5** — R1 acceptance walkthrough (criteria 1–7) | TODO — run sheet ready in [SN-ACC-001](../06-SECURITY-AND-QA/ACCEPTANCE-EVIDENCE.md). Register/verify (C1) and mail timing (C5) have live evidence, C6 is approved by the human audit, and C3 is `N/A` for R1 (no signed media before R3). To run: C1's enrol → complete leg, C2 gating, C4 admin authoring/publish/audit, C6's flow-level keyboard and width checks, C7's two latency measurements |
 | 8 | **P9-6** — flagship course content (four courses authored/published) | TODO — product/content owner |
 | 9 | **P9-7** — release history and gate evidence | TODO — follows above |
 
@@ -197,6 +197,8 @@ Re-run these before starting a new step; earlier green runs do not cover later c
   `npm test` / `npm run test:coverage`. Database-level integration stays in `supabase/tests/verify_local.py`. The
   unit suite needs no database and no environment variables; adapters are mocked.
 - **Lint:** `npm run lint` runs the ESLint CLI (`eslint.config.mjs`, ESLint 9 + `eslint-config-next`).
+- **Acceptance evidence:** `SN-DOC-SUITE/06-SECURITY-AND-QA/ACCEPTANCE-EVIDENCE.md` (SN-ACC-001) is the P9-5 run
+  sheet and result record. It is the place to write walkthrough outcomes; do not restate criteria elsewhere.
 - **Accessibility:** no axe, pa11y or Lighthouse dependency exists. Static findings, token contrast numbers and the
   browser script live in `SN-DOC-SUITE/06-SECURITY-AND-QA/ACCESSIBILITY-EVIDENCE.md` (SN-A11Y-001); `jsx-a11y` rules
   reach lint only through `next/core-web-vitals`, which does not check contrast, label association or focus order.

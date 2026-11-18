@@ -93,6 +93,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-QG-001 | Quality Gates | 1.0 | Draft | QA Lead |
 | SN-A11Y-001 | Accessibility, Responsive and Performance Evidence | 0.9 | Complete — human audit approved | Technical Lead |
 | SN-A11Y-002 | P8-6 Browser Pass Checklist | 1.4 | Complete — human audit approved | Technical Lead |
+| SN-ACC-001 | R1 Acceptance Walkthrough Run Sheet | 0.1 | Working — walkthrough not yet performed | Technical Lead |
 
 ### 2.7 DevOps
 
