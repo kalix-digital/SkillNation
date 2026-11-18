@@ -102,8 +102,11 @@ The app is reported live on Vercel at `https://skillnation-v1.vercel.app` (admin
 migrations are reported applied through `20261117140000_email_bounce_handling.sql` by the repository owner (P9-1,
 P9-2). Supabase Auth mail now sends through Resend, and the Resend integration has been linked to the Vercel project
 (owner-reported 2026-11-18), which supplies `RESEND_API_KEY` to the deployment. The SMTP half of P9-3 is therefore
-configured, but the Site URL/redirect allow-list, the `token_hash` mail templates and the delivery timing have not
-been checked from this shell.
+configured. The two auth templates are now versioned in `supabase/email-templates/` — `confirmation.html` and
+`recovery.html`, both building their links from `{{ .TokenHash }}` so they land on the app's own `/verify` and
+`/reset-password` pages, with `apply.mjs` for the Management API and paste-in instructions in that folder's README.
+Applying them to the project, covering the deployed origin in the Site URL/redirect allow-list, and the delivery
+timing have not been checked from this shell.
 
 Remaining R1 launch work is blocked on human/external configuration: the Supabase auth Site URL/redirect allow-list
 and mail templates, live provider webhook wiring, support inbox, acceptance walkthrough, flagship content and release
@@ -119,7 +122,7 @@ P8-6 is complete (human audit approved). P9-1 and P9-2 are reported complete by 
 |---|---|---|
 | 1 | **P9-1** — application deployment with production env vars | **DONE (owner-reported).** Live at `https://skillnation-v1.vercel.app` (admin `/admin`); production-header verification not independently re-run here. |
 | 2 | **P9-2** — apply migrations to hosted database (through `20261117140000_email_bounce_handling.sql`) | **DONE (owner-reported).** Applied by owner using their configured Supabase credentials; not independently verified from this shell. |
-| 3 | **P9-3 / P1-6** — Supabase auth URLs, redirect allow-list, SMTP; verification/reset delivery verified | **PARTIAL (owner-reported).** SMTP now sends through Resend and Resend is linked to the Vercel project (2026-11-18). Open: Site URL + redirect allow-list, the `token_hash` templates the app's `/verify` and `/reset-password` pages expect, and a measured delivery test |
+| 3 | **P9-3 / P1-6** — Supabase auth URLs, redirect allow-list, SMTP; verification/reset delivery verified | **PARTIAL (owner-reported).** SMTP now sends through Resend and Resend is linked to the Vercel project (2026-11-18). Open: apply the committed templates (`supabase/email-templates/`), set Site URL + redirect allow-list, and measure a delivery |
 | 4 | **P9-4 / P7-5** — email worker schedule (`JOBS_SECRET`, cron/scheduler) and delivery verification | **DONE (owner-reported).** Five-minute `Email worker` Actions schedule (`3a14269`); owner confirmed the live endpoint returns HTTP 200 with the production secret (2026-11-18). Body and delivery timing not observed here. |
 | 5 | **P7-6 live** — `EMAIL_WEBHOOK_SECRET` and provider webhook for bounce/complaint intake | BLOCKED — provider config (repository owner) **and a code gap**: Resend signs with Svix headers while the route accepts a bearer token only, so signature verification must be added before live delivery can be accepted |
 | 6 | **P2-5** — support inbox (`SUPPORT_EMAIL`) | BLOCKED — owner |
@@ -152,6 +155,7 @@ Every remaining row needs the repository/product owner or external configuration
 | 2026-11-17 | Whole-site browser acceptance audit (human, owner) | Approved — owner reports site working perfectly as intended, no issues found; RWD-01…13 and A11Y-16 accepted by observation. Evidence in SN-A11Y-001 v0.9 §7–§9.5 (no separate axe/screen-reader/perf artefacts) |
 | 2026-11-17 | P9-1 production deployment (owner-reported) | Live on Vercel at `https://skillnation-v1.vercel.app` (admin `/admin`), reported working by owner; production headers not independently re-verified here |
 | 2026-11-17 | P9-2 hosted migrations (owner-reported) | Reported applied to hosted database through `20261117140000_email_bounce_handling.sql` by owner using configured Supabase credentials; not independently verified here |
+| 2026-11-18 | `npm run lint` (after adding `supabase/email-templates/apply.mjs`) | exit 0, 0 errors, the same 5 pre-existing warnings; `node --check` on the script exits 0 |
 | 2026-11-18 | Supabase Auth SMTP + Resend–Vercel link (owner-reported) | Reported configured by the owner: Supabase Auth sends through Resend and the Resend integration is linked to the Vercel project (`RESEND_API_KEY`). Not observed here — no template, redirect or delivery-time check was performed |
 | 2026-11-18 | Email worker endpoint, production (owner-run) | `HTTP 200` from `https://skillnation-v1.vercel.app/api/internal/jobs/email?limit=5` with `JOBS_SECRET`, after an earlier `401 {"error":"unauthorised"}` from a mismatched value; the JSON body was not captured (curl error 23 writing to `/tmp`), so `claimed`/`sent`/`failed`/`deadLettered` and delivery timing were not seen here |
 
@@ -174,6 +178,9 @@ Re-run these before starting a new step; earlier green runs do not cover later c
   binary is not installed; fetch the same release tarball if a scan is needed outside CI.
 - **Migrations:** `supabase/migrations/`, applied in filename order. Latest:
   `20261117140000_email_bounce_handling.sql`.
+- **Auth email templates:** `supabase/email-templates/{confirmation,recovery}.html` with `apply.mjs` and a README.
+  They live with the auth project, not in `supabase/migrations/`; `{{ .SiteURL }}` must resolve to the deployed
+  origin in production and to `http://localhost:3000` while working locally.
 - **Tests:** unit suite in `tests/unit/` (Vitest 5 + `@vitest/coverage-v8` 5, config in `vitest.config.ts`), run with
   `npm test` / `npm run test:coverage`. Database-level integration stays in `supabase/tests/verify_local.py`. The
   unit suite needs no database and no environment variables; adapters are mocked.

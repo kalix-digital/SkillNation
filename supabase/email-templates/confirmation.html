@@ -1,0 +1,81 @@
+<!--
+  Supabase Auth — "Confirm signup" template (P9-3 / P1-6).
+
+  Paste into: Supabase dashboard → Authentication → Email Templates → Confirm signup.
+  Subject:    Confirm your SkillNation email
+
+  Variables used: .SiteURL, .TokenHash, .Data.display_name (optional).
+  The link must land on the app's own page: /verify posts the token hash to
+  /api/v1/auth/verify-email, which exchanges it for the HttpOnly session cookie.
+  Supabase's default {{ .ConfirmationURL }} verifies against the provider instead and
+  never reaches app/(auth)/verify, so do not substitute it back.
+
+  Kit: 600 px table layout, inline styles only (Gmail strips <style>), solid colour
+  behind every ember button because Outlook ignores gradients.
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="supported-color-schemes" content="dark light" />
+    <title>Confirm your SkillNation email</title>
+  </head>
+  <body style="margin:0;padding:0;background-color:#0A0A0F;">
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#0A0A0F;font-size:1px;line-height:1px;">
+      Confirm this address to finish setting up your SkillNation account.
+    </div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0A0A0F" style="background-color:#0A0A0F;">
+      <tr>
+        <td align="center" style="padding:32px 16px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:520px;">
+            <tr>
+              <td style="padding:0 0 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;letter-spacing:-0.01em;color:#F5F5F7;">
+                SkillNation<span style="color:#FF5A1F;">.</span>
+              </td>
+            </tr>
+            <tr>
+              <td bgcolor="#12121A" style="background-color:#12121A;border:1px solid #26262F;border-radius:16px;padding:32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+                <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;font-weight:600;letter-spacing:-0.01em;color:#F5F5F7;">
+                  Confirm your email
+                </h1>
+                <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#A1A1AE;">
+                  {{ if .Data.display_name }}Hi {{ .Data.display_name }},{{ else }}Hi there,{{ end }}
+                </p>
+                <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#A1A1AE;">
+                  Confirm <span style="color:#F5F5F7;">{{ .Email }}</span> to finish setting up your SkillNation
+                  account. This link can be used once.
+                </p>
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">
+                  <tr>
+                    <td align="center" bgcolor="#FF5A1F" style="background-color:#FF5A1F;border-radius:10px;">
+                      <a href="{{ .SiteURL }}/verify?token_hash={{ .TokenHash }}&amp;type=signup"
+                         style="display:inline-block;padding:13px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;line-height:1;color:#FFFFFF;text-decoration:none;border-radius:10px;">
+                        Confirm email
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin:0 0 8px;font-size:13px;line-height:1.6;color:#8A8A96;">
+                  If the button does not work, paste this address into your browser:
+                </p>
+                <p style="margin:0;font-size:13px;line-height:1.6;color:#A78BFA;word-break:break-all;">
+                  {{ .SiteURL }}/verify?token_hash={{ .TokenHash }}&amp;type=signup
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:20px 4px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#8A8A96;">
+                You received this because someone signed up at SkillNation with this address. If it was not you,
+                ignore this email and the address will not be confirmed.
+                <br /><br />
+                SkillNation · <span style="color:#61616D;">{{ .SiteURL }}</span>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

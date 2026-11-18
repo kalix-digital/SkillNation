@@ -38,6 +38,13 @@ because the bundled PostgreSQL ships without contrib extensions (`pgcrypto`, `ci
 Those two files are exercised wherever a full PostgreSQL with contrib is available, including the
 hosted project.
 
+## Auth email templates
+
+`email-templates/` holds the two Supabase Auth mails (confirm signup, reset password) that the auth provider sends
+instead of this app. They are applied in the Supabase dashboard, not by a migration — see
+[email-templates/README.md](email-templates/README.md). They link to the app's own `/verify` and `/reset-password`
+pages through `{{ .TokenHash }}`, which is why the provider's default template must not be used (P9-3).
+
 ## Conventions
 
 - Never edit an applied migration; add a new one.

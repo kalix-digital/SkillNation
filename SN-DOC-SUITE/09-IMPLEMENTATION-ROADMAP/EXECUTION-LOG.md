@@ -605,3 +605,23 @@ Entry template:
 - Next: add Svix signature verification to the webhook route (keeping the bearer path for manual tests), then the owner
   can register `https://skillnation-v1.vercel.app/api/internal/webhooks/email` in Resend and set
   `EMAIL_WEBHOOK_SECRET` to that webhook's signing secret.
+
+### 2026-11-18 — Supabase auth email templates created (P9-3 / P1-6)
+- Steps: P9-3 / P1-6 (Supabase auth URLs, redirect allow-list and SMTP)
+- Authority: SN-ENV-001, SN-FS-OTH-001 s7, SN-NFR-015
+- Change: added `supabase/email-templates/confirmation.html` and `recovery.html`, the copy the auth provider sends in
+  place of the outbox worker, plus `apply.mjs` and a README. Both templates build their link from `{{ .TokenHash }}`
+  (`{{ .SiteURL }}/verify?token_hash=…&type=signup` and `{{ .SiteURL }}/reset-password?token_hash=…&type=recovery`)
+  because the provider's default `{{ .ConfirmationURL }}` verifies inside Supabase and redirects to the Site URL root,
+  so `app/(auth)/verify` and `app/(auth)/reset-password` never receive a token and no session cookie is set. Markup is
+  a 600 px table with inline styles, a solid `#FF5A1F` button for clients that ignore gradients, and the DESIGN-SYSTEM
+  tokens (`#0A0A0F` / `#12121A` / `#26262F` / `#F5F5F7` / `#A1A1AE`). `apply.mjs` PATCHes only the two subjects and two
+  template bodies through `PATCH /v1/projects/{ref}/config/auth` and re-reads the config, failing if the project does
+  not match the files; it leaves SMTP, Site URL and the allow-list untouched.
+- Verified: `node --check supabase/email-templates/apply.mjs` exit 0; `git diff --check` clean. **Not applied:** this
+  environment holds no `SUPABASE_ACCESS_TOKEN` and no linked CLI project (`supabase/config.toml` does not exist), so
+  the dashboard/API write was not performed here and no mail was sent. The templates are unverified against a real
+  client until they are applied and a test registration is timed.
+- Next: set the Site URL `https://skillnation-v1.vercel.app` plus the redirect allow-list, paste both templates (or run
+  `node supabase/email-templates/apply.mjs` with an access token), then register a test account and record the arrival
+  time for the P1-6 "within 2 minutes" criterion.
