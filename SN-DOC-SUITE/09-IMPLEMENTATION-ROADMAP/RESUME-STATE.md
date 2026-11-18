@@ -129,7 +129,7 @@ owner configuration and human content (see §5):
 | 2 | **P9-2** — apply migrations to hosted database (through `20261117140000_email_bounce_handling.sql`) | **DONE (owner-reported).** Applied by owner using their configured Supabase credentials; not independently verified from this shell. |
 | 3 | **P9-3 / P1-6** — Supabase auth URLs, redirect allow-list, SMTP; verification/reset delivery verified | **DONE (owner-verified 2026-11-18).** Both mails arrived in the inbox (02:10 and 02:12), landed on `/verify` and `/reset-password` on the deployed origin with the `token_hash` intact, and both flows completed on screen; the owner reports sub-second delivery, well inside the 2-minute criterion. Evidence is owner-supplied screenshots |
 | 4 | **P9-4 / P7-5** — email worker schedule (`JOBS_SECRET`, cron/scheduler) and delivery verification | **DONE (owner-reported).** Five-minute `Email worker` Actions schedule (`3a14269`); owner confirmed the live endpoint returns HTTP 200 with the production secret (2026-11-18). Body and delivery timing not observed here. |
-| 5 | **P7-6 live** — `EMAIL_WEBHOOK_SECRET` and provider webhook for bounce/complaint intake | BLOCKED — provider config only: signature verification is implemented, so this needs the endpoint registered in Resend with its `whsec_…` secret in `EMAIL_WEBHOOK_SECRET` |
+| 5 | **P7-6 live** — `EMAIL_WEBHOOK_SECRET` and provider webhook for bounce/complaint intake | BLOCKED — provider config only: signature verification is implemented, so this needs the endpoint registered in Resend with its `whsec_…` secret in `EMAIL_WEBHOOK_SECRET`. Procedure and checks: [SN-WHK-001](../07-DEVOPS-AND-DEPLOYMENT/EMAIL-WEBHOOK-RUNBOOK.md) |
 | 6 | **P2-5** — support inbox (`SUPPORT_EMAIL`) | BLOCKED — owner configuration: routing code is complete and tested, so this needs `SUPPORT_EMAIL` (with `RESEND_API_KEY` and `EMAIL_FROM`) in the hosting environment and one delivered submission |
 | 7 | **P9-5** — R1 acceptance walkthrough (criteria 1–7) | TODO — run sheet ready in [SN-ACC-001](../06-SECURITY-AND-QA/ACCEPTANCE-EVIDENCE.md). Register/verify (C1) and mail timing (C5) have live evidence, C6 is approved by the human audit, and C3 is `N/A` for R1 (no signed media before R3). To run: C1's enrol → complete leg, C2 gating, C4 admin authoring/publish/audit, C6's flow-level keyboard and width checks, C7's two latency measurements |
 | 8 | **P9-6** — flagship course content (four courses authored/published) | TODO — product/content owner |
@@ -197,6 +197,8 @@ Re-run these before starting a new step; earlier green runs do not cover later c
   `npm test` / `npm run test:coverage`. Database-level integration stays in `supabase/tests/verify_local.py`. The
   unit suite needs no database and no environment variables; adapters are mocked.
 - **Lint:** `npm run lint` runs the ESLint CLI (`eslint.config.mjs`, ESLint 9 + `eslint-config-next`).
+- **Operations runbooks:** `SN-DOC-SUITE/07-DEVOPS-AND-DEPLOYMENT/EMAIL-WEBHOOK-RUNBOOK.md` (SN-WHK-001) covers the
+  provider webhook wiring and its verification.
 - **Acceptance evidence:** `SN-DOC-SUITE/06-SECURITY-AND-QA/ACCEPTANCE-EVIDENCE.md` (SN-ACC-001) is the P9-5 run
   sheet and result record. It is the place to write walkthrough outcomes; do not restate criteria elsewhere.
 - **Accessibility:** no axe, pa11y or Lighthouse dependency exists. Static findings, token contrast numbers and the
@@ -281,7 +283,10 @@ independently measured from this shell; they rest on the owner's reports and scr
     `whsec_`, `v1` entries, five-minute replay window, `webhook-` prefix accepted) and the route still accepts a bearer
     token for manual tests, so the secret must be the signing secret Resend shows for the webhook rather than an
     arbitrary string, or live deliveries return 401. The route verifies the **raw** body — do not parse and
-    re-serialise before checking, because the signature covers the exact bytes.
+    re-serialise before checking, because the signature covers the exact bytes. **Wiring and verification:**
+    [SN-WHK-001](../07-DEVOPS-AND-DEPLOYMENT/EMAIL-WEBHOOK-RUNBOOK.md) (webhook registration, redeploy, the
+    `503`/`401`/`400` checks, a genuine delivery, and the two-hard-bounce suppression test). Note that a bounce to a
+    provider test address records an event but suppresses nobody, because no account owns that address.
 12. **Coverage scope is deliberate.** `vitest.config.ts` counts `modules/<module>/application` and the pure `lib`
     helpers. The domain directories are excluded because they export only types —
     `tests/unit/domain/domain-is-declarative.test.ts` fails if that stops being true. Add a module's domain

@@ -743,3 +743,29 @@ Entry template:
   and cited as such; C7 has no number. C1's enrol → complete leg, C2, C4 and the flow-level C6 checks are `—` in §6.
 - Next: run §5 top to bottom on `https://skillnation-v1.vercel.app` with a fresh learner address and the staff
   account, fill §6/§7, then mark P9-5 according to §8.
+
+### 2026-11-18 — Resend webhook wiring and verification runbook (P7-6 live)
+- Authority: SN-MOD-015, SN-NFR-015, SN-API-001 §5, SN-SEC-API-05
+- Change: added `SN-DOC-SUITE/07-DEVOPS-AND-DEPLOYMENT/EMAIL-WEBHOOK-RUNBOOK.md` (SN-WHK-001, v0.1), registered in
+  the document register and linked from the P7-6 row, the blocked-on-human register and the resume state's trap 11.
+  It records what is already in place (route, Svix verification, classification table, idempotency by `svix-id`,
+  suppression thresholds, send-time skip, migration tables), then the procedure: register the production endpoint in
+  Resend with `email.bounced` + `email.complained`, copy that webhook's `whsec_…` secret into Vercel, **redeploy**, and
+  verify in order — secret loaded (`401` not `503`), bearer path records (`200` with `kind: "hard_bounce"`), four
+  rejection cases including `400 invalid_json` after authentication and a stale-timestamp `401`, a genuine Resend
+  delivery appearing in `notify.email_provider_events`, and suppression after two hard bounces. Queries, a
+  troubleshooting table keyed on the route's actual responses, and a rollback section are included.
+- Why: the endpoint and its verifier were tested only against fixtures, and two operational traps were undocumented —
+  environment changes do not reach a running Vercel deployment without a redeploy, and a bounce to Resend's test
+  address (`bounced@resend.dev`) records an event but suppresses nobody because no account owns that address, so
+  suppression needs a real account. Both would have produced a confident but wrong "verified".
+- Verified: documentation only. The expected responses, classification rules, event id precedence, threshold value (2),
+  account-resolution order and table names were read from `app/api/internal/webhooks/email/route.ts`,
+  `lib/webhooks/svix.ts`, `modules/notifications/adapters/postgres-notification-repository.ts` and migration
+  `20261117140000_email_bounce_handling.sql`; Resend's dashboard path, event names, Svix headers and the
+  `bounced@`/`complained@`/`delivered@resend.dev` test addresses were checked against Resend's documentation. No build
+  or test suite was run for a markdown change.
+- Not verified: no webhook exists yet, so nothing here has been executed. The `2xx` and `suppressed` outcomes remain
+  the owner's run; P7-6 live stays open until then.
+- Next: follow SN-WHK-001 §3–§6, then mark P7-6 live DONE with the date and evidence and drop the resume state's
+  "not verified against a live provider" clause.
