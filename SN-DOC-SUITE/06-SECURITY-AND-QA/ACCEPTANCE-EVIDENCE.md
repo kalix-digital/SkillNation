@@ -51,7 +51,7 @@ stopwatch or the browser's network panel open for C5.
 |---|---|---|
 | P1 | Production origin `https://skillnation-v1.vercel.app` answers | P9-1 |
 | P2 | Hosted schema at the latest migration | P9-2 |
-| P3 | At least one **published free** course with two chapters and at least three lessons, at least one text lesson and one video lesson | P9-6 content, or a course authored in C4 |
+| P3 | At least one **published free** course with two chapters and at least three lessons, at least one text lesson and one video lesson | **Met by P9-6 (2026-11-19):** four published free courses, each with two chapters and three lessons. The text + video mix is not visible on the course page (durations render, types do not), so confirm it at step 1.7 when the first lesson opens |
 | P4 | A staff account that can author (`canAuthor`), reachable at `/admin` | P9-1 |
 | P5 | `EMAIL_FROM`/Resend configured, auth mail arriving | P9-3 (verified 2026-11-18) |
 | P6 | Email worker scheduled | P9-4 (`*/5 * * * *`) |

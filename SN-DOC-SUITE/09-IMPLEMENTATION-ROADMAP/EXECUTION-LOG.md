@@ -830,3 +830,30 @@ Entry template:
 - Next: SN-WHK-001 §5.0 (hosted tables exist), then §5.4a — send to `bounced+runbook@resend.dev` and read the newest
   `notify.email_provider_events` row — then §5.4b on a real account; §5.2 also needs the secret, which stays out of
   chat and out of every file.
+
+### 2026-11-19 — Four flagship courses published (P9-6)
+- Authority: SN-IMP-001 §3 (1.9), MRD §4 and GTM-1
+- Change: P9-6 is `DONE`. Four platform-owned courses are published, one per launch category — *Practical Project
+  Management* (Practical Learning), *Digital Marketing 101* (Digital Marketing), *Web Development Essentials* (Web
+  Development) and *UI/UX Design Fundamentals* (UI/UX Design) — so GTM-1 ("flagship platform-owned courses available
+  at launch in all four categories") is met. The roadmap's P9-6 row and P9 phase-map line, the resume state's §1, §2
+  row 8, §3 table and §5 register, and SN-ACC-001's P3 precondition all record it; the flagship-content line is gone
+  from both blocked-on-human registers.
+- Why: 1.9 is a content-production step with no code of its own, so its evidence has to be the published catalogue
+  itself. Recording the published state also settles the walkthrough's P3 precondition, which had been standing on a
+  course that did not exist yet.
+- Verified (owner-supplied screenshots, 2026-11-19): `/courses` lists the four courses in the four categories; each
+  course page shows its category, "Free", a description, a one-line "What you will learn" and a two-chapter, three-
+  lesson curriculum; `/admin` → Courses lists all four as `Published` + `Approved` with 3 lessons and 0 learners; the
+  audit log holds four `course_publish` entries by `kalixdigital@gmail.com` at 13:19:11–13:19:56 on 19/11/2026.
+  Confirmed independently from this shell: `/courses` returns **200** (26.8 KB) with all four category names present,
+  and `/courses/practical-project-management`, `/courses/digital-marketing-101`,
+  `/courses/web-development-essentials` and `/courses/ui-ux-design-fundamentals` each return **200** (23.4–23.5 KB)
+  with their own `<title>` and category.
+- Not verified: lesson media types — the course pages render durations, not types, so P3's "one text and one video
+  lesson" is left to be confirmed when the first lesson opens at C1.7. The catalogue cards still render the empty
+  thumbnail block, and each course's "What you will learn" is a single line ("Become a professional…"), which is
+  content polish rather than a P9-6 criterion. All four courses are free, so no paid flagship price point was
+  exercised. Nothing was clicked through in a browser from this shell.
+- Next: P9-5 — the walkthrough's P3 is now available; run C1's enrol → complete leg, C2 gating, C4
+  authoring/publish/audit, C6's flow-level keyboard and width checks and C7's two latency numbers, then P9-7.

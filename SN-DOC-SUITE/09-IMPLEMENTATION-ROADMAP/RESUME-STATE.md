@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Updated | 2026-11-18 (contact delivery to the support inbox verified; auth mail delivered and measured; webhook verifies Svix and its secret is live in production; search limit proven at the endpoint) |
+| Updated | 2026-11-19 (four flagship courses verified published across all four launch categories; contact delivery to the support inbox verified; auth mail delivered and measured; webhook verifies Svix and its secret is live in production; search limit proven at the endpoint) |
 | Branch | `main` (pushed to `origin`) |
 | Last code commit | ``50a2c45`` |
 | Release in progress | R1 — Core Learning Platform |
@@ -114,8 +114,9 @@ whose trailing slash would have produced `//verify` in the templates — to `htt
 redirect allow-list already contained that origin and `smtp_host` is set, so the provider sends auth mail itself rather
 than the shared sender. The delivery path is now **verified end to end on the live deployment** (owner-supplied screenshots, 2026-11-18): the confirmation mail reached the inbox at 02:10 with a `https://skillnation-v1.vercel.app/verify?token_hash=…&type=signup` link and that page answered "Your email is verified and you are signed in."; the recovery mail arrived at 02:12 with a `/reset-password?token_hash=…&type=recovery` link, its form accepted a new password, and the page reported the account signed in at 02:15. The owner reports each mail landing within a second of the request, so P1-6's 2-minute criterion is met with a wide margin (P9-3, P1-6).
 
-Remaining R1 launch work is now small and mostly external: the live provider webhook wiring, the acceptance
-walkthrough, flagship content and release evidence. See **Blocked on humans** below.
+The four flagship courses are now published across all four launch categories (P9-6, 2026-11-19), so the catalogue has
+its launch content. Remaining R1 launch work is small and mostly external: the live provider webhook wiring, the
+acceptance walkthrough and release evidence. See **Blocked on humans** below.
 
 ---
 
@@ -134,7 +135,7 @@ owner configuration and human content (see §5):
 | 5 | **P7-6 live** — bounce/complaint intake against the live provider | **PARTIAL — `EMAIL_WEBHOOK_SECRET` is live** (production answers `401`, not `503`; checked 2026-11-18). Remaining: one genuine `email.bounced` delivery recorded in `notify.email_provider_events`, and a two-hard-bounce suppression against a real account. Procedure: [SN-WHK-001](../07-DEVOPS-AND-DEPLOYMENT/EMAIL-WEBHOOK-RUNBOOK.md) §5.4 |
 | 6 | **P2-5** — contact routing to the support inbox (`SUPPORT_EMAIL`) | **DONE (owner-verified 2026-11-18).** `SUPPORT_EMAIL` is live in the hosting environment: a submission on `/contact` answered `SUP-A2E3E729` and that mail reached the inbox with the reference in the subject and the sender as Reply-To. Evidence is owner-supplied screenshots; the delivery interval is not measurable from them |
 | 7 | **P9-5** — R1 acceptance walkthrough (criteria 1–7) | TODO — run sheet ready in [SN-ACC-001](../06-SECURITY-AND-QA/ACCEPTANCE-EVIDENCE.md). Register/verify (C1) and mail timing (C5) have live evidence, C6 is approved by the human audit, and C3 is `N/A` for R1 (no signed media before R3). To run: C1's enrol → complete leg, C2 gating, C4 admin authoring/publish/audit, C6's flow-level keyboard and width checks, C7's two latency measurements |
-| 8 | **P9-6** — flagship course content (four courses authored/published) | TODO — product/content owner |
+| 8 | **P9-6** — flagship course content (four courses authored/published) | **DONE (owner-verified 2026-11-19).** Four platform-owned courses published, one per launch category — Practical Project Management, Digital Marketing 101, Web Development Essentials, UI/UX Design Fundamentals — each free with 2 chapters and 3 lessons, all `Published` + `Approved` in `/admin`, with four `course_publish` audit entries at 13:19 on 19/11. `/courses` and each `/courses/<slug>` answered 200 from this shell. Evidence is owner-supplied screenshots plus those HTTP checks. Thumbnails are still the placeholder block and the "What you will learn" copy is one line per course — content polish, not a P9-6 criterion |
 | 9 | **P9-7** — release history and gate evidence | TODO — follows above |
 
 Every remaining row needs the repository/product owner or external configuration; do not invent work to fill the gap. Ask the user which blocked item they want prepared (runbook, env/wiring notes, checklists) and record the choice in the log.
@@ -145,6 +146,7 @@ Every remaining row needs the repository/product owner or external configuration
 
 | Date | Check | Result |
 |---|---|---|
+| 2026-11-19 | Live catalogue and flagship pages (P9-6) | `/courses` and the four `/courses/<slug>` pages return 200 on `https://skillnation-v1.vercel.app`; the catalogue lists all four launch categories and each page carries its own title (23.4–23.5 KB). Lesson media types are not exposed in the HTML, so the text + video mix is unproven from here |
 | 2026-11-17 | `./node_modules/.bin/tsc --noEmit` | exit 0 |
 | 2026-11-17 | `npm run test:coverage` | exit 0, 13 files / 207 tests, 98.10% statements / 94.94% branches / 97.18% functions (thresholds 80) |
 | 2026-11-17 | `npm run lint` | exit 0, 0 errors / 5 warnings |
@@ -233,7 +235,6 @@ Never print, read or commit `.env.local` or any secret value.
 |---|---|---|
 | One genuine Resend delivery recorded in `notify.email_provider_events` (the signing secret is already loaded) | P7-6 live | Repository owner |
 | Two hard bounces against a real account to set `suppressed_at`, plus the hosted `notify` tables confirmed present | P7-6 live verification | Repository owner |
-| Flagship course content | P9-6 | Product owner |
 
 P9-1, P9-2 and P9-4 are reported complete by the repository owner (production: `https://skillnation-v1.vercel.app`,
 admin `/admin`; hosted migrations through `20261117140000_email_bounce_handling.sql`; scheduled email worker), and the
