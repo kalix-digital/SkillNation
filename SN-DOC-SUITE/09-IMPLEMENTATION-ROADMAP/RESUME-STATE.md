@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Updated | 2026-11-19 (four flagship courses verified published across all four launch categories; contact delivery to the support inbox verified; auth mail delivered and measured; webhook verifies Svix and its secret is live in production; search limit proven at the endpoint) |
+| Updated | 2026-11-19 (R1 release candidate and per-gate assessment drafted — release not approved; four flagship courses verified published across all four launch categories; production security headers and catalogue p95 measured from the cloud shell; contact delivery to the support inbox verified; auth mail delivered and measured; webhook verifies Svix and its secret is live in production) |
 | Branch | `main` (pushed to `origin`) |
 | Last code commit | ``50a2c45`` |
 | Release in progress | R1 — Core Learning Platform |
@@ -136,7 +136,16 @@ owner configuration and human content (see §5):
 | 6 | **P2-5** — contact routing to the support inbox (`SUPPORT_EMAIL`) | **DONE (owner-verified 2026-11-18).** `SUPPORT_EMAIL` is live in the hosting environment: a submission on `/contact` answered `SUP-A2E3E729` and that mail reached the inbox with the reference in the subject and the sender as Reply-To. Evidence is owner-supplied screenshots; the delivery interval is not measurable from them |
 | 7 | **P9-5** — R1 acceptance walkthrough (criteria 1–7) | TODO — run sheet ready in [SN-ACC-001](../06-SECURITY-AND-QA/ACCEPTANCE-EVIDENCE.md). Register/verify (C1) and mail timing (C5) have live evidence, C6 is approved by the human audit, and C3 is `N/A` for R1 (no signed media before R3). To run: C1's enrol → complete leg, C2 gating, C4 admin authoring/publish/audit, C6's flow-level keyboard and width checks, C7's two latency measurements |
 | 8 | **P9-6** — flagship course content (four courses authored/published) | **DONE (owner-verified 2026-11-19).** Four platform-owned courses published, one per launch category — Practical Project Management, Digital Marketing 101, Web Development Essentials, UI/UX Design Fundamentals — each free with 2 chapters and 3 lessons, all `Published` + `Approved` in `/admin`, with four `course_publish` audit entries at 13:19 on 19/11. `/courses` and each `/courses/<slug>` answered 200 from this shell. Evidence is owner-supplied screenshots plus those HTTP checks. Thumbnails are still the placeholder block and the "What you will learn" copy is one line per course — content polish, not a P9-6 criterion |
-| 9 | **P9-7** — release history and gate evidence | TODO — follows above |
+| 9 | **P9-7** — release history and gate evidence | **IN PROGRESS — drafts written 2026-11-19.** SN-REL-HIST-001 v1.3 §4.1 (R1.0 release candidate: scope, verification, known issues, flag state, rollback, links) and §5 (six configuration changes); SN-QG-001 v1.1 §3.8 (every §3.1–§3.7 item marked `PASS`/`OPEN`/`CONDITIONAL`/`N/A`, overall **not passed**). Remaining: approver name/role/signature, plus the gate rows held open by P9-5, P7-6 live, unmeasured §3.4 rows, backup/monitoring evidence and SN-CR-005 |
+
+**State — P9-7 (`IN PROGRESS`).** Done: the R1 release-candidate entry in SN-REL-HIST-001 v1.3 §4.1 and the per-gate
+assessment in SN-QG-001 v1.1 §3.8, both written from evidence already recorded plus two production checks made on
+2026-11-19 (security headers on `/` and `/courses`; catalogue p95 over 20 sequential requests). Left: the approver's
+name, role and signature (SN-REL-HIST-001 §9, SN-QG-001 §8) and every gate row marked `OPEN` — §3.1's four rows and the
+role matrix (P9-5), lesson payload/first frame/concurrency/LCP (§3.4), backup recency, restore drill and monitoring
+(§3.6), bundle inspection, traceability re-check and SN-CR-005 (§3.7). No failing command: nothing was run that could
+fail, because the outstanding items are human observations. Next command when a browser session exists: work
+SN-ACC-001 §5 in order, then re-mark §3.1 and §3.4 from its results.
 
 Every remaining row needs the repository/product owner or external configuration; do not invent work to fill the gap. Ask the user which blocked item they want prepared (runbook, env/wiring notes, checklists) and record the choice in the log.
 
@@ -146,6 +155,8 @@ Every remaining row needs the repository/product owner or external configuration
 
 | Date | Check | Result |
 |---|---|---|
+| 2026-11-19 | Production security headers (§3.2) | `/` and `/courses` both return CSP with `frame-ancestors 'none'`, `strict-transport-security: max-age=31536000`, `x-content-type-options: nosniff`, `x-frame-options: DENY`, `referrer-policy` and `permissions-policy` |
+| 2026-11-19 | Catalogue p95 (§3.4) | **0.551 s** p95 (median 0.492 s, min 0.413 s, max 0.561 s) over 20 sequential requests to `/courses?search=design&price=free&sort=newest`, target ≤ 800 ms. Single client, one VM, no concurrency — not a load test |
 | 2026-11-19 | Live catalogue and flagship pages (P9-6) | `/courses` and the four `/courses/<slug>` pages return 200 on `https://skillnation-v1.vercel.app`; the catalogue lists all four launch categories and each page carries its own title (23.4–23.5 KB). Lesson media types are not exposed in the HTML, so the text + video mix is unproven from here |
 | 2026-11-17 | `./node_modules/.bin/tsc --noEmit` | exit 0 |
 | 2026-11-17 | `npm run test:coverage` | exit 0, 13 files / 207 tests, 98.10% statements / 94.94% branches / 97.18% functions (thresholds 80) |

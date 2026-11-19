@@ -857,3 +857,32 @@ Entry template:
   exercised. Nothing was clicked through in a browser from this shell.
 - Next: P9-5 — the walkthrough's P3 is now available; run C1's enrol → complete leg, C2 gating, C4
   authoring/publish/audit, C6's flow-level keyboard and width checks and C7's two latency numbers, then P9-7.
+
+### 2026-11-19 — R1 release candidate and gate assessment drafted (P9-7)
+- Authority: SN-REL-001 §8, SN-QG-001 §3, SN-IMP-001 §3
+- Change: `RELEASE-HISTORY.md` goes to v1.3. §4 no longer says no software releases exist: §4.1 holds the R1.0
+  release candidate with all nine fields from §2 — scope, date, type, contents, **approver left explicitly pending**,
+  verification split into passing/measured/owner-evidenced/not-performed, known issues split into blocking and
+  non-blocking, feature-flag state, rollback, and links. §5 gains the six configuration changes made for R1 (Vercel
+  deploy and hosted migrations, Resend SMTP and the Resend–Vercel link, auth templates plus the `site_url` correction,
+  `EMAIL_WEBHOOK_SECRET`, `SUPPORT_EMAIL`, the email worker schedule), each with operator and how far it was verified.
+  `QUALITY-GATES.md` goes to v1.1 and gains §3.8, which assesses every §3.1–§3.7 item individually as `PASS`, `OPEN`,
+  `CONDITIONAL` or `N/A` with its evidence or its gap, and states the overall verdict: **not passed**. §8 now says every
+  R1 sign-off row is unsigned. The roadmap's P9-7 row and P9 phase-map line, the resume state's §2 row 9 and its State
+  paragraph, and the document register's SN-QG-001/SN-REL-HIST-001 rows all follow.
+- Why: P9-7 is the step that turns a deployed candidate into an auditable release. Writing it from the existing
+  evidence — rather than waiting for the remaining human runs — shows exactly which gates are already satisfied and
+  leaves no room to mistake the deployment for an approved release.
+- Verified (2026-11-19, from this shell): production sends all six security headers on `/` and `/courses` (CSP with
+  `frame-ancestors 'none'`, HSTS, `nosniff`, `X-Frame-Options: DENY`, referrer and permissions policies); catalogue p95
+  **0.551 s** (median 0.492 s, n=20, min 0.413 s, max 0.561 s) against the 800 ms threshold; `/courses` and the four
+  course pages return 200. Everything else in the entry is dated evidence already recorded in the suite — CI checks
+  from 2026-11-17, RLS suite exit 0, gitleaks clean over 50 commits, and the owner-supplied auth-mail, contact, worker
+  and webhook results. Feature-flag state was checked against the code: `grep -i flag` over `app/`, `lib/`, `modules/`,
+  `components/` and every migration finds no flag table, column or switch, so the claim is "none exists", not "all off".
+- Not verified: the P9-5 walkthrough is still unrun, so §3.1 is `OPEN` in full and the role matrix is `OPEN`; lesson
+  payload p95, first frame, 500 concurrent sessions and LCP are unmeasured; backup recency, restore drill and
+  production monitoring/alerts are not evidenced; no client bundle was inspected for secrets; SN-RTM-001 was not
+  re-checked; SN-CR-005 is open; no approver has signed. The release candidate is therefore deliberately unapproved.
+- Next: the approver's name, role and signature once the open gates are closed or explicitly accepted; in the meantime
+  SN-ACC-001 §5 is the shortest path to closing §3.1 and half of §3.4.

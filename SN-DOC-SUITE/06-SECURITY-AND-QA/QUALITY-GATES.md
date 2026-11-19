@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-QG-001 |
 | Title | Quality Gates |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | QA Lead / Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
+| Date | 19 November 2026 |
 | Related | SN-TP-001, SN-TDD-001, SN-PLC-001, SN-DOD-001 |
 
 ---
@@ -99,6 +99,48 @@ A gate is satisfied only by recorded evidence, never by opinion.
 - Traceability matrix updated for new requirements.
 - Change requests closed or explicitly deferred.
 
+### 3.8 R1 release-candidate assessment (19 November 2026)
+
+Status vocabulary matches the roadmap: `PASS` (evidence recorded), `OPEN` (no evidence yet — treated as failing),
+`CONDITIONAL` (part met, the gap is named), `N/A` (out of release scope). Evidence is linked, not restated.
+
+| Gate | Item | Status | Evidence or gap |
+|---|---|---|---|
+| §3.1 Functional | All release-scope test cases executed | OPEN | Unit (207/207), RLS and CI cases pass, but SN-ACC-001 C1 steps 1.4–1.11, all of C2 and all of C4 are unrun |
+| §3.1 Functional | 100% of baseline requirements verified | OPEN | Depends on the walkthrough above; SN-RTM-001 has not been re-verified against the implementation |
+| §3.1 Functional | No open S1/S2 defects | CONDITIONAL | None recorded — and no defect register exists yet, so this is an absence of records, not a proven clean state |
+| §3.1 Functional | PRD acceptance criteria met and demonstrated | OPEN | Register → verify is demonstrated live; enrol → complete is not |
+| §3.2 Security | Access matrix green across roles and course types | OPEN | RLS suite covers the database rules; the role-by-course-type matrix has not been exercised against the deployment (C2) |
+| §3.2 Security | RLS suite green for every user table | PASS | `supabase/tests/verify_local.py` exit 0 over `rls_smoke.sql` (P8-3) |
+| §3.2 Security | Signed media URL tests (expiry, foreign access, direct path) | N/A | R1 serves free courses only; ADR-009 defers protected streaming to R3. Recorded `N/A` in SN-ACC-001 C3 |
+| §3.2 Security | Webhook tamper/replay tests | N/A (R3 onward) | The intake exists for R1 bounce handling: unsigned, wrong-bearer, truncated-body and stale-timestamp requests all answered `401` on 2026-11-18. A *validly signed* replay was not tested (needs the secret) — P7-6 live |
+| §3.2 Security | Rate-limit verification complete | PASS | Limits implemented and covered in `rls_smoke.sql`; the course-search limit has its own unit test |
+| §3.2 Security | No secrets in client bundle (bundle inspection) | OPEN | gitleaks proves the history is clean, not that no secret reached a built chunk; no bundle was inspected |
+| §3.2 Security | Security headers present and verified | PASS | Measured on production 2026-11-19: CSP with `frame-ancestors 'none'`, HSTS, `nosniff`, `X-Frame-Options: DENY`, referrer and permissions policies on `/` and `/courses` |
+| §3.3 Financial | All items | N/A | R3 onward; no money path exists in R1 |
+| §3.4 Performance | Catalogue p95 ≤ 800 ms | PASS (with caveat) | **0.551 s** p95, median 0.492 s, 20 sequential requests to `/courses?search=design&price=free&sort=newest` from a cloud VM on 2026-11-19. Not a load test |
+| §3.4 Performance | Lesson payload p95 ≤ 300 ms | OPEN | Not measured |
+| §3.4 Performance | Lesson first frame ≤ 4 s on 3G-fast | OPEN | Not measured; C7 outstanding |
+| §3.4 Performance | 500 concurrent lesson sessions | OPEN | No load test has been run |
+| §3.4 Performance | Marketing page LCP ≤ 2.5 s | OPEN | Not measured; C7 outstanding |
+| §3.5 Accessibility | Automated scan: no critical violations on core flows | OPEN | No axe, pa11y or Lighthouse run exists; there is no such dependency in the project |
+| §3.5 Accessibility | Manual keyboard pass on registration, enrolment, player | CONDITIONAL | The repository owner approved a whole-site browser review on 2026-11-17 (P8-6) with no issues found; the flow-level keyboard and viewport checks inside C6 have not been run step by step |
+| §3.5 Accessibility | Contrast verified against design tokens | PASS | WCAG 2.1 ratios computed per token pair; `ink.muted` 5.46/5.79, control border 3.05/3.23, category-card body ≥ 5.18 |
+| §3.6 Data and operations | Migrations applied cleanly on a copy of staging | OPEN | Applied directly to the hosted database by the owner; no staging rehearsal was recorded |
+| §3.6 Data and operations | Backup verified within the last 24 hours | OPEN | Not evidenced anywhere in the suite |
+| §3.6 Data and operations | Restore drill current (within 6 months) | OPEN | Not evidenced; SN-BCP-001 requires a drill twice a year |
+| §3.6 Data and operations | Rollback plan documented and rehearsed | CONDITIONAL | Documented in DEPLOYMENT-RUNBOOK §7 and SN-BCP-001; not rehearsed, and prior-artefact retention is unconfirmed |
+| §3.6 Data and operations | Monitoring and alerts in place for new capability | OPEN | SN-OBS-001 describes what to monitor; no dashboard, alert or uptime check is recorded as configured |
+| §3.7 Documentation | Release notes drafted with scope, known issues and flag state | PASS | SN-REL-HIST-001 §4.1 (this release) |
+| §3.7 Documentation | Affected documents updated to current version | PASS | Version and register discipline followed through R1; SN-WHK-001, SN-ACC-001, SN-A11Y-001 and the roadmap all carry the current state |
+| §3.7 Documentation | Traceability matrix updated for new requirements | OPEN | R1 added no new requirements, but SN-RTM-001 (1.0, 15 Nov) has not been checked against what was built |
+| §3.7 Documentation | Change requests closed or explicitly deferred | OPEN | SN-CR-005 (legal review of published policies) is still open |
+
+**Overall: not passed.** The release candidate may not be approved while §3.1, §3.4 and §3.6 hold open items. Under §6,
+this is not a conditional pass: the first condition to clear is the P9-5 walkthrough, which is the only way to close
+§3.1's four rows and C2's role matrix. §3.3 is out of scope for R1, and the signed-media and webhook rows are deferred
+by ADR-009 and by the R3 boundary respectively.
+
 ---
 
 ## 4. PRODUCTION DEPLOYMENT GATE
@@ -164,6 +206,8 @@ restricted to owner.
 ---
 
 ## 8. SIGN-OFF TABLE (PER RELEASE)
+
+Sign-offs are per release. R1's assessment is in §3.8; every row below is unsigned, so no R1 gate is signed off.
 
 | Gate area | Evidence | Signed by | Date |
 |---|---|---|---|

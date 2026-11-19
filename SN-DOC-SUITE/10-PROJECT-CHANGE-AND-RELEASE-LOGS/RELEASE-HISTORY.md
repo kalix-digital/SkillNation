@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-REL-HIST-001 |
 | Title | Release History |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
+| Date | 19 November 2026 |
 | Related | SN-REL-001, SN-CICD-001, SN-TP-001, SN-DOC-REG-001 |
 
 ---
@@ -85,17 +85,34 @@ remain. This is the audit trail for "what was live, when".
 
 ## 4. SOFTWARE RELEASES
 
-No software releases exist. Implementation is not authorised (Gate G-11 not passed).
+No software release has been approved or published. R1 is deployed to production as a **release candidate** and is
+recorded below so the audit trail starts before approval; the entry stays a candidate until the approver signs it
+(§9) and the open items in its **Known issues** field are closed or accepted.
 
 Planned entries, to be completed at delivery time:
 
 | Release | Planned contents | Status |
 |---|---|---|
-| R1 | Core learning platform | Not started |
+| R1 | Core learning platform | Release candidate drafted 19 Nov 2026 — approval pending (§4.1) |
 | R2 | Instructor marketplace | Not started |
 | R3 | Payments and financial management | Not started |
 | R4 | Engagement and monetisation | Not started |
 | R5 | Growth and expansion (candidates) | Not started |
+
+### 4.1 — R1.0 Core Learning Platform (release candidate)
+
+| Field | Detail |
+|---|---|
+| Release | R1.0 — Core Learning Platform (release candidate, not approved) |
+| Date | 19 November 2026 (WAT) — candidate assembled; no release date approved |
+| Type | Feature |
+| Contents | Public site (home, catalogue with search/category/price filters and sort, course detail, about/contact/help/terms/privacy/refunds), auth and account lifecycle (register, email verification gate, login, password reset through Supabase Auth templates that hand `token_hash` to `/verify` and `/reset-password`), free enrolment with server-side entitlements, gated lessons with progress and resume, staff console (`/admin`: users, courses, taxonomy, publish/unpublish, audit log, reporting), notification outbox with in-app notices, versioned email templates, scheduled email worker, transactionally-recorded admin actions, security headers and rate limits, Resend bounce/complaint intake with suppression, CI (typecheck, lint, unit + coverage, dependency audit, gitleaks), and the four flagship courses published one per launch category |
+| Approver | **Pending** — Product Owner for release approval and Technical Lead for the Technical/Operations gates (SN-QG-001 §8). No name has been recorded, so this entry is not approved |
+| Verification | **Passing, recorded:** `tsc --noEmit` exit 0, `npm run lint` 0 errors / 5 pre-existing warnings, `npm run build` all routes, `npm test` 207/207 in 13 files at 98.10% statements / 94.94% branches / 97.18% functions, `npm audit --omit=dev --audit-level=high` 0 production vulnerabilities, gitleaks clean over 50 commits, RLS suite `verify_local.py` exit 0 (last full run 2026-11-17). **Live, measured 2026-11-19 from this shell:** production sends all six security headers (`content-security-policy` with `frame-ancestors 'none'`, `strict-transport-security`, `x-content-type-options`, `x-frame-options: DENY`, `referrer-policy`, `permissions-policy`) on `/` and `/courses`; catalogue p95 **0.551 s** over 20 sequential requests to `/courses?search=design&price=free&sort=newest` (median 0.492 s); `/courses` and all four course pages return 200. **Live, owner-evidenced:** confirmation and recovery mail delivered and completed end to end, contact submission routed to the support inbox, email worker endpoint answering 200 with `JOBS_SECRET`, webhook endpoint answering `401` not `503` (secret loaded), four courses published with `course_publish` audit entries. **Not performed:** the P9-5 acceptance walkthrough (see Known issues) |
+| Known issues | **Blocking:** P9-5 walkthrough incomplete — C1 steps 1.4–1.11 (enrol → complete in one session), all of C2 in a live session, all of C4 (authoring/publish/audit), C6's flow-level keyboard and viewport checks and every C7 number other than the catalogue one remain unrun, so the functional gate is not satisfied. P7-6 live is partial: no genuine Resend delivery has been recorded in `notify.email_provider_events` and the two-hard-bounce suppression path is untested against a real account. **Non-blocking but unresolved:** no automated accessibility scan, screen-reader transcript or Lighthouse run exists (the whole-site review was human and owner-supplied); lesson payload p95, lesson first frame and 500-concurrent-session load are unmeasured; backup recency, restore drill and production monitoring/alerts are not evidenced; no client-bundle secret inspection has been done; migrations were applied straight to the hosted database without a staging rehearsal; SN-CR-005 (legal review of policies) is still open; the only remaining dependency advisory is dev-only (`GHSA-fc5q-39xc-vjpf`, unpatched upstream); flagship course thumbnails are still placeholders and each course's learning outcomes are a single line; `IMPLEMENTATION-PLAN.md` carries a permanent uncommitted edit |
+| Feature flags | **None.** R1 has no feature-flag mechanism — no flag table, column or environment switch exists in `app/`, `lib/`, `modules/` or the migrations — so what is deployed is what is reachable. Course visibility is controlled by the lifecycle (`draft` → `published`/`unpublished`/`archived`) with audited `course_publish`/`course_unpublish` actions, not by a flag |
+| Rollback | No rollback has occurred. The plan is documented in DEPLOYMENT-RUNBOOK §7 and BACKUP-AND-RECOVERY (forward-fix migration or restore, escalate to Technical Lead and Sponsor); it has not been rehearsed, and no previous build artefact retention has been confirmed |
+| Links | SN-QG-001 §3.8 (gate assessment), SN-ACC-001 (acceptance run sheet), SN-WHK-001 (webhook runbook), SN-A11Y-001 (accessibility evidence), SN-CR-005 (open), ADR-009/ADR-010/ADR-025 (accepted), SN-IMP-001 §3 (1.9) |
 
 ---
 
@@ -103,7 +120,12 @@ Planned entries, to be completed at delivery time:
 
 | Date | Change | Reason | Operator | Verified |
 |---|---|---|---|---|
-| — | None recorded | — | — | — |
+| 2026-11-17 | Application deployed to Vercel at `https://skillnation-v1.vercel.app`; hosted migrations applied through `20261117140000_email_bounce_handling.sql` | Bring R1 to production | Repository owner | Owner-reported. Production headers were later measured directly (2026-11-19); hosted schema state not independently inspected |
+| 2026-11-18 | Supabase Auth SMTP switched to Resend; Resend integration linked to the Vercel project (supplies `RESEND_API_KEY`) | Auth mail delivery | Repository owner | Confirmation and recovery mail delivered end to end and completed on the live origin (owner screenshots) |
+| 2026-11-18 | Auth confirmation/recovery templates applied to the hosted project via `supabase/email-templates/apply.mjs`; `site_url` corrected from `https://skillnation-v1-kalix-digital.vercel.app/` to `https://skillnation-v1.vercel.app` | Default `{{ .ConfirmationURL }}` landed on Supabase's own verify route, and the trailing slash would have produced `//verify` | Agent, using an owner-supplied token sourced into the process | Management-API read-back matched all four fields byte for byte |
+| 2026-11-18 | `EMAIL_WEBHOOK_SECRET` set in the production environment | Enable Svix signature verification on the bounce/complaint intake | Repository owner | Endpoint answers `401` rather than `503` (2026-11-18), so a secret is loaded. The provider-side webhook registration and a genuine signed delivery are **not** yet verified |
+| 2026-11-18 | `SUPPORT_EMAIL` set and contact submissions routed to the support inbox | Close P2-5 | Repository owner | A `/contact` submission answered `SUP-A2E3E729` and reached the inbox with the reference in the subject (owner screenshots) |
+| 2026-11-18 | Email worker schedule (`*/5 * * * *`, GitHub Actions) running against the production endpoint with `JOBS_SECRET` | Deliver queued notifications | Repository owner | Endpoint returns HTTP 200 with the deployed secret; the run log and per-run counters were not observed here |
 
 Configuration changes that must be logged here: domain/DNS changes, provider plan changes, feature-flag changes,
 secret rotations, policy settings changes affecting money, and webhook URL changes.
@@ -123,6 +145,9 @@ secret rotations, policy settings changes affecting money, and webhook URL chang
 | ID | Date | Severity | Summary | Resolution | Follow-up |
 |---|---|---|---|---|---|
 | — | — | — | No incidents recorded | — | — |
+
+A failed CI run or a rejected deploy is not an incident. Record one here when a learner, staff member or the money
+path is affected in production.
 
 ---
 
