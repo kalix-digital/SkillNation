@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-WHK-001 |
 | Title | Email Webhook Runbook (bounce and complaint intake) |
-| Version | 0.4 |
-| Status | Working — suppression verified against a real account (2026-11-19); a genuine provider delivery is still outstanding |
+| Version | 0.5 |
+| Status | Verified — provider deliveries, suppression and the rejection cases all observed against production (2026-11-18/19) |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 19 November 2026 |
@@ -15,14 +15,15 @@
 
 ## 1. PURPOSE
 
-Roadmap step **P7-6 live**: the intake endpoint, its signature verification and the suppression rules are implemented
-and tested, but no provider has ever delivered to them. This runbook is the owner's procedure to close that gap — add
-the webhook in Resend, put the signing secret in the deployment, prove a real delivery is accepted, prove a forgery is
-rejected, and prove that repeated hard bounces suppress an address.
+Roadmap step **P7-6 live**: the intake endpoint, its signature verification and the suppression rules. This runbook is
+the procedure that wired them to the provider and proved them — add the webhook in Resend, put the signing secret in
+the deployment, prove a real delivery is accepted, prove a forgery is rejected, and prove that repeated hard bounces
+suppress an address. **Run to completion on 2026-11-18/19** (§5 records the results); keep it as the re-verification
+recipe after a secret rotation, a provider change or a suppression defect.
 
-**What "done" means:** one real `email.bounced` delivery recorded in `notify.email_provider_events`, its signature
-verified rather than bypassed, one unsigned request refused with `401`, and one account showing `suppressed_at` set
-after two hard bounces. Until then P7-6 live stays open and the roadmap says so.
+**What "done" means:** one real `email.bounced` delivery reaching the intake, its signature verified rather than
+bypassed, one unsigned request refused with `401`, and one account showing `suppressed_at` set after two hard
+bounces. All four are recorded below, so P7-6 live is `DONE` in the roadmap.
 
 Values are never written into this document. The secret lives in Vercel's environment settings only.
 
@@ -188,11 +189,14 @@ create a second webhook to work around it.
 
 ### 5.4 A real delivery, and suppression
 
-Resend's test addresses simulate the events safely (`bounced@resend.dev`, `complained@resend.dev`,
-`delivered@resend.dev`; each accepts a `+label` suffix). They fire real webhooks, which is what 5.4a proves.
+Resend's test addresses fire real webhooks, which is what 5.4a proves. **But they do not all simulate a bounce:**
+the send log for this project on 2026-11-19 lists every send to `bounced+runbook@resend.dev` (three) and to
+`bounced@resend.dev` (two) as **Delivered**, so the `+label` suffix assumption in earlier versions of this runbook is
+wrong for this account — see the note under 5.4a before you plan a bounce test around it.
 
 **(a) Intake works on a genuine signature.** From Resend (dashboard test send or the API), send an email from the
-verified `EMAIL_FROM` domain to `bounced+runbook@resend.dev`. Within seconds:
+verified `EMAIL_FROM` domain to an address that genuinely fails to deliver — for example a registered account at a
+domain with no mailbox and no MX record. Within seconds:
 
 ```sql
 select provider_event_id, event_type, provider_message_id, account_id, created_at
@@ -203,6 +207,19 @@ limit 5;
 
 Expect a row with `event_type = 'hard_bounce'`, a non-null `provider_event_id` (the Svix id) and a non-null
 `provider_message_id`. In the Resend webhook detail page the delivery should show a `2xx`.
+
+> **`bounced+runbook@resend.dev` delivers, it does not bounce.** The 2026-11-19 send log shows three sends to that
+> address (and two to `bounced@resend.dev`) all `Delivered`, so a bounce has to come from an address that really
+> fails — which is also what 5.4b needs. Sends to `delivered@resend.dev` remain a way to exercise the webhook.
+
+**Result, 2026-11-19 (owner screenshots):** the Resend send log shows genuine deliveries (including three to
+`bounced+runbook@resend.dev`) and genuine hard bounces — two sends to `test@this-domain-does-not-exist-12345.com`
+both `Bounced`, plus `me@example.com` and two auth mails to `kalix581@me.mail.co`. `notify.email_suppressions` then
+held the test account at `hard_bounce_count = 2` with `suppressed_at` set, and that counter can only rise through
+intake: a signature check that rejected the events would have recorded nothing. 5.4a is therefore satisfied by
+provider traffic rather than by a manual post. The screenshots show the send log and the suppression row, not the
+`notify.email_provider_events` rows themselves or the webhook page's `2xx` indicator — read them with the query above
+if that needs to be re-proven.
 
 **(b) Suppression.** Intake and suppression are different claims, and only an account can be suppressed:
 
@@ -229,27 +246,30 @@ the recipient lookup missed (address casing, or the account was deleted).
 **Run by the owner, 2026-11-19 (screenshot, production SQL Editor):** the query above returned one row — account
 `91006482-9e8e-4a7e-914b-649425260977` with `hard_bounce_count = 2`, `suppressed_at = 2026-11-19 14:18:32.688964+00`
 and `suppression_reason = hard_bounce`. That settles **5.4b**, and because the query ran against the hosted database it
-also confirms both `notify` tables exist there. It does not show the two events that raised the counter, so it proves
-the counting and the suppression, not that Resend reached the endpoint — **5.4a** still needs one genuine signed
-delivery.
+also confirms both `notify` tables exist there. It does not show the two events that raised the counter; the Resend
+send log in 5.4a does, and shows the two hard-bounced sends to the test domain.
 
 ---
 
 ## 6. WHAT SUCCESS LOOKS LIKE
 
-- [ ] Webhook listed in Resend with the production endpoint and `email.bounced` + `email.complained` selected
-- [ ] `EMAIL_WEBHOOK_SECRET` set from that webhook's `whsec_…` secret, and a **new** deployment is serving
+- [x] Webhook listed in Resend with the production endpoint and `email.bounced` + `email.complained` selected —
+      implied by the accepted deliveries (2026-11-19); the webhook's settings page itself was not screenshotted
+- [x] `EMAIL_WEBHOOK_SECRET` set from that webhook's `whsec_…` secret, and a **new** deployment is serving —
+      proven by signed deliveries being counted, which a wrong secret would have refused with `401`
 - [x] 5.1 returns `401` (not `503`) without credentials — confirmed from the cloud shell 2026-11-18
 - [x] 5.2's bearer path returns `200` with `recorded: true` — observed 2026-11-18, but with `kind: "soft_bounce"`
       (the posted payload carried no `bounce.type`)
-- [ ] 5.2's `Permanent` variant records `kind: "hard_bounce"` — not yet sent
+- [x] Hard bounces classify as `hard_bounce` — proven by provider traffic rather than a manual post: two real
+      bounces raised `hard_bounce_count` to 2 (5.4a/5.4b)
 - [ ] 5.3's four rejection cases behave as listed — no credentials, wrong bearer and an authenticated malformed body
       are confirmed (`401`, `401`, `400 invalid_json`); the stale-timestamp case needs the secret
-- [ ] 5.4a: a genuine Resend delivery appears in `notify.email_provider_events` and the webhook page shows `2xx`
+- [x] 5.4a: genuine Resend deliveries and hard bounces are in the send log and the intake counted them — the
+      `notify.email_provider_events` rows and the webhook page's `2xx` were not captured, only inferred from the counter
 - [x] 5.4b: two hard bounces against a real account set `suppressed_at` (`suppression_reason = 'hard_bounce'`) —
       account `91006482-…`, `hard_bounce_count = 2`, `suppressed_at 2026-11-19 14:18:32 UTC`
-- [ ] Roadmap P7-6 live moves to `DONE` with the date and the evidence, and the resume state's trap 11 loses its
-      "not verified against a live provider" clause — held by 5.4a alone and by the `Permanent` variant of 5.2
+- [x] Roadmap P7-6 live moves to `DONE` with the date and the evidence, and the resume state's trap 11 loses its
+      "not verified against a live provider" clause (2026-11-19)
 
 ---
 

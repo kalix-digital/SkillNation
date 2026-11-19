@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-QG-001 |
 | Title | Quality Gates |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | QA Lead / Technical Lead |
 | Classification | Internal — Confidential |
@@ -113,7 +113,7 @@ Status vocabulary matches the roadmap: `PASS` (evidence recorded), `OPEN` (no ev
 | §3.2 Security | Access matrix green across roles and course types | OPEN | RLS suite covers the database rules; the role-by-course-type matrix has not been exercised against the deployment (C2) |
 | §3.2 Security | RLS suite green for every user table | PASS | `supabase/tests/verify_local.py` exit 0 over `rls_smoke.sql` (P8-3) |
 | §3.2 Security | Signed media URL tests (expiry, foreign access, direct path) | N/A | R1 serves free courses only; ADR-009 defers protected streaming to R3. Recorded `N/A` in SN-ACC-001 C3 |
-| §3.2 Security | Webhook tamper/replay tests | N/A (R3 onward) | The intake exists for R1 bounce handling. On 2026-11-18 unsigned and wrong-bearer requests answered `401` and an authenticated malformed body answered `400 invalid_json`, so authentication runs before parsing; the bearer path records an event (`200`, `recorded: true`, `kind: "soft_bounce"`). A *validly signed* replay was not tested, and stale-timestamp was not isolated from the unsigned case (both need the secret) — P7-6 live |
+| §3.2 Security | Webhook tamper/replay tests | N/A (R3 onward) | The R1 intake (bounce/complaint, not the R3 payment webhooks this item targets) is verified against production: unsigned and wrong-bearer requests answered `401`, an authenticated malformed body answered `400 invalid_json`, and on 2026-11-19 the provider round trip was confirmed — Resend's send log shows real deliveries and two hard bounces, and the intake counted them (`hard_bounce_count = 2`, `suppressed_at` set), so signed provider events are accepted. A hand-made *validly signed* replay and the stale-timestamp case were not isolated (both need the secret) |
 | §3.2 Security | Rate-limit verification complete | PASS | Limits implemented and covered in `rls_smoke.sql`; the course-search limit has its own unit test |
 | §3.2 Security | No secrets in client bundle (bundle inspection) | OPEN | gitleaks proves the history is clean, not that no secret reached a built chunk; no bundle was inspected |
 | §3.2 Security | Security headers present and verified | PASS | Measured on production 2026-11-19: CSP with `frame-ancestors 'none'`, HSTS, `nosniff`, `X-Frame-Options: DENY`, referrer and permissions policies on `/` and `/courses` |

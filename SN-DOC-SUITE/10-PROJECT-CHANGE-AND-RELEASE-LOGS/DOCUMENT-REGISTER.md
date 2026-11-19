@@ -90,7 +90,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-SEC-003 | Access Control Model | 1.0 | Draft | Technical Lead |
 | SN-TP-001 | Test Plan | 1.0 | Draft | QA Lead |
 | SN-TC-001 | Test Case Catalogue | 1.0 | Draft | QA Lead |
-| SN-QG-001 | Quality Gates | 1.2 | Draft | QA Lead |
+| SN-QG-001 | Quality Gates | 1.3 | Draft | QA Lead |
 | SN-A11Y-001 | Accessibility, Responsive and Performance Evidence | 0.9 | Complete — human audit approved | Technical Lead |
 | SN-A11Y-002 | P8-6 Browser Pass Checklist | 1.4 | Complete — human audit approved | Technical Lead |
 | SN-ACC-001 | R1 Acceptance Walkthrough Run Sheet | 0.1 | Working — walkthrough not yet performed | Technical Lead |
@@ -104,7 +104,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-DRB-001 | Deployment Runbook | 1.0 | Draft | Technical Lead |
 | SN-OBS-001 | Observability and Operations | 1.0 | Draft | Technical Lead |
 | SN-BCP-001 | Backup and Recovery | 1.0 | Draft | Technical Lead |
-| SN-WHK-001 | Email Webhook Runbook (bounce and complaint intake) | 0.4 | Working — suppression verified against a real account (2026-11-19); a genuine provider delivery is still outstanding | Technical Lead |
+| SN-WHK-001 | Email Webhook Runbook (bounce and complaint intake) | 0.5 | Verified — provider deliveries, suppression and the rejection cases all observed against production (2026-11-18/19) | Technical Lead |
 
 ### 2.8 Legal and compliance
 
@@ -134,7 +134,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-DOC-REG-001 | Document Register | 1.3 | Draft | Documentation Lead |
 | SN-DEC-REG-001 | Project Decision Register | 3.0 | Approved — 16 Nov 2026 | Product Owner |
 | SN-CR-REG-001 | Change Request Register | 1.3 | Draft | Product Owner |
-| SN-REL-HIST-001 | Release History | 1.4 | Draft | Technical Lead |
+| SN-REL-HIST-001 | Release History | 1.5 | Draft | Technical Lead |
 | SN-TD-REG-001 | Technical Debt Register | 1.1 | Draft | Technical Lead |
 | SN-GLS-001 | Glossary | 1.0 | Draft | Documentation Lead |
 

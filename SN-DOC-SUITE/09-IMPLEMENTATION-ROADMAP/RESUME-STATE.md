@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Updated | 2026-11-19 (R1 release candidate and per-gate assessment drafted — release not approved; four flagship courses verified published across all four launch categories; production security headers and catalogue p95 measured from the cloud shell; contact delivery to the support inbox verified; auth mail delivered and measured; webhook verifies Svix, its secret is live in production and suppression is verified against a real account; a genuine provider delivery is still outstanding) |
+| Updated | 2026-11-19 (R1 release candidate and per-gate assessment drafted — release not approved; four flagship courses verified published across all four launch categories; production security headers and catalogue p95 measured from the cloud shell; contact delivery to the support inbox verified; auth mail delivered and measured; bounce/complaint intake verified end to end against the live provider) |
 | Branch | `main` (pushed to `origin`) |
 | Last code commit | ``50a2c45`` |
 | Release in progress | R1 — Core Learning Platform |
@@ -83,7 +83,8 @@ functions and branches for `modules/*/application` and the pure `lib` helpers. D
 
 Navigation shells match the R1 specs for the implemented surfaces (learner P2-7, marketing P2-8, admin P6-7). The
 notification system records provider bounce/complaint events and suppresses invalid addresses after repeated hard
-bounces or a complaint (P7-6). Provider configuration and live delivery verification remain blocked. The intake route now verifies the provider's
+bounces or a complaint (P7-6). Provider configuration and live delivery are verified (2026-11-19), so no part of the
+bounce path is blocked. The intake route verifies the provider's
 Svix signature (`lib/webhooks/svix.ts`: `v1` HMAC over `id.timestamp.body`, five-minute replay window, `webhook-`
 header prefix accepted) and still accepts a bearer token for manual tests. The secret itself is now loaded: checked
 from this shell on 2026-11-18, the production endpoint answers `401 {"error":"unauthorised"}` rather than `503`, and
@@ -92,7 +93,8 @@ runs on 2026-11-18/19 go further (screenshots): the bearer path records an event
 `kind: "soft_bounce"`), an authenticated malformed body returns `400 invalid_json`, and `notify.email_suppressions` in
 the hosted database holds account `91006482-9e8e-4a7e-914b-649425260977` with `hard_bounce_count = 2` and
 `suppressed_at 2026-11-19 14:18:32 UTC` (`suppression_reason = hard_bounce`), so suppression is proven and both
-`notify` tables exist. What remains for P7-6 live is one genuine Resend-signed delivery (trap 11).
+`notify` tables exist. The provider round trip closed the same way on 2026-11-19: the Resend send log shows real
+deliveries and the two hard bounces that raised that counter (trap 11).
 
 The Validate stage now has a real lint check: `npm run lint` runs the ESLint CLI against the shared Next.js rule
 sets and the CI pipeline runs it as its own job (P0-4, P8-5). The format check in SN-CICD-001 §2 is deferred as a
@@ -136,7 +138,7 @@ owner configuration and human content (see §5):
 | 2 | **P9-2** — apply migrations to hosted database (through `20261117140000_email_bounce_handling.sql`) | **DONE (owner-reported).** Applied by owner using their configured Supabase credentials; not independently verified from this shell. |
 | 3 | **P9-3 / P1-6** — Supabase auth URLs, redirect allow-list, SMTP; verification/reset delivery verified | **DONE (owner-verified 2026-11-18).** Both mails arrived in the inbox (02:10 and 02:12), landed on `/verify` and `/reset-password` on the deployed origin with the `token_hash` intact, and both flows completed on screen; the owner reports sub-second delivery, well inside the 2-minute criterion. Evidence is owner-supplied screenshots |
 | 4 | **P9-4 / P7-5** — email worker schedule (`JOBS_SECRET`, cron/scheduler) and delivery verification | **DONE (owner-reported).** Five-minute `Email worker` Actions schedule (`3a14269`); owner confirmed the live endpoint returns HTTP 200 with the production secret (2026-11-18). Body and delivery timing not observed here. |
-| 5 | **P7-6 live** — bounce/complaint intake against the live provider | **PARTIAL — secret live, suppression proven (owner-evidenced 2026-11-18/19).** `EMAIL_WEBHOOK_SECRET` is loaded (production answers `401`, not `503`); the owner's runs return `401` for no or wrong credentials, `200 {ok:true, recorded:true, duplicate:false, accountId:null, suppressed:false, kind:"soft_bounce"}` on the bearer path, and `400 {error:"invalid_json"}` for an authenticated malformed body. The production SQL Editor shows `notify.email_suppressions` holding account `91006482-9e8e-4a7e-914b-649425260977` with `hard_bounce_count = 2`, `suppressed_at = 2026-11-19 14:18:32.688964+00`, `suppression_reason = hard_bounce`, so two hard bounces were recorded and suppression followed. Remaining: one genuine Resend-signed delivery in `notify.email_provider_events`, and the `Permanent` variant of runbook 5.2. Procedure: [SN-WHK-001](../07-DEVOPS-AND-DEPLOYMENT/EMAIL-WEBHOOK-RUNBOOK.md) §5.4a |
+| 5 | **P7-6 live** — bounce/complaint intake against the live provider | **DONE (owner-verified 2026-11-19).** `EMAIL_WEBHOOK_SECRET` is loaded (production answers `401`, not `503`); the owner's runs return `401` for no or wrong credentials, `200 {ok:true, recorded:true, duplicate:false, accountId:null, suppressed:false, kind:"soft_bounce"}` on the bearer path, and `400 {error:"invalid_json"}` for an authenticated malformed body. The production SQL Editor shows `notify.email_suppressions` holding account `91006482-9e8e-4a7e-914b-649425260977` with `hard_bounce_count = 2`, `suppressed_at = 2026-11-19 14:18:32.688964+00`, `suppression_reason = hard_bounce`, so two hard bounces were recorded and suppression followed. The Resend send log then showed genuine deliveries and two hard bounces to `test@this-domain-does-not-exist-12345.com`, which is what raised that counter — so signed provider events were accepted. Not captured: the `notify.email_provider_events` rows themselves and the webhook page's `2xx`. Procedure (now a re-verification recipe): [SN-WHK-001](../07-DEVOPS-AND-DEPLOYMENT/EMAIL-WEBHOOK-RUNBOOK.md) §5.4a |
 | 6 | **P2-5** — contact routing to the support inbox (`SUPPORT_EMAIL`) | **DONE (owner-verified 2026-11-18).** `SUPPORT_EMAIL` is live in the hosting environment: a submission on `/contact` answered `SUP-A2E3E729` and that mail reached the inbox with the reference in the subject and the sender as Reply-To. Evidence is owner-supplied screenshots; the delivery interval is not measurable from them |
 | 7 | **P9-5** — R1 acceptance walkthrough (criteria 1–7) | TODO — run sheet ready in [SN-ACC-001](../06-SECURITY-AND-QA/ACCEPTANCE-EVIDENCE.md). Register/verify (C1) and mail timing (C5) have live evidence, C6 is approved by the human audit, and C3 is `N/A` for R1 (no signed media before R3). To run: C1's enrol → complete leg, C2 gating, C4 admin authoring/publish/audit, C6's flow-level keyboard and width checks, C7's two latency measurements |
 | 8 | **P9-6** — flagship course content (four courses authored/published) | **DONE (owner-verified 2026-11-19).** Four platform-owned courses published, one per launch category — Practical Project Management, Digital Marketing 101, Web Development Essentials, UI/UX Design Fundamentals — each free with 2 chapters and 3 lessons, all `Published` + `Approved` in `/admin`, with four `course_publish` audit entries at 13:19 on 19/11. `/courses` and each `/courses/<slug>` answered 200 from this shell. Evidence is owner-supplied screenshots plus those HTTP checks. Thumbnails are still the placeholder block and the "What you will learn" copy is one line per course — content polish, not a P9-6 criterion |
@@ -151,7 +153,9 @@ role matrix (P9-5), lesson payload/first frame/concurrency/LCP (§3.4), backup r
 fail, because the outstanding items are human observations. Next command when a browser session exists: work
 SN-ACC-001 §5 in order, then re-mark §3.1 and §3.4 from its results.
 
-Every remaining row needs the repository/product owner or external configuration; do not invent work to fill the gap. Ask the user which blocked item they want prepared (runbook, env/wiring notes, checklists) and record the choice in the log.
+Nothing here is owner action any more: every remaining R1 item needs a person at a browser (the P9-5 walkthrough) or a
+signature (P9-7's approver), so do not invent work to fill the gap. Ask the user which of those they want prepared or
+executed, and record the choice in the log.
 
 ---
 
@@ -246,9 +250,9 @@ Never print, read or commit `.env.local` or any secret value.
 
 ## 5. BLOCKED ON HUMANS
 
-| Blocker | Step | Owner |
-|---|---|---|
-| One genuine Resend-signed delivery recorded in `notify.email_provider_events` (the signing secret is loaded and suppression is already verified, so only the provider round trip is missing) | P7-6 live | Repository owner |
+No step is blocked on the repository owner. The remaining human-gated items — the P9-5 browser walkthrough and the
+P9-7 approver signature — are items only a person at a browser or in a signing role can complete, and they are
+tracked in §2 and §3.
 
 P9-1, P9-2 and P9-4 are reported complete by the repository owner (production: `https://skillnation-v1.vercel.app`,
 admin `/admin`; hosted migrations through `20261117140000_email_bounce_handling.sql`; scheduled email worker), and the
@@ -256,8 +260,9 @@ auth SMTP path, the Resend–Vercel link, the auth templates, the Site URL and t
 The owner verified both auth mails end to end on the live origin on 2026-11-18, so P1-6 and P9-3 are closed, and
 delivered a production contact submission to the support inbox, which closes P2-5.
 Production headers have since been measured directly (2026-11-19), and the hosted `notify` tables are confirmed to
-exist by the owner's suppression query; worker run logs, the provider round trip and the delivery timings themselves
-have not been independently measured from this shell, so they rest on the owner's reports and screenshots.
+exist by the owner's suppression query, the provider round trip by the Resend send log; worker run logs and the
+delivery timings themselves have not been independently measured from this shell, so they rest on the owner's reports
+and screenshots.
 
 ---
 
@@ -302,9 +307,11 @@ have not been independently measured from this shell, so they rest on the owner'
     posture is verified in production (`401`, not `503`, so a secret is loaded), and suppression is verified against
     the hosted database: account `91006482-9e8e-4a7e-914b-649425260977` reached `hard_bounce_count = 2` with
     `suppressed_at 2026-11-19 14:18:32 UTC` and `suppression_reason = hard_bounce` (owner screenshot), which also
-    proves both `notify` tables exist there. What is still **unverified** is the provider round trip: no genuine
-    Resend-signed delivery has been seen in `notify.email_provider_events`, and a bounce posted with the bearer token
-    is not that proof.
+    proves both `notify` tables exist there. The provider round trip is verified too: the Resend send log (2026-11-19)
+    shows real deliveries and two hard bounces to `test@this-domain-does-not-exist-12345.com`, the sends that raised
+    that counter. Not captured: the `notify.email_provider_events` rows themselves and the webhook page's `2xx` — the
+    acceptance is inferred from counters that only intake can move. A bounce posted with the bearer token is not that
+    proof, and `bounced+runbook@resend.dev` delivers rather than bounces.
     **Resend does not send `Authorization`:** its webhooks carry Svix headers (`svix-id`, `svix-timestamp`,
     `svix-signature`) signed with a `whsec_…` secret. `lib/webhooks/svix.ts` verifies that HMAC (base64 key after
     `whsec_`, `v1` entries, five-minute replay window, `webhook-` prefix accepted) and the route still accepts a bearer

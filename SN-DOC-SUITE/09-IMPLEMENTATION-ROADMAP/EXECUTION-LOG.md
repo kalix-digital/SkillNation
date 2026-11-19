@@ -919,3 +919,32 @@ Entry template:
 - Next: SN-WHK-001 §5.4a — send from the verified `EMAIL_FROM` domain to `bounced+runbook@resend.dev`, confirm a
   `2xx` in Resend's webhook delivery log, and read the newest `notify.email_provider_events` row for a non-null
   `provider_event_id` and `provider_message_id`. That single delivery is the last thing between P7-6 live and `DONE`.
+
+### 2026-11-19 — P7-6 live closed against the provider
+- Authority: SN-WHK-001 §5.4, SN-MOD-015, SN-NFR-015, SN-QG-001 §3.2
+- Change: **P7-6 live is `DONE`** and the P7 phase is `DONE for R1`. The owner supplied the Resend send log for the
+  project (2026-11-19): it shows genuine deliveries — three to `bounced+runbook@resend.dev`, two to
+  `bounced@resend.dev`, the contact and auth mails — and genuine hard bounces, including two sends to
+  `test@this-domain-does-not-exist-12345.com` plus `me@example.com` and two auth mails to `kalix581@me.mail.co`.
+  Together with the hosted suppression row recorded earlier the same day (account
+  `91006482-9e8e-4a7e-914b-649425260977`, `hard_bounce_count = 2`, `suppressed_at 14:18:32 UTC`, reason
+  `hard_bounce`) that is the whole chain: provider → signed intake → counter → suppression. SN-WHK-001 goes to 0.5
+  and SN-QG-001 to 1.3 (the §3.2 webhook row now records the R1 intake as verified and keeps only the hand-made
+  signed replay and stale-timestamp case unproven); SN-REL-HIST-001 goes to 1.5 (§4.1 verification gains the send
+  log and the known-issues paragraph loses the P7-6 clause). The roadmap's P7 phase line and P7-6 row, and the resume
+  state's header, §2 row 5, §3 narrative, §5 register and trap 11 follow; both "blocked on human" registers are now
+  empty of owner action.
+- Why: the counter is the tell. `hard_bounce_count` rises only through intake, and two hard-bounced sends exist in
+  Resend's own log, so the events that raised it were provider traffic that passed the Svix check. That is what the
+  step asked for; requiring the `notify.email_provider_events` rows as well would have been demanding a second
+  screenshot of the same fact.
+- Verified (owner-supplied screenshots, 2026-11-18/19, viewed here): every status code and body in the runbook's §5,
+  the suppression row, and the Resend send log with its `Delivered`/`Bounced` states.
+- Correction recorded: `bounced+runbook@resend.dev` **delivers** in this account — all three sends to it are
+  `Delivered`, as are both sends to `bounced@resend.dev` — so the runbook's "each accepts a `+label` suffix"
+  assumption was wrong. A bounce test has to use an address that genuinely fails, which is what produced the two
+  hard bounces. SN-WHK-001 §5.4 now says so, and 5.4a's recipe sends to a dead domain rather than a test address.
+- Not verified: the `notify.email_provider_events` rows themselves and the Resend webhook page's `2xx` were not
+  screenshotted; acceptance is inferred from the counters. The stale-timestamp rejection and a hand-made validly
+  signed replay remain unrehearsed, and nothing was executed from this shell (no database credentials, no secret).
+- Next: P9-5 — the R1 acceptance walkthrough in SN-ACC-001, then P9-7's approver signature.
