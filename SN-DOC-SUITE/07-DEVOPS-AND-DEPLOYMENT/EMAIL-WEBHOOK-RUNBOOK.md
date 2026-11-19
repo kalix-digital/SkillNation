@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-WHK-001 |
 | Title | Email Webhook Runbook (bounce and complaint intake) |
-| Version | 0.3 |
-| Status | Working — endpoint deployed with a signing secret loaded; a genuine provider delivery is still outstanding |
+| Version | 0.4 |
+| Status | Working — suppression verified against a real account (2026-11-19); a genuine provider delivery is still outstanding |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 18 November 2026 |
+| Date | 19 November 2026 |
 | Related | SN-MOD-015, SN-NFR-015, SN-API-001 §5, SN-SEC-API-05, SN-ENV-001 |
 
 ---
@@ -155,6 +155,12 @@ Expected `200`:
 
 `accountId: null` and `suppressed: false` are correct here: `nobody@example.test` is not an account.
 
+**Run by the owner, 2026-11-18 (screenshot, 09:05:31 UTC):** the bearer path answered `200` with
+`{"ok":true,"recorded":true,"duplicate":false,"accountId":null,"suppressed":false,"kind":"soft_bounce"}` for a
+posted `email.bounced` that carried no `data.bounce.type` — the classifier treats that as a soft bounce. The bearer
+path therefore records an event and returns the documented shape; the `Permanent` variant of this step has not been
+sent, so the `kind: "hard_bounce"` expectation in the checklist below is still unmet.
+
 ### 5.3 Rejections still hold
 
 | Case | Command | Expected |
@@ -164,9 +170,14 @@ Expected `200`:
 | Authenticated but malformed JSON | 5.2 with `-d '{"type":'` | `400 {"error":"invalid_json"}` — proving the body is parsed only **after** authentication |
 | Valid HMAC, stale timestamp | send a hand-made `svix-timestamp` ten minutes old | `401` (replay window) |
 
-**Checked against production from the cloud shell, 2026-11-18:** the first three rows hold — no credentials `401`,
-`Authorization: Bearer wrong` `401`, and a truncated body sent with that same wrong bearer `401` rather than `400`,
-which is the evidence that authentication runs before parsing. The stale-timestamp row was **not** isolated: a
+**Checked against production from the cloud shell, 2026-11-18:** no credentials `401` and
+`Authorization: Bearer wrong` `401`. A truncated body sent with that same wrong bearer answered `401` rather than
+`400`, which is the evidence that authentication runs before parsing.
+
+**Owner run, 2026-11-18 (screenshots):** three further unsigned or wrongly-bearered posts answered
+`401 {"error":"unauthorised"}` (09:08:27, 09:08:53 and 09:23:42 UTC), and an **authenticated** request with a cut-off
+body answered `400 {"error":"invalid_json"}` at 09:09:46 UTC — the `400` the table above asks for, now observed rather
+than inferred. The stale-timestamp row is still **not** isolated: a
 signature the endpoint would otherwise accept needs the signing secret, so a stale `svix-timestamp` carrying a bogus
 `v1` value only repeats the unsigned rejection. Run that row where the secret is at hand, and treat it as the one case
 still unproven.
@@ -215,6 +226,13 @@ If the counters stay at zero while events are recorded, the event was not attrib
 `notify.email_provider_events.account_id` is non-null for that row. A null account on a real account's address means
 the recipient lookup missed (address casing, or the account was deleted).
 
+**Run by the owner, 2026-11-19 (screenshot, production SQL Editor):** the query above returned one row — account
+`91006482-9e8e-4a7e-914b-649425260977` with `hard_bounce_count = 2`, `suppressed_at = 2026-11-19 14:18:32.688964+00`
+and `suppression_reason = hard_bounce`. That settles **5.4b**, and because the query ran against the hosted database it
+also confirms both `notify` tables exist there. It does not show the two events that raised the counter, so it proves
+the counting and the suppression, not that Resend reached the endpoint — **5.4a** still needs one genuine signed
+delivery.
+
 ---
 
 ## 6. WHAT SUCCESS LOOKS LIKE
@@ -222,13 +240,16 @@ the recipient lookup missed (address casing, or the account was deleted).
 - [ ] Webhook listed in Resend with the production endpoint and `email.bounced` + `email.complained` selected
 - [ ] `EMAIL_WEBHOOK_SECRET` set from that webhook's `whsec_…` secret, and a **new** deployment is serving
 - [x] 5.1 returns `401` (not `503`) without credentials — confirmed from the cloud shell 2026-11-18
-- [ ] 5.2 returns `200` with `recorded: true` and `kind: "hard_bounce"`
-- [ ] 5.3's four rejection cases behave as listed — three confirmed from the cloud shell 2026-11-18 (no credentials,
-      wrong bearer, malformed body after a wrong bearer); the stale-timestamp case needs the secret
+- [x] 5.2's bearer path returns `200` with `recorded: true` — observed 2026-11-18, but with `kind: "soft_bounce"`
+      (the posted payload carried no `bounce.type`)
+- [ ] 5.2's `Permanent` variant records `kind: "hard_bounce"` — not yet sent
+- [ ] 5.3's four rejection cases behave as listed — no credentials, wrong bearer and an authenticated malformed body
+      are confirmed (`401`, `401`, `400 invalid_json`); the stale-timestamp case needs the secret
 - [ ] 5.4a: a genuine Resend delivery appears in `notify.email_provider_events` and the webhook page shows `2xx`
-- [ ] 5.4b: two hard bounces against a real account set `suppressed_at` (`suppression_reason = 'hard_bounce'`)
+- [x] 5.4b: two hard bounces against a real account set `suppressed_at` (`suppression_reason = 'hard_bounce'`) —
+      account `91006482-…`, `hard_bounce_count = 2`, `suppressed_at 2026-11-19 14:18:32 UTC`
 - [ ] Roadmap P7-6 live moves to `DONE` with the date and the evidence, and the resume state's trap 11 loses its
-      "not verified against a live provider" clause
+      "not verified against a live provider" clause — held by 5.4a alone and by the `Permanent` variant of 5.2
 
 ---
 

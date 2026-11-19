@@ -886,3 +886,36 @@ Entry template:
   re-checked; SN-CR-005 is open; no approver has signed. The release candidate is therefore deliberately unapproved.
 - Next: the approver's name, role and signature once the open gates are closed or explicitly accepted; in the meantime
   SN-ACC-001 §5 is the shortest path to closing §3.1 and half of §3.4.
+
+### 2026-11-19 — Webhook suppression verified against a real account (P7-6 live)
+- Authority: SN-WHK-001 §5.2–§5.4, SN-MOD-015, SN-NFR-015
+- Change: P7-6 live narrows from two open items to one. The owner supplied seven screenshots (now committed under
+  `Screenshots/`): six curl transcripts from 2026-11-18 and one production SQL Editor result from 2026-11-19. They
+  show `401 {"error":"unauthorised"}` for unsigned and wrongly-bearered posts (08:28:55, 09:08:27, 09:08:53 and
+  09:23:42 UTC), `200 {"ok":true,"recorded":true,"duplicate":false,"accountId":null,"suppressed":false,
+  "kind":"soft_bounce"}` on the bearer path (09:05:31 UTC), `400 {"error":"invalid_json"}` for an authenticated
+  malformed body (09:09:46 UTC), and — in `notify.email_suppressions` on the hosted database — account
+  `91006482-9e8e-4a7e-914b-649425260977` with `hard_bounce_count = 2`, `suppressed_at = 2026-11-19
+  14:18:32.688964+00` and `suppression_reason = hard_bounce`. `EMAIL_WEBHOOK_SECRET` is therefore loaded, the
+  endpoint records events, authentication runs before parsing, and two hard bounces stop further sends. The suite
+  follows: SN-WHK-001 goes to 0.4 (§5.2/§5.3/§5.4 results and the §6 checklist updated), the roadmap's P7 phase-map
+  line, P7-6 row and blocked register narrow to the provider round trip, and the resume state's header, §2 row 5,
+  §3 narrative, §5 register and trap 11 record the same. SN-QG-001 goes to 1.2 (the §3.2 webhook row) and
+  SN-REL-HIST-001 to 1.4 (§4.1 verification and known issues, plus the §5 note), each carrying the new evidence; the
+  document register moves SN-WHK-001 to 0.4, SN-QG-001 to 1.2 and SN-REL-HIST-001 to 1.4.
+- Why: the runbook's "done" definition has two halves, intake and suppression, and only the second could be closed
+  without the provider. Recording it precisely matters because a bearer-token post is not a provider delivery: the
+  secret could still be the wrong value and every real Resend event would return `401`. Keeping that distinction is
+  the difference between "bounce handling works" and "bounce handling works when we hand it the event".
+- Verified (owner-supplied screenshots, 2026-11-18/19, viewed here): the status codes and JSON bodies above, and the
+  single suppression row with its counter, timestamp and reason. The suppression query also proves both `notify`
+  tables exist on the hosted database, which the resume state had listed as unchecked.
+- Not verified: no genuine Resend-signed delivery appears in `notify.email_provider_events` — every recorded request
+  was a manual curl, so the Svix path has never carried provider traffic and the live secret is not proven to be
+  that webhook's signing secret. The runbook's `Permanent` variant of §5.2 (expecting `kind: "hard_bounce"`) was not
+  sent — the recorded 200 is a `soft_bounce` because the payload carried no `bounce.type` — and the stale-timestamp
+  rejection is still not isolated. The screenshot shows the counter, not the two events that raised it, so the two
+  bounces' origin is not recorded. Nothing was executed from this shell: no database credentials and no secret.
+- Next: SN-WHK-001 §5.4a — send from the verified `EMAIL_FROM` domain to `bounced+runbook@resend.dev`, confirm a
+  `2xx` in Resend's webhook delivery log, and read the newest `notify.email_provider_events` row for a non-null
+  `provider_event_id` and `provider_message_id`. That single delivery is the last thing between P7-6 live and `DONE`.
