@@ -1157,3 +1157,33 @@ Entry template:
   RESUME-STATE header/§2/§3/§5, DOCUMENT-REGISTER.
 - Verified: see above; the full unit suite, lint and build were not re-run — the code change since `1ebbc9b` is SQL only.
 - Next: C7's payload p95 as a server measurement and the 500-session load test; then P9-5 is `DONE`.
+
+### 2026-11-20 — Lesson payload measured server-side: p95 1 992 ms against a 300 ms target (P9-5, C7)
+- Authority: SN-QG-001 §3.4, SN-REL-001 §3.7
+- Change: the payload route (`app/api/v1/learn/[courseId]/lessons/[lessonId]/route.ts`, `ca911fe`) now sets
+  `Server-Timing: lesson;dur=<ms>`, timed from handler entry and excluding transport. That is what the §3.4 target means,
+  and it is the only way to measure it: the earlier browser reading could not separate the two.
+- Measured, 14:05–14:12 UTC against production, 20 sequential authenticated reads of `2d8cfd15-…` in *Practical Project
+  Management* as `kalix581@me.mail.co`, `cache: no-store`: **p50 1 594 ms, p95 1 992 ms, max 1 994 ms**, all `200`,
+  509-byte bodies. Client total was 34–61 ms higher, so the caller's network contributes 2–3 %. An unauthenticated call
+  reports `lesson;dur=0.3`, which shows the timer excludes the network and does not distort the reading.
+- **Verdict: FAIL** — 6.6× the 300 ms target. C7 goes from `PARTIAL` to `FAIL`; the two paint targets (catalogue LCP
+  1.71 s, first frame 3.16 s) still pass, and the catalogue's own p95 (0.551 s) is inside its 800 ms budget.
+- Where the time goes — same account, five reads per rung, exiting the handler as early as the route allows (median):
+  `404` malformed lesson id → **976 ms** (identity + rate limit only); `404` unknown id → **1 474 ms** (+ `lesson_gate`);
+  `200` real lesson → **1 794 ms** (+ payload, navigation, progress). About 300–500 ms per database round trip, and the
+  payload path makes roughly six of them in sequence.
+- Correction recorded, not buried: the previous entry's "1.345 s transport floor" explanation was wrong. A `/courses`
+  fetch is server render time (its own TTFB measured 0.53–1.06 s from the same host, against 0.14–0.24 s for a static
+  asset on the same origin). SN-ACC-001 §7 row 11 withdraws the old reading; §6.1's payload row, SN-QG-001 §3.4 and
+  SN-REL-HIST-001 carried it and are corrected here.
+- Why it matters: this is not an inefficient query but a placement and round-trip-count problem. The remedy is to colocate
+  and pool the database connection from the function region and collapse the reads — identity, gate and payload can share
+  a round trip — which is an engineering change, not another walkthrough sitting.
+- Docs: SN-ACC-001 0.9 (C7 status, §6 C7 row, new §6.3 with both tables, §7 rows 11–12, §8 exit), SN-QG-001 1.8 (§3.4 row,
+  overall verdict), SN-REL-HIST-001 1.10 (verification, known issues), AI-EXECUTION-ROADMAP P9 line and P9-5 row,
+  RESUME-STATE header/§2/§3/§5, DOCUMENT-REGISTER.
+- Verified: `npx tsc --noEmit` exit 0 and `npx vitest run` exit 0 (17 files, 232 tests) before the push; the header was
+  confirmed live by polling until `server-timing` appeared, then read from 20 authenticated responses in the browser.
+- Next: reduce the payload's database round trips and colocate the connection; then re-measure p95 against 300 ms, and run
+  the 500-session load test.

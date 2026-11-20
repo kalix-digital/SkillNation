@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-QG-001 |
 | Title | Quality Gates |
-| Version | 1.7 |
+| Version | 1.8 |
 | Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows |
 | Owner | QA Lead / Technical Lead |
 | Classification | Internal — Confidential |
@@ -119,7 +119,7 @@ Status vocabulary matches the roadmap: `PASS` (evidence recorded), `OPEN` (no ev
 | §3.2 Security | Security headers present and verified | PASS | Measured on production 2026-11-19: CSP with `frame-ancestors 'none'`, HSTS, `nosniff`, `X-Frame-Options: DENY`, referrer and permissions policies on `/` and `/courses` |
 | §3.3 Financial | All items | N/A | R3 onward; no money path exists in R1 |
 | §3.4 Performance | Catalogue p95 ≤ 800 ms | PASS (with caveat) | **0.551 s** p95, median 0.492 s, 20 sequential requests to `/courses?search=design&price=free&sort=newest` from a cloud VM on 2026-11-19. Not a load test |
-| §3.4 Performance | Lesson payload p95 ≤ 300 ms | CONDITIONAL | 20 sequential authenticated reads gave p95 **2.06 s** (median 1.83 s), but a static `/courses` fetch from the same cloud browser took **1.345 s**, so the transport floor of the measuring VM dominates; marginal server cost ≈0.3 s. Not a server measurement — needs server-timing or a colocated client (SN-ACC-001 §6.1) |
+| §3.4 Performance | Lesson payload p95 ≤ 300 ms | **FAIL** | Measured as a server figure 2026-11-20 through `Server-Timing` on the payload route (SN-ACC-001 §6.3): 20 sequential authenticated reads gave **p50 1 594 ms, p95 1 992 ms, max 1 994 ms**, 6.6× the target. Client total was only ~50 ms above it, so transport is not the cause; the route makes about six sequential database round trips at 300–500 ms each (identity + rate limit alone measured 976 ms). Remedy: colocate and pool the database connection from the function region, and collapse the reads. The earlier `CONDITIONAL` reading was withdrawn (§7 row 11) |
 | §3.4 Performance | Lesson first frame ≤ 4 s on 3G-fast | PASS | **3.16 s** (FCP = LCP, `H1`) on the lesson player at Fast 3G + 4× CPU, cache disabled, 140 KB over 17 requests, cloud browser 2026-11-20 (SN-ACC-001 §6.1) |
 | §3.4 Performance | 500 concurrent lesson sessions | OPEN | No load test has been run |
 | §3.4 Performance | Marketing page LCP ≤ 2.5 s | PASS | **1.71 s** (FCP = LCP, `H1`) on `/courses` at Fast 3G + 4× CPU, cache disabled, 141 KB over 18 requests, cloud browser 2026-11-20 (SN-ACC-001 §6.1) |
@@ -139,8 +139,8 @@ Status vocabulary matches the roadmap: `PASS` (evidence recorded), `OPEN` (no ev
 **Overall: not passed.** The 2026-11-20 sittings cleared the functional walkthrough end to end — C1 in one session, the
 gating refusals, admin authoring → publish → unpublish → audit with entitlements retained after the defect was fixed and
 deployed, C6's keyboard/form-error steps, the automated accessibility scan — and showed that C2.6/2.7 have no reachable
-subject. What keeps the verdict where it is is not browser work: §3.4's **500-session load test** has not been run and the
-lesson payload p95 is measured only against the measuring VM's transport floor; §3.2's **bundle inspection** is undone;
+subject. What keeps the verdict where it is is not browser work: §3.4's **lesson payload p95 fails** (1 992 ms against
+300 ms, SN-ACC-001 §6.3) and the **500-session load test** has not been run; §3.2's **bundle inspection** is undone;
 §3.7's **SN-RTM-001** re-check and **SN-CR-005** legal review are open; and §3.6 holds four operations rows plus rollback
 rehearsal. The Product Owner signature is recorded in §8–§9; a signature is an approval decision, not evidence, so it
 does not change any row above.
