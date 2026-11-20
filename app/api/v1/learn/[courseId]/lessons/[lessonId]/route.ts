@@ -58,10 +58,6 @@ export async function GET(
     return timed(ok(result.payload));
   } catch (error) {
     console.error('[lesson] unhandled:', error instanceof Error ? `${error.name}: ${error.message}` : error);
-    const response = timed(serverError());
-    let hp = 'no-url';
-    try { const u = new URL(process.env.DATABASE_URL || process.env.POSTGRES_URL || ''); hp = u.hostname + ':' + u.port; } catch {}
-    response.headers.set('X-Diag-Err', encodeURIComponent((error instanceof Error ? `${error.name}:${(error as {code?:string}).code ?? ''}:${error.message.slice(0,120)}` : String(error).slice(0,120)) + ' | url=' + hp));
-    return response;
+    return timed(serverError());
   }
 }
