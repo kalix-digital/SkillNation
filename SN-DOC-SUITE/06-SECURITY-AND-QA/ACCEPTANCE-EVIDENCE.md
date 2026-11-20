@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-ACC-001 |
 | Title | R1 Acceptance Walkthrough Run Sheet |
-| Version | 0.4 |
-| Status | Working — walkthrough in progress (C1 completion and C2 refusals recorded; C4 and C2.5/2.7 capture passes prepared, 20 November 2026) |
+| Version | 0.5 |
+| Status | Working — walkthrough in progress (C1 completion and C2 refusals recorded; C4 and C2.5/2.7 capture passes prepared and sequenced into one sitting, 20 November 2026) |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 20 November 2026 |
@@ -42,6 +42,33 @@ roadmap and the resume state.
 
 Useful preparation: have a second inbox available (C2 needs a verified learner who is enrolled in nothing), and a
 stopwatch or the browser's network panel open for C5.
+
+### 2.1 Run order for what is left (one sitting, ~90 minutes)
+
+Everything still missing from §5 is browser work. The two detailed passes are §5.2a (C2.5/2.7) and §5.4a (C4); this
+is the order that runs them together in one private window without repeating a step. Criteria and expected text stay in
+§5 — this table only sequences them.
+
+| # | Do | Closes | Sheet |
+|---|---|---|---|
+| 1 | Staff window: §5.4a frames `C4-01` … `C4-07`, `C4-09`, `C4-10` — author a course, refuse the empty publish, publish, open the public page, read the frozen curriculum, read the publish audit row | C4.1–4.7, 4.10 | §5.4a |
+| 2 | Learner window: enrol in that course, open the video lesson, keep the URL | C4-11 precondition, P3's video clause | §5.4a |
+| 3 | Staff: unpublish (`C4-12`); signed-out: listing gone (`C4-13`); learner: lesson still opens (`C4-14`); staff: unpublish audit row (`C4-15`) | C4.8, 4.9 | §5.4a |
+| 4 | Same learner window: signed out, open the course (CTA state), sign in, open it again, then `/dashboard` → **Resume lesson** | C1.5, 1.6, 1.11 | §5 |
+| 5 | That learner, the unpublishing course: console fetch of the payload API | C2.5 | §5.2a |
+| 6 | Second private window: register a third address, reset its password, confirm `/profile` reads **Email not verified**, open the lesson page, console fetch | C2.6, C2.7 | §5.2a |
+| 7 | Keyboard-only 6.1–6.4, then 360/768/1024 px at 6.5, then the short-password error at 6.6 | C6 flow checks | §5 |
+| 8 | Fast 3G + 4× CPU on `/courses` and one course page: FCP, first frame, LCP; 20 timed payload reads | C7 | §5 |
+| 9 | axe DevTools on the register, course, player and admin pages (extension, no dependency) | QG §3.5 automated scan | — |
+
+**The one-session property is its own window.** C1's "in one session" needs a fresh address taken from register to
+completion without signing out, so it cannot ride along with step 4 (which signs out on purpose). Do it as a separate
+30-minute run, in this sitting or the next; until it exists, §7 row 1 stays open and P9-5 stays `IN PROGRESS`.
+
+**Not closeable in a browser.** A sitting plus step 9 leaves these rows in SN-QG-001 §3.8 untouched: 500 concurrent
+lesson sessions (needs a load test), bundle inspection, the SN-RTM-001 traceability re-check, the defect-register
+attestation behind "no open S1/S2", the four §3.6 operations rows (staging-copy migrations, backup recency, restore
+drill, monitoring and alerts) plus rollback rehearsal, SN-CR-005's legal review and P9-7's approver signature.
 
 ---
 

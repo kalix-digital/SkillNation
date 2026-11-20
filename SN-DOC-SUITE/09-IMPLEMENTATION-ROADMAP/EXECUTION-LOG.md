@@ -1036,3 +1036,21 @@ Entry template:
   tables' pipe counts match their headers.
 - Docs: SN-ACC-001 0.4, DOCUMENT-REGISTER, RESUME-STATE header and §2 row 7.
 - Next: run §5.4a at `/admin`, then §5.2a for 2.5/2.7, then fill §6/§7 from both sets of frames.
+
+### 2026-11-20 — Remaining R1 human work sequenced into one sitting (P9-5, P9-7)
+- Authority: SN-QG-001 §3.8, SN-ACC-001 §2 and §5
+- Change: SN-ACC-001 goes to 0.5 with §2.1, a nine-step run order that executes the two capture passes (§5.4a and
+  §5.2a) plus C1.5/1.6/1.11, C6 and C7 in one ~90-minute browser sitting, and names what a sitting cannot close. The
+  nine rows of SN-QG-001 §3.8 that depend on the walkthrough are the target; the criterion text stays in §5 and is not
+  restated.
+- Why a run order rather than another pass: the outstanding browser work was already written up in three places and
+  nobody had to run the same course twice. §2.1 fixes the three places the order matters — publish before the public
+  page is framed, keep the learner's access after unpublish, and reset the unverified account before its 403.
+- Also recorded: the C1 "one session" property cannot ride along with the C1.5/1.6 sign-out step, so it stays a
+  separate 30-minute window; and the rows left over after a sitting are named (500-session load test, bundle
+  inspection, SN-RTM-001, defect-register attestation, the four §3.6 operations rows plus rollback rehearsal, SN-CR-005,
+  the approver signature) so §3.8's OPEN count cannot be read as browser work.
+- Verified: docs-only. Nothing was executed — no browser, no session, no credentials from this shell — so no criterion
+  status changed and no gate row was re-marked. `git diff --check` clean; the new table's pipe counts match its header.
+- Docs: SN-ACC-001 0.5, DOCUMENT-REGISTER, RESUME-STATE §2 row 7.
+- Next: run §2.1 at a browser, then re-mark SN-QG-001 §3.1, §3.2 and §3.5 and fill §6/§7; P9-7 needs the signature.
