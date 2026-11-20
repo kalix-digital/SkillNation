@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-QG-001 |
 | Title | Quality Gates |
-| Version | 1.6 |
+| Version | 1.7 |
 | Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows |
 | Owner | QA Lead / Technical Lead |
 | Classification | Internal — Confidential |
@@ -108,8 +108,8 @@ Status vocabulary matches the roadmap: `PASS` (evidence recorded), `OPEN` (no ev
 |---|---|---|---|
 | §3.1 Functional | All release-scope test cases executed | CONDITIONAL | Unit, RLS and CI cases pass (207/207 recorded 2026-11-17; `tsc --noEmit` exit 0 and the learning suite 30/30 re-run after the 2026-11-20 gate fix, the full suite not re-run). SN-ACC-001 §6.1 and §5 record the walkthrough: C1 end to end in one signed-in session, C1.5/1.6/1.11, C2.1–2.5 with the `403 entitlement_required` body, C4's authoring/publish/audit pass with its one defect, C6.1–6.6 and the C7 paint numbers (2026-11-20). C2.6/2.7 are `N/A` (no reachable unverified session). The 500-session load test remains unrun |
 | §3.1 Functional | 100% of baseline requirements verified | OPEN | Depends on the walkthrough above; SN-RTM-001 has not been re-verified against the implementation |
-| §3.1 Functional | No open S1/S2 defects | CONDITIONAL | **One S2 is open until it is deployed and re-observed:** unpublishing a course removed it from *entitled* learners, against SN-FS-CM-F16 (SN-ACC-001 §7 row 8). The cause is fixed in `checkAccess`, with a regression test, and the fix is not yet deployed. Non-blocking observations remain in SN-ACC-001 §7 (a stale progress header after **Mark complete**; `cache-control: public, max-age=0` on a `403`; JSON key order in the audit diff). No defect register exists yet, so this is a recorded list rather than a managed register |
-| §3.1 Functional | PRD acceptance criteria met and demonstrated | CONDITIONAL | Register → verify, enrol → complete, the course CTA states, the anonymous/un-enrolled refusals and admin authoring → publish → public → unpublish → audit are demonstrated live (2026-11-18, 2026-11-20), with the unpublish entitlement regression as the one failing clause (SN-ACC-001 §5.4a) |
+| §3.1 Functional | No open S1/S2 defects | PASS | **The one S2 found by the walkthrough was fixed, deployed and re-observed on 2026-11-20:** unpublishing a course had removed it from *entitled* learners, against SN-FS-CM-F16; the app gate and the two RLS helpers were corrected (migration `20261120120000_unpublish_keeps_entitlement.sql`), the entitlement is retained, and unentitled readers are still refused (SN-ACC-001 §5.4a, §7 row 8). Three non-blocking observations remain in SN-ACC-001 §7 (a stale progress header after **Mark complete**; `cache-control: public, max-age=0` on a `403`; JSON key order in the audit diff). No formal defect register exists |
+| §3.1 Functional | PRD acceptance criteria met and demonstrated | PASS | Register → verify, enrol → complete, the course CTA states, the anonymous/un-enrolled refusals, and admin authoring → publish → public → unpublish → audit with entitlements retained are all demonstrated live (2026-11-18, 2026-11-20), including the repaired unpublish clause (SN-ACC-001 §5.4a) |
 | §3.2 Security | Access matrix green across roles and course types | CONDITIONAL | RLS suite covers the database rules. C2 shows the anonymous `401 unauthenticated` for a real and a fabricated lesson id (2026-11-20), the un-enrolled gate plus the authenticated `403 entitlement_required` body (C2.5), and the enrolled positive control; the staff side was exercised as `admin` on 2026-11-20. C2.7's `403 email_verification_required` is `N/A` — no signed-in-but-unverified session is reachable (SN-ACC-001 §5.2a) — and the full role-by-course-type matrix was not exercised |
 | §3.2 Security | RLS suite green for every user table | PASS | `supabase/tests/verify_local.py` exit 0 over `rls_smoke.sql` (P8-3) |
 | §3.2 Security | Signed media URL tests (expiry, foreign access, direct path) | N/A | R1 serves free courses only; ADR-009 defers protected streaming to R3. Recorded `N/A` in SN-ACC-001 C3 |
@@ -136,13 +136,14 @@ Status vocabulary matches the roadmap: `PASS` (evidence recorded), `OPEN` (no ev
 | §3.7 Documentation | Traceability matrix updated for new requirements | OPEN | R1 added no new requirements, but SN-RTM-001 (1.0, 15 Nov) has not been checked against what was built |
 | §3.7 Documentation | Change requests closed or explicitly deferred | OPEN | SN-CR-005 (legal review of published policies) is still open |
 
-**Overall: not passed.** The 2026-11-20 sittings cleared the performance paint targets, the whole learner side of the
-walkthrough, C4's authoring/publish/audit path, C6's keyboard and form-error steps and the automated accessibility scan,
-and they showed that C2.6/2.7 have no reachable subject. What keeps the verdict where it is: **C4.8's defect is fixed
-but not deployed**, so an entitled learner still loses access on unpublish; and §3.1, §3.4 and §3.6 still carry open rows
-— the 500-session load test, the lesson payload p95, the bundle inspection, SN-RTM-001's re-check, SN-CR-005's legal
-review, and the four §3.6 operations rows plus rollback rehearsal. The Product Owner signature is recorded in §8–§9; a
-signature is an approval decision, not evidence, so it does not change any row above.
+**Overall: not passed.** The 2026-11-20 sittings cleared the functional walkthrough end to end — C1 in one session, the
+gating refusals, admin authoring → publish → unpublish → audit with entitlements retained after the defect was fixed and
+deployed, C6's keyboard/form-error steps, the automated accessibility scan — and showed that C2.6/2.7 have no reachable
+subject. What keeps the verdict where it is is not browser work: §3.4's **500-session load test** has not been run and the
+lesson payload p95 is measured only against the measuring VM's transport floor; §3.2's **bundle inspection** is undone;
+§3.7's **SN-RTM-001** re-check and **SN-CR-005** legal review are open; and §3.6 holds four operations rows plus rollback
+rehearsal. The Product Owner signature is recorded in §8–§9; a signature is an approval decision, not evidence, so it
+does not change any row above.
 
 ---
 

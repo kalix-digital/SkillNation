@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-ACC-001 |
 | Title | R1 Acceptance Walkthrough Run Sheet |
-| Version | 0.7 |
-| Status | Working — staff and learner sittings run in a cloud browser (20 November 2026): C1, C1.5/1.6/1.11, C2.1–2.5, C4 in full (one defect found and fixed in code), C6.1–6.6, an axe scan and the C7 paint numbers recorded; C2.6/2.7 recorded `N/A` because no signed-in-but-unverified session is reachable; the payload p95 and the 500-session load test remain open |
+| Version | 0.8 |
+| Status | Working — staff and learner sittings run in a cloud browser (20 November 2026): C1, C1.5/1.6/1.11, C2.1–2.5, C4 in full with its one defect fixed, deployed and re-observed, C6.1–6.6, an axe scan and the C7 paint numbers recorded; C2.6/2.7 `N/A` because no signed-in-but-unverified session is reachable. Open: the payload p95 and the 500-session load test |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 20 November 2026 |
@@ -405,17 +405,27 @@ The pass then ran in one sitting as §5.4a orders it, on `https://skillnation-v1
 | 4.10 | PASS | While published the editor read *A published course keeps its curriculum: unpublish it to add, rename or remove chapters and lessons.*, offered 0 **Add chapter** forms and 0 **Rename** buttons, with the curriculum inputs disabled while the **Details** fieldset stayed enabled and **Save details** present |
 | 4.7 | PASS | `/admin/audit`: `20/11/2026, 13:10:46  kalix581@me.mail.co  course.publish  course bf982756  {"lifecycle":"draft"} → {"reason":"acceptance publish","lifecycle":"published"}` |
 | 4.8 precondition | PASS | A signed-in learner enrolled from the course page and opened `Welcome video` with the full curriculum and its iframe |
-| 4.8 | **FAIL** | After **unpublish** (reason `acceptance unpublish`) the same enrolled learner reloading the same lesson URL got **"This lesson is not available yet"** with no iframe. Reproduced with a pure learner who holds no staff role (`isiaqmudathir5@gmail.com`): published → lesson rendered with its iframe; unpublished → *This lesson is not available yet*. **SN-FS-CM-F16 requires "Unpublish (retains entitlements, removes from catalogue)" and COURSE-MANAGEMENT acceptance 3 says "entitled learners still open lessons"**, so this is a defect, not a deviation to accept |
+| 4.8 | **PASS (after the fix)** | First run: after **unpublish** (reason `acceptance unpublish`) the enrolled learner reloading the lesson got **"This lesson is not available yet"** with no iframe — reproduced with a pure learner holding no staff role (`isiaqmudathir5@gmail.com`). **SN-FS-CM-F16 requires "Unpublish (retains entitlements, removes from catalogue)" and COURSE-MANAGEMENT acceptance 3 says "entitled learners still open lessons"**, so it was recorded as a defect. Re-observed 2026-11-20 13:44–13:52 UTC on the deployed fix: publish (reason `acceptance c4.8 recheck publish`) → the learner opened `Welcome video` with its iframe → unpublish (reason `acceptance c4.8 recheck unpublish`) → **the same learner reloaded the same URL and got `Welcome video` with its iframe, the curriculum and `0 OF 3 LESSONS · 0%`**, and the payload API answered **`200`** with `{"data":{"lesson":{"id":"6c58a375-…","title":"Welcome …`. The retention is not a general opening: the verified, unentitled learner still got *This lesson is not available yet* with `403 preview_not_available`, the same learner still got `403 entitlement_required` on a published course, anonymous `/courses` did not list the course and its detail URL answered `404` |
 | 4.8 catalogue leg | PASS | Anonymous `/courses` no longer listed the course and `/courses/acceptance-walkthrough-course` answered **404** with *Page not found* |
 | 4.9 | PASS | `/admin/audit` held `course.unpublish` above the unchanged `course.publish` row, with 0 buttons and 0 links inside the table body — append-only, no edit or delete control |
 
-**Cause and fix.** `modules/learning/adapters/postgres-learning-repository.ts` `checkAccess` returned
-`preview_not_available` for any course whose `course_published` flag was false, *before* it looked at the entitlement, so
-unpublishing locked out entitled learners. The entitlement is now checked first — an entitled learner keeps access —
-while an unentitled reader still gets `preview_not_available` on a course that is not live and
-`entitlement_required` on one that is. `tests/unit/learning/access-gate.test.ts` pins the four orderings. `tsc --noEmit`
-is clean and the learning suite passes 30/30. **The fix is committed but not deployed**, so 4.8 stays `FAIL` here until
-the same reload is observed against a deployment carrying it.
+**Cause and fix — three layers, all needed.** (1) *Application:* `modules/learning/adapters/postgres-learning-repository.ts`
+`checkAccess` returned `preview_not_available` for any course whose `course_published` flag was false, *before* it looked
+at the entitlement. The entitlement is now checked first. (2) *Lesson rows:* with the app gate open, the payload still
+came back empty, because the RLS policy on `catalogue.lessons` only admitted an entitled learner while the course was
+published. (3) *Course and chapter rows:* the payload query joins `catalogue.chapters`, governed by
+`identity.can_view_course`, which was also publication-bound — so the player had nothing to render and answered
+`lesson_not_found`. The new migration `supabase/migrations/20261120120000_unpublish_keeps_entitlement.sql` adds a
+retained-entitlement branch to `identity.can_view_course` and `identity.can_read_lesson`: a verified account that already
+holds an entitlement keeps reading the course, its chapters and its lessons after unpublish or archive, while previews
+and first-time readers still need a live course and an unverified account is still refused. Nothing becomes visible in
+a listing — the catalogue queries filter on `lifecycle_state = 'published'` themselves.
+
+**Verification.** `supabase/tests/rls_smoke.sql` now asserts the retained entitlement for both helpers after unpublish
+and after archive, and that an unverified account is still refused; `SN_PGDATA=… verify_local.py` applies every
+migration including the new one and the whole suite exits 0. `tests/unit/learning/access-gate.test.ts` pins the four
+`checkAccess` orderings (`tsc --noEmit` exit 0, learning suite 30/30). The migration was then applied to the hosted
+database and the fix observed in the browser as recorded in the 4.8 row above.
 
 Evidence: `screenshots/P9-5-C4-*.png` (local, untracked) and the rows above. The test course is still `unpublished`;
 `Acceptance Walkthrough Guard` is `archived`.
@@ -518,7 +528,7 @@ private evidence store) and reference them by name here — do not commit images
 | C1.5 / 1.6 / 1.11 | PASS | 2026-11-20 11:44–11:47 | Signed out: **Sign in to enrol**, header **Log in** / **Sign up**; after sign-in: **Continue learning** → `/learn/…`; at 0% the dashboard offered **Resume lesson** | §6.1 |
 | C2 gating | PASS, with 2.6/2.7 `N/A` | 2026-11-20 11:25–11:47 | 2.1 `/login?next=…`; 2.2/2.3 `401 unauthenticated`; 2.4/2.5 un-enrolled gate page plus `403 entitlement_required`; 2.8 enrolled positive control. 2.6/2.7 `N/A` — no signed-in-but-unverified session exists in this deployment: register sets no cookie, sign-in refuses an unconfirmed address, and the reset route confirms it (§5.2a, §7 row 2) | §6.1, §5.2a |
 | C3 signed URLs | N/A — no signed media in R1 (P4-5/P4-6 deferred) | — | — | roadmap P4-5, P4-6 |
-| C4 admin authoring and audit | PARTIAL — one defect | 2026-11-20 12:59–13:20 | 4.1–4.7 and 4.9–4.10 behaved as specified, including the `course_has_no_lessons` refusal and the frozen published curriculum. **4.8 FAILS:** an enrolled learner loses lesson access when the course is unpublished, against SN-FS-CM-F16 and COURSE-MANAGEMENT acceptance 3. Cause found and fixed in code, not yet deployed (§5.4a, §7 row 8) | §5.4a, `screenshots/P9-5-C4-*.png` |
+| C4 admin authoring and audit | PASS | 2026-11-20 12:59–13:20, defect re-check 13:44–13:52 | 4.1–4.10 all behaved as specified, including the `course_has_no_lessons` refusal and the frozen published curriculum. 4.8 first failed — an enrolled learner lost access on unpublish — and passed after the app gate and the two RLS helpers were fixed and deployed: the learner now opens the unpublished lesson with its iframe and the API answers `200`, while unentitled readers are still refused (§5.4a, §7 row 8) | §5.4a, `screenshots/P9-5-C4-*.png` |
 | C5 mail within 2 minutes | PASS | 2026-11-18 02:10 / 02:12 | Both mails, sub-second per owner report | owner screenshots |
 | C6 accessibility and responsive | PASS | 2026-11-20 11:50–13:25 | 6.1–6.6 behaved as specified (§6.1, §5 C6); the audit table region scrolls with the arrow keys, a short password keeps focus on the rejected field with the error associated, and axe 4.10.2 reported 0 violations on five pages | §6.1, SN-A11Y-001 v0.9 §7–§9.5 |
 | C7 performance | PARTIAL | 2026-11-20 11:56–12:10 | LCP 1.71 s and lesson first frame 3.16 s pass; payload p95 2.06 s is not demonstrable over a 1.345 s transport floor; no load test | §6.1 |
@@ -586,7 +596,7 @@ the fix is verified.
 | 5 | C4 | `/admin` as the supplied account redirected to `/dashboard`: it held the learner role only | **Closed 2026-11-20.** On the Product Owner's instruction the account was granted `admin` in `identity.role_assignments` on the hosted project (read back from the database); the console header then read `kalix · admin` and C4 ran in full (§5.4a, §6.2) |
 | 6 | C1.7 | After **Mark complete** the player's top progress line still read *0 OF 3 LESSONS · 0%* until the next navigation, while the inline panel read *Course progress 33%* | Cosmetic staleness in the server-rendered header. Recorded, not a blocker: the dashboard and the next page load agree |
 | 7 | C2.5 | The `403` body carries `cache-control: public, max-age=0, must-revalidate` (the Next.js default) rather than `no-store` | Bounded by `max-age=0`, so no shared cache may reuse it; `no-store` on error responses would be the tidier posture. Recorded as an observation, not a defect |
-| 8 | C4.8 | Unpublishing a course removed it from an **entitled** learner: the same lesson URL answered "This lesson is not available yet" with no player. Reproduced with `kalix581@me.mail.co` (also staff) and again with `isiaqmudathir5@gmail.com`, which holds no staff role. SN-FS-CM-F16 requires unpublish to retain entitlements, and COURSE-MANAGEMENT acceptance 3 says entitled learners still open lessons | **Defect, fixed in code, awaiting deployment to re-observe.** `checkAccess` tested `course_published` before `entitled`; the entitlement now wins, with `tests/unit/learning/access-gate.test.ts` covering all four orderings (`tsc` exit 0, learning suite 30/30). 4.8 stays `FAIL` until the reload is repeated against a build carrying the fix — specification and code agree, but only the deployment can show it |
+| 8 | C4.8 | Unpublishing a course removed it from an **entitled** learner: the same lesson URL answered "This lesson is not available yet" with no player. Reproduced with `kalix581@me.mail.co` (also staff) and again with `isiaqmudathir5@gmail.com`, which holds no staff role. SN-FS-CM-F16 requires unpublish to retain entitlements, and COURSE-MANAGEMENT acceptance 3 says entitled learners still open lessons | **Closed 2026-11-20 — fixed, deployed and re-observed.** Three layers had to change: `checkAccess` tested `course_published` before `entitled`; the lesson RLS policy admitted an entitled reader only while the course was published; and `identity.can_view_course`, which guards the chapters the payload query joins, was publication-bound too. Fixed in `postgres-learning-repository.ts` and `20261120120000_unpublish_keeps_entitlement.sql`, pinned by `tests/unit/learning/access-gate.test.ts` and `rls_smoke.sql`. Re-observed on the deployment: learner opens the unpublished lesson (iframe, curriculum, API `200`), unentitled reader still refused, catalogue still hides it |
 | 9 | C4.8 | The audit row for the publish records the change as `{"lifecycle":"draft"} → {"reason":"acceptance publish","lifecycle":"published"}` — the `reason` key is serialised before `lifecycle` | Cosmetic key ordering in the JSON diff; the values are correct. Recorded, not a defect |
 | 10 | C6.4 | At a 1000 px viewport the `/admin/courses` table did not overflow, so the region accepted focus but there was nothing to scroll | Not a deviation: the behaviour 6.4 asks for was shown on the audit table, which does overflow at that width (40 px scrolled on three ArrowRight presses). The courses table scrolls at narrower widths |
 
@@ -598,6 +608,6 @@ P9-5 is `DONE` when §6 has no `—` rows except C3's recorded `N/A`, §7 holds 
 written into `EXECUTION-LOG.md` with the date, the tester, the criteria results and the evidence references. The
 release history entry (P9-7) then cites this document rather than restating it.
 
-At v0.7 one row blocks that exit: **C4.8** (§7 row 8). Everything else is `PASS` or a recorded `N/A`. The defect has a
-committed fix and a regression test; the criterion closes when the unpublish → reload sequence is repeated against a
-deployment that carries it, which is a two-minute check on the same course.
+At v0.8 C1, C2, C4, C5 and C6 are `PASS` and C3 is a recorded `N/A`; C4.8's defect is fixed, deployed and re-observed.
+Two things still stand between this sheet and P9-5 `DONE`: **C7 is `PARTIAL`** because the lesson payload p95 is measured
+only against the measuring VM's transport floor and no 500-session load test has been run. Neither is browser work.

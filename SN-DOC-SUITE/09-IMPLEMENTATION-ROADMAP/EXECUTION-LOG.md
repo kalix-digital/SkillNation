@@ -1124,5 +1124,36 @@ Entry template:
   AI-EXECUTION-ROADMAP P9 line and P9-5 row, RESUME-STATE header/§2/§3/§5, DOCUMENT-REGISTER.
 - Verified: `npx tsc --noEmit` exit 0; `npx vitest run tests/unit/learning` exit 0, 30 tests in 2 files. The full suite,
   lint and build were not re-run after the four-line gate change. Everything else is browser observation recorded above.
-- Next: deploy the fix, repeat unpublish → reload for C4.8, then the payload p95 measurement and the 500-session load
-  test; the operations rows in SN-QG-001 §3.8 remain.
+- Next: deploy the fix, repeat unpublish → reload for C4.8, then the payload p95 measurement and the 500-session load test;
+  the operations rows in SN-QG-001 §3.8 remain.
+
+### 2026-11-20 — Unpublish retains entitlement, fixed at all three layers and re-checked live (P9-5, C4.8)
+- Authority: SN-FS-CM-F16, SN-FS-CM-F17, COURSE-MANAGEMENT acceptance 3, SN-QG-001 §3.1
+- Change: C4.8 now passes. The first attempt at the fix (entitlement before the publication flag in `checkAccess`) was
+  deployed with `1ebbc9b` and was not enough: the entitled read still returned nothing. Two RLS helpers were the rest of
+  the cause — `identity.can_read_lesson` admitted an entitled learner only while the course was published, and
+  `identity.can_view_course`, which the payload query depends on through `catalogue.chapters`, was publication-bound too,
+  so the player answered `lesson_not_found` ("We could not find that page").
+- Fix: new migration `supabase/migrations/20261120120000_unpublish_keeps_entitlement.sql` adds a retained-entitlement
+  branch to both helpers — a verified account that already holds an entitlement keeps reading the course, its chapters
+  and its lessons after unpublish or archive; previews and first-time readers still need a live, approved course and an
+  unverified account is still refused. No listing changes: the catalogue queries filter `lifecycle_state = 'published'`
+  themselves, so no unpublished card can appear.
+- Applied: the migration was run against the hosted project (`acfeorsescznlduojrxb`) through the Management API; read
+  back `can_view = true`, 2 chapters and `can_read_lesson = true` for an entitled learner on the unpublished course, and
+  the function definitions contain the retained branch.
+- Verified live, 13:44–13:52 UTC: publish (`acceptance c4.8 recheck publish`) → learner opens `Welcome video` with its
+  iframe → unpublish (`acceptance c4.8 recheck unpublish`) → the same learner reloads the same URL and still gets the
+  lesson, the iframe and the curriculum, with the payload API answering `200` and the lesson JSON. Still refused: the
+  verified unentitled learner (`403 preview_not_available`), the same learner on a published course (`403
+  entitlement_required`), and anonymous readers (`/courses` omits the course, detail URL `404`). Audit rows at 13:44:11
+  and 13:44:40 carry both transitions.
+- Tests: `supabase/tests/rls_smoke.sql` gained asserts for the retained entitlement after unpublish and after archive, the
+  refusal for an unverified account, and `can_view_course` on the unpublished course. `SN_PGDATA=… /tmp/pgvenv/bin/python
+  supabase/tests/verify_local.py` exits 0 — all migrations plus the suite. `tests/unit/learning/access-gate.test.ts`
+  still pins the four `checkAccess` orderings (`tsc --noEmit` exit 0, learning suite 30/30).
+- Docs: SN-ACC-001 0.8 (§5.4a 4.8 row and cause/fix, §6 C4 row, §7 row 8 closed, §8 exit note), SN-QG-001 1.7 (§3.1 rows,
+  overall verdict), SN-REL-HIST-001 1.9 (verification and known issues), AI-EXECUTION-ROADMAP P9 line and P9-5 row,
+  RESUME-STATE header/§2/§3/§5, DOCUMENT-REGISTER.
+- Verified: see above; the full unit suite, lint and build were not re-run — the code change since `1ebbc9b` is SQL only.
+- Next: C7's payload p95 as a server measurement and the 500-session load test; then P9-5 is `DONE`.

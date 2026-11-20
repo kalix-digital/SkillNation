@@ -784,6 +784,54 @@ select public.assert_true(
   (select already_enrolled from enrolment.enrol_free('00000000-0000-0000-0000-0000000000c5')) is false,
   'a verified account can enrol');
 
+-- ------------------------- retained entitlement on unpublish/archive (0022)
+-- SN-FS-CM-F16: unpublish retains entitlements and removes the course from the catalogue.
+-- SN-FS-CM-F17: archive takes no new enrolments and existing learners keep access. The lesson body
+-- therefore stays readable for an entitled account after either transition.
+
 reset role;
+update catalogue.courses set lifecycle_state = 'unpublished'
+where id = '00000000-0000-0000-0000-0000000000c5';
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000008';
+
+select public.assert_true(
+  identity.can_read_lesson('00000000-0000-0000-0000-0000000000e6'),
+  'an entitled account keeps lesson access after the course is unpublished');
+
+select public.assert_true(
+  identity.can_view_course('00000000-0000-0000-0000-0000000000c5'),
+  'an entitled account can still read the unpublished course and its chapters');
+
+reset role;
+update catalogue.courses set lifecycle_state = 'archived'
+where id = '00000000-0000-0000-0000-0000000000c5';
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000008';
+
+select public.assert_true(
+  identity.can_read_lesson('00000000-0000-0000-0000-0000000000e6'),
+  'an entitled account keeps lesson access after the course is archived');
+
+-- The retention is the entitlement's, not a general opening: an account without one is still
+-- refused, and so is an unverified account that holds one.
+reset role;
+update identity.accounts set email_verified_at = null
+where id = '00000000-0000-0000-0000-000000000008';
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000008';
+
+select public.assert_true(
+  identity.can_read_lesson('00000000-0000-0000-0000-0000000000e6') is false,
+  'an unverified account still cannot read a lesson body after unpublish');
+
+reset role;
+update identity.accounts set email_verified_at = now()
+where id = '00000000-0000-0000-0000-000000000008';
+update catalogue.courses set lifecycle_state = 'published'
+where id = '00000000-0000-0000-0000-0000000000c5';
 
 select 'RLS smoke test passed' as result;
