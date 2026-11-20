@@ -30,14 +30,18 @@ export const postgresLearningRepository: LearningRepository = {
         );
         const gate = result.rows[0];
         if (!gate || !gate.is_published) return { allowed: false, code: 'lesson_not_found' } as AccessCheck;
-        // A draft course exposes no lessons at all, not even its preview chapters.
+        // Unpublishing or archiving removes a course from the catalogue but retains entitlements
+        // (SN-FS-CM-F16, SN-FS-CM-F17), so an entitled learner still opens its lessons.
+        if (gate.entitled) return { allowed: true, entitled: true } as AccessCheck;
+        // Without an entitlement there is nothing to retain: a course that is not live exposes no
+        // lessons at all, not even its preview chapters, and a live one gates the rest.
         if (!gate.course_published) {
           return { allowed: false, code: 'preview_not_available' } as AccessCheck;
         }
-        if (!gate.entitled && !gate.is_preview) {
+        if (!gate.is_preview) {
           return { allowed: false, code: 'entitlement_required' } as AccessCheck;
         }
-        return { allowed: true, entitled: gate.entitled } as AccessCheck;
+        return { allowed: true, entitled: false } as AccessCheck;
       },
       accountId,
     );

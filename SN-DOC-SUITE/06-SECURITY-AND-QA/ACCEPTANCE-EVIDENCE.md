@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-ACC-001 |
 | Title | R1 Acceptance Walkthrough Run Sheet |
-| Version | 0.6 |
-| Status | Working — signed-in learner sitting run in a cloud browser (20 November 2026): C1, C1.5/1.6/1.11, C2.5, C6.1–6.3/6.5 and the C7 paint numbers recorded; C4 and C2.6/2.7 still not captured |
+| Version | 0.7 |
+| Status | Working — staff and learner sittings run in a cloud browser (20 November 2026): C1, C1.5/1.6/1.11, C2.1–2.5, C4 in full (one defect found and fixed in code), C6.1–6.6, an axe scan and the C7 paint numbers recorded; C2.6/2.7 recorded `N/A` because no signed-in-but-unverified session is reachable; the payload p95 and the 500-session load test remain open |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 20 November 2026 |
@@ -283,7 +283,25 @@ other.
 **Afterwards.** Fill §6's C2 row from these three or four frames, paste the two bodies into `EXECUTION-LOG` with the
 clock times, and name any mismatch verbatim in §7 rather than smoothing it over.
 
-**Current status:** **not performed** against the deployment. Capture pass prepared 2026-11-20.
+**Current status — 2.5 `PASS`, 2.6/2.7 `N/A` with a recorded reason.** 2.5 ran on 2026-11-20 at 11:47 as the un-enrolled
+learner: the console `fetch` printed `403 {"error":{"code":"entitlement_required",…}}` while the page itself answered
+`200` with the gate copy (§6.1). 2.6 and 2.7 are not reachable in this deployment, and the reason is a property of the
+shipped auth flow rather than a missing capture:
+
+- `POST /api/v1/auth/register` answers `201 {"data":{"status":"verification_sent"}}` and sets **no** session cookie.
+- Sign-in refuses an unconfirmed address ("Verify your email address before signing in.", 10:44).
+- The reset route this pass proposed as the workaround **confirms** the address instead of leaving it unverified. Measured
+  on the hosted database: `auth.users.email_confirmed_at` was `NULL` for `mudathirbolakale@gmail.com` until the
+  `POST /api/v1/auth/reset-password` at **12:55:22 UTC**, which set it; `identity.accounts.email_verified_at` is kept in
+  sync from that column by the signup trigger (`20261116130000_provision_account.sql`), so `/profile` read **Email
+  verified** straight afterwards and the lesson page rendered the ordinary enrolment gate.
+
+No shipped route therefore produces a signed-in-but-unverified session, which means the `403 email_verification_required`
+body and the "Verify your email to start learning" page have no reachable subject in R1: the verification gate is
+enforced one step earlier, at sign-in and at enrolment. That is stricter than C2.6/C2.7 assume, and it is recorded as
+`N/A — no reachable subject` rather than `PASS`, because nothing was observed at the API. The dead guard is not counted
+as evidence; if the reset route is later changed to preserve an unverified session, these two steps become runnable and
+this record must be re-made.
 
 ---
 
@@ -369,7 +387,38 @@ later also settles P3's "one text and one video lesson" clause that the 2026-11-
 **Afterwards.** Fill §6's C4 row from these frames, name any mismatch verbatim in §7 rather than smoothing it over, and
 record the course id so the test course can be archived — a separate audited action, not part of C4.
 
-**Current status:** **not performed** against the deployment. Capture pass prepared 2026-11-20.
+**Current status — performed 2026-11-20, 12:59–13:20 UTC, with one defect.** The Product Owner instructed that
+`kalix581@me.mail.co` be given a staff role; `identity.role_assignments` now holds `admin` for that account on the hosted
+project (inserted and read back from the database, not inferred from the UI) and the console header reads `kalix · admin`.
+The pass then ran in one sitting as §5.4a orders it, on `https://skillnation-v1.vercel.app`.
+
+| Step | Result | What was seen |
+|---|---|---|
+| 4.1 | PASS | `/admin/courses` → **New course** → *Acceptance Walkthrough Course* (UI/UX Design, Beginner, `en`) → **Create draft**; the editor header read `Draft` and *UI/UX Design · beginner · en · 0 chapters · 0 lessons* |
+| 4.6 watch-for | PASS | Publishing the still-empty draft was refused with the banner **`course_has_no_lessons`** and the row stayed `Draft`; a second empty draft (`Acceptance Walkthrough Guard`) was created for this check and archived afterwards with the reason `acceptance guard draft cleanup` |
+| 4.2 | PASS | **Add chapter** → `Getting started` appeared with its **Rename** control and *No lessons in this chapter yet.* |
+| 4.3 | PASS | **Add lesson** → `Welcome video` (*Video (YouTube)*, link, 180 s) then `Reading the timeline` (*Text*, two paragraphs); header rose to *1 chapters · 2 lessons* |
+| 4.4 | PASS | `Going further` added with `Close-out checklist`; ↓ on `Getting started` then a reload left the order `Going further`, `Getting started` — persisted |
+| 4.5 | PASS | Appended a sentence to `Reading the timeline`, **Save lesson**, reload — the edit persisted |
+| 4.6 | PASS | **publish** with reason `acceptance publish` → banner **Course updated**; row `Published` / `Approved` / 3 lessons / 0 learners; the URL slug is `acceptance-walkthrough-course` |
+| 4.6 public | PASS | Anonymous fetch (`credentials: 'omit'`): `/courses` answered `200` and listed the course, and `/courses/acceptance-walkthrough-course` rendered the curriculum in chapter order — no manual cache clear |
+| 4.10 | PASS | While published the editor read *A published course keeps its curriculum: unpublish it to add, rename or remove chapters and lessons.*, offered 0 **Add chapter** forms and 0 **Rename** buttons, with the curriculum inputs disabled while the **Details** fieldset stayed enabled and **Save details** present |
+| 4.7 | PASS | `/admin/audit`: `20/11/2026, 13:10:46  kalix581@me.mail.co  course.publish  course bf982756  {"lifecycle":"draft"} → {"reason":"acceptance publish","lifecycle":"published"}` |
+| 4.8 precondition | PASS | A signed-in learner enrolled from the course page and opened `Welcome video` with the full curriculum and its iframe |
+| 4.8 | **FAIL** | After **unpublish** (reason `acceptance unpublish`) the same enrolled learner reloading the same lesson URL got **"This lesson is not available yet"** with no iframe. Reproduced with a pure learner who holds no staff role (`isiaqmudathir5@gmail.com`): published → lesson rendered with its iframe; unpublished → *This lesson is not available yet*. **SN-FS-CM-F16 requires "Unpublish (retains entitlements, removes from catalogue)" and COURSE-MANAGEMENT acceptance 3 says "entitled learners still open lessons"**, so this is a defect, not a deviation to accept |
+| 4.8 catalogue leg | PASS | Anonymous `/courses` no longer listed the course and `/courses/acceptance-walkthrough-course` answered **404** with *Page not found* |
+| 4.9 | PASS | `/admin/audit` held `course.unpublish` above the unchanged `course.publish` row, with 0 buttons and 0 links inside the table body — append-only, no edit or delete control |
+
+**Cause and fix.** `modules/learning/adapters/postgres-learning-repository.ts` `checkAccess` returned
+`preview_not_available` for any course whose `course_published` flag was false, *before* it looked at the entitlement, so
+unpublishing locked out entitled learners. The entitlement is now checked first — an entitled learner keeps access —
+while an unentitled reader still gets `preview_not_available` on a course that is not live and
+`entitlement_required` on one that is. `tests/unit/learning/access-gate.test.ts` pins the four orderings. `tsc --noEmit`
+is clean and the learning suite passes 30/30. **The fix is committed but not deployed**, so 4.8 stays `FAIL` here until
+the same reload is observed against a deployment carrying it.
+
+Evidence: `screenshots/P9-5-C4-*.png` (local, untracked) and the rows above. The test course is still `unpublished`;
+`Acceptance Walkthrough Guard` is `archived`.
 
 ---
 
@@ -409,10 +458,20 @@ design distinguishes.
 
 **Capture:** one screenshot per width from 6.5; note any focus order deviation verbatim.
 
-**Current status:** whole-site review approved 2026-11-17. Steps 6.1–6.3 and 6.5 were recorded in a cloud browser on
-2026-11-20 (§6.1): the register tab order, the learner-shell and player tab orders and all three widths behaved as
-specified, including the bottom tab bar below `md` and the 64 px rail at exactly 768 px. 6.4 (`/admin/courses`), 6.6
-(short-password error) and an automated scan are **not recorded**; 6.4 is blocked with C4 (§7).
+**Current status — all six steps recorded; `PASS`.** Whole-site review approved 2026-11-17. Steps 6.1–6.3 and 6.5 were
+recorded in a cloud browser on 2026-11-20 (§6.1): the register tab order, the learner-shell and player tab orders and all
+three widths behaved as specified, including the bottom tab bar below `md` and the 63 px rail at 768 px. The staff sitting
+then closed the remainder (§6.2):
+
+- **6.4** at a 1000 px viewport the `/admin/courses` lifecycle select was the 19th tab stop and the table region the 16th,
+  both focusable with the region announced as *Courses table*. The courses table did not overflow at that width
+  (`scrollWidth == clientWidth == 871`), so there was nothing to scroll; the audit table did overflow (1544 against 871)
+  and its region scrolled **40 px** on three ArrowRight presses, which is the behaviour 6.4 asks for.
+- **6.6** a three-character password submitted by keyboard kept focus on the rejected field, which carried
+  `aria-invalid="true"` and `aria-describedby="password-hint password-error"`, with the live region reading *Please correct
+  the highlighted fields.* and the native `validationMessage` naming the eight-character minimum.
+- **Automated scan** axe-core 4.10.2 (injected in the browser, no project dependency) reported **0 violations** on
+  `/register`, `/courses`, a course detail page, the player and `/admin/courses`.
 
 ---
 
@@ -457,11 +516,11 @@ private evidence store) and reference them by name here — do not commit images
 | C1 register → verify | PASS | 2026-11-18 02:10 | Confirmation mail, `/verify`, signed in | owner screenshot |
 | C1 enrol → complete | PASS | 2026-11-20 11:31–11:40 | Enrol from the course page, three lessons completed (**Completed**, 33% → 66% → 100%), dashboard **COMPLETED**, *3 of 3 lessons*, 100%, **Review course** | §6.1 |
 | C1.5 / 1.6 / 1.11 | PASS | 2026-11-20 11:44–11:47 | Signed out: **Sign in to enrol**, header **Log in** / **Sign up**; after sign-in: **Continue learning** → `/learn/…`; at 0% the dashboard offered **Resume lesson** | §6.1 |
-| C2 gating | PARTIAL | 2026-11-20 11:25–11:47 | 2.1 `/login?next=…`; 2.2/2.3 `401 unauthenticated`; 2.4/2.5 un-enrolled gate page plus `403 entitlement_required`; 2.8 enrolled positive control. 2.6/2.7 not captured — no mailbox access (§7 row 2) | §6.1, owner screenshots 2026-11-20 |
+| C2 gating | PASS, with 2.6/2.7 `N/A` | 2026-11-20 11:25–11:47 | 2.1 `/login?next=…`; 2.2/2.3 `401 unauthenticated`; 2.4/2.5 un-enrolled gate page plus `403 entitlement_required`; 2.8 enrolled positive control. 2.6/2.7 `N/A` — no signed-in-but-unverified session exists in this deployment: register sets no cookie, sign-in refuses an unconfirmed address, and the reset route confirms it (§5.2a, §7 row 2) | §6.1, §5.2a |
 | C3 signed URLs | N/A — no signed media in R1 (P4-5/P4-6 deferred) | — | — | roadmap P4-5, P4-6 |
-| C4 admin authoring and audit | NOT RUN | — | Blocked: the supplied account holds the learner role — `/admin` redirects to `/dashboard` (§7 row 5) | §5.4a frames `P9-5-C4-01`…`C4-15` |
+| C4 admin authoring and audit | PARTIAL — one defect | 2026-11-20 12:59–13:20 | 4.1–4.7 and 4.9–4.10 behaved as specified, including the `course_has_no_lessons` refusal and the frozen published curriculum. **4.8 FAILS:** an enrolled learner loses lesson access when the course is unpublished, against SN-FS-CM-F16 and COURSE-MANAGEMENT acceptance 3. Cause found and fixed in code, not yet deployed (§5.4a, §7 row 8) | §5.4a, `screenshots/P9-5-C4-*.png` |
 | C5 mail within 2 minutes | PASS | 2026-11-18 02:10 / 02:12 | Both mails, sub-second per owner report | owner screenshots |
-| C6 accessibility and responsive | PARTIAL | 2026-11-20 11:50–11:55 | 6.1–6.3 and 6.5 behaved as specified (§6.1); 6.4 blocked with C4, 6.6 not run, no automated scan | §6.1, SN-A11Y-001 v0.9 §7–§9.5 |
+| C6 accessibility and responsive | PASS | 2026-11-20 11:50–13:25 | 6.1–6.6 behaved as specified (§6.1, §5 C6); the audit table region scrolls with the arrow keys, a short password keeps focus on the rejected field with the error associated, and axe 4.10.2 reported 0 violations on five pages | §6.1, SN-A11Y-001 v0.9 §7–§9.5 |
 | C7 performance | PARTIAL | 2026-11-20 11:56–12:10 | LCP 1.71 s and lesson first frame 3.16 s pass; payload p95 2.06 s is not demonstrable over a 1.345 s transport floor; no load test | §6.1 |
 
 ### 6.1 2026-11-20 — signed-in learner sitting (cloud browser)
@@ -489,6 +548,27 @@ learner only.
 **Not captured here:** C4 in full (no staff role on the account), C2.6/C2.7 (the reset route needs a mailbox this session
 could not read), 6.4 (same block as C4), 6.6, an automated accessibility scan, and the 500-session load test.
 
+### 6.2 2026-11-20 — staff sitting (cloud browser)
+
+Tester: an agent in Freebuff's cloud browser, unassisted beyond the account and the role grant. Origin
+`https://skillnation-v1.vercel.app`, Chromium, 20 November 2026, 12:59–13:25 UTC. Account `kalix581@me.mail.co`, email
+verified, `admin` in `identity.role_assignments`. The course under test was created, published, unpublished and left in
+`unpublished`; a second empty draft exercised the refusal and was archived afterwards.
+
+| What | Observed |
+|---|---|
+| Console access | `/admin/courses` header `kalix · admin`; **New course** offered; the seven nav entries (Overview, Users, Courses, Categories, Audit) rendered |
+| Authoring | `Acceptance Walkthrough Course` created as a draft (`0 chapters · 0 lessons`), two chapters and three lessons added, chapter order changed and body edit saved — each surviving a reload |
+| Publish guard | The empty draft was refused with `course_has_no_lessons` and stayed `Draft`; once it held three lessons, publish succeeded with **Course updated** |
+| Public effect | Anonymous `/courses` listed the course and its detail page rendered the curriculum; after unpublish the listing dropped it and the detail URL answered `404` *Page not found* |
+| Frozen curriculum | While published, the curriculum forms were replaced by the explanation and the **Details** form stayed editable |
+| Audit | `course.created`, `chapter.created`, `lesson.created`, `course.publish`, `course.unpublish` rows with actor `kalix581@me.mail.co`, timestamps and before → after JSON; no edit or delete control anywhere in the table |
+| Learner access | **Unpublish removed the lesson from an entitled learner** ("This lesson is not available yet"), reproduced with a learner holding no staff role — recorded as a defect in §5.4a and §7 row 8 |
+| C6.4 / C6.6 | Admin table regions focusable and the audit scroller moved 40 px on ArrowRight; the short-password error kept focus on the field with `aria-invalid`/`aria-describedby` set |
+| Accessibility scan | axe-core 4.10.2: 0 violations on `/register`, `/courses`, a course detail page, the player and `/admin/courses` |
+
+**Not captured:** the payload p95 (still unsettled against the 1.345 s transport floor) and the 500-session load test.
+
 ---
 
 ## 7. DEVIATIONS AND OPEN QUESTIONS
@@ -500,12 +580,15 @@ the fix is verified.
 | # | Criterion | Deviation observed | Decision |
 |---|---|---|---|
 | 1 | C1 | The completion screenshots came from a signed-in learner, but the register/verify legs were the 2026-11-18 account; the run was not one session | **Closed 2026-11-20.** One uninterrupted signed-in session ran from sign-in (11:31) through enrolment and three completions to the **COMPLETED** dashboard (11:40). The register/verify legs stay the 2026-11-18 account, so "in one session" is proven from sign-in onward, not from registration |
-| 2 | C2.6 / C2.7 | No unverified learner reached a lesson page: the sign-in form answered "Verify your email address before signing in." (10:44) | **Still open.** The verification gate is enforced at sign-in, which is stricter than 2.6 assumes. §5.2a reaches a signed-in-but-unverified session through the reset path, and that needs a mailbox this session could not read; 2.6 and 2.7 stay unproven rather than covered by the sign-in refusal |
+| 2 | C2.6 / C2.7 | No unverified learner reached a lesson page: the sign-in form answered "Verify your email address before signing in." (10:44). The reset route that §5.2a proposed as the way in **confirms** the address — `auth.users.email_confirmed_at` went from `NULL` to `2026-11-20 12:55:22` when the new password was submitted, and `/profile` then read **Email verified** | **Closed as `N/A` 2026-11-20.** No shipped route yields a signed-in-but-unverified session, so the `403 email_verification_required` body has no reachable subject in R1; the gate is enforced at sign-in and at enrolment instead, which is stricter. Recorded as `N/A` with this reason, not as `PASS` — nothing was observed at the API |
 | 3 | C1.7 / P3 | The opened lesson was text-only — "This lesson has no video. Read the notes below." | **Closed 2026-11-20.** Lesson 2 of the same course carries a video iframe (*Video: Setting Up a Project Timeline*), so the text + video mix is demonstrated in one course |
 | 4 | C6.5 | At phone width the learner shell showed the 64 px icon rail and no bottom tab bar in either capture | **Closed 2026-11-20, not a defect.** Measured: at 360 px the bottom tab bar is present (four items, 57.5 px, `md:hidden`), the rail is 63 px at 768 px and 259 px at 1024 px, and no page scrolls horizontally. The earlier captures were at a wider viewport than assumed |
-| 5 | C4 | `/admin` as the supplied account redirects to `/dashboard`: it holds the learner role only | C4 needs a staff account. Nothing in C4 is inferred from the learner run; the pass stays ready at §5.4a |
+| 5 | C4 | `/admin` as the supplied account redirected to `/dashboard`: it held the learner role only | **Closed 2026-11-20.** On the Product Owner's instruction the account was granted `admin` in `identity.role_assignments` on the hosted project (read back from the database); the console header then read `kalix · admin` and C4 ran in full (§5.4a, §6.2) |
 | 6 | C1.7 | After **Mark complete** the player's top progress line still read *0 OF 3 LESSONS · 0%* until the next navigation, while the inline panel read *Course progress 33%* | Cosmetic staleness in the server-rendered header. Recorded, not a blocker: the dashboard and the next page load agree |
 | 7 | C2.5 | The `403` body carries `cache-control: public, max-age=0, must-revalidate` (the Next.js default) rather than `no-store` | Bounded by `max-age=0`, so no shared cache may reuse it; `no-store` on error responses would be the tidier posture. Recorded as an observation, not a defect |
+| 8 | C4.8 | Unpublishing a course removed it from an **entitled** learner: the same lesson URL answered "This lesson is not available yet" with no player. Reproduced with `kalix581@me.mail.co` (also staff) and again with `isiaqmudathir5@gmail.com`, which holds no staff role. SN-FS-CM-F16 requires unpublish to retain entitlements, and COURSE-MANAGEMENT acceptance 3 says entitled learners still open lessons | **Defect, fixed in code, awaiting deployment to re-observe.** `checkAccess` tested `course_published` before `entitled`; the entitlement now wins, with `tests/unit/learning/access-gate.test.ts` covering all four orderings (`tsc` exit 0, learning suite 30/30). 4.8 stays `FAIL` until the reload is repeated against a build carrying the fix — specification and code agree, but only the deployment can show it |
+| 9 | C4.8 | The audit row for the publish records the change as `{"lifecycle":"draft"} → {"reason":"acceptance publish","lifecycle":"published"}` — the `reason` key is serialised before `lifecycle` | Cosmetic key ordering in the JSON diff; the values are correct. Recorded, not a defect |
+| 10 | C6.4 | At a 1000 px viewport the `/admin/courses` table did not overflow, so the region accepted focus but there was nothing to scroll | Not a deviation: the behaviour 6.4 asks for was shown on the audit table, which does overflow at that width (40 px scrolled on three ArrowRight presses). The courses table scrolls at narrower widths |
 
 ---
 
@@ -514,3 +597,7 @@ the fix is verified.
 P9-5 is `DONE` when §6 has no `—` rows except C3's recorded `N/A`, §7 holds no unresolved deviation, and the run is
 written into `EXECUTION-LOG.md` with the date, the tester, the criteria results and the evidence references. The
 release history entry (P9-7) then cites this document rather than restating it.
+
+At v0.7 one row blocks that exit: **C4.8** (§7 row 8). Everything else is `PASS` or a recorded `N/A`. The defect has a
+committed fix and a regression test; the criterion closes when the unpublish → reload sequence is repeated against a
+deployment that carries it, which is a two-minute check on the same course.

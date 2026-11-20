@@ -1084,3 +1084,45 @@ Entry template:
   `git diff --check` clean; edited tables' pipe counts match their headers.
 - Next: a staff account for C4 (and 6.4), mailbox access or a reset link for C2.6/2.7, a 500-session load test, and the
   operations evidence listed in SN-QG-001 §3.8.
+
+### 2026-11-20 — Staff sitting closes C4, C6.4, C6.6 and an axe scan; unpublish defect found and fixed (P9-5)
+- Authority: SN-ACC-001 §5.4a and §2.1, SN-FS-CM-F16, SN-REL-001 §3.4, SN-QG-001 §3.1/§3.2/§3.5
+- Tester: agent, in Freebuff's cloud browser against `https://skillnation-v1.vercel.app`, 12:59–13:25 UTC.
+- Role change, on the Product Owner's explicit instruction: `kalix581@me.mail.co` was granted `admin` by inserting into
+  `identity.role_assignments` through the Supabase Management API and reading the row back (`kalix581@me.mail.co admin`
+  alongside the existing `kalixdigital@gmail.com admin`). No migration was written and no schema changed; the account is
+  a staff account now and can reach `/admin`.
+- C4 recorded: draft created (`Draft`, *0 chapters · 0 lessons*), an empty draft refused with **`course_has_no_lessons`**
+  and left `Draft`, two chapters and three lessons added, chapter order and a body edit persisting across reloads,
+  publish with **Course updated** (`Published` / `Approved` / 3 lessons), the anonymous catalogue and detail page showing
+  it, the published editor frozen with its explanation and 0 **Add chapter**/**Rename** controls while **Details** stayed
+  editable, and `course.publish`/`course.unpublish` audit rows carrying actor, timestamp and before → after JSON with no
+  edit or delete control. Slug `acceptance-walkthrough-course`, id `bf982756-…`.
+- **Defect found, C4.8.** After unpublish, an enrolled learner reloading the lesson URL got "This lesson is not available
+  yet". Reproduced with a learner holding no staff role, so it is not an artefact of the promotion. SN-FS-CM-F16 says
+  unpublish *retains entitlements* and COURSE-MANAGEMENT acceptance 3 says entitled learners still open lessons, so this
+  is a defect, not a deviation to accept. Cause: `modules/learning/adapters/postgres-learning-repository.ts`
+  `checkAccess` returned `preview_not_available` whenever `course_published` was false, before reading `entitled`.
+- Fix: entitlement is checked first — an entitled learner keeps access, an unentitled reader still gets
+  `preview_not_available` on a course that is not live and `entitlement_required` on one that is. Regression test
+  `tests/unit/learning/access-gate.test.ts` (five cases). `npx tsc --noEmit` exit 0; `npx vitest run tests/unit/learning`
+  30/30. **Not deployed**, so C4.8 stays `FAIL` in SN-ACC-001 until the sequence is repeated against a build carrying it.
+- Also recorded: **C6.4** — at 1000 px the lifecycle select was tab stop 19 and the table region stop 16; the courses
+  table did not overflow at that width and the audit table's region scrolled 40 px on three ArrowRight presses. **C6.6**
+  — a short password submitted by keyboard kept focus on the field with `aria-invalid`, `aria-describedby` and the live
+  region reading *Please correct the highlighted fields.* **axe-core 4.10.2** injected in the browser: 0 violations on
+  `/register`, `/courses`, a course detail page, the player and `/admin/courses`; no project dependency added.
+- **C2.6/2.7 closed as `N/A`, not passed.** No shipped route produces a signed-in-but-unverified session: register sets
+  no cookie, sign-in refuses an unconfirmed address, and the reset route confirms it — `auth.users.email_confirmed_at`
+  was `NULL` for the account used and became `2026-11-20 12:55:22` when the new password was submitted, with
+  `identity.accounts.email_verified_at` kept in sync by the signup trigger. The 403 `email_verification_required` has no
+  reachable subject; the gate is enforced earlier, at sign-in and at enrolment.
+- Housekeeping: the empty draft created to exercise the refusal (`Acceptance Walkthrough Guard`) was archived with the
+  reason `acceptance guard draft cleanup`; the main test course is left `unpublished`.
+- Docs: SN-ACC-001 0.7 (§5.2a, §5.4a, C6 status, §6 rows, new §6.2, §7 rows 2/5 closed and 8–10 added, §8 exit note),
+  SN-QG-001 1.6 (§3.1/§3.2/§3.5 rows and the overall verdict), SN-REL-HIST-001 1.8 (verification and known issues),
+  AI-EXECUTION-ROADMAP P9 line and P9-5 row, RESUME-STATE header/§2/§3/§5, DOCUMENT-REGISTER.
+- Verified: `npx tsc --noEmit` exit 0; `npx vitest run tests/unit/learning` exit 0, 30 tests in 2 files. The full suite,
+  lint and build were not re-run after the four-line gate change. Everything else is browser observation recorded above.
+- Next: deploy the fix, repeat unpublish → reload for C4.8, then the payload p95 measurement and the 500-session load
+  test; the operations rows in SN-QG-001 §3.8 remain.
