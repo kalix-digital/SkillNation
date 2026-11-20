@@ -1187,3 +1187,30 @@ Entry template:
   confirmed live by polling until `server-timing` appeared, then read from 20 authenticated responses in the browser.
 - Next: reduce the payload's database round trips and colocate the connection; then re-measure p95 against 300 ms, and run
   the 500-session load test.
+
+### 2026-11-20 — Payload colocated and collapsed: p95 1 992 ms → 127.5 ms, C7 `PASS`, P9-5 `DONE` (P9-5)
+- Authority: SN-QG-001 §3.4, SN-REL-001 §3.7
+- Diagnosis first: the project lives in **eu-west-1** while the functions ran in **iad1** (`x-vercel-id:
+  sfo1::iad1::…`), so every statement paid ~110 ms of round trip, and the payload path spent about fourteen of them —
+  each `readAs` alone spends three (`begin`, `set local role`, `set_config`) before its own query, and the payload made
+  four statements.
+- Change, `0070bec`: (1) the lesson, its reading order and the caller's progress now come back in **one statement**
+  (CTE `target` + `nav` + a left join on `enrolment.lesson_progress`), replacing three queries; (2) `vercel.json` asks
+  for `regions: ["dub1"]`, the database's region. Vercel honoured it — the header moved to `sfo1::dub1::…`.
+- Measured after, same account and same 20 sequential authenticated reads: **p50 108.4 ms, p95 127.5 ms, max 130.7 ms**,
+  min 92.5 ms, all `200`; client p95 245 ms. Target ≤ 300 ms → **PASS** (2.4× headroom), against 1 992 ms before.
+  Rungs (median of five): malformed `404` 976 → **68.4 ms**, unknown `404` 1 474 → **82.8 ms**, full `200` 1 794 →
+  **53 ms** (max 117.9 ms).
+- Correctness checked, not assumed: the page still renders *Defining Project Scope* with its curriculum, the payload
+  carries `nextLessonId: 9c5a529b-…`, `completed: true` and `positionSeconds: 0`, and the header reads *3 OF 3 LESSONS
+  · 100%* — the collapsed query returns the same shape the player used before.
+- Verdict change: **C7 `PASS`**, so every walkthrough criterion is now `PASS` or a recorded `N/A` and **P9-5 is `DONE`**.
+  The release gate is *still not passed* — the 500-session load test, bundle inspection, SN-RTM-001, SN-CR-005 and the
+  §3.6 operations rows are its own rows, not walkthrough criteria, and they stay open.
+- Docs: SN-ACC-001 0.10 (status, C7 section, §6 C7 row, §6.3 "after" table, §8 exit), SN-QG-001 1.9 (§3.4 row, overall
+  verdict), SN-REL-HIST-001 1.11 (verification, known issues), AI-EXECUTION-ROADMAP P9 line + P9-5 row (both `DONE`),
+  RESUME-STATE header/§2/§3/§5, DOCUMENT-REGISTER.
+- Verified: `npx tsc --noEmit` exit 0, `npx vitest run` exit 0 (17 files, 232 tests) before the push; the deployment was
+  confirmed by polling `x-vercel-id` until `dub1` appeared, then measured in a signed-in browser context.
+- Next: the gate rows — a 500-session load test, a client-bundle secret inspection, SN-RTM-001, SN-CR-005 and the §3.6
+  operations evidence.

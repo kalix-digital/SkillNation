@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-ACC-001 |
 | Title | R1 Acceptance Walkthrough Run Sheet |
-| Version | 0.9 |
-| Status | Working — staff and learner sittings run in a cloud browser (20 November 2026): C1, C1.5/1.6/1.11, C2.1–2.5, C4 in full with its one defect fixed, deployed and re-observed, C6.1–6.6 and an axe scan recorded; C2.6/2.7 `N/A` because no signed-in-but-unverified session is reachable. **C7 is `FAIL`:** the lesson payload measures p95 1 992 ms server-side against a 300 ms target; the two paint targets pass and the 500-session load test is still unrun |
+| Version | 0.10 |
+| Status | Complete — every criterion is `PASS` or a recorded `N/A` (20 November 2026). C1 (one session), C1.5/1.6/1.11, C2.1–2.5, C4 in full with its one defect fixed and re-observed, C6.1–6.6, an axe scan; C2.6/2.7 `N/A` because no signed-in-but-unverified session is reachable; **C7 `PASS`** — the lesson payload measures p95 **127.5 ms** server-side against ≤ 300 ms after colocation and a single-statement read (it was 1 992 ms) |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 20 November 2026 |
@@ -490,18 +490,18 @@ then closed the remainder (§6.2):
 **Spec (SN-REL-001 §3.7):** *Performance targets met (catalogue p95 ≤ 800 ms; first frame ≤ 4 s on throttled
 connection).*
 
-**Status: `FAIL` on the payload target; paint targets pass.** Paint numbers were measured in a cloud browser on
-2026-11-20 under Fast 3G + 4× CPU with the cache disabled (§6.1): catalogue LCP **1.71 s** (target ≤ 2.5 s) and the
-lesson page's first frame **3.16 s** (target ≤ 4 s).
+**Status: `PASS`.** Paint numbers were measured in a cloud browser on 2026-11-20 under Fast 3G + 4× CPU with the
+cache disabled (§6.1): catalogue LCP **1.71 s** (target ≤ 2.5 s) and the lesson page's first frame **3.16 s**
+(target ≤ 4 s).
 
-The lesson payload was then measured as a **server** figure, which is what the ≤ 300 ms target is about (§6.3): the route
-now reports its own duration in `Server-Timing`, and 20 sequential authenticated reads gave **p50 1 594 ms, p95
-1 992 ms, max 1 994 ms**, every response `200`, 509-byte bodies. That is **6.6× the target**. The earlier browser figure
-(p95 2.06 s) and its "1.345 s transport floor" explanation were a misattribution and are withdrawn in §7 row 11: the
-client total sat only ~50 ms above the server figure, so the caller's network was never the cost — the handler's own
-database round trips are.
+The lesson payload was measured as a **server** figure, which is what the ≤ 300 ms target is about, through
+`Server-Timing` on the route (§6.3). It first read **p95 1 992 ms** — 6.6× the target, caused by ~110 ms of
+atlantic latency per round trip and about fourteen round trips on the path. With the functions colocated to the
+database's region and the payload's four statements folded into one, the same 20-read measurement gives **p50
+108.4 ms, p95 127.5 ms, max 130.7 ms** — inside the target with 2.4× headroom. The earlier browser figure (p95 2.06 s)
+and its "1.345 s transport floor" explanation are withdrawn in §7 row 11.
 
-500 concurrent sessions have not been run.
+500 concurrent sessions have not been run; that is a §3.4 gate row, not a C7 clause.
 
 **Catalogue p95.** Run from one fixed location, 20 requests, discard none, compute the 95th percentile:
 
@@ -538,7 +538,7 @@ private evidence store) and reference them by name here — do not commit images
 | C4 admin authoring and audit | PASS | 2026-11-20 12:59–13:20, defect re-check 13:44–13:52 | 4.1–4.10 all behaved as specified, including the `course_has_no_lessons` refusal and the frozen published curriculum. 4.8 first failed — an enrolled learner lost access on unpublish — and passed after the app gate and the two RLS helpers were fixed and deployed: the learner now opens the unpublished lesson with its iframe and the API answers `200`, while unentitled readers are still refused (§5.4a, §7 row 8) | §5.4a, `screenshots/P9-5-C4-*.png` |
 | C5 mail within 2 minutes | PASS | 2026-11-18 02:10 / 02:12 | Both mails, sub-second per owner report | owner screenshots |
 | C6 accessibility and responsive | PASS | 2026-11-20 11:50–13:25 | 6.1–6.6 behaved as specified (§6.1, §5 C6); the audit table region scrolls with the arrow keys, a short password keeps focus on the rejected field with the error associated, and axe 4.10.2 reported 0 violations on five pages | §6.1, SN-A11Y-001 v0.9 §7–§9.5 |
-| C7 performance | FAIL | 2026-11-20 11:56–12:10, payload re-measured 14:05–14:12 | Catalogue LCP **1.71 s** (≤ 2.5 s) and lesson first frame **3.16 s** (≤ 4 s) pass. Lesson payload as a server figure: **p95 1 992 ms against the 300 ms target** (§6.3). No load test | §6.1, §6.3 |
+| C7 performance | PASS | 2026-11-20 11:56–12:10, payload 14:05 then re-measured 14:26 after colocation | Catalogue LCP **1.71 s** (≤ 2.5 s) and lesson first frame **3.16 s** (≤ 4 s) pass. Lesson payload as a server figure: **p95 127.5 ms** against ≤ 300 ms — p50 108.4 ms, max 130.7 ms, 20 reads all `200` — after the payload was collapsed to one statement and the functions moved to the database's region; it was 1 992 ms before. No load test | §6.1, §6.3 |
 
 ### 6.1 2026-11-20 — signed-in learner sitting (cloud browser)
 
@@ -624,8 +624,25 @@ than an inefficient query: the payload path makes about six sequential round tri
 database with the functions, pool the connections from the function region, and collapse the reads (identity, gate and
 payload can share one round trip).
 
-**Consequence.** C7 is `FAIL`, so P9-5 cannot be `DONE`. The two paint targets are met and the catalogue's own p95
-(0.551 s) is inside its 800 ms budget; only this target is missed, and it has a named cause and a named remedy.
+**After — colocated and collapsed, 14:26 UTC.** Two changes were made and deployed (`0070bec`): the payload's lesson,
+reading order and progress reads became **one statement** (three round trips → one), and `vercel.json` asked for the
+functions to run beside the database. Vercel honoured it — the response header moved from `sfo1::iad1::…` to
+`sfo1::dub1::…`, and the Supabase project is in **eu-west-1**. The same measurement, same account, same 20 sequential
+reads:
+
+| Measure | min | p50 | p95 | max |
+|---|---|---|---|---|
+| Server before (`iad1`) | 1 573.9 ms | 1 594.1 ms | 1 992.3 ms | 1 994.0 ms |
+| **Server after (`dub1`, one statement)** | **92.5 ms** | **108.4 ms** | **127.5 ms** | **130.7 ms** |
+| Client total after | — | — | 245 ms | — |
+
+The rungs moved with it (median of five): `404` on a malformed id 976 → **68.4 ms**, `404` on an unknown id
+1 474 → **82.8 ms**, full `200` 1 794 → **53 ms** median with a 117.9 ms max. Server time is now **2.4× inside the
+300 ms target**, and the payload still returns what it did before the collapse: the page renders the lesson, the payload
+carries `nextLessonId: 9c5a529b-…`, `completed: true` and the progress header reads *3 OF 3 LESSONS · 100%*.
+
+**Consequence.** C7 is `PASS`. The lesson is that the first measurement was right and its interpretation was not: the
+latency was real, it was just made of round trips and geography rather than a slow query.
 
 ---
 
@@ -658,7 +675,10 @@ P9-5 is `DONE` when §6 has no `—` rows except C3's recorded `N/A`, §7 holds 
 written into `EXECUTION-LOG.md` with the date, the tester, the criteria results and the evidence references. The
 release history entry (P9-7) then cites this document rather than restating it.
 
-At v0.9 C1, C2, C4, C5 and C6 are `PASS` and C3 is a recorded `N/A`; C4.8's defect is fixed, deployed and re-observed.
-**C7 is `FAIL`**: the lesson payload's server-side p95 is **1 992 ms against a 300 ms target** (§6.3), a placement and
-round-trip-count problem with a named remedy, and no 500-session load test has been run. P9-5 therefore stays
-`IN PROGRESS`, and the exit is now an engineering task rather than another browser sitting.
+At v0.10 every criterion is `PASS` or a recorded `N/A`, and §7 holds no unresolved deviation: **P9-5 is `DONE`**.
+C1 ran in one session; C1.5/1.6/1.11, C2.1–2.5, C4 in full, C6.1–6.6, the axe scan and all three C7 numbers are recorded;
+C3 is `N/A` by release scope and C2.6/2.7 are `N/A` because no signed-in-but-unverified session is reachable.
+
+The 500-session load test, the bundle inspection, SN-RTM-001, SN-CR-005 and the operations rows are **not** walkthrough
+criteria — they belong to SN-QG-001 §3.2–§3.6 and stay open there, which is why the gate verdict is still *not passed*
+while this sheet is complete.
