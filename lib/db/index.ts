@@ -79,8 +79,13 @@ export function getPool(): Pool {
   if (!pool) {
     pool = new Pool({
       ...poolConfig(connectionString()),
-      max: 5,
-      idleTimeoutMillis: 10_000,
+      // One connection per serverless instance: Vercel scales horizontally, so a larger pool
+      // multiplies into an explosion of connections to the Supabase pooler under load and trips
+      // its client limit (the source of the 500s above ~60 concurrent). Serialising DB access
+      // per instance keeps the connection count proportional to instance count, not to
+      // (instance count x pool size).
+      max: 1,
+      idleTimeoutMillis: 5_000,
       // Bound the wait for a connection so a saturated pool fails fast and predictably
       // instead of holding a request open until the platform's function timeout.
       connectionTimeoutMillis: 8_000,
