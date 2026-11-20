@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-ACC-001 |
 | Title | R1 Acceptance Walkthrough Run Sheet |
-| Version | 0.3 |
-| Status | Working — walkthrough in progress (C1 completion and C2 refusals recorded; C4 capture pass prepared, 20 November 2026) |
+| Version | 0.4 |
+| Status | Working — walkthrough in progress (C1 completion and C2 refusals recorded; C4 and C2.5/2.7 capture passes prepared, 20 November 2026) |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 20 November 2026 |
@@ -143,8 +143,9 @@ mailbox; verifying it is enough — do not enrol it).
 curl -i -s "https://skillnation-v1.vercel.app/api/v1/learn/<courseId>/lessons/<lessonId>" | head -30
 ```
 
-For an authenticated call, copy the request as cURL from the browser's Network panel (DevTools → the payload request →
-right-click → Copy → Copy as cURL) so the session cookie travels with it, then read the status and `error.code`.
+For an authenticated call there is **no payload request in the Network panel to copy** — the player's read is
+server-rendered, and its client fetches only fire for an entitled learner. §5.2a gives the two routes that do carry a
+session, with the exact status and body each must produce.
 
 **Capture:** the status line and error body for 2.2, 2.5 and 2.7; screenshots for 2.1, 2.4, 2.6 and 2.8.
 
@@ -159,6 +160,103 @@ learner rendered the body with the full curriculum at 10:03, which is the positi
 captured** (an authenticated request needs the browser's copied cURL). **2.6's page state was not reached:** sign-in
 itself refused the unverified address with "Verify your email address before signing in." at 10:44, so the gate is
 enforced one step earlier than this run sheet assumes (§7).
+
+#### 5.2a Capture pass — the two authenticated refusals (2.5 and 2.7)
+
+Written 2026-11-20. Both remaining steps need a request that carries a session cookie, and neither is observable on the
+rendered page: `/learn/<courseId>/<lessonId>` calls `getLesson` **on the server** and renders the refusal as a page, so
+a correct gate page would not prove the API refuses. The status and the body are the evidence.
+
+**No payload request to copy.** The page's own read never appears in the Network panel, and the player's client
+fetches (`/position`, `/complete`) only run for an entitled learner — neither account here is entitled. Two routes do
+produce the authenticated call:
+
+| Route | What you do | What you get |
+|---|---|---|
+| **A — console fetch** (use for the recorded frames) | Open DevTools → Console **on the deployment origin** with the account signed in, paste the one-liner below | `403` and the exact body printed in the console; the `sn_session` cookie never leaves the browser |
+| **B — copied cURL** (only when a shell line is wanted for the log) | Network → reload the lesson page → right-click the **document** request for `lessons/<lessonId>` (type `document`) → **Copy as cURL** → replace only the URL at the end with the payload API path → run | The same status and body in the terminal, plus a line for the log |
+
+Route A, verbatim with the ids substituted:
+
+```js
+await fetch('/api/v1/learn/<courseId>/lessons/<lessonId>').then(async (r) => [r.status, await r.text()])
+```
+
+`sn_session` is HttpOnly and SameSite=Lax, so a same-origin `fetch` from the console sends it without exposing it —
+that is why route A is preferred. Route B's paste contains the cookie in a `-H 'cookie: sn_session=…'` header, and that
+value is a **live 30-day session credential**: do not keep the pasted line, do not let it into a screenshot, a doc, a
+commit or this chat. If route B is used, read the status, then delete the line; for a kept artefact, re-type it with
+the value replaced by `$SN_COOKIE` after loading it invisibly with `read -rs SN_COOKIE`.
+
+**The cookie rotates.** `getActor` refreshes the session on every authenticated request and cannot write a new cookie
+from a read path, so a copied cookie can already be spent when curl reaches it, and the browser tab may need signing in
+again afterwards. Route B: run it within a few seconds of the copy, and treat a `401` as *cookie spent*, not as a
+finding — copy again. Route A has no such window.
+
+**2.5 — verified learner, no entitlement.**
+
+1. Private window; sign in as the second mailbox's account: verified, enrolled in nothing (`/dashboard` lists no course).
+2. Open `/learn/<courseId>/<lessonId>` for a **real lesson in a published course** — the gate page reads "This lesson is
+   part of the course" (already captured at 10:27).
+3. Console → route A; note the clock time.
+4. The console must print, values as given:
+
+```
+403 {"error":{"code":"entitlement_required","message":"You do not have access to this lesson.","fields":{},"correlationId":"<uuid>"}}
+```
+
+5. Frame `P9-5-C2-05-entitlement-403`: the console output and the lesson URL in one frame.
+
+**2.7 — unverified account.** The session is the hard part, and it is why this step is still open.
+`POST /api/v1/auth/register` answers `201 {"data":{"status":"verification_sent"}}` and sets **no** cookie, and sign-in
+refuses an unconfirmed address ("Verify your email address before signing in.", observed 10:44). One shipped route
+does yield a signed-in-but-unverified session: the **reset** path, which exchanges a recovery token for a session
+cookie and never touches `email_confirmed_at`.
+
+1. Register the third address at `/register`; do **not** open the verification mail.
+2. `/forgot-password` → the address → **Send reset link**.
+3. Open the recovery mail → `/reset-password?token_hash=…&type=recovery` → new password → **Set new password** →
+   "Your password has been updated and you are signed in."
+4. `/profile` must read **Email not verified** — frame `P9-5-C2-07-unverified-session`. Without this frame the 403 below
+   proves nothing: a verified session could never answer `email_verification_required`.
+5. Open `/learn/<courseId>/<lessonId>`: "Verify your email to start learning", the resend control, and no lesson body —
+   frame `P9-5-C2-07-page` (this is 2.6's observation, reached for the first time).
+6. Console → route A, same ids. Must print:
+
+```
+403 {"error":{"code":"email_verification_required","message":"Verify your email address to open lessons.","fields":{},"correlationId":"<uuid>"}}
+```
+
+7. Frame `P9-5-C2-07-verification-403`: the console output and the URL in one frame.
+
+If no reset mail arrives, or `/profile` reads **Email verified**, this route is unavailable: stop, record 2.7 as **not
+captured** with the step that failed, and leave §7 row 2 open. Do not substitute the sign-in refusal for the API
+refusal, and do not mark 2.7 `PASS` on the guard in `app/api/v1/learn/[courseId]/lessons/[lessonId]/route.ts` — code is
+what should happen, not what was observed.
+
+**What each body must show.** `403` on the status line; `code` exactly `entitlement_required` for 2.5 and
+`email_verification_required` for 2.7; the `message` quoted above; `fields` an empty object; `correlationId` a fresh
+UUID (it changes on every call, so it identifies the response, not the request). The envelope comes from
+`lib/http/response.ts` `fail()` and carries no `Cache-Control`; JSON key order may differ if the body is re-serialised,
+the values may not.
+
+| What you see | What it means | Record as |
+|---|---|---|
+| `200` with `{"data":{…}}` | the gate did not hold; the body is the lesson | `FAIL` — release blocker (SN-SEC-012) |
+| `401 unauthenticated` | no session travelled: signed out, or (route B) a spent cookie | not a result — repeat |
+| `404 lesson_not_found` | wrong id pair, or the lesson is unpublished | not a result — use a real lesson of a published course |
+| `403 preview_not_available` | the course is not published (for example after C4-12) | not a result — use a published course |
+| `403 forbidden` | cross-origin request; only the POST routes check origin, so a GET should never answer this | record verbatim in §7 |
+| `429 rate_limited` | 240 payload reads a minute per user | wait, then repeat |
+
+A `404` from an authenticated call is correct behaviour, not a gate failure: `checkAccess` returns `lesson_not_found`
+when the gate has no row, whereas 2.3's `401` comes from the identity check that runs before it. Do not count one as the
+other.
+
+**Afterwards.** Fill §6's C2 row from these three or four frames, paste the two bodies into `EXECUTION-LOG` with the
+clock times, and name any mismatch verbatim in §7 rather than smoothing it over.
+
+**Current status:** **not performed** against the deployment. Capture pass prepared 2026-11-20.
 
 ---
 
@@ -326,7 +424,7 @@ private evidence store) and reference them by name here — do not commit images
 |---|---|---|---|---|
 | C1 register → verify | PASS | 2026-11-18 02:10 | Confirmation mail, `/verify`, signed in | owner screenshot |
 | C1 enrol → complete | PARTIAL | 2026-11-20 10:03–10:05 | Lesson **Completed**, first curriculum row ✓; dashboard *3 of 3 lessons, 100%*, **Completed** + **Review course**. 1.5/1.6/1.11 and the one-session property not shown | owner screenshots, six attached 2026-11-20 |
-| C2 gating | PARTIAL | 2026-11-20 10:06–10:27 | 2.1 `/login?next=…`; 2.2/2.3 `401 unauthenticated` for real and fabricated ids; 2.4 un-enrolled gate; 2.8 enrolled positive control. 2.5–2.7 not captured | owner screenshots, six attached 2026-11-20 |
+| C2 gating | PARTIAL | 2026-11-20 10:06–10:27 | 2.1 `/login?next=…`; 2.2/2.3 `401 unauthenticated` for real and fabricated ids; 2.4 un-enrolled gate; 2.8 enrolled positive control. 2.5–2.7 not captured — pass ready (§5.2a) | owner screenshots, six attached 2026-11-20 |
 | C3 signed URLs | N/A — no signed media in R1 (P4-5/P4-6 deferred) | — | — | roadmap P4-5, P4-6 |
 | C4 admin authoring and audit | NOT RUN — capture pass ready (§5.4a) | — | — | 15 frames, `P9-5-C4-01`…`C4-15` |
 | C5 mail within 2 minutes | PASS | 2026-11-18 02:10 / 02:12 | Both mails, sub-second per owner report | owner screenshots |
@@ -344,7 +442,7 @@ the fix is verified.
 | # | Criterion | Deviation observed | Decision |
 |---|---|---|---|
 | 1 | C1 | The completion screenshots come from a signed-in learner, but the register/verify legs were the 2026-11-18 account; the run was not one session | The enrol → complete leg is accepted as observed from the learner's own dashboard; the "in one session" wording stays **unproven**. Repeat 1.1–1.11 once in a single private window before P9-5 is `DONE` |
-| 2 | C2.6 / C2.7 | No unverified learner reached a lesson page: the sign-in form answered "Verify your email address before signing in." (10:44) | The verification gate is enforced at sign-in, which is stricter than 2.6 assumes. Record 2.6 as covered by that refusal only after deciding that reading; 2.7's `email_verification_required` is still unproven |
+| 2 | C2.6 / C2.7 | No unverified learner reached a lesson page: the sign-in form answered "Verify your email address before signing in." (10:44) | The verification gate is enforced at sign-in, which is stricter than 2.6 assumes. §5.2a reaches a signed-in-but-unverified session through the reset path; if that route is unavailable, 2.6 and 2.7 stay unproven rather than covered by the sign-in refusal |
 | 3 | C1.7 / P3 | The opened lesson is text-only — "This lesson has no video. Read the notes below." | P3's "one text and one video lesson" is unproven per course; open a video lesson and record it |
 | 4 | C6.5 | At phone width the learner shell showed the 64 px icon rail and no bottom tab bar in either capture | Not a verdict: the captures are phone screenshots, so the viewport is inferred. Confirm at 360 px with the browser's ruler before recording a defect |
 

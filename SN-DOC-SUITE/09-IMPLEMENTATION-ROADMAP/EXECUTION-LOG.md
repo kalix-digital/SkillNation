@@ -1004,3 +1004,35 @@ Entry template:
 - Docs: SN-ACC-001 0.3, DOCUMENT-REGISTER, RESUME-STATE §2 row 7 pointer.
 - Next: run §5.4a at `/admin` and fill §6/§7 from its frames; for 4.8's second half, C2.5/C2.7 need an authenticated
   cURL copied from the browser's Network panel.
+
+### 2026-11-20 — C2.5/2.7 authenticated-capture pass written (P9-5)
+- Authority: SN-REL-001 §3.2, SN-ACC-001 §5 (C2)
+- Change: SN-ACC-001 goes to 0.4 with §5.2a, a capture pass for the two C2 steps that need a session. §5's command
+  note and §7 row 2 now point at it, and §6's C2 row says the pass is ready so the gap stays visible.
+- Corrected a wrong assumption in the run sheet: **there is no payload request in the Network panel to copy.** The
+  lesson page calls `getLesson` on the server and renders the refusal as a page
+  (`app/(learner)/learn/[courseId]/[lessonId]/page.tsx:78-89`), and the player's client fetches (`/position`,
+  `/complete`) only fire for an entitled learner — so a copied cURL of the read does not exist for either account.
+  §5.2a therefore prefers a console `fetch('/api/v1/learn/…/lessons/…')` on the deployment origin, which sends the
+  HttpOnly `sn_session` cookie same-origin without exposing it, and keeps the copy-as-cURL route only as an option that
+  copies the **document** request and swaps the URL, with the cookie treated as a live credential and the rotation
+  caveat spelled out (`getActor` refreshes on every request and cannot re-set the cookie, so a copied cookie can be
+  spent and a `401` there is a repeat, not a finding).
+- 2.7's session problem is now written down with the source behind it: `POST /api/v1/auth/register` answers `201
+  {"data":{"status":"verification_sent"}}` and sets no cookie (`app/api/v1/auth/register/route.ts:70-73`), and sign-in
+  answers `email_not_confirmed` → 403 "Verify your email address before signing in." (`lib/auth/supabase.ts:50-54`). The
+  only shipped route to a signed-in-but-unverified session is the reset path:
+  `POST /api/v1/auth/reset-password` sets a session cookie from a recovery token and never touches
+  `email_confirmed_at` (`app/api/v1/auth/reset-password/route.ts:39-50`). §5.2a requires `/profile` to read **Email not
+  verified** before the 403 counts, so a stale verified session cannot be passed off as the gate working.
+- Expected bodies, taken from `lib/http/response.ts` `fail()` and the lesson route: `403
+  {"error":{"code":"entitlement_required","message":"You do not have access to this lesson.","fields":{},"correlationId":"<uuid>"}}`
+  and the same envelope with `email_verification_required` / "Verify your email address to open lessons.". The pass also
+  tabulates what every other answer means — `200` is a release blocker, `401`/`404`/`403 preview_not_available`/`429` are
+  not results, and an authenticated `404` for a fabricated id is correct because `checkAccess` returns
+  `lesson_not_found` when the gate has no row.
+- Verified: every command, label and body traced to the files named above. Nothing was executed — no browser, no staff
+  or learner session, no credentials from this shell — so no C2 step is claimed. `git diff --check` clean; the new
+  tables' pipe counts match their headers.
+- Docs: SN-ACC-001 0.4, DOCUMENT-REGISTER, RESUME-STATE header and §2 row 7.
+- Next: run §5.4a at `/admin`, then §5.2a for 2.5/2.7, then fill §6/§7 from both sets of frames.
