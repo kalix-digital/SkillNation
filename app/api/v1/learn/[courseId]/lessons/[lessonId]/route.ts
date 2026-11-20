@@ -56,7 +56,13 @@ export async function GET(
     }
 
     return timed(ok(result.payload));
-  } catch {
-    return timed(serverError());
+  } catch (error) {
+    console.error('[lesson] unhandled:', error instanceof Error ? `${error.name}: ${error.message}` : error);
+    const response = timed(serverError());
+    response.headers.set(
+      'X-Diag-Err',
+      encodeURIComponent(error instanceof Error ? `${error.name}:${(error as { code?: string }).code ?? ''}:${error.message.slice(0, 120)}` : String(error).slice(0, 120)),
+    );
+    return response;
   }
 }
