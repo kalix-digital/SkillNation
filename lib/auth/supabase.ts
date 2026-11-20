@@ -10,6 +10,7 @@ export type AuthSession = {
   refreshToken: string;
   expiresIn: number;
   userId: string;
+  email: string;
 };
 
 export type AuthFailure = { status: number; code: string; message: string };
@@ -74,22 +75,40 @@ function failure(status: number, payload: SupabasePayload): AuthFailure {
 
 async function post(path: string, body: unknown, accessToken?: string): Promise<AuthResult<SupabasePayload>> {
   const { url, anonKey } = config();
-  const response = await fetch(`${url}/auth/v1/${path}`, {
-    method: 'POST',
-    headers: {
-      apikey: anonKey,
-      Authorization: `Bearer ${accessToken ?? anonKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(body),
-    cache: 'no-store',
-  });
+  const doFetch = async (): Promise<AuthResult<SupabasePayload>> => {
+    const response = await fetch(`${url}/auth/v1/${path}`, {
+      method: 'POST',
+      headers: {
+        apikey: anonKey,
+        Authorization: `Bearer ${accessToken ?? anonKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(10_000),
+    });
+    const payload = (await response.json().catch(() => ({}))) as SupabasePayload;
+    if (!response.ok) {
+      return { ok: false, error: failure(response.status, payload) };
+    }
+    return { ok: true, value: payload };
+  };
 
-  const payload = (await response.json().catch(() => ({}))) as SupabasePayload;
-  if (!response.ok) {
-    return { ok: false, error: failure(response.status, payload) };
+  // A thrown fetch is a transport failure (provider dropped the connection under load), not an
+  // authentication refusal. Retry once so a single dropped connection does not become a 500;
+  // a non-2xx response is returned as-is and is not retried.
+  try {
+    return await doFetch();
+  } catch (error) {
+    try {
+      return await doFetch();
+    } catch (retryError) {
+      return {
+        ok: false,
+        error: { status: 503, code: 'provider_error', message: 'Authentication is unavailable.' },
+      };
+    }
   }
-  return { ok: true, value: payload };
 }
 
 function toSession(payload: SupabasePayload): AuthSession | null {
@@ -99,6 +118,7 @@ function toSession(payload: SupabasePayload): AuthSession | null {
     refreshToken: payload.refresh_token,
     expiresIn: payload.expires_in ?? 3600,
     userId: payload.user.id,
+    email: payload.user.email ?? '',
   };
 }
 
@@ -142,6 +162,7 @@ export async function getUser(accessToken: string): Promise<AuthResult<{ id: str
   const response = await fetch(`${url}/auth/v1/user`, {
     headers: { apikey: anonKey, Authorization: `Bearer ${accessToken}` },
     cache: 'no-store',
+    signal: AbortSignal.timeout(10_000),
   });
   const payload = (await response.json().catch(() => ({}))) as SupabasePayload;
   const id = payload.user?.id ?? payload.id;

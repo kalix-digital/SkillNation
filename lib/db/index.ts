@@ -77,7 +77,15 @@ function poolConfig(url: string): PoolConfig {
 
 export function getPool(): Pool {
   if (!pool) {
-    pool = new Pool({ ...poolConfig(connectionString()), max: 5, idleTimeoutMillis: 10_000 });
+    pool = new Pool({
+      ...poolConfig(connectionString()),
+      max: 5,
+      idleTimeoutMillis: 10_000,
+      // Bound the wait for a connection so a saturated pool fails fast and predictably
+      // instead of holding a request open until the platform's function timeout.
+      connectionTimeoutMillis: 8_000,
+      statement_timeout: 10_000,
+    });
   }
   return pool;
 }
@@ -100,20 +108,46 @@ export async function readAs<T>(
     throw new Error('invalid database role');
   }
 
-  const client = await getPool().connect();
-  try {
-    await client.query('begin');
-    await client.query(`set local role ${role}`);
-    if (subject) {
-      await client.query(`select set_config('request.jwt.claim.sub', $1, true)`, [subject]);
+  // Transient connection failures (Supabase pooler dropping a connection under load) must not
+  // become 500s: retry the whole transaction once. Only connection-level errors are retried;
+  // a statement error inside `run` propagates unchanged.
+  const isTransient = (error: unknown): boolean => {
+    const code = (error as { code?: string })?.code;
+    if (typeof code === 'string' && (/^08/.test(code) || code === '57P01' || code === '53300' || code === 'ECONNRESET' || code === 'ETIMEDOUT' || code === '57014')) {
+      // 57014 is statement_timeout — do not retry a timed-out statement.
+      return code !== '57014';
     }
-    const result = await run(client);
-    await client.query('commit');
-    return result;
+    const message = error instanceof Error ? error.message : '';
+    return /connection terminated|ECONNRESET|ETIMEDOUT|timeout exceeded when trying to connect/i.test(message);
+  };
+
+  const attempt = async (): Promise<T> => {
+    const client = await getPool().connect();
+    try {
+      await client.query('begin');
+      // One round trip for role + subject instead of two, so the RLS preamble costs a single
+      // network hop.
+      await client.query(
+        `select set_config('role', $1, true), set_config('request.jwt.claim.sub', $2, true)`,
+        [role, subject ?? null],
+      );
+      const result = await run(client);
+      await client.query('commit');
+      return result;
+    } catch (error) {
+      await client.query('rollback').catch(() => undefined);
+      throw error;
+    } finally {
+      client.release();
+    }
+  };
+
+  try {
+    return await attempt();
   } catch (error) {
-    await client.query('rollback').catch(() => undefined);
+    if (isTransient(error)) {
+      return await attempt();
+    }
     throw error;
-  } finally {
-    client.release();
   }
 }

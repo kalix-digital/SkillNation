@@ -1,5 +1,5 @@
 import { readAs } from '@/lib/db';
-import { getUser, refreshSession } from './supabase';
+import { refreshSession } from './supabase';
 import { readRefreshToken } from './session';
 
 export type StaffRole = 'moderator' | 'course_manager' | 'admin' | 'finance' | 'super_admin';
@@ -99,8 +99,11 @@ export async function getActor(request: Request): Promise<Actor | null> {
   const refreshed = await refreshSession(refreshToken);
   if (!refreshed.ok) return null;
 
-  const user = await getUser(refreshed.value.accessToken);
-  if (!user.ok) return null;
+  // The refresh response already carries the user's id and email, so the extra /auth/v1/user
+  // round trip that used to run here is dropped: it halved the auth-provider load under
+  // concurrency and removed one of the two places a dropped connection became a 500.
+  const userId = refreshed.value.userId;
+  const email = refreshed.value.email;
 
   const rows = await readAs(
     'authenticated',
@@ -119,11 +122,11 @@ export async function getActor(request: Request): Promise<Actor | null> {
                   where a.id = $1) as email_verified_at
          from identity.profiles p
          where p.account_id = $1`,
-        [user.value.id],
+        [userId],
       );
       return result.rows;
     },
-    user.value.id,
+    userId,
   );
 
   const row = rows[0];
@@ -133,8 +136,8 @@ export async function getActor(request: Request): Promise<Actor | null> {
   if (row?.status !== 'active') return null;
 
   return {
-    id: user.value.id,
-    email: user.value.email,
+    id: userId,
+    email,
     accessToken: refreshed.value.accessToken,
     roles: (row?.roles ?? []) as StaffRole[],
     instructorStatus: row?.instructor_status ?? null,
