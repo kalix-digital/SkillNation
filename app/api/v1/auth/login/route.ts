@@ -63,11 +63,6 @@ export async function POST(request: Request): Promise<Response> {
     return setSessionCookie(response, result.value.refreshToken);
   } catch (error) {
     console.error('[login] unhandled:', error instanceof Error ? `${error.name}: ${error.message}` : error);
-    const response = serverError();
-    response.headers.set(
-      'X-Diag-Err',
-      encodeURIComponent(error instanceof Error ? `${error.name}:${(error as { code?: string }).code ?? ''}:${error.message.slice(0, 120)}` : String(error).slice(0, 120)),
-    );
-    return response;
+    return serverError();
   }
 }

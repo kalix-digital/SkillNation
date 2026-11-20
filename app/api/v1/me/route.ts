@@ -27,9 +27,7 @@ export async function GET(request: Request): Promise<Response> {
     });
   } catch (error) {
     console.error('[me] unhandled:', error instanceof Error ? `${error.name}: ${error.message}` : error);
-    const response = serverError();
-    response.headers.set('X-Diag-Err', encodeURIComponent(error instanceof Error ? `${error.name}:${(error as { code?: string }).code ?? ''}:${error.message.slice(0, 120)}` : String(error).slice(0, 120)));
-    return response;
+    return serverError();
   }
 }
 
@@ -84,8 +82,6 @@ export async function PATCH(request: Request): Promise<Response> {
     return NextResponse.json({ data: { updated: true } });
   } catch (error) {
     console.error('[me] unhandled:', error instanceof Error ? `${error.name}: ${error.message}` : error);
-    const response = serverError();
-    response.headers.set('X-Diag-Err', encodeURIComponent(error instanceof Error ? `${error.name}:${(error as { code?: string }).code ?? ''}:${error.message.slice(0, 120)}` : String(error).slice(0, 120)));
-    return response;
+    return serverError();
   }
 }

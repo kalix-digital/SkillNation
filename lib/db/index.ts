@@ -27,6 +27,26 @@ function connectionString(): string {
   return url;
 }
 
+/**
+ * The Supabase pooler has two modes: session (port 5432) holds one database connection per
+ * client connection and is capped at ~200 clients, which Vercel's horizontal scaling blows
+ * through under load (EMAXCONN). Transaction mode (port 6543) multiplexes many client sessions
+ * over a small connection set and accepts thousands of clients. Rewrite a session-mode pooler
+ * URL to transaction mode so serverless traffic does not trip the client limit. Direct (non-pooler)
+ * hosts are left untouched.
+ */
+function transactionPoolerUrl(url: string): string {
+  try {
+    const parsed = new URL(url);
+    if (!/\.pooler\.supabase\.(co|com)$/i.test(parsed.hostname)) return url;
+    if (parsed.port === '6543') return url;
+    parsed.port = '6543';
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}
+
 function sslMode(url: string): string | null {
   const query = url.indexOf('?');
   if (query === -1) return null;
@@ -65,6 +85,7 @@ function withoutSslMode(url: string): string {
  * existing behaviour so development against a socket or a local server is unchanged.
  */
 function poolConfig(url: string): PoolConfig {
+  url = transactionPoolerUrl(url);
   const mode = sslMode(url);
   const hosted = /\.supabase\.(co|com)([:/]|$)/i.test(url);
 
