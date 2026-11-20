@@ -63,37 +63,40 @@ export const postgresLearningRepository: LearningRepository = {
           resource_name: string | null;
           position: number;
           chapter_position: number;
+          lesson_ids: string[] | null;
+          completed_at: Date | null;
+          position_seconds: number | null;
         }>(
-          `select l.id, l.title, l.lesson_type::text, l.duration_seconds, l.body_markdown,
-                  l.media_asset_id, l.media_source, l.image_path, l.resource_name,
-                  l.position, ch.position as chapter_position
-           from catalogue.lessons l
-           join catalogue.chapters ch on ch.id = l.chapter_id
-           where l.id = $1 and l.course_id = $2 and l.is_published`,
-          [lessonId, courseId],
+          // One statement for the whole payload: the lesson, the reading order it sits in and the
+          // caller's progress. Each was its own round trip, and at this deployment's database
+          // latency a round trip costs more than the whole §3.4 budget (SN-ACC-001 §6.3).
+          `with target as (
+             select l.id, l.title, l.lesson_type::text as lesson_type, l.duration_seconds,
+                    l.body_markdown, l.media_asset_id, l.media_source, l.image_path,
+                    l.resource_name, l.position, ch.position as chapter_position
+             from catalogue.lessons l
+             join catalogue.chapters ch on ch.id = l.chapter_id
+             where l.id = $1 and l.course_id = $2 and l.is_published
+           ), nav as (
+             select array_agg(l.id order by ch.position asc, l.position asc) as ids
+             from catalogue.chapters ch
+             join catalogue.lessons l on l.chapter_id = ch.id
+             where ch.course_id = $2 and l.is_published
+           )
+           select t.*, nav.ids as lesson_ids, p.completed_at, p.position_seconds
+           from target t
+           cross join nav
+           left join enrolment.lesson_progress p
+             on p.account_id = $3 and p.lesson_id = t.id`,
+          [lessonId, courseId, accountId],
         );
 
         const row = result.rows[0];
         if (!row) return null;
 
         // Navigation is resolved here so the player never guesses the next lesson.
-        const order = await client.query<{ id: string }>(
-          `select l.id
-           from catalogue.chapters ch
-           join catalogue.lessons l on l.chapter_id = ch.id
-           where ch.course_id = $1 and l.is_published
-           order by ch.position asc, l.position asc`,
-          [courseId],
-        );
-        const ids = order.rows.map((item) => item.id);
+        const ids = row.lesson_ids ?? [];
         const index = ids.indexOf(lessonId);
-
-        const progress = await client.query<{ completed_at: Date | null; position_seconds: number }>(
-          `select completed_at, position_seconds
-           from enrolment.lesson_progress
-           where account_id = $1 and lesson_id = $2`,
-          [accountId, lessonId],
-        );
 
         const media =
           row.media_asset_id && row.media_source === 'youtube'
@@ -120,8 +123,8 @@ export const postgresLearningRepository: LearningRepository = {
             nextLessonId: index >= 0 ? (ids[index + 1] ?? null) : null,
           },
           progress: {
-            completed: progress.rows[0]?.completed_at != null,
-            positionSeconds: progress.rows[0]?.position_seconds ?? 0,
+            completed: row.completed_at != null,
+            positionSeconds: row.position_seconds ?? 0,
           },
         } satisfies LessonPayload;
       },
