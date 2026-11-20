@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-ACC-001 |
 | Title | R1 Acceptance Walkthrough Run Sheet |
-| Version | 0.2 |
-| Status | Working — walkthrough in progress (C1 completion and C2 refusals recorded 20 November 2026) |
+| Version | 0.3 |
+| Status | Working — walkthrough in progress (C1 completion and C2 refusals recorded; C4 capture pass prepared, 20 November 2026) |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 20 November 2026 |
@@ -199,7 +199,52 @@ Signed in as the staff account, `/admin`.
 
 **Watch for:** a publish with zero lessons — it must be refused with an explanation, not produce an empty course.
 
-**Current status:** **not performed** against the deployment.
+#### 5.4a Capture pass — one sitting (~20 minutes)
+
+Written 2026-11-20 against the shipped console, so every label below is verbatim from `app/admin`. Work top to bottom:
+the order refuses the empty publish while the course is still empty, freezes the curriculum before it is unfrozen, and
+unpublishes only after the learner's access has been recorded. One frame per row, named as given; keep the course id
+handy, because the audit table prints only its first eight characters.
+
+**Before you start.** Signed in as the staff account that can author (the one P9-6 used — `/admin/courses` shows
+**New course**). Three contexts open: staff at ≥ 1280 px so the table columns fit, a signed-out window for the public
+pages, and the learner account from the 2026-11-20 run, signed in, for the access check. A platform course is created
+`approved` (only its lifecycle starts at `draft`), so **publish** is available once a lesson exists — no separate
+approval step is needed or offered.
+
+| Frame | Do this | The screenshot must show | Fills |
+|---|---|---|---|
+| `P9-5-C4-01-draft` | `/admin/courses` → **New course** → Title `Acceptance Walkthrough Course`, any active **Category**, **Level** *Beginner*, **Language** `en` → **Create draft** | The editor with a `draft` badge and its header line reading *… 0 chapters · 0 lessons* | 4.1 |
+| `P9-5-C4-02-empty-publish` | Back on `/admin/courses`, set that row's action to **publish**, **Reason** `acceptance empty publish`, **Apply** | The banner reading exactly `course_has_no_lessons` — the route prints the code, not a sentence — and the row still `draft` | 4.6's watch-for |
+| `P9-5-C4-03-chapter` | Open the course → **New chapter title** `Getting started` → **Add chapter** | Chapter 1 with its **Rename** control and *No lessons in this chapter yet.* | 4.2 |
+| `P9-5-C4-04-lessons` | In the chapter open **Add lesson** → Title `Welcome video`, **Type** *Video (YouTube)*, a YouTube link of your choosing, a duration → **Add lesson**. Then a second lesson, **Type** *Text*, with two paragraphs of body | Both lessons under chapter 1 with their type labels, header reading *2 lessons* | 4.3 |
+| `P9-5-C4-05-two-chapters` | Add chapter `Going further` with one **Text** lesson, then press ↓ on `Getting started` (or ↑ on `Going further`) once, and **reload the page** | After the reload `Going further` sits above `Getting started` — order persisted | 4.4 |
+| `P9-5-C4-06-body-edit` | Open the text lesson from chapter 2, change a sentence, **Save lesson**, reload | The edited sentence present after the reload | 4.5 |
+| `P9-5-C4-07-published` | `/admin/courses` → action **publish**, **Reason** `acceptance publish`, **Apply** | Banner `Course updated` and the row at `published` / `approved` with its lesson count | 4.6 |
+| `P9-5-C4-08-public` | Signed-out window: `/courses`, then the course from the listing | The course on the public catalogue and its detail page rendering the curriculum — without a manual cache clear | 4.6 |
+| `P9-5-C4-09-frozen` | Reopen the editor while it is published | *A published course keeps its curriculum: unpublish it to add, rename or remove chapters and lessons.* No **Add chapter** form, no **Rename**/↑/↓/**Save lesson**, while **Details** and **Save details** stay enabled | 4.10 |
+| `P9-5-C4-10-audit-publish` | `/admin/audit` → **Action** `course.publish`, **Target type** `course` → **Filter** | One row with your actor, the timestamp, target `course <8 chars>` and the change `{"lifecycle":"draft"} → {"lifecycle":"published","reason":"acceptance publish"}` | 4.7 |
+| `P9-5-C4-11-learner-enrolled` | Learner window: open the course → **Enrol for free** → open `Welcome video` | The lesson rendering with the full curriculum — this is the access that must survive | 4.8 precondition |
+| `P9-5-C4-12-unpublished` | Staff: `/admin/courses` → action **unpublish**, **Reason** `acceptance unpublish`, **Apply** | The row at `unpublished` and the `Course updated` banner | 4.8 |
+| `P9-5-C4-13-listing-gone` | Signed-out window: reload `/courses`, then the old course URL | The course gone from the listing, and the detail URL no longer serving it — record whether that is a 404 or the not-found page | 4.8 |
+| `P9-5-C4-14-access-kept` | Learner window: reload the lesson URL from C4-11 | The same lesson still rendering — the enrolment survived unpublish | 4.8 |
+| `P9-5-C4-15-audit-unpublish` | Staff: `/admin/audit`, same filter, then once with **Clear** | The `course.unpublish` row above the unchanged `course.publish` row, and no edit or delete control anywhere in the table | 4.9 |
+
+**Two things that decide pass or fail.** The row's action select defaults to **unpublish** for a published course, so read
+the select before pressing **Apply** — a wrong choice still writes an audit row. And the audit *Target* column truncates
+the id to eight characters, so quote the id from C4-09's frame rather than from the audit row.
+
+**If the learner password is not to hand.** Capture everything except C4-11 and C4-14 and record 4.8's "existing
+learner's lesson access is preserved" as **not checked**. C4-13 still stands on its own; do not mark 4.8 `PASS` on it
+alone.
+
+**Side benefit, not a substitute.** This course ends with one video and two text lessons, so opening its video lesson
+later also settles P3's "one text and one video lesson" clause that the 2026-11-20 run left open.
+
+**Afterwards.** Fill §6's C4 row from these frames, name any mismatch verbatim in §7 rather than smoothing it over, and
+record the course id so the test course can be archived — a separate audited action, not part of C4.
+
+**Current status:** **not performed** against the deployment. Capture pass prepared 2026-11-20.
 
 ---
 
@@ -283,7 +328,7 @@ private evidence store) and reference them by name here — do not commit images
 | C1 enrol → complete | PARTIAL | 2026-11-20 10:03–10:05 | Lesson **Completed**, first curriculum row ✓; dashboard *3 of 3 lessons, 100%*, **Completed** + **Review course**. 1.5/1.6/1.11 and the one-session property not shown | owner screenshots, six attached 2026-11-20 |
 | C2 gating | PARTIAL | 2026-11-20 10:06–10:27 | 2.1 `/login?next=…`; 2.2/2.3 `401 unauthenticated` for real and fabricated ids; 2.4 un-enrolled gate; 2.8 enrolled positive control. 2.5–2.7 not captured | owner screenshots, six attached 2026-11-20 |
 | C3 signed URLs | N/A — no signed media in R1 (P4-5/P4-6 deferred) | — | — | roadmap P4-5, P4-6 |
-| C4 admin authoring and audit | — | | | |
+| C4 admin authoring and audit | NOT RUN — capture pass ready (§5.4a) | — | — | 15 frames, `P9-5-C4-01`…`C4-15` |
 | C5 mail within 2 minutes | PASS | 2026-11-18 02:10 / 02:12 | Both mails, sub-second per owner report | owner screenshots |
 | C6 accessibility and responsive | PASS (whole-site review) / flow checks outstanding | 2026-11-17, 2026-11-20 | Owner approved; 6.1–6.6 not individually recorded. Phone captures show the rail, not the mobile tab bar | SN-A11Y-001 v0.9 §7–§9.5 |
 | C7 performance | NOT MEASURED | — | — | — |

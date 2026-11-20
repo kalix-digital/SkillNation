@@ -980,3 +980,27 @@ Entry template:
   plus a new P9-5 state paragraph, §3 table and §5.
 - Next: the same walkthrough in the admin console (C4 4.1–4.10) and an authenticated cURL for 2.5/2.7, then C6's
   keyboard and width steps and C7's lesson payload, first frame and LCP numbers.
+
+### 2026-11-20 — C4 capture pass written (P9-5)
+- Authority: SN-REL-001 §3.4, SN-ACC-001 §5 (C4)
+- Change: SN-ACC-001 goes to 0.3 with §5.4a, an ordered 15-frame capture pass that covers C4's ten steps in one
+  sitting. It replaces prose play-by-play with a table of *frame → do this → the screenshot must show → which step it
+  fills*, so the run can be executed at a browser without re-reading the spec. §6's C4 row now reads
+  `NOT RUN — capture pass ready (§5.4a)` so the gap is visible rather than blank.
+- Why the ordering: refuse the empty publish while the course is still empty (the run sheet's "watch for"), freeze the
+  curriculum at 4.10 before it is unfrozen by 4.8, and unpublish only after the learner's access has been recorded, so
+  no step has to be repeated and no throwaway second course is needed.
+- Grounded in the shipped console rather than the run sheet's assumptions. Read from `app/admin` and
+  `modules/admin/adapters/postgres-admin-repository.ts`: a platform course is created `approved` with lifecycle `draft`
+  (so publish needs a lesson, not an approval step); publish with zero lessons surfaces the raw code
+  `course_has_no_lessons` through `?error=` because the use case returns a code without a message; the curriculum is
+  editable only in `draft`/`unpublished` with the exact sentence *"A published course keeps its curriculum: unpublish it
+  to add, rename or remove chapters and lessons."*; metadata stays editable while published; the row action select
+  defaults to `unpublish` on a published course; and the audit table prints only the first eight characters of the
+  target id. Those verbs and strings are what the pass tells the tester to look for.
+- Verified: labels, guards and error codes traced to source (files above). Nothing was executed — no staff session, no
+  browser, no credentials from this shell — so no C4 step is claimed. `git diff --check` clean; the new table's pipe
+  counts match its header.
+- Docs: SN-ACC-001 0.3, DOCUMENT-REGISTER, RESUME-STATE §2 row 7 pointer.
+- Next: run §5.4a at `/admin` and fill §6/§7 from its frames; for 4.8's second half, C2.5/C2.7 need an authenticated
+  cURL copied from the browser's Network panel.
