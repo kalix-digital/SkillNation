@@ -948,3 +948,35 @@ Entry template:
   screenshotted; acceptance is inferred from the counters. The stale-timestamp rejection and a hand-made validly
   signed replay remain unrehearsed, and nothing was executed from this shell (no database credentials, no secret).
 - Next: P9-5 — the R1 acceptance walkthrough in SN-ACC-001, then P9-7's approver signature.
+
+### 2026-11-20 — Acceptance walkthrough, learner and gating legs (P9-5)
+- Authority: SN-REL-001 §3, SN-ACC-001 §5
+- Change: P9-5 moves `TODO` → `IN PROGRESS` on the owner's browser session of 2026-11-20 (six screenshots attached in
+  chat, not committed). SN-ACC-001 goes to 0.2: §4 gains the two new evidence rows, C1's and C2's current-status
+  paragraphs now say exactly what was and was not seen, the §6 result record carries `PARTIAL` for C1 enrol → complete
+  and C2 gating with the clock times, and §7 opens four questions rather than declaring a pass.
+- What the screenshots show: at 10:03 a signed-in learner's lesson *What is UI/UX Design?* on `/learn/ee4803a…` carried
+  **Completed** with **Next lesson** and a ✓ on the first curriculum row; at 10:05 `/dashboard` read *COMPLETED — UI/UX
+  Design Fundamentals, 3 of 3 lessons, 100%* with **Review course** and the course card at 100%; at 10:06 an anonymous
+  visit to a lesson URL landed on `/login?next=/learn/…`; at 10:23 two `curl -i` calls — one to the real lesson UUID in
+  the real course, one to lesson id `1234567890` — both answered `HTTP/2 401`
+  `{"error":{"code":"unauthenticated","message":"Sign in to continue."}}`; at 10:27 an un-enrolled learner saw "This
+  lesson is part of the course" with **Browse courses**; the enrolled positive control rendered the body and the full
+  curriculum.
+- Why `PARTIAL` and not `DONE`: the completion was not the 2026-11-18 registration account, so "in one session" is
+  still unproven; the course CTA states (1.5/1.6), the dashboard click-through (1.11), the authenticated `403` bodies
+  (2.5/2.7), all of C4, C6's keyboard steps and every C7 number except the catalogue p95 remain unrun. An unverified
+  address never reached a lesson page because sign-in itself answered "Verify your email address before signing in."
+  (10:44), which enforces the gate earlier than 2.6 expects — recorded in §7, not treated as a pass or a defect.
+- Also recorded in §7: the opened lesson is text-only ("This lesson has no video"), so P3's text + video mix is still
+  unproven; and the phone captures show the 64 px icon rail rather than C6.5's mobile tab bar, which is an observation
+  pending a measured 360 px check, not a verdict.
+- Verified: the six screenshots were read here. Nothing was executed against the deployment from this shell: no
+  browser, no database credentials, no secret. No code changed, so no build, typecheck, lint or test run was needed;
+  `git diff --check` is clean and the edited tables' pipe counts match their headers.
+- Docs: SN-ACC-001 0.2, SN-QG-001 1.4 (§3.8: §3.1 test-cases and PRD rows and §3.2 access matrix → `CONDITIONAL`,
+  §3.5 keyboard row gains the rail observation; overall still **not passed**), SN-REL-HIST-001 1.6 (§4.1 verification
+  and blocking-issues rows), DOCUMENT-REGISTER, roadmap P9 phase line and P9-5 row, RESUME-STATE header, §1, §2 row 7
+  plus a new P9-5 state paragraph, §3 table and §5.
+- Next: the same walkthrough in the admin console (C4 4.1–4.10) and an authenticated cURL for 2.5/2.7, then C6's
+  keyboard and width steps and C7's lesson payload, first frame and LCP numbers.

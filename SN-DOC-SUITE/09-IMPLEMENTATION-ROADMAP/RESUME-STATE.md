@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Updated | 2026-11-19 (R1 release candidate and per-gate assessment drafted — release not approved; four flagship courses verified published across all four launch categories; production security headers and catalogue p95 measured from the cloud shell; contact delivery to the support inbox verified; auth mail delivered and measured; bounce/complaint intake verified end to end against the live provider) |
+| Updated | 2026-11-20 (P9-5 walkthrough partly recorded — C1 completion and C2 refusals from the owner's browser; R1 release candidate and per-gate assessment drafted — release not approved; four flagship courses verified published across all four launch categories; production security headers and catalogue p95 measured from the cloud shell; contact delivery to the support inbox verified; auth mail delivered and measured; bounce/complaint intake verified end to end against the live provider) |
 | Branch | `main` (pushed to `origin`) |
 | Last code commit | ``50a2c45`` |
 | Release in progress | R1 — Core Learning Platform |
@@ -121,8 +121,11 @@ redirect allow-list already contained that origin and `smtp_host` is set, so the
 than the shared sender. The delivery path is now **verified end to end on the live deployment** (owner-supplied screenshots, 2026-11-18): the confirmation mail reached the inbox at 02:10 with a `https://skillnation-v1.vercel.app/verify?token_hash=…&type=signup` link and that page answered "Your email is verified and you are signed in."; the recovery mail arrived at 02:12 with a `/reset-password?token_hash=…&type=recovery` link, its form accepted a new password, and the page reported the account signed in at 02:15. The owner reports each mail landing within a second of the request, so P1-6's 2-minute criterion is met with a wide margin (P9-3, P1-6).
 
 The four flagship courses are now published across all four launch categories (P9-6, 2026-11-19), so the catalogue has
-its launch content. Remaining R1 launch work is small and mostly external: the live provider webhook wiring, the
-acceptance walkthrough and release evidence. See **Blocked on humans** below.
+its launch content, and the live provider webhook round trip is closed (P7-6 live, 2026-11-19). The acceptance
+walkthrough is now partly recorded: from the owner's browser on 2026-11-20 a learner completed a lesson and reached
+100% on the dashboard, and the anonymous, un-enrolled and positive-control gating paths were observed. What is left of
+R1 is the rest of that walkthrough (admin authoring, the authenticated refusals, keyboard/width and latency) and the
+release signature. See **Blocked on humans** below.
 
 ---
 
@@ -140,7 +143,7 @@ owner configuration and human content (see §5):
 | 4 | **P9-4 / P7-5** — email worker schedule (`JOBS_SECRET`, cron/scheduler) and delivery verification | **DONE (owner-reported).** Five-minute `Email worker` Actions schedule (`3a14269`); owner confirmed the live endpoint returns HTTP 200 with the production secret (2026-11-18). Body and delivery timing not observed here. |
 | 5 | **P7-6 live** — bounce/complaint intake against the live provider | **DONE (owner-verified 2026-11-19).** `EMAIL_WEBHOOK_SECRET` is loaded (production answers `401`, not `503`); the owner's runs return `401` for no or wrong credentials, `200 {ok:true, recorded:true, duplicate:false, accountId:null, suppressed:false, kind:"soft_bounce"}` on the bearer path, and `400 {error:"invalid_json"}` for an authenticated malformed body. The production SQL Editor shows `notify.email_suppressions` holding account `91006482-9e8e-4a7e-914b-649425260977` with `hard_bounce_count = 2`, `suppressed_at = 2026-11-19 14:18:32.688964+00`, `suppression_reason = hard_bounce`, so two hard bounces were recorded and suppression followed. The Resend send log then showed genuine deliveries and two hard bounces to `test@this-domain-does-not-exist-12345.com`, which is what raised that counter — so signed provider events were accepted. Not captured: the `notify.email_provider_events` rows themselves and the webhook page's `2xx`. Procedure (now a re-verification recipe): [SN-WHK-001](../07-DEVOPS-AND-DEPLOYMENT/EMAIL-WEBHOOK-RUNBOOK.md) §5.4a |
 | 6 | **P2-5** — contact routing to the support inbox (`SUPPORT_EMAIL`) | **DONE (owner-verified 2026-11-18).** `SUPPORT_EMAIL` is live in the hosting environment: a submission on `/contact` answered `SUP-A2E3E729` and that mail reached the inbox with the reference in the subject and the sender as Reply-To. Evidence is owner-supplied screenshots; the delivery interval is not measurable from them |
-| 7 | **P9-5** — R1 acceptance walkthrough (criteria 1–7) | TODO — run sheet ready in [SN-ACC-001](../06-SECURITY-AND-QA/ACCEPTANCE-EVIDENCE.md). Register/verify (C1) and mail timing (C5) have live evidence, C6 is approved by the human audit, and C3 is `N/A` for R1 (no signed media before R3). To run: C1's enrol → complete leg, C2 gating, C4 admin authoring/publish/audit, C6's flow-level keyboard and width checks, C7's two latency measurements |
+| 7 | **P9-5** — R1 acceptance walkthrough (criteria 1–7) | **IN PROGRESS (partly owner-verified 2026-11-20).** [SN-ACC-001](../06-SECURITY-AND-QA/ACCEPTANCE-EVIDENCE.md) v0.2 records C1 steps 1.7–1.10 (lesson **Completed**, curriculum ✓, dashboard *3 of 3 lessons, 100%* with **Review course**) and C2 steps 2.1–2.4 + 2.8 (lesson URL → `/login?next=…`; payload API `401 unauthenticated` for real and fabricated ids; un-enrolled gate; enrolled positive control). Register/verify (C1) and mail timing (C5) were already live; C6 is approved by the human audit and C3 is `N/A` for R1. **Outstanding:** all of C4 (admin authoring/publish/audit), C2 steps 2.5–2.7 (`403 entitlement_required` / `email_verification_required` — sign-in now refuses an unverified address), C1 steps 1.5/1.6/1.11 and its *one session* property, C6's flow-level keyboard and width checks, and C7's four latency numbers |
 | 8 | **P9-6** — flagship course content (four courses authored/published) | **DONE (owner-verified 2026-11-19).** Four platform-owned courses published, one per launch category — Practical Project Management, Digital Marketing 101, Web Development Essentials, UI/UX Design Fundamentals — each free with 2 chapters and 3 lessons, all `Published` + `Approved` in `/admin`, with four `course_publish` audit entries at 13:19 on 19/11. `/courses` and each `/courses/<slug>` answered 200 from this shell. Evidence is owner-supplied screenshots plus those HTTP checks. Thumbnails are still the placeholder block and the "What you will learn" copy is one line per course — content polish, not a P9-6 criterion |
 | 9 | **P9-7** — release history and gate evidence | **IN PROGRESS — drafts written 2026-11-19.** SN-REL-HIST-001 v1.4 §4.1 (R1.0 release candidate: scope, verification, known issues, flag state, rollback, links) and §5 (six configuration changes); SN-QG-001 v1.1 §3.8 (every §3.1–§3.7 item marked `PASS`/`OPEN`/`CONDITIONAL`/`N/A`, overall **not passed**). Remaining: approver name/role/signature, plus the gate rows held open by P9-5, P7-6 live, unmeasured §3.4 rows, backup/monitoring evidence and SN-CR-005 |
 
@@ -153,9 +156,19 @@ role matrix (P9-5), lesson payload/first frame/concurrency/LCP (§3.4), backup r
 fail, because the outstanding items are human observations. Next command when a browser session exists: work
 SN-ACC-001 §5 in order, then re-mark §3.1 and §3.4 from its results.
 
-Nothing here is owner action any more: every remaining R1 item needs a person at a browser (the P9-5 walkthrough) or a
-signature (P9-7's approver), so do not invent work to fill the gap. Ask the user which of those they want prepared or
-executed, and record the choice in the log.
+**State — P9-5 (`IN PROGRESS`).** Done: C1's register → verify legs (2026-11-18), mail timing (C5), the human
+a11y/responsive audit (C6), C3's `N/A` record, and — from the owner's browser on 2026-11-20 — C1 steps 1.7–1.10
+(lesson **Completed**, curriculum ✓, `/dashboard` at *3 of 3 lessons, 100%* with **Completed** + **Review course**) and
+C2 steps 2.1–2.4 + 2.8 (anonymous lesson URL → `/login?next=/learn/…`, payload API `401 unauthenticated` for a real and
+a fabricated lesson id, un-enrolled "This lesson is part of the course" with **Browse courses**, enrolled body plus full
+curriculum). Left: C4's ten admin steps, C2 steps 2.5–2.7, C1 steps 1.5/1.6/1.11 and a single-session repeat, C6's
+keyboard and width steps, and every C7 number except the catalogue p95. No failing command: the remainder is browser
+observation. Four questions were opened in SN-ACC-001 §7 (single-session, verification enforced at sign-in, text-only
+lesson, rail instead of a mobile tab bar) and each needs the browser before it becomes a pass or a defect.
+
+Nothing here is owner action any more: every remaining R1 item needs a person at a browser (the rest of the P9-5
+walkthrough) or a signature (P9-7's approver), so do not invent work to fill the gap. Ask the user which of those they
+want prepared or executed, and record the choice in the log.
 
 ---
 
@@ -165,6 +178,7 @@ executed, and record the choice in the log.
 |---|---|---|
 | 2026-11-19 | Production security headers (§3.2) | `/` and `/courses` both return CSP with `frame-ancestors 'none'`, `strict-transport-security: max-age=31536000`, `x-content-type-options: nosniff`, `x-frame-options: DENY`, `referrer-policy` and `permissions-policy` |
 | 2026-11-19 | Catalogue p95 (§3.4) | **0.551 s** p95 (median 0.492 s, min 0.413 s, max 0.561 s) over 20 sequential requests to `/courses?search=design&price=free&sort=newest`, target ≤ 800 ms. Single client, one VM, no concurrency — not a load test |
+| 2026-11-20 | P9-5 walkthrough, learner legs (owner screenshots, six attached) | Signed-in learner at `/learn/ee4803a…` saw lesson *What is UI/UX Design?* with **Completed**, **Next lesson** and ✓ on the first curriculum row (10:03); `/dashboard` read *COMPLETED — UI/UX Design Fundamentals, 3 of 3 lessons, 100%* with **Review course** (10:05); anonymous lesson URL landed on `/login?next=/learn/…` (10:06); `curl -i` to `/api/v1/learn/ee4803a…/lessons/{real-id,1234567890}` returned `HTTP/2 401` `{"error":{"code":"unauthenticated"}}` (10:23); un-enrolled learner saw "This lesson is part of the course" + **Browse courses** (10:27); unverified sign-in refused with "Verify your email address before signing in." (10:44). Not shown: course CTA states, the dashboard click-through landing, authenticated `403` bodies, admin authoring, C7 numbers |
 | 2026-11-19 | Live catalogue and flagship pages (P9-6) | `/courses` and the four `/courses/<slug>` pages return 200 on `https://skillnation-v1.vercel.app`; the catalogue lists all four launch categories and each page carries its own title (23.4–23.5 KB). Lesson media types are not exposed in the HTML, so the text + video mix is unproven from here |
 | 2026-11-17 | `./node_modules/.bin/tsc --noEmit` | exit 0 |
 | 2026-11-17 | `npm run test:coverage` | exit 0, 13 files / 207 tests, 98.10% statements / 94.94% branches / 97.18% functions (thresholds 80) |
@@ -250,9 +264,11 @@ Never print, read or commit `.env.local` or any secret value.
 
 ## 5. BLOCKED ON HUMANS
 
-No step is blocked on the repository owner. The remaining human-gated items — the P9-5 browser walkthrough and the
-P9-7 approver signature — are items only a person at a browser or in a signing role can complete, and they are
-tracked in §2 and §3.
+No step is blocked on the repository owner. The remaining human-gated items — the rest of the P9-5 browser walkthrough
+and the P9-7 approver signature — are items only a person at a browser or in a signing role can complete, and they are
+tracked in §2 and §3. The walkthrough is no longer blocked at its start: the owner's 2026-11-20 session produced the
+learner completion legs and the gating refusals, and what remains is a browser session in the admin console plus the
+four flagged questions in SN-ACC-001 §7.
 
 P9-1, P9-2 and P9-4 are reported complete by the repository owner (production: `https://skillnation-v1.vercel.app`,
 admin `/admin`; hosted migrations through `20261117140000_email_bounce_handling.sql`; scheduled email worker), and the

@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-ACC-001 |
 | Title | R1 Acceptance Walkthrough Run Sheet |
-| Version | 0.1 |
-| Status | Working — walkthrough not yet performed |
+| Version | 0.2 |
+| Status | Working — walkthrough in progress (C1 completion and C2 refusals recorded 20 November 2026) |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 18 November 2026 |
+| Date | 20 November 2026 |
 | Related | SN-REL-001 §3, SN-QG-001 §3.4–§3.5, SN-A11Y-001, SN-API-001 §5 |
 
 ---
@@ -72,10 +72,12 @@ Do not re-do these legs to "prove" them again; confirm them and move on.
 | C5 | Delivery inside 2 minutes | The two arrivals above, plus the owner's report that each landed within a second of the request | 2026-11-18 |
 | C6 | Accessibility and responsive acceptance | SN-A11Y-001 v0.9 §7–§9.5: owner's whole-site browser review approved; A11Y-01…16 and RWD-01…13 fixed or accepted. No axe export, screen-reader transcript or instrumented perf sheet was attached | 2026-11-17 |
 | C2 | Gate logic at the database and use-case layer | `supabase/tests/rls_smoke.sql`, `tests/unit/learning/lesson.test.ts` — these prove the rules, not the deployed session | continuous |
+| C1 | Enrol → complete (partial) | Owner-attached screenshots 2026-11-20: lesson *What is UI/UX Design?* on `/learn/ee4803a…` with **Completed**, a ✓ on the first curriculum row, and `/dashboard` at *3 of 3 lessons, 100%* with **Completed** + **Review course** | 2026-11-20 |
+| C2 | Anonymous and un-enrolled refusals (partial) | Owner-attached screenshots 2026-11-20: `/learn/<courseId>/<lessonId>` → `/login?next=/learn/…`; payload API `HTTP/2 401 unauthenticated` for a real and a fabricated lesson id; un-enrolled learner sees "This lesson is part of the course" | 2026-11-20 |
 | C7 | Nothing instrumented | Only build-time evidence exists | — |
 
-The outstanding work is therefore C1's enrol → complete leg, all of C2 in a live session, all of C4, the keyboard and
-viewport checks inside C6, and every number in C7.
+The outstanding work is therefore C4 in full, C2 steps 2.5–2.7, C1 steps 1.5/1.6/1.11 and the one-session property,
+the keyboard and viewport checks inside C6, and every number in C7.
 
 ---
 
@@ -107,7 +109,13 @@ session.*
 **Watch for:** a verification mail that signs the learner in but leaves the session unverified (reload `/dashboard`
 to confirm the "Verify your email…" banner is gone); an enrol that returns 201 but lands on the wrong lesson.
 
-**Current status:** 1.1–1.3 evidenced 2026-11-18. 1.4–1.11 **not performed**.
+**Current status:** 1.1–1.3 evidenced 2026-11-18, and 1.4 by the P9-6 course pages (category, "Free", two-chapter
+curriculum). **1.7–1.10 observed 2026-11-20** (owner screenshots): a signed-in learner opened `/learn/ee4803a…` with the
+lesson title, body and full curriculum at 10:03, the lesson carried **Completed** with **Next lesson**, the first
+curriculum row showed ✓, and `/dashboard` at 10:05 read **COMPLETED — UI/UX Design Fundamentals, 3 of 3 lessons, 100%**
+with **Review course** and the course card at 100%. Not shown: 1.5 and 1.6 (the anonymous and signed-in course CTA),
+1.11's click-through landing, and the *one session* property — the completing account is not the account registered on
+2026-11-18, so register → verify → enrol → complete in a single session is still unproven (see §7).
 
 ---
 
@@ -143,7 +151,14 @@ right-click → Copy → Copy as cURL) so the session cookie travels with it, th
 **Watch for:** a page that renders the gated body and then hides it with CSS — check the response body, not the
 rendered pixels. A `200` here is a release blocker, not a cosmetic bug (SN-SEC-012).
 
-**Current status:** **not performed** against the deployment. Gate logic is covered by the RLS suite and unit tests.
+**Current status:** 2.1–2.4 and 2.8 **observed 2026-11-20** (owner screenshots) — the anonymous lesson URL redirected
+to `/login?next=/learn/…` at 10:06; the payload API answered `HTTP/2 401` with
+`{"error":{"code":"unauthenticated","message":"Sign in to continue."}}` for both a real lesson id and `1234567890` at
+10:23; an un-enrolled learner got "This lesson is part of the course" with **Browse courses** at 10:27; and an enrolled
+learner rendered the body with the full curriculum at 10:03, which is the positive control. **2.5 and 2.7 were not
+captured** (an authenticated request needs the browser's copied cURL). **2.6's page state was not reached:** sign-in
+itself refused the unverified address with "Verify your email address before signing in." at 10:44, so the gate is
+enforced one step earlier than this run sheet assumes (§7).
 
 ---
 
@@ -225,7 +240,8 @@ design distinguishes.
 **Capture:** one screenshot per width from 6.5; note any focus order deviation verbatim.
 
 **Current status:** whole-site review approved 2026-11-17; the flow-level keyboard and width checks in 6.1–6.6 are
-**not individually recorded**.
+**not individually recorded**. The 2026-11-20 captures are phone screenshots of the learner shell at a phone width and
+show the 64 px icon rail, with no bottom tab bar visible — 6.5's expected mobile tab bar is therefore unconfirmed (§7).
 
 ---
 
@@ -264,12 +280,12 @@ private evidence store) and reference them by name here — do not commit images
 | Criterion | Result | When | Observed | Evidence reference |
 |---|---|---|---|---|
 | C1 register → verify | PASS | 2026-11-18 02:10 | Confirmation mail, `/verify`, signed in | owner screenshot |
-| C1 enrol → complete | — | | | |
-| C2 gating | — | | | |
+| C1 enrol → complete | PARTIAL | 2026-11-20 10:03–10:05 | Lesson **Completed**, first curriculum row ✓; dashboard *3 of 3 lessons, 100%*, **Completed** + **Review course**. 1.5/1.6/1.11 and the one-session property not shown | owner screenshots, six attached 2026-11-20 |
+| C2 gating | PARTIAL | 2026-11-20 10:06–10:27 | 2.1 `/login?next=…`; 2.2/2.3 `401 unauthenticated` for real and fabricated ids; 2.4 un-enrolled gate; 2.8 enrolled positive control. 2.5–2.7 not captured | owner screenshots, six attached 2026-11-20 |
 | C3 signed URLs | N/A — no signed media in R1 (P4-5/P4-6 deferred) | — | — | roadmap P4-5, P4-6 |
 | C4 admin authoring and audit | — | | | |
 | C5 mail within 2 minutes | PASS | 2026-11-18 02:10 / 02:12 | Both mails, sub-second per owner report | owner screenshots |
-| C6 accessibility and responsive | PASS (whole-site review) / flow checks outstanding | 2026-11-17 | Owner approved; 6.1–6.6 not individually recorded | SN-A11Y-001 v0.9 §7–§9.5 |
+| C6 accessibility and responsive | PASS (whole-site review) / flow checks outstanding | 2026-11-17, 2026-11-20 | Owner approved; 6.1–6.6 not individually recorded. Phone captures show the rail, not the mobile tab bar | SN-A11Y-001 v0.9 §7–§9.5 |
 | C7 performance | NOT MEASURED | — | — | — |
 
 ---
@@ -282,7 +298,10 @@ the fix is verified.
 
 | # | Criterion | Deviation observed | Decision |
 |---|---|---|---|
-| | | | |
+| 1 | C1 | The completion screenshots come from a signed-in learner, but the register/verify legs were the 2026-11-18 account; the run was not one session | The enrol → complete leg is accepted as observed from the learner's own dashboard; the "in one session" wording stays **unproven**. Repeat 1.1–1.11 once in a single private window before P9-5 is `DONE` |
+| 2 | C2.6 / C2.7 | No unverified learner reached a lesson page: the sign-in form answered "Verify your email address before signing in." (10:44) | The verification gate is enforced at sign-in, which is stricter than 2.6 assumes. Record 2.6 as covered by that refusal only after deciding that reading; 2.7's `email_verification_required` is still unproven |
+| 3 | C1.7 / P3 | The opened lesson is text-only — "This lesson has no video. Read the notes below." | P3's "one text and one video lesson" is unproven per course; open a video lesson and record it |
+| 4 | C6.5 | At phone width the learner shell showed the 64 px icon rail and no bottom tab bar in either capture | Not a verdict: the captures are phone screenshots, so the viewport is inferred. Confirm at 360 px with the browser's ruler before recording a defect |
 
 ---
 

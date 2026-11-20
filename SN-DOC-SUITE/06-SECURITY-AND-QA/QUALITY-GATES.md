@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-QG-001 |
 | Title | Quality Gates |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | QA Lead / Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 19 November 2026 |
+| Date | 20 November 2026 |
 | Related | SN-TP-001, SN-TDD-001, SN-PLC-001, SN-DOD-001 |
 
 ---
@@ -106,11 +106,11 @@ Status vocabulary matches the roadmap: `PASS` (evidence recorded), `OPEN` (no ev
 
 | Gate | Item | Status | Evidence or gap |
 |---|---|---|---|
-| §3.1 Functional | All release-scope test cases executed | OPEN | Unit (207/207), RLS and CI cases pass, but SN-ACC-001 C1 steps 1.4–1.11, all of C2 and all of C4 are unrun |
+| §3.1 Functional | All release-scope test cases executed | CONDITIONAL | Unit (207/207), RLS and CI cases pass. SN-ACC-001 now records C1's enrol → complete leg (lesson **Completed**, dashboard 3 of 3 at 100%) and C2's anonymous and un-enrolled refusals (2026-11-20); all of C4, C2 steps 2.5–2.7, C1 steps 1.5/1.6/1.11 and C7 remain unrun |
 | §3.1 Functional | 100% of baseline requirements verified | OPEN | Depends on the walkthrough above; SN-RTM-001 has not been re-verified against the implementation |
 | §3.1 Functional | No open S1/S2 defects | CONDITIONAL | None recorded — and no defect register exists yet, so this is an absence of records, not a proven clean state |
-| §3.1 Functional | PRD acceptance criteria met and demonstrated | OPEN | Register → verify is demonstrated live; enrol → complete is not |
-| §3.2 Security | Access matrix green across roles and course types | OPEN | RLS suite covers the database rules; the role-by-course-type matrix has not been exercised against the deployment (C2) |
+| §3.1 Functional | PRD acceptance criteria met and demonstrated | CONDITIONAL | Register → verify, enrol → complete and the anonymous/un-enrolled refusals are demonstrated live (2026-11-18, 2026-11-20); admin authoring/publish/audit and the performance criteria are not |
+| §3.2 Security | Access matrix green across roles and course types | CONDITIONAL | RLS suite covers the database rules; C2 now shows the anonymous `401 unauthenticated` for a real and a fabricated lesson id and the un-enrolled gate in a live session, but the authenticated `403` codes (C2.5, C2.7) and the full role-by-course-type matrix were not exercised |
 | §3.2 Security | RLS suite green for every user table | PASS | `supabase/tests/verify_local.py` exit 0 over `rls_smoke.sql` (P8-3) |
 | §3.2 Security | Signed media URL tests (expiry, foreign access, direct path) | N/A | R1 serves free courses only; ADR-009 defers protected streaming to R3. Recorded `N/A` in SN-ACC-001 C3 |
 | §3.2 Security | Webhook tamper/replay tests | N/A (R3 onward) | The R1 intake (bounce/complaint, not the R3 payment webhooks this item targets) is verified against production: unsigned and wrong-bearer requests answered `401`, an authenticated malformed body answered `400 invalid_json`, and on 2026-11-19 the provider round trip was confirmed — Resend's send log shows real deliveries and two hard bounces, and the intake counted them (`hard_bounce_count = 2`, `suppressed_at` set), so signed provider events are accepted. A hand-made *validly signed* replay and the stale-timestamp case were not isolated (both need the secret) |
@@ -124,7 +124,7 @@ Status vocabulary matches the roadmap: `PASS` (evidence recorded), `OPEN` (no ev
 | §3.4 Performance | 500 concurrent lesson sessions | OPEN | No load test has been run |
 | §3.4 Performance | Marketing page LCP ≤ 2.5 s | OPEN | Not measured; C7 outstanding |
 | §3.5 Accessibility | Automated scan: no critical violations on core flows | OPEN | No axe, pa11y or Lighthouse run exists; there is no such dependency in the project |
-| §3.5 Accessibility | Manual keyboard pass on registration, enrolment, player | CONDITIONAL | The repository owner approved a whole-site browser review on 2026-11-17 (P8-6) with no issues found; the flow-level keyboard and viewport checks inside C6 have not been run step by step |
+| §3.5 Accessibility | Manual keyboard pass on registration, enrolment, player | CONDITIONAL | The repository owner approved a whole-site browser review on 2026-11-17 (P8-6) with no issues found; the flow-level keyboard and viewport checks inside C6 have not been run step by step. The 2026-11-20 phone captures show the 64 px rail rather than the mobile tab bar C6.5 expects, which needs a measured 360 px check |
 | §3.5 Accessibility | Contrast verified against design tokens | PASS | WCAG 2.1 ratios computed per token pair; `ink.muted` 5.46/5.79, control border 3.05/3.23, category-card body ≥ 5.18 |
 | §3.6 Data and operations | Migrations applied cleanly on a copy of staging | OPEN | Applied directly to the hosted database by the owner; no staging rehearsal was recorded |
 | §3.6 Data and operations | Backup verified within the last 24 hours | OPEN | Not evidenced anywhere in the suite |
@@ -137,9 +137,9 @@ Status vocabulary matches the roadmap: `PASS` (evidence recorded), `OPEN` (no ev
 | §3.7 Documentation | Change requests closed or explicitly deferred | OPEN | SN-CR-005 (legal review of published policies) is still open |
 
 **Overall: not passed.** The release candidate may not be approved while §3.1, §3.4 and §3.6 hold open items. Under §6,
-this is not a conditional pass: the first condition to clear is the P9-5 walkthrough, which is the only way to close
-§3.1's four rows and C2's role matrix. §3.3 is out of scope for R1, and the signed-media and webhook rows are deferred
-by ADR-009 and by the R3 boundary respectively.
+this is not a conditional pass: §3.1's remaining rows and §3.2's role matrix close only through the rest of the P9-5
+walkthrough — C4, C2 steps 2.5–2.7, C6's keyboard pass and C7 — and §3.4 and §3.6 have no subject there. §3.3 is out of
+scope for R1, and the signed-media and webhook rows are deferred by ADR-009 and by the R3 boundary respectively.
 
 ---
 
