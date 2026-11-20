@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-QG-001 |
 | Title | Quality Gates |
-| Version | 1.10 |
+| Version | 1.11 |
 | Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows |
 | Owner | QA Lead / Technical Lead |
 | Classification | Internal — Confidential |
@@ -119,6 +119,54 @@ Next step, in this order: capture the function logs for one correlation id from 
 re-run with the throwing path fixed. Until then §3.4's concurrency row stays `FAIL` and the gate verdict stays
 `not passed`.
 
+#### 3.4a (cont.) Re-run after the fix — 2026-11-20 (second run)
+
+**Verdict: `FAIL`** — still failing, but the cause is now named and the failure count moved from 110 to 138 while
+the `401` share fell from 66 to 36.
+
+Attribution. The earlier inability to name the throw was worked around by adding a temporary `X-Diag-Err` response
+header to the lesson route (later removed), because Vercel function logs are unreachable from this environment. The
+captured value for every failing read is the same:
+
+`(EMAXCONN) max client connections reached, limit: 200` against `aws-0-eu-west-1.pooler.supabase.com:6543`
+
+— the Supabase transaction pooler's 200-client ceiling, reached on both port 5432 (session mode) and 6543
+(transaction mode). The throw is therefore not in the handler's logic; it is connection exhaustion caused by Vercel
+spinning more than 200 instances during the burst.
+
+Mitigations applied, in order:
+
+1. `5b49c26` — collapsed auth/DB round trips: dropped the redundant `/auth/v1/user` call in `lib/auth/actor.ts`,
+   collapsed the `readAs` RLS preamble to one statement, bounded and retried auth fetches (`AbortSignal.timeout`),
+   retried transient DB errors.
+2. `cf27b90` — limited the pg pool to `max: 1` per instance (`lib/db/index.ts`).
+3. `55244fd` — switched the pooler host to transaction mode (port 6543) and removed the diagnostic header.
+4. `f9c9ed4` — enabled Vercel Fluid compute (`vercel.json` `"fluid": true`) so instances are reused across the
+   burst instead of one per request.
+
+Result of the second run (500 concurrent, same 3-account cohort, 167/167/166 split, warm-up burst of 30 `/me`
+requests first):
+
+| Status | Count |
+|---|---|
+| `200` | 326 |
+| `401 unauthenticated` | 36 |
+| `500 internal_error` | 138 |
+
+Server-side p95 **8 903 ms**, p99 9 331 ms, max 9 416 ms (n = 500, including the failing reads' connection-wait time);
+client p95 10 162 ms. The `401` share dropped sharply (66 → 36), which is consistent with the shared-session
+artefact shrinking as Fluid reuse reduced cold starts; the `500` share is the pooler ceiling, unchanged in nature.
+
+Residual. Code-level mitigations are exhausted: the connection count, not the pooler mode, is the binding constraint
+(proven by the transaction-mode port rewrite having no effect on the error). The remaining options are outside this
+repository's code: raise the Supabase tier's client limit, or migrate the data layer to Supabase PostgREST
+(`@supabase/supabase-js`) so reads are stateless HTTP instead of persistent pg connections. Neither was undertaken
+in this pass; both require an explicit decision and, for the latter, a substantial rewrite of
+`modules/learning/adapters/postgres-learning-repository.ts` and the auth/account-status reads.
+
+The gate row stays `FAIL` and the verdict stays `not passed`; the load-test report in §3.4a is the evidence for the
+row.
+
 ### 3.5 Accessibility
 
 - Automated scan: no critical violations on core flows.
@@ -147,7 +195,7 @@ Status vocabulary matches the roadmap: `PASS` (evidence recorded), `OPEN` (no ev
 
 | Gate | Item | Status | Evidence or gap |
 |---|---|---|---|
-| §3.1 Functional | All release-scope test cases executed | CONDITIONAL | Unit, RLS and CI cases pass (207/207 recorded 2026-11-17; `tsc --noEmit` exit 0 and the learning suite 30/30 re-run after the 2026-11-20 gate fix, the full suite not re-run). SN-ACC-001 §6.1 and §5 record the walkthrough: C1 end to end in one signed-in session, C1.5/1.6/1.11, C2.1–2.5 with the `403 entitlement_required` body, C4's authoring/publish/audit pass with its one defect, C6.1–6.6 and the C7 paint numbers (2026-11-20). C2.6/2.7 are `N/A` (no reachable unverified session). The 500-session load test remains unrun |
+| §3.1 Functional | All release-scope test cases executed | CONDITIONAL | Unit, RLS and CI cases pass (207/207 recorded 2026-11-17; `tsc --noEmit` exit 0 and the learning suite 30/30 re-run after the 2026-11-20 gate fix, the full suite not re-run). SN-ACC-001 §6.1 and §5 record the walkthrough: C1 end to end in one signed-in session, C1.5/1.6/1.11, C2.1–2.5 with the `403 entitlement_required` body, C4's authoring/publish/audit pass with its one defect, C6.1–6.6 and the C7 paint numbers (2026-11-20). C2.6/2.7 are `N/A` (no reachable unverified session). The 500-session load test has now been run twice and **fails**: 326 `200` / 36 `401` / 138 `500` (EMAXCONN, Supabase 200-client limit) on the second run; attributed and recorded in §3.4a |
 | §3.1 Functional | 100% of baseline requirements verified | OPEN | Depends on the walkthrough above; SN-RTM-001 has not been re-verified against the implementation |
 | §3.1 Functional | No open S1/S2 defects | PASS | **The one S2 found by the walkthrough was fixed, deployed and re-observed on 2026-11-20:** unpublishing a course had removed it from *entitled* learners, against SN-FS-CM-F16; the app gate and the two RLS helpers were corrected (migration `20261120120000_unpublish_keeps_entitlement.sql`), the entitlement is retained, and unentitled readers are still refused (SN-ACC-001 §5.4a, §7 row 8). Three non-blocking observations remain in SN-ACC-001 §7 (a stale progress header after **Mark complete**; `cache-control: public, max-age=0` on a `403`; JSON key order in the audit diff). No formal defect register exists |
 | §3.1 Functional | PRD acceptance criteria met and demonstrated | PASS | Register → verify, enrol → complete, the course CTA states, the anonymous/un-enrolled refusals, and admin authoring → publish → public → unpublish → audit with entitlements retained are all demonstrated live (2026-11-18, 2026-11-20), including the repaired unpublish clause (SN-ACC-001 §5.4a) |
@@ -162,7 +210,7 @@ Status vocabulary matches the roadmap: `PASS` (evidence recorded), `OPEN` (no ev
 | §3.4 Performance | Catalogue p95 ≤ 800 ms | PASS (with caveat) | **0.551 s** p95, median 0.492 s, 20 sequential requests to `/courses?search=design&price=free&sort=newest` from a cloud VM on 2026-11-19. Not a load test |
 | §3.4 Performance | Lesson payload p95 ≤ 300 ms | **PASS** | Measured as a server figure through `Server-Timing` on the payload route (SN-ACC-001 §6.3). First reading 2026-11-20: p95 **1 992 ms** (6.6× the target), caused by ~110 ms per round trip across the Atlantic and about fourteen round trips on the path. After the payload's three reads became one statement and `vercel.json` moved the functions to the database's region (`dub1`, eu-west-1 — confirmed in `x-vercel-id`), 20 sequential authenticated reads gave **p50 108.4 ms, p95 127.5 ms, max 130.7 ms**, 2.4× inside the target, with the payload's content unchanged. The earlier `CONDITIONAL` reading was withdrawn (§7 row 11) |
 | §3.4 Performance | Lesson first frame ≤ 4 s on 3G-fast | PASS | **3.16 s** (FCP = LCP, `H1`) on the lesson player at Fast 3G + 4× CPU, cache disabled, 140 KB over 17 requests, cloud browser 2026-11-20 (SN-ACC-001 §6.1) |
-| §3.4 Performance | 500 concurrent lesson sessions | **FAIL** | Run 2026-11-20 15:01–15:09 UTC against production with a 3-account cohort (500 reads spread 167/167/166 so no per-user limit was reached). 500 concurrent payload reads: **324 `200`, 110 `500 internal_error`, 66 `401 unauthenticated`**; server-side p95 **3 425.6 ms**, p99 3 859.4 ms, max 5 089.5 ms. A step-up probe shows the boundary: 60 concurrent → **60/60 `200`**, server p95 380.5 ms; 150 concurrent → 22 `500`s and 10 `401`s (p95 1 790.1 ms); 400 concurrent → 101 `500`s and 102 `401`s (p95 3 009.2 ms). The `500`s carry the app's own `internal_error` JSON with a correlation id, so the handler ran and threw — Vercel's function logs are not reachable from this environment, so the throwing statement is **not yet attributed**. Detail and the harness's limits in §3.4a |
+| §3.4 Performance | 500 concurrent lesson sessions | **FAIL** | Two runs recorded. Run 1 (2026-11-20 15:01–15:09 UTC): 324 `200`, 110 `500`, 66 `401`; server p95 3 425.6 ms. Run 2 (after the fix: pool reduced to one connection per instance, auth's redundant `/auth/v1/user` call dropped, Supabase pooler rewritten to transaction mode (port 6543), Vercel Fluid compute enabled): **326 `200`, 36 `401`, 138 `500`**; server-side p95 **8 903 ms** (dominated by connection-wait failures), client p95 10 162 ms. The throwing statement is now **attributed**: the `500`s are `internal_error` wrapping Postgres error `XX000 (EMAXCONN) — max client connections reached, limit 200` against the Supabase pooler, captured by a diagnostic header on 2026-11-20. The handler is not the cause; Vercel's horizontal scaling exceeds the pooler's 200-client ceiling during the burst. The residual requires either a Supabase tier upgrade or moving the data layer to PostgREST; the code-level mitigations are exhausted. Detail and the harness's limits in §3.4a |
 | §3.4 Performance | Marketing page LCP ≤ 2.5 s | PASS | **1.71 s** (FCP = LCP, `H1`) on `/courses` at Fast 3G + 4× CPU, cache disabled, 141 KB over 18 requests, cloud browser 2026-11-20 (SN-ACC-001 §6.1) |
 | §3.5 Accessibility | Automated scan: no critical violations on core flows | PASS | axe-core 4.10.2 run in the cloud browser on 2026-11-20 over `/register`, `/courses`, a course detail page, the player and `/admin/courses`: **0 violations**. The library was injected into the page, so no dependency was added to the project; the run is not an export or a CI gate |
 | §3.5 Accessibility | Manual keyboard pass on registration, enrolment, player | PASS | Measured 2026-11-20: the register tab order reaches every control in order with a 2 px ring and no trap; the learner shell and the player tab in skip link → nav → search → notifications → account menu → curriculum order, all ringed; the admin lifecycle select is the 19th stop and the audit scroller moves with the arrow keys; a short password keeps focus on the rejected field with `aria-invalid`, `aria-describedby` and an announced error. At 360 px the bottom tab bar is present, at 768 px the rail is 63 px and at 1024 px 259 px, with no horizontal scroll |
@@ -182,8 +230,10 @@ gating refusals, admin authoring → publish → unpublish → audit with entitl
 deployed, C6's keyboard/form-error steps, the automated accessibility scan — and showed that C2.6/2.7 have no reachable
 subject. The lesson payload now meets its target too (127.5 ms against 300 ms, SN-ACC-001 §6.3), so the walkthrough's
 C7 no longer holds this section back. What keeps the verdict where it is is not browser work: §3.4's
-**500-session load test has now been run and fails** — 176 of 500 concurrent reads answered `500`/`401` with a
-server p95 of 3 425.6 ms, degrading from clean at 60 concurrent (§3.4a); §3.2's **bundle inspection** is undone;
+**500-session load test has now been run twice and still fails** — the second run answered 326 `200`, 36 `401`,
+138 `500` with a server p95 of 8 903 ms; the `500`s are `EMAXCONN` against the Supabase pooler's 200-client ceiling,
+attributed via a diagnostic header and recorded in §3.4a (cont.). Code-level mitigations (pool `max: 1`, Fluid compute,
+transaction-mode pooler) are exhausted; the residual needs a Supabase tier upgrade or a PostgREST migration; §3.2's **bundle inspection** is undone;
 §3.7's **SN-RTM-001** re-check and **SN-CR-005** legal review are open; and §3.6 holds four operations rows plus rollback
 rehearsal. The Product Owner signature is recorded in §8–§9; a signature is an approval decision, not evidence, so it
 does not change any row above.

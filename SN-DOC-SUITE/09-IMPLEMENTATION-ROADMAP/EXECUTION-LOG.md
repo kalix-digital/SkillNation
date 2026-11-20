@@ -1238,3 +1238,33 @@ Entry template:
   P9 line and P9-5 note, and RESUME-STATE were updated in the same commit.
 - Next: capture the Vercel function log for one `internal_error` correlation id (e.g. `29bcc826-…` from the 150-
   concurrency probe) to name the throwing statement, then fix and re-run the same cohort.
+
+### 2026-11-20 — 500 concurrent lesson sessions: root cause attributed and re-run (`EMAXCONN`)
+
+- Attribution route: a temporary `X-Diag-Err` response header was added to the lesson route (later removed) because
+  Vercel function logs are unreachable from this environment. Every failing read reported the same value:
+  `(EMAXCONN) max client connections reached, limit: 200` against `aws-0-eu-west-1.pooler.supabase.com:6543` — the
+  Supabase pooler's 200-client ceiling, reached on both port 5432 (session mode) and 6543 (transaction mode). The throw
+  is therefore not in the handler's logic; it is connection exhaustion caused by Vercel spinning more than 200
+  instances during the burst.
+- Mitigations applied, in order (commits on `main`):
+  - `5b49c26` — collapsed auth/DB round trips: dropped the redundant `/auth/v1/user` call in `lib/auth/actor.ts`,
+    collapsed the `readAs` RLS preamble to one statement, bounded and retried auth fetches (`AbortSignal.timeout`),
+    retried transient DB errors.
+  - `cf27b90` — limited the pg pool to `max: 1` per instance (`lib/db/index.ts`).
+  - `55244fd` — switched the pooler host to transaction mode (port 6543); removed the diagnostic header.
+  - `f9c9ed4` — enabled Vercel Fluid compute (`vercel.json` `"fluid": true`).
+  - `bb2acc0` — removed the temporary diagnostic header from the lesson route (final clean-up).
+- Second run (500 concurrent, same 3-account cohort, 167/167/166 split, warm-up burst of 30 `/me` first):
+  **326 `200`, 36 `401 unauthenticated`, 138 `500 internal_error`**; server-side p95 **8 903 ms**, p99 9 331 ms,
+  max 9 416 ms (n = 500, including the failing reads' connection-wait time); client p95 10 162 ms.
+- The `401` share fell sharply (66 → 36), consistent with the shared-session artefact shrinking as Fluid reuse reduced
+  cold starts; the `500` share is the pooler ceiling, unchanged in nature. Code-level mitigations are exhausted: the
+  transaction-mode port rewrite had no effect on the error, proving the connection count, not the pooler mode, is the
+  binding constraint.
+- Residual options (outside this repository's code): raise the Supabase tier's client limit, or migrate the data layer
+  to Supabase PostgREST (`@supabase/supabase-js`) so reads are stateless HTTP instead of persistent pg connections.
+  Neither was undertaken in this pass.
+- Docs updated: SN-QG-001 v1.11 (§3.4 row, §3.4a cont., §3.8 row, overall verdict paragraph), RESUME-STATE,
+  SN-REL-HIST-001 pending. Gate verdict stays *not passed*; the row stays `FAIL`.
+- Verified: `npx tsc --noEmit` exit 0, `npm run build` exit 0 (ƒ Dynamic) after the clean-up commit.

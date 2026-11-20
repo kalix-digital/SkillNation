@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Updated | 2026-11-20 (staff and learner sittings run in a cloud browser: C1 in one session, C1.5/1.6/1.11, C2.1–2.5, C4 in full, C6.1–6.6, an axe scan and the C7 paint numbers recorded; C2.6/2.7 `N/A` — no signed-in-but-unverified session is reachable. The one defect the walkthrough found — unpublish dropping entitled learners — is fixed in the app gate and two RLS helpers, the migration is applied to the hosted database, and the behaviour is re-observed on the deployment. P9-5 is **DONE** — every walkthrough criterion is `PASS` or a recorded `N/A`, and the lesson payload's p95 fell from 1 992 ms to **127.5 ms** against a 300 ms target by colocating the functions to the database's region and collapsing the payload read to one statement. The release gate is still open on its own rows — and its 500-concurrent-session load test has now been **run and fails**: 176 of 500 concurrent reads answered `500`/`401` with a server p95 of 3 425.6 ms, clean only to 60 concurrent (SN-QG-001 §3.4a). Bundle inspection, SN-RTM-001, SN-CR-005 and the operations evidence remain open too) |
+| Updated | 2026-11-20 (staff and learner sittings run in a cloud browser: C1 in one session, C1.5/1.6/1.11, C2.1–2.5, C4 in full, C6.1–6.6, an axe scan and the C7 paint numbers recorded; C2.6/2.7 `N/A` — no signed-in-but-unverified session is reachable. The one defect the walkthrough found — unpublish dropping entitled learners — is fixed in the app gate and two RLS helpers, the migration is applied to the hosted database, and the behaviour is re-observed on the deployment. P9-5 is **DONE** — every walkthrough criterion is `PASS` or a recorded `N/A`, and the lesson payload's p95 fell from 1 992 ms to **127.5 ms** against a 300 ms target by colocating the functions to the database's region and collapsing the payload read to one statement. The release gate is still open on its own rows — and its 500-concurrent-session load test has now been **run and fails**: 176 of 500 concurrent reads answered `500`/`401` with a server p95 of 3 425.6 ms, clean only to 60 concurrent (SN-QG-001 §3.4a). Run 2 (after pool max 1, Fluid compute, transaction-mode pooler): 326 `200`, 36 `401`, 138 `500` (EMAXCONN 200), server p95 8 903 ms (§3.4a cont.). Bundle inspection, SN-RTM-001, SN-CR-005 and the operations evidence remain open too) |
 | Branch | `main` (pushed to `origin`) |
 | Last code commit | ``50a2c45`` |
 | Release in progress | R1 — Core Learning Platform |
@@ -171,9 +171,10 @@ video iframe), and the mobile tab bar exists at 360 px — the earlier "rail onl
 
 P9-5 needs nothing further: no credential, no browser sitting, no sitting of any kind. What remains for **R1** is the
 gate's own evidence, and none of it is a walkthrough criterion — a client-bundle secret inspection, SN-RTM-001's
-re-check, SN-CR-005's legal review, and the §3.6 operations rows plus rollback rehearsal (SN-QG-001 §3.8). The 500-
-concurrent-session load test has now been run and **fails** (§3.4a); its open question is narrow and answerable: capture
-the function log for one `internal_error` correlation id to name the throwing statement, then fix and re-run. Keep using `Server-Timing` on the payload route for any future payload figure; a browser round trip
+re-check, SN-CR-005's legal review, and the §3.6 operations rows plus rollback rehearsal (SN-QG-001 §3.8). The 500-concurrent-session load test has now been run twice and still **fails** (§3.4a): the cause is named — Postgres
+`(EMAXCONN) max client connections reached, limit: 200` against the Supabase pooler — and the code-level mitigations
+(pool `max: 1`, Fluid compute, transaction-mode pooler) are exhausted; the residual needs a Supabase tier upgrade or a
+PostgREST migration. Keep using `Server-Timing` on the payload route for any future payload figure; a browser round trip
 cannot separate handler time from the caller's network."
 
 ---
