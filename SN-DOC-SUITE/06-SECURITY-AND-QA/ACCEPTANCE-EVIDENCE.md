@@ -501,7 +501,8 @@ database's region and the payload's four statements folded into one, the same 20
 108.4 ms, p95 127.5 ms, max 130.7 ms** — inside the target with 2.4× headroom. The earlier browser figure (p95 2.06 s)
 and its "1.345 s transport floor" explanation are withdrawn in §7 row 11.
 
-500 concurrent sessions have not been run; that is a §3.4 gate row, not a C7 clause.
+500 concurrent sessions have since been run and **fail** — that is a §3.4 gate row rather than a C7 clause, and its evidence
+is in SN-QG-001 §3.4a (176 of 500 concurrent reads answered `500`/`401`).
 
 **Catalogue p95.** Run from one fixed location, 20 requests, discard none, compute the 95th percentile:
 

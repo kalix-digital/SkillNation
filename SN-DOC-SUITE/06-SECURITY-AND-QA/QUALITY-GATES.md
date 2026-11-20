@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-QG-001 |
 | Title | Quality Gates |
-| Version | 1.9 |
+| Version | 1.10 |
 | Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows |
 | Owner | QA Lead / Technical Lead |
 | Classification | Internal — Confidential |
@@ -78,6 +78,47 @@ A gate is satisfied only by recorded evidence, never by opinion.
 | 500 concurrent lesson sessions | No errors, latency within target |
 | Marketing page LCP | ≤ 2.5 s |
 
+#### 3.4a Load test — 500 concurrent lesson sessions (2026-11-20)
+
+**Verdict: `FAIL`** — the row asks for no errors and latency within target; 176 of 500 reads failed and the server-side
+p95 was 3 425.6 ms against the 300 ms payload target.
+
+Harness, and what it can and cannot show. The test drove `GET /api/v1/learn/{courseId}/lessons/{lessonId}` (the gated
+payload) and `GET /learn/{courseId}/{lessonId}` (the server-rendered player) from a cloud browser through Playwright's
+Node HTTP client, 500 requests in flight at once. Three real accounts (`kalix581@me.mail.co`,
+`isiaqmudathir5@gmail.com`, `mudathirbolakale@gmail.com`) were signed in and enrolled in
+`practical-project-management`, and the 500 reads were spread across them so the SN-API-001 240/min per-user lesson
+limit was never reached (167 each; zero limiter responses in both phases). The cohort cannot be 500 distinct accounts
+because sign-in is capped at 5 per 15 minutes **per IP** as well as per account, so **500 parallel requests share three
+sessions** — a real limitation of this run, recorded rather than hidden.
+
+| Phase | Requests | Result | Server-side p50 / p95 / max |
+|---|---|---|---|
+| Additional payload reads, 500 in flight | 500 | 324 `200`, 110 `500`, 66 `401` | 875.3 / 3 425.6 / 5 089.5 ms |
+| Player page, 500 in flight | 500 | all `200` HTTP, but **312 ended on `/login`** | TTFB 7 396 / 16 558 / 16 815 ms (client-queued) |
+
+Step-up probe on the same endpoint, same cohort, minutes later:
+
+| Concurrency | Statuses | Server-side p95 |
+|---|---|---|
+| 60 | 60 × `200` | 380.5 ms |
+| 150 | 118 `200`, 22 `500`, 10 `401` | 1 790.1 ms |
+| 400 | 197 `200`, 101 `500`, 102 `401` | 3 009.2 ms |
+
+What is proven and what is not. Proven: the platform degrades sharply between 60 and 150 concurrent reads on the same
+lesson — at 60 there are no errors and the server p95 is 380.5 ms; by 150 more than a fifth of reads fail; at 500 a third
+do. Both failure codes are the application's own bodies (`internal_error` with a correlation id, and `unauthenticated`),
+so requests reached the handler rather than being dropped at the edge. **Not proven:** which statement throws, and how
+much of the `401` share is the shared-session artefact rather than capacity — attributing either needs the Vercel
+function logs (or a reproduction against a local Postgres at the same concurrency), and both are outside what this run
+could reach. The page phase is **not usable as a capacity figure**: TTFB of 7–17 s reflects 500 parallel HTML downloads
+and, more importantly, 312 of 500 requests landed on `/login`, so it measured session invalidation rather than the
+player.
+
+Next step, in this order: capture the function logs for one correlation id from the failing set to name the throw; then
+re-run with the throwing path fixed. Until then §3.4's concurrency row stays `FAIL` and the gate verdict stays
+`not passed`.
+
 ### 3.5 Accessibility
 
 - Automated scan: no critical violations on core flows.
@@ -121,7 +162,7 @@ Status vocabulary matches the roadmap: `PASS` (evidence recorded), `OPEN` (no ev
 | §3.4 Performance | Catalogue p95 ≤ 800 ms | PASS (with caveat) | **0.551 s** p95, median 0.492 s, 20 sequential requests to `/courses?search=design&price=free&sort=newest` from a cloud VM on 2026-11-19. Not a load test |
 | §3.4 Performance | Lesson payload p95 ≤ 300 ms | **PASS** | Measured as a server figure through `Server-Timing` on the payload route (SN-ACC-001 §6.3). First reading 2026-11-20: p95 **1 992 ms** (6.6× the target), caused by ~110 ms per round trip across the Atlantic and about fourteen round trips on the path. After the payload's three reads became one statement and `vercel.json` moved the functions to the database's region (`dub1`, eu-west-1 — confirmed in `x-vercel-id`), 20 sequential authenticated reads gave **p50 108.4 ms, p95 127.5 ms, max 130.7 ms**, 2.4× inside the target, with the payload's content unchanged. The earlier `CONDITIONAL` reading was withdrawn (§7 row 11) |
 | §3.4 Performance | Lesson first frame ≤ 4 s on 3G-fast | PASS | **3.16 s** (FCP = LCP, `H1`) on the lesson player at Fast 3G + 4× CPU, cache disabled, 140 KB over 17 requests, cloud browser 2026-11-20 (SN-ACC-001 §6.1) |
-| §3.4 Performance | 500 concurrent lesson sessions | OPEN | No load test has been run |
+| §3.4 Performance | 500 concurrent lesson sessions | **FAIL** | Run 2026-11-20 15:01–15:09 UTC against production with a 3-account cohort (500 reads spread 167/167/166 so no per-user limit was reached). 500 concurrent payload reads: **324 `200`, 110 `500 internal_error`, 66 `401 unauthenticated`**; server-side p95 **3 425.6 ms**, p99 3 859.4 ms, max 5 089.5 ms. A step-up probe shows the boundary: 60 concurrent → **60/60 `200`**, server p95 380.5 ms; 150 concurrent → 22 `500`s and 10 `401`s (p95 1 790.1 ms); 400 concurrent → 101 `500`s and 102 `401`s (p95 3 009.2 ms). The `500`s carry the app's own `internal_error` JSON with a correlation id, so the handler ran and threw — Vercel's function logs are not reachable from this environment, so the throwing statement is **not yet attributed**. Detail and the harness's limits in §3.4a |
 | §3.4 Performance | Marketing page LCP ≤ 2.5 s | PASS | **1.71 s** (FCP = LCP, `H1`) on `/courses` at Fast 3G + 4× CPU, cache disabled, 141 KB over 18 requests, cloud browser 2026-11-20 (SN-ACC-001 §6.1) |
 | §3.5 Accessibility | Automated scan: no critical violations on core flows | PASS | axe-core 4.10.2 run in the cloud browser on 2026-11-20 over `/register`, `/courses`, a course detail page, the player and `/admin/courses`: **0 violations**. The library was injected into the page, so no dependency was added to the project; the run is not an export or a CI gate |
 | §3.5 Accessibility | Manual keyboard pass on registration, enrolment, player | PASS | Measured 2026-11-20: the register tab order reaches every control in order with a 2 px ring and no trap; the learner shell and the player tab in skip link → nav → search → notifications → account menu → curriculum order, all ringed; the admin lifecycle select is the 19th stop and the audit scroller moves with the arrow keys; a short password keeps focus on the rejected field with `aria-invalid`, `aria-describedby` and an announced error. At 360 px the bottom tab bar is present, at 768 px the rail is 63 px and at 1024 px 259 px, with no horizontal scroll |
@@ -141,7 +182,8 @@ gating refusals, admin authoring → publish → unpublish → audit with entitl
 deployed, C6's keyboard/form-error steps, the automated accessibility scan — and showed that C2.6/2.7 have no reachable
 subject. The lesson payload now meets its target too (127.5 ms against 300 ms, SN-ACC-001 §6.3), so the walkthrough's
 C7 no longer holds this section back. What keeps the verdict where it is is not browser work: §3.4's
-**500-session load test** has not been run; §3.2's **bundle inspection** is undone;
+**500-session load test has now been run and fails** — 176 of 500 concurrent reads answered `500`/`401` with a
+server p95 of 3 425.6 ms, degrading from clean at 60 concurrent (§3.4a); §3.2's **bundle inspection** is undone;
 §3.7's **SN-RTM-001** re-check and **SN-CR-005** legal review are open; and §3.6 holds four operations rows plus rollback
 rehearsal. The Product Owner signature is recorded in §8–§9; a signature is an approval decision, not evidence, so it
 does not change any row above.

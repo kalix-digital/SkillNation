@@ -1214,3 +1214,27 @@ Entry template:
   confirmed by polling `x-vercel-id` until `dub1` appeared, then measured in a signed-in browser context.
 - Next: the gate rows — a 500-session load test, a client-bundle secret inspection, SN-RTM-001, SN-CR-005 and the §3.6
   operations evidence.
+
+### 2026-11-20 — 500 concurrent lesson sessions load test: `FAIL` (SN-QG-001 §3.4)
+- Authority: SN-QG-001 §3.4 ("500 concurrent lesson sessions — no errors, latency within target"), SN-NFR-004
+- Cohort: three real accounts enrolled in `practical-project-management` (`kalix581@me.mail.co`,
+  `isiaqmudathir5@gmail.com`, `mudathirbolakale@gmail.com`; the latter two enrolled free through the UI on 2026-11-20).
+  The cohort cannot be 500 distinct accounts: sign-in is capped at 5 per 15 minutes **per IP**, so 500 parallel reads
+  share three sessions. Reads were spread 167/167/166 so the 240/min per-user lesson limit was never reached — **0
+  limiter responses** in either phase, so this is not the rate limiter answering.
+- 500 concurrent payload reads (`/api/v1/learn/{c}/lessons/{l}`): **324 `200`, 110 `500 internal_error`, 66 `401
+  unauthenticated`**; server-side p95 **3 425.6 ms**, p50 875.3 ms, p99 3 859.4 ms, max 5 089.5 ms.
+- Step-up probe, same cohort: 60 concurrent → **60/60 `200`**, server p95 **380.5 ms**; 150 → 118 `200`, 22 `500`,
+  10 `401`, p95 1 790.1 ms; 400 → 197 `200`, 101 `500`, 102 `401`, p95 3 009.2 ms. The platform is clean at 60
+  concurrent and degrades sharply by 150.
+- 500 concurrent player-page reads: all `200` at the HTTP level but **312 of 500 ended on `/login`**, so the phase
+  measured session invalidation, not the player; its 7.4–16.6 s TTFB is client queueing. Recorded as unusable for
+  capacity rather than quoted as a number.
+- Both failure codes are the application's own bodies with correlation ids, so the requests reached the handler. The
+  throwing statement is **not attributed** — Vercel's function logs are not reachable from this environment, and the
+  run cannot separate a shared-session artefact from capacity without them.
+- Verdict: §3.4's concurrency row `OPEN` → **`FAIL`**; the gate verdict stays *not passed*. New §3.4a carries the method,
+  the numbers and the limits; SN-ACC-001 §6 C7 note, SN-REL-HIST-001 §4.1 verification and known issues, the roadmap's
+  P9 line and P9-5 note, and RESUME-STATE were updated in the same commit.
+- Next: capture the Vercel function log for one `internal_error` correlation id (e.g. `29bcc826-…` from the 150-
+  concurrency probe) to name the throwing statement, then fix and re-run the same cohort.

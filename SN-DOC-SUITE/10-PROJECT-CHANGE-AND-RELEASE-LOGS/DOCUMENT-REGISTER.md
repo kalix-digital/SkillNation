@@ -90,7 +90,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-SEC-003 | Access Control Model | 1.0 | Draft | Technical Lead |
 | SN-TP-001 | Test Plan | 1.0 | Draft | QA Lead |
 | SN-TC-001 | Test Case Catalogue | 1.0 | Draft | QA Lead |
-| SN-QG-001 | Quality Gates | 1.9 | Approved by the Product Owner, 20 Nov 2026 — §3.8 verdict still not passed | QA Lead |
+| SN-QG-001 | Quality Gates | 1.10 | Approved by the Product Owner, 20 Nov 2026 — §3.8 verdict still not passed | QA Lead |
 | SN-A11Y-001 | Accessibility, Responsive and Performance Evidence | 0.9 | Complete — human audit approved | Technical Lead |
 | SN-A11Y-002 | P8-6 Browser Pass Checklist | 1.4 | Complete — human audit approved | Technical Lead |
 | SN-ACC-001 | R1 Acceptance Walkthrough Run Sheet | 0.10 | Complete — every criterion `PASS` or recorded `N/A` (C1 in one session, C1.5/1.6/1.11, C2.1–2.5, C4 after its defect was fixed and re-observed, C6.1–6.6, axe scan, C7 `PASS` at payload p95 127.5 ms against 300 ms), 20 Nov 2026 | Technical Lead |
@@ -134,7 +134,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-DOC-REG-001 | Document Register | 1.3 | Draft | Documentation Lead |
 | SN-DEC-REG-001 | Project Decision Register | 3.0 | Approved — 16 Nov 2026 | Product Owner |
 | SN-CR-REG-001 | Change Request Register | 1.3 | Draft | Product Owner |
-| SN-REL-HIST-001 | Release History | 1.11 | Approved by the Product Owner, 20 Nov 2026 | Technical Lead |
+| SN-REL-HIST-001 | Release History | 1.12 | Approved by the Product Owner, 20 Nov 2026 | Technical Lead |
 | SN-TD-REG-001 | Technical Debt Register | 1.1 | Draft | Technical Lead |
 | SN-GLS-001 | Glossary | 1.0 | Draft | Documentation Lead |
 
