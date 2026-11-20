@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Updated | 2026-11-20 (C2.5/2.7 authenticated-capture pass written; P9-5 walkthrough partly recorded — C1 completion and C2 refusals from the owner's browser; R1 release candidate and per-gate assessment drafted — release not approved; four flagship courses verified published across all four launch categories; production security headers and catalogue p95 measured from the cloud shell; contact delivery to the support inbox verified; auth mail delivered and measured; bounce/complaint intake verified end to end against the live provider) |
+| Updated | 2026-11-20 (signed-in learner sitting run in a cloud browser: C1 in one session, C1.5/1.6/1.11, C2.5, C6.1–6.3/6.5 and the C7 paint numbers recorded; Product Owner signature recorded and P9-7 closed; P9-5 still open on C4 — the supplied account is a learner — and on C2.6/2.7, which need a mailbox) |
 | Branch | `main` (pushed to `origin`) |
 | Last code commit | ``50a2c45`` |
 | Release in progress | R1 — Core Learning Platform |
@@ -147,28 +147,30 @@ owner configuration and human content (see §5):
 | 8 | **P9-6** — flagship course content (four courses authored/published) | **DONE (owner-verified 2026-11-19).** Four platform-owned courses published, one per launch category — Practical Project Management, Digital Marketing 101, Web Development Essentials, UI/UX Design Fundamentals — each free with 2 chapters and 3 lessons, all `Published` + `Approved` in `/admin`, with four `course_publish` audit entries at 13:19 on 19/11. `/courses` and each `/courses/<slug>` answered 200 from this shell. Evidence is owner-supplied screenshots plus those HTTP checks. Thumbnails are still the placeholder block and the "What you will learn" copy is one line per course — content polish, not a P9-6 criterion |
 | 9 | **P9-7** — release history and gate evidence | **IN PROGRESS — drafts written 2026-11-19.** SN-REL-HIST-001 v1.4 §4.1 (R1.0 release candidate: scope, verification, known issues, flag state, rollback, links) and §5 (six configuration changes); SN-QG-001 v1.1 §3.8 (every §3.1–§3.7 item marked `PASS`/`OPEN`/`CONDITIONAL`/`N/A`, overall **not passed**). Remaining: approver name/role/signature, plus the gate rows held open by P9-5, P7-6 live, unmeasured §3.4 rows, backup/monitoring evidence and SN-CR-005 |
 
-**State — P9-7 (`IN PROGRESS`).** Done: the R1 release-candidate entry in SN-REL-HIST-001 v1.4 §4.1 and the per-gate
-assessment in SN-QG-001 v1.2 §3.8, both written from evidence already recorded plus two production checks made on
-2026-11-19 (security headers on `/` and `/courses`; catalogue p95 over 20 sequential requests). Left: the approver's
-name, role and signature (SN-REL-HIST-001 §9, SN-QG-001 §8) and every gate row marked `OPEN` — §3.1's four rows and the
-role matrix (P9-5), lesson payload/first frame/concurrency/LCP (§3.4), backup recency, restore drill and monitoring
-(§3.6), bundle inspection, traceability re-check and SN-CR-005 (§3.7). No failing command: nothing was run that could
-fail, because the outstanding items are human observations. Next command when a browser session exists: work
-SN-ACC-001 §5 in order, then re-mark §3.1 and §3.4 from its results.
+**State — P9-7 (`DONE`, 2026-11-20).** The R1 release-candidate entry is in SN-REL-HIST-001 v1.7 §4.1 and the per-gate
+assessment in SN-QG-001 v1.5 §3.8, both against recorded evidence. The Product Owner, **Isiaq Mudathir Bolakale of Kalix
+Digital Solution**, reviewed the documentation suite and the R1 recommendation and approved both in writing on
+2026-11-20; the signature is in SN-REL-HIST-001 §9 and SN-QG-001 §9, and the release-approval row of SN-QG-001 §8 is
+signed. The overall §3.8 verdict is still **not passed** and has not been edited to suit the signature: approval is a
+decision, not a measurement, so the rows without evidence stay `OPEN` and are named in §3.8's closing paragraph.
+Nothing is left to draft here; the remaining rows close only through C4, C2.6/2.7, a load test, an a11y scan, a bundle
+inspection, SN-RTM-001, SN-CR-005 and the operations evidence.
 
 **State — P9-5 (`IN PROGRESS`).** Done: C1's register → verify legs (2026-11-18), mail timing (C5), the human
-a11y/responsive audit (C6), C3's `N/A` record, and — from the owner's browser on 2026-11-20 — C1 steps 1.7–1.10
-(lesson **Completed**, curriculum ✓, `/dashboard` at *3 of 3 lessons, 100%* with **Completed** + **Review course**) and
-C2 steps 2.1–2.4 + 2.8 (anonymous lesson URL → `/login?next=/learn/…`, payload API `401 unauthenticated` for a real and
-a fabricated lesson id, un-enrolled "This lesson is part of the course" with **Browse courses**, enrolled body plus full
-curriculum). Left: C4's ten admin steps, C2 steps 2.5–2.7, C1 steps 1.5/1.6/1.11 and a single-session repeat, C6's
-keyboard and width steps, and every C7 number except the catalogue p95. No failing command: the remainder is browser
-observation. Four questions were opened in SN-ACC-001 §7 (single-session, verification enforced at sign-in, text-only
-lesson, rail instead of a mobile tab bar) and each needs the browser before it becomes a pass or a defect.
+a11y/responsive audit, C3's `N/A` record, and on 2026-11-20 a full signed-in sitting in a cloud browser as learner
+`kalix581@me.mail.co` — C1 end to end in one session (enrol → 33/66/100% → **COMPLETED** 3 of 3), C1.5/1.6/1.11
+(**Sign in to enrol**, **Continue learning**, **Resume lesson**), C2.1–2.5 including the authenticated `403
+entitlement_required` body, C6.1–6.3 tab orders with 2 px rings and 6.5 at 360/768/1024 px (bottom tab bar, 63 px rail,
+259 px rail, no horizontal scroll), and C7 `/courses` LCP 1.71 s plus lesson first frame 3.16 s under Fast 3G + 4× CPU.
+All of it is in SN-ACC-001 §6.1 with the exact text seen. **Left:** C4 in full and C6.4 — the supplied account holds the
+learner role, so `/admin` redirects to `/dashboard`; C2.6/2.7 — the unverified session needs a mailbox this session could
+not read; C6.6; an automated accessibility scan; the payload p95, which measured 2.06 s against a 1.345 s transport
+floor in the same browser and so is still unsettled; and the 500-session load test. §7's four questions are resolved or
+narrowed: the single-session property holds from sign-in onward, the text + video mix is confirmed (lesson 2 carries a
+video iframe), and the mobile tab bar exists at 360 px — the earlier "rail only" reading was a wider viewport.
 
-Nothing here is owner action any more: every remaining R1 item needs a person at a browser (the rest of the P9-5
-walkthrough) or a signature (P9-7's approver), so do not invent work to fill the gap. Ask the user which of those they
-want prepared or executed, and record the choice in the log.
+Two things now need credentials rather than effort: a staff account for C4, and mailbox access for C2.6/2.7. Do not
+infer either from the learner run, and do not mark P9-5 done while §6 still carries a `NOT RUN` row.
 
 ---
 
@@ -176,6 +178,7 @@ want prepared or executed, and record the choice in the log.
 
 | Date | Check | Result |
 |---|---|---|
+| 2026-11-20 | P9-5 sitting in the cloud browser (learner `kalix581@me.mail.co`, production) | Signed in: **Enrol for free** → three lessons **Completed** at 33/66/100% → dashboard **COMPLETED**, *3 of 3 lessons*, 100%; signed out the CTA reads **Sign in to enrol**, signed in **Continue learning**, and at 0% the dashboard offered **Resume lesson**; the un-enrolled payload returned `403 {"error":{"code":"entitlement_required",…}}` with `content-type: application/json`; register, learner-shell and player tab orders were clean with 2 px rings; 360/768/1024 px gave the bottom tab bar, a 63 px rail and a 259 px rail with no horizontal scroll; Fast 3G + 4× CPU (cache off) gave `/courses` LCP **1.71 s** and the lesson first frame **3.16 s**; the payload p95 read **2.06 s** against a 1.345 s transport floor in the same browser, so it is unsettled. `/admin` redirected to `/dashboard` — the account is a learner, so C4 is not covered |
 | 2026-11-19 | Production security headers (§3.2) | `/` and `/courses` both return CSP with `frame-ancestors 'none'`, `strict-transport-security: max-age=31536000`, `x-content-type-options: nosniff`, `x-frame-options: DENY`, `referrer-policy` and `permissions-policy` |
 | 2026-11-19 | Catalogue p95 (§3.4) | **0.551 s** p95 (median 0.492 s, min 0.413 s, max 0.561 s) over 20 sequential requests to `/courses?search=design&price=free&sort=newest`, target ≤ 800 ms. Single client, one VM, no concurrency — not a load test |
 | 2026-11-20 | P9-5 walkthrough, learner legs (owner screenshots, six attached) | Signed-in learner at `/learn/ee4803a…` saw lesson *What is UI/UX Design?* with **Completed**, **Next lesson** and ✓ on the first curriculum row (10:03); `/dashboard` read *COMPLETED — UI/UX Design Fundamentals, 3 of 3 lessons, 100%* with **Review course** (10:05); anonymous lesson URL landed on `/login?next=/learn/…` (10:06); `curl -i` to `/api/v1/learn/ee4803a…/lessons/{real-id,1234567890}` returned `HTTP/2 401` `{"error":{"code":"unauthenticated"}}` (10:23); un-enrolled learner saw "This lesson is part of the course" + **Browse courses** (10:27); unverified sign-in refused with "Verify your email address before signing in." (10:44). Not shown: course CTA states, the dashboard click-through landing, authenticated `403` bodies, admin authoring, C7 numbers |

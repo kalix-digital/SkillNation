@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-ACC-001 |
 | Title | R1 Acceptance Walkthrough Run Sheet |
-| Version | 0.5 |
-| Status | Working — walkthrough in progress (C1 completion and C2 refusals recorded; C4 and C2.5/2.7 capture passes prepared and sequenced into one sitting, 20 November 2026) |
+| Version | 0.6 |
+| Status | Working — signed-in learner sitting run in a cloud browser (20 November 2026): C1, C1.5/1.6/1.11, C2.5, C6.1–6.3/6.5 and the C7 paint numbers recorded; C4 and C2.6/2.7 still not captured |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 20 November 2026 |
@@ -409,9 +409,10 @@ design distinguishes.
 
 **Capture:** one screenshot per width from 6.5; note any focus order deviation verbatim.
 
-**Current status:** whole-site review approved 2026-11-17; the flow-level keyboard and width checks in 6.1–6.6 are
-**not individually recorded**. The 2026-11-20 captures are phone screenshots of the learner shell at a phone width and
-show the 64 px icon rail, with no bottom tab bar visible — 6.5's expected mobile tab bar is therefore unconfirmed (§7).
+**Current status:** whole-site review approved 2026-11-17. Steps 6.1–6.3 and 6.5 were recorded in a cloud browser on
+2026-11-20 (§6.1): the register tab order, the learner-shell and player tab orders and all three widths behaved as
+specified, including the bottom tab bar below `md` and the 64 px rail at exactly 768 px. 6.4 (`/admin/courses`), 6.6
+(short-password error) and an automated scan are **not recorded**; 6.4 is blocked with C4 (§7).
 
 ---
 
@@ -420,7 +421,11 @@ show the 64 px icon rail, with no bottom tab bar visible — 6.5's expected mobi
 **Spec (SN-REL-001 §3.7):** *Performance targets met (catalogue p95 ≤ 800 ms; first frame ≤ 4 s on throttled
 connection).*
 
-**Status: `NOT MEASURED`.** No instrumented number exists; SN-A11Y-001 contains no latency figures.
+**Status: `PARTIAL`.** Paint numbers were measured in a cloud browser on 2026-11-20 under Fast 3G + 4× CPU with the
+cache disabled (§6.1): catalogue LCP **1.71 s** (target ≤ 2.5 s) and the lesson page's first frame **3.16 s** (target
+≤ 4 s). The lesson payload p95 could not be demonstrated — 20 sequential authenticated reads gave p95 **2.06 s**, but a
+static `/courses` fetch from the same browser took **1.345 s**, so this VM's transport floor dominates the figure
+(§6.1). 500 concurrent sessions have not been run.
 
 **Catalogue p95.** Run from one fixed location, 20 requests, discard none, compute the 95th percentile:
 
@@ -450,13 +455,39 @@ private evidence store) and reference them by name here — do not commit images
 | Criterion | Result | When | Observed | Evidence reference |
 |---|---|---|---|---|
 | C1 register → verify | PASS | 2026-11-18 02:10 | Confirmation mail, `/verify`, signed in | owner screenshot |
-| C1 enrol → complete | PARTIAL | 2026-11-20 10:03–10:05 | Lesson **Completed**, first curriculum row ✓; dashboard *3 of 3 lessons, 100%*, **Completed** + **Review course**. 1.5/1.6/1.11 and the one-session property not shown | owner screenshots, six attached 2026-11-20 |
-| C2 gating | PARTIAL | 2026-11-20 10:06–10:27 | 2.1 `/login?next=…`; 2.2/2.3 `401 unauthenticated` for real and fabricated ids; 2.4 un-enrolled gate; 2.8 enrolled positive control. 2.5–2.7 not captured — pass ready (§5.2a) | owner screenshots, six attached 2026-11-20 |
+| C1 enrol → complete | PASS | 2026-11-20 11:31–11:40 | Enrol from the course page, three lessons completed (**Completed**, 33% → 66% → 100%), dashboard **COMPLETED**, *3 of 3 lessons*, 100%, **Review course** | §6.1 |
+| C1.5 / 1.6 / 1.11 | PASS | 2026-11-20 11:44–11:47 | Signed out: **Sign in to enrol**, header **Log in** / **Sign up**; after sign-in: **Continue learning** → `/learn/…`; at 0% the dashboard offered **Resume lesson** | §6.1 |
+| C2 gating | PARTIAL | 2026-11-20 11:25–11:47 | 2.1 `/login?next=…`; 2.2/2.3 `401 unauthenticated`; 2.4/2.5 un-enrolled gate page plus `403 entitlement_required`; 2.8 enrolled positive control. 2.6/2.7 not captured — no mailbox access (§7 row 2) | §6.1, owner screenshots 2026-11-20 |
 | C3 signed URLs | N/A — no signed media in R1 (P4-5/P4-6 deferred) | — | — | roadmap P4-5, P4-6 |
-| C4 admin authoring and audit | NOT RUN — capture pass ready (§5.4a) | — | — | 15 frames, `P9-5-C4-01`…`C4-15` |
+| C4 admin authoring and audit | NOT RUN | — | Blocked: the supplied account holds the learner role — `/admin` redirects to `/dashboard` (§7 row 5) | §5.4a frames `P9-5-C4-01`…`C4-15` |
 | C5 mail within 2 minutes | PASS | 2026-11-18 02:10 / 02:12 | Both mails, sub-second per owner report | owner screenshots |
-| C6 accessibility and responsive | PASS (whole-site review) / flow checks outstanding | 2026-11-17, 2026-11-20 | Owner approved; 6.1–6.6 not individually recorded. Phone captures show the rail, not the mobile tab bar | SN-A11Y-001 v0.9 §7–§9.5 |
-| C7 performance | NOT MEASURED | — | — | — |
+| C6 accessibility and responsive | PARTIAL | 2026-11-20 11:50–11:55 | 6.1–6.3 and 6.5 behaved as specified (§6.1); 6.4 blocked with C4, 6.6 not run, no automated scan | §6.1, SN-A11Y-001 v0.9 §7–§9.5 |
+| C7 performance | PARTIAL | 2026-11-20 11:56–12:10 | LCP 1.71 s and lesson first frame 3.16 s pass; payload p95 2.06 s is not demonstrable over a 1.345 s transport floor; no load test | §6.1 |
+
+### 6.1 2026-11-20 — signed-in learner sitting (cloud browser)
+
+Tester: an agent in Freebuff's cloud browser, unassisted beyond the account. Origin `https://skillnation-v1.vercel.app`,
+Chromium, 20 November 2026, 11:25–12:10 UTC. Account `kalix581@me.mail.co` (display name `kalix`), email verified,
+learner only.
+
+| What | Observed |
+|---|---|
+| C1.1–C1.4 sign-in → enrol | `/login` → home, signed in; `/courses` listed the four courses; `/courses/practical-project-management` → **Enrol for free** → `/dashboard` showed *Practical Project Management, 0 of 3 lessons, 0%* with **Resume lesson** |
+| C1.7–C1.10 completion | Lesson 1 *Defining Project Scope*: "This lesson has no video. Read the notes below." → **Mark complete** → **Completed**, *Course progress 33%*. Lesson 2 *Setting Up a Project Timeline*: a video iframe titled *Video: Setting Up a Project Timeline*, **Completed**, 66%. Lesson 3 *Tracking Progress and Avoiding Scope Creep*: text-only, completed. Dashboard: **COMPLETED**, *3 of 3 lessons*, **100%**, **Review course**, **Continue** |
+| Notifications | The enrolment notification arrived: *You are enrolled in Practical Project Management … Nov 20* |
+| C1.5 signed out | Course page CTA **Sign in to enrol**; header **Log in** / **Sign up**; the curriculum lists chapters without lesson links |
+| C1.6 signed in | Same page CTA **Continue learning** → `/learn/c5192298…/2d8cfd15…` |
+| C2.5 un-enrolled payload | `GET /api/v1/learn/c5192298-f1aa-492c-9a76-9e61a56bff25/lessons/2d8cfd15-bc36-43d2-9321-53c494eb96ad` → `403` `{"error":{"code":"entitlement_required","message":"You do not have access to this lesson.","fields":{},"correlationId":"b184a423-328c-44f9-96d3-957be6c160c0"}}` with `content-type: application/json`, `cache-control: public, max-age=0, must-revalidate`, CSP `frame-ancestors 'none'` and HSTS. The page itself returned `200` with "This lesson is part of the course" / "Enrol in the course to unlock every lesson and keep your progress." / **Browse courses** |
+| C6.1 register keyboard | Tab order: logo → display name → email → password → **Create account** → **Sign in** → document body; a visible 2 px ring on every control; no trap |
+| C6.2 learner shell keyboard | Tab order: skip link → logo → Dashboard → My Learning → Explore → Profile → search → notifications → account menu, each with its ring |
+| C6.3 player keyboard | Skip link → logo → the four nav links → search → notifications → account menu → the three curriculum links with their ✓ marks, each with its ring; no trap |
+| C6.5 widths | 360 px: no horizontal scroll, bottom tab bar **Learner tabs** (Home, My Learning, Explore, Profile) fixed at the foot at 57.5 px, `md:hidden`. 768 px: rail 63 px, tab bar hidden. 1024 px: rail 259 px. `scrollWidth == clientWidth` on `/courses`, the player and `/dashboard` at all three widths |
+| C7 catalogue | Fast 3G, 4× CPU, cache disabled: FCP = LCP **1.71 s** (element `H1`), 141 KB over 18 requests |
+| C7 lesson first frame | Same throttle: FCP = LCP **3.16 s** (`H1`), 140 KB over 17 requests; the course-detail page measured 2.03 s warm |
+| C7 payload p95 | 20 sequential authenticated reads: min 1.62 s, median 1.83 s, p95 **2.06 s**, max 2.46 s, every response `200`, 509-byte bodies. A static `/courses` fetch from the same browser took 1.345 s, so the marginal server cost is ≈0.3 s and the ≤ 300 ms target cannot be settled from this VM |
+
+**Not captured here:** C4 in full (no staff role on the account), C2.6/C2.7 (the reset route needs a mailbox this session
+could not read), 6.4 (same block as C4), 6.6, an automated accessibility scan, and the 500-session load test.
 
 ---
 
@@ -468,10 +499,13 @@ the fix is verified.
 
 | # | Criterion | Deviation observed | Decision |
 |---|---|---|---|
-| 1 | C1 | The completion screenshots come from a signed-in learner, but the register/verify legs were the 2026-11-18 account; the run was not one session | The enrol → complete leg is accepted as observed from the learner's own dashboard; the "in one session" wording stays **unproven**. Repeat 1.1–1.11 once in a single private window before P9-5 is `DONE` |
-| 2 | C2.6 / C2.7 | No unverified learner reached a lesson page: the sign-in form answered "Verify your email address before signing in." (10:44) | The verification gate is enforced at sign-in, which is stricter than 2.6 assumes. §5.2a reaches a signed-in-but-unverified session through the reset path; if that route is unavailable, 2.6 and 2.7 stay unproven rather than covered by the sign-in refusal |
-| 3 | C1.7 / P3 | The opened lesson is text-only — "This lesson has no video. Read the notes below." | P3's "one text and one video lesson" is unproven per course; open a video lesson and record it |
-| 4 | C6.5 | At phone width the learner shell showed the 64 px icon rail and no bottom tab bar in either capture | Not a verdict: the captures are phone screenshots, so the viewport is inferred. Confirm at 360 px with the browser's ruler before recording a defect |
+| 1 | C1 | The completion screenshots came from a signed-in learner, but the register/verify legs were the 2026-11-18 account; the run was not one session | **Closed 2026-11-20.** One uninterrupted signed-in session ran from sign-in (11:31) through enrolment and three completions to the **COMPLETED** dashboard (11:40). The register/verify legs stay the 2026-11-18 account, so "in one session" is proven from sign-in onward, not from registration |
+| 2 | C2.6 / C2.7 | No unverified learner reached a lesson page: the sign-in form answered "Verify your email address before signing in." (10:44) | **Still open.** The verification gate is enforced at sign-in, which is stricter than 2.6 assumes. §5.2a reaches a signed-in-but-unverified session through the reset path, and that needs a mailbox this session could not read; 2.6 and 2.7 stay unproven rather than covered by the sign-in refusal |
+| 3 | C1.7 / P3 | The opened lesson was text-only — "This lesson has no video. Read the notes below." | **Closed 2026-11-20.** Lesson 2 of the same course carries a video iframe (*Video: Setting Up a Project Timeline*), so the text + video mix is demonstrated in one course |
+| 4 | C6.5 | At phone width the learner shell showed the 64 px icon rail and no bottom tab bar in either capture | **Closed 2026-11-20, not a defect.** Measured: at 360 px the bottom tab bar is present (four items, 57.5 px, `md:hidden`), the rail is 63 px at 768 px and 259 px at 1024 px, and no page scrolls horizontally. The earlier captures were at a wider viewport than assumed |
+| 5 | C4 | `/admin` as the supplied account redirects to `/dashboard`: it holds the learner role only | C4 needs a staff account. Nothing in C4 is inferred from the learner run; the pass stays ready at §5.4a |
+| 6 | C1.7 | After **Mark complete** the player's top progress line still read *0 OF 3 LESSONS · 0%* until the next navigation, while the inline panel read *Course progress 33%* | Cosmetic staleness in the server-rendered header. Recorded, not a blocker: the dashboard and the next page load agree |
+| 7 | C2.5 | The `403` body carries `cache-control: public, max-age=0, must-revalidate` (the Next.js default) rather than `no-store` | Bounded by `max-age=0`, so no shared cache may reuse it; `no-store` on error responses would be the tidier posture. Recorded as an observation, not a defect |
 
 ---
 

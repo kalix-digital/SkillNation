@@ -1054,3 +1054,33 @@ Entry template:
   status changed and no gate row was re-marked. `git diff --check` clean; the new table's pipe counts match its header.
 - Docs: SN-ACC-001 0.5, DOCUMENT-REGISTER, RESUME-STATE §2 row 7.
 - Next: run §2.1 at a browser, then re-mark SN-QG-001 §3.1, §3.2 and §3.5 and fill §6/§7; P9-7 needs the signature.
+
+### 2026-11-20 — P9-5 signed-in sitting in a cloud browser; P9-7 signed (P9-5, P9-7)
+- Authority: SN-ACC-001 §5, SN-QG-001 §3.8
+- Tester: agent, in Freebuff's cloud browser against `https://skillnation-v1.vercel.app`, 11:25–12:10 UTC, with the
+  account the owner supplied (learner, email verified). No owner assistance during the run.
+- Recorded: C1 end to end in one signed-in session — course page **Enrol for free** → dashboard *0 of 3, 0%* with
+  **Resume lesson** → three lessons marked complete (**Completed** at 33% and 66%, 100% at the end) → dashboard
+  **COMPLETED**, *3 of 3 lessons*, 100%, **Review course**; C1.5 **Sign in to enrol** when signed out; C1.6
+  **Continue learning** after signing back in; C2.5 `403 entitlement_required` with the exact body and headers; C6.1–6.3
+  tab orders (2 px rings, no traps) and C6.5 at 360/768/1024 px (bottom tab bar 57.5 px `md:hidden`, rail 63 px at 768,
+  259 px at 1024, no horizontal scroll on three pages); C7 under Fast 3G + 4× CPU with the cache disabled — `/courses`
+  FCP = LCP **1.71 s**, lesson first frame **3.16 s**, course detail 2.03 s warm.
+- Payload p95: 20 sequential authenticated reads gave min 1.62 s, median 1.83 s, p95 **2.06 s**, max 2.46 s. A static
+  `/courses` fetch from the same browser took 1.345 s, so the measuring VM's transport floor dominates and the ≤300 ms
+  target stays unsettled rather than failed. Recorded that way in SN-QG-001 §3.8 (CONDITIONAL), not as a pass.
+- Blocked, and recorded as blocked rather than inferred: C4 and C6.4 — the account is a learner, `/admin` redirects to
+  `/dashboard`; C2.6/2.7 — the unverified session needs a mailbox, which this session could not read. No C4 frame was
+  fabricated from the learner run.
+- Observations, both non-blocking, in SN-ACC-001 §7: the player header kept *0 OF 3 LESSONS · 0%* until the next
+  navigation after **Mark complete**, and the `403` carries `cache-control: public, max-age=0, must-revalidate`.
+- P9-7: the Product Owner **Isiaq Mudathir Bolakale** and Kalix Digital Solution reviewed and approved the documentation
+  suite and the R1 recommendation; signature recorded in SN-REL-HIST-001 §9 and SN-QG-001 §8–§9, documents moved from
+  Draft to approved, P9-7 marked DONE. The §3.8 overall verdict was left at **not passed**: a signature does not
+  substitute for the rows without evidence, and the closing paragraph now names each of them.
+- Docs: SN-ACC-001 0.6 (§6 rows, new §6.1 sitting, §7 rows 1/3/4 closed, 5–7 added), SN-QG-001 1.5, SN-REL-HIST-001 1.7,
+  DOCUMENT-REGISTER, AI-EXECUTION-ROADMAP P9 rows, RESUME-STATE header/§2/§3/§5.
+- Verified: docs-only plus browser observation; no code changed, no build or test run needed for a documentation edit.
+  `git diff --check` clean; edited tables' pipe counts match their headers.
+- Next: a staff account for C4 (and 6.4), mailbox access or a reset link for C2.6/2.7, a 500-session load test, and the
+  operations evidence listed in SN-QG-001 §3.8.

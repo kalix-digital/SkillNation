@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-QG-001 |
 | Title | Quality Gates |
-| Version | 1.4 |
-| Status | Draft — Awaiting Stakeholder Approval |
+| Version | 1.5 |
+| Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows |
 | Owner | QA Lead / Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 20 November 2026 |
@@ -99,18 +99,18 @@ A gate is satisfied only by recorded evidence, never by opinion.
 - Traceability matrix updated for new requirements.
 - Change requests closed or explicitly deferred.
 
-### 3.8 R1 release-candidate assessment (19 November 2026)
+### 3.8 R1 release-candidate assessment (20 November 2026)
 
 Status vocabulary matches the roadmap: `PASS` (evidence recorded), `OPEN` (no evidence yet — treated as failing),
 `CONDITIONAL` (part met, the gap is named), `N/A` (out of release scope). Evidence is linked, not restated.
 
 | Gate | Item | Status | Evidence or gap |
 |---|---|---|---|
-| §3.1 Functional | All release-scope test cases executed | CONDITIONAL | Unit (207/207), RLS and CI cases pass. SN-ACC-001 now records C1's enrol → complete leg (lesson **Completed**, dashboard 3 of 3 at 100%) and C2's anonymous and un-enrolled refusals (2026-11-20); all of C4, C2 steps 2.5–2.7, C1 steps 1.5/1.6/1.11 and C7 remain unrun |
+| §3.1 Functional | All release-scope test cases executed | CONDITIONAL | Unit (207/207), RLS and CI cases pass. SN-ACC-001 §6.1 records C1 end to end in one signed-in session (enrol → three lessons → **COMPLETED**, 3 of 3 at 100%), C1.5/1.6/1.11, C2.5's `403 entitlement_required`, C6.1–6.3/6.5 and the C7 paint numbers (2026-11-20). C4, C2.6/2.7, C6.4/6.6 and the 500-session load test remain unrun |
 | §3.1 Functional | 100% of baseline requirements verified | OPEN | Depends on the walkthrough above; SN-RTM-001 has not been re-verified against the implementation |
-| §3.1 Functional | No open S1/S2 defects | CONDITIONAL | None recorded — and no defect register exists yet, so this is an absence of records, not a proven clean state |
-| §3.1 Functional | PRD acceptance criteria met and demonstrated | CONDITIONAL | Register → verify, enrol → complete and the anonymous/un-enrolled refusals are demonstrated live (2026-11-18, 2026-11-20); admin authoring/publish/audit and the performance criteria are not |
-| §3.2 Security | Access matrix green across roles and course types | CONDITIONAL | RLS suite covers the database rules; C2 now shows the anonymous `401 unauthenticated` for a real and a fabricated lesson id and the un-enrolled gate in a live session, but the authenticated `403` codes (C2.5, C2.7) and the full role-by-course-type matrix were not exercised |
+| §3.1 Functional | No open S1/S2 defects | CONDITIONAL | None recorded. The 2026-11-20 sitting added two non-blocking observations (a stale progress header after **Mark complete**; `cache-control: public, max-age=0` on a `403`), both in SN-ACC-001 §7. No defect register exists yet, so this is an absence of records rather than a proven clean state |
+| §3.1 Functional | PRD acceptance criteria met and demonstrated | CONDITIONAL | Register → verify, enrol → complete, the course CTA states and the anonymous/un-enrolled refusals are demonstrated live (2026-11-18, 2026-11-20), and the paint and width targets now have numbers; admin authoring/publish/audit is not demonstrated |
+| §3.2 Security | Access matrix green across roles and course types | CONDITIONAL | RLS suite covers the database rules. C2 shows the anonymous `401 unauthenticated` for a real and a fabricated lesson id (2026-11-20), the un-enrolled gate plus the authenticated `403 entitlement_required` body (C2.5), and the enrolled positive control. C2.7's `403 email_verification_required`, a staff role and the full role-by-course-type matrix were not exercised |
 | §3.2 Security | RLS suite green for every user table | PASS | `supabase/tests/verify_local.py` exit 0 over `rls_smoke.sql` (P8-3) |
 | §3.2 Security | Signed media URL tests (expiry, foreign access, direct path) | N/A | R1 serves free courses only; ADR-009 defers protected streaming to R3. Recorded `N/A` in SN-ACC-001 C3 |
 | §3.2 Security | Webhook tamper/replay tests | N/A (R3 onward) | The R1 intake (bounce/complaint, not the R3 payment webhooks this item targets) is verified against production: unsigned and wrong-bearer requests answered `401`, an authenticated malformed body answered `400 invalid_json`, and on 2026-11-19 the provider round trip was confirmed — Resend's send log shows real deliveries and two hard bounces, and the intake counted them (`hard_bounce_count = 2`, `suppressed_at` set), so signed provider events are accepted. A hand-made *validly signed* replay and the stale-timestamp case were not isolated (both need the secret) |
@@ -119,12 +119,12 @@ Status vocabulary matches the roadmap: `PASS` (evidence recorded), `OPEN` (no ev
 | §3.2 Security | Security headers present and verified | PASS | Measured on production 2026-11-19: CSP with `frame-ancestors 'none'`, HSTS, `nosniff`, `X-Frame-Options: DENY`, referrer and permissions policies on `/` and `/courses` |
 | §3.3 Financial | All items | N/A | R3 onward; no money path exists in R1 |
 | §3.4 Performance | Catalogue p95 ≤ 800 ms | PASS (with caveat) | **0.551 s** p95, median 0.492 s, 20 sequential requests to `/courses?search=design&price=free&sort=newest` from a cloud VM on 2026-11-19. Not a load test |
-| §3.4 Performance | Lesson payload p95 ≤ 300 ms | OPEN | Not measured |
-| §3.4 Performance | Lesson first frame ≤ 4 s on 3G-fast | OPEN | Not measured; C7 outstanding |
+| §3.4 Performance | Lesson payload p95 ≤ 300 ms | CONDITIONAL | 20 sequential authenticated reads gave p95 **2.06 s** (median 1.83 s), but a static `/courses` fetch from the same cloud browser took **1.345 s**, so the transport floor of the measuring VM dominates; marginal server cost ≈0.3 s. Not a server measurement — needs server-timing or a colocated client (SN-ACC-001 §6.1) |
+| §3.4 Performance | Lesson first frame ≤ 4 s on 3G-fast | PASS | **3.16 s** (FCP = LCP, `H1`) on the lesson player at Fast 3G + 4× CPU, cache disabled, 140 KB over 17 requests, cloud browser 2026-11-20 (SN-ACC-001 §6.1) |
 | §3.4 Performance | 500 concurrent lesson sessions | OPEN | No load test has been run |
-| §3.4 Performance | Marketing page LCP ≤ 2.5 s | OPEN | Not measured; C7 outstanding |
+| §3.4 Performance | Marketing page LCP ≤ 2.5 s | PASS | **1.71 s** (FCP = LCP, `H1`) on `/courses` at Fast 3G + 4× CPU, cache disabled, 141 KB over 18 requests, cloud browser 2026-11-20 (SN-ACC-001 §6.1) |
 | §3.5 Accessibility | Automated scan: no critical violations on core flows | OPEN | No axe, pa11y or Lighthouse run exists; there is no such dependency in the project |
-| §3.5 Accessibility | Manual keyboard pass on registration, enrolment, player | CONDITIONAL | The repository owner approved a whole-site browser review on 2026-11-17 (P8-6) with no issues found; the flow-level keyboard and viewport checks inside C6 have not been run step by step. The 2026-11-20 phone captures show the 64 px rail rather than the mobile tab bar C6.5 expects, which needs a measured 360 px check |
+| §3.5 Accessibility | Manual keyboard pass on registration, enrolment, player | CONDITIONAL | Measured 2026-11-20: the register tab order reaches every control in order with a 2 px ring and no trap; the learner shell and the player tab in skip link → nav → search → notifications → account menu → curriculum order, all ringed. At 360 px the bottom tab bar is present, at 768 px the rail is 63 px and at 1024 px 259 px, with no horizontal scroll. 6.4 (the `/admin/courses` table) is blocked with C4 and 6.6 was not run |
 | §3.5 Accessibility | Contrast verified against design tokens | PASS | WCAG 2.1 ratios computed per token pair; `ink.muted` 5.46/5.79, control border 3.05/3.23, category-card body ≥ 5.18 |
 | §3.6 Data and operations | Migrations applied cleanly on a copy of staging | OPEN | Applied directly to the hosted database by the owner; no staging rehearsal was recorded |
 | §3.6 Data and operations | Backup verified within the last 24 hours | OPEN | Not evidenced anywhere in the suite |
@@ -136,10 +136,13 @@ Status vocabulary matches the roadmap: `PASS` (evidence recorded), `OPEN` (no ev
 | §3.7 Documentation | Traceability matrix updated for new requirements | OPEN | R1 added no new requirements, but SN-RTM-001 (1.0, 15 Nov) has not been checked against what was built |
 | §3.7 Documentation | Change requests closed or explicitly deferred | OPEN | SN-CR-005 (legal review of published policies) is still open |
 
-**Overall: not passed.** The release candidate may not be approved while §3.1, §3.4 and §3.6 hold open items. Under §6,
-this is not a conditional pass: §3.1's remaining rows and §3.2's role matrix close only through the rest of the P9-5
-walkthrough — C4, C2 steps 2.5–2.7, C6's keyboard pass and C7 — and §3.4 and §3.6 have no subject there. §3.3 is out of
-scope for R1, and the signed-media and webhook rows are deferred by ADR-009 and by the R3 boundary respectively.
+**Overall: not passed.** The 2026-11-20 sitting cleared the performance paint targets and the learner side of the
+walkthrough, but §3.1, §3.4 and §3.6 still hold open items, which this section does not allow a release candidate to
+carry. What is left is narrow and named: C4's admin authoring/publish/audit (blocked — the supplied account is a
+learner), C2.6/2.7's unverified session (blocked — needs a mailbox), the 500-session load test, the automated
+a11y scan, the bundle inspection, SN-RTM-001's re-check, SN-CR-005's legal review, and the four §3.6 operations rows
+plus rollback rehearsal. The Product Owner signature is recorded in §8–§9; a signature is an approval decision, not
+evidence, so it does not change any row above.
 
 ---
 
@@ -218,7 +221,7 @@ Sign-offs are per release. R1's assessment is in §3.8; every row below is unsig
 | Accessibility | Scan and manual pass | QA Lead | |
 | Operations | Runbook and rollback plan | Technical Lead | |
 | Documentation | Updated documents and matrix | Documentation Lead | |
-| Release approval | Overall recommendation | Product Owner | |
+| Release approval | Overall recommendation | Isiaq Mudathir Bolakale (Product Owner, Kalix Digital Solution) | 2026-11-20 |
 
 ---
 
@@ -228,4 +231,4 @@ Sign-offs are per release. R1's assessment is in §3.8; every row below is unsig
 |---|---|---|---|
 | | QA Lead | | |
 | | Technical Lead | | |
-| | Product Owner | | |
+| Isiaq Mudathir Bolakale | Product Owner, Kalix Digital Solution | Approved the documentation suite and the R1 recommendation in writing | 2026-11-20 |
