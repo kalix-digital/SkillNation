@@ -1341,3 +1341,22 @@ Entry template:
 - Still open: `LESSON_READ_PATH=postgrest` is not set on the deployment and no Vercel credential exists here, so the
   endpoint itself remains unmeasured; §3.4 stays `FAIL`.
 - Docs: SN-QG-001 1.14 (§3.4 row, §3.4a cont.), RESUME-STATE §2/§3/§5.
+
+### 2026-11-21 — Hosted migration history reconciled with the repo (24/24)
+
+- Why: `supabase_migrations.schema_migrations` held 20 rows while `supabase/migrations/` holds 24 files. The four
+  applied outside the CLI had objects in the hosted database but no history rows, so `supabase db push` would have
+  re-run them.
+- Method: each missing version was proved applied from the catalogue before anything was inserted — never assumed:
+  `identity.email_verified()` exists (1713); `enrolment.enrol_free` contains the `email_unverified` gate that 1713
+  introduced; `identity.can_view_course` and `identity.can_read_lesson` both carry the 20120 "Retained entitlement"
+  branches (the 1713 versions had neither); `notify.email_suppressions` and `notify.email_provider_events` exist with
+  exactly the eight and seven columns the file declares, RLS enabled on both, and `email_provider_events_message_idx`
+  present (1714); `public.lesson_read` exists (21120, applied earlier the same day).
+- Written: one `insert ... select ... where not exists (version)` of the four `(version, name)` pairs, with
+  `statements = null` to match every existing row. No schema, data or privilege change beyond that table.
+- Result: 24 repo versions / 24 hosted rows; none missing, none hosted-only, no duplicate versions. A `db push` now
+  has nothing to apply.
+- Caveat: `supabase/config.toml` does not exist in this repo, so a CLI flow still starts with `supabase link`; the
+  reconciliation only makes the history agree, it does not link the project.
+- Docs: RESUME-STATE §3 (evidence row) and §5 (warning replaced with the reconciled state).

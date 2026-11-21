@@ -183,6 +183,7 @@ cannot separate handler time from the caller's network."
 
 | Date | Check | Result |
 |---|---|---|
+| 2026-11-21 | Hosted migration history reconciled | `supabase_migrations.schema_migrations` held 20 rows against 24 repo files. Each of the four was **proved applied before being recorded**: `identity.email_verified()` exists; `enrolment.enrol_free` carries the `email_unverified` gate; `identity.can_view_course` and `identity.can_read_lesson` both contain the 20120 "Retained entitlement" branches; `notify.email_suppressions` and `notify.email_provider_events` exist with exactly the columns the file defines, RLS on, and `email_provider_events_message_idx` present; `public.lesson_read` exists. Inserted the four `(version, name)` rows with `statements = null`, matching the existing rows. After: **24 repo / 24 hosted**, none missing, none hosted-only, no duplicate versions |
 | 2026-11-21 | PostgREST read path, local verification | `npm run db:verify` (`SN_PGDATA=/tmp/pgdata-final /tmp/pgvenv/bin/python supabase/tests/verify_local.py`) exit 0: every migration including `20261121120000_postgrest_lesson_read.sql`, then `rls_smoke.sql` and the new `lesson_read_rpc.sql`, which exercises `public.lesson_read` end to end (`401` no session, `401` suspended, `403` unverified/`entitlement_required`/`preview_not_available`, `404`, preview without entitlement, entitled access while archived, per-account progress isolation, reading order, `429` at the 241st read). `tsc --noEmit` exit 0; `vitest run` 18 files / 239 tests; `next build` exit 0. **Deployed 2026-11-21** with the project's `SUPABASE_ACCESS_TOKEN` through the Management API (no `DATABASE_URL` in the shell): `public.lesson_read` is `SECURITY DEFINER`, `authenticated` holds execute, `anon` was revoked (Supabase grants it by default) and an anonymous call answers `401`; a learner JWT returns `200` with the live lesson, an unknown id `{status:404}`. Measured: `explain (analyze)` **13.7 / 6.8 / 12.3 / 6.9 / 6.5 ms** (~7 ms warm); 500 concurrent PostgREST calls over 3 accounts — **500/500 `200`, zero errors, zero rate-limited**, p50 2 745 / p95 **4 033** / max 4 267 ms, against a no-op control p95 3 234 ms, so the burst is client transport rather than the path. **Not measured:** the deployed endpoint — `LESSON_READ_PATH` is unset and there is no Vercel credential here |
 | 2026-11-21 | 500 concurrent lesson sessions, production, EMAXCONN retry live (`2bae36f`) | Same 3-account cohort, 500 reads in flight, warm-up burst first: **485 `200`, 4 `401 unauthenticated`, 11 `500 internal_error`**; server-side p50 6 790 ms, p95 **13 543 ms**, max 14 288 ms (200-only client p95 14 189 ms). The retry (`lib/db/index.ts`: `XX000`+EMAXCONN and `ECONNREFUSED` transient, four attempts, 100–800 ms jitter) cut 500s from 176 to 11, but a retried request holds its place in the `max: 1` pool queue longer, so latency moved further from the 300 ms target. §3.4 row → **FAIL** on latency and 11 residual errors |
 | 2026-11-20 | 500 concurrent lesson sessions, production, 15:01–15:09 UTC | 3 enrolled accounts (`kalix581`, `isiaqmudathir5`, `mudathirbolakale`), 500 reads in flight spread 167/167/166 so the 240/min per-user limit was never hit (0 limiter responses): **324 `200`, 110 `500 internal_error`, 66 `401 unauthenticated`**; server-side p95 **3 425.6 ms**, p99 3 859.4 ms, max 5 089.5 ms. Step-up: 60 concurrent → 60/60 `200`, p95 380.5 ms; 150 → 22 `500`s + 10 `401`s, p95 1 790.1 ms; 400 → 101 `500`s + 102 `401`s, p95 3 009.2 ms. The player-page phase is unusable as a capacity figure (312 of 500 landed on `/login`). §3.4 row → **FAIL**; the throwing statement is not yet attributed (no Vercel logs from here) |
@@ -302,11 +303,12 @@ and screenshots.
 `LESSON_READ_PATH=postgrest` on the deployment and re-run the 3-account / 500-read cohort, reading the route's
 `Server-Timing`. Reverting is unsetting the variable — the function is additive and stays.
 
-Bookkeeping warning for whoever applies migrations next: `supabase_migrations.schema_migrations` still ends at
-`20261116190000_identity_hardening`, so the three later files (`20261117130000_email_verification_gate`,
-`20261117140000_email_bounce_handling`, `20261120120000_unpublish_keeps_entitlement`) have objects in the hosted
-database but no history rows — they were applied outside the CLI. `supabase db push` would try to apply all three again.
-`20261121120000_postgrest_lesson_read.sql` was applied the same way and is likewise absent from that table.
+Migration history reconciled 2026-11-21: `supabase_migrations.schema_migrations` now holds all 24 repo versions (it
+held 20; the four applied outside the CLI — `20261117130000_email_verification_gate`,
+`20261117140000_email_bounce_handling`, `20261120120000_unpublish_keeps_entitlement` and
+`20261121120000_postgrest_lesson_read` — were recorded only after each one's objects were verified present).
+`supabase db push` now finds nothing pending. Keep applying through the CLI (or record the row in the same breath) so
+this does not drift again.
 
 ---
 
