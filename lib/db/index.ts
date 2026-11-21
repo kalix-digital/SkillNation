@@ -135,16 +135,40 @@ export async function readAs<T>(
   }
 
   // Transient connection failures (Supabase pooler dropping a connection under load) must not
-  // become 500s: retry the whole transaction once. Only connection-level errors are retried;
-  // a statement error inside `run` propagates unchanged.
+  // become 500s: retry the whole transaction with jittered exponential backoff. Only
+  // connection-level errors are retried; a statement error inside `run` propagates unchanged.
+  //
+  // The pooler reports a saturated client limit as SQLSTATE XX000 with an EMAXCONN message
+  // ("max client connections reached"). It is genuinely transient: the pooler releases slots as
+  // in-flight requests finish, so a retry after a short backoff succeeds where an immediate one
+  // would not. XX000 is a general internal-error class, so it is retried only when the message
+  // names the connection limit.
+  const isMaxConnections = (error: unknown): boolean => {
+    const message = error instanceof Error ? error.message : '';
+    return /EMAXCONN|max client connections/i.test(message);
+  };
+
   const isTransient = (error: unknown): boolean => {
     const code = (error as { code?: string })?.code;
-    if (typeof code === 'string' && (/^08/.test(code) || code === '57P01' || code === '53300' || code === 'ECONNRESET' || code === 'ETIMEDOUT' || code === '57014')) {
+    if (typeof code === 'string') {
       // 57014 is statement_timeout — do not retry a timed-out statement.
-      return code !== '57014';
+      if (code === '57014') return false;
+      if (code === 'XX000') return isMaxConnections(error);
+      if (
+        /^08/.test(code) ||
+        code === '57P01' ||
+        code === '53300' ||
+        code === 'ECONNRESET' ||
+        code === 'ETIMEDOUT' ||
+        code === 'ECONNREFUSED'
+      ) {
+        return true;
+      }
     }
     const message = error instanceof Error ? error.message : '';
-    return /connection terminated|ECONNRESET|ETIMEDOUT|timeout exceeded when trying to connect/i.test(message);
+    return /connection terminated|ECONNRESET|ETIMEDOUT|ECONNREFUSED|timeout exceeded when trying to connect|EMAXCONN|max client connections/i.test(
+      message,
+    );
   };
 
   const attempt = async (): Promise<T> => {
@@ -168,12 +192,23 @@ export async function readAs<T>(
     }
   };
 
-  try {
-    return await attempt();
-  } catch (error) {
-    if (isTransient(error)) {
+  // Four attempts total: the original plus three retries. Jitter (100 → 800 ms, halved and mixed
+  // with a random factor) keeps concurrent requests from stampeding the pooler in lockstep while
+  // it is still releasing connections.
+  const MAX_ATTEMPTS = 4;
+  const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+  for (let attemptNumber = 0; attemptNumber < MAX_ATTEMPTS; attemptNumber += 1) {
+    try {
       return await attempt();
+    } catch (error) {
+      const last = attemptNumber === MAX_ATTEMPTS - 1;
+      if (last || !isTransient(error)) throw error;
+      const ceiling = Math.min(800, 100 * 2 ** attemptNumber);
+      await sleep(ceiling / 2 + Math.random() * (ceiling / 2));
     }
-    throw error;
   }
+
+  // Unreachable: the loop returns or throws on its final iteration.
+  throw new Error('database read failed after retries');
 }
