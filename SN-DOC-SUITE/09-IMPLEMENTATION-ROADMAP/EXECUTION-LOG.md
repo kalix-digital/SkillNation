@@ -1398,3 +1398,38 @@ Entry template:
   two internal links resolve. No build, test or database command was run because no code changed.
 - Notes: **no implementation until §3.4 closes.** Six decisions (response time, cooling period, self-decision,
   submission rate limit, public learner count, rejected-profile lifecycle) need the Product Owner before slice B merges.
+
+### 2026-11-21 — PostgREST flag live: 500 concurrent reads through the route (SN-QG-001 §3.4)
+
+- Authority: SN-QG-001 §3.4 ("500 concurrent lesson sessions — no errors, latency within target") / §3.4a (cont.), SN-NFR-004.
+- Change: none in the repository. The repository owner set `LESSON_READ_PATH=postgrest` in the hosting environment and
+  redeployed, which is the step §3.4a (cont.) left open.
+- Flag proved, not inferred. `ops.rate_limit_counters` after the burst held `lesson:payload:` buckets keyed by
+  **account id** (174/166/169 hits), which only `public.lesson_read` writes; the pg path keys the same namespace by
+  sha256 digest, and no digest-keyed bucket appeared. The function answered every read.
+- Cohort: the three enrolled accounts (`kalix581@me.mail.co` — session minted through the admin API because its password
+  is not held here; `isiaqmudathir5@gmail.com`, `mudathirbolakale@gmail.com` — password grant), 500 reads in flight,
+  167/167/166, warm-up burst of 30 first. Harness: `artifacts/cohort.mjs` (untracked), reading `Server-Timing`.
+- Result, 09:02:08–09:02:20 UTC: **468 `200`, 32 `401 unauthenticated`, 0 `5xx`, 0 `429`**. Server p50 9 387 ms,
+  p95 **10 648 ms**, max 11 181 ms; `200`-only p95 10 663 ms; client p95 11 413 ms. Sequential reads 132/169/112 ms.
+- The failure this gate has been chasing is gone: no `EMAXCONN`, no `500`s, no pooler ceiling and no limiter refusals at
+  500 concurrent. What remains is a queue in the auth provider, and it is a property of the cohort, not the read path.
+  Latency scales with **reads per shared session**, not with requests in flight — 3 in flight (1 per token) 129 ms,
+  60 (20 per token) 1 640 ms, 500 (167 per token) 9 387 ms p50 ≈ 167 × 56 ms. Every request on this path refreshes its
+  refresh-token cookie once, and the provider serialises refreshes for a token. The 32 `401`s fit the same shape: the
+  burst ran 11.6 s against a ten-second token-reuse window, so late reuses of a rotated token failed the refresh, which
+  the route maps to `401 unauthenticated`.
+- A session per read was attempted so the cohort would behave like 500 visitors. Sessions were minted with the service
+  role (`generate_link` → `/auth/v1/verify`; no mail sent, no credential changed) and the provider answered **`429` after
+  28**, because link verification is rate-limited per IP. The run then fell back to the three shared sessions.
+- Verified: the two 2026-11-21 code commits were unchanged by this run; no build, test or migration was needed and none
+  was run. The only commands executed were the untracked harness and one read-only `ops.rate_limit_counters` query
+  through the Management API.
+- Verdict: §3.4's concurrency row stays **`FAIL`** — the criterion is "no errors, latency within target", and the run
+  produced 32 errors and a 10 648 ms server p95. The gate verdict stays *not passed*. The cause is now outside the lesson
+  read path, which is what the PostgREST work was for.
+- Next, and the only thing that can close the row: 500 distinct sessions. Either the provider's verification limit is
+  raised long enough to mint them, or the cohort is supplied with 500 existing sessions; then re-run this harness
+  unchanged. Until then, R2's P10-1 stays `PLANNED` under the sequencing the Product Owner chose.
+- Docs: SN-QG-001 1.15 (§3.4a cont. fourth run, §3.8 row, overall verdict), RESUME-STATE header/§2/§3/§5,
+  RELEASE-HISTORY §4.1 known issues, AI-EXECUTION-ROADMAP P10-1 row, DOCUMENT-REGISTER.

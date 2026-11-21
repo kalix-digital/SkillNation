@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-QG-001 |
 | Title | Quality Gates |
-| Version | 1.14 |
+| Version | 1.15 |
 | Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows |
 | Owner | QA Lead / Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 20 November 2026 |
+| Date | 21 November 2026 |
 | Related | SN-TP-001, SN-TDD-001, SN-PLC-001, SN-DOD-001 |
 
 ---
@@ -261,6 +261,58 @@ What remains: set `LESSON_READ_PATH=postgrest` on the deployment and re-run the 
 using the route's own `Server-Timing` as before. There is no Vercel credential in this shell, so that step could not be
 taken. The function is additive and can stay if the flag stays off.
 
+#### 3.4a (cont.) PostgREST route measured with the flag on — 2026-11-21 (fourth run)
+
+**Verdict: `FAIL` on the row as it is written, and the reason is now outside the read path.** 468 of 500 reads answered
+`200`, none answered `5xx` and none was rate-limited, so the failure this gate has been chasing — connection exhaustion
+against the Supabase pooler — is gone. What is left is a queue in the auth provider's session refresh, created by the
+harness having only three sessions to spread 500 reads across.
+
+Flag confirmed live before the burst. The owner set `LESSON_READ_PATH=postgrest` in the hosting environment. Rather than
+infer the flag from timing, the run read `ops.rate_limit_counters` afterwards: the `lesson:payload:` buckets were keyed by
+**account id** (`lesson:payload:<uuid>`, 174/166/169 hits in the burst), which only `public.lesson_read` writes — the pg
+path keys the same namespace by sha256 digest. The function therefore answered every read in the burst.
+
+Run (2026-11-21 09:02:08.725–09:02:20.303 UTC, `https://skillnation-v1.vercel.app`, lesson `2d8cfd15-…` in
+`c5192298-…`):
+
+| Status | Count |
+|---|---|
+| `200` | 468 |
+| `401 unauthenticated` | 32 |
+| `5xx` | 0 |
+| `429` | 0 |
+
+Server-side `Server-Timing` (n = 500): p50 **9 387 ms**, p95 **10 648 ms**, max 11 181 ms; `200`-only p50 9 559 ms,
+p95 10 663 ms. Client p95 11 413 ms. Sequential reads from the same shell: 132 / 169 / 112 ms, all `200`.
+
+Where the queue is, shown by the same cohort at three sizes. Latency scales with **reads per shared session**, not
+with requests in flight:
+
+| In flight | Reads per token | Statuses | Server p95 |
+|---|---|---|---|
+| 3 | 1 | 3 × `200` | 129 ms |
+| 60 | 20 | 60 × `200` | 1 640 ms |
+| 500 | 167 | 468 `200`, 32 `401` | 10 648 ms |
+
+167 reads per token × ~56 ms ≈ 9.3 s, which is the burst's p50. The three accounts each carry one refresh token, every
+request in this path refreshes it once (`readLessonStateless` → `refreshSession`), and the provider serialises the
+refreshes for a token; the read itself is one stateless call that measures ~7 ms of database time. The 32 `401`s fit the
+same explanation: the burst ran 11.6 s against a ten-second token-reuse window, so late reuses of an already-rotated
+token failed the refresh and the route maps any refresh failure to `401 unauthenticated`.
+
+Why 500 distinct sessions could not be driven. One session per in-flight read was attempted, minted through the admin
+API and exchanged for a real session (`generate_link` → `/auth/v1/verify`, no mail sent, no credential changed). The
+provider answered `429` to `/auth/v1/verify` after **28** links, so the run fell back to the three cohort sessions. That
+is the same limitation §3.4a records for every earlier run, now the only one left: the cohort cannot be 500 visitors,
+because sign-in and link verification are rate-limited per IP.
+
+What this establishes. The lesson read path meets its part of the row at 500 concurrent: **no errors from the path, no
+connection ceiling, no limiter refusals**, and the same 500-way burst straight at `public.lesson_read` answered 500/500.
+The row's latency criterion is not met *as measured*, and cannot be measured honestly from one IP until either the
+provider's verification limit is raised long enough to mint 500 sessions, or the cohort is supplied with 500 existing
+sessions. §3.4's concurrency row therefore stays `FAIL`; the gate verdict stays `not passed`.
+
 ### 3.5 Accessibility
 
 - Automated scan: no critical violations on core flows.
@@ -304,7 +356,7 @@ Status vocabulary matches the roadmap: `PASS` (evidence recorded), `OPEN` (no ev
 | §3.4 Performance | Catalogue p95 ≤ 800 ms | PASS (with caveat) | **0.551 s** p95, median 0.492 s, 20 sequential requests to `/courses?search=design&price=free&sort=newest` from a cloud VM on 2026-11-19. Not a load test |
 | §3.4 Performance | Lesson payload p95 ≤ 300 ms | **PASS** | Measured as a server figure through `Server-Timing` on the payload route (SN-ACC-001 §6.3). First reading 2026-11-20: p95 **1 992 ms** (6.6× the target), caused by ~110 ms per round trip across the Atlantic and about fourteen round trips on the path. After the payload's three reads became one statement and `vercel.json` moved the functions to the database's region (`dub1`, eu-west-1 — confirmed in `x-vercel-id`), 20 sequential authenticated reads gave **p50 108.4 ms, p95 127.5 ms, max 130.7 ms**, 2.4× inside the target, with the payload's content unchanged. The earlier `CONDITIONAL` reading was withdrawn (§7 row 11) |
 | §3.4 Performance | Lesson first frame ≤ 4 s on 3G-fast | PASS | **3.16 s** (FCP = LCP, `H1`) on the lesson player at Fast 3G + 4× CPU, cache disabled, 140 KB over 17 requests, cloud browser 2026-11-20 (SN-ACC-001 §6.1) |
-| §3.4 Performance | 500 concurrent lesson sessions | **FAIL** | Two runs recorded. Run 1 (2026-11-20 15:01–15:09 UTC): 324 `200`, 110 `500`, 66 `401`; server p95 3 425.6 ms. Run 2 (after the fix: pool reduced to one connection per instance, auth's redundant `/auth/v1/user` call dropped, Supabase pooler rewritten to transaction mode (port 6543), Vercel Fluid compute enabled): **326 `200`, 36 `401`, 138 `500`**; server-side p95 **8 903 ms** (dominated by connection-wait failures), client p95 10 162 ms. The throwing statement is now **attributed**: the `500`s are `internal_error` wrapping Postgres error `XX000 (EMAXCONN) — max client connections reached, limit 200` against the Supabase pooler, captured by a diagnostic header on 2026-11-20. The handler is not the cause; Vercel's horizontal scaling exceeds the pooler's 200-client ceiling during the burst. The residual requires either a Supabase tier upgrade or moving the data layer to PostgREST; the code-level mitigations were then exhausted. Run 3 (2026-11-21, after EMAXCONN/ECONNREFUSED were made retryable with jittered backoff, `2bae36f`): **485 `200`, 4 `401`, 11 `500`** — reliability improved sharply (500s fell from 138/176 to 11) but latency did not: server-side p95 **13 543 ms**. The `FAIL` now rests on latency and 11 residual errors, not on mass failure. Detail and the harness's limits in §3.4a |
+| §3.4 Performance | 500 concurrent lesson sessions | **FAIL** | Two runs recorded. Run 1 (2026-11-20 15:01–15:09 UTC): 324 `200`, 110 `500`, 66 `401`; server p95 3 425.6 ms. Run 2 (after the fix: pool reduced to one connection per instance, auth's redundant `/auth/v1/user` call dropped, Supabase pooler rewritten to transaction mode (port 6543), Vercel Fluid compute enabled): **326 `200`, 36 `401`, 138 `500`**; server-side p95 **8 903 ms** (dominated by connection-wait failures), client p95 10 162 ms. The throwing statement is now **attributed**: the `500`s are `internal_error` wrapping Postgres error `XX000 (EMAXCONN) — max client connections reached, limit 200` against the Supabase pooler, captured by a diagnostic header on 2026-11-20. The handler is not the cause; Vercel's horizontal scaling exceeds the pooler's 200-client ceiling during the burst. The residual requires either a Supabase tier upgrade or moving the data layer to PostgREST; the code-level mitigations were then exhausted. Run 3 (2026-11-21, after EMAXCONN/ECONNREFUSED were made retryable with jittered backoff, `2bae36f`): **485 `200`, 4 `401`, 11 `500`** — reliability improved sharply (500s fell from 138/176 to 11) but latency did not: server-side p95 **13 543 ms**. The `FAIL` now rests on latency and 11 residual errors, not on mass failure. **Run 4 (2026-11-21, `LESSON_READ_PATH=postgrest` live):** 468 `200`, 32 `401`, **zero `5xx`, zero `429`** — the connection-exhaustion failure is gone — but the server p95 is **10 648 ms**, because 500 reads share three sessions and the queue has moved into the provider's per-token session refresh (125 ms at one read per token, 1 640 ms at 20, 9 387 ms at 167). The 32 `401`s are refresh failures in that same queue. Minting one session per read stopped at 28 (`/auth/v1/verify` answered `429`), so the row is still measured on shared sessions. Detail and the harness's limits in §3.4a |
 | §3.4 Performance | Marketing page LCP ≤ 2.5 s | PASS | **1.71 s** (FCP = LCP, `H1`) on `/courses` at Fast 3G + 4× CPU, cache disabled, 141 KB over 18 requests, cloud browser 2026-11-20 (SN-ACC-001 §6.1) |
 | §3.5 Accessibility | Automated scan: no critical violations on core flows | PASS | axe-core 4.10.2 run in the cloud browser on 2026-11-20 over `/register`, `/courses`, a course detail page, the player and `/admin/courses`: **0 violations**. The library was injected into the page, so no dependency was added to the project; the run is not an export or a CI gate |
 | §3.5 Accessibility | Manual keyboard pass on registration, enrolment, player | PASS | Measured 2026-11-20: the register tab order reaches every control in order with a 2 px ring and no trap; the learner shell and the player tab in skip link → nav → search → notifications → account menu → curriculum order, all ringed; the admin lifecycle select is the 19th stop and the audit scroller moves with the arrow keys; a short password keeps focus on the rejected field with `aria-invalid`, `aria-describedby` and an announced error. At 360 px the bottom tab bar is present, at 768 px the rail is 63 px and at 1024 px 259 px, with no horizontal scroll |
@@ -327,7 +379,7 @@ C7 no longer holds this section back. What keeps the verdict where it is is not 
 **500-session load test has now been run three times and still fails** — the third run (EMAXCONN retry, `2bae36f`)
 answered 485 `200`, 4 `401`, 11 `500` with a server p95 of 13 543 ms, so the 500s are nearly gone (down from 176) but
 latency is far outside the target; the earlier runs attributed the 500s to `EMAXCONN` against the Supabase pooler's
-200-client ceiling (§3.4a cont.). The remaining fix is architectural — a Supabase tier upgrade or a PostgREST migration — a PostgREST read path (`20261121120000_postgrest_lesson_read.sql`) is deployed and measured at the function — ~7 ms of database time and 500/500 successes at 500 concurrent — but `LESSON_READ_PATH=postgrest` is unset, so the endpoint is still unmeasured (§3.4a cont.); §3.2's **bundle inspection** is undone;
+200-client ceiling (§3.4a cont.). The PostgREST path is now live (`LESSON_READ_PATH=postgrest`) and its fourth run removed that failure entirely — 468 `200`, zero `5xx`, zero `429` — but the row still reads `FAIL`, because 500 reads over three shared sessions queue in the provider's per-token refresh and push the server p95 to 10 648 ms; a session per read could not be minted past 28 (`/auth/v1/verify` `429`), so the latency criterion remains unmeasured for 500 distinct sessions (§3.4a cont.); §3.2's **bundle inspection** is undone;
 §3.7's **SN-RTM-001** re-check and **SN-CR-005** legal review are open; and §3.6 holds four operations rows plus rollback
 rehearsal. The Product Owner signature is recorded in §8–§9; a signature is an approval decision, not evidence, so it
 does not change any row above.
