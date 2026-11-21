@@ -143,6 +143,16 @@ $$;
 
 revoke all on function public.lesson_read(uuid, uuid) from public;
 
+-- Supabase grants EXECUTE on new functions in `public` to anon by default (ALTER DEFAULT
+-- PRIVILEGES), so the anonymous role has to be stripped explicitly, not just left ungranted. The
+-- function refuses a null auth.uid() anyway, but a client role should not reach it at all.
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    execute 'revoke execute on function public.lesson_read(uuid, uuid) from anon';
+  end if;
+end $$;
+
 do $$
 begin
   if exists (select 1 from pg_roles where rolname = 'authenticated') then

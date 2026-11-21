@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-QG-001 |
 | Title | Quality Gates |
-| Version | 1.13 |
+| Version | 1.14 |
 | Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows |
 | Owner | QA Lead / Technical Lead |
 | Classification | Internal — Confidential |
@@ -202,10 +202,12 @@ latency target — `max: 1` is what makes the queue, and raising it restores the
 candidates are architectural: raise the Supabase tier's client limit (so `max` can rise without EMAXCONN), or move
 the read path to Supabase PostgREST so reads are stateless HTTP and instance count stops mattering.
 
-#### 3.4a (cont.) PostgREST read path — prototyped, not measured (2026-11-21)
+#### 3.4a (cont.) PostgREST read path — deployed and measured at the function (2026-11-21)
 
-**Verdict: unchanged.** The row stays `FAIL`. This adds a candidate architecture, not a measurement, and no latency
-figure is claimed for it.
+**Verdict: the row stays `FAIL`, but the limit has moved.** The function itself costs ~7 ms of database time and
+answered 500 of 500 concurrent calls without an error, so the read is no longer what stands between this project and a
+300 ms payload. What is still unmeasured is the deployed endpoint, because the flag that selects this path cannot be set
+from this shell.
 
 Why the read path is still slow. One lesson request takes a pooled connection **five** times: `getActor`, the two
 rate-limit statements in `enforceRateLimit`, the gate (`checkAccess`) and the payload. With `max: 1` per serverless
@@ -229,21 +231,35 @@ progress isolation, reading order, and `429` on the 241st read inside a minute.
 `tests/unit/learning/postgrest-lesson-read.test.ts` covers the client mapping, the parameter names the function expects
 and the PostgREST-`503` retry. `tsc --noEmit` exit 0; `vitest run` 18 files / 239 tests; `next build` exit 0.
 
-Not measured, and why. A 500-concurrent run needs the migration applied to the hosted database and
-`LESSON_READ_PATH=postgrest` set on the deployment. This environment has no `DATABASE_URL`, no Supabase access token and
-no Vercel access, and the repository rule forbids applying production migrations without instruction, so neither was
-done. The path has therefore never served a production request, and its latency is **unknown**.
+Deployed to the hosted database, then measured. The project's `SUPABASE_ACCESS_TOKEN` (there is no `DATABASE_URL` in
+this shell) applied the function through the Supabase Management API, so `public.lesson_read` now exists and is
+`SECURITY DEFINER`. Supabase grants EXECUTE on new `public` functions to `anon` by default, so `anon` was revoked
+explicitly and verified (`anon_can_execute = false`; an anonymous call answers `401 permission denied`). A real learner
+JWT returned the live lesson (`200`, *Defining Project Scope*); an unknown lesson returned
+`{"status": 404, "code": "lesson_not_found"}`.
 
-What it should change, and the risk. One stateless HTTP round trip replaces five pool acquisitions, so the per-instance
-queue disappears and latency should fall to the cost of the Supabase Auth refresh that is already on the path plus one
-PostgREST call. If the measured p95 is still above 300 ms after that, the suspect is the auth refresh rather than the
-read — which is worth knowing before paying for a Supabase tier. The counter-bucket caveat: the function keys the limit
-by account id while `lib/rate-limit.ts` keys it by its sha256 digest (`digest()` is not available in every environment
-the migrations run in). Only one path is active per deployment, so the two key shapes are never both in play, but a
-flag flip mid-window starts a fresh allowance.
+Database execution time — `explain (analyze)` through the same API, five runs: **13.7, 6.8, 12.3, 6.9, 6.5 ms**. About
+**7 ms warm** for the whole function: limit upsert, gate, lesson, reading order and progress.
 
-To measure: apply `20261121120000_postgrest_lesson_read.sql`, set `LESSON_READ_PATH=postgrest` in the hosting
-environment, then re-run the same 3-account / 500-read cohort used in the three runs above.
+500 concurrent calls to the function, 3 accounts at 167/167/166, warm-up burst first: **500 of 500 `200`, zero errors,
+zero rate-limited**, wall clock 4.3 s, p50 2 745 ms, p95 **4 033 ms**, p99 4 154 ms, max 4 267 ms.
+
+Why that p95 is not a reading about the path. The same client, with the same 500-way fan-out, against a no-op endpoint
+(`/auth/v1/health`): p50 1 925 ms, p95 **3 234 ms**, max 3 626 ms. Sequential calls from this shell are p50 178 ms, and
+500 requests over a 32-socket keep-alive pool is ~16 waves × ~178 ms ≈ 2.8 s before the server does anything. This
+shell is far from eu-west-1 while the app runs in `dub1`, so the burst measures the shell's transport, not PostgREST.
+What it does establish is that the old failure mode is absent: no EMAXCONN, no `500`s, no pool queue and no limiter
+collisions at 500 concurrent.
+
+What it changes. At ~7 ms of database time the read is no longer the limit: 300 ms leaves ~293 ms for the auth refresh
+that is already on the path, and the `max: 1` queue that produced a 6.8 s p50 does not exist here. The counter-bucket
+caveat stands — the function keys the limit by account id while `lib/rate-limit.ts` keys it by its sha256 digest
+(`digest()` is not available in every environment the migrations run in). One path is active per deployment, so the two
+shapes are never both in play, but a flag flip mid-window starts a fresh allowance.
+
+What remains: set `LESSON_READ_PATH=postgrest` on the deployment and re-run the cohort from a client near the region,
+using the route's own `Server-Timing` as before. There is no Vercel credential in this shell, so that step could not be
+taken. The function is additive and can stay if the flag stays off.
 
 ### 3.5 Accessibility
 
@@ -311,7 +327,7 @@ C7 no longer holds this section back. What keeps the verdict where it is is not 
 **500-session load test has now been run three times and still fails** — the third run (EMAXCONN retry, `2bae36f`)
 answered 485 `200`, 4 `401`, 11 `500` with a server p95 of 13 543 ms, so the 500s are nearly gone (down from 176) but
 latency is far outside the target; the earlier runs attributed the 500s to `EMAXCONN` against the Supabase pooler's
-200-client ceiling (§3.4a cont.). The remaining fix is architectural — a Supabase tier upgrade or a PostgREST migration — a PostgREST prototype (`20261121120000_postgrest_lesson_read.sql`) now exists and is verified locally, but it is **unmeasured** (§3.4a cont.); §3.2's **bundle inspection** is undone;
+200-client ceiling (§3.4a cont.). The remaining fix is architectural — a Supabase tier upgrade or a PostgREST migration — a PostgREST read path (`20261121120000_postgrest_lesson_read.sql`) is deployed and measured at the function — ~7 ms of database time and 500/500 successes at 500 concurrent — but `LESSON_READ_PATH=postgrest` is unset, so the endpoint is still unmeasured (§3.4a cont.); §3.2's **bundle inspection** is undone;
 §3.7's **SN-RTM-001** re-check and **SN-CR-005** legal review are open; and §3.6 holds four operations rows plus rollback
 rehearsal. The Product Owner signature is recorded in §8–§9; a signature is an approval decision, not evidence, so it
 does not change any row above.

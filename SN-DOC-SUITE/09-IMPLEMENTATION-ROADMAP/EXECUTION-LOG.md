@@ -1309,10 +1309,35 @@ Entry template:
   client mapping, the RPC parameter names and the PostgREST-503 retry. `tsc --noEmit` exit 0; `vitest run` 18 files /
   239 tests; `next build` exit 0. Setup note: `pgserver` is not installed on a fresh runner — `python3 -m venv
   /tmp/pgvenv && /tmp/pgvenv/bin/pip install pgserver` was needed before `db:verify`.
-- **Not measured:** no production request has used this path. It needs the migration applied and
-  `LESSON_READ_PATH=postgrest` set; this environment has no `DATABASE_URL`, no Supabase token and no Vercel access, and
-  production migrations are not applied without instruction. No latency claim is made; §3.4 stays `FAIL`.
+- **Superseded the same day:** the function was applied to the hosted database and measured — see the next entry. §3.4
+  stays `FAIL` only because the deployment flag cannot be set from this shell.
 - Caveat recorded: the function keys the lesson limit by account id, `lib/rate-limit.ts` keys it by sha256 digest
   (`digest()` is not available in every migration environment). One path is active per deployment, so the shapes are
   never both in play, but a flag flip mid-window restarts the allowance.
 - Docs: SN-QG-001 1.13 (§3.4 row tail, §3.4a cont. PostgREST subsection), RESUME-STATE (§2, §3, §5).
+
+### 2026-11-21 — `public.lesson_read` applied to the hosted database and measured (with owner approval)
+
+- Authority: SN-QG-001 §3.4a (cont.); the owner approved applying the one function.
+- Credentials: `.env.local` holds `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+  `SUPABASE_SERVICE_ROLE_KEY` and `SUPABASE_ACCESS_TOKEN`, and **no** `DATABASE_URL`. Nothing in it was read out or
+  printed; Node loaded it with `--env-file` and every script echoed only booleans, hosts and result rows.
+- Applied: `20261121120000_postgrest_lesson_read.sql` through the Management API
+  (`POST api.supabase.com/v1/projects/<ref>/database/query`), not `db push` (that would re-apply three files whose
+  history rows are missing — see RESUME-STATE §5). `public.lesson_read` verified present, `SECURITY DEFINER`.
+- Grant fix: Supabase's `ALTER DEFAULT PRIVILEGES` had given `anon` EXECUTE on the new function despite
+  `revoke all ... from public`. Revoked explicitly; `anon_can_execute` is now false and an anonymous call answers
+  `401 permission denied`. The migration file carries the same guarded revoke so a fresh environment matches.
+- Sanity against the live data: learner JWT → `200` with the real lesson (*Defining Project Scope*); unknown lesson →
+  `{"status":404,"code":"lesson_not_found"}`.
+- Database execution time, `explain (analyze)` ×5: **13.7 / 6.8 / 12.3 / 6.9 / 6.5 ms** — ~7 ms warm for limit upsert,
+  gate, lesson, reading order and progress.
+- 500 concurrent PostgREST calls, 3 accounts at 167/167/166, warm-up first: **500/500 `200`, zero errors, zero
+  rate-limited**, wall clock 4.3 s, p50 2 745 / p95 **4 033** / p99 4 154 / max 4 267 ms.
+- Control, same client and same fan-out against `/auth/v1/health`: p50 1 925 / p95 **3 234** / max 3 626 ms, and
+  sequential calls from this shell are p50 178 ms. 500 requests over a 32-socket pool ≈ 16 waves × 178 ms ≈ 2.8 s, so
+  the burst measures this shell's transport to eu-west-1, not the path. The absence of EMAXCONN/`500`s/limiter
+  collisions at 500 concurrent is the real finding.
+- Still open: `LESSON_READ_PATH=postgrest` is not set on the deployment and no Vercel credential exists here, so the
+  endpoint itself remains unmeasured; §3.4 stays `FAIL`.
+- Docs: SN-QG-001 1.14 (§3.4 row, §3.4a cont.), RESUME-STATE §2/§3/§5.

@@ -174,7 +174,7 @@ gate's own evidence, and none of it is a walkthrough criterion — a client-bund
 re-check, SN-CR-005's legal review, and the §3.6 operations rows plus rollback rehearsal (SN-QG-001 §3.8). The 500-concurrent-session load test has now been run three times and still **fails** (§3.4a; the third run cut `500`s to 11 but server p95 rose to 13.5 s): the cause is named — Postgres
 `(EMAXCONN) max client connections reached, limit: 200` against the Supabase pooler — and the code-level mitigations
 (pool `max: 1`, Fluid compute, transaction-mode pooler) are exhausted; the residual needs a Supabase tier upgrade or a
-PostgREST migration. A PostgREST prototype now exists — `public.lesson_read` plus `LESSON_READ_PATH=postgrest`, verified locally and **not measured**, because the migration is unapplied and the variable unset (§3.4a cont., §5). Keep using `Server-Timing` on the payload route for any future payload figure; a browser round trip
+PostgREST migration. A PostgREST read path now exists — `public.lesson_read` is applied to the hosted database, costs ~7 ms of database time and answered 500/500 under a 500-way burst with zero errors, but `LESSON_READ_PATH=postgrest` is unset on the deployment, so the endpoint itself is still unmeasured (§3.4a cont., §5). Keep using `Server-Timing` on the payload route for any future payload figure; a browser round trip
 cannot separate handler time from the caller's network."
 
 ---
@@ -183,7 +183,7 @@ cannot separate handler time from the caller's network."
 
 | Date | Check | Result |
 |---|---|---|
-| 2026-11-21 | PostgREST read path, local verification | `npm run db:verify` (`SN_PGDATA=/tmp/pgdata-final /tmp/pgvenv/bin/python supabase/tests/verify_local.py`) exit 0: every migration including `20261121120000_postgrest_lesson_read.sql`, then `rls_smoke.sql` and the new `lesson_read_rpc.sql`, which exercises `public.lesson_read` end to end (`401` no session, `401` suspended, `403` unverified/`entitlement_required`/`preview_not_available`, `404`, preview without entitlement, entitled access while archived, per-account progress isolation, reading order, `429` at the 241st read). `tsc --noEmit` exit 0; `vitest run` 18 files / 239 tests; `next build` exit 0. **Not measured:** no production request has used this path — the migration is not applied and `LESSON_READ_PATH` is unset, so no latency figure exists |
+| 2026-11-21 | PostgREST read path, local verification | `npm run db:verify` (`SN_PGDATA=/tmp/pgdata-final /tmp/pgvenv/bin/python supabase/tests/verify_local.py`) exit 0: every migration including `20261121120000_postgrest_lesson_read.sql`, then `rls_smoke.sql` and the new `lesson_read_rpc.sql`, which exercises `public.lesson_read` end to end (`401` no session, `401` suspended, `403` unverified/`entitlement_required`/`preview_not_available`, `404`, preview without entitlement, entitled access while archived, per-account progress isolation, reading order, `429` at the 241st read). `tsc --noEmit` exit 0; `vitest run` 18 files / 239 tests; `next build` exit 0. **Deployed 2026-11-21** with the project's `SUPABASE_ACCESS_TOKEN` through the Management API (no `DATABASE_URL` in the shell): `public.lesson_read` is `SECURITY DEFINER`, `authenticated` holds execute, `anon` was revoked (Supabase grants it by default) and an anonymous call answers `401`; a learner JWT returns `200` with the live lesson, an unknown id `{status:404}`. Measured: `explain (analyze)` **13.7 / 6.8 / 12.3 / 6.9 / 6.5 ms** (~7 ms warm); 500 concurrent PostgREST calls over 3 accounts — **500/500 `200`, zero errors, zero rate-limited**, p50 2 745 / p95 **4 033** / max 4 267 ms, against a no-op control p95 3 234 ms, so the burst is client transport rather than the path. **Not measured:** the deployed endpoint — `LESSON_READ_PATH` is unset and there is no Vercel credential here |
 | 2026-11-21 | 500 concurrent lesson sessions, production, EMAXCONN retry live (`2bae36f`) | Same 3-account cohort, 500 reads in flight, warm-up burst first: **485 `200`, 4 `401 unauthenticated`, 11 `500 internal_error`**; server-side p50 6 790 ms, p95 **13 543 ms**, max 14 288 ms (200-only client p95 14 189 ms). The retry (`lib/db/index.ts`: `XX000`+EMAXCONN and `ECONNREFUSED` transient, four attempts, 100–800 ms jitter) cut 500s from 176 to 11, but a retried request holds its place in the `max: 1` pool queue longer, so latency moved further from the 300 ms target. §3.4 row → **FAIL** on latency and 11 residual errors |
 | 2026-11-20 | 500 concurrent lesson sessions, production, 15:01–15:09 UTC | 3 enrolled accounts (`kalix581`, `isiaqmudathir5`, `mudathirbolakale`), 500 reads in flight spread 167/167/166 so the 240/min per-user limit was never hit (0 limiter responses): **324 `200`, 110 `500 internal_error`, 66 `401 unauthenticated`**; server-side p95 **3 425.6 ms**, p99 3 859.4 ms, max 5 089.5 ms. Step-up: 60 concurrent → 60/60 `200`, p95 380.5 ms; 150 → 22 `500`s + 10 `401`s, p95 1 790.1 ms; 400 → 101 `500`s + 102 `401`s, p95 3 009.2 ms. The player-page phase is unusable as a capacity figure (312 of 500 landed on `/login`). §3.4 row → **FAIL**; the throwing statement is not yet attributed (no Vercel logs from here) |
 | 2026-11-20 | Lesson payload p95 after colocation and a single-statement read (production, `0070bec`) | Functions confirmed in `dub1` (`x-vercel-id: sfo1::dub1::…`, Supabase `eu-west-1`). 20 sequential authenticated reads of `2d8cfd15-…` as `kalix581@me.mail.co`: **p50 108.4 ms, p95 127.5 ms, max 130.7 ms**, min 92.5 ms, all `200`, client p95 245 ms. Rungs (median of five): malformed `404` **68.4 ms**, unknown `404` **82.8 ms**, full `200` **53 ms** (max 117.9). Target ≤ 300 ms → **PASS**. Payload unchanged: page renders the lesson, `nextLessonId: 9c5a529b-…`, `completed: true`, header *3 OF 3 LESSONS · 100%* |
@@ -280,9 +280,9 @@ Never print, read or commit `.env.local` or any secret value.
 
 ## 5. BLOCKED ON HUMANS
 
-The only step blocked on the repository owner is measuring the PostgREST prototype: the hosted database needs
-`20261121120000_postgrest_lesson_read.sql` applied and the deployment needs `LESSON_READ_PATH=postgrest`. Nothing else
-is blocked on the owner. The remaining human-gated items — the rest of the P9-5 browser walkthrough
+The PostgREST function is applied to the hosted database and measured at the function level (§3). What remains is the
+deployment flag: the hosting environment needs `LESSON_READ_PATH=postgrest`, and this shell holds no Vercel credential
+to set it. Nothing else is blocked on the owner. The remaining human-gated items — the rest of the P9-5 browser walkthrough
 and the P9-7 approver signature — are items only a person at a browser or in a signing role can complete, and they are
 tracked in §2 and §3. The walkthrough is no longer blocked at its start: the owner's 2026-11-20 session produced the
 learner completion legs and the gating refusals, and what remains is a browser session in the admin console plus the
@@ -298,11 +298,15 @@ exist by the owner's suppression query, the provider round trip by the Resend se
 delivery timings themselves have not been independently measured from this shell, so they rest on the owner's reports
 and screenshots.
 
-**PostgREST measurement (2026-11-21).** To close the §3.4 latency row through the new read path: apply
-`20261121120000_postgrest_lesson_read.sql` to the hosted database with the owner's Supabase credentials (do not paste
-SQL into the dashboard editor — the CLI records applied versions in `supabase_migrations.schema_migrations`), set
-`LESSON_READ_PATH=postgrest` on the deployment, and re-run the 3-account / 500-read cohort. Reverting is unsetting the
-variable; the function is additive and can stay.
+**PostgREST cutover (2026-11-21).** The function is applied; only the flag is outstanding. Set
+`LESSON_READ_PATH=postgrest` on the deployment and re-run the 3-account / 500-read cohort, reading the route's
+`Server-Timing`. Reverting is unsetting the variable — the function is additive and stays.
+
+Bookkeeping warning for whoever applies migrations next: `supabase_migrations.schema_migrations` still ends at
+`20261116190000_identity_hardening`, so the three later files (`20261117130000_email_verification_gate`,
+`20261117140000_email_bounce_handling`, `20261120120000_unpublish_keeps_entitlement`) have objects in the hosted
+database but no history rows — they were applied outside the CLI. `supabase db push` would try to apply all three again.
+`20261121120000_postgrest_lesson_read.sql` was applied the same way and is likewise absent from that table.
 
 ---
 
