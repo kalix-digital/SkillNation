@@ -1360,3 +1360,20 @@ Entry template:
 - Caveat: `supabase/config.toml` does not exist in this repo, so a CLI flow still starts with `supabase link`; the
   reconciliation only makes the history agree, it does not link the project.
 - Docs: RESUME-STATE §3 (evidence row) and §5 (warning replaced with the reconciled state).
+
+### 2026-11-21 — PostgREST route exercised end to end with the flag on (local production build)
+
+- Why: the branch was unit-tested against a stubbed fetch but had never run inside the route. The stateless path needs
+  no database connection, so it can be exercised locally against the hosted Supabase — worth doing before asking for
+  the production flag.
+- How: `npm run build`, then `LESSON_READ_PATH=postgrest node --env-file=.env.local next start -p 3101`, with no
+  `DATABASE_URL` in the environment. A `200` therefore cannot come from the pg path.
+- Result: real learner refresh token → `200` with the live lesson (*Defining Project Scope*); unknown id →
+  `404 lesson_not_found`; no cookie → `401`; garbage cookie → `401`. Warm sequential reads 0.40–0.45 s door to door
+  (≈180 ms transport each way + auth refresh + one RPC); first request 1.66 s cold.
+- Also learned: the app's own `/api/v1/auth/login` needs the pg path and 500s locally without `DATABASE_URL`, so the
+  cookie was minted by exchanging the password grant at Supabase Auth directly and sending the refresh token as
+  `sn_session` — the exact value the route expects.
+- Noted for the cutover: an environment-variable change on Vercel only takes effect on a new deployment, so the flag
+  needs a redeploy. Rollback is removing the variable and redeploying; the function is additive and can stay.
+- Docs: RESUME-STATE §3.
