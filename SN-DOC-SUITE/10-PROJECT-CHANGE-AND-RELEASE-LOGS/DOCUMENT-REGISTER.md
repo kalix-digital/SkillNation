@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -126,6 +126,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-RTM-001 | Requirements Traceability Matrix | 1.0 | Draft | Documentation Lead |
 | SN-EST-001 | Effort and Resource Model | 1.0 | Draft | Technical Lead |
 | SN-DOD-001 | Definition of Ready and Done | 1.0 | Draft | Technical Lead |
+| SN-IAP-001 | P10-1 Instructor Application and Review Queue Plan | 0.1 | Draft — awaiting Product Owner approval | Technical Lead |
 
 ### 2.10 Governance records
 

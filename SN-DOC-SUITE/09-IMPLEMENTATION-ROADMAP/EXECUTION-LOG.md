@@ -1377,3 +1377,24 @@ Entry template:
 - Noted for the cutover: an environment-variable change on Vercel only takes effect on a new deployment, so the flag
   needs a redeploy. Rollback is removing the variable and redeploying; the function is additive and can stay.
 - Docs: RESUME-STATE §3.
+
+### 2026-11-21 — P10-1 planned: instructor application and review queue (SN-IAP-001)
+
+- Commit: this commit (docs only; no code, no migration).
+- Why: R2 opens the moment the §3.4 gate closes, so the first P10-1 commit should not have to start from a blank page.
+- Change: added [SN-IAP-001](P10-1-INSTRUCTOR-APPLICATION-PLAN.md) v0.1 — the authority map for SN-MOD-006/SN-FS-CM,
+  what already exists in the schema and actor, the gaps found by reading them against the suite, seven slices (A–G)
+  with explicit files, the API contract, the notification matrix, nine security cases and fourteen acceptance rows.
+  Roadmap P10-1 moved `DEFERRED-R2` → `PLANNED` with the link; README §09 and the Document Register list the new
+  document (register bumped 1.3 → 1.4).
+- Found while reading, and recorded rather than fixed: three write paths let an applicant approve themselves. RLS
+  `applications_self_update` is column-agnostic and `authenticated` holds `insert, update` on
+  `instructor.applications` (`20261116090007_rls.sql:216-222`, `:356`), and `instructor_profiles_self_update` checks
+  only `account_id` while `self_insert` forces `status = 'pending'` only at insert, so a profile can be inserted and
+  then flipped to approved. Slice A closes both; the plan also records that revision incrementing, the five
+  notification templates, `decided_at`, the audit correlation ID and the public profile projection do not exist yet.
+- Verified: authority documents read in full (SN-FS-IM-001, SN-FS-CM-001, SN-API-001 §3.5/§5, SN-DBD-001 §5,
+  SN-UIS-001 §7, SN-UJ-005); every claim above checked against the migration and module named beside it; the plan's
+  two internal links resolve. No build, test or database command was run because no code changed.
+- Notes: **no implementation until §3.4 closes.** Six decisions (response time, cooling period, self-decision,
+  submission rate limit, public learner count, rejected-profile lifecycle) need the Product Owner before slice B merges.

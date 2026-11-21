@@ -273,7 +273,7 @@ pipeline yet — see the recorded decision in P0-4.
 
 | ID | Step | Authority | Done when | Status |
 |---|---|---|---|---|
-| P10-1 | Instructor application, review queue, decisions with reasons, notifications | SN-MOD-006, SN-FS-CM | Verified user applies, receives a decision | DEFERRED-R2 |
+| P10-1 | Instructor application, review queue, decisions with reasons, notifications | SN-MOD-006, SN-FS-CM | Verified user applies, receives a decision | PLANNED — [SN-IAP-001](P10-1-INSTRUCTOR-APPLICATION-PLAN.md) v0.1 drafted 2026-11-21 (slices A–G, nine security cases, six decisions to record); starts when the §3.4 gate closes |
 | P10-2 | Instructor dashboard scoped to ownership | SN-MOD-007 | Instructor sees only own courses, students, metrics | DEFERRED-R2 |
 | P10-3 | Course authoring for instructors with autosave and validation | SN-FS-CM-F01… | Incomplete course cannot be submitted | DEFERRED-R2 |
 | P10-4 | Media and resource upload pipeline with processing states | SN-FS-CM-F09…, SN-ADR-009 | Upload intents, validation, private storage, signed delivery | DEFERRED-R2 |

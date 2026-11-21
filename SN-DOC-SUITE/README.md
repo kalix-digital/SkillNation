@@ -149,6 +149,7 @@ The suite is organised in the eleven documentation stages defined in the discove
 | SN-RTM-001 | [Requirements Traceability Matrix](09-IMPLEMENTATION-ROADMAP/REQUIREMENTS-TRACEABILITY-MATRIX.md) | Draft |
 | SN-EST-001 | [Effort and Resource Model](09-IMPLEMENTATION-ROADMAP/EFFORT-AND-RESOURCE-MODEL.md) | Draft |
 | SN-DOD-001 | [Definition of Ready and Done](09-IMPLEMENTATION-ROADMAP/DEFINITION-OF-READY-AND-DONE.md) | Draft |
+| SN-IAP-001 | [P10-1 Instructor Application and Review Queue Plan](09-IMPLEMENTATION-ROADMAP/P10-1-INSTRUCTOR-APPLICATION-PLAN.md) | Draft — awaiting Product Owner approval |
 
 ### 10 — Project Change and Release Logs
 
