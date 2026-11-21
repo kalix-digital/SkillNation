@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-ADR-REG-001 |
 | Title | Architecture Decision Register |
-| Version | 2.0 |
-| Status | Approved — 16 November 2026 |
+| Version | 2.1 |
+| Status | Approved — 16 November 2026; SN-ADR-026 added 21 November 2026 |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 16 November 2026 |
-| Related | SN-SAD-001, SN-DDD-001, SN-DBD-001, SN-DEC-REG-001 |
+| Date | 21 November 2026 |
+| Related | SN-SAD-001, SN-DDD-001, SN-DBD-001, SN-DEC-REG-001, SN-API-001, SN-SEC-001, SN-QG-001 |
 
 ---
 
@@ -32,6 +32,12 @@ is passed.
 | Deferred | Postponed pending evidence |
 
 An ADR is never edited to change its decision; a new ADR supersedes it.
+
+**Version 2.1 adds SN-ADR-026**, which decides how the browser session carries its access token. It is the decision
+SN-QG-001 §3.4a recorded as outstanding: every authenticated request currently refreshes its session at the provider
+before doing any work, and the provider sustains only ~25–30 refreshes per second, so 500 concurrent lesson reads
+queued on the refresh and answered with a server p95 of 15 801 ms. SN-ADR-026 was accepted on 21 November 2026 at the
+Technical Lead's direction; the code that implements it has not been written yet.
 
 ---
 
@@ -64,6 +70,7 @@ An ADR is never edited to change its decision; a new ADR supersedes it.
 | SN-ADR-023 | Single currency at launch with currency column everywhere | Accepted |
 | SN-ADR-024 | Feature flags for payments, referrals, ads, certificates | Accepted |
 | SN-ADR-025 | Paystack as primary payment provider | **Accepted 16 Nov 2026** |
+| SN-ADR-026 | The session carries its access token; refresh only near expiry | **Accepted 21 Nov 2026** |
 
 ---
 
@@ -271,6 +278,119 @@ An ADR is never edited to change its decision; a new ADR supersedes it.
   - KYC and settlement account setup must be completed before R3 goes live; onboarding starts in R2.
   - Currency remains NGN; Paystack's multi-currency features are unused at launch (ADR-023).
 
+### SN-ADR-026 — The session carries its access token and refreshes only near expiry (Accepted 21 Nov 2026)
+
+**Context.** The session cookie holds a refresh token, and every authenticated request exchanges it for an access
+token before doing anything else (`getActor` on the PostgreSQL path, `readLessonStateless` on the PostgREST path). That
+made the auth provider a per-request dependency on the busiest route in the platform. The fifth §3.4 load test measured
+what that costs: with 500 distinct sessions, one per in-flight read, the lesson route answered **496 `200`, 4 `429`, no
+`5xx`**, but with a server p95 of **15 801 ms** against a target of 300 ms. The read itself was never the problem —
+`public.lesson_read` is ~7 ms of database time and 500 concurrent calls straight at the function answered 500/500. A
+refresh-only probe showed why: one refresh costs 203 ms, 24 concurrent refreshes cost p95 554 ms whether they are spread
+one to a session or eight to each of three accounts (so it is not per-account serialisation), and the provider's overall
+sustained rate is ~25–30 refreshes per second. Five hundred refreshes therefore cost the ~15 s the route reported, and
+every real visitor arriving in the same minute pays the same cost. The platform cannot pass its own concurrency target
+while a read is a refresh plus a read.
+
+**Decision.**
+
+1. **Two cookies, not one.** `sn_session` keeps the refresh token exactly as today (HttpOnly, Secure, SameSite=Lax,
+   path `/`, 30-day absolute expiry). A second cookie, `sn_at`, carries the **current access token** as its value with
+   the same flags and a `Max-Age` equal to the token's remaining lifetime, so the browser drops it when it dies.
+2. **Use the token while it is good.** A single server helper, `resolveSession(request)`, returns the access token from
+   `sn_at` when its `exp` claim is more than **60 seconds** away (`SN_SESSION_REFRESH_SKEW`), and refreshes otherwise.
+   `exp` is read from the JWT payload by base64url decoding, **without verifying the signature**: the value only decides
+   whether to spend a refresh, and the provider verifies every token it is given. A tampered `exp` can only make the
+   holder's own request fail and fall back to a refresh.
+3. **One place refreshes.** Both the PostgreSQL path (`getActor`) and the PostgREST path (`readLessonStateless`) call
+   `resolveSession`; neither calls `refreshSession` directly. A refresh replaces **both** cookies on the same response,
+   including the rotated refresh token when the provider returns a different one.
+4. **One retry, then refuse.** If a request with a cached token is answered `401` by PostgREST (the token was revoked,
+   the signing key rotated, or the clocks disagree), the route clears `sn_at`, refreshes once, and retries the RPC once.
+   A second `401`, or a failed refresh, is `401 unauthenticated`. Retries stay bounded at one so a provider incident
+   cannot multiply traffic.
+5. **Identity only in the token; authorisation stays in the database.** The access token establishes *who* the caller is.
+   Account status, staff roles, instructor status, entitlement and the lesson gate continue to be read from PostgreSQL on
+   every request (`public.lesson_read` re-reads `identity.accounts.status` on each call, and `getActor` re-reads the
+   profile and roles), so a suspension or role change takes effect on the next request exactly as it does today. The
+   cache never caches an authorisation decision.
+6. **Access-token lifetime becomes 15 minutes** (`jwt_exp = 900`) at the provider, down from the provider default of
+   3600. Revocation that only the provider knows about — a password change, a global sign-out, a revoked refresh
+   token — is therefore visible within 15 minutes plus one request, instead of up to an hour. At 900 s with a 500-session
+   peak the platform needs ~0.6 refreshes per second, two orders of magnitude below the ceiling measured above.
+7. **No new secret and no new flag.** The cookie is neither encrypted nor signed. `sn_session` already holds a bearer
+   credential strictly more powerful than the access token, so adding the access token to an HttpOnly cookie widens no
+   exposure, and integrity is not needed: a forged value cannot grant anything the holder does not already have. There is
+   no session-model feature flag; the rollback is a revert, and it is clean because old code ignores a cookie it does not
+   read (see §Rollout below).
+8. **The rule this replaces is a rule about the cookie, not about the token.** SN-API-001 §2 and SN-SEC-001 §4 say
+   "session cookie" in the singular; from this ADR the session is the **pair** of cookies, and both are HttpOnly, Secure,
+   SameSite=Lax, path `/`. Their lifetimes are unchanged: 30 days absolute for learners, and the staff idle timeout
+   (SN-SEC-014) still applies as it does today.
+
+**What this does not change.** The lesson payload, its gate order, the 240-per-minute lesson limit, the email-verification
+gate, the `401`/`403`/`429`/`404` mapping, logout (which still revokes at the provider with the current access token) and
+the `LESSON_READ_PATH` switch. It is a change to how a request gets a token, not to what the token is allowed to do.
+
+**Alternatives rejected.**
+
+- *Keep refreshing on every read and absorb it at the provider* — the measured ceiling is the provider's, not the pool's;
+  it fails the row for every cohort and cannot be fixed by application code (rejected).
+- *Verify the JWT in the application and cache the provider's signing keys* — this still needs a token to verify, so it
+  does not remove the refresh; it only moves identity resolution, which is not the bottleneck (rejected).
+- *Store the tokens server-side in a session table* — one database round trip per request replaces one provider round
+  trip, which is better but not free, and it makes revocation depend on a table every request reads on the critical path
+  (rejected for now; see §4).
+- *Encrypt and sign the cookie with an application secret* — needs a new secret to provision, rotate and lose, and buys
+  confidentiality the refresh token already forgoes (rejected).
+- *A long-lived access token with no refresh at all* — removes the provider from the path but stretches revocation to the
+  token's whole life and contradicts SN-SEC-005's rotation on privilege change (rejected).
+
+**Consequences.**
+
+- A lesson read becomes **one stateless call**: cookie parse, one PostgREST RPC, response. The refresh happens roughly
+  once per session per 15 minutes instead of once per request.
+- The auth provider is no longer on the hot path, so its throughput ceiling stops being the platform's ceiling; the §3.4
+  row becomes measurable against the read path alone.
+- Revocation lag for provider-only events grows from "immediate" to "at most the access-token lifetime". Suspension and
+  role changes are unaffected because they are re-read from the database on every request.
+- Two cookies must be set and cleared together. `setSessionCookie`/`clearSessionCookie` grow a second call, and every
+  place that establishes a session (login, verify, reset-password, refresh) must write both or the read path silently
+  falls back to refreshing — correct, but slower than intended.
+- Concurrent requests that reach expiry together all refresh inside the provider's 10-second token-reuse window and
+  receive the same rotated token, so the write-back is idempotent. A deployment whose reuse window is shorter than the
+  slowest parallel refresh would revoke the family; that is the failure to watch, and the 60-second skew keeps the
+  number of simultaneous refreshers to the requests already in flight.
+
+**Rollout.** The implementation lands behind the existing `LESSON_READ_PATH` switch only in the sense that the stateless
+path is where the gain shows; `resolveSession` is used by both paths, because leaving the pg path refreshing per request
+would keep the provider on the hot path for every other endpoint. Order: (1) helper, cookie readers and unit tests;
+(2) both paths switched over, cookie write-back in the routes that create a session; (3) the provider's `jwt_exp` set to
+900 and read back; (4) the §3.4 cohort re-run unchanged. **Rollback** is a revert to the previous commit: the old code
+ignores `sn_at` and keeps working from `sn_session`, which no release stops writing.
+
+**Verification.**
+
+- Unit tests: a token with more than the skew remaining is used without a provider call; one inside the skew refreshes;
+  a missing, malformed or unparseable `sn_at` refreshes and does not fail; a provider `401` on a cached token retries
+  exactly once; a rotated refresh token is written back to `sn_session`.
+- Integration: the existing `tests/unit/learning/postgrest-lesson-read.test.ts` cases keep their behaviour with the
+  helper injected.
+- Live: re-run `artifacts/cohort.mjs` unchanged at 500 concurrent with 500 distinct sessions. The row passes on
+  **no errors and server p95 ≤ 300 ms**, which the single-call read has been measured close to (500/500 at the function,
+  ~7 ms of database time).
+- Not proven by this ADR: the provider's `jwt_exp` value must be read back before and after the change, and the
+  refresh-token rotation behaviour must be observed once on the deployed route.
+
+**Open items.**
+
+- Whether the provider returns a new `refresh_token` on every refresh in this project, and over what reuse window, needs
+  one observation against the deployed project before step 3; the write-back is required either way.
+- SN-SEC-014's shorter staff idle timeout is still unimplemented; this ADR does not implement it and does not lengthen
+  it. Staff sessions keep the same 30-day cookie they have today.
+- If revocation lag of up to 15 minutes is ever judged too long, the next step is a session table (rejected above for
+  now) or a shorter `jwt_exp`, not a return to refreshing every request.
+
 ---
 
 ## 4. FUTURE REVISIONS TO WATCH
@@ -282,6 +402,8 @@ An ADR is never edited to change its decision; a new ADR supersedes it.
 | Paystack outage or onboarding failure | Activate Flutterwave adapter (port already defined) |
 | Reporting load strains OLTP | Add read replica or analytics warehouse |
 | International expansion | Add currency/provider configuration (ADR-012, ADR-023) |
+| Auth provider refresh throughput limits the platform again | Shorten `jwt_exp` further, or move token validation in-house |
+| Revocation lag of up to one token lifetime becomes unacceptable | Add a server-side session table behind the same helper (ADR-026) |
 
 ---
 

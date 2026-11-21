@@ -1466,3 +1466,45 @@ Entry template:
   expiry) before any code. No further load-test run changes the row.
 - Docs: SN-QG-001 1.16 (§3.4a cont. fifth run, §3.8 row, overall verdict), RESUME-STATE header/§3/§5, RELEASE-HISTORY
   §4.1, AI-EXECUTION-ROADMAP P10-1 row, DOCUMENT-REGISTER.
+
+### 2026-11-21 — SN-ADR-026 decides the session model: carry the access token, refresh near expiry
+
+- Authority: SN-QG-001 §3.4/§3.4a (cont.) own the gate row; SN-API-001 §2 and SN-SEC-001 §4/§5 define the session rules
+  this decision interprets; SN-SEC-005 covers rotation on privilege change.
+- Change: documentation only. `SN-ADR-REG-001` goes to **2.1** with SN-ADR-026 and its summary row. No code, migration,
+  deployment or provider setting was changed; `jwt_exp = 900` is specified in the ADR, not applied.
+- Decision: the browser session becomes **two cookies** — `sn_session` keeps the refresh token exactly as today, a new
+  `sn_at` carries the current access token with the same flags (HttpOnly, Secure, SameSite=Lax, path `/`) and a `Max-Age`
+  equal to the token's remaining life. One helper decides: use `sn_at` while its `exp` claim is more than **60 s** away,
+  otherwise refresh and write both cookies back, including the rotated refresh token when the provider returns one. A
+  cached token answered `401` clears `sn_at`, refreshes once and retries the RPC once; a second failure is `401`.
+  `exp` is decoded without signature verification because it only decides whether to spend a refresh — the provider still
+  verifies every token. Both read paths (`getActor`, `readLessonStateless`) call the helper; nothing else changes.
+- Why: the fifth run measured one refresh per read at ~25–30/s against a 500-read burst, which is the 15 801 ms p95.
+  Identity resolution is the provider's, not the read's: `public.lesson_read` is ~7 ms of database time and answers 500/500
+  when called straight. Removing the refresh makes the row measurable against the read path alone.
+- Security posture, stated rather than assumed: the cookie adds no exposure because `sn_session` already holds a strictly
+  more powerful bearer credential, and no signing is needed because a forged `sn_at` can only make its own holder fail
+  and refresh. Crucially, the cache never caches an **authorisation** decision — account status, roles, instructor status
+  and the lesson gate are still read from PostgreSQL on every request (`lesson_read` re-reads `identity.accounts.status`
+  on each call), so suspension and role changes take effect on the next request exactly as now. What does grow is
+  revocation lag for provider-only events (password change, global sign-out, revoked refresh token): bounded by
+  `jwt_exp = 900 s`, against 3600 s today.
+- Rejected, with reasons: refreshing every read and absorbing it at the provider (the ceiling is theirs); in-app JWT
+  verification with cached keys (still needs a token, so still refreshes); a server-side session table (one database round
+  trip replaces one provider round trip, and revocation joins the critical path); an encrypted/signed cookie (a new secret
+  for confidentiality the refresh token already forgoes); a long-lived unrefreshed token (revocation stretched to its)
+  whole life, against SN-SEC-005).
+- Verified: no build, test, migration or deployment applies to a documentation-only commit; none was run, and no
+  production or provider setting was touched. The ADR's own verification plan (unit cases at the skew boundary, cookie
+  write-back, one `401` retry, the provider's `jwt_exp` read back, the cohort re-run unchanged) is recorded in it as work
+  that remains, not as evidence.
+- Open: whether this project's provider returns a rotated `refresh_token` on every refresh, and over what reuse window,
+  needs one observation before the setting is changed; the write-back is required either way. SN-SEC-014's shorter staff
+  idle timeout remains unimplemented and is untouched here.
+- Verdict: §3.4 still `FAIL`, the gate still *not passed*, P10-1 still `PLANNED`. The decision that blocked all three is
+  taken; the code is what remains.
+- Next: slice 1 — the helper, cookie readers and unit tests — then both paths switched over with write-back in the
+  routes that create a session, then `jwt_exp` set and read back, then `artifacts/cohort.mjs` unchanged to try the row.
+- Docs: SN-ADR-REG-001 2.1 (§1 note, §2 summary row, §3 SN-ADR-026, §4 triggers), RESUME-STATE header/§5, SN-QG-001
+  §3.4a and §3.8, AI-EXECUTION-ROADMAP P10-1 row, RELEASE-HISTORY §4.1, DOCUMENT-REGISTER.
