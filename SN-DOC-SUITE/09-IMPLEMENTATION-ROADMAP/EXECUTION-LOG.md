@@ -1433,3 +1433,36 @@ Entry template:
   unchanged. Until then, R2's P10-1 stays `PLANNED` under the sequencing the Product Owner chose.
 - Docs: SN-QG-001 1.15 (§3.4a cont. fourth run, §3.8 row, overall verdict), RESUME-STATE header/§2/§3/§5,
   RELEASE-HISTORY §4.1 known issues, AI-EXECUTION-ROADMAP P10-1 row, DOCUMENT-REGISTER.
+
+### 2026-11-21 — 500 distinct sessions minted: the load test's ceiling is the session refresh (SN-QG-001 §3.4)
+
+- Authority: SN-QG-001 §3.4 ("500 concurrent lesson sessions — no errors, latency within target") and §3.4a (cont.);
+  SN-NFR-004.
+- Change: none in the repository and none in the deployment. `rate_limit_verify` (30) and `rate_limit_token_refresh`
+  (150) were raised to **2000** through `PATCH /v1/projects/{ref}/config/auth` for the exercise, then restored to
+  30/150; both were read back. No credential was changed and no mail was sent.
+- Cohort: the blocker of the fourth run removed — **500 sessions minted** through `generate_link` → `/auth/v1/verify`
+  (`distinctMinted: 500`, `mintStop: null`), one per in-flight read, with `artifacts/cohort.mjs` unchanged.
+- Result, 11:52:24.569–11:52:41.524 UTC: **496 `200`, 4 `429 rate_limited`, zero `5xx`**; server p50 14 771 ms, p95
+  **15 801 ms**, max 16 304 ms; client p95 16 813 ms; sequential reads 774/183/144 ms. The 4 `429`s are the lesson limit
+  doing its job (that minute's counters read 233/244/234, so one account crossed its 240/minute allowance).
+- Where the time is. 100 in flight → 100/100 `200` in 4 568 ms with exactly 100 limiter hits (1:1). A refresh-only probe
+  cost 203 ms for one call, p95 554 ms for 24 concurrent on a single account and 542 ms for 24 spread across three, so
+  the ceiling is not per-token or per-user; a 500-way refresh burst was refused after 45 (`429`), the provider's own
+  guard. At ~25–30 refreshes/s, 500 reads that each refresh first cost the ~15 s the route reported, while
+  `public.lesson_read` is ~7 ms of database time (`readLessonStateless` → `refreshSession` precedes every read).
+  A real visitor carries their own session and pays one refresh per read, so this is production behaviour, not a
+  harness artefact.
+- Recorded, not explained away: an immediate second 500-way burst answered 500 `500`s in 33.5 s with only 68 limiter
+  executions — every read exhausted `callRpc`'s three PostgREST attempts. The same retries explain the first burst's
+  ~711 counter hits for 500 issued reads: a retry re-enters the function and increments the limiter. The deployment
+  recovered unaided; three sequential reads answered `200` (815/295/616 ms) and `/courses` answered `200` minutes later.
+- Verified: no build, test or migration was needed and none was run. Commands executed: the untracked cohort harness, two
+  read-only `ops.rate_limit_counters` snapshots through the Management API, the auth-config GET/PATCH, and sequential
+  probes. The production lesson route was confirmed healthy after the exercise.
+- Verdict: §3.4 stays **`FAIL`** — the row is now measured exactly as written, and it fails on latency, not on errors —
+  so the gate stays *not passed* and P10-1 stays `PLANNED`.
+- Next: record the session-model decision (carry the access token in the session cookie and refresh only as it nears
+  expiry) before any code. No further load-test run changes the row.
+- Docs: SN-QG-001 1.16 (§3.4a cont. fifth run, §3.8 row, overall verdict), RESUME-STATE header/§3/§5, RELEASE-HISTORY
+  §4.1, AI-EXECUTION-ROADMAP P10-1 row, DOCUMENT-REGISTER.
