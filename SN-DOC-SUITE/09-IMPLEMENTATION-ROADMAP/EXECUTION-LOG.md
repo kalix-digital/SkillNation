@@ -1289,3 +1289,30 @@ Entry template:
 - Next lever is architectural, not code: raise the Supabase tier's client limit (so `max` can rise without EMAXCONN),
   or move the read path to Supabase PostgREST so reads are stateless HTTP.
 - Docs: SN-QG-001 1.12 (§3.4 row, §3.4a cont. third run, overall verdict), RESUME-STATE header/§3, REL-HIST.
+
+### 2026-11-21 — PostgREST read-path prototype (`20261121120000`), verified locally, not measured
+
+- Authority: SN-QG-001 §3.4 / §3.4a (cont.), SN-ADR-013, SN-API-001 §5, SN-API-023.
+- Why: the pooled pg read path takes a connection five times per request (identity, two rate-limit statements, gate,
+  payload) and the serverless pool admits one per instance, so the 500-read burst queues (server p95 13 543 ms). One
+  stateless HTTP call to PostgREST, which keeps its own warm connections, removes the per-instance queue.
+- Built: `public.lesson_read(p_course, p_lesson)` in `supabase/migrations/20261121120000_postgrest_lesson_read.sql` —
+  account from `auth.uid()` (never an argument), suspension and verification refusals, the 240/min limit against
+  `ops.rate_limit_counters`, the existing `catalogue.lesson_gate`, and lesson + reading order + caller progress as one
+  jsonb. App side: `modules/learning/adapters/postgrest-lesson-read.ts`, selected only by `LESSON_READ_PATH=postgrest`;
+  shared payload shaping extracted to `modules/learning/adapters/lesson-payload.ts` so both paths use one copy of the
+  ADR-009 embed URL rule. Route branches on the flag; unset, behaviour is unchanged.
+- Verified (executed): `npm run db:verify` exit 0 — every migration plus the new `supabase/tests/lesson_read_rpc.sql`,
+  which covers no-session 401, suspended 401, unverified 403, `entitlement_required` 403, `preview_not_available` 403,
+  unknown-lesson 404, preview without entitlement, entitled access while archived (SN-FS-CM-F16), per-account progress
+  isolation, reading order and 429 at the 241st read. `tests/unit/learning/postgrest-lesson-read.test.ts` covers the
+  client mapping, the RPC parameter names and the PostgREST-503 retry. `tsc --noEmit` exit 0; `vitest run` 18 files /
+  239 tests; `next build` exit 0. Setup note: `pgserver` is not installed on a fresh runner — `python3 -m venv
+  /tmp/pgvenv && /tmp/pgvenv/bin/pip install pgserver` was needed before `db:verify`.
+- **Not measured:** no production request has used this path. It needs the migration applied and
+  `LESSON_READ_PATH=postgrest` set; this environment has no `DATABASE_URL`, no Supabase token and no Vercel access, and
+  production migrations are not applied without instruction. No latency claim is made; §3.4 stays `FAIL`.
+- Caveat recorded: the function keys the lesson limit by account id, `lib/rate-limit.ts` keys it by sha256 digest
+  (`digest()` is not available in every migration environment). One path is active per deployment, so the shapes are
+  never both in play, but a flag flip mid-window restarts the allowance.
+- Docs: SN-QG-001 1.13 (§3.4 row tail, §3.4a cont. PostgREST subsection), RESUME-STATE (§2, §3, §5).

@@ -2,6 +2,7 @@ import type { PoolClient } from 'pg';
 import { readAs } from '@/lib/db';
 import type { LessonPayload, ProgressUpdate } from '../domain/lesson';
 import type { AccessCheck, LearningRepository } from '../ports/learning-repository';
+import { toLessonPayload, type LessonRow } from './lesson-payload';
 
 type GateRow = {
   is_preview: boolean;
@@ -9,15 +10,6 @@ type GateRow = {
   entitled: boolean;
   course_published: boolean;
 };
-
-/**
- * YouTube unlisted embeds are how free and preview lessons are delivered (SN-ADR-009). The
- * privacy-enhanced host is required by SN-SEC-001 s8 and ADR-009 consent rules.
- */
-function youtubeUrl(assetId: string): string {
-  const params = new URLSearchParams({ rel: '0', modestbranding: '1', enablejsapi: '1' });
-  return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(assetId)}?${params.toString()}`;
-}
 
 export const postgresLearningRepository: LearningRepository = {
   async checkAccess(accountId: string, courseId: string, lessonId: string): Promise<AccessCheck> {
@@ -51,22 +43,13 @@ export const postgresLearningRepository: LearningRepository = {
     return readAs(
       'authenticated',
       async (client) => {
-        const result = await client.query<{
-          id: string;
-          title: string;
-          lesson_type: string;
-          duration_seconds: number | null;
-          body_markdown: string | null;
-          media_asset_id: string | null;
-          media_source: string | null;
-          image_path: string | null;
-          resource_name: string | null;
-          position: number;
-          chapter_position: number;
-          lesson_ids: string[] | null;
-          completed_at: Date | null;
-          position_seconds: number | null;
-        }>(
+        const result = await client.query<
+          LessonRow & {
+            lesson_ids: string[] | null;
+            completed_at: Date | null;
+            position_seconds: number | null;
+          }
+        >(
           // One statement for the whole payload: the lesson, the reading order it sits in and the
           // caller's progress. Each was its own round trip, and at this deployment's database
           // latency a round trip costs more than the whole §3.4 budget (SN-ACC-001 §6.3).
@@ -98,35 +81,17 @@ export const postgresLearningRepository: LearningRepository = {
         const ids = row.lesson_ids ?? [];
         const index = ids.indexOf(lessonId);
 
-        const media =
-          row.media_asset_id && row.media_source === 'youtube'
-            ? {
-                provider: 'youtube' as const,
-                playbackUrl: youtubeUrl(row.media_asset_id),
-                expiresAt: null,
-              }
-            : null;
-
-        return {
-          lesson: {
-            id: row.id,
-            title: row.title,
-            type: row.lesson_type,
-            durationSeconds: row.duration_seconds,
-            body: row.body_markdown,
-            imageUrl: row.image_path,
-            media,
-            resources: row.resource_name ? [{ id: row.id, name: row.resource_name, sizeBytes: null }] : [],
-          },
-          navigation: {
+        return toLessonPayload(
+          row,
+          {
             previousLessonId: index > 0 ? (ids[index - 1] ?? null) : null,
             nextLessonId: index >= 0 ? (ids[index + 1] ?? null) : null,
           },
-          progress: {
+          {
             completed: row.completed_at != null,
             positionSeconds: row.position_seconds ?? 0,
           },
-        } satisfies LessonPayload;
+        );
       },
       accountId,
     );

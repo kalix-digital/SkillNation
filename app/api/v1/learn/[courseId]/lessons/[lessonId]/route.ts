@@ -1,7 +1,11 @@
 import { getActor } from '@/lib/auth/actor';
-import { fail, ok, serverError } from '@/lib/http/response';
+import { fail, ok, rateLimited, serverError } from '@/lib/http/response';
 import { enforceRateLimit, LESSON_RULE } from '@/lib/rate-limit';
 import { getLesson } from '@/modules/learning';
+import {
+  readLessonStateless,
+  statelessReadEnabled,
+} from '@/modules/learning/adapters/postgrest-lesson-read';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,6 +30,32 @@ export async function GET(
   const { courseId, lessonId } = await params;
 
   try {
+    // Prototype read path (SN-QG-001 s3.4a cont.): identity, the lesson limit, the gate and the
+    // payload are one stateless HTTP call instead of four pooled connections. Off unless opted in.
+    if (statelessReadEnabled()) {
+      const stateless = await readLessonStateless(request, courseId, lessonId);
+      switch (stateless.status) {
+        case 200:
+          return timed(ok(stateless.payload));
+        case 401:
+          return timed(fail(401, 'unauthenticated', 'Sign in to continue.'));
+        case 429:
+          return timed(rateLimited(stateless.retryAfter));
+        case 403:
+          if (stateless.code === 'email_verification_required') {
+            return timed(
+              fail(403, 'email_verification_required', 'Verify your email address to open lessons.'),
+            );
+          }
+          if (stateless.code === 'entitlement_required') {
+            return timed(fail(403, 'entitlement_required', 'You do not have access to this lesson.'));
+          }
+          return timed(fail(403, 'preview_not_available', 'This course is not open for preview.'));
+        default:
+          return timed(fail(404, 'lesson_not_found', 'That lesson does not exist.'));
+      }
+    }
+
     const actor = await getActor(request);
     if (!actor) return timed(fail(401, 'unauthenticated', 'Sign in to continue.'));
 

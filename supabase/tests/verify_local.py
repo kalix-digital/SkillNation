@@ -27,6 +27,8 @@ for path in sorted(glob.glob(os.path.join(ROOT, "supabase/migrations/*.sql"))):
         continue
     files.append(os.path.relpath(path, ROOT))
 files.append("supabase/tests/rls_smoke.sql")
+# The PostgREST read path reuses rls_smoke's fixtures, so it runs after them.
+files.append("supabase/tests/lesson_read_rpc.sql")
 
 failures = []
 for rel in files:
