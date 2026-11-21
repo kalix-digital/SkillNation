@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-QG-001 |
 | Title | Quality Gates |
-| Version | 1.11 |
+| Version | 1.12 |
 | Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows |
 | Owner | QA Lead / Technical Lead |
 | Classification | Internal — Confidential |
@@ -167,6 +167,41 @@ in this pass; both require an explicit decision and, for the latter, a substanti
 The gate row stays `FAIL` and the verdict stays `not passed`; the load-test report in §3.4a is the evidence for the
 row.
 
+#### 3.4a (cont.) Third run — EMAXCONN retry (2026-11-21)
+
+**Verdict: `FAIL`** — the row still asks for no errors and latency within target; 11 of 500 reads failed and the
+server-side p95 is 13 543 ms. The character of the failure changed, though: it is no longer mass connection failure.
+
+Change tested. `2bae36f` extended the `readAs` retry in `lib/db/index.ts` so `(EMAXCONN) max client connections`
+(SQLSTATE `XX000` when the message names the limit) and `ECONNREFUSED` are treated as transient, with four attempts
+in total and jittered exponential backoff (100 → 800 ms, halved and mixed with a random factor). `XX000` is retried
+only when the message is the connection limit, because it is otherwise a general internal-error class.
+
+Result (500 concurrent, same 3-account cohort, 167/167/166 split, warm-up burst first):
+
+| Status | Count |
+|---|---|
+| `200` | 485 |
+| `401 unauthenticated` | 4 |
+| `500 internal_error` | 11 |
+
+The 500 rate fell from 176 (first retry attempt, on the then-current build) and 138 (before retry) to **11**, i.e.
+2.2% of reads. That is the retry doing what it was added for: a saturated pooler releases slots as in-flight requests
+finish, so a backed-off second or third attempt usually succeeds where the first failed.
+
+Latency, and why it is still a fail. Server-side p50 **6 790 ms**, p95 **13 543 ms**, max 14 288 ms; the `200`-only
+client p95 is 14 189 ms. The queue is the `max: 1` pool: each serverless instance admits one database connection at a
+time, so a burst spread over a few instances serialises behind that one connection, and a retried request holds its
+place in the queue longer. The retry therefore trades hard failures for slow successes — reliability improves, but
+latency moves further from the 300 ms payload target. The two levers now pull against each other, and neither alone
+reaches `PASS`.
+
+What this rules in and out. Ruled in: the 500s were the pooler ceiling, and retrying the ceiling is enough to stop
+almost all of them. Ruled out: any purely code-level fix that keeps persistent pg connections and also meets the
+latency target — `max: 1` is what makes the queue, and raising it restores the connection explosion. The remaining
+candidates are architectural: raise the Supabase tier's client limit (so `max` can rise without EMAXCONN), or move
+the read path to Supabase PostgREST so reads are stateless HTTP and instance count stops mattering.
+
 ### 3.5 Accessibility
 
 - Automated scan: no critical violations on core flows.
@@ -210,7 +245,7 @@ Status vocabulary matches the roadmap: `PASS` (evidence recorded), `OPEN` (no ev
 | §3.4 Performance | Catalogue p95 ≤ 800 ms | PASS (with caveat) | **0.551 s** p95, median 0.492 s, 20 sequential requests to `/courses?search=design&price=free&sort=newest` from a cloud VM on 2026-11-19. Not a load test |
 | §3.4 Performance | Lesson payload p95 ≤ 300 ms | **PASS** | Measured as a server figure through `Server-Timing` on the payload route (SN-ACC-001 §6.3). First reading 2026-11-20: p95 **1 992 ms** (6.6× the target), caused by ~110 ms per round trip across the Atlantic and about fourteen round trips on the path. After the payload's three reads became one statement and `vercel.json` moved the functions to the database's region (`dub1`, eu-west-1 — confirmed in `x-vercel-id`), 20 sequential authenticated reads gave **p50 108.4 ms, p95 127.5 ms, max 130.7 ms**, 2.4× inside the target, with the payload's content unchanged. The earlier `CONDITIONAL` reading was withdrawn (§7 row 11) |
 | §3.4 Performance | Lesson first frame ≤ 4 s on 3G-fast | PASS | **3.16 s** (FCP = LCP, `H1`) on the lesson player at Fast 3G + 4× CPU, cache disabled, 140 KB over 17 requests, cloud browser 2026-11-20 (SN-ACC-001 §6.1) |
-| §3.4 Performance | 500 concurrent lesson sessions | **FAIL** | Two runs recorded. Run 1 (2026-11-20 15:01–15:09 UTC): 324 `200`, 110 `500`, 66 `401`; server p95 3 425.6 ms. Run 2 (after the fix: pool reduced to one connection per instance, auth's redundant `/auth/v1/user` call dropped, Supabase pooler rewritten to transaction mode (port 6543), Vercel Fluid compute enabled): **326 `200`, 36 `401`, 138 `500`**; server-side p95 **8 903 ms** (dominated by connection-wait failures), client p95 10 162 ms. The throwing statement is now **attributed**: the `500`s are `internal_error` wrapping Postgres error `XX000 (EMAXCONN) — max client connections reached, limit 200` against the Supabase pooler, captured by a diagnostic header on 2026-11-20. The handler is not the cause; Vercel's horizontal scaling exceeds the pooler's 200-client ceiling during the burst. The residual requires either a Supabase tier upgrade or moving the data layer to PostgREST; the code-level mitigations are exhausted. Detail and the harness's limits in §3.4a |
+| §3.4 Performance | 500 concurrent lesson sessions | **FAIL** | Two runs recorded. Run 1 (2026-11-20 15:01–15:09 UTC): 324 `200`, 110 `500`, 66 `401`; server p95 3 425.6 ms. Run 2 (after the fix: pool reduced to one connection per instance, auth's redundant `/auth/v1/user` call dropped, Supabase pooler rewritten to transaction mode (port 6543), Vercel Fluid compute enabled): **326 `200`, 36 `401`, 138 `500`**; server-side p95 **8 903 ms** (dominated by connection-wait failures), client p95 10 162 ms. The throwing statement is now **attributed**: the `500`s are `internal_error` wrapping Postgres error `XX000 (EMAXCONN) — max client connections reached, limit 200` against the Supabase pooler, captured by a diagnostic header on 2026-11-20. The handler is not the cause; Vercel's horizontal scaling exceeds the pooler's 200-client ceiling during the burst. The residual requires either a Supabase tier upgrade or moving the data layer to PostgREST; the code-level mitigations were then exhausted. Run 3 (2026-11-21, after EMAXCONN/ECONNREFUSED were made retryable with jittered backoff, `2bae36f`): **485 `200`, 4 `401`, 11 `500`** — reliability improved sharply (500s fell from 138/176 to 11) but latency did not: server-side p95 **13 543 ms**. The `FAIL` now rests on latency and 11 residual errors, not on mass failure. Detail and the harness's limits in §3.4a |
 | §3.4 Performance | Marketing page LCP ≤ 2.5 s | PASS | **1.71 s** (FCP = LCP, `H1`) on `/courses` at Fast 3G + 4× CPU, cache disabled, 141 KB over 18 requests, cloud browser 2026-11-20 (SN-ACC-001 §6.1) |
 | §3.5 Accessibility | Automated scan: no critical violations on core flows | PASS | axe-core 4.10.2 run in the cloud browser on 2026-11-20 over `/register`, `/courses`, a course detail page, the player and `/admin/courses`: **0 violations**. The library was injected into the page, so no dependency was added to the project; the run is not an export or a CI gate |
 | §3.5 Accessibility | Manual keyboard pass on registration, enrolment, player | PASS | Measured 2026-11-20: the register tab order reaches every control in order with a 2 px ring and no trap; the learner shell and the player tab in skip link → nav → search → notifications → account menu → curriculum order, all ringed; the admin lifecycle select is the 19th stop and the audit scroller moves with the arrow keys; a short password keeps focus on the rejected field with `aria-invalid`, `aria-describedby` and an announced error. At 360 px the bottom tab bar is present, at 768 px the rail is 63 px and at 1024 px 259 px, with no horizontal scroll |
@@ -230,10 +265,11 @@ gating refusals, admin authoring → publish → unpublish → audit with entitl
 deployed, C6's keyboard/form-error steps, the automated accessibility scan — and showed that C2.6/2.7 have no reachable
 subject. The lesson payload now meets its target too (127.5 ms against 300 ms, SN-ACC-001 §6.3), so the walkthrough's
 C7 no longer holds this section back. What keeps the verdict where it is is not browser work: §3.4's
-**500-session load test has now been run twice and still fails** — the second run answered 326 `200`, 36 `401`,
-138 `500` with a server p95 of 8 903 ms; the `500`s are `EMAXCONN` against the Supabase pooler's 200-client ceiling,
-attributed via a diagnostic header and recorded in §3.4a (cont.). Code-level mitigations (pool `max: 1`, Fluid compute,
-transaction-mode pooler) are exhausted; the residual needs a Supabase tier upgrade or a PostgREST migration; §3.2's **bundle inspection** is undone;
+**500-session load test has now been run three times and still fails** — the third run (EMAXCONN retry, `2bae36f`)
+answered 485 `200`, 4 `401`, 11 `500` with a server p95 of 13 543 ms, so the 500s are nearly gone (down from 176) but
+latency is far outside the target; the earlier runs attributed the 500s to `EMAXCONN` against the Supabase pooler's
+200-client ceiling (§3.4a cont.). The remaining fix is architectural — a Supabase tier upgrade or a PostgREST
+migration; §3.2's **bundle inspection** is undone;
 §3.7's **SN-RTM-001** re-check and **SN-CR-005** legal review are open; and §3.6 holds four operations rows plus rollback
 rehearsal. The Product Owner signature is recorded in §8–§9; a signature is an approval decision, not evidence, so it
 does not change any row above.

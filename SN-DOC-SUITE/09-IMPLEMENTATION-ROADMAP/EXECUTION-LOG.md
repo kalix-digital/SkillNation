@@ -1268,3 +1268,24 @@ Entry template:
 - Docs updated: SN-QG-001 v1.11 (§3.4 row, §3.4a cont., §3.8 row, overall verdict paragraph), RESUME-STATE,
   SN-REL-HIST-001 pending. Gate verdict stays *not passed*; the row stays `FAIL`.
 - Verified: `npx tsc --noEmit` exit 0, `npm run build` exit 0 (ƒ Dynamic) after the clean-up commit.
+
+### 2026-11-21 — EMAXCONN retry with jittered backoff (`2bae36f`), and the re-run
+
+- Authority: SN-QG-001 §3.4, SN-NFR-004; the retry is the connection-resilience change described in `lib/db`.
+- Change: `readAs` in `lib/db/index.ts` now treats `(EMAXCONN) max client connections` (SQLSTATE `XX000` only when the
+  message names the limit) and `ECONNREFUSED` as transient, and retries four times in total with jittered exponential
+  backoff (100 → 800 ms, halved and mixed with a random factor) instead of a single retry. `57014`
+  (`statement_timeout`) is still never retried; `XX000` without the connection-limit message still propagates.
+- Verified before pushing: `./node_modules/.bin/tsc --noEmit` exit 0, `vitest run` 17 files / 232 tests pass,
+  `npm run build` exit 0. (`npm ci` was needed first: the cloud runner restart had cleared `node_modules`.)
+- Re-run, 500 concurrent, same 3-account cohort (167/167/166), warm-up burst first: **485 `200`, 4 `401
+  unauthenticated`, 11 `500 internal_error`** — 500s down from 176 (first attempt on the then-current build) and 138
+  (before retry) to **11** (2.2%). Server-side p50 6 790 ms, p95 **13 543 ms**, max 14 288 ms; 200-only client p95
+  14 189 ms.
+- Reading: the retry does what it was added for — a saturated pooler releases slots, so a backed-off attempt
+  succeeds. It does not fix latency, and it slightly extends the `max: 1` pool queue for retried requests, so the
+  server p95 is worse than the 8 903 ms of run 2. The gate row stays `FAIL`: 11 errors remain and p95 is far outside
+  300 ms.
+- Next lever is architectural, not code: raise the Supabase tier's client limit (so `max` can rise without EMAXCONN),
+  or move the read path to Supabase PostgREST so reads are stateless HTTP.
+- Docs: SN-QG-001 1.12 (§3.4 row, §3.4a cont. third run, overall verdict), RESUME-STATE header/§3, REL-HIST.
