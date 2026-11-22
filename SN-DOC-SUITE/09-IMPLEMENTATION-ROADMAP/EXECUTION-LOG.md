@@ -1587,3 +1587,49 @@ Entry template:
   and read it back; then slice 4 re-runs `artifacts/cohort.mjs` unchanged at 500 distinct sessions.
 - Docs: SN-QG-001 1.19 (§3.4a closing paragraph, §3.8 §3.4 row and summary clause), SN-ADR-REG-001 2.2 (SN-ADR-026
   Consequences), RESUME-STATE header/§3/§5, AI-EXECUTION-ROADMAP P10-1 row, DOCUMENT-REGISTER.
+
+### 2026-11-22 — SN-ADR-026 slice 3: rotation observed on the deployed route, `jwt_exp` set to 900
+
+- Authority: SN-ADR-026 §3 (a refresh replaces both cookies, including a rotated refresh token), §6 (`jwt_exp = 900`)
+  and its Verification/Open items lists; SN-QG-001 §3.4a.
+- Change: **no code**. Two things were done against the live project: the refresh-token rotation behaviour was observed
+  once on the deployed lesson route (the ADR's open item), and the provider's `jwt_exp` was set from 3600 to 900 and
+  read back. Sessions were minted with the service-role magic link the cohort script already uses — no password was
+  changed, no mail was sent, and no secret was printed. The scratch script lived in `artifacts/` (untracked) and is
+  deleted after the run.
+- Observed, deployment `https://skillnation-v1.vercel.app`, session with no `sn_at`: `GET
+  /api/v1/learn/<course>/lessons/2d8cfd15-…` answered **`200`** with the lesson (*Defining Project Scope*) and **two**
+  `Set-Cookie` headers — `sn_session` holding a **different** refresh token than the request's, `sn_at` holding the new
+  access token at `Max-Age=3600` (its life was 3600 s) — `Server-Timing lesson;dur=917.9`, client 1 916 ms. The same
+  read carrying the written `sn_session` + `sn_at` answered **`200`** with **zero** `Set-Cookie` headers,
+  `lesson;dur=111.3`, client 319 ms: the cached-token read spends no provider call, which is the whole point of the
+  ADR, and the write-back slice 2 added is proven on the deployed route rather than only at the unit boundary.
+- Observed, rotation: the project's auth config reads `refresh_token_rotation_enabled: true`,
+  `security_refresh_token_reuse_interval: 10`, `rate_limit_token_refresh: 150`, `jwt_exp: 3600`. A direct refresh
+  returned a new refresh token, and presenting the **superseded** token again answered `200` at 0 s, **60 s** and
+  **120 s**, each time returning the **same** successor token. The route behaves the same way: given a refresh token
+  that had been rotated 12 s earlier by a refresh whose answer was thrown away, it answered `200` and wrote both
+  cookies. So the provider reissues on every refresh but does not revoke on reuse here, even past its own 10-second
+  interval.
+- Why that matters: it settles the question slice 3 was opened for. `getActor` refreshes a token inside the skew and has
+  nowhere to write the rotated one back, so its next request would present a superseded token; measured, that token
+  still works, so the dropped result cannot break a session. The other side of the same observation is recorded rather
+  than celebrated: rotation is not a revocation mechanism in this project, so a stolen refresh token stays usable after
+  the legitimate holder refreshes, and revocation continues to rest on the access token's lifetime and on the database
+  re-reads. Both are now in SN-ADR-REG-001 2.3 (SN-ADR-026 Consequences, Verification, Open items).
+- Provider change: `PATCH /v1/projects/<ref>/config/auth {"jwt_exp": 900}` answered `jwt_exp: 900`; the read-back
+  shows **900** with every other field unchanged (`mailer_otp_exp` 3600, rotation still enabled, reuse interval still
+  10, `rate_limit_token_refresh` still 150). Confirmed end to end: a newly minted token carries `exp − iat = 900` and
+  the provider reports `expires_in: 900`, and a lesson read that refreshed answered `sn_at` at **`Max-Age=900`** with a
+  900 s life. The 60 s skew is therefore 6.7 % of the token's life, and a 500-session peak needs ~0.6 refreshes/s
+  against the ~25–30/s measured ceiling.
+- Not proven: the cohort has not been re-run, so §3.4 still reads `FAIL` and R1's gate is still *not passed*. No
+  browser held the cookies, so the write-back is proven from the HTTP response (two `Set-Cookie` headers with the right
+  names, flags and `Max-Age`) and not from a cookie jar or a second page load. Nothing was measured on a slow or
+  concurrent path: the two reads here are sequential from one shell.
+- Verdict: §3.4 still `FAIL`, R1's gate still *not passed*, P10-1 still `PLANNED`. Slice 3 of four is done.
+- Next: slice 4 — `SESSIONS=distinct node --env-file=.env.local artifacts/cohort.mjs 500` unchanged, which is the only
+  thing that can move the row.
+- Docs: SN-QG-001 1.20 (§3.4a closing paragraph, §3.8 §3.4 row and summary clause), SN-ADR-REG-001 2.3 (version
+  history, SN-ADR-026 Consequences/Verification/Open items), RESUME-STATE header/§3/§5, AI-EXECUTION-ROADMAP P10-1
+  row, DOCUMENT-REGISTER.

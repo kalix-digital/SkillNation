@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-ADR-REG-001 |
 | Title | Architecture Decision Register |
-| Version | 2.2 |
+| Version | 2.3 |
 | Status | Approved — 16 November 2026; SN-ADR-026 added 21 November 2026, refined 22 November 2026 |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -37,7 +37,20 @@ An ADR is never edited to change its decision; a new ADR supersedes it.
 SN-QG-001 §3.4a recorded as outstanding: every authenticated request currently refreshes its session at the provider
 before doing any work, and the provider sustains only ~25–30 refreshes per second, so 500 concurrent lesson reads
 queued on the refresh and answered with a server p95 of 15 801 ms. SN-ADR-026 was accepted on 21 November 2026 at the
-Technical Lead's direction; the code that implements it has not been written yet.
+Technical Lead's direction; slices 1–3 were implemented and observed on 22 November 2026 (§3, Rollout), and only the
+§3.4 cohort re-run remains.
+
+**Version 2.3 records the slice-3 observation and the provider change.** On 22 November 2026 the deployed lesson route
+was observed refreshing a session that carried no access token: the response set both cookies, `sn_session` held a
+different refresh token than the request's, and `sn_at` carried the new token at `Max-Age=3600`. A second read with that
+written token answered `200` and set **no** cookie at all (`Server-Timing lesson;dur=111.3` against `917.9` for the
+refreshing read), so a cached-token read really is one stateless call. The provider's rotation settings were read first
+(`refresh_token_rotation_enabled: true`, `security_refresh_token_reuse_interval: 10`) and the reuse behaviour was then
+measured: presenting an already-rotated refresh token answered `200` at 0 s, 60 s and 120 s, always returning the
+**same** successor token. Rotation therefore reissues but does not revoke here, which is what makes the PostgreSQL
+path's dropped write-back safe (§3 Consequences) and also means rotation is not delivering revocation. `jwt_exp` was
+then set from 3600 to 900, read back as `900`, and confirmed on a newly minted token (`exp − iat = 900`,
+`expires_in: 900`) and on the route's own `sn_at` (`Max-Age=900`).
 
 ---
 
@@ -369,12 +382,20 @@ the `LESSON_READ_PATH` switch. It is a change to how a request gets a token, not
   receive the same rotated token, so the write-back is idempotent. A deployment whose reuse window is shorter than the
   slowest parallel refresh would revoke the family; that is the failure to watch, and the 60-second skew keeps the
   number of simultaneous refreshers to the requests already in flight.
+- **Rotation was observed once on the deployed route** (added 22 November 2026, during slice 3). The provider does issue
+  a new refresh token on every refresh, and presenting the superseded token again answered `200` with the *same*
+  successor at 0 s, 60 s and 120 s — beyond the project's 10-second `security_refresh_token_reuse_interval`, which is
+  the window in which the provider is meant to replay rather than revoke. Two consequences, recorded as measured rather
+  than explained: a caller that refreshes and discards the rotated token — the PostgreSQL path's `getActor`, which has
+  nowhere to write it — cannot break its own session, because the token it still holds keeps working; and rotation is
+  not, in this project, a revocation mechanism, because a stolen refresh token stays usable after the legitimate holder
+  refreshes. Revocation therefore rests on the access token's lifetime and on the database re-reads described above.
 
 **Rollout.** The implementation lands behind the existing `LESSON_READ_PATH` switch only in the sense that the stateless
 path is where the gain shows; `resolveSession` is used by both paths, because leaving the pg path refreshing per request
 would keep the provider on the hot path for every other endpoint. Order: (1) helper, cookie readers and unit tests;
 (2) both paths switched over, cookie write-back in the routes that create a session; (3) the provider's `jwt_exp` set to
-900 and read back; (4) the §3.4 cohort re-run unchanged. **Rollback** is a revert to the previous commit: the old code
+900 and read back — **done 22 November 2026**, read back as 900 and confirmed on a fresh token; (4) the §3.4 cohort re-run unchanged. **Rollback** is a revert to the previous commit: the old code
 ignores `sn_at` and keeps working from `sn_session`, which no release stops writing.
 
 **Verification.**
@@ -387,13 +408,16 @@ ignores `sn_at` and keeps working from `sn_session`, which no release stops writ
 - Live: re-run `artifacts/cohort.mjs` unchanged at 500 concurrent with 500 distinct sessions. The row passes on
   **no errors and server p95 ≤ 300 ms**, which the single-call read has been measured close to (500/500 at the function,
   ~7 ms of database time).
-- Not proven by this ADR: the provider's `jwt_exp` value must be read back before and after the change, and the
-  refresh-token rotation behaviour must be observed once on the deployed route.
+- Live, slice 3 (22 November 2026): the deployed route was observed writing both cookies with a rotated `sn_session`
+  and an `sn_at` whose `Max-Age` matched the token's life; a read carrying that written token answered `200` with no
+  cookie written back; the provider's `jwt_exp` was read as `3600`, set to `900`, read back as `900`, and confirmed on
+  a new token (`exp − iat = 900`) and on the route's `sn_at` (`Max-Age=900`). Rotation was observed once (Consequences).
 
 **Open items.**
 
-- Whether the provider returns a new `refresh_token` on every refresh in this project, and over what reuse window, needs
-  one observation against the deployed project before step 3; the write-back is required either way.
+- **Closed 22 November 2026.** The provider does return a new `refresh_token` on every refresh, and the superseded one
+  keeps working beyond the 10-second reuse interval (measured at 0, 60 and 120 s), so the write-back is still required
+  for the cookie to stay current but is not what keeps the session alive.
 - SN-SEC-014's shorter staff idle timeout is still unimplemented; this ADR does not implement it and does not lengthen
   it. Staff sessions keep the same 30-day cookie they have today.
 - If revocation lag of up to 15 minutes is ever judged too long, the next step is a session table (rejected above for
