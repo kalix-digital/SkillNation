@@ -1,5 +1,3 @@
-import type { NextResponse } from 'next/server';
-
 /**
  * Session cookie rules (SN-API-001 s2, SN-ADR-026): HttpOnly, Secure, SameSite=Lax, path `/`.
  *
@@ -32,14 +30,22 @@ function readCookie(request: Request, name: string): string | null {
   return null;
 }
 
-function cookieOptions(maxAge: number) {
-  return {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax' as const,
-    path: '/',
-    maxAge,
-  };
+/**
+ * Writes one cookie onto a response. Route handlers answer with a plain `Response`
+ * (`lib/http/response.ts`), so the header is appended here rather than set through
+ * `NextResponse.cookies`; one `Set-Cookie` header per cookie is what the browser receives either way.
+ */
+function writeCookie(response: Response, name: string, value: string, maxAge: number): Response {
+  const attributes = [
+    `${name}=${encodeURIComponent(value)}`,
+    `Max-Age=${maxAge}`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=lax',
+  ];
+  if (process.env.NODE_ENV === 'production') attributes.push('Secure');
+  response.headers.append('Set-Cookie', attributes.join('; '));
+  return response;
 }
 
 export function readRefreshToken(request: Request): string | null {
@@ -51,14 +57,12 @@ export function readAccessToken(request: Request): string | null {
   return readCookie(request, ACCESS_COOKIE);
 }
 
-export function setSessionCookie(response: NextResponse, refreshToken: string): NextResponse {
-  response.cookies.set({ name: SESSION_COOKIE, value: refreshToken, ...cookieOptions(THIRTY_DAYS) });
-  return response;
+export function setSessionCookie(response: Response, refreshToken: string): Response {
+  return writeCookie(response, SESSION_COOKIE, refreshToken, THIRTY_DAYS);
 }
 
-export function clearSessionCookie(response: NextResponse): NextResponse {
-  response.cookies.set({ name: SESSION_COOKIE, value: '', ...cookieOptions(0) });
-  return response;
+export function clearSessionCookie(response: Response): Response {
+  return writeCookie(response, SESSION_COOKIE, '', 0);
 }
 
 /**
@@ -66,31 +70,29 @@ export function clearSessionCookie(response: NextResponse): NextResponse {
  * A lifetime that is already over clears the cookie rather than leaving a dead value in place.
  */
 export function setAccessTokenCookie(
-  response: NextResponse,
+  response: Response,
   accessToken: string,
   maxAgeSeconds: number,
-): NextResponse {
+): Response {
   const maxAge = Math.floor(maxAgeSeconds);
   if (!Number.isFinite(maxAge) || maxAge <= 0) return clearAccessTokenCookie(response);
-  response.cookies.set({ name: ACCESS_COOKIE, value: accessToken, ...cookieOptions(maxAge) });
-  return response;
+  return writeCookie(response, ACCESS_COOKIE, accessToken, maxAge);
 }
 
-export function clearAccessTokenCookie(response: NextResponse): NextResponse {
-  response.cookies.set({ name: ACCESS_COOKIE, value: '', ...cookieOptions(0) });
-  return response;
+export function clearAccessTokenCookie(response: Response): Response {
+  return writeCookie(response, ACCESS_COOKIE, '', 0);
 }
 
 /** Writes both halves of the session, including a rotated refresh token (SN-ADR-026 s3). */
 export function setSessionCookies(
-  response: NextResponse,
+  response: Response,
   session: { refreshToken: string; accessToken: string; expiresIn: number },
-): NextResponse {
+): Response {
   setSessionCookie(response, session.refreshToken);
   return setAccessTokenCookie(response, session.accessToken, session.expiresIn);
 }
 
-export function clearSessionCookies(response: NextResponse): NextResponse {
+export function clearSessionCookies(response: Response): Response {
   clearSessionCookie(response);
   return clearAccessTokenCookie(response);
 }

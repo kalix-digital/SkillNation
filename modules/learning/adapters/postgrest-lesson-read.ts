@@ -1,5 +1,8 @@
-import { readRefreshToken } from '@/lib/auth/session';
-import { refreshSession } from '@/lib/auth/supabase';
+import {
+  refreshResolvedSession,
+  resolveSession,
+  type ResolvedSession,
+} from '@/lib/auth/resolve-session';
 import type { LessonPayload } from '../domain/lesson';
 import { toLessonPayload, type LessonRow } from './lesson-payload';
 
@@ -25,6 +28,20 @@ export type StatelessLesson =
     }
   | { status: 404; code: 'lesson_not_found' }
   | { status: 429; code: 'rate_limited'; retryAfter: number };
+
+/**
+ * What the route must write back to the browser (SN-ADR-026 s3, s4): both cookies after a refresh,
+ * or `sn_at` alone when a cached token was rejected and could not be replaced.
+ */
+export type SessionWrite =
+  | { action: 'refresh'; value: ResolvedSession }
+  | { action: 'clear-access' };
+
+export type StatelessLessonRead = {
+  result: StatelessLesson;
+  /** `null` when nothing changed: a cached token that the function accepted. */
+  session: SessionWrite | null;
+};
 
 export function statelessReadEnabled(): boolean {
   return process.env.LESSON_READ_PATH === 'postgrest';
@@ -96,21 +113,7 @@ async function callRpc(
   throw new Error('lesson read failed after retries');
 }
 
-export async function readLessonStateless(
-  request: Request,
-  courseId: string,
-  lessonId: string,
-): Promise<StatelessLesson> {
-  const refreshToken = readRefreshToken(request);
-  if (!refreshToken) return { status: 401, code: 'unauthenticated' };
-
-  // The JWT is what PostgREST validates and what auth.uid() resolves in the function, so the
-  // session is refreshed here exactly as getActor does on the pg path.
-  const refreshed = await refreshSession(refreshToken);
-  if (!refreshed.ok) return { status: 401, code: 'unauthenticated' };
-
-  const body = await callRpc(refreshed.value.accessToken, courseId, lessonId);
-
+function toStatelessLesson(body: RpcBody): StatelessLesson {
   if (body.status === 200 && body.row) {
     return {
       status: 200,
@@ -149,4 +152,40 @@ export async function readLessonStateless(
   if (body.status === 401) return { status: 401, code: 'unauthenticated' };
 
   return { status: 404, code: 'lesson_not_found' };
+}
+
+export async function readLessonStateless(
+  request: Request,
+  courseId: string,
+  lessonId: string,
+): Promise<StatelessLessonRead> {
+  const session = await resolveSession(request);
+  if (!session.ok) return { result: { status: 401, code: 'unauthenticated' }, session: null };
+
+  let current = session.value;
+  let body = await callRpc(current.accessToken, courseId, lessonId);
+
+  // A refresh is always written back, rotated refresh token included (SN-ADR-026 s3).
+  let write: SessionWrite | null = current.refreshed
+    ? { action: 'refresh', value: current }
+    : null;
+
+  // A cached token has been verified by nobody, so a 401 here may mean "this token is stale"
+  // rather than "this session is over": refresh once and retry once (SN-ADR-026 s4). A 401 on a
+  // token the provider has just issued is a decision and is not retried.
+  if (body.status === 401 && !current.refreshed) {
+    const refreshed = await refreshResolvedSession(current.refreshToken);
+    if (refreshed.ok) {
+      current = refreshed.value;
+      body = await callRpc(current.accessToken, courseId, lessonId);
+      // Still refused after a fresh token: drop `sn_at` so the next request starts from the
+      // refresh cookie instead of repeating a call that cannot succeed.
+      write =
+        body.status === 401 ? { action: 'clear-access' } : { action: 'refresh', value: current };
+    } else {
+      write = { action: 'clear-access' };
+    }
+  }
+
+  return { result: toStatelessLesson(body), session: write };
 }

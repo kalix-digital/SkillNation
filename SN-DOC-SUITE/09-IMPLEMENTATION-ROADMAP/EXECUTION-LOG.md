@@ -1544,3 +1544,46 @@ Entry template:
   900 and reads it back; then slice 4 re-runs `artifacts/cohort.mjs` unchanged.
 - Docs: SN-QG-001 1.18 (§3.4a closing paragraph, §3.8 §3.4 row), RESUME-STATE header/§3/§5, AI-EXECUTION-ROADMAP
   P10-1 row, DOCUMENT-REGISTER.
+
+### 2026-11-22 — SN-ADR-026 slice 2: both read paths use the helper, and a refresh writes both cookies
+
+- Authority: SN-ADR-026 §3 (one place refreshes), §4 (one retry, then refuse), §5 (identity only in the token,
+  authorisation in the database) and its Verification list; SN-API-001 §2 for the cookie rules.
+- Change: `getActor` (`lib/auth/actor.ts`) and `readLessonStateless`
+  (`modules/learning/adapters/postgrest-lesson-read.ts`) call `resolveSession`; neither calls `refreshSession`.
+  `lib/auth/resolve-session.ts` gains `refreshResolvedSession` (the single refresh path §4 allows) and an `identity`
+  field on the resolved session. Login, verify-email and reset-password write both cookies through `setSessionCookies`;
+  logout clears both. `lib/auth/session.ts` writes its cookies onto any `Response`, because the route helpers answer
+  with a plain one. The lesson route applies the write-back the read reports. No migration, deployment or provider
+  setting was touched.
+- How a cached token is used: `readLessonStateless` sends `sn_at` straight to `public.lesson_read` and spends no provider
+  call; a cached token that PostgREST answers `401` for costs **one** refresh and **one** retry of the RPC, and a
+  refusal that survives the retry drops `sn_at` (keeping `sn_session`, so the next request starts from the refresh
+  cookie). A `401` on a token the provider has just issued is not retried, and a failed refresh is `401` immediately, so
+  a provider incident cannot multiply traffic.
+- Why `getActor` still calls the provider once per request, and why that is not a regression: `sn_at` is decoded for
+  `exp` and nothing else, so its `sub` is unverified — and that subject is what `readAs` sets as `auth.uid()`, so
+  trusting it would let a forged cookie act as any account. A cached token is therefore confirmed with `/auth/v1/user`
+  before its subject is used; a refresh's own answer carries the identity and costs no second call. The PostgreSQL path
+  keeps one provider call per request (a verification rather than a refresh), while the stateless lesson path — the one
+  §3.4 measures — spends none. In-app JWT verification would remove that call too and was rejected in the ADR; this is
+  recorded there as a refinement rather than as new behaviour (SN-ADR-REG-001 v2.2, SN-ADR-026 Consequences).
+- What is unchanged: the lesson payload, the gate order, the 240/minute limit, the `401`/`403`/`429`/`404` mapping, the
+  `LESSON_READ_PATH` switch, and authorisation — account status, roles, instructor status and the lesson gate are still
+  read from PostgreSQL on every request, so the cache never caches a decision.
+- Verification: `npx vitest run` **20 files / 271 tests** pass, including 28 in `tests/unit/auth` (the 19 skew and cookie
+  cases plus `refreshResolvedSession`, and six new `getActor` cases: no session, identity from a refresh with no second
+  provider call, a cached token verified before its subject reaches `readAs`, a token the provider refuses, an
+  unreachable provider, and a suspended account) and 11 in the lesson-read adapter (cached token with no provider call,
+  refresh write-back, the one refresh and one retry, `clear-access` when the retry is refused, no retry after a fresh
+  token, `clear-access` on a failed refresh, and the unchanged mapping cases). `npm run typecheck` exit 0;
+  `npm run lint` exit 0 with 0 errors and the same 7 pre-existing warnings; `npm run build` exit 0.
+- Not proven: nothing was exercised against the deployment. No cohort run has been taken since slice 1, so §3.4 is
+  untouched, and the provider's `jwt_exp` is still its default. The write-back is proven at the unit boundary (the
+  route applies what the read reports, and the cookie writer appends the headers), not by a signed-in browser session
+  receiving two `Set-Cookie` headers from the deployed origin.
+- Verdict: §3.4 still `FAIL`, R1's gate still *not passed*, P10-1 still `PLANNED`. Slice 2 of four is done.
+- Next: slice 3 — observe refresh-token rotation once on the deployed route, then set the provider's `jwt_exp` to 900
+  and read it back; then slice 4 re-runs `artifacts/cohort.mjs` unchanged at 500 distinct sessions.
+- Docs: SN-QG-001 1.19 (§3.4a closing paragraph, §3.8 §3.4 row and summary clause), SN-ADR-REG-001 2.2 (SN-ADR-026
+  Consequences), RESUME-STATE header/§3/§5, AI-EXECUTION-ROADMAP P10-1 row, DOCUMENT-REGISTER.

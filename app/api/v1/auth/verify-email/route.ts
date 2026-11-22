@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { verifyTokenHash } from '@/lib/auth/supabase';
-import { setSessionCookie } from '@/lib/auth/session';
+import { setSessionCookies } from '@/lib/auth/session';
 import { fail, serverError } from '@/lib/http/response';
 
 export const dynamic = 'force-dynamic';
@@ -27,7 +27,7 @@ export async function POST(request: Request): Promise<Response> {
       return fail(422, 'validation_failed', 'This verification link has expired. Request a new one.');
     }
     const response = NextResponse.json({ data: { verified: true } });
-    return setSessionCookie(response, result.value.refreshToken);
+    return setSessionCookies(response, result.value);
   } catch {
     return serverError();
   }

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { readAccountStatus } from '@/lib/auth/account-status';
 import { signIn, signOut } from '@/lib/auth/supabase';
-import { setSessionCookie } from '@/lib/auth/session';
+import { setSessionCookies } from '@/lib/auth/session';
 import { fail, serverError } from '@/lib/http/response';
 import { AUTH_RULE, clientAddress, enforceRateLimit } from '@/lib/rate-limit';
 
@@ -60,7 +60,9 @@ export async function POST(request: Request): Promise<Response> {
     const response = NextResponse.json({
       data: { actor: { id: result.value.userId, email: normalisedEmail } },
     });
-    return setSessionCookie(response, result.value.refreshToken);
+    // SN-ADR-026 s1/s3: the session is a pair, so the access token is written beside the refresh
+    // token and the next request spends no provider call.
+    return setSessionCookies(response, result.value);
   } catch (error) {
     console.error('[login] unhandled:', error instanceof Error ? `${error.name}: ${error.message}` : error);
     return serverError();

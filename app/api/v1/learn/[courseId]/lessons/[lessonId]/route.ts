@@ -1,4 +1,5 @@
 import { getActor } from '@/lib/auth/actor';
+import { clearAccessTokenCookie, setSessionCookies } from '@/lib/auth/session';
 import { fail, ok, rateLimited, serverError } from '@/lib/http/response';
 import { enforceRateLimit, LESSON_RULE } from '@/lib/rate-limit';
 import { getLesson } from '@/modules/learning';
@@ -33,26 +34,39 @@ export async function GET(
     // Prototype read path (SN-QG-001 s3.4a cont.): identity, the lesson limit, the gate and the
     // payload are one stateless HTTP call instead of four pooled connections. Off unless opted in.
     if (statelessReadEnabled()) {
-      const stateless = await readLessonStateless(request, courseId, lessonId);
-      switch (stateless.status) {
+      const read = await readLessonStateless(request, courseId, lessonId);
+
+      // SN-ADR-026 s3/s4: a refresh replaces both cookies on this response, and a cached token the
+      // function rejected is dropped so the next request starts from the refresh cookie.
+      const withSession = (response: Response): Response => {
+        if (read.session?.action === 'refresh') setSessionCookies(response, read.session.value);
+        else if (read.session?.action === 'clear-access') clearAccessTokenCookie(response);
+        return timed(response);
+      };
+
+      switch (read.result.status) {
         case 200:
-          return timed(ok(stateless.payload));
+          return withSession(ok(read.result.payload));
         case 401:
-          return timed(fail(401, 'unauthenticated', 'Sign in to continue.'));
+          return withSession(fail(401, 'unauthenticated', 'Sign in to continue.'));
         case 429:
-          return timed(rateLimited(stateless.retryAfter));
+          return withSession(rateLimited(read.result.retryAfter));
         case 403:
-          if (stateless.code === 'email_verification_required') {
-            return timed(
+          if (read.result.code === 'email_verification_required') {
+            return withSession(
               fail(403, 'email_verification_required', 'Verify your email address to open lessons.'),
             );
           }
-          if (stateless.code === 'entitlement_required') {
-            return timed(fail(403, 'entitlement_required', 'You do not have access to this lesson.'));
+          if (read.result.code === 'entitlement_required') {
+            return withSession(
+              fail(403, 'entitlement_required', 'You do not have access to this lesson.'),
+            );
           }
-          return timed(fail(403, 'preview_not_available', 'This course is not open for preview.'));
+          return withSession(
+            fail(403, 'preview_not_available', 'This course is not open for preview.'),
+          );
         default:
-          return timed(fail(404, 'lesson_not_found', 'That lesson does not exist.'));
+          return withSession(fail(404, 'lesson_not_found', 'That lesson does not exist.'));
       }
     }
 

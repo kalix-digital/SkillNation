@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-ADR-REG-001 |
 | Title | Architecture Decision Register |
-| Version | 2.1 |
-| Status | Approved — 16 November 2026; SN-ADR-026 added 21 November 2026 |
+| Version | 2.2 |
+| Status | Approved — 16 November 2026; SN-ADR-026 added 21 November 2026, refined 22 November 2026 |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 21 November 2026 |
+| Date | 22 November 2026 |
 | Related | SN-SAD-001, SN-DDD-001, SN-DBD-001, SN-DEC-REG-001, SN-API-001, SN-SEC-001, SN-QG-001 |
 
 ---
@@ -357,6 +357,14 @@ the `LESSON_READ_PATH` switch. It is a change to how a request gets a token, not
 - Two cookies must be set and cleared together. `setSessionCookie`/`clearSessionCookie` grow a second call, and every
   place that establishes a session (login, verify, reset-password, refresh) must write both or the read path silently
   falls back to refreshing — correct, but slower than intended.
+- **Identity is verified before it is trusted** (added 22 November 2026, during slice 2). §2 decodes `sn_at` for `exp`
+  and nothing else, so a token taken from the cookie has been verified by nobody — and `getActor` passes its subject to
+  PostgreSQL as `auth.uid()`, where a forged value would act as any account. The PostgreSQL path therefore confirms a
+  cached token with the provider before using its subject: one call, which is what the refresh used to cost. A refresh's
+  own answer carries the identity, so it costs no second call, and the stateless lesson path — the one §3.4 measures —
+  spends no provider call at all. Verifying the JWT in the application would remove the PostgreSQL path's call as well,
+  but it was rejected above for a different reason than §2's: it needs the provider's keys cached and rotated, and it
+  moves identity resolution without removing the refresh that is the measured bottleneck.
 - Concurrent requests that reach expiry together all refresh inside the provider's 10-second token-reuse window and
   receive the same rotated token, so the write-back is idempotent. A deployment whose reuse window is shorter than the
   slowest parallel refresh would revoke the family; that is the failure to watch, and the 60-second skew keeps the

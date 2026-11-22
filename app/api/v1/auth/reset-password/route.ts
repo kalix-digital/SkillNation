@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { updatePassword, verifyTokenHash } from '@/lib/auth/supabase';
-import { setSessionCookie } from '@/lib/auth/session';
+import { setSessionCookies } from '@/lib/auth/session';
 import { fail, serverError } from '@/lib/http/response';
 import { AUTH_RULE, clientAddress, enforceRateLimit } from '@/lib/rate-limit';
 
@@ -47,7 +47,7 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     const response = NextResponse.json({ data: { reset: true } });
-    return setSessionCookie(response, verified.value.refreshToken);
+    return setSessionCookies(response, verified.value);
   } catch {
     return serverError();
   }

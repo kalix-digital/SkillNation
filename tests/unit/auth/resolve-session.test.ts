@@ -12,9 +12,8 @@ const {
   setAccessTokenCookie,
   setSessionCookies,
 } = await import('@/lib/auth/session');
-const { accessTokenExpiry, resolveSession, sessionRefreshSkew } = await import(
-  '@/lib/auth/resolve-session'
-);
+const { accessTokenExpiry, refreshResolvedSession, resolveSession, sessionRefreshSkew } =
+  await import('@/lib/auth/resolve-session');
 
 const refresh = vi.mocked(refreshSession);
 
@@ -53,7 +52,7 @@ function providerSession(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function setCookies(response: NextResponse): string[] {
+function setCookies(response: Response): string[] {
   const headers = response.headers as Headers & { getSetCookie?: () => string[] };
   if (typeof headers.getSetCookie === 'function') return headers.getSetCookie();
   const joined = response.headers.get('set-cookie');
@@ -85,6 +84,8 @@ describe('resolveSession (SN-ADR-026 s2)', () => {
         refreshToken: 'refresh-token',
         expiresIn: 61,
         refreshed: false,
+        // Nobody has verified a token taken from the cookie, so it carries no identity.
+        identity: null,
       },
     });
     expect(refresh).not.toHaveBeenCalled();
@@ -107,6 +108,8 @@ describe('resolveSession (SN-ADR-026 s2)', () => {
         refreshToken: 'provider-refresh-token',
         expiresIn: 900,
         refreshed: true,
+        // The provider answered, so its identity is already verified.
+        identity: { userId: 'account-1', email: 'learner@example.test' },
       },
     });
   });
@@ -193,6 +196,24 @@ describe('resolveSession (SN-ADR-026 s2)', () => {
     expect(result.ok && result.value.accessToken).toBe('rotated-access-token');
   });
 
+  it('carries the provider identity only when the provider was asked', async () => {
+    const cached = jwt({ exp: NOW_S + 600 });
+    const cachedResult = await resolveSession(
+      sessionRequest({ [SESSION_COOKIE]: 'refresh-token', [ACCESS_COOKIE]: cached }),
+      NOW_MS,
+    );
+    expect(cachedResult.ok && cachedResult.value.identity).toBeNull();
+
+    const refreshedResult = await resolveSession(
+      sessionRequest({ [SESSION_COOKIE]: 'refresh-token' }),
+      NOW_MS,
+    );
+    expect(refreshedResult.ok && refreshedResult.value.identity).toEqual({
+      userId: 'account-1',
+      email: 'learner@example.test',
+    });
+  });
+
   it('honours SN_SESSION_REFRESH_SKEW', async () => {
     const cached = jwt({ exp: NOW_S + 100 });
     const request = sessionRequest({
@@ -224,6 +245,41 @@ describe('resolveSession (SN-ADR-026 s2)', () => {
     expect(accessTokenExpiry(jwt({ exp: 1_700_000_000 }))).toBe(1_700_000_000);
     expect(accessTokenExpiry('one.two')).toBeNull();
     expect(accessTokenExpiry('one.not-base64!.three')).toBeNull();
+  });
+});
+
+describe('refreshResolvedSession (SN-ADR-026 s4)', () => {
+  it('exchanges the refresh token and marks the result for write-back', async () => {
+    refresh.mockResolvedValue(
+      providerSession({ refreshToken: 'rotated-refresh-token', accessToken: 'retry-token' }),
+    );
+
+    const result = await refreshResolvedSession('refresh-token');
+
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(refresh).toHaveBeenCalledWith('refresh-token');
+    expect(result).toEqual({
+      ok: true,
+      value: {
+        accessToken: 'retry-token',
+        refreshToken: 'rotated-refresh-token',
+        expiresIn: 900,
+        refreshed: true,
+        identity: { userId: 'account-1', email: 'learner@example.test' },
+      },
+    });
+  });
+
+  it('normalises a failed exchange to unauthenticated', async () => {
+    refresh.mockResolvedValue({
+      ok: false,
+      error: { status: 400, code: 'provider_error', message: 'Invalid refresh token.' },
+    });
+
+    await expect(refreshResolvedSession('refresh-token')).resolves.toEqual({
+      ok: false,
+      error: { status: 401, code: 'unauthenticated', message: 'Session expired.' },
+    });
   });
 });
 

@@ -1,6 +1,6 @@
 import { readAs } from '@/lib/db';
-import { refreshSession } from './supabase';
-import { readRefreshToken } from './session';
+import { getUser } from './supabase';
+import { resolveSession, type SessionIdentity } from './resolve-session';
 
 export type StaffRole = 'moderator' | 'course_manager' | 'admin' | 'finance' | 'super_admin';
 export type Actor = {
@@ -91,19 +91,39 @@ type ActorRow = {
   email_verified_at: Date | null;
 };
 
+/**
+ * Who a cached token belongs to (SN-ADR-026 s5).
+ *
+ * `sn_at` is decoded locally only to read `exp`, so a token taken from the cookie has been verified
+ * by nobody. Its subject is what `readAs` hands the database as `auth.uid()`, so trusting the
+ * token's own `sub` would let a forged cookie act as any account. The provider is therefore asked to
+ * confirm the token before its subject is used: one call, which is what the refresh used to cost.
+ */
+async function verifyCachedIdentity(accessToken: string): Promise<SessionIdentity | null> {
+  try {
+    const verified = await getUser(accessToken);
+    if (!verified.ok) return null;
+    return { userId: verified.value.id, email: verified.value.email };
+  } catch {
+    // A dropped connection is unauthenticated here, exactly as a failed refresh was before this
+    // helper existed, so a provider incident does not become a 500 on every route.
+    return null;
+  }
+}
+
 /** Resolves the caller from the session cookie, returning null for anonymous requests. */
 export async function getActor(request: Request): Promise<Actor | null> {
-  const refreshToken = readRefreshToken(request);
-  if (!refreshToken) return null;
+  const session = await resolveSession(request);
+  if (!session.ok) return null;
 
-  const refreshed = await refreshSession(refreshToken);
-  if (!refreshed.ok) return null;
+  // A refresh is the provider's own answer, so its identity is already verified; a cached token
+  // carries none and must be confirmed first.
+  const identity =
+    session.value.identity ?? (await verifyCachedIdentity(session.value.accessToken));
+  if (!identity) return null;
 
-  // The refresh response already carries the user's id and email, so the extra /auth/v1/user
-  // round trip that used to run here is dropped: it halved the auth-provider load under
-  // concurrency and removed one of the two places a dropped connection became a 500.
-  const userId = refreshed.value.userId;
-  const email = refreshed.value.email;
+  const userId = identity.userId;
+  const email = identity.email;
 
   const rows = await readAs(
     'authenticated',
@@ -138,7 +158,7 @@ export async function getActor(request: Request): Promise<Actor | null> {
   return {
     id: userId,
     email,
-    accessToken: refreshed.value.accessToken,
+    accessToken: session.value.accessToken,
     roles: (row?.roles ?? []) as StaffRole[],
     instructorStatus: row?.instructor_status ?? null,
     displayName: row?.display_name ?? '',

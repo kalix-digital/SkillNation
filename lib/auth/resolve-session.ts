@@ -15,6 +15,8 @@ import { readAccessToken, readRefreshToken } from './session';
  * holder refresh (or fail), never grant anything.
  */
 
+export type SessionIdentity = { userId: string; email: string };
+
 export type ResolvedSession = {
   accessToken: string;
   /** The token to keep; rotated when the provider returned a new one. */
@@ -23,6 +25,11 @@ export type ResolvedSession = {
   expiresIn: number;
   /** True when the provider was called, so the caller must write both cookies back. */
   refreshed: boolean;
+  /**
+   * The provider's own answer, so already verified — and `null` for a token taken from the cookie,
+   * which nobody has verified. Anything that needs the caller's subject must verify that case.
+   */
+  identity: SessionIdentity | null;
 };
 
 export type ResolveSessionResult =
@@ -72,6 +79,27 @@ function unauthenticated(): ResolveSessionResult {
   };
 }
 
+/**
+ * SN-ADR-026 s4: exchanges the refresh token for a new pair — the one retry a rejected cached
+ * token is allowed. The caller bounds how often it calls this; the provider still does the
+ * verifying.
+ */
+export async function refreshResolvedSession(refreshToken: string): Promise<ResolveSessionResult> {
+  const refreshed = await refreshSession(refreshToken);
+  if (!refreshed.ok) return unauthenticated();
+
+  return {
+    ok: true,
+    value: {
+      accessToken: refreshed.value.accessToken,
+      refreshToken: refreshed.value.refreshToken,
+      expiresIn: refreshed.value.expiresIn,
+      refreshed: true,
+      identity: { userId: refreshed.value.userId, email: refreshed.value.email },
+    },
+  };
+}
+
 export async function resolveSession(
   request: Request,
   nowMs: number = Date.now(),
@@ -91,21 +119,11 @@ export async function resolveSession(
           refreshToken,
           expiresIn: Math.max(1, Math.floor(remaining)),
           refreshed: false,
+          identity: null,
         },
       };
     }
   }
 
-  const refreshed = await refreshSession(refreshToken);
-  if (!refreshed.ok) return unauthenticated();
-
-  return {
-    ok: true,
-    value: {
-      accessToken: refreshed.value.accessToken,
-      refreshToken: refreshed.value.refreshToken,
-      expiresIn: refreshed.value.expiresIn,
-      refreshed: true,
-    },
-  };
+  return refreshResolvedSession(refreshToken);
 }
