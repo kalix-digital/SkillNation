@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-QG-001 |
 | Title | Quality Gates |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows |
 | Owner | QA Lead / Technical Lead |
 | Classification | Internal — Confidential |
@@ -378,8 +378,57 @@ written token answered `200` and set **no** cookie at all (`lesson;dur=111.3` ag
 The provider's rotation was read as enabled with a 10-second reuse interval, and a superseded refresh token was accepted
 again at 0 s, 60 s and 120 s with the same successor, so rotation reissues but revokes nothing here. `jwt_exp` was then
 set from 3600 to **900**, read back as `900`, and confirmed on a newly minted token (`exp − iat = 900`) and on the
-route's own `sn_at` (`Max-Age=900`). What remains is the cohort itself: slice 4 re-runs `artifacts/cohort.mjs`
-unchanged at 500 distinct sessions.
+route's own `sn_at` (`Max-Age=900`). Slice 4 then re-ran `artifacts/cohort.mjs` unchanged at 500 in flight on 2026-11-22; the run and what it can and
+cannot show are recorded next.
+
+#### 3.4a (cont.) Slice 4 — the cohort re-run unchanged, and why it cannot move the row (2026-11-22, seventh run)
+
+**Verdict: still `FAIL`, and the run is not evidence about SN-ADR-026 either way.** The command was the one the previous
+entry named, unchanged: `SESSIONS=distinct node --env-file=.env.local artifacts/cohort.mjs 500` against
+`https://skillnation-v1.vercel.app` (lesson `2d8cfd15-…` in `c5192298-…`). The harness presents **only** `sn_session`; it
+never sends the `sn_at` cookie the implementation now writes. Every one of the 500 reads is therefore a session's first
+read and refreshes — the one shape the ADR deliberately does not make cheaper — so this run measures cold arrival, not
+the repeated read the decision is about.
+
+Run (2026-11-22 06:40:16.352–06:40:50.575 UTC, 500 in flight):
+
+| Status | Count |
+|---|---|
+| `200` | 5 |
+| `401 unauthenticated` | 306 |
+| `500 internal_error` | 189 |
+
+Server-side `Server-Timing` (n = 500): p50 **20 008 ms**, p95 **31 799 ms**, max 32 450 ms; client p95 32 839 ms; the
+whole burst took 34.2 s. Sequential reads before it: 809 / 249 / 180 ms, all `200`. Minting stopped at **30** sessions
+(`mintStop: "verify 429"`), because the provider's verification limit is back at its restored value of 30, so 500 reads
+shared ~33 refresh tokens — about 15 reads per token, all refreshing at once.
+
+The `401`s fit the provider's own burst guard, measured directly rather than inferred. The provider's auth config was
+read before the run: `jwt_exp` **900**, `rate_limit_verify` **30** (restored), `rate_limit_token_refresh` **150**,
+`refresh_token_rotation_enabled` true, `security_refresh_token_reuse_interval` 10. Then 40 concurrent refreshes of a
+**single** token answered **29 `200` / 11 `429 over_request_rate_limit`** (p95 1 144 ms), and that token's next refresh was
+still `429` 217 ms later. The deployed route maps any failed refresh to `401 unauthenticated`, which is exactly the
+shape of the 306; per-request attribution is not proven, because the response body is generic.
+
+**The 189 `500`s are not attributed, and the tools to attribute them are gone.** The temporary diagnostic header that
+attributed the run-2 failures is not in the codebase, and the Management API's log endpoint has migrated: the old
+`/analytics/endpoints/logs.all` answers `410`, and the replacement `/analytics/endpoints/logs` returned
+`{"error":"Backend error! Retry your query…"}` for every query tried, against a `logs` table that exists but would not
+answer. The route answered `internal_error` after 20–32 s per request, which is the attempt-exhaustion shape run 6
+recorded at the same burst size, but that remains an inference and is recorded as one.
+
+The deployment was healthy before, during the smaller probes and after: 20 in flight on **one** session answered
+**20/20 `200`**; 60 across the three sessions answered **60/60 `200`** (client p95 2 610 ms); and three sequential reads
+taken after the burst answered `200` at 72 / 75 / 107 ms of server time, each setting both cookies. So the failures are a
+property of 500 cold reads at once, not of a broken deployment.
+
+What this changes, and what it does not. It does not pass the row, and it does not test the decision: a warm-cookie
+burst, where the cohort carries the `sn_at` it was given, is the only shape that can show the ADR's effect, and it has
+not been run. It does add one measured fact to §3.4a: the provider refuses refresh bursts on a **single** token at about
+a third of the load (11 of 40), which is why the cold-arrival path degrades by `401` before it degrades by latency.
+Closing §3.4 therefore needs the harness to change — mint a session, take the cookie pair from its first read, then
+send both cookies into the 500-way burst — and that change is recorded here as the next step rather than made silently
+under a row whose procedure says "unchanged".
 
 ### 3.5 Accessibility
 
@@ -424,7 +473,7 @@ Status vocabulary matches the roadmap: `PASS` (evidence recorded), `OPEN` (no ev
 | §3.4 Performance | Catalogue p95 ≤ 800 ms | PASS (with caveat) | **0.551 s** p95, median 0.492 s, 20 sequential requests to `/courses?search=design&price=free&sort=newest` from a cloud VM on 2026-11-19. Not a load test |
 | §3.4 Performance | Lesson payload p95 ≤ 300 ms | **PASS** | Measured as a server figure through `Server-Timing` on the payload route (SN-ACC-001 §6.3). First reading 2026-11-20: p95 **1 992 ms** (6.6× the target), caused by ~110 ms per round trip across the Atlantic and about fourteen round trips on the path. After the payload's three reads became one statement and `vercel.json` moved the functions to the database's region (`dub1`, eu-west-1 — confirmed in `x-vercel-id`), 20 sequential authenticated reads gave **p50 108.4 ms, p95 127.5 ms, max 130.7 ms**, 2.4× inside the target, with the payload's content unchanged. The earlier `CONDITIONAL` reading was withdrawn (§7 row 11) |
 | §3.4 Performance | Lesson first frame ≤ 4 s on 3G-fast | PASS | **3.16 s** (FCP = LCP, `H1`) on the lesson player at Fast 3G + 4× CPU, cache disabled, 140 KB over 17 requests, cloud browser 2026-11-20 (SN-ACC-001 §6.1) |
-| §3.4 Performance | 500 concurrent lesson sessions | **FAIL** | Two runs recorded. Run 1 (2026-11-20 15:01–15:09 UTC): 324 `200`, 110 `500`, 66 `401`; server p95 3 425.6 ms. Run 2 (after the fix: pool reduced to one connection per instance, auth's redundant `/auth/v1/user` call dropped, Supabase pooler rewritten to transaction mode (port 6543), Vercel Fluid compute enabled): **326 `200`, 36 `401`, 138 `500`**; server-side p95 **8 903 ms** (dominated by connection-wait failures), client p95 10 162 ms. The throwing statement is now **attributed**: the `500`s are `internal_error` wrapping Postgres error `XX000 (EMAXCONN) — max client connections reached, limit 200` against the Supabase pooler, captured by a diagnostic header on 2026-11-20. The handler is not the cause; Vercel's horizontal scaling exceeds the pooler's 200-client ceiling during the burst. The residual requires either a Supabase tier upgrade or moving the data layer to PostgREST; the code-level mitigations were then exhausted. Run 3 (2026-11-21, after EMAXCONN/ECONNREFUSED were made retryable with jittered backoff, `2bae36f`): **485 `200`, 4 `401`, 11 `500`** — reliability improved sharply (500s fell from 138/176 to 11) but latency did not: server-side p95 **13 543 ms**. The `FAIL` now rests on latency and 11 residual errors, not on mass failure. **Run 4 (2026-11-21, `LESSON_READ_PATH=postgrest` live):** 468 `200`, 32 `401`, **zero `5xx`, zero `429`** — the connection-exhaustion failure is gone — but the server p95 is **10 648 ms**, because 500 reads share three sessions and the queue has moved into the provider's per-token session refresh (125 ms at one read per token, 1 640 ms at 20, 9 387 ms at 167). The 32 `401`s are refresh failures in that same queue. Minting one session per read stopped at 28 (`/auth/v1/verify` answered `429`), so that run was measured on shared sessions. **Run 5 (2026-11-21, the provider's verify and refresh limits raised to 2000 for the exercise, then restored):** 500 **distinct** sessions, **496 `200`, 4 `429 rate_limited`, zero `5xx`**, server p95 **15 801 ms** — distinct sessions did not lower the latency, because the refresh that precedes every read is capped at ~25–30/s by the provider (a 24-way probe: p95 554 ms on one account, 542 ms across three), while the read itself is ~7 ms of database time. A 100-in-flight control was 100/100 `200` in 4 568 ms. **Run 6**, an immediate second 500-way burst, answered 500 `500`s as every read exhausted its three PostgREST attempts. The row stays `FAIL` on latency, and closing it needs the session-model change now recorded as **SN-ADR-026** (the session carries its access token and refreshes only near expiry; accepted 2026-11-21; slices 1–3 — the helper and the `sn_at` pair, both read paths switched over with cookie write-back and one bounded retry, then rotation observed on the deployed route with `jwt_exp` set to 900 and read back — landed 2026-11-22; slice 4 remains) rather than another run. Detail in §3.4a |
+| §3.4 Performance | 500 concurrent lesson sessions | **FAIL** | Two runs recorded. Run 1 (2026-11-20 15:01–15:09 UTC): 324 `200`, 110 `500`, 66 `401`; server p95 3 425.6 ms. Run 2 (after the fix: pool reduced to one connection per instance, auth's redundant `/auth/v1/user` call dropped, Supabase pooler rewritten to transaction mode (port 6543), Vercel Fluid compute enabled): **326 `200`, 36 `401`, 138 `500`**; server-side p95 **8 903 ms** (dominated by connection-wait failures), client p95 10 162 ms. The throwing statement is now **attributed**: the `500`s are `internal_error` wrapping Postgres error `XX000 (EMAXCONN) — max client connections reached, limit 200` against the Supabase pooler, captured by a diagnostic header on 2026-11-20. The handler is not the cause; Vercel's horizontal scaling exceeds the pooler's 200-client ceiling during the burst. The residual requires either a Supabase tier upgrade or moving the data layer to PostgREST; the code-level mitigations were then exhausted. Run 3 (2026-11-21, after EMAXCONN/ECONNREFUSED were made retryable with jittered backoff, `2bae36f`): **485 `200`, 4 `401`, 11 `500`** — reliability improved sharply (500s fell from 138/176 to 11) but latency did not: server-side p95 **13 543 ms**. The `FAIL` now rests on latency and 11 residual errors, not on mass failure. **Run 4 (2026-11-21, `LESSON_READ_PATH=postgrest` live):** 468 `200`, 32 `401`, **zero `5xx`, zero `429`** — the connection-exhaustion failure is gone — but the server p95 is **10 648 ms**, because 500 reads share three sessions and the queue has moved into the provider's per-token session refresh (125 ms at one read per token, 1 640 ms at 20, 9 387 ms at 167). The 32 `401`s are refresh failures in that same queue. Minting one session per read stopped at 28 (`/auth/v1/verify` answered `429`), so that run was measured on shared sessions. **Run 5 (2026-11-21, the provider's verify and refresh limits raised to 2000 for the exercise, then restored):** 500 **distinct** sessions, **496 `200`, 4 `429 rate_limited`, zero `5xx`**, server p95 **15 801 ms** — distinct sessions did not lower the latency, because the refresh that precedes every read is capped at ~25–30/s by the provider (a 24-way probe: p95 554 ms on one account, 542 ms across three), while the read itself is ~7 ms of database time. A 100-in-flight control was 100/100 `200` in 4 568 ms. **Run 6**, an immediate second 500-way burst, answered 500 `500`s as every read exhausted its three PostgREST attempts. The row stays `FAIL` on latency, and closing it needs the session-model change now recorded as **SN-ADR-026** (the session carries its access token and refreshes only near expiry; accepted 2026-11-21; slices 1–3 — the helper and the `sn_at` pair, both read paths switched over with cookie write-back and one bounded retry, then rotation observed on the deployed route with `jwt_exp` set to 900 and read back — landed 2026-11-22; slice 4, the unchanged re-run, answered 5 `200`, 306 `401`, 189 `500` at a 31 799 ms p95 on 2026-11-22, which measures cold arrival only) rather than another run. Detail in §3.4a |
 | §3.4 Performance | Marketing page LCP ≤ 2.5 s | PASS | **1.71 s** (FCP = LCP, `H1`) on `/courses` at Fast 3G + 4× CPU, cache disabled, 141 KB over 18 requests, cloud browser 2026-11-20 (SN-ACC-001 §6.1) |
 | §3.5 Accessibility | Automated scan: no critical violations on core flows | PASS | axe-core 4.10.2 run in the cloud browser on 2026-11-20 over `/register`, `/courses`, a course detail page, the player and `/admin/courses`: **0 violations**. The library was injected into the page, so no dependency was added to the project; the run is not an export or a CI gate |
 | §3.5 Accessibility | Manual keyboard pass on registration, enrolment, player | PASS | Measured 2026-11-20: the register tab order reaches every control in order with a 2 px ring and no trap; the learner shell and the player tab in skip link → nav → search → notifications → account menu → curriculum order, all ringed; the admin lifecycle select is the 19th stop and the audit scroller moves with the arrow keys; a short password keeps focus on the rejected field with `aria-invalid`, `aria-describedby` and an announced error. At 360 px the bottom tab bar is present, at 768 px the rail is 63 px and at 1024 px 259 px, with no horizontal scroll |
@@ -447,7 +496,7 @@ C7 no longer holds this section back. What keeps the verdict where it is is not 
 **500-session load test has now been run three times and still fails** — the third run (EMAXCONN retry, `2bae36f`)
 answered 485 `200`, 4 `401`, 11 `500` with a server p95 of 13 543 ms, so the 500s are nearly gone (down from 176) but
 latency is far outside the target; the earlier runs attributed the 500s to `EMAXCONN` against the Supabase pooler's
-200-client ceiling (§3.4a cont.). The PostgREST path is now live (`LESSON_READ_PATH=postgrest`) and its fourth run removed the pooler failure entirely — 468 `200`, zero `5xx`, zero `429` — and the fifth run then minted **500 distinct sessions** by raising the provider's verification limit for the exercise (496 `200`, 4 `429`, zero `5xx`), only for the server p95 to **rise** to 15 801 ms: the ceiling is the per-request session refresh (~25–30/s), not the read path and not session sharing (§3.4a cont.). The row therefore still reads `FAIL`, and closing it needs the session model now recorded as **SN-ADR-026** (the session carries its access token and refreshes only near expiry; SN-ADR-026, slices 1–3 landed 2026-11-22) — not another load-test configuration; §3.2's **bundle inspection** is undone;
+200-client ceiling (§3.4a cont.). The PostgREST path is now live (`LESSON_READ_PATH=postgrest`) and its fourth run removed the pooler failure entirely — 468 `200`, zero `5xx`, zero `429` — and the fifth run then minted **500 distinct sessions** by raising the provider's verification limit for the exercise (496 `200`, 4 `429`, zero `5xx`), only for the server p95 to **rise** to 15 801 ms: the ceiling is the per-request session refresh (~25–30/s), not the read path and not session sharing (§3.4a cont.). The row therefore still reads `FAIL`. Its seventh run (2026-11-22) took the session model to the cohort and answered 5 `200`, 306 `401`, 189 `500` at a server p95 of 31 799 ms — but the unchanged harness sends only `sn_session`, so all 500 reads were cold and refreshed, the one shape **SN-ADR-026** (the session carries its access token and refreshes only near expiry; slices 1–3 landed and slice 4 has been run, 2026-11-22) does not make cheaper. The decision is therefore still unproven at 500 concurrent, and closing the row needs a warm-cookie burst that presents the written `sn_at` — a harness change recorded in §3.4a, not another unchanged configuration; §3.2's **bundle inspection** is undone;
 §3.7's **SN-RTM-001** re-check and **SN-CR-005** legal review are open; and §3.6 holds four operations rows plus rollback
 rehearsal. The Product Owner signature is recorded in §8–§9; a signature is an approval decision, not evidence, so it
 does not change any row above.

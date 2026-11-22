@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-ADR-REG-001 |
 | Title | Architecture Decision Register |
-| Version | 2.3 |
+| Version | 2.4 |
 | Status | Approved — 16 November 2026; SN-ADR-026 added 21 November 2026, refined 22 November 2026 |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -37,8 +37,8 @@ An ADR is never edited to change its decision; a new ADR supersedes it.
 SN-QG-001 §3.4a recorded as outstanding: every authenticated request currently refreshes its session at the provider
 before doing any work, and the provider sustains only ~25–30 refreshes per second, so 500 concurrent lesson reads
 queued on the refresh and answered with a server p95 of 15 801 ms. SN-ADR-026 was accepted on 21 November 2026 at the
-Technical Lead's direction; slices 1–3 were implemented and observed on 22 November 2026 (§3, Rollout), and only the
-§3.4 cohort re-run remains.
+Technical Lead's direction; slices 1–3 were implemented and observed on 22 November 2026 (§3, Rollout), and the
+§3.4 cohort re-run followed as slice 4 on the same day (2.4 below).
 
 **Version 2.3 records the slice-3 observation and the provider change.** On 22 November 2026 the deployed lesson route
 was observed refreshing a session that carried no access token: the response set both cookies, `sn_session` held a
@@ -51,6 +51,16 @@ measured: presenting an already-rotated refresh token answered `200` at 0 s, 60 
 path's dropped write-back safe (§3 Consequences) and also means rotation is not delivering revocation. `jwt_exp` was
 then set from 3600 to 900, read back as `900`, and confirmed on a newly minted token (`exp − iat = 900`,
 `expires_in: 900`) and on the route's own `sn_at` (`Max-Age=900`).
+
+**Version 2.4 records the slice-4 run, which did not pass and did not test this decision.** The cohort was re-run
+unchanged on 22 November 2026 at 500 in flight and answered **5 `200`, 306 `401`, 189 `500`** at a server p95 of
+**31 799 ms** (SN-QG-001 §3.4a cont.). The reason is structural, not a regression: `artifacts/cohort.mjs` presents only
+`sn_session` and never the `sn_at` this ADR adds, so every read in the burst was a session's first read and refreshed
+before doing any work. The run therefore measures cold arrival — the case this ADR does not change — and the decision
+remains unproven at 500 concurrent. The `401`s are consistent with the provider's refresh burst guard, now measured
+directly: 40 concurrent refreshes of one token answered 29 `200` / 11 `429 over_request_rate_limit`, and the route maps a
+failed refresh to `401 unauthenticated`. The `500`s are unattributed (the temporary diagnostic header is gone and the
+Management API's log endpoint has migrated). What closes the row is a warm-cookie burst that carries the written pair.
 
 ---
 
@@ -395,7 +405,9 @@ the `LESSON_READ_PATH` switch. It is a change to how a request gets a token, not
 path is where the gain shows; `resolveSession` is used by both paths, because leaving the pg path refreshing per request
 would keep the provider on the hot path for every other endpoint. Order: (1) helper, cookie readers and unit tests;
 (2) both paths switched over, cookie write-back in the routes that create a session; (3) the provider's `jwt_exp` set to
-900 and read back — **done 22 November 2026**, read back as 900 and confirmed on a fresh token; (4) the §3.4 cohort re-run unchanged. **Rollback** is a revert to the previous commit: the old code
+900 and read back — **done 22 November 2026**, read back as 900 and confirmed on a fresh token; (4) the §3.4 cohort re-run unchanged — **run 22 November 2026** and recorded as `FAIL` (5 `200`, 306 `401`, 189 `500`,
+server p95 31 799 ms): the harness sends no `sn_at`, so every read was cold and refreshed, which is the shape this ADR
+does not change. The decision stays unproven at 500 concurrent until a warm-cookie burst carries the written pair. **Rollback** is a revert to the previous commit: the old code
 ignores `sn_at` and keeps working from `sn_session`, which no release stops writing.
 
 **Verification.**
@@ -408,6 +420,9 @@ ignores `sn_at` and keeps working from `sn_session`, which no release stops writ
 - Live: re-run `artifacts/cohort.mjs` unchanged at 500 concurrent with 500 distinct sessions. The row passes on
   **no errors and server p95 ≤ 300 ms**, which the single-call read has been measured close to (500/500 at the function,
   ~7 ms of database time).
+- Live, slice 4 (22 November 2026): the unchanged re-run answered **5 `200`, 306 `401`, 189 `500`** with a server p95 of
+  **31 799 ms**, and cannot show this decision's effect because it sends only `sn_session`, so all 500 reads were cold.
+  The row stays `FAIL`; the verification this ADR claims still needs a warm-cookie burst (SN-QG-001 §3.4a cont.).
 - Live, slice 3 (22 November 2026): the deployed route was observed writing both cookies with a rotated `sn_session`
   and an `sn_at` whose `Max-Age` matched the token's life; a read carrying that written token answered `200` with no
   cookie written back; the provider's `jwt_exp` was read as `3600`, set to `900`, read back as `900`, and confirmed on

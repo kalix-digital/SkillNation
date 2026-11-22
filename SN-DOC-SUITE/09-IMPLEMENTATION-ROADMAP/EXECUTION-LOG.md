@@ -1633,3 +1633,31 @@ Entry template:
 - Docs: SN-QG-001 1.20 (§3.4a closing paragraph, §3.8 §3.4 row and summary clause), SN-ADR-REG-001 2.3 (version
   history, SN-ADR-026 Consequences/Verification/Open items), RESUME-STATE header/§3/§5, AI-EXECUTION-ROADMAP P10-1
   row, DOCUMENT-REGISTER.
+
+### 2026-11-22 — SN-ADR-026 slice 4 (cohort re-run, unchanged, 500 in flight)
+- Commit: this commit (docs only; no code, no migration).
+- Change: none. The §3.4 load test was re-run against the deployment with the session model in place, exactly as the
+  previous entry specified: `SESSIONS=distinct node --env-file=.env.local artifacts/cohort.mjs 500`.
+- Verified: **5 `200`, 306 `401 unauthenticated`, 189 `500 internal_error`** in 34.2 s; server p50 20 008 ms, p95
+  **31 799 ms**, max 32 450 ms; client p95 32 839 ms. Sequential reads before the burst 809 / 249 / 180 ms. Minting
+  stopped at **30** sessions (`mintStop: "verify 429"`), so 500 reads shared ~33 refresh tokens. Provider config read
+  first: `jwt_exp` **900**, `rate_limit_verify` **30** (restored after the 2026-11-21 exercise), `rate_limit_token_refresh`
+  150, rotation enabled, reuse interval 10. Probe of the failure mechanism: 40 concurrent refreshes of one token answered
+  **29 `200` / 11 `429 over_request_rate_limit`** (p95 1 144 ms) and that token's next refresh was `429` 217 ms later,
+  which is the shape of the 306 `401`s (the route maps a failed refresh to `401`). The deployment was healthy around the
+  burst: 20 in flight on one session 20/20 `200`, 60 across three 60/60 `200` (client p95 2 610 ms), and three
+  sequential reads after it `200` at 72 / 75 / 107 ms of server time, each setting both cookies.
+- Why the run cannot move the row: the harness sends only `sn_session` and never the `sn_at` the implementation writes,
+  so all 500 reads were a session's *first* read and refreshed before doing any work — the one shape SN-ADR-026 does not
+  make cheaper. The run therefore neither passes the row nor tests the decision, and reading it as a verdict on the ADR
+  would be wrong in both directions.
+- Not attributed: the 189 `500`s. The temporary diagnostic header that attributed run 2 is no longer in the codebase, and
+  Supabase's log API has migrated — `/analytics/endpoints/logs.all` answers `410`, and the replacement
+  `/analytics/endpoints/logs` answered `{"error":"Backend error! Retry your query…"}` for every query tried. The 20–32 s
+  duration and the burst size match run 6's attempt exhaustion, recorded as an inference.
+- Verdict: §3.4 still `FAIL` (latency, and 306/189 errors at cold-arrival scale), R1's gate still *not passed*, P10-1 still
+  `PLANNED`. What closes the row is a **warm-cookie burst**: mint a session, keep the cookie pair its first read returns,
+  and send both cookies into the 500-way burst — a harness change, not another unchanged run.
+- Docs: SN-QG-001 1.21 (§3.4a new seventh-run subsection, §3.8 §3.4 row and summary clause), SN-ADR-REG-001 2.4 (version
+  note, Rollout step 4, Verification live bullet), RESUME-STATE header/§2/§3/§4/§5, AI-EXECUTION-ROADMAP P10-1 row,
+  DOCUMENT-REGISTER.
