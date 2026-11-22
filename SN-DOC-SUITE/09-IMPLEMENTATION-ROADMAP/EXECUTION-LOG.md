@@ -1508,3 +1508,39 @@ Entry template:
   routes that create a session, then `jwt_exp` set and read back, then `artifacts/cohort.mjs` unchanged to try the row.
 - Docs: SN-ADR-REG-001 2.1 (§1 note, §2 summary row, §3 SN-ADR-026, §4 triggers), RESUME-STATE header/§5, SN-QG-001
   §3.4a and §3.8, AI-EXECUTION-ROADMAP P10-1 row, RELEASE-HISTORY §4.1, DOCUMENT-REGISTER.
+
+### 2026-11-22 — SN-ADR-026 slice 1: the session helper and the `sn_at` cookie pair
+
+- Authority: SN-ADR-026 §2 (the skew and the unverified `exp`), §3 (one place refreshes) and its Verification list;
+  SN-API-001 §2 and SN-SEC-001 §4 define the cookie rules the pair inherits.
+- Change: `lib/auth/session.ts` now owns both cookies — `readAccessToken`, `setAccessTokenCookie`,
+  `clearAccessTokenCookie`, `setSessionCookies` and `clearSessionCookies` beside the existing refresh-token helpers,
+  with `Max-Age` on `sn_at` equal to the token's remaining life. New `lib/auth/resolve-session.ts` holds
+  `resolveSession`, `accessTokenExpiry` and `sessionRefreshSkew`. No route, migration, deployment or provider setting
+  was touched.
+- What it does: `resolveSession(request)` reads `sn_session`; without it the answer is `401 unauthenticated` whatever
+  `sn_at` holds. With a cached `sn_at` whose `exp` is more than the skew away (default 60 s, `SN_SESSION_REFRESH_SKEW`)
+  it returns that token and `refreshed: false`, spending no provider call. A token at exactly the skew, inside it,
+  expired, missing, malformed, without `exp`, or with an `exp` that is not a number refreshes once and returns the
+  provider's token, its `expires_in` and — when the provider rotates it — the new refresh token, with `refreshed: true`
+  so the caller writes both cookies. A failed refresh is `401 unauthenticated`, which is what both callers answer today,
+  so a provider incident does not become a `503` on every route.
+- Why the signature is not verified: `exp` only decides whether to spend a refresh. A forged value can make its own
+  holder refresh or fail; it cannot grant anything, because the provider still verifies every token it is given. This is
+  SN-ADR-026 §2 as written, not an oversight.
+- Verification: `npx vitest run tests/unit/auth/resolve-session.test.ts` **19/19** — cached beyond the skew with no
+  provider call, exactly 60 s left refreshes, inside the skew refreshes, missing/malformed/unparseable `sn_at` refreshes
+  rather than failing, no refresh token refuses without a provider call, a failed refresh is `401`, the rotated refresh
+  token is returned, `SN_SESSION_REFRESH_SKEW` is honoured and an unusable value falls back to 60, both cookie writers
+  carry HttpOnly/SameSite=Lax/path `/` with the right `Max-Age`, and clearing removes both. `npm run typecheck` exit 0; the full suite `npx vitest run`
+  19 files / **258 tests** pass; `npm run lint` exit 0 with 0 errors and 7 warnings, none in the three files added or
+  changed; `npm run build` exit 0.
+- Not proven: nothing is wired in. `getActor` and `readLessonStateless` still call `refreshSession` per request, no route
+  writes `sn_at`, so the ADR's integration and live rows (a read that costs one stateless call, the cohort re-run) are
+  untouched. `jwt_exp` is still the provider default. The 19 tests prove the helper's decisions, not the route.
+- Verdict: §3.4 still `FAIL`, R1's gate still *not passed*, P10-1 still `PLANNED`. Slice 1 of four is done.
+- Next: slice 2 — `getActor` and `readLessonStateless` call `resolveSession`, login/verify-email/reset-password write
+  both cookies, and the cached-token `401` costs one refresh and one retry of the RPC; then slice 3 sets `jwt_exp` to
+  900 and reads it back; then slice 4 re-runs `artifacts/cohort.mjs` unchanged.
+- Docs: SN-QG-001 1.18 (§3.4a closing paragraph, §3.8 §3.4 row), RESUME-STATE header/§3/§5, AI-EXECUTION-ROADMAP
+  P10-1 row, DOCUMENT-REGISTER.
