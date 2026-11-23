@@ -39,4 +39,6 @@ export type ApplicantStatus = {
   expectedResponseDays: number;
   /** ISO instant after which a rejected applicant may apply again, or null when not blocked. */
   reapplyAfter: string | null;
+  /** The public slug once an application is approved (F06), so the status page can link the profile. */
+  profileSlug: string | null;
 };

@@ -42,6 +42,7 @@ const STATUS = {
   ],
   expectedResponseDays: 5,
   reapplyAfter: null,
+  profileSlug: null,
 };
 
 describe('applicant status (SN-API-041, SN-FS-IM-F03)', () => {
@@ -67,6 +68,7 @@ describe('applicant status (SN-API-041, SN-FS-IM-F03)', () => {
       listApplications: vi.fn(),
       decide: vi.fn(),
       revoke: vi.fn(),
+      publicProfile: vi.fn(),
     };
     await getMyApplication(ACCOUNT, injected);
     expect(injected.status).toHaveBeenCalledWith(ACCOUNT);

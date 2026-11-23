@@ -8,6 +8,8 @@ export { decideApplication } from './application/decide';
 export type { DecideOutcome } from './application/decide';
 export { revokeInstructor } from './application/revoke';
 export type { RevokeOutcome } from './application/revoke';
+export { getPublicProfile } from './application/public-profile';
+export type { PublicProfileOutcome } from './application/public-profile';
 export { readApplicationPayload, APPLICATION_LIMITS } from './application/validate-application';
 export type { ApplicationFields } from './application/validate-application';
 export type {
@@ -17,6 +19,7 @@ export type {
   ApplicationState,
   ApplicantStatus,
 } from './domain/application';
+export type { PublicInstructorProfile, PublicProfileCourse } from './domain/public-profile';
 export type {
   PriorDecision,
   QueueApplicant,

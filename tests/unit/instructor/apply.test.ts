@@ -141,6 +141,7 @@ describe('application submission (SN-API-040)', () => {
       listApplications: vi.fn(),
       decide: vi.fn(),
       revoke: vi.fn(),
+      publicProfile: vi.fn(),
     };
     await applyAsInstructor(ACCOUNT, VALID, injected);
     expect(injected.submit).toHaveBeenCalledWith(ACCOUNT, expect.objectContaining({ biography: VALID.biography }));

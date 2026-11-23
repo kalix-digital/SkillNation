@@ -6,6 +6,7 @@ import type {
   ApplicationState,
   ApplicantStatus,
 } from '../domain/application';
+import type { PublicInstructorProfile } from '../domain/public-profile';
 import type { PriorDecision, QueueApplication, QueueFilter, ReviewDecision } from '../domain/review';
 import type {
   DecideResult,
@@ -24,6 +25,7 @@ type ApplicationRow = {
   updated_at: Date;
   decided_at: Date | null;
   decision_reason: string | null;
+  profile_slug?: string | null;
 };
 
 type SettingsRow = {
@@ -240,7 +242,9 @@ export const postgresInstructorRepository: InstructorRepository = {
       async (client) => {
         const rows = await client.query<ApplicationRow>(
           `select id, revision, state::text, payload, created_at, updated_at, decided_at,
-                  decision_reason
+                  decision_reason,
+                  (select ip.slug from instructor.instructor_profiles ip
+                    where ip.account_id = $1) as profile_slug
              from instructor.applications
             where account_id = $1
             order by created_at desc, revision desc`,
@@ -257,6 +261,7 @@ export const postgresInstructorRepository: InstructorRepository = {
           history: rows.rows.map(toRecord),
           expectedResponseDays: row?.expected_days ?? 5,
           reapplyAfter: row ? coolingEnd(row) : null,
+          profileSlug: latest.profile_slug ?? null,
         };
       },
       accountId,
@@ -314,6 +319,18 @@ export const postgresInstructorRepository: InstructorRepository = {
       },
       actorId,
     );
+  },
+
+  async publicProfile(slug: string): Promise<PublicInstructorProfile | null> {
+    // Anonymous: the function is granted to `anon` and returns nothing unless the profile is
+    // approved and not revoked, so the public page needs no session of its own.
+    return readAs('anon', async (client) => {
+      const result = await client.query<{ profile: PublicInstructorProfile | null }>(
+        `select instructor.public_profile($1::text) as profile`,
+        [slug],
+      );
+      return result.rows[0]?.profile ?? null;
+    });
   },
 
   async decide(

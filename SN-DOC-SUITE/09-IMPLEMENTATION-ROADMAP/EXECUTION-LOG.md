@@ -1887,3 +1887,48 @@ Entry template:
 - Docs: AI-EXECUTION-ROADMAP P10-1 row, this log, RESUME-STATE header/§2/§3.
 - Next: **P10-1 slice E** — the surfaces: `/teach`, `/instructor/apply`, `/instructor`, `/admin/instructors` and
   `/instructors/[slug]` (F07's public profile is already answered by `instructor.public_profile`).
+
+### 2026-11-23 — P10-1 slice E: the five instructor surfaces
+- Commit: `P10-1 slice E` (see `git log -1`)
+- Change: the applicant and staff paths now have their pages — `/teach`, `/instructor/apply`, `/instructor`,
+  `/admin/instructors` and the public `/instructors/[slug]` — so the two slice C server actions redirect to a page
+  that exists and F07's profile can be read by anyone.
+- What each surface does:
+  - `/teach` states the proposition, the money and the bar: the 25% default commission with SN-BR-007's rule that the
+    rate at the moment of sale governs that sale (the approval mail's wording, so the two cannot drift), the five
+    application requirements including “no document upload” (SN-BR-207), and the apply/review/publish steps with
+    the five-day response figure named as an aim rather than a promise.
+  - `/instructor/apply` posts to `POST /api/v1/instructor/applications` and mirrors §7 before the round trip:
+    expertise capped at five from four suggestions plus free text, the biography counter at 80–2,000, up to five
+    links, and the identity reference. An open `changes_requested` revision prefills the form and shows the
+    reviewer's note above it; a rejected applicant inside the cooling period gets the reapply date instead of the
+    form, so the endpoint's `cooling_period` refusal is never the first thing they learn.
+  - `/instructor` is F03: state, submission date, revision, reviewer note, expected response while open, the
+    reapply date after a rejection, and — from the new `profileSlug` on `ApplicantStatus` — the public profile link
+    once approved, plus the revision table when there is more than one. An account with no application gets the
+    apply CTA rather than a 404.
+  - `/admin/instructors` is F04/F05/F12: the six state filters with `aria-current`, the queue with age, applicant,
+    revision and prior decisions, a decision dialog whose submit is disabled until the reason rule the use case
+    enforces is met, and a revocation dialog shown only to `admin` on approved rows. Both call the slice C server
+    actions, so console and API share one use case, the audit row and the notification.
+  - `/instructors/[slug]` renders `instructor.public_profile` through a new port method and `getPublicProfile`, and
+    `GET /api/v1/instructors/{slug}` exposes the same projection (SN-API-015). The read is anonymous: the definer
+    function returns nothing for unapproved, revoked or unknown slugs, so all three are a 404 and no session is
+    required to see a public page.
+- Decisions recorded instead of invented: the consent checkbox is required by the form but **not persisted** —
+  SN-API-040 has no consent field and the table has no column, so this is an owner question in RESUME-STATE §5;
+  an approved account is shown the approved status page rather than redirected to the P10-2 dashboard, which would
+  be a redirect to nothing; and the four launch categories are the expertise suggestions because §7 names a
+  "controlled list" without enumerating one. D5's learner count is rendered because F07 requires it, and the owner
+  is asked to confirm publishing it is intended.
+- Verified: `npx tsc --noEmit` **exit 0**; `npm run lint` **exit 0** (0 errors, the same 7 warnings); `npm run build`
+  **exit 0** with `/teach`, `/instructor`, `/instructor/apply`, `/instructors/[slug]`, `/admin/instructors` and
+  `/api/v1/instructors/[slug]` in the route table; `npx vitest run --coverage` **exit 0** at 24 files / **348 tests**,
+  adding `tests/unit/instructor/public-profile.test.ts` (3 cases). `tsc` first refused two fixtures that the new
+  port method and status field made incomplete; both were updated. **Not run:** no browser exists in this shell, so
+  no surface was seen rendered and no dialog was exercised with a keyboard — that is a limitation, not a pass;
+  `npm run db:verify` was not needed because no SQL changed; and the new anonymous `public_profile` query was not
+  executed against the hosted schema from here (the function and its `anon` grant were verified in slice A).
+- Docs: AI-EXECUTION-ROADMAP P10-1 row, this log, RESUME-STATE header/§2/§3/§5.
+- Next: **P10-1 slice F** — the G1/G2 escalation regressions in `rls_smoke.sql` and the state-machine unit tests;
+  then slice G closes the roadmap row.

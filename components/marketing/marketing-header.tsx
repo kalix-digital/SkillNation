@@ -20,6 +20,9 @@ const LINKS = [
   // Not in UI-SPEC s4's four-link nav; it shows from `lg`, where the bar has room for it (RWD-11).
   { href: '/courses?price=free', label: 'Free courses', wideOnly: true },
   { href: '/help', label: 'Help' },
+  // SN-UIS-001 s4's secondary nav entry. Shown from `lg` with the other wide-only link so the
+  // 768 px bar cannot overflow again (RWD-11).
+  { href: '/teach', label: 'Teach on SkillNation', wideOnly: true },
 ] as const;
 
 export function MarketingHeader({ actor }: { actor: MarketingActor }) {

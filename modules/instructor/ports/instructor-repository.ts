@@ -1,4 +1,5 @@
 import type { ApplicationPayload, ApplicationRecord, ApplicantStatus } from '../domain/application';
+import type { PublicInstructorProfile } from '../domain/public-profile';
 import type { QueueApplication, QueueFilter, ReviewDecision } from '../domain/review';
 
 /**
@@ -50,6 +51,8 @@ export interface InstructorRepository {
     reason: string | null,
     correlationId: string,
   ): Promise<DecideResult>;
+  /** GET /api/v1/instructors/{slug} (SN-API-015, F07): the public projection, or null. */
+  publicProfile(slug: string): Promise<PublicInstructorProfile | null>;
   /** POST /api/v1/admin/instructors/{accountId}/revoke (F12). Returns the unlisted course count. */
   revoke(
     actorId: string,
