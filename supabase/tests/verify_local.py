@@ -29,6 +29,8 @@ for path in sorted(glob.glob(os.path.join(ROOT, "supabase/migrations/*.sql"))):
 files.append("supabase/tests/rls_smoke.sql")
 # The application workflow reuses rls_smoke's accounts and course fixtures.
 files.append("supabase/tests/instructor_application.sql")
+# The dashboard ownership suite builds on both, adding its own second instructor.
+files.append("supabase/tests/instructor_dashboard.sql")
 # The PostgREST read path reuses rls_smoke's fixtures, so it runs after them.
 files.append("supabase/tests/lesson_read_rpc.sql")
 

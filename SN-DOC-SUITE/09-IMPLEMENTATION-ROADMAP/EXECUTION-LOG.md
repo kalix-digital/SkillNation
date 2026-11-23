@@ -2017,3 +2017,31 @@ Entry template:
   beyond `main` at `6c3b89d`.
 - Next: **P10-2 slice B** — `supabase/migrations/2026<date>_instructor_dashboard.sql` with the four functions and
   `supabase/tests/instructor_dashboard.sql` proving two instructors cannot see each other's courses, learners or counts.
+
+### 2026-11-23 — P10-2 slice B: ownership-scoped reads for the instructor dashboard (SN-IAD-001 §4/§5 B)
+
+- `supabase/migrations/20261123140000_instructor_dashboard.sql` adds the four functions the plan states.
+  `instructor.require_approved()` raises `42501` for an anonymous caller or any account without an `approved`
+  `instructor_profiles` row; `instructor.my_courses()` returns the caller's non-deleted instructor courses with lifecycle,
+  moderation, published lessons, live learners, completions and average progress; `instructor.my_analytics()` returns the
+  same figures as one `jsonb` object with distinct learners; `instructor.my_students(p_course, p_limit)` returns a
+  learner's display name, course, progress, enrolment and completion instants. Every filter is
+  `owner_account_id = auth.uid()` inside the function, so a course id belonging to another instructor yields no rows
+  rather than their learners.
+- The projection is a definer function rather than a policy change because `enrolments_staff_read` and
+  `course_progress_staff_read` deliberately limit those two tables to the learner, `admin` and `course_manager`. Widening
+  them for every reader would be a far larger change than one reviewable read path.
+- `supabase/tests/instructor_dashboard.sql` (wired into `supabase/tests/verify_local.py` after the application suite)
+  seeds a second approved instructor with its own published course and a revoked instructor with a draft, enrols the
+  same learner in both instructors' courses, and then acts as each caller. Account 2 sees exactly c1 and c2 and its one
+  learner; account 14 sees only c7, its two learners, a 75% average and one completion; cross-course filters return
+  zero rows; every non-approved caller is refused with `42501`; limits of 0 and 501 are `22023`; and deleting c2 removes
+  it from the list and from the count.
+- Verified: `SN_PGDATA=/tmp/pgdata-p102d /tmp/pgvenv/bin/python supabase/tests/verify_local.py` **exit 0** — 26
+  migrations, then `rls_smoke.sql`, `instructor_application.sql`, `instructor_dashboard.sql` and
+  `lesson_read_rpc.sql`. **Not run:** `npx tsc --noEmit` and `npm run build` (nothing under `app/`, `lib/` or
+  `modules/` changed), the unit suite (no TypeScript yet), no browser, and the hosted database has not been given this
+  migration.
+- Docs: AI-EXECUTION-ROADMAP P10-2 row, this log, RESUME-STATE header/§2/§3.
+- Next: **P10-2 slice C** — the dashboard domain types, port methods and adapter reads, `GET /api/v1/instructor/courses`
+  and `GET /api/v1/instructor/analytics`, and their unit tests.
