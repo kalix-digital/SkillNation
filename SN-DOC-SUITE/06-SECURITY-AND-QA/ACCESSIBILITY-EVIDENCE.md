@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-A11Y-001 |
 | Title | Accessibility, Responsive and Performance Evidence |
-| Version | 0.9 |
-| Status | Complete — human audit approved (2026-11-17) |
+| Version | 0.10 |
+| Status | Complete — human audit approved (2026-11-17); §3.4 row wording synced to SN-QG-001 1.23 (2026-11-23) |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 17 November 2026 |
+| Date | 23 November 2026 |
 | Related | SN-QG-001 §3.4, §3.5, SN-CICD-001 §2, SN-UIS-001, SN-SRS-001 |
 
 ---
@@ -248,7 +248,7 @@ serious violation**; anything remaining must be listed with a reason.
 | Lesson payload p95 | ≤ 300 ms | Same loop against `/api/v1/learn/<courseId>/lessons/<lessonId>` with a signed-in session cookie |
 | Lesson first frame (3G-fast) | ≤ 4 s | DevTools Performance with network throttling "Fast 3G"; time from navigation start to the video's first painted frame |
 | Marketing LCP | ≤ 2.5 s | Lighthouse mobile preset on `/` |
-| 500 concurrent lesson sessions | No errors, latency within target | Deferred to the load-test step; not part of P8-6 |
+| 500 concurrent lesson sessions | No errors; server p95 ≤ 2 000 ms and client p95 ≤ 3 000 ms at 500 lesson reads in flight (SN-QG-001 §3.4; the ≤ 300 ms payload target above stays a single-read figure) | Deferred to the load-test step; not part of P8-6 — measured afterwards, and the result is recorded in SN-QG-001 §3.4a (cont.) and §3.8 |
 
 Record the raw number, the date and the machine class. A threshold that is missed is recorded as a miss and a
 follow-up step, not rounded into a pass.

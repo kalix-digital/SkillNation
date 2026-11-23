@@ -1715,3 +1715,19 @@ Entry template:
   AI-EXECUTION-ROADMAP P10-1 row, DOCUMENT-REGISTER.
 - Next: **P10-1 slice A** — the instructor application and review queue, per SN-IAP-001. Its six decisions (D1–D6,
   §13) still gate slice B only.
+
+### 2026-11-23 — The §3.4 copy in SN-A11Y-001 brought in line with the approved gate (SN-A11Y-001 0.10)
+
+- Authority: SN-QG-001 §3.4 / §3.4a (cont.), SN-A11Y-001 §6.6.
+- Change: none in the application. SN-A11Y-001 §6.6's performance table still quoted the pre-approval §3.4 row —
+  "No errors, latency within target" — for the 500 concurrent lesson sessions check. That row now reads the approved
+  target: **no errors; server p95 ≤ 2 000 ms and client p95 ≤ 3 000 ms at 500 lesson reads in flight**, with a note
+  that the ≤ 300 ms payload target above stays a single-read figure, and the measurement column now points to the
+  recorded result in SN-QG-001 §3.4a (cont.) and §3.8 instead of leaving the load test merely deferred.
+- Why this is only wording. The check itself was never run under P8-6 — the row said so and still does. The load test
+  happened later, as its own step; this edit removes a quotation of a gate that no longer exists, so a reader of
+  SN-A11Y-001 is not sent to a superseded threshold. No evidence, verdict or scope changed.
+- Verified: documentation only. No build, test, migration, deployment or measurement was run, and none was needed —
+  no code changed and no new evidence is claimed. The edited table still has three columns per row.
+- Docs: SN-A11Y-001 0.10 (header version/date/status, §6.6 row), DOCUMENT-REGISTER (SN-A11Y-001 row).
+- Next: **P10-1 slice A** — unchanged, per SN-IAP-001.
