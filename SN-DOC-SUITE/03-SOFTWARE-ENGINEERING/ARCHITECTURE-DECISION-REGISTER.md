@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-ADR-REG-001 |
 | Title | Architecture Decision Register |
-| Version | 2.4 |
+| Version | 2.5 |
 | Status | Approved — 16 November 2026; SN-ADR-026 added 21 November 2026, refined 22 November 2026 |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -61,6 +61,17 @@ remains unproven at 500 concurrent. The `401`s are consistent with the provider'
 directly: 40 concurrent refreshes of one token answered 29 `200` / 11 `429 over_request_rate_limit`, and the route maps a
 failed refresh to `401 unauthenticated`. The `500`s are unattributed (the temporary diagnostic header is gone and the
 Management API's log endpoint has migrated). What closes the row is a warm-cookie burst that carries the written pair.
+
+**Version 2.5 records that warm-cookie burst, which measures this decision and still does not pass the row.** On 23
+November 2026 the harness gained a `SESSIONS=warm` mode: it mints a session, keeps the `sn_session` + `sn_at` pair the
+session's first read returns, confirms the pair answers `200` without writing a cookie, and sends both cookies into the
+500-way burst. The burst answered **500 `200`, zero `401`, zero `500`, zero cookie writes** — so not one read refreshed —
+at a server p95 of **1 431 ms** (p50 699 ms, max 1 617 ms; client p95 2 274 ms), over **five** warm pairs, which is 100
+concurrent reads per pair (SN-QG-001 §3.4a cont.). Against the unchanged seventh run that is a fall from 31 799 ms and
+from 306 `401`s and 189 `500`s to none. The claim in §2 now has a measurement at the load the row names: a read inside
+the access token's life is one stateless call whatever the concurrency, and the provider's ~25–30 refresh/s ceiling is
+off the request path. The row stays `FAIL` only on the 300 ms latency target, which is stated for a single payload read;
+holding 500 concurrent reads to it is a gate-wording decision, not a property of this ADR.
 
 ---
 
@@ -407,7 +418,10 @@ would keep the provider on the hot path for every other endpoint. Order: (1) hel
 (2) both paths switched over, cookie write-back in the routes that create a session; (3) the provider's `jwt_exp` set to
 900 and read back — **done 22 November 2026**, read back as 900 and confirmed on a fresh token; (4) the §3.4 cohort re-run unchanged — **run 22 November 2026** and recorded as `FAIL` (5 `200`, 306 `401`, 189 `500`,
 server p95 31 799 ms): the harness sends no `sn_at`, so every read was cold and refreshed, which is the shape this ADR
-does not change. The decision stays unproven at 500 concurrent until a warm-cookie burst carries the written pair. **Rollback** is a revert to the previous commit: the old code
+does not change; (5) the warm-cookie burst — **made and run 23 November 2026**: the harness keeps the pair a session's
+first read returns and sends both cookies into the 500-way burst, which answered **500 `200` with zero cookie writes** (so
+no refresh) at a server p95 of **1 431 ms** (SN-QG-001 §3.4a cont.). The decision is measured; the row still reads
+`FAIL` on the 300 ms latency target alone. **Rollback** is a revert to the previous commit: the old code
 ignores `sn_at` and keeps working from `sn_session`, which no release stops writing.
 
 **Verification.**
@@ -423,6 +437,11 @@ ignores `sn_at` and keeps working from `sn_session`, which no release stops writ
 - Live, slice 4 (22 November 2026): the unchanged re-run answered **5 `200`, 306 `401`, 189 `500`** with a server p95 of
   **31 799 ms**, and cannot show this decision's effect because it sends only `sn_session`, so all 500 reads were cold.
   The row stays `FAIL`; the verification this ADR claims still needs a warm-cookie burst (SN-QG-001 §3.4a cont.).
+- Live, warm-cookie burst (23 November 2026): the harness keeps the `sn_session` + `sn_at` pair a session's first read
+  returns (after confirming the pair answers `200` with no cookie written) and sends both into the burst. 500 in flight
+  answered **500 `200`**, **zero** `Set-Cookie` headers across the 500, server p50 699 / p95 **1 431** / max 1 617 ms,
+  client p95 2 274 ms, over **five** pairs (100 reads each). No read refreshed, so the provider's refresh limit was
+  never reached; the 300 ms latency target is the only clause still unmet.
 - Live, slice 3 (22 November 2026): the deployed route was observed writing both cookies with a rotated `sn_session`
   and an `sn_at` whose `Max-Age` matched the token's life; a read carrying that written token answered `200` with no
   cookie written back; the provider's `jwt_exp` was read as `3600`, set to `900`, read back as `900`, and confirmed on

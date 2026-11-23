@@ -1661,3 +1661,29 @@ Entry template:
 - Docs: SN-QG-001 1.21 (§3.4a new seventh-run subsection, §3.8 §3.4 row and summary clause), SN-ADR-REG-001 2.4 (version
   note, Rollout step 4, Verification live bullet), RESUME-STATE header/§2/§3/§4/§5, AI-EXECUTION-ROADMAP P10-1 row,
   DOCUMENT-REGISTER.
+
+### 2026-11-23 — §3.4 warm-cookie burst (the harness change the seventh run named)
+- Commit: this commit (docs only; no code, no migration).
+- Change: none to the app. `artifacts/cohort.mjs` gained `SESSIONS=warm`: mint a session, take the
+  `sn_session` + `sn_at` pair its first read returns, confirm on a second sequential read that the pair answers `200`
+  and writes no cookie, then send both cookies into the 500-way burst. Reads now also record their `Set-Cookie`
+  headers, so the burst reports whether any read refreshed.
+- Verified: **500 `200`, zero errors of any kind, zero cookie writes across the burst**. Server p50 699 ms, p95
+  **1 431 ms**, max 1 617 ms; client p95 2 274 ms; burst 5.8 s. **Five** warm pairs carried the 500 reads (100 each)
+  because minting stopped at 5 (`mintStop: "verify 429"`): a first burst a minute earlier (07:10:46–07:10:50 UTC) had
+  spent the 30-request verify quota, and that run was also 500/500 `200` with zero cookie writes at server p95
+  2 051 ms. All five confirmation reads answered `200` with no rotation, so every pair was already stateless.
+- Result: §3.4 stays `FAIL`, now on latency alone. Against the seventh run, server p95 falls **31 799 → 1 431 ms**
+  and failures go **306 `401` → 0** and **189 `500` → 0**: the errors clause is met for the first time, the
+  decision is measured at 500 concurrent, and the provider's ~25–30 refresh/s ceiling is off the request path.
+  The 300 ms payload target is the one clause left, and it is stated for a single read.
+- Not claimed: the remaining latency is unattributed — 500 sockets from one cloud VM mix function queueing with
+  handler time, and the sequential controls in the same minute read 1 154 / 876 / 284 ms. The `SUPABASE_ACCESS_TOKEN`
+  in `.env.local` now answers `401 Invalid access token`, so the course id came from the deployment's own
+  `/api/v1/courses/practical-project-management` and the `ops.rate_limit_counters` read-back was skipped; which read
+  path answered rests on run 5's buckets with the flag unchanged. Holding a 500-concurrent p95 to the single-read
+  300 ms target is a gate-wording decision for the Product Owner, not something this run may settle.
+- Next: that target decision. P10-1 stays `PLANNED` until §3.4 closes.
+- Docs: SN-QG-001 1.22 (§3.4a new eighth-run subsection, slice-4 closing sentence, §3.8 row and summary clause),
+  SN-ADR-REG-001 2.5 (version note, Rollout step 5, Verification live bullet), RESUME-STATE header/§2/§3/§5,
+  AI-EXECUTION-ROADMAP P10-1 row, DOCUMENT-REGISTER.
