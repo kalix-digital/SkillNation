@@ -16,6 +16,11 @@ export type RenderResult =
 
 const VERSION: Record<EmailTemplate, number> = {
   enrolment_confirmed: 1,
+  instructor_application_received: 1,
+  instructor_changes_requested: 1,
+  instructor_approved: 1,
+  instructor_rejected: 1,
+  instructor_revoked: 1,
 };
 
 function escapeHtml(value: string): string {
@@ -34,6 +39,63 @@ function appUrl(): string {
 
 function required(payload: TemplateVariables, keys: string[]): string[] {
   return keys.filter((key) => !payload[key] || payload[key].trim().length === 0);
+}
+
+/**
+ * Reads one payload value as text.
+ *
+ * The instructor templates are queued by `instructor.queue_notice`, which builds its payload with
+ * `jsonb_build_object` — numbers arrive as numbers and absent values as `null`, so a plain
+ * `payload[key].trim()` would throw on the first one.
+ */
+function field(payload: TemplateVariables, key: string): string | null {
+  const raw = (payload as Record<string, unknown>)[key];
+  if (raw === null || raw === undefined) return null;
+  const text = String(raw).trim();
+  return text.length === 0 ? null : text;
+}
+
+function missingFields(payload: TemplateVariables, keys: string[]): string[] {
+  return keys.filter((key) => field(payload, key) === null);
+}
+
+/**
+ * One shape for the instructor notices: a heading, paragraphs, an optional call to action and the
+ * signature. Every value is escaped here, so the copy above cannot inject markup.
+ */
+function layout(options: {
+  subject: string;
+  heading: string;
+  paragraphs: string[];
+  cta?: { label: string; path: string };
+}): { ok: true } & RenderedEmail {
+  const cta = options.cta;
+  const url = cta ? `${appUrl()}${cta.path}` : null;
+
+  const text = [
+    options.heading,
+    '',
+    ...options.paragraphs.flatMap((paragraph) => [paragraph, '']),
+    ...(url && cta ? [`${cta.label}: ${url}`, ''] : []),
+    'SkillNation',
+  ].join('\n');
+
+  const html = [
+    '<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.6;color:#111">',
+    `<h1 style="font-size:20px;margin:0 0 12px">${escapeHtml(options.heading)}</h1>`,
+    ...options.paragraphs.map(
+      (paragraph) => `<p style="margin:0 0 16px">${escapeHtml(paragraph)}</p>`,
+    ),
+    ...(url && cta
+      ? [
+          `<p style="margin:0 0 24px"><a href="${escapeHtml(url)}" style="background:#c2410c;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;display:inline-block">${escapeHtml(cta.label)}</a></p>`,
+        ]
+      : []),
+    '<p style="margin:0;color:#525252;font-size:13px">SkillNation</p>',
+    '</div>',
+  ].join('');
+
+  return { ok: true, subject: options.subject, text, html };
 }
 
 export function templateKey(template: EmailTemplate): string {
@@ -82,6 +144,119 @@ export function renderEmail(template: string, payload: TemplateVariables): Rende
           '</div>',
         ].join(''),
       };
+    }
+
+    case 'instructor_application_received': {
+      const missing = missingFields(payload, ['displayName', 'expectedResponseDays']);
+      if (missing.length > 0) {
+        return { ok: false, error: `missing variables: ${missing.join(', ')}`, permanent: true };
+      }
+
+      const name = field(payload, 'displayName') ?? '';
+      const days = field(payload, 'expectedResponseDays') ?? '';
+      const revision = field(payload, 'revision');
+
+      return layout({
+        subject: 'We have your instructor application',
+        heading: 'We have your instructor application',
+        paragraphs: [
+          `Hi ${name}, thank you for applying to teach on SkillNation.`,
+          revision
+            ? `Your application is with our review team (revision ${revision}). We aim to answer within ${days} days.`
+            : `Your application is with our review team. We aim to answer within ${days} days.`,
+          'You can follow its status at any time from your instructor page.',
+        ],
+        cta: { label: 'View your application', path: '/instructor' },
+      });
+    }
+
+    case 'instructor_changes_requested': {
+      const missing = missingFields(payload, ['displayName', 'reason']);
+      if (missing.length > 0) {
+        return { ok: false, error: `missing variables: ${missing.join(', ')}`, permanent: true };
+      }
+
+      const name = field(payload, 'displayName') ?? '';
+      const reason = field(payload, 'reason') ?? '';
+
+      return layout({
+        subject: 'We have asked for changes to your application',
+        heading: 'We have asked for changes to your application',
+        paragraphs: [
+          `Hi ${name}, our review team needs a little more before deciding.`,
+          `Their note: ${reason}`,
+          'Update the form and resubmit and your application goes back into the queue.',
+        ],
+        cta: { label: 'Update your application', path: '/instructor/apply' },
+      });
+    }
+
+    case 'instructor_approved': {
+      const missing = missingFields(payload, ['displayName', 'profileUrl']);
+      if (missing.length > 0) {
+        return { ok: false, error: `missing variables: ${missing.join(', ')}`, permanent: true };
+      }
+
+      const name = field(payload, 'displayName') ?? '';
+      const path = field(payload, 'profileUrl') ?? '/instructor';
+
+      return layout({
+        subject: 'You are now an instructor on SkillNation',
+        heading: 'You are now an instructor on SkillNation',
+        paragraphs: [
+          `Hi ${name}, your application has been approved and your instructor profile is live.`,
+          'Your next step is to create your first course in the instructor area and publish it when it is ready for review.',
+          'Commission terms: the rates in effect when a sale is made apply to that sale, so the terms shown at approval govern future sales and earlier sales keep the rate recorded for them.',
+          `Your public profile: ${appUrl()}${path}`,
+        ],
+        cta: { label: 'Go to your instructor area', path: '/instructor' },
+      });
+    }
+
+    case 'instructor_rejected': {
+      const missing = missingFields(payload, ['displayName', 'reason', 'coolingDays']);
+      if (missing.length > 0) {
+        return { ok: false, error: `missing variables: ${missing.join(', ')}`, permanent: true };
+      }
+
+      const name = field(payload, 'displayName') ?? '';
+      const reason = field(payload, 'reason') ?? '';
+      const days = field(payload, 'coolingDays') ?? '';
+
+      return layout({
+        subject: 'Your instructor application was not approved',
+        heading: 'Your instructor application was not approved',
+        paragraphs: [
+          `Hi ${name}, our review team has decided not to approve this application.`,
+          `Their reason: ${reason}`,
+          `You may apply again after ${days} days. Nothing else about your account changes, and any course you have taken stays available to you.`,
+        ],
+        cta: { label: 'See your application status', path: '/instructor' },
+      });
+    }
+
+    case 'instructor_revoked': {
+      const missing = missingFields(payload, ['displayName', 'reason']);
+      if (missing.length > 0) {
+        return { ok: false, error: `missing variables: ${missing.join(', ')}`, permanent: true };
+      }
+
+      const name = field(payload, 'displayName') ?? '';
+      const reason = field(payload, 'reason') ?? '';
+      const unlisted = field(payload, 'coursesUnlisted');
+
+      return layout({
+        subject: 'Your instructor access has been revoked',
+        heading: 'Your instructor access has been revoked',
+        paragraphs: [
+          `Hi ${name}, your instructor access has been revoked.`,
+          `Their reason: ${reason}`,
+          unlisted
+            ? `${unlisted} of your published course(s) have been removed from the catalogue. Learners who already enrolled keep access to the lessons they hold an entitlement for.`
+            : 'Your courses have been removed from the catalogue. Learners who already enrolled keep access to the lessons they hold an entitlement for.',
+        ],
+        cta: { label: 'Open your instructor page', path: '/instructor' },
+      });
     }
   }
 }

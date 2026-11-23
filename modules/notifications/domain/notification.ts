@@ -6,7 +6,15 @@
  * security-relevant notice.
  */
 
-export type EmailTemplate = 'enrolment_confirmed';
+export type EmailTemplate =
+  | 'enrolment_confirmed'
+  // Instructor application lifecycle (SN-MOD-006 s9, SN-IAP-001 s8). The SQL functions queue these
+  // keys, so the names here and in `instructor.queue_notice` have to stay in step.
+  | 'instructor_application_received'
+  | 'instructor_changes_requested'
+  | 'instructor_approved'
+  | 'instructor_rejected'
+  | 'instructor_revoked';
 
 export type DeliveryStatus = 'queued' | 'sent' | 'delivered' | 'bounced' | 'failed' | 'dead_letter';
 

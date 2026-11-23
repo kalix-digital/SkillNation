@@ -86,3 +86,154 @@ describe('versioned templates (SN-MOD-015 s7)', () => {
     }
   });
 });
+
+describe('instructor application templates (SN-MOD-006 s9, SN-IAP-001 s8)', () => {
+  const original = { ...process.env };
+
+  beforeEach(() => {
+    process.env.APP_URL = 'https://skillnation.test';
+  });
+
+  afterEach(() => {
+    process.env = { ...original };
+  });
+
+  /** The SQL queues its payload with jsonb_build_object, so numbers arrive as numbers. */
+  const payload = (values: Record<string, unknown>): Record<string, string> =>
+    values as unknown as Record<string, string>;
+
+  it.each([
+    'instructor_application_received',
+    'instructor_changes_requested',
+    'instructor_approved',
+    'instructor_rejected',
+    'instructor_revoked',
+  ] as const)('stores and parses %s at version 1', (name) => {
+    expect(templateKey(name)).toBe(`${name}@1`);
+    expect(parseTemplate(`${name}@1`)).toBe(name);
+  });
+
+  it('acknowledges a submission with the response time and a link to the status page', () => {
+    const result = renderEmail(
+      'instructor_application_received@1',
+      payload({ displayName: 'Ada', revision: 2, expectedResponseDays: 5 }),
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.subject).toBe('We have your instructor application');
+      expect(result.text).toContain('Hi Ada');
+      expect(result.text).toContain('revision 2');
+      expect(result.text).toContain('within 5 days');
+      expect(result.html).toContain('href="https://skillnation.test/instructor"');
+    }
+  });
+
+  it('carries the reviewer note and links to the form when changes are requested', () => {
+    const result = renderEmail(
+      'instructor_changes_requested@1',
+      payload({ displayName: 'Ada', reason: 'Tell us which courses you would teach.' }),
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.text).toContain('Tell us which courses you would teach.');
+      expect(result.html).toContain('https://skillnation.test/instructor/apply');
+    }
+  });
+
+  it('states the next step, the profile URL and the commission rule on approval', () => {
+    const result = renderEmail(
+      'instructor_approved@1',
+      payload({ displayName: 'Ada', revision: 1, profileUrl: '/instructors/ada-lovelace' }),
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.subject).toBe('You are now an instructor on SkillNation');
+      expect(result.text).toContain('https://skillnation.test/instructors/ada-lovelace');
+      expect(result.text).toContain('Commission terms');
+      expect(result.text).toContain('future sales');
+    }
+  });
+
+  it('states the reason and the reapply policy on rejection', () => {
+    const result = renderEmail(
+      'instructor_rejected@1',
+      payload({ displayName: 'Ada', reason: 'The portfolio did not show teaching experience.', coolingDays: 30 }),
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.text).toContain('The portfolio did not show teaching experience.');
+      expect(result.text).toContain('after 30 days');
+    }
+  });
+
+  it('states the reason, the unlisted courses and the retained learner access on revocation', () => {
+    const result = renderEmail(
+      'instructor_revoked@1',
+      payload({ displayName: 'Ada', reason: 'Repeated policy breaches.', coursesUnlisted: 3 }),
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.text).toContain('Repeated policy breaches.');
+      expect(result.text).toContain('3 of your published course(s)');
+      expect(result.text).toContain('keep access');
+    }
+  });
+
+  it.each([
+    ['instructor_application_received@1', { displayName: 'Ada' }, 'expectedResponseDays'],
+    ['instructor_changes_requested@1', { displayName: 'Ada' }, 'reason'],
+    ['instructor_approved@1', { displayName: 'Ada' }, 'profileUrl'],
+    ['instructor_rejected@1', { displayName: 'Ada', reason: 'A reason that is long enough' }, 'coolingDays'],
+    ['instructor_revoked@1', { displayName: 'Ada' }, 'reason'],
+  ] as const)('refuses to render %s without %s', (template, values, missing) => {
+    const result = renderEmail(template, payload(values));
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.permanent).toBe(true);
+      expect(result.error).toContain(missing);
+    }
+  });
+
+  it('escapes the reviewer reason it prints', () => {
+    const result = renderEmail(
+      'instructor_changes_requested@1',
+      payload({ displayName: '<b>Ada</b>', reason: '<script>alert(1)</script> add detail' }),
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.html).toContain('&lt;script&gt;');
+      expect(result.html).not.toContain('<script>');
+      expect(result.html).toContain('&lt;b&gt;Ada&lt;/b&gt;');
+    }
+  });
+});
+
+describe('instructor template payload edges', () => {
+  beforeEach(() => {
+    process.env.APP_URL = 'https://skillnation.test';
+  });
+
+  it('acknowledges a submission that carries no revision', () => {
+    const result = renderEmail('instructor_application_received@1', {
+      displayName: 'Ada',
+      expectedResponseDays: '5',
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.text).not.toContain('revision');
+      expect(result.text).toContain('within 5 days');
+    }
+  });
+
+  it('omits the course count on revocation when the payload has none', () => {
+    const result = renderEmail('instructor_revoked@1', {
+      displayName: 'Ada',
+      reason: 'Repeated policy breaches.',
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.text).toContain('Your courses have been removed from the catalogue.');
+      expect(result.text).not.toContain('of your published course(s)');
+    }
+  });
+});

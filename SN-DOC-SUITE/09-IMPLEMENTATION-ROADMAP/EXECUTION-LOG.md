@@ -1856,3 +1856,34 @@ Entry template:
 - Next: **P10-1 slice D** — the five notification templates (`instructor_application_received`,
   `_changes_requested`, `_approved`, `_rejected`, `_revoked`), which the SQL already queues and the worker
   currently dead-letters as unknown.
+
+### 2026-11-23 — P10-1 slice D: the five instructor notification templates
+
+- Authority: SN-MOD-006 (SN-FS-IM-001) §9; SN-IAP-001 §5 D and §8; SN-FS-OTH-001 §7; SN-BR-205.
+- Change: `modules/notifications/domain/notification.ts` gains the five names on the `EmailTemplate` union and
+  `modules/notifications/application/templates.ts` renders them at `@1`:
+  `instructor_application_received` (expected response time, revision), `instructor_changes_requested` (the
+  reviewer's note, link to the form), `instructor_approved` (next step, public profile URL, commission rule),
+  `instructor_rejected` (reason, reapply policy) and `instructor_revoked` (reason, unlisted courses, retained
+  learner access). Before this slice every row `instructor.queue_notice` wrote was an unknown template, so the
+  worker dead-lettered it — the behaviour slice A documented as correct while the templates did not exist.
+- Payload values are read as text, not as strings. The notices are queued with `jsonb_build_object`, so
+  `revision`, `expectedResponseDays`, `coolingDays` and `coursesUnlisted` arrive as JSON numbers and an absent
+  `reason` arrives as `null`; a `payload[key].trim()` would have thrown on the first of them and turned a
+  deliverable notice into a worker failure. `field()` coerces, trims and treats empty as absent, and the
+  missing-variable check follows it, so a permanent failure is still reported as one.
+- Copy follows the matrix rather than inventing policy: the approval mail states SN-BR-205 as written — the rates
+  in effect at a sale govern that sale, so the terms shown at approval govern future sales and earlier sales keep
+  their recorded rate — and the rejection mail states the cooling period from `admin.settings` because the payload
+  carries it. No percentage, date or legal term is invented anywhere.
+- One layout. The five bodies share `layout()`, which escapes every value it prints, builds one text part and one
+  HTML part and appends the call to action, so a reviewer's reason cannot inject markup into a mail (asserted).
+- Verified: `npx tsc --noEmit` **exit 0**; `npx vitest run --coverage` **exit 0**, 23 files / **345 tests**, with 29
+  new cases in `tests/unit/notifications/templates.test.ts` — every event rendered and asserted for its required
+  content, every missing-variable refusal, the HTML escaping, and the optional `revision`/`coursesUnlisted`
+  branches. `npm run lint` **exit 0** (0 errors, the same 7 warnings); `npm run build` **exit 0**. **Not run:** no
+  provider dispatch (no key in this shell), so no mail was sent and the worker's rendering is proven by unit tests
+  rather than by a delivery.
+- Docs: AI-EXECUTION-ROADMAP P10-1 row, this log, RESUME-STATE header/§2/§3.
+- Next: **P10-1 slice E** — the surfaces: `/teach`, `/instructor/apply`, `/instructor`, `/admin/instructors` and
+  `/instructors/[slug]` (F07's public profile is already answered by `instructor.public_profile`).
