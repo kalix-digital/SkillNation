@@ -1992,3 +1992,28 @@ Entry template:
   edited.
 - Next: **P10-2** — the instructor dashboard scoped to ownership (SN-MOD-007). The roadmap marks it `DEFERRED-R2`, so
   starting it needs the owner's instruction; R1's gate rows are untouched by this step.
+
+### 2026-11-23 — P10-2 slice A: the instructor dashboard is opened with its plan (SN-IAD-001 §5 A)
+
+- The Product Owner instructed that P10-2 start, so the roadmap row moves `DEFERRED-R2` → `IN PROGRESS` and names the
+  plan it is working from.
+- [SN-IAD-001](P10-2-INSTRUCTOR-DASHBOARD-PLAN.md) v0.1 records the step. Its authority map is SN-FS-IM-001 F09 (own-course
+  analytics), F10 (student list) and SN-FR-057, read over the course rows SN-MOD-007 defines — the roadmap's Authority
+  cell names SN-MOD-007, so both are cited and the cell is left as written.
+- The gap it closes is measured, not assumed: `enrolment.enrolments` and `enrolment.course_progress` are readable by the
+  learner who owns the row and by `admin`/`course_manager`, never by the instructor who owns the course, so F10 needs a
+  definer projection. §4 of the plan states the four functions — `require_approved`, `my_courses`, `my_analytics`,
+  `my_students` — every one filtering `owner_account_id = auth.uid()` inside the database.
+- Eight decisions are recorded rather than invented (§6): the earnings summary is not rendered because revenue is R3 and a
+  zero tile would imply a figure the suite has not defined; the course list is read-only because editing is P10-3 and
+  submission is P10-5; the student list shows a display name and progress with no contact details, which is how SN-FS-IM-F10
+  and SN-UIS-001 §7 read together; no instructor-students endpoint is added because SN-API-001 defines none; and P10-7's
+  deeper analytics stay deferred.
+- Slices B–E: the migration and its SQL suite; the module with `GET /api/v1/instructor/courses` and
+  `GET /api/v1/instructor/analytics`; `/instructor`, `/instructor/courses` and `/instructor/students` with the instructor
+  navigation; and the evidence that closes the step.
+- Verified: documentation only — no code, migration, test, build or deployment changed, so there is nothing to run and the
+  step's implementation evidence starts with slice B. **Not done:** no browser exists in this shell, and nothing was pushed
+  beyond `main` at `6c3b89d`.
+- Next: **P10-2 slice B** — `supabase/migrations/2026<date>_instructor_dashboard.sql` with the four functions and
+  `supabase/tests/instructor_dashboard.sql` proving two instructors cannot see each other's courses, learners or counts.
