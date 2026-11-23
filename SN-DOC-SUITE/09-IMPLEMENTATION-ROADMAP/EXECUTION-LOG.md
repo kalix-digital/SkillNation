@@ -2045,3 +2045,25 @@ Entry template:
 - Docs: AI-EXECUTION-ROADMAP P10-2 row, this log, RESUME-STATE header/§2/§3.
 - Next: **P10-2 slice C** — the dashboard domain types, port methods and adapter reads, `GET /api/v1/instructor/courses`
   and `GET /api/v1/instructor/analytics`, and their unit tests.
+
+### 2026-11-23 — P10-2 slice C: the dashboard module and the two instructor endpoints (SN-IAD-001 §5 C)
+
+- `modules/instructor` gains `domain/dashboard.ts` (declarations only), `ports/dashboard-repository.ts` with
+  `InstructorDashboardRepository`, `adapters/postgres-dashboard-repository.ts` and `application/dashboard.ts` with the three
+  use cases: `getOwnedCourses`, `getMyAnalytics` and `listOwnStudents`. A separate port keeps P10-1's `InstructorRepository`
+  and its five unit-test fixtures untouched; the adapter reads the slice B functions with `readAs('authenticated', …)`.
+- `GET /api/v1/instructor/courses` (SN-API-042) answers `200 { courses }`, `401 unauthenticated` without a session and
+  `403 instructor_not_approved` when the database's own guard refuses. `GET /api/v1/instructor/analytics` (SN-API-051)
+  answers `200 { analytics }` with the same two refusals. `instructor_not_approved` joins `ApiErrorCode` as a narrowing of
+  `403` in the family `entitlement_required` already belongs to. The student list gets no route: SN-API-001 defines no
+  instructor-students endpoint, so the page will call `listOwnStudents` directly, as `/instructor` calls `getMyApplication`.
+- The use case validates what the caller supplies — a uuid-shaped course filter (trimmed, blank treated as none) and a
+  limit from 1 to 500, defaulting to 200 — and never chooses the owner, which stays `auth.uid()` in SQL.
+- Verified: `npx tsc --noEmit` **exit 0**; `npm run lint` **exit 0** (0 errors, the same 7 warnings, none in the new
+  files); `npx vitest run --coverage` **exit 0** at **26 files / 385 tests** with 14 new cases in
+  `tests/unit/instructor/dashboard.test.ts`, and `dashboard.ts` at 100% lines/branches/functions/statements. **Not run:**
+  `npm run build` (no page or layout changed yet — slice D puts both routes in the table), the endpoints were not called
+  against the hosted database, and no browser exists in this shell.
+- Docs: AI-EXECUTION-ROADMAP P10-2 row, this log, RESUME-STATE header/§2/§3.
+- Next: **P10-2 slice D** — `/instructor` overview, `/instructor/courses`, `/instructor/students` and the instructor
+  navigation.

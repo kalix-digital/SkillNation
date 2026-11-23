@@ -10,6 +10,8 @@ export { revokeInstructor } from './application/revoke';
 export type { RevokeOutcome } from './application/revoke';
 export { getPublicProfile } from './application/public-profile';
 export type { PublicProfileOutcome } from './application/public-profile';
+export { getOwnedCourses, getMyAnalytics, listOwnStudents } from './application/dashboard';
+export type { DashboardOutcome, StudentQuery } from './application/dashboard';
 export { readApplicationPayload, APPLICATION_LIMITS } from './application/validate-application';
 export type { ApplicationFields } from './application/validate-application';
 export type {
@@ -20,6 +22,7 @@ export type {
   ApplicantStatus,
 } from './domain/application';
 export type { PublicInstructorProfile, PublicProfileCourse } from './domain/public-profile';
+export type { DashboardAnalytics, DashboardCourse, DashboardStudent } from './domain/dashboard';
 export type {
   PriorDecision,
   QueueApplicant,

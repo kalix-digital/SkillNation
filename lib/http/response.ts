@@ -29,7 +29,9 @@ export type ApiErrorCode =
   | 'application_open'
   | 'already_instructor'
   | 'instructor_revoked'
-  | 'cooling_period';
+  | 'cooling_period'
+  // P10-2: the dashboard reads are for an approved instructor only (SN-FS-IM-F09/F10).
+  | 'instructor_not_approved';
 
 export function ok<T>(data: T, page?: PageInfo, init?: ResponseInit): Response {
   const body = page ? { data, page } : { data };
