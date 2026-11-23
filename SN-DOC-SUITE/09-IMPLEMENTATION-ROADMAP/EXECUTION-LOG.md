@@ -1817,3 +1817,42 @@ Entry template:
 - Docs: AI-EXECUTION-ROADMAP P10-1 row, this log, RESUME-STATE header/§2/§3.
 - Next: **P10-1 slice C** — the review queue, the decision endpoint and revocation, with server actions mirroring
   them for `/admin/instructors` — once D4–D6 are recorded; slice D's five templates follow.
+
+### 2026-11-23 — P10-1 slice C: the review queue, decisions and revocation
+
+- Authority: SN-MOD-006 (SN-FS-IM-001) §4 (F04, F05, F12), §8, §11; SN-IAP-001 §5 C and §6; SN-API-102/103.
+- Change: the staff half of the module — `domain/review.ts`, three new port methods (`listApplications`,
+  `decide`, `revoke`) on `InstructorRepository`, their Postgres implementations over slice A's functions, and the
+  use cases `listReviewQueue`, `decideApplication` and `revokeInstructor` (`application/review-queue.ts`,
+  `decide.ts`, `revoke.ts`, `ids.ts`). Routes: `GET /api/v1/admin/instructors/applications`,
+  `POST /api/v1/admin/instructors/applications/{applicationId}/decision` and
+  `POST /api/v1/admin/instructors/{accountId}/revoke`. `app/admin/actions.ts` gains
+  `decideInstructorApplication` and `revokeInstructorProfile` so the console (slice E) and the API run the same
+  use case, exactly as `changeUserStatus` does.
+- Capability guards. `lib/admin/guard.ts` gains the `instructors` area — `canDecide` for moderator,
+  course_manager and admin, matching `identity.is_staff(array['moderator','course_manager','admin'])` inside
+  `decide_application` — and the deliberately narrower `canRevokeInstructor` (admin only), matching
+  `revoke_instructor`. The SQL guards remain the authority; the TypeScript copies only choose the status code.
+- One correlation ID per decision. The use case mints it, the adapter passes it as the function's fourth argument,
+  and the function writes it into the `admin.audit_log` row, so SN-MOD-006 §11's correlation requirement is met
+  from the API rather than left to the caller.
+- The applicant address in the queue, and why it can be absent. `identity.accounts` is readable by `admin` only, so
+  the queue joins it with `LEFT JOIN`: an admin sees the address, a moderator or course_manager sees the row with
+  `email: null` instead of losing the row entirely (an inner join would have emptied the queue for the two roles
+  that review it most). The suite does not say who may see the address, so this is recorded as an observation in
+  RESUME-STATE §5 rather than settled silently — giving moderators the address needs a definer projection the
+  suite does not define.
+- Verified: `npx tsc --noEmit` **exit 0**; `npx vitest run --coverage` **exit 0** — 29 new cases in
+  `tests/unit/instructor/review.test.ts` (queue defaults and both filter refusals, every decision validation path,
+  approval without a reason, the trimmed reason, the correlation ID, every refusal mapping, and the same for
+  revocation including the unlisted-course count); `decide.ts`, `review-queue.ts` and `ids.ts` report 100% lines
+  and the new modules stay above the 80% thresholds. `npm run lint` **exit 0** (0 errors, the same 7 warnings) and
+  `npm run build` **exit 0** with the three new routes in the table. Every statement the adapter sends was run
+  against the hosted schema: both queue variants (open and a single-state filter) executed, and both RPCs, called
+  without a session, raised `42501 unauthenticated` — the case the adapter maps to `401`.
+- Not run: `npm run db:verify` (no SQL changed in this slice) and no browser. `/admin/instructors` is slice E, so
+  the server actions currently redirect to a page that does not exist yet; the API routes are the tested surface.
+- Docs: AI-EXECUTION-ROADMAP P10-1 row, this log, RESUME-STATE header/§2/§3/§5.
+- Next: **P10-1 slice D** — the five notification templates (`instructor_application_received`,
+  `_changes_requested`, `_approved`, `_rejected`, `_revoked`), which the SQL already queues and the worker
+  currently dead-letters as unknown.

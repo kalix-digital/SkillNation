@@ -6,7 +6,14 @@ import type {
   ApplicationState,
   ApplicantStatus,
 } from '../domain/application';
-import type { InstructorRepository, SubmitResult } from '../ports/instructor-repository';
+import type { PriorDecision, QueueApplication, QueueFilter, ReviewDecision } from '../domain/review';
+import type {
+  DecideResult,
+  InstructorRepository,
+  RevokeResult,
+  StaffRefusal,
+  SubmitResult,
+} from '../ports/instructor-repository';
 
 type ApplicationRow = {
   id: string;
@@ -24,6 +31,21 @@ type SettingsRow = {
   cooling_days: number;
   last_rejected_at: Date | null;
   now_ts: Date;
+};
+
+type QueueRow = {
+  id: string;
+  revision: number;
+  state: string;
+  created_at: Date;
+  age_hours: number;
+  decided_at: Date | null;
+  decision_reason: string | null;
+  account_id: string;
+  display_name: string | null;
+  email: string | null;
+  instructor_status: string | null;
+  prior_decisions: PriorDecision[] | null;
 };
 
 const SETTINGS_SQL = `
@@ -48,6 +70,30 @@ function toRecord(row: ApplicationRow): ApplicationRecord {
   };
 }
 
+function toQueueApplication(row: QueueRow): QueueApplication {
+  return {
+    id: row.id,
+    revision: row.revision,
+    state: row.state as ApplicationState,
+    submittedAt: row.created_at.toISOString(),
+    ageHours: row.age_hours,
+    decidedAt: row.decided_at ? row.decided_at.toISOString() : null,
+    decisionReason: row.decision_reason,
+    applicant: {
+      accountId: row.account_id,
+      displayName: row.display_name ?? 'Applicant',
+      // LEFT JOIN: a role that may not read identity.accounts sees no address rather than no row.
+      email: row.email,
+      instructorStatus: row.instructor_status,
+    },
+    priorDecisions: (row.prior_decisions ?? []).map((decision) => ({
+      revision: decision.revision,
+      state: decision.state,
+      decidedAt: decision.decidedAt,
+    })),
+  };
+}
+
 /** The instant the cooling period ends, or null when it is not running. */
 function coolingEnd(settings: SettingsRow): string | null {
   if (!settings.last_rejected_at) return null;
@@ -57,8 +103,8 @@ function coolingEnd(settings: SettingsRow): string | null {
 
 /**
  * Turns the functions' refusals into cases. They raise `validation_failed` with the field in the
- * exception DETAIL (SN053 semantics), and everything else as a distinct message with 42501/23505;
- * pg surfaces both as a DatabaseError, so the message is what identifies the rule.
+ * exception DETAIL, and everything else as a distinct message with 42501/23514/P0002; pg surfaces
+ * both as a DatabaseError, so the message is what identifies the rule.
  */
 function mapSubmitError(error: unknown): SubmitResult {
   const code = (error as { code?: string })?.code;
@@ -78,6 +124,25 @@ function mapSubmitError(error: unknown): SubmitResult {
   if (has('no_open_application')) return { status: 'application_open' };
   if (has('application_open')) return { status: 'application_open' };
   if (has('unauthenticated') || code === '42501') return { status: 'unauthenticated' };
+
+  throw error;
+}
+
+/** The staff refusals, mapped the same way (SN-IAP-001 s5 C). */
+function mapStaffError(error: unknown): StaffRefusal {
+  const code = (error as { code?: string })?.code;
+  const message = error instanceof Error ? error.message : '';
+  const detail = (error as { detail?: string })?.detail ?? '';
+  const has = (needle: string): boolean => message.includes(needle);
+
+  if (code === '22023' || has('validation_failed')) {
+    return { status: 'validation_failed', field: detail || 'payload' };
+  }
+  if (has('unauthenticated')) return { status: 'unauthenticated' };
+  if (has('forbidden')) return { status: 'forbidden' };
+  if (has('not_found')) return { status: 'not_found' };
+  if (has('invalid_state') || code === '23514') return { status: 'invalid_state' };
+  if (code === '42501') return { status: 'forbidden' };
 
   throw error;
 }
@@ -196,5 +261,109 @@ export const postgresInstructorRepository: InstructorRepository = {
       },
       accountId,
     );
+  },
+
+  async listApplications(
+    actorId: string,
+    query: { state: QueueFilter; limit: number },
+  ): Promise<QueueApplication[]> {
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const params: unknown[] = [];
+        let where = 'true';
+        if (query.state === 'open') {
+          where = `a.state in ('submitted', 'changes_requested')`;
+        } else if (query.state !== 'all') {
+          params.push(query.state);
+          where = `a.state = $${params.length}::instructor.application_state`;
+        }
+        params.push(query.limit);
+
+        const result = await client.query<QueueRow>(
+          `select a.id, a.revision, a.state::text, a.created_at, a.decided_at, a.decision_reason,
+                  a.updated_at,
+                  floor(extract(epoch from (now() - a.updated_at)) / 3600)::int as age_hours,
+                  a.account_id,
+                  p.display_name, acc.email::text, ip.status::text as instructor_status,
+                  prior.decisions as prior_decisions
+             from instructor.applications a
+             left join identity.profiles p on p.account_id = a.account_id
+             left join identity.accounts acc on acc.id = a.account_id
+             left join instructor.instructor_profiles ip on ip.account_id = a.account_id
+             left join lateral (
+               select jsonb_agg(
+                        jsonb_build_object(
+                          'revision', x.revision,
+                          'state', x.state,
+                          'decidedAt', x.decided_at
+                        )
+                        order by x.created_at desc
+                      ) as decisions
+                 from instructor.applications x
+                where x.account_id = a.account_id
+                  and x.state in ('approved', 'rejected')
+             ) prior on true
+            where ${where}
+            order by a.updated_at asc, a.created_at asc
+            limit $${params.length}`,
+          params,
+        );
+
+        return result.rows.map(toQueueApplication);
+      },
+      actorId,
+    );
+  },
+
+  async decide(
+    actorId: string,
+    applicationId: string,
+    decision: ReviewDecision,
+    reason: string | null,
+    correlationId: string,
+  ): Promise<DecideResult> {
+    try {
+      const application = await readAs(
+        'authenticated',
+        async (client) => {
+          const result = await client.query<ApplicationRow>(
+            `select * from instructor.decide_application($1::uuid, $2::text, $3::text, $4::text)`,
+            [applicationId, decision, reason, correlationId],
+          );
+          const row = result.rows[0];
+          if (!row) throw new Error('decide_application returned no row');
+          return toRecord(row);
+        },
+        actorId,
+      );
+      return { status: 'ok', application };
+    } catch (error) {
+      return mapStaffError(error);
+    }
+  },
+
+  async revoke(
+    actorId: string,
+    accountId: string,
+    reason: string,
+    correlationId: string,
+  ): Promise<RevokeResult> {
+    try {
+      const coursesUnlisted = await readAs(
+        'authenticated',
+        async (client) => {
+          const result = await client.query<{ courses_unlisted: number }>(
+            `select instructor.revoke_instructor($1::uuid, $2::text, $3::text) as courses_unlisted`,
+            [accountId, reason, correlationId],
+          );
+          return Number(result.rows[0]?.courses_unlisted ?? 0);
+        },
+        actorId,
+      );
+      return { status: 'ok', coursesUnlisted };
+    } catch (error) {
+      return mapStaffError(error);
+    }
   },
 };

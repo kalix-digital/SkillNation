@@ -20,6 +20,8 @@ export type ApiErrorCode =
   | 'preview_not_available'
   | 'lesson_not_found'
   | 'account_inactive'
+  // SN-API-103: a decision that cannot follow the one already recorded.
+  | 'invalid_state'
   // PRD US-02 / SN-MOD-002 s2: protected actions need a verified address.
   | 'email_verification_required'
   // Instructor applications (SN-API-001 s2.1 family, SN-API-040/041): each narrows 403/409 the way

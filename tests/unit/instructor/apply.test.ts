@@ -138,6 +138,9 @@ describe('application submission (SN-API-040)', () => {
     const injected = {
       submit: vi.fn().mockResolvedValue({ status: 'ok', application: RECORD }),
       status: vi.fn(),
+      listApplications: vi.fn(),
+      decide: vi.fn(),
+      revoke: vi.fn(),
     };
     await applyAsInstructor(ACCOUNT, VALID, injected);
     expect(injected.submit).toHaveBeenCalledWith(ACCOUNT, expect.objectContaining({ biography: VALID.biography }));

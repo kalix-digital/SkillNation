@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { canAuthor, canWrite } from '@/lib/admin/guard';
+import { canAuthor, canDecide, canRevokeInstructor, canWrite } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import {
   createCategory,
@@ -10,6 +10,7 @@ import {
   setUserStatus,
   updateCategory,
 } from '@/modules/admin';
+import { decideApplication, revokeInstructor } from '@/modules/instructor';
 import {
   addChapter,
   addLesson,
@@ -302,5 +303,44 @@ export async function toggleCategory(formData: FormData): Promise<void> {
     result.ok
       ? '/admin/categories?ok=Category%20updated'
       : `/admin/categories?error=${encodeURIComponent(result.message ?? result.code)}`,
+  );
+}
+
+/**
+ * SN-FS-IM-F05 from the console. The same use case the API route calls, so the capability, the
+ * reason rules, the self-decision ban and the audit row cannot drift between the two surfaces.
+ */
+export async function decideInstructorApplication(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canDecide(actor)) redirect('/admin/instructors?error=forbidden');
+
+  const result = await decideApplication(actor.id, String(formData.get('applicationId') ?? ''), {
+    decision: formData.get('decision'),
+    reason: formData.get('reason'),
+  });
+
+  revalidatePath('/admin/instructors');
+  redirect(
+    result.ok
+      ? '/admin/instructors?ok=Decision%20recorded'
+      : `/admin/instructors?error=${encodeURIComponent(result.code === 'validation_failed' ? Object.values(result.fields)[0]! : result.message)}`,
+  );
+}
+
+/** SN-FS-IM-F12 from the console; the courses leave the catalogue and learners keep their access. */
+export async function revokeInstructorProfile(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canRevokeInstructor(actor)) redirect('/admin/instructors?error=forbidden');
+
+  const result = await revokeInstructor(actor.id, String(formData.get('accountId') ?? ''), {
+    reason: formData.get('reason'),
+  });
+
+  revalidatePath('/admin/instructors');
+  revalidatePath('/courses');
+  redirect(
+    result.ok
+      ? `/admin/instructors?ok=${encodeURIComponent(`${result.coursesUnlisted} course(s) unlisted`)}`
+      : `/admin/instructors?error=${encodeURIComponent(result.code === 'validation_failed' ? Object.values(result.fields)[0]! : result.message)}`,
   );
 }

@@ -2,6 +2,12 @@ export { applyAsInstructor } from './application/apply';
 export type { ApplyOutcome } from './application/apply';
 export { getMyApplication } from './application/status';
 export type { MyApplicationOutcome } from './application/status';
+export { listReviewQueue } from './application/review-queue';
+export type { ReviewQueueOutcome } from './application/review-queue';
+export { decideApplication } from './application/decide';
+export type { DecideOutcome } from './application/decide';
+export { revokeInstructor } from './application/revoke';
+export type { RevokeOutcome } from './application/revoke';
 export { readApplicationPayload, APPLICATION_LIMITS } from './application/validate-application';
 export type { ApplicationFields } from './application/validate-application';
 export type {
@@ -11,3 +17,10 @@ export type {
   ApplicationState,
   ApplicantStatus,
 } from './domain/application';
+export type {
+  PriorDecision,
+  QueueApplicant,
+  QueueApplication,
+  QueueFilter,
+  ReviewDecision,
+} from './domain/review';

@@ -1,4 +1,5 @@
 import type { ApplicationPayload, ApplicationRecord, ApplicantStatus } from '../domain/application';
+import type { QueueApplication, QueueFilter, ReviewDecision } from '../domain/review';
 
 /**
  * What the database says about a submission (SN-IAP-001 s5 B, SN-API-040).
@@ -17,6 +18,18 @@ export type SubmitResult =
   | { status: 'cooling_period'; reapplyAfter: string | null }
   | { status: 'validation_failed'; field: string };
 
+/** The refusals `decide_application` and `revoke_instructor` share (SN-API-103, F12). */
+export type StaffRefusal =
+  | { status: 'unauthenticated' }
+  | { status: 'forbidden' }
+  | { status: 'not_found' }
+  | { status: 'invalid_state' }
+  | { status: 'validation_failed'; field: string };
+
+export type DecideResult = { status: 'ok'; application: ApplicationRecord } | StaffRefusal;
+
+export type RevokeResult = { status: 'ok'; coursesUnlisted: number } | StaffRefusal;
+
 /** Persistence port (SN-SDD-001 s4). */
 export interface InstructorRepository {
   /**
@@ -27,4 +40,21 @@ export interface InstructorRepository {
   submit(accountId: string, payload: ApplicationPayload): Promise<SubmitResult>;
   /** The applicant's own revisions plus the two configured figures, or null when none exist. */
   status(accountId: string): Promise<ApplicantStatus | null>;
+  /** GET /api/v1/admin/instructors/applications (SN-API-102, F04). Oldest first. */
+  listApplications(actorId: string, query: { state: QueueFilter; limit: number }): Promise<QueueApplication[]>;
+  /** POST /api/v1/admin/instructors/applications/{id}/decision (SN-API-103, F05). */
+  decide(
+    actorId: string,
+    applicationId: string,
+    decision: ReviewDecision,
+    reason: string | null,
+    correlationId: string,
+  ): Promise<DecideResult>;
+  /** POST /api/v1/admin/instructors/{accountId}/revoke (F12). Returns the unlisted course count. */
+  revoke(
+    actorId: string,
+    accountId: string,
+    reason: string,
+    correlationId: string,
+  ): Promise<RevokeResult>;
 }

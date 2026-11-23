@@ -1,6 +1,6 @@
 import type { Actor, StaffRole } from '@/lib/auth/actor';
 
-export type AdminArea = 'users' | 'courses' | 'categories' | 'audit';
+export type AdminArea = 'users' | 'courses' | 'categories' | 'audit' | 'instructors';
 
 /**
  * Which staff role may do what, per the SN-FS-ADM role table. Kept beside the routes rather than
@@ -12,6 +12,9 @@ const AREA_ROLES: Record<AdminArea, StaffRole[]> = {
   courses: ['admin', 'course_manager', 'moderator'],
   categories: ['admin', 'course_manager'],
   audit: ['admin', 'course_manager', 'moderator', 'finance', 'super_admin'],
+  // The three roles that hold `instructor.decide` in SN-SEC-003 s4, matching the
+  // `identity.is_staff(array['moderator','course_manager','admin'])` guard in decide_application.
+  instructors: ['admin', 'course_manager', 'moderator'],
 };
 
 export function canAccess(actor: Actor | null, area: AdminArea): actor is Actor {
@@ -31,4 +34,17 @@ export function canWrite(actor: Actor | null, area: Exclude<AdminArea, 'audit'>)
  */
 export function canAuthor(actor: Actor | null): actor is Actor {
   return actor !== null && actor.roles.some((role) => role === 'admin' || role === 'course_manager');
+}
+
+/** Reviews the application queue and records decisions (SN-FS-IM-F04/F05). */
+export function canDecide(actor: Actor | null): actor is Actor {
+  return canAccess(actor, 'instructors');
+}
+
+/**
+ * `instructor.revoke` belongs to `admin` alone (SN-SEC-003 s4), which is also the guard in
+ * `revoke_instructor`. Kept narrower than `canDecide` on purpose.
+ */
+export function canRevokeInstructor(actor: Actor | null): actor is Actor {
+  return actor !== null && actor.roles.includes('admin');
 }

@@ -61,7 +61,13 @@ describe('applicant status (SN-API-041, SN-FS-IM-F03)', () => {
   });
 
   it('uses an injected repository instead of the default adapter', async () => {
-    const injected = { submit: vi.fn(), status: vi.fn().mockResolvedValue(STATUS) };
+    const injected = {
+      submit: vi.fn(),
+      status: vi.fn().mockResolvedValue(STATUS),
+      listApplications: vi.fn(),
+      decide: vi.fn(),
+      revoke: vi.fn(),
+    };
     await getMyApplication(ACCOUNT, injected);
     expect(injected.status).toHaveBeenCalledWith(ACCOUNT);
     expect(status).not.toHaveBeenCalled();
