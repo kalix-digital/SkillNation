@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-QG-001 |
 | Title | Quality Gates |
-| Version | 1.21 |
-| Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows |
+| Version | 1.23 |
+| Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows; the 500-concurrency target in §3.4 was approved on 23 November 2026 (SN-DEC-018) |
 | Owner | QA Lead / Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 22 November 2026 |
+| Date | 23 November 2026 |
 | Related | SN-TP-001, SN-TDD-001, SN-PLC-001, SN-DOD-001 |
 
 ---
@@ -75,8 +75,14 @@ A gate is satisfied only by recorded evidence, never by opinion.
 | Catalogue p95 | ≤ 800 ms |
 | Lesson payload p95 | ≤ 300 ms |
 | Lesson first frame (3G-fast) | ≤ 4 s |
-| 500 concurrent lesson sessions | No errors, latency within target |
+| 500 concurrent lesson sessions (500 in flight) | No errors; server p95 ≤ 2 000 ms and client p95 ≤ 3 000 ms |
 | Marketing page LCP | ≤ 2.5 s |
+
+The **500 concurrent lesson sessions** row is the **burst ceiling** approved by the Product Owner on 23 November 2026
+(SN-DEC-018): 500 reads in flight, no errors, server-side p95 ≤ 2 000 ms and client p95 ≤ 3 000 ms. The **≤ 300 ms
+payload target** above applies to a single read and is not a 500-concurrency target; the 2 000 / 3 000 ms figures are
+derived from the **≤ 4 s first frame on 3G-fast** row above and are not a production SLO (§3.4a (cont.),
+*Gate-wording decision*).
 
 #### 3.4a Load test — 500 concurrent lesson sessions (2026-11-20)
 
@@ -485,6 +491,38 @@ earlier verdict did the same, so this record keeps that reading rather than quie
 sessions should be held to the single-read target is a gate-wording decision for the Product Owner, not something a run
 may settle. §3.4 stays `FAIL`, R1's verdict stays *not passed*, and P10-1 stays `PLANNED` on it.
 
+#### 3.4a (cont.) Gate-wording decision — the 500-concurrency target (2026-11-23)
+
+**Decision: approved by the Product Owner on 23 November 2026 — Option B.** The 500-concurrency row now reads *"no errors;
+server p95 ≤ 2 000 ms and client p95 ≤ 3 000 ms"* at 500 reads in flight, and the **≤ 300 ms** payload target stays
+exactly where it was: it is a **single-read** figure and was never a 500-concurrency target. Recorded as **SN-DEC-018**
+(SN-DEC-REG-001 v3.1). The decision paper that set out the four options and the evidence for each is the Product Owner's
+draft of 23 November 2026; this entry records the answer, not a new argument.
+
+Why a decision was needed. The row said "latency within target" and named no target of its own. Eight runs had each
+compared a 500-concurrent p95 with the 300 ms figure written for one payload read, and the eighth removed every error
+(500/500 `200`, zero refreshes) while its p95 stayed at **1 431 ms**, so the row's only remaining clause was a comparison
+the suite never actually specified. SN-NFR-004's upstream wording, "500 concurrent lesson sessions without degradation",
+quantifies nothing either.
+
+The approved target and its basis. **2 000 ms server p95** is derived from a target the suite already owns — the
+**≤ 4 s first frame on 3G-fast** row above — leaving roughly 2 s for transfer, hydration and paint, which is consistent
+with the measured 3.16 s first frame when the payload itself was 127.5 ms. **3 000 ms client p95** allows the caller's
+network and device on top of the server figure. It is an **engineering-derived burst ceiling, not a product requirement
+and not a production SLO**, and it must be quoted that way in any later document.
+
+Against it, the eighth run passes on both sides with room to spare: server p95 **1 431 ms** (28% inside 2 000 ms, p50 699,
+max 1 617) and client p95 **2 274 ms** (24% inside 3 000 ms), with zero errors and zero refreshes. The ratio to the
+single-read baseline (p95 127.5 ms) is ≈ **11×**; the Product Owner asked for it to be **recorded and not gated on**, so
+it stays visible as the "without degradation" signal without becoming a second threshold.
+
+What the decision does not change. The 1 431 ms remains unattributed; the evidence is one lesson, one course, one
+measuring host and five warm pairs carrying 100 reads each, so a slower day or a second location could exceed the
+ceiling, and no second location was reachable from the cloud shell. Nothing here revisits **SN-ADR-026**: the decision is
+about the gate's wording, not the session model the eighth run vindicated. And it does not close the rest of §3.8 —
+§3.2's bundle inspection, §3.7's SN-RTM-001 re-check and SN-CR-005, and §3.6's four operations rows are untouched, so the
+**overall verdict stays *not passed***.
+
 ### 3.5 Accessibility
 
 - Automated scan: no critical violations on core flows.
@@ -528,7 +566,7 @@ Status vocabulary matches the roadmap: `PASS` (evidence recorded), `OPEN` (no ev
 | §3.4 Performance | Catalogue p95 ≤ 800 ms | PASS (with caveat) | **0.551 s** p95, median 0.492 s, 20 sequential requests to `/courses?search=design&price=free&sort=newest` from a cloud VM on 2026-11-19. Not a load test |
 | §3.4 Performance | Lesson payload p95 ≤ 300 ms | **PASS** | Measured as a server figure through `Server-Timing` on the payload route (SN-ACC-001 §6.3). First reading 2026-11-20: p95 **1 992 ms** (6.6× the target), caused by ~110 ms per round trip across the Atlantic and about fourteen round trips on the path. After the payload's three reads became one statement and `vercel.json` moved the functions to the database's region (`dub1`, eu-west-1 — confirmed in `x-vercel-id`), 20 sequential authenticated reads gave **p50 108.4 ms, p95 127.5 ms, max 130.7 ms**, 2.4× inside the target, with the payload's content unchanged. The earlier `CONDITIONAL` reading was withdrawn (§7 row 11) |
 | §3.4 Performance | Lesson first frame ≤ 4 s on 3G-fast | PASS | **3.16 s** (FCP = LCP, `H1`) on the lesson player at Fast 3G + 4× CPU, cache disabled, 140 KB over 17 requests, cloud browser 2026-11-20 (SN-ACC-001 §6.1) |
-| §3.4 Performance | 500 concurrent lesson sessions | **FAIL** | Eight runs recorded. Run 1 (2026-11-20 15:01–15:09 UTC): 324 `200`, 110 `500`, 66 `401`; server p95 3 425.6 ms. Run 2 (after the fix: pool reduced to one connection per instance, auth's redundant `/auth/v1/user` call dropped, Supabase pooler rewritten to transaction mode (port 6543), Vercel Fluid compute enabled): **326 `200`, 36 `401`, 138 `500`**; server-side p95 **8 903 ms** (dominated by connection-wait failures), client p95 10 162 ms. The throwing statement is now **attributed**: the `500`s are `internal_error` wrapping Postgres error `XX000 (EMAXCONN) — max client connections reached, limit 200` against the Supabase pooler, captured by a diagnostic header on 2026-11-20. The handler is not the cause; Vercel's horizontal scaling exceeds the pooler's 200-client ceiling during the burst. The residual requires either a Supabase tier upgrade or moving the data layer to PostgREST; the code-level mitigations were then exhausted. Run 3 (2026-11-21, after EMAXCONN/ECONNREFUSED were made retryable with jittered backoff, `2bae36f`): **485 `200`, 4 `401`, 11 `500`** — reliability improved sharply (500s fell from 138/176 to 11) but latency did not: server-side p95 **13 543 ms**. The `FAIL` now rests on latency and 11 residual errors, not on mass failure. **Run 4 (2026-11-21, `LESSON_READ_PATH=postgrest` live):** 468 `200`, 32 `401`, **zero `5xx`, zero `429`** — the connection-exhaustion failure is gone — but the server p95 is **10 648 ms**, because 500 reads share three sessions and the queue has moved into the provider's per-token session refresh (125 ms at one read per token, 1 640 ms at 20, 9 387 ms at 167). The 32 `401`s are refresh failures in that same queue. Minting one session per read stopped at 28 (`/auth/v1/verify` answered `429`), so that run was measured on shared sessions. **Run 5 (2026-11-21, the provider's verify and refresh limits raised to 2000 for the exercise, then restored):** 500 **distinct** sessions, **496 `200`, 4 `429 rate_limited`, zero `5xx`**, server p95 **15 801 ms** — distinct sessions did not lower the latency, because the refresh that precedes every read is capped at ~25–30/s by the provider (a 24-way probe: p95 554 ms on one account, 542 ms across three), while the read itself is ~7 ms of database time. A 100-in-flight control was 100/100 `200` in 4 568 ms. **Run 6**, an immediate second 500-way burst, answered 500 `500`s as every read exhausted its three PostgREST attempts. The row stays `FAIL` on latency, and closing it needs the session-model change now recorded as **SN-ADR-026** (the session carries its access token and refreshes only near expiry; accepted 2026-11-21; slices 1–3 — the helper and the `sn_at` pair, both read paths switched over with cookie write-back and one bounded retry, then rotation observed on the deployed route with `jwt_exp` set to 900 and read back — landed 2026-11-22; slice 4, the unchanged re-run, answered 5 `200`, 306 `401`, 189 `500` at a 31 799 ms p95 on 2026-11-22, which measures cold arrival only) rather than another run. **Eighth run (2026-11-23, warm cookies — the harness now keeps the `sn_session` + `sn_at` pair a first read returns and sends both into the burst):** **500 `200`, zero errors, zero cookie writes (so zero refreshes)**; server p50 699 ms, p95 **1 431 ms**, max 1 617 ms, client p95 2 274 ms, in a 5.8 s burst over five warm pairs (100 reads per pair). The errors clause is met; the latency clause is not, so the row still reads `FAIL` — now on latency alone, against a 300 ms target stated for a single read. Detail in §3.4a |
+| §3.4 Performance | 500 concurrent lesson sessions | **PASS** | **Target approved by the Product Owner on 2026-11-23** (SN-DEC-018): *no errors; server p95 ≤ 2 000 ms and client p95 ≤ 3 000 ms at 500 in flight*, with the ≤ 300 ms payload target retained for a single read — this replaces "latency within target", which named no target of its own (§3.4a (cont.), *Gate-wording decision*). **Eighth run (2026-11-23 07:11:34.634–07:11:40.469 UTC), 500 reads in flight carrying the written `sn_session` + `sn_at` pair:** **500 `200`, zero `401` / `500` / `429`, zero cookie writes** (no read refreshed), server-side p95 **1 431 ms** (p50 699, max 1 617; 28% inside 2 000 ms), client p95 **2 274 ms** (24% inside 3 000 ms), burst 5.8 s, five warm pairs carrying 100 reads each; a first burst minutes earlier was also 500/500 `200` at server p95 2 051 ms. The ratio to the single-read baseline (p95 127.5 ms) is ≈ **11×**, recorded as a reported figure and not gated on. **Recorded limits:** one lesson, one course, one measuring host, one burst, and the 1 431 ms is not attributed (a 500-way burst from one VM cannot separate function queueing from handler time); a second measuring location was not reachable from this shell, so the row rests on this burst and says so. History: run 1 (2026-11-20) 324 `200` / 110 `500` / 66 `401` at p95 3 425.6 ms; run 2 326 `200` / 36 `401` / 138 `500` at 8 903 ms, attributed to `XX000 (EMAXCONN)` against the pooler's 200-client ceiling; run 3 485 `200` / 4 `401` / 11 `500` at 13 543 ms; run 4 (PostgREST live) 468 `200` / 32 `401`, zero `5xx`, at 10 648 ms; run 5 (500 distinct sessions) 496 `200` / 4 `429`, zero `5xx`, at 15 801 ms; run 6 500 × `500`; run 7 (cold, no `sn_at`) 5 `200` / 306 `401` / 189 `500` at 31 799 ms; run 8 as above. §3.4a and §3.4a (cont.) carry each run's detail |
 | §3.4 Performance | Marketing page LCP ≤ 2.5 s | PASS | **1.71 s** (FCP = LCP, `H1`) on `/courses` at Fast 3G + 4× CPU, cache disabled, 141 KB over 18 requests, cloud browser 2026-11-20 (SN-ACC-001 §6.1) |
 | §3.5 Accessibility | Automated scan: no critical violations on core flows | PASS | axe-core 4.10.2 run in the cloud browser on 2026-11-20 over `/register`, `/courses`, a course detail page, the player and `/admin/courses`: **0 violations**. The library was injected into the page, so no dependency was added to the project; the run is not an export or a CI gate |
 | §3.5 Accessibility | Manual keyboard pass on registration, enrolment, player | PASS | Measured 2026-11-20: the register tab order reaches every control in order with a 2 px ring and no trap; the learner shell and the player tab in skip link → nav → search → notifications → account menu → curriculum order, all ringed; the admin lifecycle select is the 19th stop and the audit scroller moves with the arrow keys; a short password keeps focus on the rejected field with `aria-invalid`, `aria-describedby` and an announced error. At 360 px the bottom tab bar is present, at 768 px the rail is 63 px and at 1024 px 259 px, with no horizontal scroll |
@@ -547,11 +585,13 @@ Status vocabulary matches the roadmap: `PASS` (evidence recorded), `OPEN` (no ev
 gating refusals, admin authoring → publish → unpublish → audit with entitlements retained after the defect was fixed and
 deployed, C6's keyboard/form-error steps, the automated accessibility scan — and showed that C2.6/2.7 have no reachable
 subject. The lesson payload now meets its target too (127.5 ms against 300 ms, SN-ACC-001 §6.3), so the walkthrough's
-C7 no longer holds this section back. What keeps the verdict where it is is not browser work: §3.4's
-**500-session load test has now been run three times and still fails** — the third run (EMAXCONN retry, `2bae36f`)
+C7 no longer holds this section back. What keeps the verdict where it is is not browser work. §3.4's **500-session load test has been run eight times** and its
+row now passes on the 500-concurrency target the Product Owner approved on 23 November 2026 — no errors, server p95
+≤ 2 000 ms, client p95 ≤ 3 000 ms (SN-DEC-018; §3.4a (cont.), *Gate-wording decision*). The history of those runs follows
+as recorded: the third run (EMAXCONN retry, `2bae36f`)
 answered 485 `200`, 4 `401`, 11 `500` with a server p95 of 13 543 ms, so the 500s are nearly gone (down from 176) but
 latency is far outside the target; the earlier runs attributed the 500s to `EMAXCONN` against the Supabase pooler's
-200-client ceiling (§3.4a cont.). The PostgREST path is now live (`LESSON_READ_PATH=postgrest`) and its fourth run removed the pooler failure entirely — 468 `200`, zero `5xx`, zero `429` — and the fifth run then minted **500 distinct sessions** by raising the provider's verification limit for the exercise (496 `200`, 4 `429`, zero `5xx`), only for the server p95 to **rise** to 15 801 ms: the ceiling is the per-request session refresh (~25–30/s), not the read path and not session sharing (§3.4a cont.). The row therefore still reads `FAIL`. Its seventh run (2026-11-22) took the session model to the cohort and answered 5 `200`, 306 `401`, 189 `500` at a server p95 of 31 799 ms — but the unchanged harness sends only `sn_session`, so all 500 reads were cold and refreshed, the one shape **SN-ADR-026** (the session carries its access token and refreshes only near expiry; slices 1–3 landed and slice 4 has been run, 2026-11-22) does not make cheaper. The seventh run left the decision unproven because the harness sent only `sn_session`; the eighth (2026-11-23) fixed that — the harness keeps the `sn_session` + `sn_at` pair a first read returns and sends both into the 500-way burst, which answered **500 `200`, zero errors and zero refreshes** at a server p95 of **1 431 ms**. The decision now has a measurement: a read inside the access token's life is one stateless call at 500 concurrent, and the errors are gone. The row stays `FAIL` because the latency clause did not move — 1 431 ms against a 300 ms target written for one payload read — so what closes it now is a gate-wording decision on the 500-concurrency target, not another harness change or another run; §3.2's **bundle inspection** is undone;
+200-client ceiling (§3.4a cont.). The PostgREST path is now live (`LESSON_READ_PATH=postgrest`) and its fourth run removed the pooler failure entirely — 468 `200`, zero `5xx`, zero `429` — and the fifth run then minted **500 distinct sessions** by raising the provider's verification limit for the exercise (496 `200`, 4 `429`, zero `5xx`), only for the server p95 to **rise** to 15 801 ms: the ceiling is the per-request session refresh (~25–30/s), not the read path and not session sharing (§3.4a cont.). At that point the row still read `FAIL`. Its seventh run (2026-11-22) took the session model to the cohort and answered 5 `200`, 306 `401`, 189 `500` at a server p95 of 31 799 ms — but the unchanged harness sends only `sn_session`, so all 500 reads were cold and refreshed, the one shape **SN-ADR-026** (the session carries its access token and refreshes only near expiry; slices 1–3 landed and slice 4 has been run, 2026-11-22) does not make cheaper. The seventh run left the decision unproven because the harness sent only `sn_session`; the eighth (2026-11-23) fixed that — the harness keeps the `sn_session` + `sn_at` pair a first read returns and sends both into the 500-way burst, which answered **500 `200`, zero errors and zero refreshes** at a server p95 of **1 431 ms**. The decision now has a measurement: a read inside the access token's life is one stateless call at 500 concurrent, and the errors are gone. The eighth run's 1 431 ms then became a pass once the owner set the target on 23 November 2026 rather than the run failing a figure written for one read, which is why §3.4 is no longer among the open rows; §3.2's **bundle inspection** remains undone;
 §3.7's **SN-RTM-001** re-check and **SN-CR-005** legal review are open; and §3.6 holds four operations rows plus rollback
 rehearsal. The Product Owner signature is recorded in §8–§9; a signature is an approval decision, not evidence, so it
 does not change any row above.

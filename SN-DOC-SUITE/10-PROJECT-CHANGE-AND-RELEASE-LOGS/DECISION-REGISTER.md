@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-DEC-REG-001 |
 | Title | Project Decision Register |
-| Version | 3.0 |
+| Version | 3.1 |
 | Status | Approved — 16 November 2026 |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
-| Date | 16 November 2026 |
+| Date | 23 November 2026 |
 | Approval | Project Sponsor (Kalix Digital Solutions) |
 | Related | SN-PDPR-001, SN-ADR-REG-001, SN-ASM-REG-001, SN-CR-REG-001 |
 
@@ -25,6 +25,9 @@ revisions: commission raised to **25%**, **Paystack** selected as primary provid
 YouTube (free/preview) and a protected provider (paid), and background jobs implemented as a Postgres outbox with a
 scheduled worker. All values remain binding; any change requires a change request under
 [SN-CR-REG-001](CHANGE-REQUEST-REGISTER.md).
+
+**Version 3.1 records SN-DEC-018 (23 November 2026):** the 500-concurrency latency target for SN-NFR-004, approved by the
+Product Owner rather than left as the gate's unquantified "latency within target". No approved value above changed.
 
 ---
 
@@ -182,6 +185,7 @@ These values are binding for all documentation and all releases unless changed b
 | SN-DEC-015 | Legal review required before publishing policies | Approved | Legal |
 | SN-DEC-016 | Governance folders fixed as `SN-DOC-SUITE/01-…10-` | Approved | Sponsor |
 | SN-DEC-017 | No implementation before Gate G-11 | Approved | Sponsor |
+| SN-DEC-018 | 500-concurrency latency target for SN-NFR-004: no errors, server p95 ≤ 2 000 ms and client p95 ≤ 3 000 ms at 500 lesson reads in flight; the ≤ 300 ms target stays a single-read figure; the ratio to the single-read baseline is reported, not gated | Approved 23 Nov 2026 | Product Owner |
 
 ---
 
@@ -205,7 +209,7 @@ These tasks are tracked in the [Change Request Register](CHANGE-REQUEST-REGISTER
 | Status | Count |
 |---|---|
 | Approved (stakeholder Groups A–G) | 37 |
-| Approved (process decisions) | 7 |
+| Approved (process decisions) | 8 |
 | Pending Approval (technical, non-stakeholder) | 0 |
 | Deferred (approved deferrals G3, G5, A5, E4) | 4 |
 | Rejected | 0 |
@@ -240,6 +244,7 @@ pending at stakeholder or architecture level.
 | 15 Nov 2026 | Discovery report Group F (F1–F5) | Baseline items 26–30 | Project Sponsor | Product Owner |
 | 15 Nov 2026 | Discovery report Group G (G1–G5) | Baseline items 31–35 | Project Sponsor | Product Owner |
 | 16 Nov 2026 | Revision: commission 25%, Paystack selected, ADR-009 and ADR-010 accepted | Baseline items 4, 16; new items 36–37 | Project Sponsor | Product Owner |
+| 23 Nov 2026 | SN-DEC-018 — 500-concurrency latency target (SN-NFR-004, SN-QG-001 §3.4) | No errors; server p95 ≤ 2 000 ms, client p95 ≤ 3 000 ms at 500 lesson reads in flight; 300 ms stays single-read | Product Owner | Technical Lead |
 
 | Name | Role | Signature | Date |
 |---|---|---|---|

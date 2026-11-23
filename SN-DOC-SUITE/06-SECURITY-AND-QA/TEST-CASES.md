@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-TC-001 |
 | Title | Test Case Catalogue |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | QA Lead |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
+| Date | 23 November 2026 |
 | Related | SN-TP-001, SN-SRS-001, SN-RTM-001 |
 
 ---
@@ -190,7 +190,7 @@ implementation time.
 |---|---|---|---|---|---|
 | SN-TEST-160 | Catalogue p95 latency | SN-NFR-002 | ≤ 800 ms under load | L7 | R1 |
 | SN-TEST-170 | Lesson first frame on 3G | SN-NFR-001 | ≤ 4 s | L7 | R1 |
-| SN-TEST-171 | 500 concurrent sessions | SN-NFR-004 | No errors; latency within target | L7 | R1 |
+| SN-TEST-171 | 500 concurrent sessions | SN-NFR-004 | No errors; server p95 ≤ 2 000 ms, client p95 ≤ 3 000 ms at 500 in flight | L7 | R1 |
 | SN-TEST-180 | Keyboard-only learner flow | SN-NFR-007 | All actions reachable | L8 | R1 |
 | SN-TEST-181 | Contrast compliance | SN-NFR-007 | Body ≥ 4.5:1 | L8 | R1 |
 | SN-TEST-182 | Responsive 320 px | SN-NFR-008 | No horizontal scroll; readable | L8 | R1 |

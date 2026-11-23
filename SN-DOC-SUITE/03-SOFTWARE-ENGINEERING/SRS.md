@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-SRS-001 |
 | Title | Software Requirements Specification |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
+| Date | 23 November 2026 |
 | Related | SN-PRD-001, SN-SAD-001, SN-DBD-001, SN-API-001, SN-RTM-001 |
 
 ---
@@ -298,7 +298,7 @@ Full schema: [DATABASE-DESIGN](DATABASE-DESIGN.md).
 | SN-NFR-001 | Interaction responsiveness on 3G-class networks | First meaningful paint ≤ 4 s; lesson first frame ≤ 4 s | T |
 | SN-NFR-002 | Server response for catalogue and course pages | p95 ≤ 800 ms server time | T |
 | SN-NFR-003 | Public availability | 99.5% monthly | A |
-| SN-NFR-004 | Launch concurrency | 500 concurrent lesson sessions | T |
+| SN-NFR-004 | Launch concurrency | 500 concurrent lesson sessions without errors; server p95 ≤ 2 000 ms, client p95 ≤ 3 000 ms at 500 in flight | T |
 | SN-NFR-005 | Financial/entitlement durability | RPO ≤ 15 min | T |
 | SN-NFR-006 | Recovery | RTO ≤ 4 h | D |
 | SN-NFR-007 | Accessibility | WCAG 2.1 AA on core flows | I/T |

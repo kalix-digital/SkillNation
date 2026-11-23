@@ -1687,3 +1687,31 @@ Entry template:
 - Docs: SN-QG-001 1.22 (§3.4a new eighth-run subsection, slice-4 closing sentence, §3.8 row and summary clause),
   SN-ADR-REG-001 2.5 (version note, Rollout step 5, Verification live bullet), RESUME-STATE header/§2/§3/§5,
   AI-EXECUTION-ROADMAP P10-1 row, DOCUMENT-REGISTER.
+
+### 2026-11-23 — §3.4's 500-concurrency target approved and the row closed (SN-QG-001 §3.4, SN-NFR-004)
+
+- Authority: SN-QG-001 §3.4 / §3.4a (cont.), SN-NFR-004, SN-TEST-171.
+- Change: none in the application. The Product Owner approved the gate-wording decision the eighth run left open —
+  **no errors; server p95 ≤ 2 000 ms and client p95 ≤ 3 000 ms at 500 lesson reads in flight** — and the ≤ 300 ms
+  payload target stays a single-read figure. §3.4's row is `PASS` on that target; R1's overall §3.8 verdict is still
+  *not passed* on its other rows.
+- Why the row closes on an unchanged run. The eighth run (2026-11-23 07:11:34–07:11:40 UTC, 500 reads in flight with the
+  written `sn_session` + `sn_at` pair) answered **500 `200`, zero `401` / `500` / `429`, zero cookie writes**, with a
+  server-side p95 of **1 431 ms** (28% inside 2 000; p50 699, max 1 617) and a client p95 of **2 274 ms** (24% inside
+  3 000) in 5.8 s. The errors clause was already met; the latency clause was being judged against 300 ms, a number
+  written for one payload read that no run ever met at load. 2 000 ms is derived from the suite's own **≤ 4 s first
+  frame on 3G-fast** row (leaving ~2 s for transfer, hydration and paint), and the ratio to the single-read baseline
+  (≈ 11× against 127.5 ms) is recorded as a reported figure at the owner's instruction, not gated on.
+- Recorded limits, unchanged by the approval: one lesson, one course, one measuring host, five warm pairs carrying 100
+  reads each, one burst; the 1 431 ms is still unattributed and a second measuring location was not reachable from this
+  shell. The ceiling is an engineering-derived burst limit, not a product requirement and not a production SLO.
+- Verified: documentation only. No build, test, migration or deployment was run, and none was needed — no code changed
+  and the evidence is the eighth run already recorded in §3.4a (cont.) and RESUME-STATE §3. Previous QG header read 1.21
+  while the register carried 1.22, so this revision sets both to 1.23 and the drift is noted here rather than silently
+  reconciled.
+- Docs: SN-QG-001 1.23 (§3.4 table row and burst-ceiling note, new §3.4a (cont.) *Gate-wording decision*, §3.8 row
+  `FAIL` → `PASS`, overall-verdict paragraph), SN-PRD-001 1.3 and SN-SRS-001 1.1 (SN-NFR-004), SN-TC-001 1.1
+  (SN-TEST-171), SN-DEC-REG-001 3.1 (SN-DEC-018, summary count, approval record), RESUME-STATE header/§2/§3/§5,
+  AI-EXECUTION-ROADMAP P10-1 row, DOCUMENT-REGISTER.
+- Next: **P10-1 slice A** — the instructor application and review queue, per SN-IAP-001. Its six decisions (D1–D6,
+  §13) still gate slice B only.

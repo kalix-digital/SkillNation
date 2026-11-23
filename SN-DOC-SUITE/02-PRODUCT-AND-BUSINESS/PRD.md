@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-PRD-001 |
 | Title | Product Requirements Document |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner (Kalix Digital Solutions) |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
+| Date | 23 November 2026 |
 | Related | SN-BRD-001, SN-SRS-001, SN-UXDD-001, SN-RDM-001, SN-RTM-001 |
 
 ---
@@ -306,7 +306,7 @@ Four surfaces make up the product:
 | SN-NFR-001 | Lesson start time on a 3G-class connection | Under 4 seconds to first frame for adaptive streams | Test |
 | SN-NFR-002 | Catalogue page server response | p95 under 800 ms at target load | Test |
 | SN-NFR-003 | Availability | 99.5% monthly for public and learner surfaces | Analysis |
-| SN-NFR-004 | Concurrent learners supported at launch | 500 concurrent lesson sessions without degradation | Test |
+| SN-NFR-004 | Concurrent learners supported at launch | 500 concurrent lesson sessions without errors; server p95 ≤ 2 000 ms and client p95 ≤ 3 000 ms at 500 in flight (the ≤ 300 ms payload target applies to a single read) | Test |
 | SN-NFR-005 | Data durability | No loss of financial or entitlement records; RPO ≤ 15 minutes | Analysis + drill |
 | SN-NFR-006 | Recovery time objective | RTO ≤ 4 hours for a database restore | Drill |
 | SN-NFR-007 | Accessibility | WCAG 2.1 AA for core learner flows | Inspection + test |
