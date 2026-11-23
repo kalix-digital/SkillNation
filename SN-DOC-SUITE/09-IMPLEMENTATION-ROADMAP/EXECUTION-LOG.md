@@ -1731,3 +1731,46 @@ Entry template:
   no code changed and no new evidence is claimed. The edited table still has three columns per row.
 - Docs: SN-A11Y-001 0.10 (header version/date/status, §6.6 row), DOCUMENT-REGISTER (SN-A11Y-001 row).
 - Next: **P10-1 slice A** — unchanged, per SN-IAP-001.
+
+### 2026-11-23 — P10-1 slice A: the instructor application write path, and the self-approval hole closed (SN-IAP-001 §5 A, SN-FS-IM-F01/F02/F05/F06/F12/F13)
+
+- Authority: SN-MOD-006 (SN-FS-IM-001) §4, §7, §9, §11; SN-IAP-001 §5 A1–A5 and §10; SN-API-040/041/102/103/015.
+- Change: one migration, `supabase/migrations/20261123120000_instructor_application_workflow.sql`, plus its suite
+  `supabase/tests/instructor_application.sql` wired into `supabase/tests/verify_local.py`. **A1 — the hole from G1/G2.**
+  `applications_self_insert`, `applications_self_update`, `instructor_profiles_self_insert` and
+  `instructor_profiles_self_update` are dropped, `authenticated` loses INSERT and UPDATE on both tables, and the only
+  column-level UPDATE left is `headline, biography, expertise, portfolio_links` under
+  `instructor_profiles_self_edit` (`account_id = auth.uid() and status = 'approved'`). Before this, an applicant could
+  set `state = 'approved'` on their own application — or insert a profile and flip `status` — and
+  `identity.is_public_instructor` would publish it. The staff UPDATE policies are also dropped, because the table
+  privilege that made them reachable is gone and decisions now go through the function (recorded here rather than
+  left as dead policy). **A2 — the write path.** `submit_application` refuses unauthenticated, unverified, suspended
+  and revoked callers and an account with an open application, validates SN-MOD-006 §7's limits (expertise 1–5,
+  biography 80–2000, at most five valid-URL links, identity reference 3–100) with the failing field in the exception
+  DETAIL, enforces the cooling period read from `admin.settings`, and inserts at `max(revision) + 1`;
+  `resubmit_application` advances the open `changes_requested` row, clears `decided_at` and keeps the reviewer note.
+  **A3/A4.** `admin.record_audit` gains a defaulted `p_correlation_id` (so existing call sites are unchanged), and
+  `instructor.reapply_cooling_days = 30` / `instructor.expected_response_days = 5` are seeded with `on conflict do
+  nothing` so a later owner decision is not overwritten. **A5 and the staff path.** `decide_application` (capability,
+  self-decision refused, state machine, reason rules, profile creation/reactivation with a unique slug, audit, notice),
+  `revoke_instructor` (admin only, reason mandatory, courses unpublished, entitlements untouched, course count in the
+  audit row) and `public_profile` (approved profiles only, published-course summaries, distinct learner count), with
+  `queue_notice` writing the in-app record and the email outbox row in the same transaction using the same
+  sha256-of-lowercased-address digest the notification adapter uses.
+- Why revisions advance in place. SN-IAP-001 §5 A2 says a resubmission inserts a new row at `revision = max + 1`, but
+  `uq_applications_open` counts `submitted` and `changes_requested` as open, and `instructor.application_state` has no
+  superseded value, so a second open row cannot be inserted without inventing an enum state. The open row therefore
+  increments in place and decided rows remain as history; this is an implementation reconciliation of the plan, not a
+  new behaviour, and slice B's status endpoint must read revisions accordingly. Recorded as a follow-up rather than
+  edited into SN-IAP-001, which still needs the owner's D1–D6 answers.
+- Verified: `SN_PGDATA=/tmp/pgdata-p101g /tmp/pgvenv/bin/python supabase/tests/verify_local.py` **exit 0** — every
+  migration including the new one, then `rls_smoke.sql`, `instructor_application.sql` and `lesson_read_rpc.sql`. The new
+  suite covers validation by field, submission and acknowledgement, the one-open-application rule, the four escalation
+  refusals, unverified refusal, cooling period then reapplication at revision 2, reason limits, `request_changes` with
+  its correlation ID, the decided-application refusal, resubmission, approval with `approved_by` and the public profile,
+  self-decision, and revocation with its course count and retained entitlements. `npx tsc --noEmit` **exit 0**
+  (nothing outside SQL changed). **Not run:** the unit suite and `npm run build` (no application code changed), and no
+  hosted migration — the deployment database is unchanged.
+- Docs: AI-EXECUTION-ROADMAP P10-1 row, this log, RESUME-STATE header/§2/§3.
+- Next: **P10-1 slice B** — the `modules/instructor` module and `POST/GET /api/v1/instructor/applications` — after the
+  owner confirms D1–D3, and with the hosted migration applied first.
