@@ -1932,3 +1932,41 @@ Entry template:
 - Docs: AI-EXECUTION-ROADMAP P10-1 row, this log, RESUME-STATE header/§2/§3/§5.
 - Next: **P10-1 slice F** — the G1/G2 escalation regressions in `rls_smoke.sql` and the state-machine unit tests;
   then slice G closes the roadmap row.
+
+### 2026-11-23 — P10-1 slice F: the escalation regressions and the state-machine tests (SN-IAP-001 §5 F)
+
+- `supabase/tests/rls_smoke.sql` gains a section of its own for G1/G2. It seeds the row the old
+  `applications_self_update` policy made reachable (account 1, revision 1, `changes_requested`) and a pending
+  profile for a fresh account 12, then acts as each owner:
+  - four application writes are refused with `42501` — `state = 'approved'`, the reviewer plus decision reason,
+    a submitted revision and its payload, and an insert that carries an approved state;
+  - a profile insert and a profile promotion (`status`, `approved_at`, `approved_by`) are refused with `42501`;
+  - a **granted** presentation column changes 0 rows on the pending profile, so the `instructor_profiles_self_edit`
+    row policy refuses it independently of the column grant;
+  - the approved owner (account 2) is refused on `status`/`revoked_at`/`revocation_reason` and on
+    `approved_at`/`approved_by`, while a `headline` edit still changes 1 row — F08's presentation fields survive
+    the lockdown;
+  - the seeded rows are read back unchanged, and `identity.is_public_instructor` is false for the pending profile
+    and true for the approved one, so the escalation could not have published anything.
+  Account 3 is deliberately untouched: `instructor_application.sql` approves it next, and a leftover profile would
+  change that suite's story.
+- `tests/unit/instructor/state-machine.test.ts` adds 23 cases through the four use cases with the port injected.
+  The machine is `submitted → approved | rejected | changes_requested`, `changes_requested → submitted (n+1)` and
+  `approved → revoked`, so the cases are: a first submission at revision 1 and a resubmission at revision n+1;
+  seven submission refusals (second open application, already an instructor with its profile slug, cooling period
+  with its reapply instant, revoked, suspended, unverified, unauthenticated); each of the three decisions recording
+  its resulting state and passing the decision through; a second decision and a `changes_requested` row both
+  answering `invalid_state` until the applicant resubmits; a moderator's self-decision refused; revocation
+  answering the unlisted-course count with an approved profile and `invalid_state` without one; the status use case
+  reporting each of the four states with its `reapplyAfter` and `profileSlug`; and revision history returned newest
+  first, which is what F04 reads.
+- Verified: `npm run db:verify` (`SN_PGDATA=/tmp/pgdata-p101f /tmp/pgvenv/bin/python supabase/tests/verify_local.py`)
+  **exit 0** — 25 migrations, then `rls_smoke.sql` with the new section, `instructor_application.sql` and
+  `lesson_read_rpc.sql`; `npx tsc --noEmit` **exit 0**; `npm run lint` **exit 0** (0 errors, the same 7 warnings);
+  `npx vitest run --coverage` **exit 0** at **25 files / 371 tests**. **Not run:** `npm run build` — nothing under
+  `app/`, `lib/` or `modules/` changed, so the route table would be identical to slice E's; no browser exists in
+  this shell; and the regressions were not run against the hosted database, which the slice A application read
+  back as carrying the same migration.
+- Docs: AI-EXECUTION-ROADMAP P10-1 row, this log, RESUME-STATE header/§2/§3.
+- Next: **P10-1 slice G** — the roadmap row moves to `DONE` with the commit SHAs and an evidence paragraph, and
+  RESUME-STATE takes the R2 position with P10-2 next.

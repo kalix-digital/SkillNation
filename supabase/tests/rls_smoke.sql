@@ -834,4 +834,148 @@ where id = '00000000-0000-0000-0000-000000000008';
 update catalogue.courses set lifecycle_state = 'published'
 where id = '00000000-0000-0000-0000-0000000000c5';
 
+-- ---------------------- instructor escalation: G1/G2 (SN-IAP-001 s4, migration 20261123120000)
+-- The definer functions are the only writers of instructor state. `authenticated` holds no
+-- INSERT/UPDATE on `instructor.applications`, and on `instructor.instructor_profiles` only a
+-- column-level UPDATE on the four presentation fields while the row is approved. These two
+-- regressions keep the self-approval hole closed (G1, G2) now that the old per-account policies
+-- and table grants are gone.
+
+-- G1's starting point: an applicant with a revision waiting for changes. Without the fix this is
+-- the row the old `applications_self_update` policy let them rewrite, so it is seeded as history
+-- and every write below must be refused.
+insert into instructor.applications (id, account_id, revision, payload, state)
+values ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-000000000001', 1,
+        '{"expertise":["Project management"]}'::jsonb, 'changes_requested');
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+
+do $$
+begin
+  begin
+    update instructor.applications set state = 'approved'
+    where id = '00000000-0000-0000-0000-0000000000f1';
+    raise exception 'ASSERT FAILED: an applicant could approve their own application';
+  exception when insufficient_privilege then
+    null;
+  end;
+  begin
+    update instructor.applications set reviewer_id = auth.uid(),
+                                       decision_reason = 'Approved by the applicant'
+    where id = '00000000-0000-0000-0000-0000000000f1';
+    raise exception 'ASSERT FAILED: an applicant could write their own reviewer and reason';
+  exception when insufficient_privilege then
+    null;
+  end;
+  begin
+    update instructor.applications set revision = 99, payload = '{}'::jsonb
+    where id = '00000000-0000-0000-0000-0000000000f1';
+    raise exception 'ASSERT FAILED: an applicant could rewrite a submitted revision';
+  exception when insufficient_privilege then
+    null;
+  end;
+  begin
+    insert into instructor.applications (account_id, payload, state, reviewer_id, decision_reason)
+    values (auth.uid(), '{}'::jsonb, 'approved', auth.uid(), 'Self-approved at insert');
+    raise exception 'ASSERT FAILED: an applicant could insert an approved application';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+
+select public.assert_true(
+  (select state::text from instructor.applications
+    where id = '00000000-0000-0000-0000-0000000000f1') = 'changes_requested',
+  'the refused writes left the applicant application untouched');
+
+-- G2: no profile may be created or promoted by the account that owns it. Account 12 is a fresh
+-- applicant with no profile; account 2 owns an approved one, which is the row G2's flip would
+-- have targeted. (Account 3 is left alone: `instructor_application.sql` approves it next.)
+reset role;
+insert into auth.users (id, email)
+values ('00000000-0000-0000-0000-00000000000c', 'pending-applicant@example.test');
+insert into instructor.instructor_profiles (account_id, slug, status)
+values ('00000000-0000-0000-0000-00000000000c', 'pending-applicant', 'pending');
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+
+do $$
+begin
+  begin
+    insert into instructor.instructor_profiles (account_id, slug, status, approved_at, approved_by)
+    values (auth.uid(), 'stranger-self-approved', 'approved', now(), auth.uid());
+    raise exception 'ASSERT FAILED: an applicant could insert an approved profile';
+  exception when insufficient_privilege then
+    null;
+  end;
+  begin
+    update instructor.instructor_profiles
+       set status = 'approved', approved_at = now(), approved_by = auth.uid()
+     where account_id = auth.uid();
+    raise exception 'ASSERT FAILED: an applicant could approve their own profile';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+
+-- A granted column is still refused while the row is not approved: the grant is column-level, the
+-- policy is row-level, and both must hold (G2's second half).
+with changed as (
+  update instructor.instructor_profiles set biography = 'Self-written biography'
+  where account_id = auth.uid()
+  returning 1
+)
+select public.assert_true(
+  (select count(*) from changed) = 0,
+  'a pending profile is not editable by its applicant');
+
+select public.assert_true(
+  (select status::text from instructor.instructor_profiles
+    where account_id = '00000000-0000-0000-0000-00000000000c') = 'pending',
+  'the applicant profile is still pending');
+
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+
+do $$
+begin
+  begin
+    update instructor.instructor_profiles
+       set status = 'revoked', revoked_at = now(), revocation_reason = 'Self-revoked'
+     where account_id = auth.uid();
+    raise exception 'ASSERT FAILED: an instructor could revoke their own status';
+  exception when insufficient_privilege then
+    null;
+  end;
+  begin
+    update instructor.instructor_profiles set approved_by = auth.uid(), approved_at = now()
+    where account_id = auth.uid();
+    raise exception 'ASSERT FAILED: an instructor could rewrite their own approval';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+
+-- The presentation fields F08 names stay editable for an approved instructor.
+with changed as (
+  update instructor.instructor_profiles set headline = 'Approved instructor headline'
+  where account_id = auth.uid()
+  returning 1
+)
+select public.assert_true(
+  (select count(*) from changed) = 1,
+  'an approved instructor can still edit their presentation fields');
+
+reset role;
+
+select public.assert_true(
+  identity.is_public_instructor('00000000-0000-0000-0000-00000000000c') is false,
+  'a pending profile is not published');
+select public.assert_true(
+  identity.is_public_instructor('00000000-0000-0000-0000-000000000002'),
+  'an approved profile is published');
+
 select 'RLS smoke test passed' as result;
