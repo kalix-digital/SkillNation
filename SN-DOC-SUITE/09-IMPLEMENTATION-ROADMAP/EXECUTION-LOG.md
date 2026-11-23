@@ -1970,3 +1970,25 @@ Entry template:
 - Docs: AI-EXECUTION-ROADMAP P10-1 row, this log, RESUME-STATE header/§2/§3.
 - Next: **P10-1 slice G** — the roadmap row moves to `DONE` with the commit SHAs and an evidence paragraph, and
   RESUME-STATE takes the R2 position with P10-2 next.
+
+### 2026-11-23 — P10-1 slice G: the roadmap closure and the R2 handoff (SN-IAP-001 §5 G)
+
+- P10-1's roadmap row now reads `DONE`. It carries the six commit SHAs — `bcba682` (schema hardening and the write
+  path), `d9e10f0` (the module and its applicant endpoints), `47f6da9` (the staff queue, decisions and revocation),
+  `173b063` (the five notification templates), `45035dd` (the five surfaces) and `c108294` (the escalation
+  regressions and the state-machine tests) — with the evidence paragraph the row now carries, so the step's "verified
+  user applies, receives a decision" is met by recorded runs rather than by assertion.
+- `RESUME-STATE.md` takes the R2 position: the P10-1 state paragraph is `DONE`, §2 gains the step as a completed row,
+  a new R2 paragraph names **P10-2** as the next row while recording that it still reads `DEFERRED-R2`, and §3 gains
+  this closure with its "no command was run" note.
+- Verified: documentation only — no code, migration, test, build or deployment changed, so the evidence is the slice
+  A–F runs already recorded (25 migrations and the three SQL suites under `npm run db:verify`; `npx tsc --noEmit`;
+  `npm run lint` 0 errors and the same 7 warnings; `npm run build` at slice E; `npx vitest run --coverage` at 25 files
+  / 371 tests). **Not done:** no browser exists in this shell, so none of the five surfaces has been seen rendered,
+  and nothing was pushed — `45035dd`, `c108294` and this commit are local until push is authorised.
+- Notes: four Product Owner decisions stay open and are named, not invented — D4 (submission rate limit), D5 (public
+  learner count), D6 (rejected-profile lifecycle) and D8 (whether the agreement consent is persisted at all, since
+  SN-API-040 has no field for it). The revision-history wording in SN-IAP-001 §5 A2 stays reconciled here rather than
+  edited.
+- Next: **P10-2** — the instructor dashboard scoped to ownership (SN-MOD-007). The roadmap marks it `DEFERRED-R2`, so
+  starting it needs the owner's instruction; R1's gate rows are untouched by this step.
