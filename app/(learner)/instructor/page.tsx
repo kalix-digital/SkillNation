@@ -1,9 +1,19 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { InstructorOverview } from '@/components/instructor/overview';
 import { getPageActor } from '@/lib/auth/page-actor';
-import { getMyApplication, type ApplicationState } from '@/modules/instructor';
+import {
+  getMyAnalytics,
+  getMyApplication,
+  getOwnedCourses,
+  type ApplicationState,
+} from '@/modules/instructor';
 
-/** Application status (SN-FS-IM-F03, SN-UIS-001 §7). The instructor dashboard itself is P10-2. */
+/**
+ * Application status (SN-FS-IM-F03) for an applicant, and the instructor overview (SN-FS-IM-F09,
+ * P10-2) for an approved account. The status page stays as it was, so an applicant or a revoked
+ * instructor keeps the answer P10-1 gave them.
+ */
 export const dynamic = 'force-dynamic';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -27,6 +37,26 @@ export default async function InstructorStatusPage({ searchParams }: { searchPar
 
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/instructor');
+
+  if (actor.instructorStatus === 'approved') {
+    const [analytics, courses] = await Promise.all([
+      getMyAnalytics(actor.id),
+      getOwnedCourses(actor.id),
+    ]);
+
+    return (
+      <InstructorOverview
+        displayName={actor.displayName}
+        analytics={
+          analytics.ok
+            ? analytics.value
+            : { courses: 0, published: 0, learners: 0, completions: 0, averagePercent: 0 }
+        }
+        courses={courses.ok ? courses.value : []}
+        unavailable={!analytics.ok || !courses.ok}
+      />
+    );
+  }
 
   const mine = await getMyApplication(actor.id);
   const status = mine.ok ? mine.value : null;

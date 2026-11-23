@@ -29,10 +29,10 @@ export function LearnerShell({ actor, children }: { actor: Actor; children: Reac
           </Link>
         </div>
         <div className="hidden flex-1 lg:flex lg:flex-col">
-          <LearnerSidebarNav />
+          <LearnerSidebarNav instructor={actor.instructorStatus === 'approved'} />
         </div>
         <div className="flex flex-1 flex-col lg:hidden">
-          <LearnerSidebarNav compact />
+          <LearnerSidebarNav compact instructor={actor.instructorStatus === 'approved'} />
         </div>
       </aside>
 

@@ -16,6 +16,14 @@ const NAV: NavItem[] = [
   { href: '/profile', label: 'Profile', icon: 'profile' },
 ];
 
+/** SN-UIS-001 §2.3: Overview, Courses and Students for an approved instructor. Earnings and
+ * Withdrawals are R3 and are not rendered, and "Switch to learning" sits on the overview itself. */
+const INSTRUCTOR_NAV: NavItem[] = [
+  { href: '/instructor', label: 'Overview', icon: 'dashboard' },
+  { href: '/instructor/courses', label: 'Courses', icon: 'learning' },
+  { href: '/instructor/students', label: 'Students', icon: 'explore' },
+];
+
 const BOTTOM_NAV: NavItem[] = [
   { href: '/dashboard', label: 'Home', icon: 'dashboard' },
   { href: '/dashboard', label: 'My Learning', icon: 'learning' },
@@ -55,6 +63,8 @@ function Icon({ name }: { name: NavItem['icon'] }) {
 }
 
 function activeFor(pathname: string, item: NavItem): boolean {
+  // The overview must not stay lit on /instructor/courses and /instructor/students.
+  if (item.href === '/instructor') return pathname === '/instructor';
   if (item.label === 'My Learning') return pathname.startsWith('/learn');
   if (item.label === 'Explore') return pathname.startsWith('/courses');
   if (item.href === '/dashboard' && item.label === 'Dashboard') {
@@ -63,15 +73,22 @@ function activeFor(pathname: string, item: NavItem): boolean {
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
-export function LearnerSidebarNav({ compact = false }: { compact?: boolean }) {
+export function LearnerSidebarNav({
+  compact = false,
+  instructor = false,
+}: {
+  compact?: boolean;
+  instructor?: boolean;
+}) {
   const pathname = usePathname() || '';
+  const items = instructor ? [...INSTRUCTOR_NAV, ...NAV] : NAV;
   return (
-    <nav aria-label="Learner" className="mt-2 flex flex-1 flex-col gap-1 px-2">
-      {NAV.map((item) => {
+    <nav aria-label={instructor ? 'Instructor' : 'Learner'} className="mt-2 flex flex-1 flex-col gap-1 px-2">
+      {items.map((item) => {
         const active = activeFor(pathname, item);
         return (
           <Link
-            key={`${item.label}-${item.href}-${item.icon}`}
+            key={`${item.label}-${item.href}`}
             href={item.href}
             aria-current={active ? 'page' : undefined}
             title={compact ? item.label : undefined}

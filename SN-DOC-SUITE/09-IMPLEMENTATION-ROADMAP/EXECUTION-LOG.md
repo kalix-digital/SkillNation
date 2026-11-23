@@ -2067,3 +2067,29 @@ Entry template:
 - Docs: AI-EXECUTION-ROADMAP P10-2 row, this log, RESUME-STATE header/§2/§3.
 - Next: **P10-2 slice D** — `/instructor` overview, `/instructor/courses`, `/instructor/students` and the instructor
   navigation.
+
+### 2026-11-23 — P10-2 slice D: the three instructor surfaces (SN-IAD-001 §5 D)
+
+- `/instructor` branches on `actor.instructorStatus`. An approved instructor now gets the overview
+  (`components/instructor/overview.tsx`): four tiles (courses, published, learners, completions), the average-progress
+  bar and the owned-course table with a public listing link only while a course is published. Everyone else keeps the
+  P10-1 application status page byte for byte, so an applicant or a revoked instructor sees what they saw before, and
+  the "Switch to learning" link ties the instructor view back to `/dashboard`.
+- `/instructor/courses` reads SN-API-042's use case server-side and renders lifecycle, moderation, lessons, learners,
+  completions and average progress. It is deliberately read-only: editing is P10-3 and submission is P10-5, and a
+  disabled control would promise behaviour that does not exist.
+- `/instructor/students` renders the F10 list — display name, course, progress, enrolment and completion — with a
+  per-course filter. The page resolves the requested course against the instructor's own list before the read, so an id
+  that is not theirs behaves like no filter rather than being echoed back; the database's ownership filter remains the
+  authority either way. There is no email, phone or lesson-level history in the projection.
+- `components/shells/learner-nav.tsx` gains Overview/Courses/Students for an approved instructor (SN-UIS-001 §2.3), with
+  the overview lit only on `/instructor` and the shell passing `instructorStatus` through. Earnings and Withdrawals stay
+  unrendered because those screens are R3.
+- Verified: `npx tsc --noEmit` **exit 0**; `npm run lint` **exit 0** (0 errors, the same 7 warnings); `npm run build`
+  **exit 0** with `/instructor`, `/instructor/courses` and `/instructor/students` plus `/api/v1/instructor/courses` and
+  `/api/v1/instructor/analytics` in the route table. **Not run:** no browser exists in this shell, so no surface was
+  seen rendered and the filter form and progress bars are the shared markup contract rather than an observation; the
+  pages were not opened against the hosted database.
+- Docs: AI-EXECUTION-ROADMAP P10-2 row, this log, RESUME-STATE header/§2/§3.
+- Next: **P10-2 slice E** — the evidence closure: roadmap `DONE`, the commit SHAs, this step's paragraph and the P10-3
+  handoff.
