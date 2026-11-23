@@ -1774,3 +1774,46 @@ Entry template:
 - Docs: AI-EXECUTION-ROADMAP P10-1 row, this log, RESUME-STATE header/§2/§3.
 - Next: **P10-1 slice B** — the `modules/instructor` module and `POST/GET /api/v1/instructor/applications` — after the
   owner confirms D1–D3, and with the hosted migration applied first.
+
+### 2026-11-23 — P10-1 slice B: the instructor application module and the applicant endpoints
+
+- Authority: SN-MOD-006 (SN-FS-IM-001) §4 (F01–F03, F13), §6.1, §7; SN-IAP-001 §5 B and §6; SN-API-040/041.
+- Hosted migration first, as the plan requires. Applied `20261123120000_instructor_application_workflow.sql` to
+  project `acfeorsescznlduojrxb` through the Management API's query endpoint (no `DATABASE_URL` exists in this
+  shell), as one `begin; … insert into supabase_migrations.schema_migrations …; commit;` batch, then read the
+  result back from the database: `applications.decided_at` present, the four permissive self policies **4 → 0**,
+  seven workflow functions present, the two settings rows present, and the version count **24 → 25** with a clean
+  `diff` against the 25 migration files on disk. `admin.record_audit` now has both the five- and six-argument
+  overloads, and `authenticated` holds no table-level INSERT/UPDATE on either instructor table — only the
+  column-level UPDATE on `headline, biography, expertise, portfolio_links`. The untracked helper
+  `artifacts/apply-instructor-migration-api.mjs` performs that apply and its post-conditions; the earlier Postgres
+  variant stays for anyone with a connection string.
+- Change: `modules/instructor` in the house shape — `domain/application.ts` (types only, so the declarative-domain
+  guard still holds), `ports/instructor-repository.ts`, `adapters/postgres-instructor-repository.ts`,
+  `application/validate-application.ts`, `application/apply.ts`, `application/status.ts` and `index.ts` — plus
+  `app/api/v1/instructor/applications/route.ts` (POST, SN-API-040) and
+  `app/api/v1/instructor/applications/me/route.ts` (GET, SN-API-041). `lib/http/response.ts` gains four narrow
+  codes (`application_open`, `already_instructor`, `instructor_revoked`, `cooling_period`), each a 403/409 the
+  client can act on, in the same way `entitlement_required` narrows 403.
+- One endpoint, two writes. The adapter reads the account's open row and calls `submit_application` when there is
+  none and `resubmit_application` when a `changes_requested` row is waiting, so F02's "the open row is the only
+  thing an applicant changes" is enforced in one place and SN-API-040 needs no second route. The Postgres functions
+  raise their refusals as SQLSTATE + message, so the adapter maps them back into cases — including the field name
+  from the exception DETAIL — and no use case parses prose.
+- Why the TypeScript validator repeats the SQL. §7's limits are checked twice on purpose: the body is answered with
+  field names without a round trip, and `validate_application` remains the authority, so a client that skips the
+  route cannot bypass the rules. The two copies are written to agree (trim before measuring, the same link pattern,
+  the same 80–2000 / 1–5 / 3–100 bounds).
+- Verified: `npx tsc --noEmit` **exit 0**; `npx vitest run --coverage` **exit 0** — the whole suite, with
+  `tests/unit/instructor/apply.test.ts` (24 cases: every payload limit by field, the omitted-link default, each
+  refusal mapping, the profile slug on `already_instructor`, the reapply instant on `cooling_period`, and the
+  injected-repository check) and `tests/unit/instructor/status.test.ts` (3 cases). The new application modules report
+  100% lines/statements/functions. Every statement the adapter sends was also run against the hosted schema through
+  the Management API and answered: the three read shapes returned their rows (`expected_days` 5, `cooling_days` 30),
+  and both RPCs, called without a session, raised `42501 unauthenticated` — which is the case the adapter maps to
+  `401`. `npm run lint` **exit 0** (0 errors, the same 7 pre-existing warnings) and `npm run build` **exit 0**, with
+  both new routes in the route table. **Not run:** `npm run db:verify` (no SQL changed in this slice), and nothing
+  was exercised in a browser — no `/instructor` surface exists until slice E, so the endpoints have no caller yet.
+- Docs: AI-EXECUTION-ROADMAP P10-1 row, this log, RESUME-STATE header/§2/§3.
+- Next: **P10-1 slice C** — the review queue, the decision endpoint and revocation, with server actions mirroring
+  them for `/admin/instructors` — once D4–D6 are recorded; slice D's five templates follow.

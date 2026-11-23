@@ -21,7 +21,13 @@ export type ApiErrorCode =
   | 'lesson_not_found'
   | 'account_inactive'
   // PRD US-02 / SN-MOD-002 s2: protected actions need a verified address.
-  | 'email_verification_required';
+  | 'email_verification_required'
+  // Instructor applications (SN-API-001 s2.1 family, SN-API-040/041): each narrows 403/409 the way
+  // `entitlement_required` does, so the client can act on the code rather than the prose.
+  | 'application_open'
+  | 'already_instructor'
+  | 'instructor_revoked'
+  | 'cooling_period';
 
 export function ok<T>(data: T, page?: PageInfo, init?: ResponseInit): Response {
   const body = page ? { data, page } : { data };
