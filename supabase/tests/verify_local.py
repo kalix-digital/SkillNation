@@ -33,6 +33,8 @@ files.append("supabase/tests/instructor_application.sql")
 files.append("supabase/tests/instructor_dashboard.sql")
 # The instructor authoring suite builds on the dashboard fixtures (accounts 2, 14, 15).
 files.append("supabase/tests/instructor_authoring.sql")
+# The media upload suite reuses the same approved, revoked and applicant accounts.
+files.append("supabase/tests/media_upload_pipeline.sql")
 # The PostgREST read path reuses rls_smoke's fixtures, so it runs after them.
 files.append("supabase/tests/lesson_read_rpc.sql")
 
