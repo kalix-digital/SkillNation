@@ -181,7 +181,7 @@ with its reason; signed images in the lesson payload on both read paths; a 900-s
 behind the entitlement check; the instructor upload control; and F06's resource name, size and access rule.
 
 Carried forward, and named rather than hidden: the `course-media` bucket does not exist yet (owner action, §8);
-none of the four pending migrations is on the hosted database; no surface was opened in a browser, so the upload
+all four pending migrations are on the hosted database (applied 2026-11-24, 29 = 29); no surface was opened in a browser, so the upload
 stages and the download button are the markup contract rather than an observation; thumbnails still use an https
 link (D5); and the `LESSON_READ_PATH=postgrest` prototype reports a null resource size until its RPC is replaced
 (§8).
@@ -196,7 +196,7 @@ link (D5); and the `LESSON_READ_PATH=postgrest` prototype reports a null resourc
 | `MEDIA_BUCKET` | Optional override; defaults to `course-media` |
 | `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Already documented in SN-SDD-001 §16 and used by the deployment |
 | Bucket size limit | Must be ≥ 200 MB (the largest §7 resource), or the provider refuses the PUT before our rules can |
-| `20261124140000_media_upload_pipeline.sql` on the hosted database | **Not applied.** Awaiting authorisation like the two earlier migrations |
+| `20261124140000_media_upload_pipeline.sql` on the hosted database | **Applied 2026-11-24**, with the three earlier pending migrations (see §9); read back as `media` schema, two enums, `media.assets` with RLS and no policies, five functions and `authenticated` execute on the four entrypoints |
 | Browser check | **Not possible in the cloud shell.** No surface is rendered here |
 | Stateless lesson read | `public.lesson_read` was shaped in `20261121120000` and does not expose `resource_size_bytes`, so on the `LESSON_READ_PATH=postgrest` prototype a resource's size reads null. The pg path and the payload expose it. Replacing that function is a follow-up migration, not a change to this step's scope |
 | Resource access rule | F06's "access rule" is the course's entitlement: a resource is downloadable by an entitled learner only (SN-FS-CM-001 §8). There is no per-resource rule in the schema and none is invented here |

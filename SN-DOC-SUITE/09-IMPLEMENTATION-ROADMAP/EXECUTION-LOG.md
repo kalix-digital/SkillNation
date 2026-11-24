@@ -2387,3 +2387,36 @@ Entry template:
   `LESSON_READ_PATH=postgrest` prototype reports a null resource size until `public.lesson_read` is replaced.
 - Verified: documentation only — no code, migration, test or deployment changed in this slice.
 - Next: **P10-5** — course submission and moderation (SN-FS-CM-F13/F14/F18, SN-API-049), still `DEFERRED-R2`.
+
+### 2026-11-24 — The four pending migrations applied to the hosted database (P10-2, P10-3, P10-4 closure)
+
+- Commit: this entry's commit (documentation only).
+- Change: nothing in the application. `20261123140000_instructor_dashboard.sql`,
+  `20261124120000_instructor_authoring.sql`, `20261124140000_media_upload_pipeline.sql` and
+  `20261124150000_lesson_resource_size.sql` — in the local harness since P10-2, P10-3 and P10-4 — are now on the
+  hosted project `acfeorsescznlduojrxb`, each as one `begin; … commit;` batch with its
+  `supabase_migrations.schema_migrations` row, sent through the Management API's query endpoint because this shell
+  has no `DATABASE_URL`. The migration lists now match: **29 on disk, 29 hosted**, no missing and no extra version.
+- Read back from the database rather than trusted from the script: `media` exists with `asset_kind`
+  (`image|resource`) and `asset_status` (`pending|ready|rejected`); `media.assets` carries RLS **on** with **zero
+  policies**, which is the closed table the functions are meant to be the only door to; five functions exist and
+  the entrypoints are `request_asset(text,text,text,bigint)`, `confirm_asset(uuid,bigint,text)` and
+  `ready_asset_path(uuid)`; `authenticated` holds execute on those plus `media.asset`, and **not** on
+  `media.require_author`; `catalogue.lessons` now has `image_asset_id`, `resource_asset_id` and
+  `resource_size_bytes`, all nullable, so no existing lesson row is invalidated; the four instructor-dashboard
+  functions, `identity.can_author_course` and `admin.record_course_audit` exist and are executable by
+  `authenticated`; and `public.lesson_read` is still `SECURITY DEFINER`, so the read path P9-5 measured is intact.
+- **One thing observed and not fixed here:** `anon` also holds execute on the media functions at the grant level,
+  because the migration grants rather than revokes it. That is not reachable as a hole — every one of them calls
+  `media.require_author()` first, which resolves `auth.uid()` and raises `42501` for an anonymous caller, the case
+  `supabase/tests/media_upload_pipeline.sql` proves — but it is narrower to revoke, and that is a follow-up
+  decision for the owner rather than an edit made here.
+- Verified: `artifacts/apply-migrations-api.mjs --check` (25 hosted / 29 disk, the four expected gaps) then
+  `--apply` (four migrations, each recorded and each post-condition true, final parity 29 = 29), and
+  `artifacts/verify-hosted-migrations.mjs` as the independent read-back above. Both are untracked helpers under
+  `artifacts/`, and neither prints a credential. **Not run:** `npm run db:verify` against the hosted project (the
+  local harness carries the same four migrations and passes), and no build or test — no application code changed.
+- **Still open:** the private `course-media` bucket does not exist, and its size limit must be at least 200 MB
+  (SN-UPL-001 §8), so the deployed application can create an intent and reach a signed path only once that bucket
+  is created. Creating it is an owner action.
+- Next: **P10-5** — course submission and moderation (SN-FS-CM-F13/F14/F18, SN-API-049), still `DEFERRED-R2`.
