@@ -59,7 +59,7 @@ SN-FS-CM-001 is what this step implements; F05/F06 (uploads) are P10-4, F13 (sub
 | `catalogue.courses.owner_type/owner_account_id`, chapters, lessons | `20261116090004_catalogue.sql` | Present |
 | `courses_instructor_insert` — instructor insert must be own account, draft, approved profile | `20261116090007_rls.sql` | Present; already the create gate |
 | `courses_author_update`, `chapters_author_write`, `lessons_author_write` via `identity.can_author_course` | RLS | Present; ownership enforcement needs no new policy |
-| `identity.can_author_course` — staff (admin/course_manager) or the owning account | RLS | Present; **does not test approval status**, so the route/use case must |
+| `identity.can_author_course` — staff (admin/course_manager) or the owning account | RLS | Present; **did not test approval status**, so a revoked instructor kept the write path — tightened in slice B |
 | `modules/authoring` — domain, port, Postgres adapter, use cases, 33 unit tests | `modules/authoring/**` | Present from P6; platform-only create, and the metadata/curriculum use cases this step reuses |
 | `admin.record_audit(...)` | `20261116150000`, `20261123120000` | Present but **staff-only**, so an instructor write would raise `42501` |
 | `/admin/courses/[courseId]` editor and its actions | `app/admin/**` | Present; the markup and use cases the instructor editor follows |
@@ -80,6 +80,12 @@ transaction. A new `security definer` function, `admin.record_course_audit(p_act
 p_target_id, p_course, p_before, p_after)`, takes the actor from `auth.uid()`, requires
 `identity.can_author_course(p_course)` — the same helper the write policies use — and inserts the entry.
 Staff keep it too, because `can_author_course` includes admin and course_manager.
+
+**4.1a Revocation.** `identity.can_author_course` tested ownership alone, so a revoked instructor whose
+course still carried their account id could keep editing it. It now requires an `approved` instructor
+profile for the owner path (staff unchanged), which is SN-FS-IM-F12's revocation applied where the write
+policies read it. The route gate in slice C still answers `403 instructor_not_approved` rather than a
+silent zero-row update.
 
 **4.2 A cross-owner write that would otherwise report success.** The adapter's `loadState` reads the course
 under RLS. Another instructor's *published* course is readable (`can_view_course` allows published+approved),
@@ -159,7 +165,7 @@ this plan moves to `Delivered`.
 | D5 | What autosaves | Course metadata and lesson content | F11 says "autosave drafts". Chapter titles, reorder and deletion stay explicit, because they are structural and move the publication review boundary (F18) |
 | D6 | Save-state contract | Debounced PATCH, `aria-live` text, and a stated failure with retry on the next edit | F11 requires a *visible* save state; silence would be a hidden failure |
 | D7 | Deletion endpoints | None; deletion is a server action | SN-API-001 lists 043…048 only. The admin console already deletes through actions, so the instructor editor follows the same pattern rather than inventing a DELETE contract |
-| D8 | Can a revoked instructor still author? | No — `403 instructor_not_approved` on every route and page | `can_author_course` tests ownership, not status; SN-FS-IM-F12 revokes the authoring capability, and the route is where the capability is read |
+| D8 | Can a revoked instructor still author? | No — `403 instructor_not_approved` on every route and page, and `can_author_course` now requires an approved profile | SN-FS-IM-F12 revokes the authoring capability; enforcing it in the helper means the write policies agree with the route, so neither layer alone is trusted |
 | D9 | Audit trail | One `admin.record_course_audit` per write, actor from `auth.uid()` | SN-BR-701 requires an entry and the staff function refuses instructors; the scoped function reuses the same `can_author_course` helper as the policies |
 | D10 | Editing a published course | Metadata editable, curriculum frozen | The existing lifecycle guards are SN-FS-CM §6's; the instructor surface keeps them rather than widening them |
 

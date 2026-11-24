@@ -31,6 +31,8 @@ files.append("supabase/tests/rls_smoke.sql")
 files.append("supabase/tests/instructor_application.sql")
 # The dashboard ownership suite builds on both, adding its own second instructor.
 files.append("supabase/tests/instructor_dashboard.sql")
+# The instructor authoring suite builds on the dashboard fixtures (accounts 2, 14, 15).
+files.append("supabase/tests/instructor_authoring.sql")
 # The PostgREST read path reuses rls_smoke's fixtures, so it runs after them.
 files.append("supabase/tests/lesson_read_rpc.sql")
 

@@ -2137,3 +2137,28 @@ Entry template:
   **Not done:** nothing is implemented yet, no surface has been opened in a browser, and nothing was pushed beyond
   `main` at `6c3b89d`.
 - Next: **P10-3 slice B** — the course-scoped audit function, the ownership guard and `supabase/tests/instructor_authoring.sql`.
+
+### 2026-11-24 — P10-3 slice B: the course-scoped audit function and a tighter authoring helper (SN-ICA-001 §5 B)
+
+- `supabase/migrations/20261124120000_instructor_authoring.sql` adds `admin.record_course_audit(action,
+  target_type, target_id, course, before, after)`. It takes the actor from `auth.uid()`, requires
+  `identity.can_author_course(p_course)` — the helper the write policies already use — and writes the
+  `admin.audit_log` row, so an instructor's write can be audited inside the same transaction; the staff
+  `record_audit` refuses every non-staff actor and would otherwise abort it. Execute is granted to
+  `authenticated` only.
+- The same migration replaces `identity.can_author_course` so the owner path requires an `approved`
+  instructor profile, not ownership alone. A revoked instructor kept the chapter/lesson/course write
+  policies; SN-FS-IM-F12's revocation now reaches them. The staff path (admin, course_manager) is unchanged.
+- `supabase/tests/instructor_authoring.sql` is wired into `verify_local.py` and reuses the dashboard fixtures.
+  It proves: an approved instructor creates an instructor-owned draft; platform, foreign-owner and pending
+  inserts are refused with `42501`; the owner updates their own draft and adds a chapter; another instructor's
+  course is not authorable and a chapter or lesson insert there raises `42501`; `record_course_audit` records
+  two entries naming `auth.uid()` as the actor and refuses a foreign course; a revoked instructor still reads
+  their course but changes 0 rows and cannot record an entry; a learner cannot call the function; an admin
+  keeps the authoring path; and `anon` holds no execute grant.
+- Verified: `SN_PGDATA=/tmp/pgdata-p103b /tmp/pgvenv/bin/python supabase/tests/verify_local.py` **exit 0** —
+  27 migrations and five SQL suites (`rls_smoke`, `instructor_application`, `instructor_dashboard`,
+  `instructor_authoring`, `lesson_read_rpc`). **Not run:** `npx tsc --noEmit` and the unit suite (no TypeScript
+  changed), no browser, and the migration is not on the hosted database.
+- Next: **P10-3 slice C** — the owner kind on the authoring port, the readiness checklist, the six endpoints
+  and their unit tests.
