@@ -2114,3 +2114,26 @@ Entry template:
 - Verified: documentation only — no code, migration, test or deployment changed, so the evidence is the slice A–D runs
   above. **Not done:** nothing was pushed beyond `main` at `6c3b89d`.
 - Next: **P10-3** — course authoring for instructors with autosave and validation (SN-FS-CM-F01…), still `DEFERRED-R2`.
+
+### 2026-11-24 — P10-3 slice A: the step is opened with its plan (SN-ICA-001 §5 A)
+
+- Roadmap P10-3 moves from `DEFERRED-R2` to `IN PROGRESS` on the owner's instruction of 2026-11-24, and
+  [SN-ICA-001](P10-3-INSTRUCTOR-AUTHORING-PLAN.md) v0.1 records what the step is: SN-FS-CM-001's R2 authoring
+  functions (F01–F04, F11 autosave, F12 validation checklist) over the six instructor routes SN-API-001 already
+  defines (043…048), with ownership enforced by the policies that already exist.
+- The plan names the two real gaps rather than assuming none. **Audit:** `admin.record_audit` refuses every
+  non-staff actor with `42501`, so the existing authoring adapter would abort an instructor's write after changing
+  the row; slice B adds `admin.record_course_audit`, which takes the actor from `auth.uid()` and requires
+  `identity.can_author_course`. **Cross-owner writes:** another instructor's *published* course is readable under
+  `can_view_course`, so `updateCourse` would run an UPDATE that matches zero rows and answer `ok`; the adapter's
+  `loadState` gains `can_author_course` and every write answers `not_found` when it is false.
+- Ten decisions are recorded in §6 instead of invented: instructor courses are created free (`paid` is R3),
+  thumbnail and promo media stay https links until P10-4's upload pipeline, submission is P10-5 (the step delivers
+  the checklist that will block it), metadata and lesson content autosave while chapter structure stays explicit,
+  deletion stays a server action because SN-API-001 gives it no endpoint, and a revoked instructor is refused on
+  every route even though `can_author_course` only tests ownership.
+- RESUME-STATE takes the P10-3 position: header, §2 row 12, the R2 paragraph and a §3 row.
+- Verified: documentation only — no code, migration, test or deployment changed, so there is no command to run.
+  **Not done:** nothing is implemented yet, no surface has been opened in a browser, and nothing was pushed beyond
+  `main` at `6c3b89d`.
+- Next: **P10-3 slice B** — the course-scoped audit function, the ownership guard and `supabase/tests/instructor_authoring.sql`.
