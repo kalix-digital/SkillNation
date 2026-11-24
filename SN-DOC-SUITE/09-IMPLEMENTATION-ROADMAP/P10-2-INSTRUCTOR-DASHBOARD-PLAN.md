@@ -5,7 +5,7 @@
 | Document ID | SN-IAD-001 |
 | Title | P10-2 Instructor Dashboard Scoped to Ownership — Implementation Plan |
 | Version | 0.1 |
-| Status | Draft — recorded as the step's working plan |
+| Status | Delivered — slices A–E landed 23 November 2026 |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 23 November 2026 |

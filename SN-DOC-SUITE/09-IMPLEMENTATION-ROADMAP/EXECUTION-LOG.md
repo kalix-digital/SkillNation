@@ -2093,3 +2093,24 @@ Entry template:
 - Docs: AI-EXECUTION-ROADMAP P10-2 row, this log, RESUME-STATE header/§2/§3.
 - Next: **P10-2 slice E** — the evidence closure: roadmap `DONE`, the commit SHAs, this step's paragraph and the P10-3
   handoff.
+
+### 2026-11-23 — P10-2 slice E: the step closes and the roadmap hands over to P10-3 (SN-IAD-001 §5 E)
+
+- P10-2's roadmap row reads `DONE`. It carries the four code SHAs — `4d3ca52` (the plan and the step opening), `66b90f5`
+  (the ownership-scoped functions and their SQL suite), `74c4c3b` (the module and the two endpoints) and `b21dfc2` (the
+  three surfaces) — plus the evidence paragraph, so "instructor sees only own courses, students, metrics" is met by
+  recorded runs: `npm run db:verify` exit 0 over 26 migrations and four SQL suites, `npx tsc --noEmit` exit 0,
+  `npm run lint` exit 0 with the same seven warnings, `npm run build` exit 0 with the five instructor routes, and
+  `npx vitest run --coverage` exit 0 at 26 files / 385 tests.
+- SN-IAD-001 moves from `Draft` to `Delivered`; §6's eight decisions stay as recorded — no earnings tile before R3, a
+  read-only course list until P10-3/P10-5, a display name and progress with no contact details, no invented students
+  endpoint, and P10-7's deeper analytics still deferred.
+- RESUME-STATE takes the P10-3 position: §2's P10-2 row is `DONE` with its SHAs, the R2 paragraph names P10-3 as next while
+  recording that it still reads `DEFERRED-R2` and needs the owner's instruction, and §3 gains this closure.
+- **Carried forward, not hidden:** no surface was opened in a browser, so the overview, course table, student filter and
+  progress bars are the shared markup contract rather than an observation; and `20261123140000_instructor_dashboard.sql`
+  is applied in the local harness but not to the hosted database, so the hosted deployment cannot answer the two endpoints
+  until it is.
+- Verified: documentation only — no code, migration, test or deployment changed, so the evidence is the slice A–D runs
+  above. **Not done:** nothing was pushed beyond `main` at `6c3b89d`.
+- Next: **P10-3** — course authoring for instructors with autosave and validation (SN-FS-CM-F01…), still `DEFERRED-R2`.
