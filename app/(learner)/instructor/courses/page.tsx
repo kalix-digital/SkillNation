@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { getOwnedCourses } from '@/modules/instructor';
 
-/** Owned course list (SN-UIS-001 §7, SN-API-042). Read-only until P10-3/P10-5 add authoring and submission. */
+/** Owned course list (SN-UIS-001 §7, SN-API-042). Each row opens the P10-3 editor. */
 export const dynamic = 'force-dynamic';
 
 export default async function InstructorCoursesPage() {
@@ -18,9 +18,14 @@ export default async function InstructorCoursesPage() {
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">Your courses</h1>
-        <Link className="btn-ghost !py-2 text-sm" href="/instructor">
-          Back to overview
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link className="btn-ghost !py-2 text-sm" href="/instructor">
+            Back to overview
+          </Link>
+          <Link className="btn-primary !py-2 text-sm" href="/instructor/courses/new">
+            New course
+          </Link>
+        </div>
       </div>
 
       {!outcome.ok && (
@@ -48,13 +53,16 @@ export default async function InstructorCoursesPage() {
               <th scope="col" className="px-4 py-3">Learners</th>
               <th scope="col" className="px-4 py-3">Completions</th>
               <th scope="col" className="px-4 py-3">Avg. progress</th>
+              <th scope="col" className="px-4 py-3">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-surface-line">
             {courses.map((course) => (
               <tr key={course.id}>
                 <td className="px-4 py-3">
-                  <span className="font-medium">{course.title}</span>
+                  <Link href={`/instructor/courses/${course.id}`} className="font-medium hover:text-ink-secondary">
+                    {course.title}
+                  </Link>
                   <p className="text-xs text-ink-muted">
                     {course.lifecycle === 'published' ? (
                       <Link href={`/courses/${course.slug}`} className="hover:text-ink-secondary">
@@ -71,11 +79,16 @@ export default async function InstructorCoursesPage() {
                 <td className="px-4 py-3">{course.learners}</td>
                 <td className="px-4 py-3">{course.completions}</td>
                 <td className="px-4 py-3">{course.averagePercent}%</td>
+                <td className="px-4 py-3">
+                  <Link href={`/instructor/courses/${course.id}`} className="text-xs hover:text-ink-secondary">
+                    Edit
+                  </Link>
+                </td>
               </tr>
             ))}
             {courses.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-4 py-6 text-center text-ink-secondary">
+                <td colSpan={8} className="px-4 py-6 text-center text-ink-secondary">
                   You do not own any courses yet.
                 </td>
               </tr>

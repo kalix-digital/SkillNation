@@ -2189,3 +2189,30 @@ Entry template:
   changed in this slice), no browser, and the routes were not exercised against the hosted database.
 - Next: **P10-3 slice D** — the instructor editor: new-course page, metadata and lesson autosave with a visible
   save state, the checklist, curriculum actions, and the list links.
+
+### 2026-11-24 — P10-3 slice D: the new-course page and the autosaving editor (SN-ICA-001 §5 D)
+
+- `/instructor/courses` stops being read-only: a "New course" button opens `/instructor/courses/new`, the
+  title links into the editor, and each row carries an Edit link.
+- `/instructor/courses/new` is F01's form — title, category, level, language — posting to a server action that
+  calls `createInstructorCourse` and redirects into the new draft. It says plainly that instructor courses are
+  free at launch and that pricing arrives with the payments release, and it explains an empty category list
+  instead of rendering an unusable form.
+- `/instructor/courses/[courseId]` is the editor. The F12 checklist sits at the top: every item, its state and,
+  when blocked, the sentence that says what to fix. Metadata (title, subtitle, description, category, level,
+  language, thumbnail, promo, outcomes, requirements) autosaves per field with an 800 ms debounce and a visible
+  `Saving… / All changes saved / Not saved — <reason>` state in a `role="status" aria-live="polite"` region
+  (F11). The curriculum offers chapter add/rename/move, lesson add, per-lesson autosave through SN-API-048, and
+  chapter/lesson deletion only while the course is a draft (F03); the lifecycle notes are the console's, so a
+  published course keeps a frozen curriculum (§6).
+- Submission is P10-5, so the page shows the checklist submission will enforce and says so, rather than a
+  disabled button that promises behaviour the step does not deliver (decision D4).
+- Chapter and lesson deletion are server actions, not routes, because SN-API-001 defines no DELETE for them; the
+  admin console already works the same way (decision D7).
+- Verified: `npx tsc --noEmit` **exit 0**; `npm run lint` **exit 0** (0 errors, the same seven pre-existing
+  warnings); `npm run build` **exit 0** with `/instructor/courses/new`, `/instructor/courses/[courseId]` and the
+  five dynamic authoring API routes in the manifest. **Not run:** no browser exists in this shell, so no surface
+  was seen rendered, the autosave indicator and checklist have not been observed in use, and nothing was opened
+  against the hosted database. `npx vitest run` was not repeated: no test file changed in this slice.
+- Next: **P10-3 slice E** — roadmap `DONE` with the SHAs and evidence, SN-ICA-001 to `Delivered`, and the
+  RESUME-STATE handoff to P10-4.
