@@ -2420,3 +2420,32 @@ Entry template:
   (SN-UPL-001 §8), so the deployed application can create an intent and reach a signed path only once that bucket
   is created. Creating it is an owner action.
 - Next: **P10-5** — course submission and moderation (SN-FS-CM-F13/F14/F18, SN-API-049), still `DEFERRED-R2`.
+
+### 2026-11-24 — The private `course-media` bucket created on the hosted project (P10-4 owner action)
+
+- Commit: this entry's commit (documentation only).
+- Change: nothing in the application. The bucket SN-UPL-001 §8 listed as the outstanding owner action now exists
+  on `acfeorsescznlduojrxb`: `course-media`, **private** (`public: false`), `allowed_mime_types` null so §7's open
+  resource list still applies, and `file_size_limit` **52 428 800 bytes (50 MiB)**. That is the ceiling this
+  project's plan allows, not the ≥ 200 MB §8 asked for: creating the bucket at 200 MB was refused with
+  `413 Payload too large / EntityTooLarge`, and probing the ceiling showed 51, 52, 100, 150 and 200 MB all refused
+  while 50 MB was accepted. `GET /v1/projects/{ref}/config/storage` reports `fileSizeLimit: 52428800`, so the cap is
+  the project setting and not the bucket's.
+- Verified against the live bucket rather than inferred from the create call: `GET /storage/v1/bucket` listed
+  `course-media` as `public: false` with `file_size_limit: 52428800`; a signed upload URL — the adapter's own
+  `uploadUrl` path — accepted a 43-byte `text/plain` probe with `200`; `HEAD /object/authenticated/…` reported the
+  provider size and type (`43`, `text/plain`), which is what `confirm_asset` reads; a signed download returned `200`
+  with byte-identical content; the same object fetched through `/object/public/…` without a signature answered
+  `400`, and an anonymous `POST /object/list/course-media` answered `400`, so the bucket is neither readable nor
+  listable without a signed URL; the probe was deleted and the object listing is empty again. The helper
+  (`artifacts/create-media-bucket.mjs`, untracked) prints no credential.
+- **Consequence, named rather than hidden:** `modules/media/application/rules.ts` (`RESOURCE_LIMIT_BYTES`,
+  200 MB) and `media.request_asset`'s `p_max_bytes` both admit a resource up to 200 MB, but Storage now refuses
+  anything over 50 MB with `413` after the intent has succeeded — so a 50–200 MB upload fails at the PUT, not at
+  the intent, and the user sees a failed upload rather than a validation message. Closing it is either a plan
+  change on the project (which raises `fileSizeLimit` and needs nothing in this repository) or lowering the §7
+  ceiling to 50 MB in both layers; both are owner decisions and neither was taken here.
+- **Not done:** no upload was driven through the application UI, because this shell has no browser, so the upload
+  control's behaviour against the real bucket is still unobserved; and nothing over 50 MB could be exercised,
+  because the provider refuses it.
+- Next: **P10-5** — course submission and moderation (SN-FS-CM-F13/F14/F18, SN-API-049), still `DEFERRED-R2`.

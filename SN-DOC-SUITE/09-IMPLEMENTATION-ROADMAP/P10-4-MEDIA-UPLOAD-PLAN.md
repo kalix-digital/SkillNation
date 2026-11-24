@@ -192,10 +192,10 @@ link (D5); and the `LESSON_READ_PATH=postgrest` prototype reports a null resourc
 
 | Item | State |
 |---|---|
-| Bucket `course-media` (private) | **Owner action.** Must exist before the deployed app can issue a working upload URL. Creation is a storage-console operation, not a migration |
+| Bucket `course-media` (private) | **Created 2026-11-24** on `acfeorsescznlduojrxb`: `public: false`, no MIME allowlist, `file_size_limit` 52 428 800 (50 MiB). Proved by a signed upload → stat → signed download round trip, with unsigned reads and anonymous listing refused |
 | `MEDIA_BUCKET` | Optional override; defaults to `course-media` |
 | `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Already documented in SN-SDD-001 §16 and used by the deployment |
-| Bucket size limit | Must be ≥ 200 MB (the largest §7 resource), or the provider refuses the PUT before our rules can |
+| Bucket size limit | **50 MiB — the project's plan ceiling, not the ≥ 200 MB this row asked for.** 51, 52, 100, 150 and 200 MB are all refused with `413 EntityTooLarge`, and the project reports `fileSizeLimit: 52428800`, so the cap is the project setting rather than the bucket. Storage therefore rejects a 50–200 MB resource at the PUT after `media.request_asset` (200 MB) has already admitted it. Raising it is a plan change; lowering the §7 ceiling is an owner decision |
 | `20261124140000_media_upload_pipeline.sql` on the hosted database | **Applied 2026-11-24**, with the three earlier pending migrations (see §9); read back as `media` schema, two enums, `media.assets` with RLS and no policies, five functions and `authenticated` execute on the four entrypoints |
 | Browser check | **Not possible in the cloud shell.** No surface is rendered here |
 | Stateless lesson read | `public.lesson_read` was shaped in `20261121120000` and does not expose `resource_size_bytes`, so on the `LESSON_READ_PATH=postgrest` prototype a resource's size reads null. The pg path and the payload expose it. Replacing that function is a follow-up migration, not a change to this step's scope |
