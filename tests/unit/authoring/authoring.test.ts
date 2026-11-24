@@ -461,7 +461,7 @@ describe('uploaded lesson media (SN-FS-CM-F05/F06, SN-UPL-001 §4.3)', () => {
   });
 
   it('confirms an image upload and stores its object path', async () => {
-    confirmUpload.mockResolvedValue({ ok: true, value: { path: `${ACTOR}/${ASSET}.png` } });
+    confirmUpload.mockResolvedValue({ ok: true, value: { path: `${ACTOR}/${ASSET}.png`, sizeBytes: 2048 } });
 
     const result = await authoring.addLesson(ACTOR, COURSE, CHAPTER, {
       title: 'Diagram',
@@ -480,7 +480,7 @@ describe('uploaded lesson media (SN-FS-CM-F05/F06, SN-UPL-001 §4.3)', () => {
   });
 
   it('confirms a resource upload and keeps the resource name', async () => {
-    confirmUpload.mockResolvedValue({ ok: true, value: { path: `${ACTOR}/${ASSET}.pdf` } });
+    confirmUpload.mockResolvedValue({ ok: true, value: { path: `${ACTOR}/${ASSET}.pdf`, sizeBytes: 4096 } });
 
     await authoring.addLesson(ACTOR, COURSE, CHAPTER, {
       title: 'Worksheet',
@@ -494,7 +494,11 @@ describe('uploaded lesson media (SN-FS-CM-F05/F06, SN-UPL-001 §4.3)', () => {
       ACTOR,
       COURSE,
       CHAPTER,
-      expect.objectContaining({ resourceUrl: `${ACTOR}/${ASSET}.pdf`, resourceName: 'Worksheet' }),
+      expect.objectContaining({
+        resourceUrl: `${ACTOR}/${ASSET}.pdf`,
+        resourceName: 'Worksheet',
+        resourceSizeBytes: 4096,
+      }),
     );
   });
 

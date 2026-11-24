@@ -9,7 +9,7 @@ export type RequestAssetInput = {
 
 /** What `media.confirm_asset` answers for the object that actually landed. */
 export type ConfirmOutcome =
-  | { status: 'ready'; path: string }
+  | { status: 'ready'; path: string; sizeBytes: number }
   | { status: 'rejected'; reason: string };
 
 /**

@@ -139,6 +139,8 @@ or type breaks §7.
 | D8 | An asset is not deleted when a lesson drops it; rows and objects are retained for the course's life + 1 year (SN-DBD-001 §8) | Retention is the specification's, and an unused object is cheaper than a broken lesson |
 | D9 | The 16:9 ≥1280×720 thumbnail dimension rule (§7) is enforced for images only as a client-side hint, not server-side | No image decoder is available in this stack; the size and type rules are enforced, and the dimensions rule is recorded as unenforced rather than claimed |
 | D10 | An oversized or wrongly typed object marks the asset `rejected` with its reason instead of leaving it `pending` | "Processing status" must be observable; a stuck `pending` row is not a state an author can act on |
+| D11 | A lesson stores **the asset reference** (`image_asset_id`, `resource_asset_id`) beside the storage path | The editor must resend *something* on the next autosave, and the path is the server's to write (D3); the reference is the only value a client may name, and the attach re-confirms it idempotently |
+| D12 | `catalogue.lessons.resource_size_bytes` records the size the provider reported, and the payload exposes it | F06 asks for name, size and access rule; an https link leaves the size null because the platform cannot know a file it does not host |
 
 ---
 
@@ -183,3 +185,5 @@ or type breaks §7.
 | Bucket size limit | Must be ≥ 200 MB (the largest §7 resource), or the provider refuses the PUT before our rules can |
 | `20261124140000_media_upload_pipeline.sql` on the hosted database | **Not applied.** Awaiting authorisation like the two earlier migrations |
 | Browser check | **Not possible in the cloud shell.** No surface is rendered here |
+| Stateless lesson read | `public.lesson_read` was shaped in `20261121120000` and does not expose `resource_size_bytes`, so on the `LESSON_READ_PATH=postgrest` prototype a resource's size reads null. The pg path and the payload expose it. Replacing that function is a follow-up migration, not a change to this step's scope |
+| Resource access rule | F06's "access rule" is the course's entitlement: a resource is downloadable by an entitled learner only (SN-FS-CM-001 §8). There is no per-resource rule in the schema and none is invented here |

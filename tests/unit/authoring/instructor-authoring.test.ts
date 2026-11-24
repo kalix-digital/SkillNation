@@ -90,8 +90,11 @@ const VIDEO: AuthoringLesson = {
   body: null,
   mediaAssetId: 'dQw4w9WgXcQ',
   imageUrl: null,
+  imageAssetId: null,
   resourceUrl: null,
+  resourceAssetId: null,
   resourceName: null,
+  resourceSizeBytes: null,
   durationSeconds: 90,
   isPublished: true,
 };

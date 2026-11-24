@@ -115,7 +115,7 @@ export async function confirmMediaAsset(
   expectedKind: MediaKind,
   repository: MediaRepository = postgresMediaRepository,
   storage: MediaStorage = supabaseMediaStorage,
-): Promise<MediaResult<{ path: string }>> {
+): Promise<MediaResult<{ path: string; sizeBytes: number }>> {
   const asset = await repository.asset(actorId, assetId);
   if (!asset) return failed('That upload does not exist.', 'not_found');
   if (asset.kind !== expectedKind) {
@@ -128,7 +128,12 @@ export async function confirmMediaAsset(
   if (asset.status === 'rejected') {
     return failed(asset.rejectionReason ?? 'That upload was rejected.', 'rejected');
   }
-  if (asset.status === 'ready') return { ok: true, value: { path: asset.path } };
+  if (asset.status === 'ready') {
+    return {
+      ok: true,
+      value: { path: asset.path, sizeBytes: asset.confirmedSizeBytes ?? asset.declaredSizeBytes },
+    };
+  }
 
   const stored = await storage.stat(asset.path);
   if (!stored) {
@@ -141,7 +146,7 @@ export async function confirmMediaAsset(
   if (!outcome) return failed('That upload does not exist.', 'not_found');
   if (outcome.status === 'rejected') return failed(outcome.reason, 'rejected');
 
-  return { ok: true, value: { path: outcome.path } };
+  return { ok: true, value: { path: outcome.path, sizeBytes: outcome.sizeBytes } };
 }
 
 /** A ≤15-minute signed download URL, or null when storage is not configured or the object is gone. */

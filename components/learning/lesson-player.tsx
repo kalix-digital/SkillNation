@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { formatBytes } from '@/lib/format';
 import type { LessonPayload } from '@/modules/learning';
 
 type YtPlayer = {
@@ -21,6 +22,48 @@ declare global {
 
 const SAVE_INTERVAL_MS = 15_000;
 const COMPLETE_RATIO = 0.95;
+
+/**
+ * SN-API-026: the download URL is minted per request and expires in 15 minutes, so it is fetched on
+ * click rather than embedded in the page (SN-FS-CM-F24, SN-BR-308).
+ */
+function ResourceDownload({ courseId, resourceId }: { courseId: string; resourceId: string }) {
+  const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
+
+  async function download(): Promise<void> {
+    setState('loading');
+    try {
+      const response = await fetch(`/api/v1/learn/${courseId}/resources/${resourceId}`);
+      const body = (await response.json().catch(() => ({}))) as { data?: { url?: string } };
+      if (!response.ok || !body.data?.url) {
+        setState('error');
+        return;
+      }
+      window.location.assign(body.data.url);
+      setState('idle');
+    } catch {
+      setState('error');
+    }
+  }
+
+  return (
+    <span className="flex items-center gap-2">
+      <button
+        type="button"
+        onClick={() => void download()}
+        disabled={state === 'loading'}
+        className="rounded border border-line-strong px-2 py-1 text-xs font-medium"
+      >
+        {state === 'loading' ? 'Preparing…' : 'Download'}
+      </button>
+      {state === 'error' && (
+        <span role="alert" className="text-xs text-red-400">
+          The download link could not be created.
+        </span>
+      )}
+    </span>
+  );
+}
 
 function loadYouTubeApi(): Promise<void> {
   if (window.YT?.Player) return Promise.resolve();
@@ -226,7 +269,13 @@ export function LessonPlayer({
           <h2 className="text-sm font-semibold">Resources</h2>
           <ul className="mt-2 space-y-1 text-sm text-ink-secondary">
             {lesson.resources.map((resource) => (
-              <li key={resource.id}>{resource.name}</li>
+              <li key={resource.id} className="flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  {resource.name}
+                  {resource.sizeBytes ? ` · ${formatBytes(resource.sizeBytes)}` : ''}
+                </span>
+                <ResourceDownload courseId={courseId} resourceId={resource.id} />
+              </li>
             ))}
           </ul>
         </div>

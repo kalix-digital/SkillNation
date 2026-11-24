@@ -22,6 +22,8 @@ export type MediaAsset = {
   path: string;
   contentType: string;
   declaredSizeBytes: number;
+  /** What the provider reported when the object was confirmed; null until then. */
+  confirmedSizeBytes: number | null;
   rejectionReason: string | null;
 };
 

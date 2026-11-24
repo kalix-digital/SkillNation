@@ -122,7 +122,8 @@ const AUDIT_COLUMNS = `title, subtitle, description, outcomes, requirements, cat
   level::text as level, language, thumbnail_path, promo_media_path`;
 
 const LESSON_COLUMNS = `l.id, l.title, l.lesson_type::text as type, l.position, l.body_markdown,
-  l.media_asset_id, l.image_path, l.resource_path, l.resource_name, l.duration_seconds, l.is_published`;
+  l.media_asset_id, l.image_path, l.image_asset_id, l.resource_path, l.resource_name,
+  l.resource_size_bytes, l.resource_asset_id, l.duration_seconds, l.is_published`;
 
 function toLesson(row: {
   id: string;
@@ -132,8 +133,11 @@ function toLesson(row: {
   body_markdown: string | null;
   media_asset_id: string | null;
   image_path: string | null;
+  image_asset_id: string | null;
   resource_path: string | null;
   resource_name: string | null;
+  resource_size_bytes: number | null;
+  resource_asset_id: string | null;
   duration_seconds: number | null;
   is_published: boolean;
 }): AuthoringLesson {
@@ -145,8 +149,11 @@ function toLesson(row: {
     body: row.body_markdown,
     mediaAssetId: row.media_asset_id,
     imageUrl: row.image_path,
+    imageAssetId: row.image_asset_id,
     resourceUrl: row.resource_path,
     resourceName: row.resource_name,
+    resourceSizeBytes: row.resource_size_bytes,
+    resourceAssetId: row.resource_asset_id,
     durationSeconds: row.duration_seconds,
     isPublished: row.is_published,
   };
@@ -201,15 +208,19 @@ export const postgresAuthoringRepository: AuthoringRepository = {
           body_markdown: string | null;
           media_asset_id: string | null;
           image_path: string | null;
+          image_asset_id: string | null;
           resource_path: string | null;
           resource_name: string | null;
+          resource_size_bytes: number | null;
+          resource_asset_id: string | null;
           duration_seconds: number | null;
           is_published: boolean | null;
         }>(
           `select ch.id as chapter_id, ch.title as chapter_title, ch.position as chapter_position,
                   l.id as lesson_id, l.title as lesson_title, l.lesson_type::text as type,
-                  l.position, l.body_markdown, l.media_asset_id, l.image_path, l.resource_path,
-                  l.resource_name, l.duration_seconds, l.is_published
+                  l.position, l.body_markdown, l.media_asset_id, l.image_path, l.image_asset_id,
+                  l.resource_path, l.resource_name, l.resource_size_bytes, l.resource_asset_id,
+                  l.duration_seconds, l.is_published
            from catalogue.chapters ch
            left join catalogue.lessons l on l.chapter_id = ch.id
            where ch.course_id = $1
@@ -239,8 +250,11 @@ export const postgresAuthoringRepository: AuthoringRepository = {
                 body_markdown: line.body_markdown,
                 media_asset_id: line.media_asset_id,
                 image_path: line.image_path,
+                image_asset_id: line.image_asset_id,
                 resource_path: line.resource_path,
                 resource_name: line.resource_name,
+                resource_size_bytes: line.resource_size_bytes,
+                resource_asset_id: line.resource_asset_id,
                 duration_seconds: line.duration_seconds,
                 is_published: line.is_published ?? false,
               }),
@@ -571,8 +585,10 @@ export const postgresAuthoringRepository: AuthoringRepository = {
         await client.query(
           `insert into catalogue.lessons
              (id, chapter_id, course_id, title, lesson_type, position, body_markdown, media_asset_id,
-              media_source, image_path, resource_path, resource_name, duration_seconds)
-           values ($1, $2, $3, $4, $5::catalogue.lesson_type, $6, $7, $8, $9, $10, $11, $12, $13)`,
+              media_source, image_path, resource_path, resource_name, resource_size_bytes,
+              image_asset_id, resource_asset_id, duration_seconds)
+           values ($1, $2, $3, $4, $5::catalogue.lesson_type, $6, $7, $8, $9, $10, $11, $12, $13,
+                   $14, $15, $16)`,
           [
             id,
             chapterId,
@@ -586,6 +602,9 @@ export const postgresAuthoringRepository: AuthoringRepository = {
             input.imageUrl,
             input.resourceUrl,
             input.resourceName,
+            input.resourceSizeBytes,
+            input.imageAssetId,
+            input.resourceAssetId,
             input.durationSeconds,
           ],
         );
@@ -636,7 +655,10 @@ export const postgresAuthoringRepository: AuthoringRepository = {
                image_path = $8,
                resource_path = $9,
                resource_name = $10,
-               duration_seconds = $11
+               resource_size_bytes = $11,
+               image_asset_id = $12,
+               resource_asset_id = $13,
+               duration_seconds = $14
            where id = $1 and course_id = $2`,
           [
             lessonId,
@@ -649,6 +671,9 @@ export const postgresAuthoringRepository: AuthoringRepository = {
             input.imageUrl,
             input.resourceUrl,
             input.resourceName,
+            input.resourceSizeBytes,
+            input.imageAssetId,
+            input.resourceAssetId,
             input.durationSeconds,
           ],
         );

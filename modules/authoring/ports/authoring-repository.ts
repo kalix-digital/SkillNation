@@ -30,8 +30,13 @@ export type LessonInput = {
   /** YouTube video id; stored as media_asset_id with media_source = 'youtube'. */
   youtubeId: string | null;
   imageUrl: string | null;
+  /** The confirmed upload this media came from, when it was an upload rather than a link. */
+  imageAssetId: string | null;
   resourceUrl: string | null;
   resourceName: string | null;
+  resourceAssetId: string | null;
+  /** F06: recorded from the confirmed object, never from the client. */
+  resourceSizeBytes: number | null;
   durationSeconds: number | null;
 };
 

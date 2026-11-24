@@ -188,6 +188,7 @@ begin
     'path', v_asset.storage_path,
     'contentType', v_asset.content_type,
     'declaredSizeBytes', v_asset.declared_size_bytes,
+    'confirmedSizeBytes', v_asset.confirmed_size_bytes,
     'rejectionReason', v_asset.rejection_reason
   );
 end;
@@ -226,6 +227,7 @@ begin
     return jsonb_build_object(
       'status', v_asset.status,
       'path', case when v_asset.status = 'ready' then v_asset.storage_path end,
+      'sizeBytes', v_asset.confirmed_size_bytes,
       'reason', v_asset.rejection_reason
     );
   end if;
@@ -254,7 +256,7 @@ begin
         confirmed_size_bytes = p_size
     where id = p_id;
 
-    return jsonb_build_object('status', 'rejected', 'path', null, 'reason', v_reason);
+    return jsonb_build_object('status', 'rejected', 'path', null, 'sizeBytes', p_size, 'reason', v_reason);
   end if;
 
   update media.assets
@@ -264,7 +266,12 @@ begin
       confirmed_at = now()
   where id = p_id;
 
-  return jsonb_build_object('status', 'ready', 'path', v_asset.storage_path, 'reason', null);
+  return jsonb_build_object(
+    'status', 'ready',
+    'path', v_asset.storage_path,
+    'sizeBytes', p_size,
+    'reason', null
+  );
 end;
 $$;
 

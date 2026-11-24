@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { AssetUpload } from '@/components/instructor/asset-upload';
 import type { LessonKind } from '@/modules/authoring/domain/authoring';
 
 const FIELD = 'mt-1 w-full rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm';
@@ -22,8 +23,10 @@ export type LessonDefaults = {
   mediaUrl?: string | null;
   durationSeconds?: number | null;
   imageUrl?: string | null;
+  imageAssetId?: string | null;
   resourceUrl?: string | null;
   resourceName?: string | null;
+  resourceAssetId?: string | null;
 };
 
 /**
@@ -33,14 +36,23 @@ export type LessonDefaults = {
 export function LessonFields({
   defaults = {},
   lockedType = false,
+  upload,
 }: {
   defaults?: LessonDefaults;
   lockedType?: boolean;
+  /** The instructor editor can upload; the admin console keeps the link-only form. */
+  upload?: { imageAssetId?: (assetId: string) => void; resourceAssetId?: (assetId: string) => void };
 }) {
   const [type, setType] = useState<LessonKind>(defaults.type ?? 'video');
+  // A confirmed upload is resent by id on every later autosave: the storage path itself is the
+  // server's to write, and this is the only value a client may name (SN-UPL-001 D3/D4).
+  const [imageAssetId, setImageAssetId] = useState(defaults.imageAssetId ?? '');
+  const [resourceAssetId, setResourceAssetId] = useState(defaults.resourceAssetId ?? '');
 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
+      <input type="hidden" name="imageAssetId" value={imageAssetId} />
+      <input type="hidden" name="resourceAssetId" value={resourceAssetId} />
       <label className="sm:col-span-2">
         <span className={LABEL}>Title</span>
         <input
@@ -116,12 +128,24 @@ export function LessonFields({
         </label>
       )}
 
+      {type === 'image' && upload?.imageAssetId && (
+        <div className="sm:col-span-2">
+          <AssetUpload
+            kind="image"
+            onUploaded={(assetId) => {
+              setImageAssetId(assetId);
+              upload.imageAssetId?.(assetId);
+            }}
+          />
+        </div>
+      )}
+
       {type === 'image' && (
         <label className="sm:col-span-2">
-          <span className={LABEL}>Image link</span>
+          <span className={LABEL}>{upload?.imageAssetId ? 'Or paste an image link' : 'Image link'}</span>
           <input
             name="imageUrl"
-            required
+            required={!upload?.imageAssetId}
             placeholder="https://cdn.example.com/diagram.png"
             defaultValue={defaults.imageUrl ?? ''}
             className={FIELD}
@@ -132,6 +156,17 @@ export function LessonFields({
 
       {type === 'resource' && (
         <>
+          {upload?.resourceAssetId && (
+            <div className="sm:col-span-2">
+              <AssetUpload
+                kind="resource"
+                onUploaded={(assetId) => {
+                  setResourceAssetId(assetId);
+                  upload.resourceAssetId?.(assetId);
+                }}
+              />
+            </div>
+          )}
           <label>
             <span className={LABEL}>Resource name</span>
             <input
@@ -144,10 +179,10 @@ export function LessonFields({
             />
           </label>
           <label>
-            <span className={LABEL}>Resource link</span>
+            <span className={LABEL}>{upload?.resourceAssetId ? 'Or paste a resource link' : 'Resource link'}</span>
             <input
               name="resourceUrl"
-              required
+              required={!upload?.resourceAssetId}
               placeholder="https://cdn.example.com/worksheet.pdf"
               defaultValue={defaults.resourceUrl ?? ''}
               className={FIELD}

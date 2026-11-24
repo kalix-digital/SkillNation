@@ -17,6 +17,8 @@ export type LessonRow = {
   media_source: string | null;
   image_path: string | null;
   resource_name: string | null;
+  /** F06: the size of an uploaded resource; null for an https link the platform does not host. */
+  resource_size_bytes: number | null;
   position: number;
   chapter_position: number;
 };
@@ -53,7 +55,9 @@ export function toLessonPayload(
       body: row.body_markdown,
       imageUrl: row.image_path,
       media,
-      resources: row.resource_name ? [{ id: row.id, name: row.resource_name, sizeBytes: null }] : [],
+      resources: row.resource_name
+        ? [{ id: row.id, name: row.resource_name, sizeBytes: row.resource_size_bytes }]
+        : [],
     },
     navigation,
     progress,

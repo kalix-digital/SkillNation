@@ -42,6 +42,7 @@ const assetRow: MediaAsset = {
   path: PATH,
   contentType: 'image/png',
   declaredSizeBytes: 1024,
+  confirmedSizeBytes: null,
   rejectionReason: null,
 };
 
@@ -138,7 +139,7 @@ describe('confirmation at attach (SN-UPL-001 §4.3)', () => {
 
     const result = await confirmMediaAsset(ACTOR, ASSET, 'image');
 
-    expect(result).toEqual({ ok: true, value: { path: PATH } });
+    expect(result).toEqual({ ok: true, value: { path: PATH, sizeBytes: 1024 } });
     expect(stat).not.toHaveBeenCalled();
     expect(confirmAsset).not.toHaveBeenCalled();
   });
@@ -146,11 +147,11 @@ describe('confirmation at attach (SN-UPL-001 §4.3)', () => {
   it('stats a pending object and records the confirmed size and type', async () => {
     asset.mockResolvedValue(assetRow);
     stat.mockResolvedValue({ sizeBytes: 2048, contentType: 'image/png' });
-    confirmAsset.mockResolvedValue({ status: 'ready', path: PATH });
+    confirmAsset.mockResolvedValue({ status: 'ready', path: PATH, sizeBytes: 2048 });
 
     const result = await confirmMediaAsset(ACTOR, ASSET, 'image');
 
-    expect(result).toEqual({ ok: true, value: { path: PATH } });
+    expect(result).toEqual({ ok: true, value: { path: PATH, sizeBytes: 2048 } });
     expect(stat).toHaveBeenCalledWith(PATH);
     expect(confirmAsset).toHaveBeenCalledWith(ACTOR, ASSET, 2048, 'image/png');
   });

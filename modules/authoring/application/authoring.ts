@@ -292,8 +292,11 @@ async function readLesson(
     body: null,
     youtubeId: null,
     imageUrl: null,
+    imageAssetId: null,
     resourceUrl: null,
     resourceName: null,
+    resourceAssetId: null,
+    resourceSizeBytes: null,
     durationSeconds: null,
   };
 
@@ -327,6 +330,7 @@ async function readLesson(
       const confirmed = await confirmMediaAsset(actorId, imageAssetId, 'image');
       if (!confirmed.ok) return { ok: false, message: confirmed.message };
       lesson.imageUrl = confirmed.value.path;
+      lesson.imageAssetId = imageAssetId;
       return { ok: true, value: lesson };
     }
 
@@ -349,6 +353,8 @@ async function readLesson(
     if (!confirmed.ok) return { ok: false, message: confirmed.message };
     lesson.resourceUrl = confirmed.value.path;
     lesson.resourceName = name;
+    lesson.resourceSizeBytes = confirmed.value.sizeBytes;
+    lesson.resourceAssetId = resourceAssetId;
     return { ok: true, value: lesson };
   }
 

@@ -2331,3 +2331,34 @@ Entry template:
   bucket in this shell and no credential to create one), and the migration is still local only.
 - Next: **P10-4 slice D** — the editor's upload control with the processing state, wired to the intent and the
   attach.
+
+### 2026-11-24 — P10-4 slice D: the upload control, the resource reference and the download (SN-UPL-001 §7 D)
+
+- `components/instructor/asset-upload.tsx` is the F05/F06 control: it asks for an intent, PUTs the file to the
+  signed URL, shows each stage (`Requesting an upload… / Uploading… / Uploaded. Saving the lesson… / <refusal>`)
+  in a `role="status" aria-live="polite"` region, and hands the asset id back to the editor, which sends it with
+  the lesson. A failed PUT says so and leaves the asset pending; it never claims a file is attached.
+- `components/admin/lesson-fields.tsx` gains the upload slot for image and resource lessons and two hidden inputs
+  carrying the stored asset ids. The admin console passes no upload prop, so its link-only form is unchanged.
+- **The lesson now keeps the upload reference** (`20261124150000_lesson_resource_size.sql` adds
+  `image_asset_id`, `resource_asset_id` and `resource_size_bytes`). A path is the server's to write (D3), so a
+  later autosave resends the asset id instead — the attach re-confirms it idempotently and rewrites the same
+  path. The editor keeps a stored path out of its "or paste a link" box, and typing a link clears the reference
+  for that save, so a link and an upload can never both be attached.
+- F06's size is real: the authoring attach stores the size the provider reported, the lesson payload reports it,
+  and the editor shows it under the lesson. `lib/format.ts` holds the one byte formatter the editor and the player
+  share.
+- The learner can now download: the player's resource row shows the name and size and fetches
+  `GET /api/v1/learn/{courseId}/resources/{lessonId}` on click, because the signed URL lives 15 minutes and must
+  not be baked into the page (SN-API-026, SN-FS-CM-F24). A refusal is shown next to the button.
+- `tests/unit/authoring/authoring.test.ts` now also asserts the resource size reaches the repository with the
+  reference; the media and authoring fixtures were widened for the new fields.
+- Verified: `npx tsc --noEmit` **exit 0**; `npm run lint` **exit 0** (0 errors, the same 7 warnings);
+  `npx vitest run --coverage` **exit 0** at **28 files / 434 tests**; `npm run build` **exit 0** with the editor
+  and both media routes in the manifest; `SN_PGDATA=/tmp/pgdata-p104d2 /tmp/pgvenv/bin/python
+  supabase/tests/verify_local.py` **exit 0** over **29 migrations** and six SQL suites (the amended
+  `20261124140000` now returns the confirmed size, and `20261124150000` adds the two references and the size
+  column). **Not done:** no browser exists in this shell, so the upload control, its stages, the size line and
+  the download button have not been seen working; no real bucket was contacted; the migrations are local only.
+- Next: **P10-4 slice E** — roadmap `DONE` with the SHAs and evidence, SN-UPL-001 to `Delivered`, and the
+  RESUME-STATE handoff.

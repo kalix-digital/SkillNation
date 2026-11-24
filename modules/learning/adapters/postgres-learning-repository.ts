@@ -56,7 +56,7 @@ export const postgresLearningRepository: LearningRepository = {
           `with target as (
              select l.id, l.title, l.lesson_type::text as lesson_type, l.duration_seconds,
                     l.body_markdown, l.media_asset_id, l.media_source, l.image_path,
-                    l.resource_name, l.position, ch.position as chapter_position
+                    l.resource_name, l.resource_size_bytes, l.position, ch.position as chapter_position
              from catalogue.lessons l
              join catalogue.chapters ch on ch.id = l.chapter_id
              where l.id = $1 and l.course_id = $2 and l.is_published

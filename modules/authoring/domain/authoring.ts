@@ -23,8 +23,13 @@ export type AuthoringLesson = {
   body: string | null;
   mediaAssetId: string | null;
   imageUrl: string | null;
+  /** F05/F06: the upload a lesson's image or resource came from, so the editor can resend it. */
+  imageAssetId: string | null;
+  resourceAssetId: string | null;
   resourceUrl: string | null;
   resourceName: string | null;
+  /** F06: the size the provider reported for an uploaded resource; null for an https link. */
+  resourceSizeBytes: number | null;
   durationSeconds: number | null;
   isPublished: boolean;
 };

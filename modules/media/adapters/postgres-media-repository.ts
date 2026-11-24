@@ -9,6 +9,7 @@ type AssetBody = {
   path: string;
   contentType: string;
   declaredSizeBytes: number | string;
+  confirmedSizeBytes: number | string | null;
   rejectionReason: string | null;
 };
 
@@ -20,6 +21,7 @@ function toAsset(body: AssetBody): MediaAsset {
     path: body.path,
     contentType: body.contentType,
     declaredSizeBytes: Number(body.declaredSizeBytes),
+    confirmedSizeBytes: body.confirmedSizeBytes === null ? null : Number(body.confirmedSizeBytes),
     rejectionReason: body.rejectionReason,
   };
 }
@@ -76,12 +78,16 @@ export const postgresMediaRepository: MediaRepository = {
         'authenticated',
         async (client) => {
           const result = await client.query<{
-            body: { status?: string; path?: string | null; reason?: string | null };
+            body: { status?: string; path?: string | null; sizeBytes?: number | string | null; reason?: string | null };
           }>(`select media.confirm_asset($1, $2, $3) as body`, [assetId, sizeBytes, contentType]);
           const body = result.rows[0]?.body;
           if (!body) return null;
           return body.status === 'ready'
-            ? ({ status: 'ready', path: body.path ?? '' } as ConfirmOutcome)
+            ? ({
+                status: 'ready',
+                path: body.path ?? '',
+                sizeBytes: Number(body.sizeBytes ?? 0),
+              } as ConfirmOutcome)
             : ({ status: 'rejected', reason: body.reason ?? 'The upload was rejected.' } as ConfirmOutcome);
         },
         actorId,
