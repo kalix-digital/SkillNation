@@ -2162,3 +2162,30 @@ Entry template:
   changed), no browser, and the migration is not on the hosted database.
 - Next: **P10-3 slice C** — the owner kind on the authoring port, the readiness checklist, the six endpoints
   and their unit tests.
+
+### 2026-11-24 — P10-3 slice C: the authoring module, the F12 checklist and the six routes (SN-ICA-001 §5 C)
+
+- `modules/authoring` now carries the owner kind: `CreateCourseInput` takes `owner: 'platform' | 'instructor'`,
+  the adapter inserts `owner_account_id = auth.uid()` for the instructor case and keeps `moderation_state = 'none'`
+  there (platform drafts stay `approved`), and `createInstructorCourse` refuses an unapproved actor before any write
+  so the route can answer `403 instructor_not_approved`. `isApprovedInstructor` is a new port method.
+- The adapter's `loadState` reads `identity.can_author_course(id)` and every write answers `not_found` without it.
+  Without that guard an instructor could PATCH another instructor's *published* course and receive `ok` from an
+  UPDATE that matched zero rows. The audit call moved to `record_course_audit` for the same reason slice B added it.
+  `getCourse` also returns `accessType`/`priceMinor`, which the checklist needs.
+- `modules/authoring/application/readiness.ts` is SN-FS-CM-001 F12's checklist: title, 1–12 outcomes, thumbnail,
+  at least one chapter, every chapter carrying a lesson, every lesson carrying its own type's content, and a valid
+  price. Blocked items carry the fix in words, and the function is what P10-5's submit route will consult. It sits
+  in the application layer because the repository guards `modules/*/domain` as declarations only.
+- Six routes were added with the same envelope: `401` without a session, `403 instructor_not_approved` for an
+  unapproved account, `403 forbidden` for a foreign origin, `404` for a malformed or unowned id, `409 conflict` for a
+  frozen curriculum, `422` for validation — `POST /api/v1/instructor/courses` (043), `PATCH …/{courseId}` (044),
+  `POST …/{courseId}/chapters` (045), `PATCH …/{courseId}/chapters/reorder` (046),
+  `POST …/{courseId}/chapters/{chapterId}/lessons` (047), `PATCH …/{courseId}/lessons/{lessonId}` (048).
+- Verified: `npx tsc --noEmit` **exit 0**; `npm run lint` **exit 0** (0 errors, the same seven pre-existing
+  warnings); `npx vitest run --coverage` **exit 0** at **27 files / 407 tests**, with 22 new cases in
+  `tests/unit/authoring/instructor-authoring.test.ts` and `readiness.ts` at 100% on every metric. The existing
+  authoring suite was updated for the new `owner` argument and stays green. **Not run:** `npm run build` (no page
+  changed in this slice), no browser, and the routes were not exercised against the hosted database.
+- Next: **P10-3 slice D** — the instructor editor: new-course page, metadata and lesson autosave with a visible
+  save state, the checklist, curriculum actions, and the list links.

@@ -7,6 +7,10 @@
 
 export type CourseLevel = 'beginner' | 'intermediate' | 'advanced';
 
+/** SN-BR-301: a course has exactly one owner type. The console authors platform courses; P10-3 adds
+ *  the instructor-owned variant, whose account is always the caller (`auth.uid()`). */
+export type CourseOwner = 'platform' | 'instructor';
+
 /** SN-FS-CM-F04 names four lesson types. `mixed` and `quiz` exist in the schema but are not
  *  authorable in R1, so they are not accepted by the use cases. */
 export type LessonKind = 'video' | 'text' | 'image' | 'resource';
@@ -48,10 +52,19 @@ export type AuthoringCourse = {
   moderation: string;
   thumbnailUrl: string | null;
   promoMediaUrl: string | null;
+  /** Read for F12's price rule. Instructor courses are free until paid access is R3. */
+  accessType: string;
+  priceMinor: number;
   chapters: AuthoringChapter[];
 };
 
-export type AuthoringFailureCode = 'validation_failed' | 'not_found' | 'conflict' | 'not_editable';
+export type AuthoringFailureCode =
+  | 'validation_failed'
+  | 'not_found'
+  | 'conflict'
+  | 'not_editable'
+  /** The actor has no approved instructor profile (SN-FS-IM-F12). */
+  | 'not_approved';
 
 export type AuthoringResult<T> =
   | { ok: true; value: T }

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/modules/authoring/adapters/postgres-authoring-repository', () => ({
   postgresAuthoringRepository: {
     getCourse: vi.fn(),
+    isApprovedInstructor: vi.fn(),
     categoryExists: vi.fn(),
     createCourse: vi.fn(),
     updateCourse: vi.fn(),
@@ -53,6 +54,7 @@ describe('course creation (SN-FS-CM-F01)', () => {
       categoryId: CATEGORY,
       level: 'beginner',
       language: 'en',
+      owner: 'platform',
     });
   });
 

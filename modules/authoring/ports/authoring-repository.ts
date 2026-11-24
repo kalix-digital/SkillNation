@@ -1,10 +1,12 @@
-import type { AuthoringCourse, CourseLevel, LessonKind } from '../domain/authoring';
+import type { AuthoringCourse, CourseLevel, CourseOwner, LessonKind } from '../domain/authoring';
 
 export type CreateCourseInput = {
   title: string;
   categoryId: string;
   level: CourseLevel;
   language: string;
+  /** F01: platform-owned from the console, instructor-owned (owner = caller) from P10-3. */
+  owner: CourseOwner;
 };
 
 /** Only the keys that are present are written; an explicit null clears a nullable column. */
@@ -44,6 +46,8 @@ export type WriteOutcome<T> =
  */
 export interface AuthoringRepository {
   getCourse(actorId: string, courseId: string): Promise<AuthoringCourse | null>;
+  /** SN-FS-IM-F06/F12: authoring is a capability of an approved instructor profile. */
+  isApprovedInstructor(actorId: string): Promise<boolean>;
   categoryExists(actorId: string, categoryId: string): Promise<boolean>;
   createCourse(actorId: string, input: CreateCourseInput): Promise<{ id: string; slug: string }>;
   updateCourse(actorId: string, courseId: string, patch: CoursePatch): Promise<WriteOutcome<{ id: string }>>;

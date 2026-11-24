@@ -1,7 +1,9 @@
 export {
   addChapter,
   addLesson,
+  courseReadiness,
   createCourse,
+  createInstructorCourse,
   deleteChapter,
   deleteLesson,
   getAuthoringCourse,
@@ -16,5 +18,7 @@ export type {
   AuthoringLesson,
   AuthoringResult,
   CourseLevel,
+  CourseOwner,
   LessonKind,
 } from './domain/authoring';
+export type { CourseReadiness, ReadinessId, ReadinessItem } from './application/readiness';

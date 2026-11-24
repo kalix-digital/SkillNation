@@ -27,12 +27,25 @@ const METADATA_STATES = ['draft', 'unpublished', 'published'];
 const CURRICULUM_STATES = ['draft', 'unpublished'];
 const DELETION_STATES = ['draft'];
 
-type CourseState = { id: string; slug: string; title: string; lifecycle: string };
+type CourseState = {
+  id: string;
+  slug: string;
+  title: string;
+  lifecycle: string;
+  can_author: boolean;
+};
 
-/** Chapter and lesson writes take the course id first: it is the row whose lifecycle decides. */
+/**
+ * Chapter and lesson writes take the course id first: it is the row whose lifecycle decides.
+ *
+ * `can_author` is read here because a row can be *readable* without being *authorable*: another
+ * instructor's published course passes `courses_read`, so an UPDATE against it matches zero rows and
+ * would otherwise be reported as success. Every write refuses on this flag instead.
+ */
 async function loadState(client: PoolClient, courseId: string): Promise<CourseState | null> {
   const result = await client.query<CourseState>(
-    `select id, slug, title, lifecycle_state::text as lifecycle
+    `select id, slug, title, lifecycle_state::text as lifecycle,
+            identity.can_author_course(id) as can_author
      from catalogue.courses
      where id = $1 and deleted_at is null`,
     [courseId],
@@ -40,21 +53,24 @@ async function loadState(client: PoolClient, courseId: string): Promise<CourseSt
   return result.rows[0] ?? null;
 }
 
+/**
+ * The course-scoped audit path (SN-BR-701). `admin.record_audit` is staff-only, so an instructor's
+ * write goes through `admin.record_course_audit`, which takes the actor from auth.uid() and requires
+ * `can_author_course` on the course the entry belongs to.
+ */
 async function record(
   client: PoolClient,
   action: string,
   targetType: string,
   targetId: string,
+  courseId: string,
   before: unknown,
   after: unknown,
 ): Promise<void> {
-  await client.query('select admin.record_audit($1, $2, $3, $4::jsonb, $5::jsonb)', [
-    action,
-    targetType,
-    targetId,
-    asJson(before),
-    asJson(after),
-  ]);
+  await client.query(
+    'select admin.record_course_audit($1, $2, $3, $4::uuid, $5::jsonb, $6::jsonb)',
+    [action, targetType, targetId, courseId, asJson(before), asJson(after)],
+  );
 }
 
 /**
@@ -157,11 +173,14 @@ export const postgresAuthoringRepository: AuthoringRepository = {
           moderation: string;
           thumbnail_path: string | null;
           promo_media_path: string | null;
+          access_type: string;
+          price_minor: string;
         }>(
           `select c.id, c.slug, c.title, c.subtitle, c.description, c.outcomes, c.requirements,
                   c.category_id, cat.name as category_name, c.level::text as level, c.language,
                   c.lifecycle_state::text as lifecycle, c.moderation_state::text as moderation,
-                  c.thumbnail_path, c.promo_media_path
+                  c.thumbnail_path, c.promo_media_path, c.access_type::text as access_type,
+                  c.price_minor
            from catalogue.courses c
            join catalogue.categories cat on cat.id = c.category_id
            where c.id = $1 and c.deleted_at is null`,
@@ -245,8 +264,24 @@ export const postgresAuthoringRepository: AuthoringRepository = {
           moderation: row.moderation,
           thumbnailUrl: row.thumbnail_path,
           promoMediaUrl: row.promo_media_path,
+          accessType: row.access_type,
+          priceMinor: Number(row.price_minor),
           chapters,
         } satisfies AuthoringCourse;
+      },
+      actorId,
+    );
+  },
+
+  async isApprovedInstructor(actorId: string): Promise<boolean> {
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const result = await client.query(
+          `select 1 from instructor.instructor_profiles
+           where account_id = auth.uid() and status = 'approved'`,
+        );
+        return (result.rowCount ?? 0) > 0;
       },
       actorId,
     );
@@ -271,21 +306,35 @@ export const postgresAuthoringRepository: AuthoringRepository = {
 
         // A platform course needs no third-party review (SN-FS-CM s9 gives the administrator every
         // right, including moderation), so it starts approved and can be published once it has
-        // lessons. Instructor courses keep the review path.
+        // lessons. Instructor courses keep the review path (moderation_state 'none' until P10-5),
+        // are free until paid access is R3, and are always owned by the caller: the insert policy
+        // re-checks the same three facts, so a forged owner cannot pass.
         const id = randomUUID();
         await client.query(
           `insert into catalogue.courses
-             (id, slug, title, category_id, owner_type, access_type, level, language,
+             (id, slug, title, category_id, owner_type, owner_account_id, access_type, level, language,
               lifecycle_state, moderation_state)
-           values ($1, $2, $3, $4, 'platform', 'free', $5::catalogue.course_level, $6, 'draft', 'approved')`,
-          [id, slug, input.title, input.categoryId, input.level, input.language],
+           values ($1, $2, $3, $4, $5::catalogue.course_owner,
+                   case when $5 = 'instructor' then auth.uid() else null end,
+                   'free', $6::catalogue.course_level, $7, 'draft', $8)`,
+          [
+            id,
+            slug,
+            input.title,
+            input.categoryId,
+            input.owner,
+            input.level,
+            input.language,
+            input.owner === 'platform' ? 'approved' : 'none',
+          ],
         );
 
-        await record(client, 'course.created', 'course', id, null, {
+        await record(client, 'course.created', 'course', id, id, null, {
           title: input.title,
           slug,
           categoryId: input.categoryId,
           level: input.level,
+          owner: input.owner,
         });
 
         return { id, slug };
@@ -299,7 +348,7 @@ export const postgresAuthoringRepository: AuthoringRepository = {
       'authenticated',
       async (client) => {
         const state = await loadState(client, courseId);
-        if (!state) return { ok: false as const, code: 'not_found' as const };
+        if (!state || !state.can_author) return { ok: false as const, code: 'not_found' as const };
         if (!METADATA_STATES.includes(state.lifecycle)) {
           return { ok: false as const, code: 'not_editable' as const };
         }
@@ -328,7 +377,7 @@ export const postgresAuthoringRepository: AuthoringRepository = {
           params,
         );
 
-        await record(client, 'course.updated', 'course', courseId, before.rows[0] ?? null, patch);
+        await record(client, 'course.updated', 'course', courseId, courseId, before.rows[0] ?? null, patch);
 
         return { ok: true as const, value: { id: courseId } };
       },
@@ -341,7 +390,7 @@ export const postgresAuthoringRepository: AuthoringRepository = {
       'authenticated',
       async (client) => {
         const state = await loadState(client, courseId);
-        if (!state) return { ok: false as const, code: 'not_found' as const };
+        if (!state || !state.can_author) return { ok: false as const, code: 'not_found' as const };
         if (!CURRICULUM_STATES.includes(state.lifecycle)) {
           return { ok: false as const, code: 'not_editable' as const };
         }
@@ -358,7 +407,7 @@ export const postgresAuthoringRepository: AuthoringRepository = {
           [id, courseId, title, position],
         );
 
-        await record(client, 'chapter.created', 'chapter', id, null, { courseId, title, position });
+        await record(client, 'chapter.created', 'chapter', id, courseId, null, { courseId, title, position });
         return { ok: true as const, value: { id } };
       },
       actorId,
@@ -375,7 +424,7 @@ export const postgresAuthoringRepository: AuthoringRepository = {
       'authenticated',
       async (client) => {
         const state = await loadState(client, courseId);
-        if (!state) return { ok: false as const, code: 'not_found' as const };
+        if (!state || !state.can_author) return { ok: false as const, code: 'not_found' as const };
         if (!CURRICULUM_STATES.includes(state.lifecycle)) {
           return { ok: false as const, code: 'not_editable' as const };
         }
@@ -392,7 +441,7 @@ export const postgresAuthoringRepository: AuthoringRepository = {
           title,
         ]);
 
-        await record(client, 'chapter.renamed', 'chapter', chapterId, { title: current.rows[0].title }, { title });
+        await record(client, 'chapter.renamed', 'chapter', chapterId, courseId, { title: current.rows[0].title }, { title });
         return { ok: true as const, value: { id: chapterId } };
       },
       actorId,
@@ -409,7 +458,7 @@ export const postgresAuthoringRepository: AuthoringRepository = {
       'authenticated',
       async (client) => {
         const state = await loadState(client, courseId);
-        if (!state) return { ok: false as const, code: 'not_found' as const };
+        if (!state || !state.can_author) return { ok: false as const, code: 'not_found' as const };
         if (!CURRICULUM_STATES.includes(state.lifecycle)) {
           return { ok: false as const, code: 'not_editable' as const };
         }
@@ -448,6 +497,7 @@ export const postgresAuthoringRepository: AuthoringRepository = {
           'chapter.reordered',
           'chapter',
           chapterId,
+          courseId,
           { position: chapter.position },
           { position: other.position, swappedWith: other.id },
         );
@@ -462,7 +512,7 @@ export const postgresAuthoringRepository: AuthoringRepository = {
       'authenticated',
       async (client) => {
         const state = await loadState(client, courseId);
-        if (!state) return { ok: false as const, code: 'not_found' as const };
+        if (!state || !state.can_author) return { ok: false as const, code: 'not_found' as const };
         if (!DELETION_STATES.includes(state.lifecycle)) {
           return { ok: false as const, code: 'not_editable' as const };
         }
@@ -483,7 +533,7 @@ export const postgresAuthoringRepository: AuthoringRepository = {
           courseId,
         ]);
 
-        await record(client, 'chapter.deleted', 'chapter', chapterId, chapter, null);
+        await record(client, 'chapter.deleted', 'chapter', chapterId, courseId, chapter, null);
         return { ok: true as const, value: { id: chapterId } };
       },
       actorId,
@@ -500,7 +550,7 @@ export const postgresAuthoringRepository: AuthoringRepository = {
       'authenticated',
       async (client) => {
         const state = await loadState(client, courseId);
-        if (!state) return { ok: false as const, code: 'not_found' as const };
+        if (!state || !state.can_author) return { ok: false as const, code: 'not_found' as const };
         if (!CURRICULUM_STATES.includes(state.lifecycle)) {
           return { ok: false as const, code: 'not_editable' as const };
         }
@@ -540,7 +590,7 @@ export const postgresAuthoringRepository: AuthoringRepository = {
           ],
         );
 
-        await record(client, 'lesson.created', 'lesson', id, null, {
+        await record(client, 'lesson.created', 'lesson', id, courseId, null, {
           courseId,
           chapterId,
           title: input.title,
@@ -563,7 +613,7 @@ export const postgresAuthoringRepository: AuthoringRepository = {
       'authenticated',
       async (client) => {
         const state = await loadState(client, courseId);
-        if (!state) return { ok: false as const, code: 'not_found' as const };
+        if (!state || !state.can_author) return { ok: false as const, code: 'not_found' as const };
         if (!CURRICULUM_STATES.includes(state.lifecycle)) {
           return { ok: false as const, code: 'not_editable' as const };
         }
@@ -603,7 +653,7 @@ export const postgresAuthoringRepository: AuthoringRepository = {
           ],
         );
 
-        await record(client, 'lesson.updated', 'lesson', lessonId, before.rows[0], {
+        await record(client, 'lesson.updated', 'lesson', lessonId, courseId, before.rows[0], {
           title: input.title,
           type: input.type,
         });
@@ -618,7 +668,7 @@ export const postgresAuthoringRepository: AuthoringRepository = {
       'authenticated',
       async (client) => {
         const state = await loadState(client, courseId);
-        if (!state) return { ok: false as const, code: 'not_found' as const };
+        if (!state || !state.can_author) return { ok: false as const, code: 'not_found' as const };
         if (!DELETION_STATES.includes(state.lifecycle)) {
           return { ok: false as const, code: 'not_editable' as const };
         }
@@ -635,7 +685,7 @@ export const postgresAuthoringRepository: AuthoringRepository = {
           courseId,
         ]);
 
-        await record(client, 'lesson.deleted', 'lesson', lessonId, lesson, null);
+        await record(client, 'lesson.deleted', 'lesson', lessonId, courseId, lesson, null);
         return { ok: true as const, value: { id: lessonId } };
       },
       actorId,

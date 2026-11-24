@@ -1,5 +1,5 @@
 import { postgresAuthoringRepository } from '../adapters/postgres-authoring-repository';
-import type { AuthoringCourse, AuthoringResult, CourseLevel, LessonKind } from '../domain/authoring';
+import type { AuthoringCourse, AuthoringResult, CourseLevel, CourseOwner, LessonKind } from '../domain/authoring';
 import type { CoursePatch, LessonInput, WriteOutcome } from '../ports/authoring-repository';
 
 /** Content rules from SN-FS-CM s7. Values the schema also enforces are still checked here so the
@@ -59,6 +59,10 @@ function map<T>(
     : { ok: false, code: 'not_editable', message: messages.locked };
 }
 
+/** F12's checklist, so a page and a future submit route read the same answer. */
+export { courseReadiness } from './readiness';
+export type { CourseReadiness, ReadinessId, ReadinessItem } from './readiness';
+
 /** GET the editor payload (SN-FS-ADM-F34: full authoring rights over platform courses). */
 export async function getAuthoringCourse(actorId: string, courseId: string): Promise<AuthoringCourse | null> {
   return postgresAuthoringRepository.getCourse(actorId, courseId);
@@ -68,6 +72,31 @@ export async function getAuthoringCourse(actorId: string, courseId: string): Pro
 export async function createCourse(
   actorId: string,
   body: unknown,
+): Promise<AuthoringResult<{ id: string; slug: string }>> {
+  return createCourseFor(actorId, body, 'platform');
+}
+
+/**
+ * POST /api/v1/instructor/courses (SN-API-043, SN-FS-CM-F01's R2 half).
+ *
+ * The capability check runs before validation so an applicant or a revoked instructor is refused as
+ * `not_approved` rather than learning which field is wrong; the INSERT policy repeats the same test
+ * against the profile row, so the answer does not depend on this check alone.
+ */
+export async function createInstructorCourse(
+  actorId: string,
+  body: unknown,
+): Promise<AuthoringResult<{ id: string; slug: string }>> {
+  if (!(await postgresAuthoringRepository.isApprovedInstructor(actorId))) {
+    return { ok: false, code: 'not_approved', message: 'Instructor access is not active for this account.' };
+  }
+  return createCourseFor(actorId, body, 'instructor');
+}
+
+async function createCourseFor(
+  actorId: string,
+  body: unknown,
+  owner: CourseOwner,
 ): Promise<AuthoringResult<{ id: string; slug: string }>> {
   const input = (body ?? {}) as Record<string, unknown>;
 
@@ -83,7 +112,6 @@ export async function createCourse(
   const language = trimmed(input.language) || 'en';
   if (!LANGUAGE.test(language)) return failed('Use a language code such as en or en-NG.');
 
-  // F01 fixes the owner type for this surface: the console only authors platform courses.
   if (!(await postgresAuthoringRepository.categoryExists(actorId, categoryId))) {
     return failed('That category does not exist.', 'not_found');
   }
@@ -93,6 +121,7 @@ export async function createCourse(
     categoryId,
     level,
     language,
+    owner,
   });
   return { ok: true, value: created };
 }
