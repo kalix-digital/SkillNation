@@ -2216,3 +2216,27 @@ Entry template:
   against the hosted database. `npx vitest run` was not repeated: no test file changed in this slice.
 - Next: **P10-3 slice E** — roadmap `DONE` with the SHAs and evidence, SN-ICA-001 to `Delivered`, and the
   RESUME-STATE handoff to P10-4.
+
+### 2026-11-24 — P10-3 slice E: the step closes and the roadmap hands over to P10-4 (SN-ICA-001 §5 E)
+
+- P10-3's roadmap row reads `DONE` with the four code SHAs — `bd2ce27` (the plan and the step opening),
+  `fa3236c` (the course-scoped audit function and the tighter `can_author_course`, with their SQL suite),
+  `5b599a7` (the owner kind, the F12 checklist and the six routes) and `20f482b` (the new-course page and the
+  autosaving editor) — plus the step's evidence, so "incomplete course cannot be submitted" is answered by a
+  checklist the review will consult: `npm run db:verify` exit 0 over 27 migrations and five SQL suites,
+  `npx tsc --noEmit` exit 0, `npm run lint` exit 0 with the same seven warnings, `npm run build` exit 0, and
+  `npx vitest run --coverage` exit 0 at 27 files / 407 tests.
+- SN-ICA-001 moves to `Delivered`. Its ten decisions stand as recorded: instructor courses are free until R3,
+  thumbnail and promo media are https links until P10-4's upload pipeline, submission is P10-5, metadata and
+  lesson content autosave while chapter structure stays explicit, deletion remains a server action because
+  SN-API-001 defines no DELETE, and a revoked instructor is refused by the route and by the write policies.
+- Two stale sentences were corrected in the same commit rather than left to mislead the next agent: the P10-2
+  roadmap row and RESUME-STATE's P10-2 entry both still said P10-3 was "the next row, still `DEFERRED-R2`".
+- RESUME-STATE takes the P10-4 position: header, §2 row 12, the R2 paragraph and §3's closure row.
+- **Carried forward, not hidden:** no surface was opened in a browser (the cloud shell has none), so the editor,
+  the autosave indicator and the checklist are the shared markup contract rather than an observation; and
+  `20261124120000_instructor_authoring.sql` is applied in the local harness but not to the hosted database, so the
+  deployed application cannot yet create or edit an instructor course.
+- Verified: documentation only — no code, migration, test or deployment changed in this slice.
+- Next: **P10-4** — media and resource upload pipeline with processing states (SN-FS-CM-F09…, SN-ADR-009), still
+  `DEFERRED-R2`.

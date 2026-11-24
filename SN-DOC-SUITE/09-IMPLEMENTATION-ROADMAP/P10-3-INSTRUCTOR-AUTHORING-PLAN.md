@@ -5,7 +5,7 @@
 | Document ID | SN-ICA-001 |
 | Title | P10-3 Instructor Course Authoring with Autosave and Validation — Implementation Plan |
 | Version | 0.1 |
-| Status | Draft — slice A |
+| Status | Delivered — slices A–E landed 24 November 2026 |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 24 November 2026 |
