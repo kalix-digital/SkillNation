@@ -5,7 +5,7 @@
 | Document ID | SN-UPL-001 |
 | Title | P10-4 Media and Resource Upload Pipeline with Processing States — Implementation Plan |
 | Version | 0.1 |
-| Status | In progress — slices A–E, 24 November 2026 |
+| Status | Delivered — slices A–E landed 24 November 2026 |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 24 November 2026 |
@@ -167,11 +167,24 @@ or type breaks §7.
 
 | Slice | Content | Commit |
 |---|---|---|
-| A | This plan; roadmap row to `IN PROGRESS`; RESUME-STATE; EXECUTION-LOG | `P10-4 slice A` |
-| B | `supabase/migrations/20261124140000_media_upload_pipeline.sql` (asset table, states, request/confirm functions, grants) and `supabase/tests/media_upload_pipeline.sql` wired into `verify_local.py` | `P10-4 slice B` |
-| C | `modules/media` (domain, ports, application, Postgres and storage adapters), `POST /api/v1/uploads/intent`, `GET /api/v1/learn/{courseId}/resources/{lessonId}`, attach-by-asset in the authoring lesson path, signed image in the lesson payload, unit tests | `P10-4 slice C` |
-| D | `components/instructor/asset-upload.tsx` wired into the instructor lesson editor for image and resource lessons, with the processing state shown; the reference chain: intent → PUT → attach | `P10-4 slice D` |
+| A | This plan; roadmap row to `IN PROGRESS`; RESUME-STATE; EXECUTION-LOG | `378ba04` |
+| B | `supabase/migrations/20261124140000_media_upload_pipeline.sql` (asset table, states, request/confirm functions, grants) and `supabase/tests/media_upload_pipeline.sql` wired into `verify_local.py` | `b1d0949` |
+| C | `modules/media` (domain, ports, application, Postgres and storage adapters), `POST /api/v1/uploads/intent`, `GET /api/v1/learn/{courseId}/resources/{lessonId}`, attach-by-asset in the authoring lesson path, signed image in the lesson payload, unit tests | `1b399a9` |
+| D | `components/instructor/asset-upload.tsx` wired into the instructor lesson editor for image and resource lessons, with the processing state shown; the reference chain: intent → PUT → attach; `20261124150000_lesson_resource_size.sql` adds the asset references and F06's size | `3bfb654` |
 | E | Roadmap `DONE` with SHAs and evidence, this plan to `Delivered`, RESUME-STATE handoff, log closure | `P10-4 slice E` |
+
+## 9. Delivered scope and carried-forward items
+
+Delivered: upload intents for images and resources with SN-FS-CM-001 §7 validation at the intent, the confirm
+and the attach; a private storage object reachable only by a signed URL; the `pending → ready / rejected` state
+with its reason; signed images in the lesson payload on both read paths; a 900-second signed resource download
+behind the entitlement check; the instructor upload control; and F06's resource name, size and access rule.
+
+Carried forward, and named rather than hidden: the `course-media` bucket does not exist yet (owner action, §8);
+none of the four pending migrations is on the hosted database; no surface was opened in a browser, so the upload
+stages and the download button are the markup contract rather than an observation; thumbnails still use an https
+link (D5); and the `LESSON_READ_PATH=postgrest` prototype reports a null resource size until its RPC is replaced
+(§8).
 
 ---
 

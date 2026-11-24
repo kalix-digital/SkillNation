@@ -2362,3 +2362,28 @@ Entry template:
   the download button have not been seen working; no real bucket was contacted; the migrations are local only.
 - Next: **P10-4 slice E** — roadmap `DONE` with the SHAs and evidence, SN-UPL-001 to `Delivered`, and the
   RESUME-STATE handoff.
+
+### 2026-11-24 — P10-4 slice E: the step closes and the roadmap hands over to P10-5 (SN-UPL-001 §7 E)
+
+- P10-4's roadmap row reads `DONE` with its four code SHAs — `378ba04` (the plan and the step opening),
+  `b1d0949` (the `media` schema, its state machine and the SQL suite), `1b399a9` (`modules/media`, the two routes
+  and signed delivery) and `3bfb654` (the upload control, the lesson's asset reference and size, and the
+  learner's download) — plus the step's evidence, so "upload intents, validation, private storage, signed
+  delivery" is a tested claim: `npm run db:verify` exit 0 over 29 migrations and six SQL suites,
+  `npx tsc --noEmit` exit 0, `npm run lint` exit 0 with the same seven warnings, `npm run build` exit 0 with
+  `/api/v1/uploads/intent` and `/api/v1/learn/[courseId]/resources/[lessonId]` in the manifest, and
+  `npx vitest run --coverage` exit 0 at 28 files / 434 tests.
+- SN-UPL-001 moves to `Delivered` and gains a §9 that states what shipped and what is carried forward, so the
+  next agent does not have to infer the boundary from the diff. Its twelve decisions stand: a private Supabase
+  Storage bucket behind one adapter, direct uploads, database-generated paths, confirmation folded into the
+  existing attach call, images and resources only, the three processing states, and the two additions slice D
+  needed — the asset reference the editor resends and the provider-reported resource size.
+- RESUME-STATE takes the P10-5 position: header, §2 row 13, the R2 paragraph and §3's closure row.
+- **Carried forward, not hidden:** no surface was opened in a browser (the cloud shell has none), so the upload
+  control, its stages, the size line and the download button are the shared markup contract rather than an
+  observation; no storage bucket was contacted, because `course-media` does not exist and creating it is an
+  owner action; four migrations (`20261123140000`, `20261124120000`, `20261124140000`, `20261124150000`) are in
+  the local harness but **not** on the hosted database, so the deployed application cannot yet upload; and the
+  `LESSON_READ_PATH=postgrest` prototype reports a null resource size until `public.lesson_read` is replaced.
+- Verified: documentation only — no code, migration, test or deployment changed in this slice.
+- Next: **P10-5** — course submission and moderation (SN-FS-CM-F13/F14/F18, SN-API-049), still `DEFERRED-R2`.
