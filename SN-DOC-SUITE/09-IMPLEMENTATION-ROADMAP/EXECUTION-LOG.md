@@ -2240,3 +2240,29 @@ Entry template:
 - Verified: documentation only — no code, migration, test or deployment changed in this slice.
 - Next: **P10-4** — media and resource upload pipeline with processing states (SN-FS-CM-F09…, SN-ADR-009), still
   `DEFERRED-R2`.
+
+### 2026-11-24 — P10-4 slice A: the upload pipeline is opened with its plan (SN-UPL-001 §7 A)
+
+- P10-4's roadmap row moves from `DEFERRED-R2` to `IN PROGRESS`, and the step is opened with
+  [SN-UPL-001](P10-4-MEDIA-UPLOAD-PLAN.md) v0.1: an authority map, what already exists, the design, ten decisions and
+  twelve security cases.
+- **Scope, recorded rather than invented.** The row's Authority cell begins `SN-FS-CM-F09…`, but F09 is the R4
+  referral-threshold setting and is not in this step. P10-4 implements F05 (upload with validation and processing
+  status), F06 (a downloadable resource per lesson) and F24 (signed media URLs bounded by entitlement and TTL), which
+  is the upload half SN-ICA-001 decision D2 deferred from P10-3, plus SN-API-050 for the intent and SN-API-026 for the
+  download. SN-ADR-009 is unchanged: free and preview video stays a YouTube id, and protected streaming is P4-5/R3.
+- **The two real gaps, read from the repository:** no asset table, storage adapter, upload route or signed delivery
+  exists, and `catalogue.lessons.image_path`/`resource_path` hold an https link rather than an object path. Everything
+  else the step needs is already there — the ownership- and approval-scoped authoring policies, the lesson gate and
+  the P10-3 editor.
+- **Decisions D1–D10** record the shape: a private Supabase Storage bucket behind one adapter; direct upload with a
+  signed upload URL; database-generated object paths; confirmation folded into the existing attach call because
+  SN-API-001 defines no confirm endpoint; images and resources only, with thumbnails keeping the https link P10-3
+  shipped and the cacheable public-serving question carried forward; three processing states (`pending`, `ready`,
+  `rejected`) with the rejection reason stored; and the `§7` dimension rule for thumbnails recorded as unenforced
+  because this stack has no image decoder.
+- **Carried forward, named in the plan:** the private `course-media` bucket must exist before the deployed app can
+  issue a working upload URL, and that is an owner action, not a migration. The bucket's size limit must admit a
+  200 MB resource or the provider refuses the PUT before our rules run.
+- Verified: documentation only — no code, migration, test or deployment changed in this slice.
+- Next: **P10-4 slice B** — the `media` schema, its state machine and the SQL suite that proves the refusals.
