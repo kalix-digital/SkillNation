@@ -3,6 +3,7 @@ import { clearAccessTokenCookie, setSessionCookies } from '@/lib/auth/session';
 import { fail, ok, rateLimited, serverError } from '@/lib/http/response';
 import { enforceRateLimit, LESSON_RULE } from '@/lib/rate-limit';
 import { getLesson } from '@/modules/learning';
+import { signedImageUrl } from '@/modules/learning/adapters/signed-image';
 import {
   readLessonStateless,
   statelessReadEnabled,
@@ -45,8 +46,13 @@ export async function GET(
       };
 
       switch (read.result.status) {
-        case 200:
-          return withSession(ok(read.result.payload));
+        case 200: {
+          // The private-bucket image is signed on this path too, so an uploaded lesson image works
+          // whichever read path the deployment selects (SN-BR-308).
+          const payload = read.result.payload;
+          const signed = await signedImageUrl(payload.lesson.imageUrl);
+          return withSession(ok({ ...payload, lesson: { ...payload.lesson, imageUrl: signed } }));
+        }
         case 401:
           return withSession(fail(401, 'unauthenticated', 'Sign in to continue.'));
         case 429:

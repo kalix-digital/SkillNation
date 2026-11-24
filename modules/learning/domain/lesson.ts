@@ -23,6 +23,9 @@ export type LessonPayload = {
   progress: { completed: boolean; positionSeconds: number };
 };
 
+/** The stored payload of a lesson's downloadable resource (SN-FS-CM-F06/F24). */
+export type LessonResourceFile = { name: string | null; path: string | null };
+
 export type LessonAccessCode =
   | 'lesson_not_found'
   | 'preview_not_available'

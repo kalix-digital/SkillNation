@@ -31,7 +31,10 @@ export type ApiErrorCode =
   | 'instructor_revoked'
   | 'cooling_period'
   // P10-2: the dashboard reads are for an approved instructor only (SN-FS-IM-F09/F10).
-  | 'instructor_not_approved';
+  | 'instructor_not_approved'
+  // P10-4: an upload or download could not be signed, and a lesson has no resource (SN-UPL-001).
+  | 'media_unavailable'
+  | 'resource_not_found';
 
 export function ok<T>(data: T, page?: PageInfo, init?: ResponseInit): Response {
   const body = page ? { data, page } : { data };

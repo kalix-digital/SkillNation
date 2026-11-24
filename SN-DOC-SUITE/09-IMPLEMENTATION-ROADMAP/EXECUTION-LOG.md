@@ -2297,3 +2297,37 @@ Entry template:
   applied to the hosted database.
 - Next: **P10-4 slice C** — `modules/media`, the two routes (SN-API-050, SN-API-026), attach-by-asset in the
   authoring path and signed image delivery in the lesson payload.
+
+### 2026-11-24 — P10-4 slice C: the media module, its two routes and signed delivery (SN-UPL-001 §7 C)
+
+- `modules/media` is the new module: `domain/media.ts` declares the kinds, the three states and the result
+  shapes; `application/rules.ts` holds SN-FS-CM-001 §7's limits and the 15-minute delivery windows (the domain
+  folder is checked to carry no runtime code); `ports` split persistence from object storage; and two adapters
+  implement them — `postgres-media-repository` over the four guarded functions, and `supabase-storage` over the
+  private bucket with the service-role key, minting a signed upload or download URL and stat-ing an object by
+  `HEAD`. The key never reaches the browser, and bytes are never proxied (SN-UPL-001 D1/D2).
+- `POST /api/v1/uploads/intent` (SN-API-050) answers `401`, `403 instructor_not_approved`, `422
+  validation_failed` with the field's message, `503 media_unavailable` when storage cannot sign, and `200` with
+  `assetId`, `path`, `uploadUrl` and `expiresAt`. `GET /api/v1/learn/{courseId}/resources/{lessonId}`
+  (SN-API-026) checks the session, the verified address, a 60-per-minute limit, the entitlement and then signs a
+  900-second URL; preview access is refused (`entitlement_required`) because §8 says preview never grants
+  resources, and a lesson without a resource answers `404 resource_not_found`.
+- Attach-by-upload is folded into the existing lesson path (SN-UPL-001 D4): the authoring use case now accepts
+  `imageAssetId` or `resourceAssetId`, confirms the object through `confirmMediaAsset` (stat, size and type
+  re-check) and only writes the lesson column when the asset is `ready`. An https link still works, unchanged,
+  so the admin console and every existing lesson are untouched.
+- Signed images: a lesson's `image_path` may now be an object path instead of a link. `signedImageUrl` passes an
+  https link through and signs anything else for 15 minutes, and it is applied on both lesson read paths — the
+  pg use case and the PostgREST `lesson_read` prototype — so an uploaded image works whichever path a deployment
+  selects (SN-BR-308).
+- `tests/unit/media/upload-pipeline.test.ts` adds 23 cases (intent shape, every §7 refusal before a write, the
+  unavailable-storage path, ready/pending/rejected/foreign/wrong-kind confirmation, and the default 900-second
+  download window). `tests/unit/authoring/authoring.test.ts` adds 4 (image and resource attach, a rejected
+  upload refused before the lesson write, and the unchanged https path).
+- Verified: `npx tsc --noEmit` **exit 0**; `npm run lint` **exit 0** (0 errors, the same 7 warnings);
+  `npx vitest run --coverage` **exit 0** at **28 files / 434 tests**; `npm run build` **exit 0** with
+  `/api/v1/uploads/intent` and `/api/v1/learn/[courseId]/resources/[lessonId]` in the manifest. **Not run:**
+  nothing was opened in a browser, no upload or download was exercised against the hosted bucket (there is no
+  bucket in this shell and no credential to create one), and the migration is still local only.
+- Next: **P10-4 slice D** — the editor's upload control with the processing state, wired to the intent and the
+  attach.

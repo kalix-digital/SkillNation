@@ -4,6 +4,7 @@ vi.mock('@/modules/learning/adapters/postgres-learning-repository', () => ({
   postgresLearningRepository: {
     checkAccess: vi.fn(),
     lesson: vi.fn(),
+    resourceFile: vi.fn(),
     complete: vi.fn(),
     savePosition: vi.fn(),
   },

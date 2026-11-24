@@ -1,3 +1,4 @@
+import { confirmMediaAsset } from '@/modules/media';
 import { postgresAuthoringRepository } from '../adapters/postgres-authoring-repository';
 import type { AuthoringCourse, AuthoringResult, CourseLevel, CourseOwner, LessonKind } from '../domain/authoring';
 import type { CoursePatch, LessonInput, WriteOutcome } from '../ports/authoring-repository';
@@ -267,7 +268,16 @@ export async function deleteChapter(
   });
 }
 
-function readLesson(body: unknown): { ok: true; value: LessonInput } | { ok: false; message: string } {
+/**
+ * F05/F06 arrive as an upload reference rather than a URL. The asset is confirmed (stat, type and
+ * size re-check) and only a `ready` asset hands back a storage path; the pending object itself is
+ * never trusted (SN-UPL-001 §4.3). A plain https link keeps working, so existing lessons and the
+ * admin console are unchanged.
+ */
+async function readLesson(
+  actorId: string,
+  body: unknown,
+): Promise<{ ok: true; value: LessonInput } | { ok: false; message: string }> {
   const input = (body ?? {}) as Record<string, unknown>;
 
   const title = trimmed(input.title);
@@ -312,21 +322,39 @@ function readLesson(body: unknown): { ok: true; value: LessonInput } | { ok: fal
   }
 
   if (type === 'image') {
+    const imageAssetId = id(input.imageAssetId);
+    if (imageAssetId) {
+      const confirmed = await confirmMediaAsset(actorId, imageAssetId, 'image');
+      if (!confirmed.ok) return { ok: false, message: confirmed.message };
+      lesson.imageUrl = confirmed.value.path;
+      return { ok: true, value: lesson };
+    }
+
     const url = trimmed(input.imageUrl);
     if (!HTTPS.test(url) || url.length > MAX_PATH || !IMAGE.test(url)) {
-      return { ok: false, message: 'Use an https link to a JPEG, PNG or WebP image.' };
+      return { ok: false, message: 'Use an https link to a JPEG, PNG or WebP image, or upload one.' };
     }
     lesson.imageUrl = url;
     return { ok: true, value: lesson };
   }
 
-  const url = trimmed(input.resourceUrl);
   const name = trimmed(input.resourceName);
-  if (!HTTPS.test(url) || url.length > MAX_PATH) {
-    return { ok: false, message: 'Use an https link to the resource file.' };
-  }
   if (name.length < 2 || name.length > 120) {
     return { ok: false, message: 'Resource name must be 2–120 characters.' };
+  }
+
+  const resourceAssetId = id(input.resourceAssetId);
+  if (resourceAssetId) {
+    const confirmed = await confirmMediaAsset(actorId, resourceAssetId, 'resource');
+    if (!confirmed.ok) return { ok: false, message: confirmed.message };
+    lesson.resourceUrl = confirmed.value.path;
+    lesson.resourceName = name;
+    return { ok: true, value: lesson };
+  }
+
+  const url = trimmed(input.resourceUrl);
+  if (!HTTPS.test(url) || url.length > MAX_PATH) {
+    return { ok: false, message: 'Upload the resource file, or use an https link to it.' };
   }
   lesson.resourceUrl = url;
   lesson.resourceName = name;
@@ -340,7 +368,7 @@ export async function addLesson(
   chapterId: string,
   body: unknown,
 ): Promise<AuthoringResult<{ id: string }>> {
-  const lesson = readLesson(body);
+  const lesson = await readLesson(actorId, body);
   if (!lesson.ok) return failed(lesson.message);
 
   return map(await postgresAuthoringRepository.addLesson(actorId, courseId, chapterId, lesson.value), {
@@ -356,7 +384,7 @@ export async function updateLesson(
   lessonId: string,
   body: unknown,
 ): Promise<AuthoringResult<{ id: string }>> {
-  const lesson = readLesson(body);
+  const lesson = await readLesson(actorId, body);
   if (!lesson.ok) return failed(lesson.message);
 
   return map(await postgresAuthoringRepository.updateLesson(actorId, courseId, lessonId, lesson.value), {

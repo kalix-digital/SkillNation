@@ -17,10 +17,14 @@ vi.mock('@/modules/authoring/adapters/postgres-authoring-repository', () => ({
   },
 }));
 
+vi.mock('@/modules/media', () => ({ confirmMediaAsset: vi.fn() }));
+
 const { postgresAuthoringRepository: repo } = await import(
   '@/modules/authoring/adapters/postgres-authoring-repository'
 );
+const { confirmMediaAsset: confirmMedia } = await import('@/modules/media');
 const authoring = await import('@/modules/authoring/application/authoring');
+const confirmUpload = vi.mocked(confirmMedia);
 
 const ACTOR = 'admin-1';
 const CATEGORY = '22222222-2222-2222-2222-222222222222';
@@ -445,5 +449,80 @@ describe('authoring reads and structural deletions', () => {
       code: 'not_found',
       message: 'That lesson does not exist.',
     });
+  });
+});
+
+describe('uploaded lesson media (SN-FS-CM-F05/F06, SN-UPL-001 §4.3)', () => {
+  const ASSET = '77777777-7777-7777-7777-777777777777';
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    addLesson.mockResolvedValue({ ok: true, value: { id: LESSON } });
+  });
+
+  it('confirms an image upload and stores its object path', async () => {
+    confirmUpload.mockResolvedValue({ ok: true, value: { path: `${ACTOR}/${ASSET}.png` } });
+
+    const result = await authoring.addLesson(ACTOR, COURSE, CHAPTER, {
+      title: 'Diagram',
+      type: 'image',
+      imageAssetId: ASSET,
+    });
+
+    expect(result.ok).toBe(true);
+    expect(confirmUpload).toHaveBeenCalledWith(ACTOR, ASSET, 'image');
+    expect(addLesson).toHaveBeenCalledWith(
+      ACTOR,
+      COURSE,
+      CHAPTER,
+      expect.objectContaining({ type: 'image', imageUrl: `${ACTOR}/${ASSET}.png` }),
+    );
+  });
+
+  it('confirms a resource upload and keeps the resource name', async () => {
+    confirmUpload.mockResolvedValue({ ok: true, value: { path: `${ACTOR}/${ASSET}.pdf` } });
+
+    await authoring.addLesson(ACTOR, COURSE, CHAPTER, {
+      title: 'Worksheet',
+      type: 'resource',
+      resourceAssetId: ASSET,
+      resourceName: 'Worksheet',
+    });
+
+    expect(confirmUpload).toHaveBeenCalledWith(ACTOR, ASSET, 'resource');
+    expect(addLesson).toHaveBeenCalledWith(
+      ACTOR,
+      COURSE,
+      CHAPTER,
+      expect.objectContaining({ resourceUrl: `${ACTOR}/${ASSET}.pdf`, resourceName: 'Worksheet' }),
+    );
+  });
+
+  it('refuses the attach when the upload is rejected or foreign', async () => {
+    confirmUpload.mockResolvedValue({
+      ok: false,
+      code: 'rejected',
+      message: 'The upload did not arrive. Try again.',
+    });
+
+    const result = await authoring.addLesson(ACTOR, COURSE, CHAPTER, {
+      title: 'Diagram',
+      type: 'image',
+      imageAssetId: ASSET,
+    });
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.message).toBe('The upload did not arrive. Try again.');
+    expect(addLesson).not.toHaveBeenCalled();
+  });
+
+  it('still accepts an https image and never confirms an upload for it', async () => {
+    await authoring.addLesson(ACTOR, COURSE, CHAPTER, {
+      title: 'Diagram',
+      type: 'image',
+      imageUrl: 'https://cdn.test/diagram.png',
+    });
+
+    expect(confirmUpload).not.toHaveBeenCalled();
   });
 });

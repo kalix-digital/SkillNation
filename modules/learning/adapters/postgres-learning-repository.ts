@@ -97,6 +97,22 @@ export const postgresLearningRepository: LearningRepository = {
     );
   },
 
+  async resourceFile(accountId: string, courseId: string, lessonId: string) {
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const result = await client.query<{ name: string | null; path: string | null }>(
+          `select l.resource_name as name, l.resource_path as path
+           from catalogue.lessons l
+           where l.id = $1 and l.course_id = $2 and l.is_published`,
+          [lessonId, courseId],
+        );
+        return result.rows[0] ?? null;
+      },
+      accountId,
+    );
+  },
+
   async complete(accountId: string, courseId: string, lessonId: string): Promise<ProgressUpdate> {
     return readAs(
       'authenticated',

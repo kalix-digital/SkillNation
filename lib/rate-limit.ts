@@ -89,5 +89,8 @@ export const RESEND_RULE: RateLimitRule = { limit: 3, windowSeconds: 60 * 60 };
  */
 export const LESSON_RULE: RateLimitRule = { limit: 240, windowSeconds: 60 };
 
+/** SN-API-001 §5, SN-SEC-001 §8: signed download links are rate limited like scraping attempts. */
+export const RESOURCE_RULE: RateLimitRule = { limit: 60, windowSeconds: 60 };
+
 /** SN-API-001 s5: course search — 120 per minute per IP. */
 export const COURSE_SEARCH_RULE: RateLimitRule = { limit: 120, windowSeconds: 60 };
