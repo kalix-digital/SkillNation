@@ -7,8 +7,9 @@ import type { MediaStorage, SignedUrl, StoredObject } from '../ports/media-stora
  * handler and returns a signed URL. The browser receives that URL and nothing else, so it can
  * neither list the bucket nor mint its own link.
  *
- * Bucket configuration: `MEDIA_BUCKET` (default `course-media`) and it must be **private** with a
- * size limit that admits a 200 MB resource (SN-UPL-001 §8).
+ * Bucket configuration: `MEDIA_BUCKET` (default `course-media`) and it must be **private**. The
+ * storage plan caps an object at 50 MiB (`52428800`), and that cap — not SN-FS-CM-001 §7's 200 MB —
+ * is the resource ceiling the intent enforces (SN-UPL-001 D13).
  */
 
 const DEFAULT_BUCKET = 'course-media';

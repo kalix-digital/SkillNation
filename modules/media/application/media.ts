@@ -8,6 +8,7 @@ import {
   IMAGE_TYPES,
   MAX_NAME_CHARS,
   RESOURCE_LIMIT_BYTES,
+  RESOURCE_LIMIT_MB,
 } from './rules';
 import type { MediaRepository } from '../ports/media-repository';
 import type { MediaStorage, SignedUrl } from '../ports/media-storage';
@@ -81,7 +82,7 @@ export async function createUploadIntent(
       return failed('That file type cannot be shared as a resource.', 'validation_failed');
     }
     if (sizeBytes > RESOURCE_LIMIT_BYTES) {
-      return failed('Resources are limited to 200 MB.', 'validation_failed');
+      return failed(`Resources are limited to ${RESOURCE_LIMIT_MB} MB.`, 'validation_failed');
     }
   }
 

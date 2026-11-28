@@ -97,7 +97,7 @@ export function AssetUpload({
     <div className="rounded border border-dashed border-line-strong p-3">
       <label className="block">
         <span className="text-xs font-medium text-ink-secondary">
-          {label ?? (kind === 'image' ? 'Upload an image (JPEG, PNG or WebP, max 5 MB)' : 'Upload a resource file (max 200 MB)')}
+          {label ?? (kind === 'image' ? 'Upload an image (JPEG, PNG or WebP, max 5 MB)' : 'Upload a resource file (max 50 MB)')}
         </span>
         <input
           ref={input}

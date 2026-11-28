@@ -76,14 +76,14 @@ describe('upload intent (SN-API-050, SN-FS-CM-F05/F06)', () => {
     expect(uploadUrl).toHaveBeenCalledWith(PATH);
   });
 
-  it('accepts a PDF resource within its own limit', async () => {
+  it('accepts a PDF resource at the storage plan\'s 50 MB ceiling', async () => {
     requestAsset.mockResolvedValue({ ...assetRow, kind: 'resource', path: `${ACTOR}/${ASSET}.pdf` });
 
     const result = await createUploadIntent(ACTOR, {
       kind: 'resource',
       name: 'workbook.pdf',
       contentType: 'application/pdf',
-      sizeBytes: 20 * 1024 * 1024,
+      sizeBytes: 50 * 1024 * 1024,
     });
 
     expect(result.ok).toBe(true);
@@ -103,8 +103,12 @@ describe('upload intent (SN-API-050, SN-FS-CM-F05/F06)', () => {
       'That file type cannot be shared as a resource.',
     ],
     [
+      { kind: 'resource', name: 'huge.zip', contentType: 'application/zip', sizeBytes: 50 * 1024 * 1024 + 1 },
+      'Resources are limited to 50 MB.',
+    ],
+    [
       { kind: 'resource', name: 'huge.zip', contentType: 'application/zip', sizeBytes: 201 * 1024 * 1024 },
-      'Resources are limited to 200 MB.',
+      'Resources are limited to 50 MB.',
     ],
     [{ ...imageBody, contentType: 'png' }, 'The file type could not be read.'],
   ])('refuses %j before any write', async (body, message) => {

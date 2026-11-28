@@ -77,6 +77,20 @@ select public.assert_raises(
   '22023',
   'a non JPEG/PNG/WebP image is refused');
 
+-- The storage plan caps an object at 50 MiB, so the effective ceiling is 50 MB and not s7's 200 MB
+-- (SN-UPL-001 D13). The boundary itself is admitted.
+insert into asset_probe (label, body)
+values ('resource_at_ceiling', media.request_asset('resource', 'ceiling.zip', 'application/zip', 52428800));
+
+select public.assert_true(
+  (select body ->> 'status' from asset_probe where label = 'resource_at_ceiling') = 'pending',
+  'a resource at the 50 MB storage ceiling is admitted');
+
+select public.assert_raises(
+  $sql$select media.request_asset('resource', 'huge.zip', 'application/zip', 52428801)$sql$,
+  '22023',
+  'a resource over the 50 MB storage ceiling is refused');
+
 select public.assert_raises(
   $sql$select media.request_asset('resource', 'huge.zip', 'application/zip', 209715201)$sql$,
   '22023',
@@ -116,7 +130,7 @@ select public.assert_raises(
 reset role;
 select public.assert_true(
   (select count(*) from media.assets
-    where owner_account_id = '00000000-0000-0000-0000-000000000002') = 2,
+    where owner_account_id = '00000000-0000-0000-0000-000000000002') = 3,
   'a refused request never leaves an asset row behind');
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
@@ -182,8 +196,8 @@ select 'resource_big_confirmed', media.confirm_asset(
 select public.assert_true(
   (select body ->> 'status' from asset_probe where label = 'resource_big_confirmed') = 'rejected'
   and (select body ->> 'reason' from asset_probe where label = 'resource_big_confirmed')
-    = 'The file is larger than the limit for this kind of upload.',
-  'an oversized object is rejected at confirmation');
+    = 'Resources are limited to 50 MB.',
+  'an oversized object is rejected at confirmation with the ceiling');
 
 -- An intent whose object never arrived.
 insert into asset_probe (label, body)

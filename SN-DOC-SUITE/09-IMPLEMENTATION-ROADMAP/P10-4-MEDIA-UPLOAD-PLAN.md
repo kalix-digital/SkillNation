@@ -141,6 +141,7 @@ or type breaks §7.
 | D10 | An oversized or wrongly typed object marks the asset `rejected` with its reason instead of leaving it `pending` | "Processing status" must be observable; a stuck `pending` row is not a state an author can act on |
 | D11 | A lesson stores **the asset reference** (`image_asset_id`, `resource_asset_id`) beside the storage path | The editor must resend *something* on the next autosave, and the path is the server's to write (D3); the reference is the only value a client may name, and the attach re-confirms it idempotently |
 | D12 | `catalogue.lessons.resource_size_bytes` records the size the provider reported, and the payload exposes it | F06 asks for name, size and access rule; an https link leaves the size null because the platform cannot know a file it does not host |
+| D13 | The **effective resource ceiling is 50 MiB** — the lower of SN-FS-CM-001 §7's 200 MB and the storage plan's `fileSizeLimit: 52428800` — and the intent refuses an oversized resource with `Resources are limited to 50 MB.` before it reserves an asset or signs a URL | The provider refuses an object over 50 MiB with `413 EntityTooLarge` at the PUT, so admitting 50–200 MB only produced a failed upload after a successful intent. `RESOURCE_LIMIT_BYTES` is `min` of the two figures and `20261128120000_resource_storage_ceiling.sql` applies the same 50 MiB in `request_asset`/`confirm_asset`, with the plan's evidence recorded above |
 
 ---
 
@@ -151,7 +152,7 @@ or type breaks §7.
 | S1 | Approved instructor requests an image intent | `pending` row, path under their own account, upload URL issued |
 | S2 | Pending applicant, revoked instructor, learner | `42501` from `request_asset` |
 | S3 | Image over 5 MB, or a GIF/SVG image | `22023` before any row exists |
-| S4 | Resource over 200 MB, HTML or an SVG resource | `22023` |
+| S4 | Resource over the 50 MB storage ceiling (or over the 200 MB product rule), HTML or an SVG resource | `22023` |
 | S5 | A blank or 121-character file name | `22023` |
 | S6 | Another account confirms the first account's asset | `42501` |
 | S7 | Confirmed object breaks the size/type rule | `rejected` plus the stored reason |
@@ -195,7 +196,7 @@ link (D5); and the `LESSON_READ_PATH=postgrest` prototype reports a null resourc
 | Bucket `course-media` (private) | **Created 2026-11-24** on `acfeorsescznlduojrxb`: `public: false`, no MIME allowlist, `file_size_limit` 52 428 800 (50 MiB). Proved by a signed upload → stat → signed download round trip, with unsigned reads and anonymous listing refused |
 | `MEDIA_BUCKET` | Optional override; defaults to `course-media` |
 | `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Already documented in SN-SDD-001 §16 and used by the deployment |
-| Bucket size limit | **50 MiB — the project's plan ceiling, not the ≥ 200 MB this row asked for.** 51, 52, 100, 150 and 200 MB are all refused with `413 EntityTooLarge`, and the project reports `fileSizeLimit: 52428800`, so the cap is the project setting rather than the bucket. Storage therefore rejects a 50–200 MB resource at the PUT after `media.request_asset` (200 MB) has already admitted it. Raising it is a plan change; lowering the §7 ceiling is an owner decision |
+| Bucket size limit | **50 MiB — the project's plan ceiling, not the ≥ 200 MB this row asked for.** 51, 52, 100, 150 and 200 MB are all refused with `413 EntityTooLarge`, and the project reports `fileSizeLimit: 52428800`, so the cap is the project setting rather than the bucket. **Resolved 2026-11-28 (D13):** the pipeline now treats 50 MiB as the effective resource ceiling, so a 50–200 MB resource is refused at the intent with `Resources are limited to 50 MB.` instead of failing at the PUT. Raising the ceiling remains a plan change |
 | `20261124140000_media_upload_pipeline.sql` on the hosted database | **Applied 2026-11-24**, with the three earlier pending migrations (see §9); read back as `media` schema, two enums, `media.assets` with RLS and no policies, five functions and `authenticated` execute on the four entrypoints |
 | Browser check | **Not possible in the cloud shell.** No surface is rendered here |
 | Stateless lesson read | `public.lesson_read` was shaped in `20261121120000` and does not expose `resource_size_bytes`, so on the `LESSON_READ_PATH=postgrest` prototype a resource's size reads null. The pg path and the payload expose it. Replacing that function is a follow-up migration, not a change to this step's scope |

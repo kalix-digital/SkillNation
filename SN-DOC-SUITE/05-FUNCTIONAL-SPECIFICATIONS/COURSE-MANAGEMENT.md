@@ -134,7 +134,7 @@ reason; archiving requires no active submissions.
 | Outcomes | 1–12 items, each ≤ 120 characters |
 | Video | MP4/MOV/HLS source; ≤ 2 GB per lesson; duration ≤ 3 h |
 | Image | JPEG/PNG/WebP; ≤ 5 MB; recommended 1280×720 |
-| Resource | PDF/ZIP/Figma/other; ≤ 200 MB; name ≤ 120 characters |
+| Resource | PDF/ZIP/Figma/other; ≤ 200 MB, capped at 50 MB by the deployed storage plan (SN-UPL-001 D13); name ≤ 120 characters |
 | Thumbnail | 16:9, ≥ 1280×720, ≤ 2 MB |
 | Price | Between configured min and max; integer naira, no decimals |
 

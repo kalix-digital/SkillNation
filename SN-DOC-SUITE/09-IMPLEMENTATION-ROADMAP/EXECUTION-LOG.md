@@ -2449,3 +2449,36 @@ Entry template:
   control's behaviour against the real bucket is still unobserved; and nothing over 50 MB could be exercised,
   because the provider refuses it.
 - Next: **P10-5** — course submission and moderation (SN-FS-CM-F13/F14/F18, SN-API-049), still `DEFERRED-R2`.
+
+### 2026-11-28 — P10-4 follow-up: one resource ceiling (50 MiB)
+
+- Commit: this commit; P10-4, SN-UPL-001 D13.
+- Change: the storage plan's 50 MiB object limit and SN-FS-CM-001 §7's 200 MB resource rule are reconciled to
+  the lower figure. `RESOURCE_LIMIT_BYTES` is now `min(RESOURCE_SPEC_LIMIT_BYTES, STORAGE_OBJECT_LIMIT_BYTES)`
+  (50 MiB), the intent answers `Resources are limited to 50 MB.` for anything larger, and
+  `20261128120000_resource_storage_ceiling.sql` applies the same ceiling in `media.request_asset` and
+  `media.confirm_asset` (whose oversize reason is now kind-specific). The editor label reads `max 50 MB`.
+  A 50–200 MB resource is therefore refused at the intent, before an asset row or signed URL exists, instead of
+  failing at the PUT with the provider's `413`.
+- Verified: `npx tsc --noEmit` **exit 0**; `npx vitest run tests/unit/media/upload-pipeline.test.ts` **exit 0** at
+  **24 tests** (a resource at exactly 50 MiB is admitted, 50 MiB + 1 and 201 MB are refused with `Resources are
+  limited to 50 MB.`, and no row or signed URL is created); `npm run db:verify` **exit 0** over every migration
+  the local harness runs (two skipped for missing contrib extensions) and six SQL suites, with
+  `media_upload_pipeline.sql` proving the 50 MiB boundary admitted, 52 428 801 bytes and 209 715 201 bytes refused
+  with `22023` and no row left behind, and the confirmation path rejecting an oversized landed object with
+  `Resources are limited to 50 MB.`; `npm run lint` **exit 0** (0 errors, the same 7 pre-existing warnings).
+- Notes: the 200 MB product rule is retained as `RESOURCE_SPEC_LIMIT_BYTES`; raising the effective ceiling is a
+  storage-plan change.
+- Applied to the hosted database (`acfeorsescznlduojrxb`) on 2026-11-28 through the Management API
+  (`POST /v1/projects/{ref}/database/query`), which is the procedure this repository has used since it has no
+  `supabase/config.toml` and no linked CLI. A throwaway helper (`artifacts/hosted-ceiling.mjs`, untracked, printing
+  no credential) read the function bodies first and showed the old state — `52428800` absent and `209715200`
+  present in both `media.request_asset` and `media.confirm_asset` — then sent the migration as one query. The
+  read-back showed `52428800` present and `209715200` absent in both, and the kind-specific
+  `Images are limited to 5 MB.` reason present; only after those checks was the
+  `schema_migrations` row `20261128120000 / resource_storage_ceiling` written, so the hosted ledger now reads
+  **30 = 30** against 30 files on disk, with no missing or extra version and nothing for `supabase db push` to
+  apply.
+- **Not run:** no upload was driven through a deployed surface (this shell has no browser), so the user-facing
+  refusal is proved by the unit and SQL suites rather than observed; nothing over 50 MB can be probed because the
+  provider refuses it.

@@ -8,8 +8,20 @@
 
 export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const IMAGE_LIMIT_BYTES = 5 * 1024 * 1024;
-export const RESOURCE_LIMIT_BYTES = 200 * 1024 * 1024;
+/** SN-FS-CM-001 §7's product rule for a resource. */
+export const RESOURCE_SPEC_LIMIT_BYTES = 200 * 1024 * 1024;
+/**
+ * The largest object the storage plan accepts (`fileSizeLimit: 52428800` on the hosted project).
+ * A bigger object is refused by the provider with `413` at the PUT, after the intent has already
+ * been issued, so the intent must refuse it first (SN-UPL-001 D13).
+ */
+export const STORAGE_OBJECT_LIMIT_BYTES = 50 * 1024 * 1024;
+/** The effective resource ceiling: whichever of the product rule and the storage plan is lower. */
+export const RESOURCE_LIMIT_BYTES = Math.min(RESOURCE_SPEC_LIMIT_BYTES, STORAGE_OBJECT_LIMIT_BYTES);
 export const MAX_NAME_CHARS = 120;
+
+/** Rounded for the user-facing message; the byte comparison above is exact. */
+export const RESOURCE_LIMIT_MB = Math.round(RESOURCE_LIMIT_BYTES / (1024 * 1024));
 
 /**
  * SN-UPL-001 D7: §7 allows "PDF/ZIP/Figma/other", so the resource list stays open except for the
