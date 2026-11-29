@@ -2573,3 +2573,27 @@ account's `request.jwt.claims`, and confirmed that a `moderation_state` write an
 row unchanged, that an ordinary subtitle edit changes one row, and that a mixed metadata-plus-state
 update is refused whole; after the rollback the project still holds its 7 platform courses, zero
 instructor profiles and zero probe rows.
+
+### 2026-11-29 — P10-5 slice B: course submission, decision and notices
+- Commit: `ddc3ed2`
+- Change: a course can be submitted for review by its owner only when it clears the F12 checklist,
+  and a moderator can approve it, reject it or request changes with a reason that is recorded,
+  audited and delivered to the owner. Nothing in the running application calls either function
+  until slice C.
+- Verified: `SN_PGDATA=/tmp/pgdata-modb2 /tmp/pgvenv/bin/python supabase/tests/verify_local.py`
+  **exit 0** over **32 migrations** and **nine SQL suites** (39 `ok` lines, no `FAIL`), the new
+  `supabase/tests/course_moderation.sql` among them. No TypeScript changed, so `npx tsc --noEmit`,
+  `npm run lint` and `npx vitest` were not run. **Not performed:** no browser exists in this shell,
+  so nothing is claimed about a surface; no endpoint, route or template was added.
+- Notes: `20261129130000_course_moderation.sql` adds `catalogue.validate_course_readiness`,
+  `submit_course`, `decide_course`, `queue_course_notice` and `catalogue.courses.submitted_at`
+  (G7), and re-creates the G1 guard so `submitted_at` cannot be written by a client either (D10).
+  The suite covers SN-CMS-001 §7 S1–S9, including five separate readiness refusals that leave five
+  courses untouched, the reason rule, a decision on a draft or an already-decided course, resubmit
+  then approve, and the SN-BR-209 refusal of a moderator reviewing their own course. Q3 is still
+  unanswered: the submission notice is in-app only (`p_send_email = false`) and the three decision
+  notices queue email, per the plan's recommendation (D11); the four `course_*@1` template keys are
+  queued but not yet in `EmailTemplate`, which slice C delivers. **Carried forward:** the migration
+  is in the local harness only — the hosted database is still at 31 = 31 with no slice B function —
+  and G5 (the publish guard admitting `moderator`), G4 (no review queue) and G6 (no templates) stay
+  open for slices C–E.

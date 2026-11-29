@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-CMS-001 |
 | Title | P10-5 Course Submission, Moderation and Re-review — Implementation Plan |
-| Version | 0.2 |
-| Status | Open — slice A delivered 28 November 2026; G1 closed by its own migration on 29 November 2026; the remaining code slices held behind the R2 gate |
+| Version | 0.3 |
+| Status | Open — slice A delivered 28 November 2026; G1 closed by its own migration on 29 November 2026; slice B delivered 29 November 2026 in the repository only; slices C–F held behind the R2 gate |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 28 November 2026 |
+| Date | 29 November 2026 |
 | Authority | [SN-FS-CM-001](../05-FUNCTIONAL-SPECIFICATIONS/COURSE-MANAGEMENT.md) §4 F12/F13/F14/F15/F18, §5 SN-BR-303/305, §6, §9, §10, §12; [SN-FS-ADM-001](../05-FUNCTIONAL-SPECIFICATIONS/ADMIN-CONSOLE.md) §2, §3.4 F30–F32, §6, §8; SN-API-049, SN-API-104; SN-SEC-003 §4 |
 | Related | SN-DBD-001 §4.2 (course and moderation tables), SN-API-001 §2.1 (envelopes) |
 | Predecessor | [SN-UPL-001](P10-4-MEDIA-UPLOAD-PLAN.md) (P10-4, `DONE`) |
@@ -124,6 +124,17 @@ page's explanation; the SQL is the authority. This mirrors `instructor.submit_ap
 function per transition, actor from `auth.uid()`, guard first, reason rules enforced by the function,
 and the same transaction writes the audit row and the notice.
 
+**Delivered 2026-11-29 (`ddc3ed2`).** `catalogue.validate_course_readiness(uuid)` reproduces the
+checklist item by item — 1–12 outcomes of ≤120 characters, a thumbnail, at least one chapter, no
+empty chapter, and content for each lesson's own type — and raises `22023` with `detail =
+'readiness'` and the failing `ReadinessId` in the exception's HINT, so the API can name the field
+without parsing prose. `catalogue.submit_course(uuid)` guards with `identity.can_author_course`
+(owner instructor, or staff on a platform course), requires `draft`, validates, then writes
+`submitted` + `pending` + `submitted_at`, one audit row and the reviewers' notices. Title length and
+the paid-price rule are table constraints, so an existing row cannot break them and they are not
+re-tested; a `mixed` or `quiz` lesson counts as contentless, exactly as `readiness.ts` reads it, and
+neither is authorable in R1.
+
 ### 5.3 The escalation hole (G1) closes by a guard, not by policy — delivered 2026-11-29
 
 Row-level security cannot say "this column and not that one", so this fix was planned as the
@@ -165,6 +176,12 @@ updates the two columns, inserts the `catalogue.course_moderation` row, writes `
 owner's notice. `approve` does not publish: SN-FS-CM-001 §9 gives publication to an administrator, and
 SN-API-105 already enforces its own preconditions.
 
+**Delivered 2026-11-29 (`ddc3ed2`)** as `catalogue.decide_course(p_course, p_decision, p_reason,
+p_correlation)`. It refuses a non-staff caller, a course that is not `submitted` + `pending`
+(`22023 invalid_state`) and — on SN-BR-209 — the course's own owner, so a moderator cannot approve a
+course they wrote. The reason rule is enforced before any write, the update also clears
+`submitted_at`, and the history, audit and notice rows are written in the same transaction.
+
 ### 5.5 Notices
 
 Four templates join `EmailTemplate` and the renderer, at `@1`: `course_submitted` (to moderators, with
@@ -173,6 +190,16 @@ and `course_changes_requested` (to the owner, each with the reviewer's reason an
 course-scoped queue function (`catalogue.queue_course_notice`, modelled on `instructor.queue_notice`)
 writes the in-app record and the email outbox row in the same transaction, so a decision cannot be
 recorded without its notice.
+
+**Delivered 2026-11-29 (`ddc3ed2`)** as `catalogue.queue_course_notice(p_account, p_template,
+p_kind, p_title, p_body, p_link_path, p_payload, p_send_email boolean default true)`, callable by
+none of the application roles. Q3 is not answered, so slice B applies the recommendation above: the
+submission notice reaches every moderator, course manager and administrator **in-app only**
+(`p_send_email = false`) while the existing daily digest carries the email, and the three decision
+notices queue their email as well. If the Product Owner wants per-submission email, it is one
+argument in `submit_course`. The four template keys are queued but not yet registered in
+`EmailTemplate`; slice C adds them, and until it does a queued course notice would dead-letter
+exactly as the instructor notices did before P10-1 slice D.
 
 ### 5.6 Surfaces
 
@@ -211,6 +238,8 @@ needs versioned curriculum and is a schema change, not a P10-5 refinement.
 | D7 | A new `submitted_at` column, set by submit and cleared on a decision | The queue's age must not be `updated_at`, which autosave moves, and SN-FS-ADM-001 §6 wants a 48-hour digest |
 | D8 | Four new templates at `@1`, queued by the function in the decision's transaction | An unrenderable template dead-letters silently — the failure P10-1 slice D existed to prevent |
 | D9 | Thumbnails keep their https link; submission does not require an uploaded thumbnail | P10-4 D5 deferred signed thumbnails; F12 only needs a thumbnail to exist |
+| D10 | `submitted_at` joins the G1 guard's protected columns and is cleared by any decision | The queue's age must not be spoofable by the owner, and a decided course is no longer in the queue. `submit_course` and `decide_course` run as their owner, so the guard does not obstruct them (D1) |
+| D11 | Slice B takes Q3 as recommended — in-app per submission, no per-submission email — pending the Product Owner's answer | The plan's recommendation is the conservative reading of SN-FS-CM-001 §10 and SN-FS-ADM-001 §6, and expressing it as one argument (`p_send_email`) means the other answer is a one-line change, not a redesign |
 
 ---
 
@@ -222,7 +251,7 @@ needs versioned curriculum and is a schema change, not a P10-5 refinement.
 | S2 | Submit with a missing item (no chapter / empty chapter / no thumbnail / no outcomes / contentless lesson / paid course at zero) | `22023` with `detail = 'readiness'`, nothing changed |
 | S3 | A learner, a pending applicant, a revoked instructor, `anon` submits | `42501` |
 | S4 | An instructor submits another owner's course | `42501` |
-| S5 | An owner writes `moderation_state`/`lifecycle_state` directly as `authenticated` | `42501` (column privilege), while a title edit still changes 1 row |
+| S5 | An owner writes `moderation_state`/`lifecycle_state`/`submitted_at` directly as `authenticated` | `42501` from the guard, while a title edit still changes 1 row |
 | S6 | Approve / reject / request changes as a moderator | state, moderation row and audit row written; owner notice queued |
 | S7 | Decision by an instructor or a learner | `42501` |
 | S8 | `reject`/`request_changes` with no reason, 9 characters, or 1001 characters; `approve` carrying a reason | `22023` |
@@ -238,7 +267,7 @@ needs versioned curriculum and is a schema change, not a P10-5 refinement.
 | Slice | Content | State |
 |---|---|---|
 | A | This plan; roadmap row to `IN PROGRESS` with the gate recorded; RESUME-STATE; EXECUTION-LOG | **Delivered 2026-11-28** |
-| B | `catalogue.submit_course`, `catalogue.decide_course`, `catalogue.queue_course_notice`, the `submitted_at` column, and `supabase/tests/course_moderation.sql` wired into `verify_local.py` | Held behind the R2 gate. The G1 half shipped early on 2026-11-29 as its own migration and suite (§5.3) |
+| B | `catalogue.submit_course`, `catalogue.decide_course`, `catalogue.queue_course_notice`, the `submitted_at` column, and `supabase/tests/course_moderation.sql` wired into `verify_local.py` | **Delivered 2026-11-29 (`ddc3ed2`)** as `20261129130000_course_moderation.sql` and its suite, at the Product Owner's request while the gate stays closed. In the local harness only; not applied to the hosted database. The G1 half shipped separately on 2026-11-29 (§5.3) |
 | C | `modules/moderation` (or the authoring module extended) with the submit and decision use cases and their ports; `POST /api/v1/instructor/courses/{courseId}/submit` (SN-API-049) and `POST /api/v1/admin/courses/{courseId}/decision` (SN-API-104); the four templates | Held |
 | D | Surfaces: the submit button and review state in the instructor editor, the reviewable queue and decision dialog on `/admin/courses`, the moderation state on the course list; the G5 publish guard narrowed to Admin/Course Manager | Held |
 | E | Re-review path (Q1) and the moderation-history read | Held |
@@ -264,7 +293,8 @@ Owner's instruction, per the working contract.
 
 | Item | State |
 |---|---|
-| Migration on the hosted database | Slice A adds none. The standalone G1 migration `20261129120000_course_review_guard.sql` was applied on 2026-11-29 (`e4ff060`, ledger 31 = 31); slices B–F will not be applied without an instruction |
+| Migration on the hosted database | The standalone G1 migration `20261129120000_course_review_guard.sql` was applied on 2026-11-29 (`e4ff060`, ledger 31 = 31). Slice B's `20261129130000_course_moderation.sql` is in the local harness only, so the hosted ledger is still **31 = 31** and none of the slice B functions exists there. Slices B–F will not be applied without an instruction |
+| Slice B evidence | `npm run db:verify` **exit 0** over **32 migrations** and **nine SQL suites**; `supabase/tests/course_moderation.sql` proves S1–S9 (§7): a complete draft submits with its audit row and moderator notice, five separate F12 refusals leave five courses untouched, a learner/applicant/revoked instructor/foreign owner/`anon` is refused, the reason rule refuses absent, 9-character and 1001-character reasons and a reason on approval, a decision on a draft or a decided course is `22023`, request-changes returns the course to draft with its history/audit/notice, resubmit-then-approve leaves it `submitted` + `approved`, and a moderator cannot approve their own course. No TypeScript changed, so no typecheck, lint or unit run was needed |
 | Browser check | **Not possible in the cloud shell**; no surface will be claimed as observed |
-| Publish unreachable today | Until slice B/C land, `moderation_state` can never become `approved`, so SN-API-105's publish path cannot succeed for any course. Recorded here because it is a live functional gap, not a P10-5 nicety |
+| Publish unreachable today | The database can now reach `approved` (slice B), but nothing in the running application calls `decide_course` until slice C adds SN-API-104, so SN-API-105's publish path still cannot succeed for any course. Recorded here because it is a live functional gap, not a P10-5 nicety |
 | G1 window | **Closed in the repository on 2026-11-29** (`e4ff060`) by `20261129120000_course_review_guard.sql` and proven by `supabase/tests/course_review_guard.sql`. **Applied to the hosted database the same day** at the Product Owner's instruction: the trigger, function and grants were read back, the ledger is 31 = 31, and a rolled-back probe as `authenticated` answered `42501 course_review_columns_are_managed` for both review columns while an ordinary subtitle edit still changed one row |
