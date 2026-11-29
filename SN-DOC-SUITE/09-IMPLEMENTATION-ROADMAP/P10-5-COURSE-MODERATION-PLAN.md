@@ -1,0 +1,270 @@
+# Course Submission, Moderation and Re-review — P10-5 Implementation Plan
+
+| Field | Value |
+|---|---|
+| Document ID | SN-CMS-001 |
+| Title | P10-5 Course Submission, Moderation and Re-review — Implementation Plan |
+| Version | 0.2 |
+| Status | Open — slice A delivered 28 November 2026; G1 closed by its own migration on 29 November 2026; the remaining code slices held behind the R2 gate |
+| Owner | Technical Lead |
+| Classification | Internal — Confidential |
+| Date | 28 November 2026 |
+| Authority | [SN-FS-CM-001](../05-FUNCTIONAL-SPECIFICATIONS/COURSE-MANAGEMENT.md) §4 F12/F13/F14/F15/F18, §5 SN-BR-303/305, §6, §9, §10, §12; [SN-FS-ADM-001](../05-FUNCTIONAL-SPECIFICATIONS/ADMIN-CONSOLE.md) §2, §3.4 F30–F32, §6, §8; SN-API-049, SN-API-104; SN-SEC-003 §4 |
+| Related | SN-DBD-001 §4.2 (course and moderation tables), SN-API-001 §2.1 (envelopes) |
+| Predecessor | [SN-UPL-001](P10-4-MEDIA-UPLOAD-PLAN.md) (P10-4, `DONE`) |
+
+---
+
+## 1. Purpose and entry condition
+
+P10-5 closes the review loop that R2 exists for: an approved instructor finishes a course, submits it
+once its F12 checklist passes, a moderator records a decision with a mandatory reason, the owner is
+notified, an administrator publishes the approved course, and a structural edit to a published course
+goes back through review (F18, SN-BR-305).
+
+**Entry condition.** P10-3 delivered the editor and the F12 checklist, and P10-4 delivered media, so a
+course can now be complete. The roadmap row still reads `DEFERRED-R2`. The Product Owner asked on
+28 November 2026 that P10-5 be *begun* and it remains **deferred behind the R2 gate**, so this step
+opens with its plan (slice A) and the implementation slices wait for the gate to be lifted, exactly
+as P10-4 waited. The one exception, taken on the Product Owner's instruction on 29 November 2026, is
+**G1**: the owner-writable review columns were exploitable in production, so that fix shipped early
+as `20261129120000_course_review_guard.sql` with its own suite (§5.3). Nothing else in this step is
+built.
+
+**Exit condition (for the build, when the gate lifts).** `POST /api/v1/instructor/courses/{courseId}/submit`
+(SN-API-049) refuses an incomplete course with the checklist the page already renders and moves a
+complete one to `submitted` with `moderation_state = 'pending'`; `POST /api/v1/admin/courses/{courseId}/decision`
+(SN-API-104) records `approve` / `reject` / `request_changes` with the reason rule and writes the
+history row; a decision notifies the owner through a template that actually renders; publishing an
+approved course becomes reachable; and no instructor can reach `approved`, `published` or another
+course's review state by writing the table directly.
+
+---
+
+## 2. Authority map
+
+| Requirement | Source | Slice |
+|---|---|---|
+| F12 validation checklist blocking submission | SN-FS-CM-001 §4 F12, §5 SN-BR-303 | B, C |
+| F13 submit for review (draft → in_review) with completeness validation | SN-FS-CM-001 §4 F13; SN-API-049 | B, C, D |
+| F14 moderation decision with mandatory reason | SN-FS-CM-001 §4 F14; SN-FS-ADM-001 F30/F31; SN-API-104 | B, C, D |
+| F15 publish an approved course | SN-FS-CM-001 §4 F15; SN-FS-ADM-001 F32; SN-API-105 (exists) | D |
+| F18 published course: metadata edits allowed, structural changes require re-review | SN-FS-CM-001 §4 F18, §6 | B, C |
+| Deleting a completed lesson forces re-moderation and keeps completion | SN-FS-CM-001 §5 SN-BR-305 | B, C |
+| Notices: submitted → moderators; decision → owner | SN-FS-CM-001 §10 | C |
+| Role table: submit = own/admin; moderate = moderator/course_manager/admin; publish = admin (console: course_manager too, never moderator) | SN-FS-CM-001 §9; SN-FS-ADM-001 §2 | B, C, D |
+| A course cannot be submitted incomplete, and no caller may submit another's | SN-FS-CM-001 §9, SN-BR-310 | B, C |
+
+---
+
+## 3. What already exists (read from the repository on 28 November 2026)
+
+| Piece | Where | State |
+|---|---|---|
+| `catalogue.course_lifecycle` = `draft, submitted, published, unpublished, archived` | `20261116090001_foundation.sql` | Present; `submitted` is never written |
+| `catalogue.moderation_state` = `none, pending, approved, rejected, changes_requested` | same | Present; only `none` is ever written for an instructor course |
+| `catalogue.moderation_decision` = `approve, reject, request_changes` | same | Present; unused |
+| `catalogue.course_moderation` (reviewer, decision, reason, `check (decision = 'approve' or reason non-empty)`) | `20261116090004_catalogue.sql` | Present; RLS forced, staff-only read/insert policies, `authenticated` has no update/delete |
+| Publish / unpublish / archive (SN-API-105) requiring `moderation_state = 'approved'` and one published lesson | `modules/admin/adapters/postgres-admin-repository.ts`; `app/api/v1/admin/courses/[courseId]/publish/route.ts` | Present and correct — but **unsatisfiable**: nothing can reach `approved` |
+| F12 checklist as a pure function | `modules/authoring/application/readiness.ts` | Present; called by the editor page only, never by a write path |
+| Instructor editor with the checklist and no submit button | `app/(learner)/instructor/courses/[courseId]/page.tsx` | Present; states that submission is P10-5 |
+| Course-scoped audit for owner writes | `admin.record_course_audit` (`20261124120000_instructor_authoring.sql`) | Present; actor is `auth.uid()`, guarded by `can_author_course` |
+| Staff audit | `admin.record_audit` | Present; staff only |
+| `/admin/courses` with a `submitted` filter chip | `app/admin/courses/page.tsx`; `modules/admin` | Present; the filter has never had a row, and there is no review queue or decision surface |
+| Notification templates | `modules/notifications/domain/notification.ts` | `enrolment_confirmed` and the five instructor-application keys; **no course-lifecycle key** |
+| Instructor notice queue | `instructor.queue_notice(account, template, kind, title, body, link, payload)` | Present; scoped to instructor notices and its own keys |
+| Submit / decision endpoints, queue, re-review | — | **Missing** — this step |
+
+---
+
+## 4. Gaps
+
+| # | Gap | Severity |
+|---|---|---|
+| G1 | **A course's review state is writable by its owner.** `authenticated` holds table-level UPDATE on `catalogue`, and `courses_author_update` is a row policy only; `identity.can_author_course` is true for the owner. An approved instructor can therefore set `moderation_state = 'approved'` and `lifecycle_state = 'published'` on their own course with one PostgREST update, bypassing review entirely. This is the escalation shape P10-1 closed on the instructor tables and it was live | **High — closed 2026-11-29 by `20261129120000_course_review_guard.sql` and `supabase/tests/course_review_guard.sql`, ahead of the gate (§5.3)** |
+| G2 | No submission path. `draft → submitted` is never written, `moderation_state` never leaves `none`, and F12 is only a page render, so a client can neither submit nor be refused server-side | High |
+| G3 | No decision path. SN-API-104 is unimplemented, `catalogue.course_moderation` has never had a row, and `approved` — the precondition the publish endpoint already checks — is unreachable | High |
+| G4 | No review queue. SN-FS-ADM-F30 asks for a queue with preview, curriculum sample and history; `/admin/courses?lifecycle=submitted` is a plain list with no decision action | Medium |
+| G5 | **The publish guard is broader than the role table.** `canWrite(actor, 'courses')` admits `moderator`, so a moderator can publish, while SN-FS-ADM-001 §2 gives publish/unpublish/archive to Course Manager and Administrator only | Medium — fixed in slice D |
+| G6 | No course lifecycle notice. SN-FS-CM-001 §10 needs a moderator-facing submission notice and an owner-facing decision notice; neither template exists, so a queued row would dead-letter exactly as the instructor notices did before P10-1 slice D | Medium |
+| G7 | No `submitted_at`. The queue's age (F30, and SN-FS-ADM-001 §6's 48-hour digest) would have to be read from `updated_at`, which any autosave moves | Low |
+| G8 | Re-review has no defined path. The suite says a structural edit to a published course requires re-review (F18) and that deleting a completed lesson forces re-moderation (SN-BR-305), but the editor simply blocks structural edits while a course is published, and the schema has no versioned curriculum, so an edited published course cannot stay live while it is re-reviewed | Medium — see Q1 |
+
+---
+
+## 5. Design
+
+### 5.1 The two columns, and what each transition writes
+
+The lifecycle enum already carries `submitted`, and moderation carries the decision, so no new enum is
+needed. F13's "in_review" is `lifecycle_state = 'submitted'` with `moderation_state = 'pending'`.
+
+| Action | lifecycle before → after | moderation before → after | Who |
+|---|---|---|---|
+| Submit (F13) | `draft` → `submitted` | `none`/`changes_requested`/`rejected` → `pending` | Owner instructor, or an admin for a platform course |
+| Approve (F14) | `submitted` → `submitted` | `pending` → `approved` | Moderator, Course Manager, Admin |
+| Reject (F14) | `submitted` → `draft` | `pending` → `rejected` | same |
+| Request changes (F14) | `submitted` → `draft` | `pending` → `changes_requested` | same |
+| Publish (F15) | `submitted` → `published` | must be `approved` | Admin, Course Manager (G5) |
+| Resubmit after changes | `draft` → `submitted` | `changes_requested`/`rejected` → `pending` | Owner |
+| Structural edit of a published course (F18) | `published` → `submitted` | `approved` → `pending` | Owner — **open question Q1** |
+
+The lifecycle diagram in SN-FS-CM-001 §6 draws `approved` and `rejected` as lifecycle nodes; the schema
+keeps them as moderation values on a course that stays `submitted` or returns to `draft`. Decision D2
+records that reading, because two of the diagram's nodes have no enum member.
+
+### 5.2 Submission is validated in the database, not in the page
+
+The F12 rule already exists once, in TypeScript, for the editor. Submission must not trust a client
+payload, so slice B adds `catalogue.submit_course(p_course uuid)` which reproduces §4 F12/§5 SN-BR-303
+against the rows themselves — title length, 1–12 outcomes of ≤120 characters, a thumbnail, at least one
+chapter, no empty chapter, lesson content for its type, and a valid price for the access type — and
+raises `22023` with `detail = 'readiness'` on the first failure. The TypeScript checklist stays the
+page's explanation; the SQL is the authority. This mirrors `instructor.submit_application`: one
+function per transition, actor from `auth.uid()`, guard first, reason rules enforced by the function,
+and the same transaction writes the audit row and the notice.
+
+### 5.3 The escalation hole (G1) closes by a guard, not by policy — delivered 2026-11-29
+
+Row-level security cannot say "this column and not that one", so this fix was planned as the
+column-level grant P10-1 used on the instructor tables. That mechanism cannot work on this table:
+Supabase has one `authenticated` role, so a column grant cannot distinguish the instructor who must
+not write `lifecycle_state` from the administrator whose publish, unpublish and archive path
+(SN-API-105, `postgres-admin-repository.setCourseLifecycle`) is a live write of exactly that column
+under the same role. Revoking the columns would have broken a delivered feature.
+
+`20261129120000_course_review_guard.sql` therefore closes G1 with a row trigger that makes the
+distinction the privilege system cannot. `catalogue.guard_course_review_columns` refuses, with
+`42501` and message `course_review_columns_are_managed`, any change to `lifecycle_state`,
+`moderation_state`, `published_at`, `archived_at`, `owner_account_id`, `owner_type` or
+`deleted_at` where the current role is `authenticated` or `anon` and the caller is not an
+administrator or a course manager — the staff `courses_author_update` and `courses_staff_all`
+already admit. On INSERT it refuses a non-`none` `moderation_state` from a non-staff caller, because
+`courses_instructor_insert` pins `lifecycle_state = 'draft'` but not the moderation value. A
+security-definer transition function runs as its owner (`current_user` is not an application role),
+so the submit/decide/re-review functions this plan specifies are not obstructed, and every existing
+owner metadata edit and staff lifecycle write is unchanged. Chapters and lessons keep their
+policies. `anon` keeps `select`.
+
+`supabase/tests/course_review_guard.sql` (wired into `verify_local.py`) is the regression: an
+owner's direct write of `moderation_state`, `lifecycle_state`, `published_at`/`archived_at`,
+`owner_account_id` or `deleted_at` is refused with `42501` and changes nothing; a title/subtitle
+edit still lands and leaves the review columns alone; a mixed metadata-plus-state update is refused
+whole; an instructor cannot create a pre-approved course; a foreign course and a learner's write
+match no row; `anon` is refused; and an admin's lifecycle write still changes one row, which is the
+SN-API-105 path.
+
+### 5.4 Decision, history and notice in one transaction
+
+`catalogue.decide_course(p_course uuid, p_decision catalogue.moderation_decision, p_reason text)`:
+guard = `identity.is_staff(array['moderator','course_manager','admin'])`; the course must be
+`submitted` with `pending` (otherwise `409`-shaped `invalid_state` as `22023`); a reason of 10–1000
+characters is required for `reject` and `request_changes` and refused on `approve`; the function
+updates the two columns, inserts the `catalogue.course_moderation` row, writes `course.approve` /
+`course.reject` / `course.request_changes` to the audit log with the correlation id, and queues the
+owner's notice. `approve` does not publish: SN-FS-CM-001 §9 gives publication to an administrator, and
+SN-API-105 already enforces its own preconditions.
+
+### 5.5 Notices
+
+Four templates join `EmailTemplate` and the renderer, at `@1`: `course_submitted` (to moderators, with
+the course, its owner, its curriculum count and the queue link), `course_approved`, `course_rejected`
+and `course_changes_requested` (to the owner, each with the reviewer's reason and the editor link). A
+course-scoped queue function (`catalogue.queue_course_notice`, modelled on `instructor.queue_notice`)
+writes the in-app record and the email outbox row in the same transaction, so a decision cannot be
+recorded without its notice.
+
+### 5.6 Surfaces
+
+- `/instructor/courses/[courseId]`: a real "Submit for review" button, enabled only when the checklist
+  is clear, posting through the route; after submission the page shows the review state, the submitted
+  date and the reviewer's note, and the editor becomes read-only for structural changes.
+- `/admin/courses?lifecycle=submitted`: the queue becomes reviewable — course, owner, age since
+  `submitted_at`, curriculum sample and prior decisions — with a decision dialog whose submit stays
+  disabled until the reason rule is met (the same dialog contract P10-1 slice E used).
+- The owner's `/instructor/courses` list gains the moderation state, so a `changes_requested` course
+  is visible without opening the editor.
+
+### 5.7 Re-review (Q1)
+
+The schema holds one curriculum, so an edited published course cannot keep serving the approved version
+while the edit is reviewed. The recommended behaviour, pending the Product Owner's approval: a
+structural edit (new/removed/reordered chapter, added/removed/changed lesson content) on a `published`
+course takes it to `submitted` + `pending`, which removes it from the catalogue through the existing
+`published and approved` gate until it is re-approved and published again — with the consequence
+stated in the editor before the edit is saved. Metadata-only edits stay allowed on a published course
+(F18) and do not change moderation. If the Product Owner prefers "stay live until re-approval", that
+needs versioned curriculum and is a schema change, not a P10-5 refinement.
+
+---
+
+## 6. Decisions
+
+| # | Decision | Reason |
+|---|---|---|
+| D1 | Submission, decision, publish and re-review are **SQL functions**, not adapter-side updates | Every transition here is a state machine with a privilege boundary. The instructor-application work (P10-1) set the precedent, and G1 shows why a policy alone is not enough |
+| D2 | `in_review` = `lifecycle_state 'submitted'` + `moderation_state 'pending'`; `approved`/`rejected` are moderation values, not lifecycle ones | The enums already exist and the catalogue gate already reads both columns; adding lifecycle members would rewrite the §6 diagram's other readers |
+| D3 | A rejection or a change request returns the course to `draft`, keeping `moderation_state = 'rejected'` / `'changes_requested'` | F13's transition starts at `draft`, and the owner needs an editable course. The last decision survives in the moderation row and the state column |
+| D4 | Approval does **not** publish | SN-FS-CM-001 §9 and SN-FS-ADM-001 §2 give publication to staff, and SN-API-105 already checks `approved` plus a published lesson |
+| D5 | G1 closes by a `BEFORE INSERT OR UPDATE` guard on `catalogue.courses` that refuses a protected-column change from `authenticated`/`anon` unless the caller is an administrator or course manager — **revised 2026-11-29** from the column-level grant this plan first recorded | Column-level RLS does not exist, but column privileges are also role-based and the publish path shares `authenticated` with the instructor path, so a grant would break SN-API-105. The guard draws the distinction the privilege system cannot and leaves every delivered write path intact (see §5.3) |
+| D6 | The reason rule is 10–1000 characters on `reject`/`request_changes`, refused on `approve` | SN-FS-CM-001 F14 says "mandatory reason"; the length mirrors `instructor.decide_application` so the two decision surfaces read alike. `catalogue.course_moderation`'s own check stays as a backstop |
+| D7 | A new `submitted_at` column, set by submit and cleared on a decision | The queue's age must not be `updated_at`, which autosave moves, and SN-FS-ADM-001 §6 wants a 48-hour digest |
+| D8 | Four new templates at `@1`, queued by the function in the decision's transaction | An unrenderable template dead-letters silently — the failure P10-1 slice D existed to prevent |
+| D9 | Thumbnails keep their https link; submission does not require an uploaded thumbnail | P10-4 D5 deferred signed thumbnails; F12 only needs a thumbnail to exist |
+
+---
+
+## 7. Security cases (for `supabase/tests/course_moderation.sql`)
+
+| # | Case | Expected |
+|---|---|---|
+| S1 | Approved instructor submits a complete draft | `submitted` + `pending`, `submitted_at` set, audit row, moderator notice queued |
+| S2 | Submit with a missing item (no chapter / empty chapter / no thumbnail / no outcomes / contentless lesson / paid course at zero) | `22023` with `detail = 'readiness'`, nothing changed |
+| S3 | A learner, a pending applicant, a revoked instructor, `anon` submits | `42501` |
+| S4 | An instructor submits another owner's course | `42501` |
+| S5 | An owner writes `moderation_state`/`lifecycle_state` directly as `authenticated` | `42501` (column privilege), while a title edit still changes 1 row |
+| S6 | Approve / reject / request changes as a moderator | state, moderation row and audit row written; owner notice queued |
+| S7 | Decision by an instructor or a learner | `42501` |
+| S8 | `reject`/`request_changes` with no reason, 9 characters, or 1001 characters; `approve` carrying a reason | `22023` |
+| S9 | A second decision on a decided course, or a decision on a `draft` | `22023` `invalid_state` |
+| S10 | Publish as a moderator (after G5) | `403`; Course Manager and Admin still publish an approved course |
+| S11 | Publish a `submitted` but unapproved course | `409 course_not_approved` (existing behaviour, re-proved) |
+| S12 | Structural edit of a published course (per Q1's answer) | returns to `submitted` + `pending`, leaves the catalogue, entitlements untouched |
+
+---
+
+## 8. Slices
+
+| Slice | Content | State |
+|---|---|---|
+| A | This plan; roadmap row to `IN PROGRESS` with the gate recorded; RESUME-STATE; EXECUTION-LOG | **Delivered 2026-11-28** |
+| B | `catalogue.submit_course`, `catalogue.decide_course`, `catalogue.queue_course_notice`, the `submitted_at` column, and `supabase/tests/course_moderation.sql` wired into `verify_local.py` | Held behind the R2 gate. The G1 half shipped early on 2026-11-29 as its own migration and suite (§5.3) |
+| C | `modules/moderation` (or the authoring module extended) with the submit and decision use cases and their ports; `POST /api/v1/instructor/courses/{courseId}/submit` (SN-API-049) and `POST /api/v1/admin/courses/{courseId}/decision` (SN-API-104); the four templates | Held |
+| D | Surfaces: the submit button and review state in the instructor editor, the reviewable queue and decision dialog on `/admin/courses`, the moderation state on the course list; the G5 publish guard narrowed to Admin/Course Manager | Held |
+| E | Re-review path (Q1) and the moderation-history read | Held |
+| F | Roadmap `DONE` with SHAs and evidence, this plan to `Delivered`, RESUME-STATE handoff, log closure | Held |
+
+Each slice is its own commit, and no slice is applied to the hosted database without the Product
+Owner's instruction, per the working contract.
+
+---
+
+## 9. Open questions for the Product Owner
+
+| # | Question | Recommended |
+|---|---|---|
+| Q1 | Does a structural edit to a published course take it out of the catalogue until it is re-approved, or must the approved version stay live? The schema has one curriculum, so "stay live" needs versioned curriculum | Take it out of the catalogue (D2/§5.7), with the consequence shown before the edit is saved. This is the only reading the current schema can honour without a new model |
+| Q2 | Who may publish? SN-FS-CM-001 §9 says administrator; SN-FS-ADM-001 §2 adds Course Manager; the code currently admits moderator too | Admin and Course Manager (G5); moderator loses the publish route |
+| Q3 | Is a moderator's submission notice an email digest or in-app only? §10 says "in-app + email digest" for the queue, while §6 of SN-FS-ADM-001 puts the 48-hour reminder on a daily digest | In-app per submission plus the existing daily digest; no per-submission email to every moderator |
+| Q4 | Does a rejection need a cooling period before resubmission, as an instructor application does? The suite does not say | No cooling period: F13 only requires completeness, and the reason is the guidance |
+
+---
+
+## 10. Environment and carried forward
+
+| Item | State |
+|---|---|
+| Migration on the hosted database | **None.** P10-5 adds no migration in slice A, and slices B–E will not be applied without an instruction |
+| Browser check | **Not possible in the cloud shell**; no surface will be claimed as observed |
+| Publish unreachable today | Until slice B/C land, `moderation_state` can never become `approved`, so SN-API-105's publish path cannot succeed for any course. Recorded here because it is a live functional gap, not a P10-5 nicety |
+| G1 window | **Closed in the repository on 2026-11-29** by `20261129120000_course_review_guard.sql` and proven by `supabase/tests/course_review_guard.sql`. **Not applied to the hosted database**, so the exploit remains live there until the Product Owner instructs the migration to be applied; that had to be recorded, not assumed |

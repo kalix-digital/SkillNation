@@ -2482,3 +2482,84 @@ Entry template:
 - **Not run:** no upload was driven through a deployed surface (this shell has no browser), so the user-facing
   refusal is proved by the unit and SQL suites rather than observed; nothing over 50 MB can be probed because the
   provider refuses it.
+
+### 2026-11-28 — P10-5 slice A: the step is opened with its plan, behind the R2 gate
+
+- Changed: the roadmap's P10-5 row moves from `DEFERRED-R2` to `IN PROGRESS` for slice A only, and
+  [SN-CMS-001](P10-5-COURSE-MODERATION-PLAN.md) v0.1 is added as the step's plan for course submission,
+  moderation and re-review. The Product Owner asked on 2026-11-28 that P10-5 be begun while it remains
+  deferred behind the R2 gate, so the plan is written and the build is not started.
+- The plan's authority map: SN-FS-CM-001 §4 F12/F13/F14/F15/F18, §5 SN-BR-303/305, §6, §9, §10 and §12
+  with SN-FS-ADM-001 §2 and F30–F32, onto `POST /api/v1/instructor/courses/{courseId}/submit` (SN-API-049),
+  `POST /api/v1/admin/courses/{courseId}/decision` (SN-API-104) and the existing publish path (SN-API-105).
+- What already exists, read from the repository: both enums carry `submitted` and `moderation_state`; the
+  unused `catalogue.moderation_decision` type and the staff-only `catalogue.course_moderation` history
+  table with its reason check; the F12 checklist as `modules/authoring/application/readiness.ts`; the
+  course-scoped `admin.record_course_audit`; the publish endpoint that requires `approved` and a published
+  lesson; and `/admin/courses`'s `submitted` filter chip, which has never matched a row.
+- Eight gaps are recorded. Three are live defects rather than missing features: **G1** `authenticated`
+  holds table-level UPDATE on `catalogue` and `courses_author_update` is a row policy only, so an approved
+  instructor can set their own `moderation_state = 'approved'` and `lifecycle_state = 'published'` and skip
+  review — the escalation shape P10-1 closed on the instructor tables; **G3** nothing can reach `approved`,
+  so the publish endpoint cannot succeed for any course; **G5** `canWrite(actor, 'courses')` admits
+  `moderator` to publish, against SN-FS-CM-001 §9 and SN-FS-ADM-001 §2. G2 (no submission path), G4 (no
+  review queue), G6 (no course-lifecycle template), G7 (no `submitted_at`) and G8 (no re-review path)
+  follow.
+- Nine decisions: SQL functions own each transition (D1); `in_review` is `submitted` + `pending` on the
+  existing enums (D2); a rejection returns the course to `draft` with its moderation value kept (D3);
+  approval does not publish (D4); G1 closes by a column-level grant because RLS has no column scope (D5);
+  the reason rule is 10–1000 characters and refused on approval (D6); `submitted_at` is added (D7); four
+  `@1` templates are queued inside the decision's transaction (D8); thumbnails keep their https link (D9).
+- Twelve security cases (S1–S12) are specified for the slice B SQL suite, including the direct-write
+  refusal (S5), the decision reason boundaries (S8), a second decision (S9) and the narrowed publish guard
+  (S10).
+- Four Product Owner questions are left open rather than invented: Q1 whether a structural edit takes a
+  published course out of the catalogue until re-approval (recommended — the schema has one curriculum);
+  Q2 who may publish (recommended Admin + Course Manager); Q3 whether a submission mails every moderator
+  or rides the daily digest; Q4 whether a rejection carries a cooling period (recommended no).
+- **No command was run and none was needed:** no code, migration, test, database or deployment changed in
+  this slice.
+- **Not done:** slices B–F — the submission, decision and notice functions with `course_moderation.sql`,
+  the two endpoints and four templates, the editor's submit button and the reviewable queue, the re-review
+  path, and the closure — are held behind the R2 gate. No surface was opened in a browser (this shell has
+  none), and nothing is applied to the hosted database.
+
+### 2026-11-29 — G1 closed: an instructor can no longer write their own review state
+
+P10-5's plan named G1 as the one live defect in the step: `authenticated` holds table-level UPDATE on
+`catalogue.courses`, `courses_author_update` is a row policy only, so an approved instructor could set
+`moderation_state = 'approved'` and `lifecycle_state = 'published'` on their own course in one
+PostgREST update and skip review. The Product Owner asked for it to be closed on its own, ahead of the
+R2 gate the rest of the step waits behind.
+
+`supabase/migrations/20261129120000_course_review_guard.sql` adds
+`catalogue.guard_course_review_columns`, a `BEFORE INSERT OR UPDATE` trigger on `catalogue.courses`.
+For an `authenticated` or `anon` caller it raises `42501` with
+`course_review_columns_are_managed` when `lifecycle_state`, `moderation_state`, `published_at`,
+`archived_at`, `owner_account_id`, `owner_type` or `deleted_at` would change, unless the caller is an
+administrator or a course manager — the staff the existing write policies already admit — and refuses
+a non-`none` `moderation_state` on insert from a non-staff caller. A security-definer transition
+function runs as its owner, so the P10-5 functions are not obstructed.
+
+The planned column-level grant (SN-CMS-001 D5) was reconsidered and rejected. Supabase has a single
+`authenticated` role, so a column grant cannot separate the instructor from the administrator, and
+SN-API-105's publish, unpublish and archive path writes `lifecycle_state`, `published_at` and
+`archived_at` under that same role through `postgres-admin-repository.setCourseLifecycle`. Revoking
+the columns would have broken a delivered feature; the guard draws the distinction the privilege
+system cannot. D5 and §5.3 of the plan record the revision.
+
+`supabase/tests/course_review_guard.sql` is wired into `verify_local.py` after
+`instructor_authoring.sql` and reuses its fixtures. It proves an owner's direct write of either review
+column, of `published_at`/`archived_at`, of `owner_account_id` and of `deleted_at` is refused with
+`42501` and leaves the row exactly as it was; that a title/subtitle edit still changes one row and does
+not move the review columns; that a mixed metadata-plus-state update is refused whole; that an
+instructor cannot insert a course with `moderation_state = 'approved'`; that another instructor's
+course and a learner's write match no row; that `anon` is refused `42501`; and that an admin's
+lifecycle write still changes one row.
+
+`npm run db:verify` **exit 0** over **31 migrations** and **eight SQL suites**, with every
+pre-existing suite still passing — the evidence that the guard did not take the staff publish path,
+the dashboard soft-delete or the authoring edits with it. No TypeScript changed, so no typecheck, lint
+or unit run was needed. **Not applied to the hosted database:** no instruction was given, so the
+hosted project still exposes the hole and the migration must be applied before this is called fixed
+in production.
