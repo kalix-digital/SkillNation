@@ -35,6 +35,8 @@ files.append("supabase/tests/instructor_dashboard.sql")
 files.append("supabase/tests/instructor_authoring.sql")
 # The review-column guard reuses the authoring fixtures (owned draft c2, second instructor c7).
 files.append("supabase/tests/course_review_guard.sql")
+# The moderation suite submits its own drafts and adds a moderator to the same fixtures.
+files.append("supabase/tests/course_moderation.sql")
 # The media upload suite reuses the same approved, revoked and applicant accounts.
 files.append("supabase/tests/media_upload_pipeline.sql")
 # The PostgREST read path reuses rls_smoke's fixtures, so it runs after them.
