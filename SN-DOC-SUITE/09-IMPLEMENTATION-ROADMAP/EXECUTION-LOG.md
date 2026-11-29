@@ -2560,6 +2560,16 @@ lifecycle write still changes one row.
 `npm run db:verify` **exit 0** over **31 migrations** and **eight SQL suites**, with every
 pre-existing suite still passing — the evidence that the guard did not take the staff publish path,
 the dashboard soft-delete or the authoring edits with it. No TypeScript changed, so no typecheck, lint
-or unit run was needed. **Not applied to the hosted database:** no instruction was given, so the
-hosted project still exposes the hole and the migration must be applied before this is called fixed
-in production.
+or unit run was needed. **Committed as `e4ff060` and applied to the hosted project
+(`acfeorsescznlduojrxb`) on 2026-11-29** at the Product Owner's instruction: the migration and its
+`schema_migrations` row (`20261129120000 / course_review_guard`) went in as one transaction through
+the Management API, and the database was read back rather than trusted — `catalogue.trg_courses_review_columns`
+exists on `catalogue.courses` with both the INSERT and UPDATE bits set, `guard_course_review_columns`
+carries the refusal message and is not `security definer`, `public` holds no EXECUTE, and the ledger is
+**31 = 31** against the repository. A functional probe, in a transaction that was rolled back, then
+created one approved instructor profile and their draft course, took the `authenticated` role with that
+account's `request.jwt.claims`, and confirmed that a `moderation_state` write and a
+`lifecycle_state`/`published_at` write both answer `42501 course_review_columns_are_managed` with the
+row unchanged, that an ordinary subtitle edit changes one row, and that a mixed metadata-plus-state
+update is refused whole; after the rollback the project still holds its 7 platform courses, zero
+instructor profiles and zero probe rows.

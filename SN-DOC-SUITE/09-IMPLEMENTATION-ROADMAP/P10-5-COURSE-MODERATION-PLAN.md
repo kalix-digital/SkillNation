@@ -264,7 +264,7 @@ Owner's instruction, per the working contract.
 
 | Item | State |
 |---|---|
-| Migration on the hosted database | **None.** P10-5 adds no migration in slice A, and slices B–E will not be applied without an instruction |
+| Migration on the hosted database | Slice A adds none. The standalone G1 migration `20261129120000_course_review_guard.sql` was applied on 2026-11-29 (`e4ff060`, ledger 31 = 31); slices B–F will not be applied without an instruction |
 | Browser check | **Not possible in the cloud shell**; no surface will be claimed as observed |
 | Publish unreachable today | Until slice B/C land, `moderation_state` can never become `approved`, so SN-API-105's publish path cannot succeed for any course. Recorded here because it is a live functional gap, not a P10-5 nicety |
-| G1 window | **Closed in the repository on 2026-11-29** by `20261129120000_course_review_guard.sql` and proven by `supabase/tests/course_review_guard.sql`. **Not applied to the hosted database**, so the exploit remains live there until the Product Owner instructs the migration to be applied; that had to be recorded, not assumed |
+| G1 window | **Closed in the repository on 2026-11-29** (`e4ff060`) by `20261129120000_course_review_guard.sql` and proven by `supabase/tests/course_review_guard.sql`. **Applied to the hosted database the same day** at the Product Owner's instruction: the trigger, function and grants were read back, the ledger is 31 = 31, and a rolled-back probe as `authenticated` answered `42501 course_review_columns_are_managed` for both review columns while an ordinary subtitle edit still changed one row |
