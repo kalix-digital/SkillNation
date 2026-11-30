@@ -14,6 +14,7 @@ import {
   moveChapter,
   renameChapter,
 } from '@/modules/authoring';
+import { submitCourse } from '@/modules/moderation';
 
 /**
  * The instructor editor's non-autosave operations: creating a draft and the structural changes
@@ -58,6 +59,32 @@ export async function createOwnedCourse(formData: FormData): Promise<void> {
 
   revalidatePath('/instructor/courses');
   redirect(editorHref(result.value.id, { ok: 'Draft created' }));
+}
+
+/**
+ * SN-FS-CM-F13 from the editor (SN-API-049). The function runs the F12 checklist against the rows, so
+ * the page's own readiness list is the explanation, not the gate: a submission that slips past it is
+ * refused with the item's id in `fields`.
+ */
+export async function submitOwnedCourse(formData: FormData): Promise<void> {
+  const courseId = String(formData.get('courseId') ?? '');
+  const actor = await approvedActor(`/instructor/courses/${courseId}`);
+
+  const result = await submitCourse(actor.id, courseId);
+
+  revalidatePath(`/instructor/courses/${courseId}`);
+  revalidatePath('/instructor/courses');
+  revalidatePath('/admin/courses');
+  redirect(
+    editorHref(
+      courseId,
+      result.ok
+        ? { ok: 'Submitted for review' }
+        : result.code === 'not_ready'
+          ? { error: Object.values(result.fields)[0] ?? 'Finish the checklist before submitting.' }
+          : { error: result.message },
+    ),
+  );
 }
 
 /** SN-FS-CM-F03: add a chapter (SN-API-045). */

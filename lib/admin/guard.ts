@@ -51,6 +51,15 @@ export function canModerate(actor: Actor | null): actor is Actor {
 }
 
 /**
+ * Publication of a course (SN-FS-CM-001 §9, SN-FS-ADM-001 §2, SN-CMS-001 G5/D13): Administrator and
+ * Course Manager. A moderator reviews courses but never publishes one, so this is narrower than
+ * `canModerate` and than the `courses` area itself.
+ */
+export function canPublish(actor: Actor | null): actor is Actor {
+  return actor !== null && actor.roles.some((role) => role === 'admin' || role === 'course_manager');
+}
+
+/**
  * `instructor.revoke` belongs to `admin` alone (SN-SEC-003 s4), which is also the guard in
  * `revoke_instructor`. Kept narrower than `canDecide` on purpose.
  */

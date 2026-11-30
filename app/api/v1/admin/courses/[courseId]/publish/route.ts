@@ -1,5 +1,5 @@
 import { getActor } from '@/lib/auth/actor';
-import { canWrite } from '@/lib/admin/guard';
+import { canPublish } from '@/lib/admin/guard';
 import { isSameOrigin } from '@/lib/http/origin';
 import { fail, ok, serverError } from '@/lib/http/response';
 import { setCourseLifecycle } from '@/modules/admin';
@@ -25,7 +25,7 @@ export async function POST(
     if (!isSameOrigin(request)) return fail(403, 'forbidden', 'Request blocked.');
 
     const actor = await getActor(request);
-    if (!canWrite(actor, 'courses')) return fail(403, 'forbidden', 'Staff access only.');
+    if (!canPublish(actor)) return fail(403, 'forbidden', 'Staff access only.');
 
     if (!isUuid(courseId)) return fail(404, 'course_not_found', 'That course does not exist.');
 

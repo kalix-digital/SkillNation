@@ -382,4 +382,30 @@ select public.assert_true(
      from catalogue.courses where id = '00000000-0000-0000-0000-000000000cc6'),
   'the refused self-review left the course in the queue');
 
+-- ------------------------------------------- slice D: the owner reads their own decision note
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+
+select public.assert_true(
+  (select count(*) from catalogue.course_moderation
+    where course_id = '00000000-0000-0000-0000-000000000cc0') = 2,
+  'the owner reads both decisions recorded on their own course');
+
+select public.assert_true(
+  (select reason is not null from catalogue.course_moderation
+    where course_id = '00000000-0000-0000-0000-000000000cc0'
+      and decision = 'request_changes'
+    limit 1),
+  'the owner reads the reason that was sent back to them');
+
+-- A second instructor owns no course with a decision, so neither policy admits them.
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000014';
+
+select public.assert_true(
+  (select count(*) from catalogue.course_moderation
+    where course_id = '00000000-0000-0000-0000-000000000cc0') = 0,
+  'another instructor reads no decision on a course they do not own');
+
+reset role;
+
 select 'Course moderation test passed' as result;

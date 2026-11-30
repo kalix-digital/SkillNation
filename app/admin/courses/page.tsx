@@ -1,11 +1,17 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { changeCourseLifecycle } from '../actions';
-import { canAuthor } from '@/lib/admin/guard';
+import { CourseReviewQueue } from '@/components/admin/course-review-queue';
+import { canAuthor, canModerate, canPublish } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { listCourses } from '@/modules/admin';
+import { listCourseReviewQueue } from '@/modules/moderation';
 
-/** Course operations (SN-FS-ADM-F30…F32). Publishing needs approval and at least one lesson. */
+/**
+ * Course operations (SN-FS-ADM-F30…F32, SN-CMS-001 §5.6). The `submitted` filter is the review queue:
+ * courses waiting on a decision are listed with the reviewer's action, and the ones already decided
+ * keep the publication control, which only an Administrator or Course Manager sees (G5, D13).
+ */
 export const dynamic = 'force-dynamic';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -25,6 +31,12 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
   const courses = result.ok ? result.courses : [];
   // Authoring endpoints and the editor are closed to moderators, who review rather than write.
   const authoring = canAuthor(actor);
+  // Publication is Administrator and Course Manager (SN-CMS-001 D13); moderators only decide.
+  const publishing = canPublish(actor);
+  const reviewing = lifecycle === 'submitted' && canModerate(actor);
+  const queue = reviewing ? await listCourseReviewQueue(actor.id) : [];
+  const waiting = new Set(queue.map((course) => course.id));
+  const tableCourses = reviewing ? courses.filter((course) => !waiting.has(course.id)) : courses;
 
   return (
     <>
@@ -60,6 +72,19 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
         ))}
       </nav>
 
+      {reviewing && (
+        <section className="mt-8">
+          <h2 className="text-lg font-semibold">Awaiting review</h2>
+          <p className="mt-1 text-sm text-ink-secondary">
+            Oldest submission first. Approving leaves the course submitted until an administrator
+            publishes it; rejecting or requesting changes returns it to the owner with the reason.
+          </p>
+          <CourseReviewQueue courses={queue} />
+        </section>
+      )}
+
+      {reviewing && <h2 className="mt-10 text-lg font-semibold">Submitted, not awaiting review</h2>}
+
       <div
         role="region"
         aria-label="Courses table"
@@ -79,7 +104,7 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
             </tr>
           </thead>
           <tbody className="divide-y divide-surface-line">
-            {courses.map((course) => (
+            {tableCourses.map((course) => (
               <tr key={course.id}>
                 <td className="px-4 py-3">
                   {authoring ? (
@@ -101,6 +126,7 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
                 <td className="px-4 py-3">{course.lessonCount}</td>
                 <td className="px-4 py-3">{course.enrolments}</td>
                 <td className="px-4 py-3">
+                  {publishing ? (
                   <form action={changeCourseLifecycle} className="flex flex-wrap items-center gap-2">
                     <input type="hidden" name="courseId" value={course.id} />
                     <select
@@ -125,10 +151,15 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
                       Apply
                     </button>
                   </form>
+                  ) : (
+                    <span className="text-xs text-ink-muted">
+                      Publication is open to an Administrator or Course Manager.
+                    </span>
+                  )}
                 </td>
               </tr>
             ))}
-            {courses.length === 0 && (
+            {tableCourses.length === 0 && (
               <tr>
                 <td colSpan={6} className="px-4 py-6 text-center text-ink-secondary">
                   No courses in this state.

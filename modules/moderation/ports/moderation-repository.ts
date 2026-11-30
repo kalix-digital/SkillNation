@@ -1,4 +1,9 @@
-import type { CourseDecision, CourseReviewState } from '../domain/moderation';
+import type {
+  CourseDecision,
+  CourseReview,
+  CourseReviewState,
+  ReviewQueueCourse,
+} from '../domain/moderation';
 
 /**
  * What the database says about a submission (SN-CMS-001 §5.2).
@@ -37,4 +42,8 @@ export interface ModerationRepository {
     reason: string | null,
     correlationId: string,
   ): Promise<DecideCourseResult>;
+  /** The owner's or a reviewer's view of one course's review state. */
+  review(actorId: string, courseId: string): Promise<CourseReview | null>;
+  /** F30's queue: courses waiting for a decision, oldest submission first. */
+  queue(actorId: string): Promise<ReviewQueueCourse[]>;
 }

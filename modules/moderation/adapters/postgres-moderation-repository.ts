@@ -1,6 +1,12 @@
 import type { PoolClient } from 'pg';
 import { readAs } from '@/lib/db';
-import type { CourseDecision, CourseReviewState } from '../domain/moderation';
+import type {
+  CourseDecision,
+  CourseDecisionRecord,
+  CourseReview,
+  CourseReviewState,
+  ReviewQueueCourse,
+} from '../domain/moderation';
 import type {
   DecideCourseResult,
   ModerationRepository,
@@ -27,6 +33,39 @@ function toState(row: CourseRow): CourseReviewState {
     lifecycle: row.lifecycle_state,
     moderation: row.moderation_state,
     submittedAt: row.submitted_at ? row.submitted_at.toISOString() : null,
+  };
+}
+
+type ReviewRow = {
+  id: string;
+  lifecycle_state: string;
+  moderation_state: string;
+  submitted_at: Date | null;
+  last_decision: string | null;
+  last_reason: string | null;
+  last_decided_at: Date | null;
+};
+
+type QueueRow = {
+  id: string;
+  slug: string;
+  title: string;
+  owner: string;
+  submitted_at: Date | null;
+  chapters: { title: string; lessons: number }[] | null;
+  prior: { decision: string; reason: string | null; decidedAt: string }[] | null;
+};
+
+function record(
+  decision: string | null,
+  reason: string | null,
+  decidedAt: Date | string | null,
+): CourseDecisionRecord | null {
+  if (!decision || !decidedAt) return null;
+  return {
+    decision: decision as CourseDecision,
+    reason,
+    decidedAt: decidedAt instanceof Date ? decidedAt.toISOString() : decidedAt,
   };
 }
 
@@ -131,5 +170,96 @@ export const postgresModerationRepository: ModerationRepository = {
     } catch (error) {
       return decideRefusal(error);
     }
+  },
+
+  async review(actorId: string, courseId: string): Promise<CourseReview | null> {
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const result = await client.query<ReviewRow>(
+          `select c.id, c.lifecycle_state::text as lifecycle_state,
+                  c.moderation_state::text as moderation_state, c.submitted_at,
+                  d.decision::text as last_decision, d.reason as last_reason,
+                  d.created_at as last_decided_at
+           from catalogue.courses c
+           left join lateral (
+             select m.decision, m.reason, m.created_at
+             from catalogue.course_moderation m
+             where m.course_id = c.id
+             order by m.created_at desc
+             limit 1
+           ) d on true
+           where c.id = $1 and c.deleted_at is null`,
+          [courseId],
+        );
+        const row = result.rows[0];
+        if (!row) return null;
+        return {
+          ...toState(row),
+          lastDecision: record(row.last_decision, row.last_reason, row.last_decided_at),
+        };
+      },
+      // The row-level policies read `auth.uid()`: the owner sees their own course, and a reviewer's
+      // staff role admits every course.
+      actorId,
+    );
+  },
+
+  async queue(actorId: string): Promise<ReviewQueueCourse[]> {
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const result = await client.query<QueueRow>(
+          `select c.id, c.slug, c.title,
+                  coalesce(p.display_name, 'An instructor') as owner,
+                  c.submitted_at,
+                  (select json_agg(json_build_object(
+                            'title', ch.title,
+                            'lessons', (select count(*) from catalogue.lessons l
+                                         where l.chapter_id = ch.id))
+                          order by ch.position)
+                     from catalogue.chapters ch
+                    where ch.course_id = c.id) as chapters,
+                  (select json_agg(json_build_object(
+                            'decision', d.decision::text,
+                            'reason', d.reason,
+                            'decidedAt', d.created_at)
+                          order by d.created_at desc)
+                     from (select m.decision, m.reason, m.created_at
+                             from catalogue.course_moderation m
+                            where m.course_id = c.id
+                            order by m.created_at desc
+                            limit 3) d) as prior
+           from catalogue.courses c
+           left join identity.profiles p on p.account_id = c.owner_account_id
+           where c.deleted_at is null
+             and c.lifecycle_state = 'submitted'
+             and c.moderation_state = 'pending'
+           order by c.submitted_at asc nulls last
+           limit 100`,
+        );
+
+        const now = Date.now();
+        return result.rows.map((row) => ({
+          id: row.id,
+          slug: row.slug,
+          title: row.title,
+          owner: row.owner,
+          submittedAt: row.submitted_at ? row.submitted_at.toISOString() : null,
+          ageHours: row.submitted_at
+            ? Math.max(0, Math.floor((now - row.submitted_at.getTime()) / 3_600_000))
+            : 0,
+          chapters: (row.chapters ?? []).map((chapter) => ({
+            title: chapter.title,
+            lessons: Number(chapter.lessons),
+          })),
+          priorDecisions: (row.prior ?? [])
+            .map((prior) => record(prior.decision, prior.reason, prior.decidedAt))
+            .filter((prior): prior is CourseDecisionRecord => prior !== null),
+        }));
+      },
+      // Staff-only by policy: the queue reads `courses_read`, which admits the three reviewer roles.
+      actorId,
+    );
   },
 };

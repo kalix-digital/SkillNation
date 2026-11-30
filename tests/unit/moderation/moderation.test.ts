@@ -4,6 +4,8 @@ vi.mock('@/modules/moderation/adapters/postgres-moderation-repository', () => ({
   postgresModerationRepository: {
     submit: vi.fn(),
     decide: vi.fn(),
+    review: vi.fn(),
+    queue: vi.fn(),
   },
 }));
 
@@ -12,9 +14,14 @@ const { postgresModerationRepository } = await import(
 );
 const { submitCourse } = await import('@/modules/moderation/application/submit-course');
 const { decideCourse } = await import('@/modules/moderation/application/decide-course');
+const { getCourseReview, listCourseReviewQueue } = await import(
+  '@/modules/moderation/application/review'
+);
 
 const submit = vi.mocked(postgresModerationRepository.submit);
 const decide = vi.mocked(postgresModerationRepository.decide);
+const review = vi.mocked(postgresModerationRepository.review);
+const queue = vi.mocked(postgresModerationRepository.queue);
 
 const ACTOR = '11111111-1111-4111-8111-111111111111';
 const COURSE = '22222222-2222-4222-8222-222222222222';
@@ -147,5 +154,56 @@ describe('decisions (SN-API-104, SN-FS-CM-F14)', () => {
     if (!outcome.ok && outcome.code === 'validation_failed') {
       expect(outcome.fields).toHaveProperty('reason');
     }
+  });
+});
+
+describe('review reads (SN-FS-ADM-F30, SN-CMS-001 §5.6)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('answers null for a malformed course id without asking the database', async () => {
+    await expect(getCourseReview(ACTOR, 'nope')).resolves.toBeNull();
+    expect(review).not.toHaveBeenCalled();
+  });
+
+  it('returns the review state with the last decision', async () => {
+    const state = {
+      ...STATE,
+      lifecycle: 'draft',
+      moderation: 'changes_requested',
+      submittedAt: null,
+      lastDecision: {
+        decision: 'request_changes' as const,
+        reason: 'The curriculum needs an assessment.',
+        decidedAt: '2026-11-30T10:00:00.000Z',
+      },
+    };
+    review.mockResolvedValue(state);
+    await expect(getCourseReview(ACTOR, COURSE)).resolves.toEqual(state);
+    expect(review).toHaveBeenCalledWith(ACTOR, COURSE);
+  });
+
+  it('answers null when the course is not visible to the caller', async () => {
+    review.mockResolvedValue(null);
+    await expect(getCourseReview(ACTOR, COURSE)).resolves.toBeNull();
+  });
+
+  it('returns the queue for the reviewer', async () => {
+    const rows = [
+      {
+        id: COURSE,
+        slug: 'a-course',
+        title: 'A Course',
+        owner: 'Instructor Two',
+        submittedAt: '2026-11-30T09:00:00.000Z',
+        ageHours: 4,
+        chapters: [{ title: 'Start', lessons: 3 }],
+        priorDecisions: [],
+      },
+    ];
+    queue.mockResolvedValue(rows);
+    await expect(listCourseReviewQueue(ACTOR)).resolves.toEqual(rows);
+    expect(queue).toHaveBeenCalledWith(ACTOR);
   });
 });

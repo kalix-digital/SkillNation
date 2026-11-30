@@ -2,7 +2,16 @@ export { submitCourse } from './application/submit-course';
 export type { SubmitCourseOutcome } from './application/submit-course';
 export { decideCourse } from './application/decide-course';
 export type { DecideCourseOutcome } from './application/decide-course';
-export type { CourseDecision, CourseReviewState, DecidedCourse } from './domain/moderation';
+export { getCourseReview, listCourseReviewQueue } from './application/review';
+export type {
+  CourseDecision,
+  CourseDecisionRecord,
+  CourseReview,
+  CourseReviewState,
+  DecidedCourse,
+  QueueChapter,
+  ReviewQueueCourse,
+} from './domain/moderation';
 export type {
   DecideCourseResult,
   ModerationRepository,

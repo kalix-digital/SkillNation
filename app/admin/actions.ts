@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { canAuthor, canDecide, canRevokeInstructor, canWrite } from '@/lib/admin/guard';
+import { canAuthor, canDecide, canModerate, canPublish, canRevokeInstructor, canWrite } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import {
   createCategory,
@@ -11,6 +11,7 @@ import {
   updateCategory,
 } from '@/modules/admin';
 import { decideApplication, revokeInstructor } from '@/modules/instructor';
+import { decideCourse } from '@/modules/moderation';
 import {
   addChapter,
   addLesson,
@@ -58,7 +59,8 @@ export async function changeUserStatus(formData: FormData): Promise<void> {
 
 export async function changeCourseLifecycle(formData: FormData): Promise<void> {
   const actor = await getPageActor();
-  if (!canWrite(actor, 'courses')) redirect('/admin/courses?error=forbidden');
+  // SN-CMS-001 G5/D13: a moderator reviews courses but does not publish, unpublish or archive one.
+  if (!canPublish(actor)) redirect('/admin/courses?error=forbidden');
 
   const result = await setCourseLifecycle(actor.id, String(formData.get('courseId') ?? ''), {
     action: formData.get('action'),
@@ -71,6 +73,33 @@ export async function changeCourseLifecycle(formData: FormData): Promise<void> {
     result.ok
       ? '/admin/courses?ok=Course%20updated'
       : `/admin/courses?error=${encodeURIComponent(result.message ?? result.code)}`,
+  );
+}
+
+/**
+ * SN-FS-CM-F14 / SN-FS-ADM-F30 from the console. The same use case SN-API-104 calls, so the staff
+ * guard, the reason rule, the self-decision ban and the audit row cannot drift between the two
+ * surfaces.
+ */
+export async function decideCourseReview(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canModerate(actor)) redirect('/admin/courses?error=forbidden');
+
+  const result = await decideCourse(actor.id, String(formData.get('courseId') ?? ''), {
+    decision: formData.get('decision'),
+    reason: formData.get('reason'),
+  });
+
+  revalidatePath('/admin/courses');
+  revalidatePath('/instructor/courses');
+  redirect(
+    result.ok
+      ? `/admin/courses?lifecycle=submitted&ok=${encodeURIComponent('Decision recorded')}`
+      : `/admin/courses?lifecycle=submitted&error=${encodeURIComponent(
+          result.code === 'validation_failed'
+            ? Object.values(result.fields)[0]!
+            : result.message,
+        )}`,
   );
 }
 

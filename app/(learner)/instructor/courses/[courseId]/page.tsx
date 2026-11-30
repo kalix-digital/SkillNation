@@ -8,6 +8,7 @@ import { canAuthorCourses } from '@/lib/instructor/guard';
 import { listCategories } from '@/modules/admin';
 import { courseReadiness, getAuthoringCourse } from '@/modules/authoring';
 import { isUuid } from '@/modules/learning';
+import { getCourseReview } from '@/modules/moderation';
 import {
   addOwnedChapter,
   addOwnedLesson,
@@ -15,6 +16,7 @@ import {
   removeOwnedChapter,
   removeOwnedLesson,
   renameOwnedChapter,
+  submitOwnedCourse,
 } from '../actions';
 
 /**
@@ -23,8 +25,9 @@ import {
  * Metadata and lesson content autosave; chapters and structural changes post to server actions. The
  * lifecycle mirrors the console's: metadata stays editable while a course is draft, unpublished or
  * published, the curriculum freezes at publication (SN-FS-CM §6), and only a draft may lose a chapter
- * or lesson (F03). Submission is P10-5, so the page shows the checklist it will enforce rather than a
- * button that cannot work.
+ * or lesson (F03). A clear checklist enables the submit button (F13); while the course is with the
+ * reviewers the page shows the submitted date, and a decision returns the reviewer's note here
+ * (SN-CMS-001 §5.6).
  */
 export const dynamic = 'force-dynamic';
 
@@ -38,6 +41,13 @@ const CURRICULUM_STATES = ['draft', 'unpublished'];
 
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
+}
+
+function shortDate(iso: string | null): string {
+  if (!iso) return '—';
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(
+    new Date(iso),
+  );
 }
 
 export default async function InstructorCourseEditorPage({
@@ -61,6 +71,9 @@ export default async function InstructorCourseEditorPage({
 
   const categories = await listCategories(actor.id);
   const readiness = courseReadiness(course);
+  const review = await getCourseReview(actor.id, course.id);
+  const note = review?.lastDecision ?? null;
+  const returned = course.moderation === 'changes_requested' || course.moderation === 'rejected';
 
   const canEditMetadata = METADATA_STATES.includes(course.lifecycle);
   const canEditCurriculum = CURRICULUM_STATES.includes(course.lifecycle);
@@ -126,10 +139,47 @@ export default async function InstructorCourseEditorPage({
           ))}
         </ul>
 
-        <p className="mt-3 text-xs text-ink-muted">
-          Submission for review opens with the moderation step. Until then, use this list as the
-          checklist the review will apply.
-        </p>
+        {course.lifecycle === 'draft' && (
+          <form action={submitOwnedCourse} className="mt-4 flex flex-wrap items-center gap-3">
+            <input type="hidden" name="courseId" value={course.id} />
+            <button type="submit" className="btn-primary !py-2.5" disabled={!readiness.ready}>
+              Submit for review
+            </button>
+            <p className="text-xs text-ink-muted">
+              {readiness.ready
+                ? 'A moderator reviews the course and records a decision with a reason.'
+                : 'Clear every item above to submit.'}
+            </p>
+          </form>
+        )}
+
+        {course.lifecycle === 'submitted' && (
+          <p className="mt-4 text-sm text-ink-secondary">
+            {course.moderation === 'pending' ? (
+              <>
+                With the reviewers since {shortDate(review?.submittedAt ?? null)}. The course stays
+                read-only until the decision.
+              </>
+            ) : course.moderation === 'approved' ? (
+              'Approved. An administrator publishes it from the course console.'
+            ) : (
+              'Waiting for the next step.'
+            )}
+          </p>
+        )}
+
+        {returned && note && (
+          <div className="mt-4 rounded border border-surface-line/60 p-4 text-sm">
+            <p className="font-medium">
+              {course.moderation === 'changes_requested' ? 'Changes requested' : 'Rejected'} ·{' '}
+              {shortDate(note.decidedAt)}
+            </p>
+            {note.reason && <p className="mt-1 text-ink-secondary">{note.reason}</p>}
+            <p className="mt-2 text-xs text-ink-muted">
+              Fix the points above and submit again — there is no cooling period.
+            </p>
+          </div>
+        )}
       </section>
 
       <section className="mt-10">

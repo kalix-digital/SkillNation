@@ -23,3 +23,37 @@ export type DecidedCourse = CourseReviewState & {
   /** The reviewer's reason, echoed for the confirmation message; null on approval. */
   reason: string | null;
 };
+
+/** One recorded decision, read by the owner's editor and by the queue. */
+export type CourseDecisionRecord = {
+  decision: CourseDecision;
+  /** The reviewer's note; null on approval (D6). */
+  reason: string | null;
+  decidedAt: string;
+};
+
+/** F13's review state plus the last thing a reviewer said (SN-CMS-001 §5.6). */
+export type CourseReview = CourseReviewState & {
+  lastDecision: CourseDecisionRecord | null;
+};
+
+/** One chapter of F30's curriculum sample. */
+export type QueueChapter = {
+  title: string;
+  lessons: number;
+};
+
+/** One row of the review queue (SN-FS-ADM-F30, SN-CMS-001 §5.6). */
+export type ReviewQueueCourse = {
+  id: string;
+  slug: string;
+  title: string;
+  /** The owning instructor's public display name. */
+  owner: string;
+  submittedAt: string | null;
+  /** Age in whole hours since `submitted_at`, which autosave never moves (D7). */
+  ageHours: number;
+  chapters: QueueChapter[];
+  /** The three most recent decisions, newest first. */
+  priorDecisions: CourseDecisionRecord[];
+};
