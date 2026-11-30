@@ -2597,3 +2597,32 @@ instructor profiles and zero probe rows.
   is in the local harness only — the hosted database is still at 31 = 31 with no slice B function —
   and G5 (the publish guard admitting `moderator`), G4 (no review queue) and G6 (no templates) stay
   open for slices C–E.
+
+### 2026-11-30 — P10-5 slice C: submit and decision endpoints, and the course notices
+- Commit: `fae28a4`
+- Change: an approved instructor can submit a course for review through SN-API-049, a moderator can
+  record a decision through SN-API-104, and the four course notices now render and deliver rather than
+  dead-lettering. No surface calls either endpoint yet.
+- Verified: `npx tsc --noEmit` **exit 0**; `npm run lint` **exit 0** (0 errors, the same 7 warnings);
+  `npx vitest run --coverage` **exit 0** at **29 files / 470 tests** with the 80% thresholds met.
+  No SQL changed, so `npm run db:verify` was not re-run. **Not performed:** no browser exists in this
+  shell and no surface changed, so nothing is claimed about a page.
+- Notes: `modules/moderation` follows the instructor-application shape — domain declarations, a port,
+  a Postgres adapter and two use cases — because the transitions stay in the SQL functions (D1) and
+  the TypeScript only tidies the refusal for the caller. `submitCourse` returns the failing
+  `ReadinessId` the function puts in the HINT as the field the editor already labels, so a refused
+  submission marks the checklist item instead of a generic 422; `decideCourse` applies D6 before the
+  call (10–1000 characters for reject and request changes, no reason on approval) and generates the
+  correlation id that `decide_course` writes into the audit row. The routes admit an approved
+  instructor or a staff author for submission — ownership is `identity.can_author_course`'s answer,
+  not the route's — and the three reviewing roles for a decision, through a new `canModerate` guard.
+  The four `@1` templates join `EmailTemplate` and the renderer with the payload keys slice B already
+  queues: `course_submitted` names the course, owner, chapter and lesson counts and links the queue
+  (its `queueUrl`, falling back to `/admin/courses?lifecycle=submitted`), and `course_approved`,
+  `course_rejected` and `course_changes_requested` carry the reviewer's reason and link
+  `/instructor/courses/{id}`. 36 new unit assertions cover the two use cases' refusals and the four
+  templates' required variables, singularisation and escaping. **Carried forward:** G6 is closed, but
+  G3 and G4 are not — the publish path is now reachable through the API and still not through a
+  screen, because the submit button and the review queue are slice D; G5 (the publish guard admitting
+  `moderator`) is also slice D. The slice B migration remains in the local harness only, so the hosted
+  ledger is still 31 = 31.
