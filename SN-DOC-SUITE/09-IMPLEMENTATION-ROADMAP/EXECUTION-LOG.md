@@ -2753,3 +2753,31 @@ instructor profiles and zero probe rows.
   `npm run db:verify` run against the hosted project followed. This entry supersedes the "local only,
   ledger 33 = 33" note in the slice E entry above; that entry is left as written. Slice F (the closure)
   remains, held behind the R2 gate.
+
+### 2026-11-30 — P10-5 slice F: the step is closed
+
+- Commit: documentation only (no code change)
+- Change: P10-5 moves from `IN PROGRESS` to `DONE`. The roadmap row carries the five code SHAs and
+  the per-slice evidence (`e4ff060` the standalone G1 review-column guard; `ddc3ed2` the submission
+  and decision functions with `supabase/tests/course_moderation.sql`; `fae28a4` `modules/moderation`,
+  SN-API-049/SN-API-104 and the four `@1` templates; `79beefe` the editor's submit form and review
+  state, the console review queue and decision dialog, and the G5 narrowing to `canPublish`;
+  `d811839` `catalogue.reopen_course_review`, the authoring adapter's structural gate, the editor's
+  re-review warning and the decision history). SN-CMS-001 moves to v0.9 `Delivered`, its §8 table
+  records slice F and §10 gains the closure row, and `RESUME-STATE.md` takes the R2 handoff: P10-4
+  and P10-5 are `DONE` and P10-6/P10-7 remain `DEFERRED-R2`.
+- Verified: no command was run and none was needed — this slice changed no code, migration, test,
+  database or deployment. The evidence the closure cites is the verification recorded per slice: the
+  local harness at **34 migrations** and **ten SQL suites** (`npm run db:verify` exit 0, including
+  `course_moderation.sql` and `course_rereview.sql`), `npx tsc --noEmit` exit 0, `npm run lint` exit 0
+  with 0 errors and the same 7 warnings, `npx vitest run --coverage` exit 0 at 30 files / 479 tests,
+  `npm run build` exit 0, and the four P10-5 migrations read back from the hosted database with the
+  ledger at **34 = 34**.
+- Notes: the closure is a documentation verdict, not a new measurement. Two limits are carried in the
+  roadmap row, the plan and §2 row 14 of the resume state rather than hidden: no surface was opened in
+  a browser (the cloud shell has none), so the submit form, review state, queue, decision dialog,
+  re-review warning and history list are the markup contract; and the hosted `catalogue.course_moderation`
+  table still holds no decision, so the owner-read policy, the decision history and the re-review
+  transition rest on the two local SQL suites. A versioned curriculum stays out of scope, so Q1/D12's
+  consequence — a structural edit on a published course removes it from the catalogue until re-approval
+  and publication — is the delivered behaviour, not a gap.
