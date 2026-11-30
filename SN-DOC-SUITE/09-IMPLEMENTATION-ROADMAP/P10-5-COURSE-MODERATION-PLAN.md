@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-CMS-001 |
 | Title | P10-5 Course Submission, Moderation and Re-review — Implementation Plan |
-| Version | 0.4 |
-| Status | Open — slice A delivered 28 November 2026; G1 closed by its own migration on 29 November 2026; slices B and C delivered 29–30 November 2026 in the repository only; slices D–F held behind the R2 gate |
+| Version | 0.5 |
+| Status | Open — slice A delivered 28 November 2026; G1 closed by its own migration on 29 November 2026; slices B and C delivered 29–30 November 2026 in the repository only; Q1–Q4 answered by the Product Owner on 30 November 2026 (D12–D15); slices D–F held behind the R2 gate |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 30 November 2026 |
@@ -88,7 +88,7 @@ course's review state by writing the table directly.
 | G5 | **The publish guard is broader than the role table.** `canWrite(actor, 'courses')` admits `moderator`, so a moderator can publish, while SN-FS-ADM-001 §2 gives publish/unpublish/archive to Course Manager and Administrator only | Medium — fixed in slice D |
 | G6 | No course lifecycle notice. SN-FS-CM-001 §10 needs a moderator-facing submission notice and an owner-facing decision notice; neither template exists, so a queued row would dead-letter exactly as the instructor notices did before P10-1 slice D | Medium |
 | G7 | No `submitted_at`. The queue's age (F30, and SN-FS-ADM-001 §6's 48-hour digest) would have to be read from `updated_at`, which any autosave moves | Low |
-| G8 | Re-review has no defined path. The suite says a structural edit to a published course requires re-review (F18) and that deleting a completed lesson forces re-moderation (SN-BR-305), but the editor simply blocks structural edits while a course is published, and the schema has no versioned curriculum, so an edited published course cannot stay live while it is re-reviewed | Medium — see Q1 |
+| G8 | Re-review has no defined path. The suite says a structural edit to a published course requires re-review (F18) and that deleting a completed lesson forces re-moderation (SN-BR-305), but the editor simply blocks structural edits while a course is published, and the schema has no versioned curriculum, so an edited published course cannot stay live while it is re-reviewed | Medium — answered 30 November 2026: the course leaves the catalogue until re-approval (Q1, D12); slice E builds it |
 
 ---
 
@@ -107,7 +107,7 @@ needed. F13's "in_review" is `lifecycle_state = 'submitted'` with `moderation_st
 | Request changes (F14) | `submitted` → `draft` | `pending` → `changes_requested` | same |
 | Publish (F15) | `submitted` → `published` | must be `approved` | Admin, Course Manager (G5) |
 | Resubmit after changes | `draft` → `submitted` | `changes_requested`/`rejected` → `pending` | Owner |
-| Structural edit of a published course (F18) | `published` → `submitted` | `approved` → `pending` | Owner — **open question Q1** |
+| Structural edit of a published course (F18) | `published` → `submitted` | `approved` → `pending` | Owner — Q1 answered 30 November 2026, see §5.7 (D12) |
 
 The lifecycle diagram in SN-FS-CM-001 §6 draws `approved` and `rejected` as lifecycle nodes; the schema
 keeps them as moderation values on a course that stays `submitted` or returns to `draft`. Decision D2
@@ -180,7 +180,9 @@ SN-API-105 already enforces its own preconditions.
 p_correlation)`. It refuses a non-staff caller, a course that is not `submitted` + `pending`
 (`22023 invalid_state`) and — on SN-BR-209 — the course's own owner, so a moderator cannot approve a
 course they wrote. The reason rule is enforced before any write, the update also clears
-`submitted_at`, and the history, audit and notice rows are written in the same transaction.
+`submitted_at`, and the history, audit and notice rows are written in the same transaction. No
+cooling period follows a decision (Q4 answered 30 November 2026, D15): a course returned to `draft`
+can be resubmitted as soon as its checklist passes.
 
 ### 5.5 Notices
 
@@ -193,13 +195,14 @@ recorded without its notice.
 
 **Delivered 2026-11-29 (`ddc3ed2`)** as `catalogue.queue_course_notice(p_account, p_template,
 p_kind, p_title, p_body, p_link_path, p_payload, p_send_email boolean default true)`, callable by
-none of the application roles. Q3 is not answered, so slice B applies the recommendation above: the
-submission notice reaches every moderator, course manager and administrator **in-app only**
+none of the application roles. Q3 was still open when slice B shipped, so it applied the recommendation
+above: the submission notice reaches every moderator, course manager and administrator **in-app only**
 (`p_send_email = false`) while the existing daily digest carries the email, and the three decision
-notices queue their email as well. If the Product Owner wants per-submission email, it is one
-argument in `submit_course`. The four template keys are queued but not yet registered in
-`EmailTemplate`; slice C adds them, and until it does a queued course notice would dead-letter
-exactly as the instructor notices did before P10-1 slice D.
+notices queue their email as well. The Product Owner answered Q3 on 30 November 2026 in favour of that
+behaviour (D14), so what shipped is the decision, not a placeholder, and per-submission email remains one argument in `submit_course` should it ever
+be wanted. The four template keys are queued but not yet registered in `EmailTemplate`; slice C adds
+them, and until it does a queued course notice would dead-letter exactly as the instructor notices
+did before P10-1 slice D.
 
 **Delivered 2026-11-30 (`fae28a4`).** All four keys are now in `EmailTemplate` and the renderer at
 `@1`, so a queued course notice renders instead of dead-lettering: `course_submitted` names the
@@ -221,13 +224,14 @@ templates carry the reviewer's reason and link the owner's editor. The submissio
 ### 5.7 Re-review (Q1)
 
 The schema holds one curriculum, so an edited published course cannot keep serving the approved version
-while the edit is reviewed. The recommended behaviour, pending the Product Owner's approval: a
+while the edit is reviewed. This is the Product Owner's answer of 30 November 2026 (Q1, D12): a
 structural edit (new/removed/reordered chapter, added/removed/changed lesson content) on a `published`
 course takes it to `submitted` + `pending`, which removes it from the catalogue through the existing
 `published and approved` gate until it is re-approved and published again — with the consequence
 stated in the editor before the edit is saved. Metadata-only edits stay allowed on a published course
-(F18) and do not change moderation. If the Product Owner prefers "stay live until re-approval", that
-needs versioned curriculum and is a schema change, not a P10-5 refinement.
+(F18) and do not change moderation. "Stay live until re-approval" was considered and rejected: the
+schema holds one curriculum, so it needs versioned curriculum and is a schema change, not a P10-5
+refinement.
 
 ---
 
@@ -245,7 +249,11 @@ needs versioned curriculum and is a schema change, not a P10-5 refinement.
 | D8 | Four new templates at `@1`, queued by the function in the decision's transaction | An unrenderable template dead-letters silently — the failure P10-1 slice D existed to prevent |
 | D9 | Thumbnails keep their https link; submission does not require an uploaded thumbnail | P10-4 D5 deferred signed thumbnails; F12 only needs a thumbnail to exist |
 | D10 | `submitted_at` joins the G1 guard's protected columns and is cleared by any decision | The queue's age must not be spoofable by the owner, and a decided course is no longer in the queue. `submit_course` and `decide_course` run as their owner, so the guard does not obstruct them (D1) |
-| D11 | Slice B takes Q3 as recommended — in-app per submission, no per-submission email — pending the Product Owner's answer | The plan's recommendation is the conservative reading of SN-FS-CM-001 §10 and SN-FS-ADM-001 §6, and expressing it as one argument (`p_send_email`) means the other answer is a one-line change, not a redesign |
+| D11 | Slice B takes Q3 as recommended — in-app per submission, no per-submission email — pending the Product Owner's answer; **answered 30 November 2026 as D14 in favour of that behaviour** | The plan's recommendation is the conservative reading of SN-FS-CM-001 §10 and SN-FS-ADM-001 §6, and expressing it as one argument (`p_send_email`) means the other answer is a one-line change, not a redesign |
+| D12 | **Q1 answered 30 November 2026:** a structural edit to a published course returns it to `submitted` + `pending` and removes it from the catalogue until it is re-approved and published again | The schema holds one curriculum, so the approved version cannot keep serving while the edit is reviewed. The alternative needs versioned curriculum — a schema change, not a refinement of this step |
+| D13 | **Q2 answered 30 November 2026:** publication belongs to Administrator and Course Manager; `moderator` loses the publish route (G5, slice D) | SN-FS-CM-001 §9 names the administrator, SN-FS-ADM-001 §2 adds Course Manager, and neither gives a moderator publication. The guard is application code, so no migration is needed |
+| D14 | **Q3 answered 30 November 2026:** a submission notice is in-app per submission, with the existing daily digest carrying the email; no per-submission email to every moderator | SN-FS-ADM-001 §6 already puts the 48-hour reminder on a daily digest, and slice B's `p_send_email = false` becomes the decision rather than a default |
+| D15 | **Q4 answered 30 November 2026:** no cooling period before resubmission; completeness and the reviewer's reason are the only gates | SN-FS-CM-001 F13 requires only completeness, the suite specifies no cooling figure for courses (unlike instructor applications), and the moderation history plus the reason carry the guidance |
 
 ---
 
@@ -275,8 +283,8 @@ needs versioned curriculum and is a schema change, not a P10-5 refinement.
 | A | This plan; roadmap row to `IN PROGRESS` with the gate recorded; RESUME-STATE; EXECUTION-LOG | **Delivered 2026-11-28** |
 | B | `catalogue.submit_course`, `catalogue.decide_course`, `catalogue.queue_course_notice`, the `submitted_at` column, and `supabase/tests/course_moderation.sql` wired into `verify_local.py` | **Delivered 2026-11-29 (`ddc3ed2`)** as `20261129130000_course_moderation.sql` and its suite, at the Product Owner's request while the gate stays closed. In the local harness only; not applied to the hosted database. The G1 half shipped separately on 2026-11-29 (§5.3) |
 | C | `modules/moderation` (or the authoring module extended) with the submit and decision use cases and their ports; `POST /api/v1/instructor/courses/{courseId}/submit` (SN-API-049) and `POST /api/v1/admin/courses/{courseId}/decision` (SN-API-104); the four templates | **Delivered 2026-11-30 (`fae28a4`)** — `modules/moderation` (domain, port, Postgres adapter over `submit_course`/`decide_course`, two use cases), both routes, `canModerate` in the admin guard, and the four `@1` templates. No surface changed; the editor's button and the queue are slice D |
-| D | Surfaces: the submit button and review state in the instructor editor, the reviewable queue and decision dialog on `/admin/courses`, the moderation state on the course list; the G5 publish guard narrowed to Admin/Course Manager | Held |
-| E | Re-review path (Q1) and the moderation-history read | Held |
+| D | Surfaces: the submit button and review state in the instructor editor, the reviewable queue and decision dialog on `/admin/courses`, the moderation state on the course list; the G5 publish guard narrowed to Admin/Course Manager (Q2, D13) | Held behind the R2 gate — Q2 answers the role question the guard narrowing needed |
+| E | Re-review path (Q1, D12) and the moderation-history read | Held behind the R2 gate — Q1 is answered, so the path is settled; nothing is built |
 | F | Roadmap `DONE` with SHAs and evidence, this plan to `Delivered`, RESUME-STATE handoff, log closure | Held |
 
 Each slice is its own commit, and no slice is applied to the hosted database without the Product
@@ -284,14 +292,19 @@ Owner's instruction, per the working contract.
 
 ---
 
-## 9. Open questions for the Product Owner
+## 9. Product Owner questions — answered 30 November 2026
 
-| # | Question | Recommended |
-|---|---|---|
-| Q1 | Does a structural edit to a published course take it out of the catalogue until it is re-approved, or must the approved version stay live? The schema has one curriculum, so "stay live" needs versioned curriculum | Take it out of the catalogue (D2/§5.7), with the consequence shown before the edit is saved. This is the only reading the current schema can honour without a new model |
-| Q2 | Who may publish? SN-FS-CM-001 §9 says administrator; SN-FS-ADM-001 §2 adds Course Manager; the code currently admits moderator too | Admin and Course Manager (G5); moderator loses the publish route |
-| Q3 | Is a moderator's submission notice an email digest or in-app only? §10 says "in-app + email digest" for the queue, while §6 of SN-FS-ADM-001 puts the 48-hour reminder on a daily digest | In-app per submission plus the existing daily digest; no per-submission email to every moderator |
-| Q4 | Does a rejection need a cooling period before resubmission, as an instructor application does? The suite does not say | No cooling period: F13 only requires completeness, and the reason is the guidance |
+The four questions this plan opened were answered by the Product Owner on 30 November 2026, each
+taking the plan's recommendation. They are recorded as D12–D15 and are no longer open; the answers
+are what slices D–F build to. Only Q2 needs code (slice D); Q3 and Q4 confirm behaviour already
+delivered by slice B, and Q1 settles the design slice E will build.
+
+| # | Question | Answer (2026-11-30) | Decision | Effect on the build |
+|---|---|---|---|---|
+| Q1 | Does a structural edit to a published course take it out of the catalogue until it is re-approved, or must the approved version stay live? The schema has one curriculum, so "stay live" needs versioned curriculum | **Out of the catalogue.** A structural edit on a `published` course sets `submitted` + `pending`, and the existing `published and approved` gate removes it until it is re-approved and published again; the editor states that consequence before the edit is saved. "Stay live" is rejected because it needs versioned curriculum | D12 | Slice E builds the path; a versioned curriculum is out of scope for P10-5 |
+| Q2 | Who may publish? SN-FS-CM-001 §9 says administrator; SN-FS-ADM-001 §2 adds Course Manager; the code currently admits moderator too | **Admin and Course Manager.** `moderator` loses the publish route, so the guard matches both role tables | D13 | Slice D narrows `canWrite(actor, 'courses')` (G5); the guard is application code, so no migration is needed |
+| Q3 | Is a moderator's submission notice an email digest or in-app only? §10 says "in-app + email digest" for the queue, while §6 of SN-FS-ADM-001 puts the 48-hour reminder on a daily digest | **In-app per submission plus the existing daily digest**; no per-submission email to every moderator | D14 | None — slice B already queues the submission in-app only (`p_send_email = false`, D11), so the answer confirms the delivered behaviour |
+| Q4 | Does a rejection need a cooling period before resubmission, as an instructor application does? The suite does not say | **No cooling period.** F13 requires only completeness; the reviewer's reason is the guidance and the history keeps the record | D15 | None — `submit_course` already admits a resubmission from `draft` once the checklist passes, and no cooling setting is read |
 
 ---
 
@@ -304,4 +317,5 @@ Owner's instruction, per the working contract.
 | Browser check | **Not possible in the cloud shell**; no surface will be claimed as observed |
 | Publish reachable through the API | Slice B let the database reach `approved` and slice C put SN-API-104 in front of `decide_course`, so a moderator's approval now unblocks SN-API-105's existing `moderation_state = 'approved'` precondition. The path is still not reachable from a screen, because no button submits a course and no queue offers a decision until slice D — the remaining gap is a surface, not an endpoint |
 | Slice C evidence | `npx tsc --noEmit` **exit 0**; `npm run lint` **exit 0** (0 errors, the same 7 warnings); `npx vitest run --coverage` **exit 0** at **29 files / 470 tests** with the 80% thresholds met, including a new `tests/unit/moderation/moderation.test.ts` and the four course templates in `tests/unit/notifications/templates.test.ts`. No SQL changed, so `npm run db:verify` was not re-run. No surface changed, so no browser check applies |
+| Product Owner questions | **Q1–Q4 answered 30 November 2026** (v0.5, §9), each taking the plan's recommendation and recorded as D12–D15: the course leaves the catalogue on a structural edit (Q1), publication is Administrator + Course Manager (Q2), submission notices are in-app with the daily digest (Q3), and no cooling period follows a rejection (Q4). Documentation only — no code, migration, endpoint or surface changed, so no command was needed. Slices D–F stay held behind the R2 gate |
 | G1 window | **Closed in the repository on 2026-11-29** (`e4ff060`) by `20261129120000_course_review_guard.sql` and proven by `supabase/tests/course_review_guard.sql`. **Applied to the hosted database the same day** at the Product Owner's instruction: the trigger, function and grants were read back, the ledger is 31 = 31, and a rolled-back probe as `authenticated` answered `42501 course_review_columns_are_managed` for both review columns while an ordinary subtitle edit still changed one row |

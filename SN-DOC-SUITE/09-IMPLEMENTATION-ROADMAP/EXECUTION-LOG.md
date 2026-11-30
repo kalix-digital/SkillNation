@@ -2626,3 +2626,23 @@ instructor profiles and zero probe rows.
   screen, because the submit button and the review queue are slice D; G5 (the publish guard admitting
   `moderator`) is also slice D. The slice B migration remains in the local harness only, so the hosted
   ledger is still 31 = 31.
+
+### 2026-11-30 — P10-5: the four Product Owner questions are answered
+
+- Changed: Q1–Q4, open since the plan was written on 2026-11-28, are answered by the Product Owner on
+  30 November 2026 and recorded as D12–D15 in [SN-CMS-001](P10-5-COURSE-MODERATION-PLAN.md) v0.5. Each
+  takes the plan's recommendation: a structural edit to a published course returns it to `submitted` +
+  `pending` and removes it from the catalogue until re-approval (Q1); publication belongs to Administrator
+  and Course Manager, so `moderator` loses the publish route (Q2); a submission notice is in-app only with
+  the existing daily digest carrying the email (Q3); and a rejection carries no cooling period before
+  resubmission (Q4).
+- The plan's §9 is now a record of the answers rather than an open list, and the answers are carried into
+  §5.1 (the transition table), §5.4 (no cooling period after a decision), §5.5 (Q3 confirms the shipped
+  `p_send_email = false`), §5.7 (the re-review path is settled), §8 (slice D now names Q2's answer, slice E
+  Q1's) and §10. The roadmap's P10-5 row and this file's resume state take the same paragraph.
+- Verified: **no command was run and none was needed.** No code, migration, endpoint, test, database or
+  deployment changed, so nothing is claimed as verified and no browser check applies.
+- Notes: only Q2 needs code — the G5 narrowing of `canWrite(actor, 'courses')` in slice D — and the guard is
+  application code, so the answer needs no migration. Q3 and Q4 describe behaviour slice B already has, so
+  the decisions confirm it rather than change it, and Q1 settles the design slice E will build once the R2
+  gate lifts. Slices D–F remain held; the hosted ledger is still 31 = 31.
