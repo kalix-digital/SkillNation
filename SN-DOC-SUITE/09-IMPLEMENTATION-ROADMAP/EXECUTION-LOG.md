@@ -2681,3 +2681,24 @@ instructor profiles and zero probe rows.
   migrations in the repository (slice B's and slice D's) are in the local harness only, so the hosted
   ledger is still 31 = 31 and nothing was deployed. Slice E (the re-review path per D12 and the
   moderation-history read) and slice F (the closure) remain, held behind the R2 gate.
+
+### 2026-11-30 — P10-5: the slice B and slice D migrations applied to the hosted database
+
+- Commit: documentation only (the migrations themselves are `ddc3ed2` and `79beefe`)
+- Applied: at the Product Owner's instruction, `20261129130000_course_moderation.sql` and
+  `20261129140000_course_moderation_owner_read.sql` went to the hosted project
+  (`acfeorsescznlduojrxb`) through the Management API's query endpoint, each as one
+  `begin; … commit;` batch with its `schema_migrations` row. The project's token came from
+  `.env.local` through `node --env-file`; no value was read out or printed.
+- Verified: the pre-flight read the hosted ledger at **31** with both versions absent. Read back from
+  the database afterwards: the ledger is **33 = 33** and both P10-5 versions are recorded;
+  `catalogue.validate_course_readiness`, `submit_course`, `decide_course` and `queue_course_notice`
+  exist with `submit_course` `SECURITY DEFINER`; `catalogue.courses.submitted_at` and its
+  `idx_courses_review_queue` index exist; `course_moderation_owner_read` is a select policy on
+  `catalogue.course_moderation`; `guard_course_review_columns` now names `submitted_at`; and
+  `authenticated` holds execute on `submit_course`/`decide_course` but not on `queue_course_notice`,
+  which is the intended grant.
+- Notes: a rolled-back probe read 0 rows as the course owner and 0 as another instructor, which proves
+  nothing because `catalogue.course_moderation` holds no decision on the hosted database yet; the
+  owner/non-owner cases rest on `supabase/tests/course_moderation.sql`, which passes locally. No
+  application code, deployment or `npm run db:verify` run against the hosted project followed.
