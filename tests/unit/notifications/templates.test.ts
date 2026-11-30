@@ -237,3 +237,137 @@ describe('instructor template payload edges', () => {
     }
   });
 });
+
+describe('course moderation templates (SN-FS-CM-001 s10, SN-CMS-001 s5.5)', () => {
+  const original = { ...process.env };
+
+  beforeEach(() => {
+    process.env.APP_URL = 'https://skillnation.test';
+  });
+
+  afterEach(() => {
+    process.env = { ...original };
+  });
+
+  /** `catalogue.queue_course_notice` builds its payload with jsonb_build_object. */
+  const payload = (values: Record<string, unknown>): Record<string, string> =>
+    values as unknown as Record<string, string>;
+
+  const COURSE = '33333333-3333-4333-8333-333333333333';
+
+  it.each([
+    'course_submitted',
+    'course_approved',
+    'course_rejected',
+    'course_changes_requested',
+  ] as const)('stores and parses %s at version 1', (name) => {
+    expect(templateKey(name)).toBe(`${name}@1`);
+    expect(parseTemplate(`${name}@1`)).toBe(name);
+  });
+
+  it('names the course, its owner and its curriculum to the reviewer', () => {
+    const result = renderEmail(
+      'course_submitted@1',
+      payload({
+        courseId: COURSE,
+        courseTitle: 'Practical Project Management',
+        ownerName: 'Ada Lovelace',
+        chapterCount: 2,
+        lessonCount: 5,
+        queueUrl: '/admin/courses?lifecycle=submitted',
+      }),
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.subject).toBe('Review needed: Practical Project Management');
+      expect(result.text).toContain('Ada Lovelace');
+      expect(result.text).toContain('2 chapters and 5 lessons');
+      expect(result.html).toContain('href="https://skillnation.test/admin/courses');
+    }
+  });
+
+  it('singularises a one-chapter curriculum and survives a bare payload', () => {
+    const one = renderEmail('course_submitted@1', payload({ courseTitle: 'Solo', chapterCount: 1, lessonCount: 1 }));
+    expect(one.ok).toBe(true);
+    if (one.ok) expect(one.text).toContain('1 chapter and 1 lesson.');
+
+    const bare = renderEmail('course_submitted@1', payload({ courseTitle: 'Solo' }));
+    expect(bare.ok).toBe(true);
+    if (bare.ok) {
+      expect(bare.text).toContain('An instructor submitted');
+      expect(bare.text).not.toContain('chapter');
+      expect(bare.html).toContain('/admin/courses?lifecycle=submitted');
+    }
+  });
+
+  it('states that approval is not publication and links the course', () => {
+    const result = renderEmail(
+      'course_approved@1',
+      payload({ courseId: COURSE, courseTitle: 'Practical Project Management', reviewerName: 'Grace Hopper' }),
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.subject).toContain('Practical Project Management');
+      expect(result.text).toContain('Grace Hopper approved it.');
+      expect(result.text).toContain('Publishing is a separate staff step');
+      expect(result.text).toContain(`https://skillnation.test/instructor/courses/${COURSE}`);
+    }
+  });
+
+  it('falls back to the course list when approval carries no course id', () => {
+    const result = renderEmail('course_approved@1', payload({ courseTitle: 'Solo' }));
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.text).toContain('A moderator approved it.');
+      expect(result.text).toContain('https://skillnation.test/instructor/courses');
+    }
+  });
+
+  it.each(['course_rejected', 'course_changes_requested'] as const)(
+    'carries the reviewer reason and the resubmit path for %s',
+    (name) => {
+      const result = renderEmail(
+        `${name}@1`,
+        payload({ courseId: COURSE, courseTitle: 'Solo', reason: 'Add an assessment to chapter one.' }),
+      );
+      expect(result.ok).toBe(true);
+      if (result.ok) {
+        expect(result.text).toContain("The reviewer's");
+        expect(result.text).toContain('Add an assessment to chapter one.');
+        expect(result.text).toContain('submit it again');
+        expect(result.html).toContain(`/instructor/courses/${COURSE}`);
+      }
+    },
+  );
+
+  it.each([
+    ['course_submitted@1', {}, 'courseTitle'],
+    ['course_approved@1', {}, 'courseTitle'],
+    ['course_rejected@1', { courseTitle: 'Solo' }, 'reason'],
+    ['course_changes_requested@1', { reason: 'Add an assessment to chapter one.' }, 'courseTitle'],
+  ] as const)('refuses to render %s without %s', (template, values, missing) => {
+    const result = renderEmail(template, payload(values));
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.permanent).toBe(true);
+      expect(result.error).toContain(missing);
+    }
+  });
+
+  it('escapes the course title and the reviewer reason', () => {
+    const result = renderEmail(
+      'course_changes_requested@1',
+      payload({
+        courseTitle: '<b>Course</b>',
+        reason: '<script>alert(1)</script> add detail',
+        courseId: COURSE,
+      }),
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.html).toContain('&lt;script&gt;');
+      expect(result.html).not.toContain('<script>');
+      expect(result.html).toContain('&lt;b&gt;Course&lt;/b&gt;');
+    }
+  });
+});

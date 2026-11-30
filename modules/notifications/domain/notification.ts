@@ -14,7 +14,14 @@ export type EmailTemplate =
   | 'instructor_changes_requested'
   | 'instructor_approved'
   | 'instructor_rejected'
-  | 'instructor_revoked';
+  | 'instructor_revoked'
+  // Course lifecycle (SN-FS-CM-001 s10, SN-CMS-001 s5.5). `catalogue.submit_course` and
+  // `catalogue.decide_course` queue these through `catalogue.queue_course_notice`, so the names
+  // here and in that function have to stay in step.
+  | 'course_submitted'
+  | 'course_approved'
+  | 'course_rejected'
+  | 'course_changes_requested';
 
 export type DeliveryStatus = 'queued' | 'sent' | 'delivered' | 'bounced' | 'failed' | 'dead_letter';
 

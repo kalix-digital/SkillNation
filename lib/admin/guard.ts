@@ -42,6 +42,15 @@ export function canDecide(actor: Actor | null): actor is Actor {
 }
 
 /**
+ * Records a course moderation decision (SN-FS-CM-001 §9, SN-FS-ADM-001 §2): moderator, Course
+ * Manager and Administrator, matching `identity.is_staff` in `decide_course`. Publishing is
+ * narrower than this (SN-CMS-001 G5).
+ */
+export function canModerate(actor: Actor | null): actor is Actor {
+  return canAccess(actor, 'courses');
+}
+
+/**
  * `instructor.revoke` belongs to `admin` alone (SN-SEC-003 s4), which is also the guard in
  * `revoke_instructor`. Kept narrower than `canDecide` on purpose.
  */

@@ -21,6 +21,10 @@ const VERSION: Record<EmailTemplate, number> = {
   instructor_approved: 1,
   instructor_rejected: 1,
   instructor_revoked: 1,
+  course_submitted: 1,
+  course_approved: 1,
+  course_rejected: 1,
+  course_changes_requested: 1,
 };
 
 function escapeHtml(value: string): string {
@@ -96,6 +100,12 @@ function layout(options: {
   ].join('');
 
   return { ok: true, subject: options.subject, text, html };
+}
+
+export /** The owner's editor for the course a decision notice is about. */
+function coursePath(payload: TemplateVariables): string {
+  const id = field(payload, 'courseId');
+  return id ? `/instructor/courses/${encodeURIComponent(id)}` : '/instructor/courses';
 }
 
 export function templateKey(template: EmailTemplate): string {
@@ -256,6 +266,99 @@ export function renderEmail(template: string, payload: TemplateVariables): Rende
             : 'Your courses have been removed from the catalogue. Learners who already enrolled keep access to the lessons they hold an entitlement for.',
         ],
         cta: { label: 'Open your instructor page', path: '/instructor' },
+      });
+    }
+
+    case 'course_submitted': {
+      const missing = missingFields(payload, ['courseTitle']);
+      if (missing.length > 0) {
+        return { ok: false, error: `missing variables: ${missing.join(', ')}`, permanent: true };
+      }
+
+      const title = field(payload, 'courseTitle') ?? '';
+      const owner = field(payload, 'ownerName') ?? 'An instructor';
+      const chapters = field(payload, 'chapterCount');
+      const lessons = field(payload, 'lessonCount');
+      const queuePath = field(payload, 'queueUrl') ?? '/admin/courses?lifecycle=submitted';
+      const curriculum =
+        chapters && lessons
+          ? `It has ${chapters} chapter${chapters === '1' ? '' : 's'} and ${lessons} lesson${
+              lessons === '1' ? '' : 's'
+            }.`
+          : null;
+
+      return layout({
+        subject: `Review needed: ${title}`,
+        heading: 'A course is waiting for review',
+        paragraphs: [
+          `${owner} submitted “${title}” for review.`,
+          ...(curriculum ? [curriculum] : []),
+          'Open the queue to read the curriculum and record a decision.',
+        ],
+        cta: { label: 'Open the review queue', path: queuePath },
+      });
+    }
+
+    case 'course_approved': {
+      const missing = missingFields(payload, ['courseTitle']);
+      if (missing.length > 0) {
+        return { ok: false, error: `missing variables: ${missing.join(', ')}`, permanent: true };
+      }
+
+      const title = field(payload, 'courseTitle') ?? '';
+      const reviewer = field(payload, 'reviewerName');
+
+      return layout({
+        subject: `Your course “${title}” has been approved`,
+        heading: 'Your course has been approved',
+        paragraphs: [
+          `Your course “${title}” passed review.`,
+          reviewer ? `${reviewer} approved it.` : 'A moderator approved it.',
+          'Publishing is a separate staff step: the course goes live once it is published, and its status shows on your course page.',
+        ],
+        cta: { label: 'Open your course', path: coursePath(payload) },
+      });
+    }
+
+    case 'course_rejected': {
+      const missing = missingFields(payload, ['courseTitle', 'reason']);
+      if (missing.length > 0) {
+        return { ok: false, error: `missing variables: ${missing.join(', ')}`, permanent: true };
+      }
+
+      const title = field(payload, 'courseTitle') ?? '';
+      const reason = field(payload, 'reason') ?? '';
+
+      return layout({
+        subject: `Your course “${title}” was not approved`,
+        heading: 'Your course was not approved',
+        paragraphs: [
+          `Your course “${title}” was not approved.`,
+          `The reviewer's reason: ${reason}`,
+          'It stays a draft, and you can edit it and submit it again when you are ready.',
+        ],
+        cta: { label: 'Open your course', path: coursePath(payload) },
+      });
+    }
+
+    case 'course_changes_requested': {
+      const missing = missingFields(payload, ['courseTitle', 'reason']);
+      if (missing.length > 0) {
+        return { ok: false, error: `missing variables: ${missing.join(', ')}`, permanent: true };
+      }
+
+      const title = field(payload, 'courseTitle') ?? '';
+      const reason = field(payload, 'reason') ?? '';
+
+      return layout({
+        subject: `We have asked for changes to “${title}”`,
+        heading: 'We have asked for changes to your course',
+        paragraphs: [
+          `Your course “${title}” needs a little more before it can be approved.`,
+          `The reviewer's note: ${reason}`,
+          'Make the changes and submit it again; it goes back into the review queue.',
+        ],
+        cta: { label: 'Open your course', path: coursePath(payload) },
       });
     }
   }
