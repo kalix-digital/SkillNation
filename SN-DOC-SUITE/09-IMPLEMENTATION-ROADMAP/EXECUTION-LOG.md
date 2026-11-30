@@ -2781,3 +2781,35 @@ instructor profiles and zero probe rows.
   transition rest on the two local SQL suites. A versioned curriculum stays out of scope, so Q1/D12's
   consequence — a structural edit on a published course removes it from the catalogue until re-approval
   and publication — is the delivered behaviour, not a gap.
+
+### 2026-11-30 — P10-6 slice A: the static-page CMS is opened with its plan
+
+- Commit: documentation only (no code change)
+- Change: P10-6 moves from `DEFERRED-R2` to `IN PROGRESS` at the Product Owner's instruction, as R2's
+  next step. [SN-SPC-001](P10-6-STATIC-PAGE-CMS-PLAN.md) v0.1 is the plan: it maps SN-FR-150
+  ("editing of static page content without deployment"), SN-MOD-018 (static pages and FAQ entries as
+  content types, draft and published with preview and scheduled publish, a version per save with
+  rollback, sanitisation, tag-invalidated caching) and SN-MOD-001 §2's two rules (static pages read CMS
+  records; the last-updated date comes from the record) onto a `content` schema with `pages` and
+  append-only `page_versions`. It records eight gaps — no table, no endpoint and a silent SN-API-001,
+  no console area (`AdminArea` has no `pages`), content compiled into `lib/content/static-pages.ts` at
+  module scope, no draft/published state or versions, a second renderer on `/contact`, a sitemap that
+  hardcodes all six dates, and no rich text or sanitiser — and ten decisions: D1 keeps the structured
+  sections/FAQ model with no HTML so the sanitisation rule holds by construction (the deviation from
+  "rich text" recorded), D2 `content.pages` + `content.page_versions` closed to clients and seeded with
+  the six R1 pages, D3 scheduling on `publish_at` with no cron, D4 rollback republishing an old version
+  as a new one, D5 three guarded `SECURITY DEFINER` writes with `content.public_page` the only `anon`
+  grant, D6 a per-request read with the caching rule deliberately deferred, D7 editing and publishing
+  for Administrator and Course Manager only, D8 SN-API-115…117 proposed for the suite's silence, D9 the
+  seed landing before the pages switch source, D10 `last_updated` written by the transition. Twelve
+  security cases (S1–S12) and five Product Owner questions are recorded with the plan's recommendation.
+  `RESUME-STATE.md` takes the P10-6 position: §2 row 15, the R2 state paragraph and a §3 entry.
+- Verified: no command was run and none was needed — this slice changed no code, migration, test,
+  endpoint, surface, database or deployment. The local harness therefore still stands at **34
+  migrations** and **ten SQL suites** (`npm run db:verify` exit 0 on the P10-5 closure), `npx tsc
+  --noEmit` exit 0, lint exit 0 with 0 errors and the same 7 warnings, `npx vitest run --coverage`
+  exit 0 at 30 files / 479 tests, and `npm run build` exit 0; none of those was re-run here.
+- Notes: nothing is built. Slices B–F wait for the Product Owner, no migration is written or applied,
+  and no surface was opened in a browser because the cloud shell has none. The plan's two recorded
+  deviations from SN-MOD-018 — no rich text (D1) and no tag-invalidated cache (D6) — are questions for
+  the Product Owner (Q1, Q5) rather than settled behaviour. P10-7 remains `DEFERRED-R2`.
