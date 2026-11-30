@@ -1,4 +1,4 @@
-import type { CourseReview, ReviewQueueCourse } from '../domain/moderation';
+import type { CourseDecisionRecord, CourseReview, ReviewQueueCourse } from '../domain/moderation';
 import type { ModerationRepository } from '../ports/moderation-repository';
 import { postgresModerationRepository } from '../adapters/postgres-moderation-repository';
 import { isCourseId } from './ids';
@@ -27,4 +27,17 @@ export async function listCourseReviewQueue(
   repository: ModerationRepository = postgresModerationRepository,
 ): Promise<ReviewQueueCourse[]> {
   return repository.queue(actorId);
+}
+
+/**
+ * Every decision recorded on one course, newest first (F14's history, SN-CMS-001 §5.6). The owner
+ * reads their own; a reviewer reads any course their staff role admits.
+ */
+export async function getModerationHistory(
+  actorId: string,
+  courseId: string,
+  repository: ModerationRepository = postgresModerationRepository,
+): Promise<CourseDecisionRecord[]> {
+  if (!isCourseId(courseId)) return [];
+  return repository.history(actorId, courseId);
 }

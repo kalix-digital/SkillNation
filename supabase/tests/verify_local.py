@@ -41,6 +41,9 @@ files.append("supabase/tests/course_moderation.sql")
 files.append("supabase/tests/media_upload_pipeline.sql")
 # The PostgREST read path reuses rls_smoke's fixtures, so it runs after them.
 files.append("supabase/tests/lesson_read_rpc.sql")
+# Re-review runs last: it creates its own published course so no earlier fixture or catalogue count
+# moves, and it reads the accounts and moderator the earlier suites leave behind.
+files.append("supabase/tests/course_rereview.sql")
 
 failures = []
 for rel in files:

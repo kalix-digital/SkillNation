@@ -235,7 +235,7 @@ describe('curriculum structure (SN-FS-CM-F03)', () => {
     await expect(authoring.deleteChapter(ACTOR, COURSE, CHAPTER)).resolves.toEqual({
       ok: false,
       code: 'not_editable',
-      message: 'Only a draft course can have chapters deleted.',
+      message: 'This course cannot lose a chapter right now.',
     });
   });
 });
@@ -394,7 +394,7 @@ describe('lesson media rules (SN-FS-CM-F04, F05)', () => {
     ).resolves.toEqual({
       ok: false,
       code: 'not_editable',
-      message: 'Unpublish the course before changing its curriculum.',
+      message: 'An archived course cannot be edited.',
     });
   });
 });
@@ -432,7 +432,7 @@ describe('authoring reads and structural deletions', () => {
     await expect(authoring.deleteLesson(ACTOR, COURSE, LESSON)).resolves.toEqual({
       ok: false,
       code: 'not_editable',
-      message: 'Only a draft course can have lessons deleted.',
+      message: 'This course cannot lose a lesson right now.',
     });
 
     vi.mocked(repo.deleteLesson).mockResolvedValue({ ok: true, value: { id: LESSON } });

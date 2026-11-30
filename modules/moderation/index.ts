@@ -2,7 +2,7 @@ export { submitCourse } from './application/submit-course';
 export type { SubmitCourseOutcome } from './application/submit-course';
 export { decideCourse } from './application/decide-course';
 export type { DecideCourseOutcome } from './application/decide-course';
-export { getCourseReview, listCourseReviewQueue } from './application/review';
+export { getCourseReview, getModerationHistory, listCourseReviewQueue } from './application/review';
 export type {
   CourseDecision,
   CourseDecisionRecord,

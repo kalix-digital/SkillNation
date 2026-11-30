@@ -8,7 +8,7 @@ import { canAuthorCourses } from '@/lib/instructor/guard';
 import { listCategories } from '@/modules/admin';
 import { courseReadiness, getAuthoringCourse } from '@/modules/authoring';
 import { isUuid } from '@/modules/learning';
-import { getCourseReview } from '@/modules/moderation';
+import { getCourseReview, getModerationHistory } from '@/modules/moderation';
 import {
   addOwnedChapter,
   addOwnedLesson,
@@ -36,8 +36,10 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 const FIELD = 'mt-1 w-full rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm';
 const LABEL = 'text-xs font-medium text-ink-secondary';
 
-const METADATA_STATES = ['draft', 'unpublished', 'published'];
-const CURRICULUM_STATES = ['draft', 'unpublished'];
+const METADATA_STATES = ['draft', 'unpublished', 'published', 'submitted'];
+// F18/D12: a published course accepts structural edits, but saving one sends it back for review.
+const CURRICULUM_STATES = ['draft', 'unpublished', 'published', 'submitted'];
+const DELETION_STATES = ['draft', 'published', 'submitted'];
 
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -72,12 +74,13 @@ export default async function InstructorCourseEditorPage({
   const categories = await listCategories(actor.id);
   const readiness = courseReadiness(course);
   const review = await getCourseReview(actor.id, course.id);
-  const note = review?.lastDecision ?? null;
+  const history = await getModerationHistory(actor.id, course.id);
   const returned = course.moderation === 'changes_requested' || course.moderation === 'rejected';
+  const reReviewOnSave = course.lifecycle === 'published' && course.moderation === 'approved';
 
   const canEditMetadata = METADATA_STATES.includes(course.lifecycle);
   const canEditCurriculum = CURRICULUM_STATES.includes(course.lifecycle);
-  const canDelete = course.lifecycle === 'draft';
+  const canDelete = DELETION_STATES.includes(course.lifecycle);
   const lessonCount = course.chapters.reduce((total, chapter) => total + chapter.lessons.length, 0);
 
   return (
@@ -168,16 +171,24 @@ export default async function InstructorCourseEditorPage({
           </p>
         )}
 
-        {returned && note && (
+        {history.length > 0 && (
           <div className="mt-4 rounded border border-surface-line/60 p-4 text-sm">
-            <p className="font-medium">
-              {course.moderation === 'changes_requested' ? 'Changes requested' : 'Rejected'} ·{' '}
-              {shortDate(note.decidedAt)}
-            </p>
-            {note.reason && <p className="mt-1 text-ink-secondary">{note.reason}</p>}
-            <p className="mt-2 text-xs text-ink-muted">
-              Fix the points above and submit again — there is no cooling period.
-            </p>
+            <h3 className="text-sm font-medium">Review history</h3>
+            <ul className="mt-2 space-y-2">
+              {history.map((entry) => (
+                <li key={`${entry.decidedAt}-${entry.decision}`}>
+                  <p className="font-medium capitalize">
+                    {entry.decision.replace('_', ' ')} · {shortDate(entry.decidedAt)}
+                  </p>
+                  {entry.reason && <p className="text-ink-secondary">{entry.reason}</p>}
+                </li>
+              ))}
+            </ul>
+            {returned && (
+              <p className="mt-2 text-xs text-ink-muted">
+                Fix the points above and submit again — there is no cooling period.
+              </p>
+            )}
           </div>
         )}
       </section>
@@ -200,6 +211,16 @@ export default async function InstructorCourseEditorPage({
           {canEditCurriculum
             ? 'Add chapters in teaching order, then lessons inside them. Deleting a chapter also deletes its lessons.'
             : `A ${course.lifecycle} course keeps its curriculum: unpublish it to add, rename or remove chapters and lessons.`}
+
+        {canEditCurriculum && (
+          <p className={reReviewOnSave ? 'mt-2 text-sm font-medium text-ink-primary' : 'mt-2 text-sm text-ink-muted'}>
+            {reReviewOnSave
+              ? 'This course is published: saving a structural change here sends it back for review and takes it out of the catalogue until it is approved and published again. Metadata edits do not.'
+              : course.lifecycle === 'submitted'
+                ? 'This course is with the reviewers; changes made now are judged by that review.'
+                : 'Structural changes are saved as you make them.'}
+          </p>
+        )}
         </p>
 
         {course.chapters.map((chapter) => (

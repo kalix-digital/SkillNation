@@ -220,7 +220,7 @@ export async function addChapter(
 
   return map(await postgresAuthoringRepository.addChapter(actorId, courseId, title), {
     missing: 'That course does not exist.',
-    locked: 'Unpublish the course before changing its curriculum.',
+    locked: 'An archived course cannot be edited.',
   });
 }
 
@@ -236,7 +236,7 @@ export async function renameChapter(
 
   return map(await postgresAuthoringRepository.renameChapter(actorId, courseId, chapterId, title), {
     missing: 'That chapter does not exist.',
-    locked: 'Unpublish the course before changing its curriculum.',
+    locked: 'An archived course cannot be edited.',
   });
 }
 
@@ -252,7 +252,7 @@ export async function moveChapter(
 
   return map(await postgresAuthoringRepository.moveChapter(actorId, courseId, chapterId, direction), {
     missing: 'That chapter does not exist.',
-    locked: 'Unpublish the course before changing its curriculum.',
+    locked: 'An archived course cannot be edited.',
   });
 }
 
@@ -264,7 +264,7 @@ export async function deleteChapter(
 ): Promise<AuthoringResult<{ id: string }>> {
   return map(await postgresAuthoringRepository.deleteChapter(actorId, courseId, chapterId), {
     missing: 'That chapter does not exist.',
-    locked: 'Only a draft course can have chapters deleted.',
+    locked: 'This course cannot lose a chapter right now.',
   });
 }
 
@@ -379,7 +379,7 @@ export async function addLesson(
 
   return map(await postgresAuthoringRepository.addLesson(actorId, courseId, chapterId, lesson.value), {
     missing: 'That chapter does not exist.',
-    locked: 'Unpublish the course before changing its curriculum.',
+    locked: 'An archived course cannot be edited.',
   });
 }
 
@@ -395,7 +395,7 @@ export async function updateLesson(
 
   return map(await postgresAuthoringRepository.updateLesson(actorId, courseId, lessonId, lesson.value), {
     missing: 'That lesson does not exist.',
-    locked: 'Unpublish the course before changing its curriculum.',
+    locked: 'An archived course cannot be edited.',
   });
 }
 
@@ -407,6 +407,6 @@ export async function deleteLesson(
 ): Promise<AuthoringResult<{ id: string }>> {
   return map(await postgresAuthoringRepository.deleteLesson(actorId, courseId, lessonId), {
     missing: 'That lesson does not exist.',
-    locked: 'Only a draft course can have lessons deleted.',
+    locked: 'This course cannot lose a lesson right now.',
   });
 }

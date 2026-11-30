@@ -6,6 +6,7 @@ vi.mock('@/modules/moderation/adapters/postgres-moderation-repository', () => ({
     decide: vi.fn(),
     review: vi.fn(),
     queue: vi.fn(),
+    history: vi.fn(),
   },
 }));
 
@@ -14,7 +15,7 @@ const { postgresModerationRepository } = await import(
 );
 const { submitCourse } = await import('@/modules/moderation/application/submit-course');
 const { decideCourse } = await import('@/modules/moderation/application/decide-course');
-const { getCourseReview, listCourseReviewQueue } = await import(
+const { getCourseReview, getModerationHistory, listCourseReviewQueue } = await import(
   '@/modules/moderation/application/review'
 );
 
@@ -22,6 +23,7 @@ const submit = vi.mocked(postgresModerationRepository.submit);
 const decide = vi.mocked(postgresModerationRepository.decide);
 const review = vi.mocked(postgresModerationRepository.review);
 const queue = vi.mocked(postgresModerationRepository.queue);
+const history = vi.mocked(postgresModerationRepository.history);
 
 const ACTOR = '11111111-1111-4111-8111-111111111111';
 const COURSE = '22222222-2222-4222-8222-222222222222';
@@ -187,6 +189,29 @@ describe('review reads (SN-FS-ADM-F30, SN-CMS-001 §5.6)', () => {
   it('answers null when the course is not visible to the caller', async () => {
     review.mockResolvedValue(null);
     await expect(getCourseReview(ACTOR, COURSE)).resolves.toBeNull();
+  });
+
+  it('answers an empty history for a malformed course id without asking the database', async () => {
+    await expect(getModerationHistory(ACTOR, 'not-a-uuid')).resolves.toEqual([]);
+    expect(history).not.toHaveBeenCalled();
+  });
+
+  it('returns every decision on the course, newest first', async () => {
+    const entries = [
+      {
+        decision: 'approve' as const,
+        reason: null,
+        decidedAt: '2026-11-30T12:00:00.000Z',
+      },
+      {
+        decision: 'request_changes' as const,
+        reason: 'Add an assessment to chapter two.',
+        decidedAt: '2026-11-29T09:00:00.000Z',
+      },
+    ];
+    history.mockResolvedValue(entries);
+    await expect(getModerationHistory(ACTOR, COURSE)).resolves.toEqual(entries);
+    expect(history).toHaveBeenCalledWith(ACTOR, COURSE);
   });
 
   it('returns the queue for the reviewer', async () => {

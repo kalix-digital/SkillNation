@@ -1,5 +1,6 @@
 import type {
   CourseDecision,
+  CourseDecisionRecord,
   CourseReview,
   CourseReviewState,
   ReviewQueueCourse,
@@ -46,4 +47,6 @@ export interface ModerationRepository {
   review(actorId: string, courseId: string): Promise<CourseReview | null>;
   /** F30's queue: courses waiting for a decision, oldest submission first. */
   queue(actorId: string): Promise<ReviewQueueCourse[]>;
+  /** Every decision on one course, newest first (the owner's review history). */
+  history(actorId: string, courseId: string): Promise<CourseDecisionRecord[]>;
 }

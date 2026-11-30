@@ -205,6 +205,31 @@ export const postgresModerationRepository: ModerationRepository = {
     );
   },
 
+  async history(actorId: string, courseId: string): Promise<CourseDecisionRecord[]> {
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const result = await client.query<{
+          decision: string;
+          reason: string | null;
+          created_at: Date;
+        }>(
+          `select decision::text as decision, reason, created_at
+           from catalogue.course_moderation
+           where course_id = $1
+           order by created_at desc`,
+          [courseId],
+        );
+        return result.rows
+          .map((row) => record(row.decision, row.reason, row.created_at))
+          .filter((entry): entry is CourseDecisionRecord => entry !== null);
+      },
+      // The owner reads their own decisions (`course_moderation_owner_read`) and a reviewer reads
+      // every course their staff role admits.
+      actorId,
+    );
+  },
+
   async queue(actorId: string): Promise<ReviewQueueCourse[]> {
     return readAs(
       'authenticated',

@@ -19,21 +19,54 @@ import type {
 const asJson = (value: unknown): string => JSON.stringify(value ?? null);
 
 /**
- * Lifecycle guards from SN-FS-CM s6 and s9. Metadata stays editable once a course is live; the
- * curriculum freezes at publication so a learner never sees a chapter appear under an existing
- * progress bar; and structure is only ever deleted from a draft (SN-FS-CM-F03).
+ * Lifecycle guards from SN-FS-CM s6, s9 and F18 (SN-CMS-001 D12). Metadata stays editable once a
+ * course is live; a structural change to an approved course sends it back for review instead of
+ * freezing it, and the catalogue stops serving the approved version until it is approved and
+ * published again. A course already with the reviewers keeps accepting structural edits, because
+ * that review is what they will be judged by.
  */
-const METADATA_STATES = ['draft', 'unpublished', 'published'];
-const CURRICULUM_STATES = ['draft', 'unpublished'];
-const DELETION_STATES = ['draft'];
+const METADATA_STATES = ['draft', 'unpublished', 'published', 'submitted'];
+const CURRICULUM_STATES = ['draft', 'unpublished', 'published', 'submitted'];
+const DELETION_STATES = ['draft', 'published', 'submitted'];
 
 type CourseState = {
   id: string;
   slug: string;
   title: string;
   lifecycle: string;
+  moderation: string;
   can_author: boolean;
 };
+
+type StructuralGate = { ok: true } | { ok: false; code: 'not_editable' };
+
+/** An approved course that is published or submitted has to go back through review first (D12). */
+function needsReReview(state: CourseState): boolean {
+  return (
+    state.moderation === 'approved' &&
+    (state.lifecycle === 'published' || state.lifecycle === 'submitted')
+  );
+}
+
+/**
+ * The lifecycle gate every structural write passes, and the re-review transition it triggers.
+ *
+ * `catalogue.reopen_course_review` is a security-definer function in this same transaction: it writes
+ * the two review columns, the audit row and the reviewers' notices, so a structural edit and its
+ * re-review cannot be separated. A pending course is left as it is; the owner's change is reviewed by
+ * the decision already waiting.
+ */
+async function prepareStructuralWrite(
+  client: PoolClient,
+  state: CourseState,
+  allowed: string[],
+): Promise<StructuralGate> {
+  if (!allowed.includes(state.lifecycle)) return { ok: false, code: 'not_editable' };
+  if (needsReReview(state)) {
+    await client.query('select catalogue.reopen_course_review($1::uuid)', [state.id]);
+  }
+  return { ok: true };
+}
 
 /**
  * Chapter and lesson writes take the course id first: it is the row whose lifecycle decides.
@@ -45,6 +78,7 @@ type CourseState = {
 async function loadState(client: PoolClient, courseId: string): Promise<CourseState | null> {
   const result = await client.query<CourseState>(
     `select id, slug, title, lifecycle_state::text as lifecycle,
+            moderation_state::text as moderation,
             identity.can_author_course(id) as can_author
      from catalogue.courses
      where id = $1 and deleted_at is null`,
@@ -405,9 +439,8 @@ export const postgresAuthoringRepository: AuthoringRepository = {
       async (client) => {
         const state = await loadState(client, courseId);
         if (!state || !state.can_author) return { ok: false as const, code: 'not_found' as const };
-        if (!CURRICULUM_STATES.includes(state.lifecycle)) {
-          return { ok: false as const, code: 'not_editable' as const };
-        }
+        const gate = await prepareStructuralWrite(client, state, CURRICULUM_STATES);
+        if (!gate.ok) return gate;
 
         const id = randomUUID();
         const next = await client.query<{ position: number }>(
@@ -439,9 +472,8 @@ export const postgresAuthoringRepository: AuthoringRepository = {
       async (client) => {
         const state = await loadState(client, courseId);
         if (!state || !state.can_author) return { ok: false as const, code: 'not_found' as const };
-        if (!CURRICULUM_STATES.includes(state.lifecycle)) {
-          return { ok: false as const, code: 'not_editable' as const };
-        }
+        const gate = await prepareStructuralWrite(client, state, CURRICULUM_STATES);
+        if (!gate.ok) return gate;
 
         const current = await client.query<{ title: string }>(
           'select title from catalogue.chapters where id = $1 and course_id = $2',
@@ -473,9 +505,8 @@ export const postgresAuthoringRepository: AuthoringRepository = {
       async (client) => {
         const state = await loadState(client, courseId);
         if (!state || !state.can_author) return { ok: false as const, code: 'not_found' as const };
-        if (!CURRICULUM_STATES.includes(state.lifecycle)) {
-          return { ok: false as const, code: 'not_editable' as const };
-        }
+        const gate = await prepareStructuralWrite(client, state, CURRICULUM_STATES);
+        if (!gate.ok) return gate;
 
         const current = await client.query<{ id: string; position: number }>(
           'select id, position from catalogue.chapters where id = $1 and course_id = $2',
@@ -527,9 +558,8 @@ export const postgresAuthoringRepository: AuthoringRepository = {
       async (client) => {
         const state = await loadState(client, courseId);
         if (!state || !state.can_author) return { ok: false as const, code: 'not_found' as const };
-        if (!DELETION_STATES.includes(state.lifecycle)) {
-          return { ok: false as const, code: 'not_editable' as const };
-        }
+        const gate = await prepareStructuralWrite(client, state, DELETION_STATES);
+        if (!gate.ok) return gate;
 
         // Lessons go with the chapter (on delete cascade), so the audit entry carries the count.
         const current = await client.query<{ title: string; position: number; lessons: number }>(
@@ -565,9 +595,8 @@ export const postgresAuthoringRepository: AuthoringRepository = {
       async (client) => {
         const state = await loadState(client, courseId);
         if (!state || !state.can_author) return { ok: false as const, code: 'not_found' as const };
-        if (!CURRICULUM_STATES.includes(state.lifecycle)) {
-          return { ok: false as const, code: 'not_editable' as const };
-        }
+        const gate = await prepareStructuralWrite(client, state, CURRICULUM_STATES);
+        if (!gate.ok) return gate;
 
         const chapter = await client.query('select 1 from catalogue.chapters where id = $1 and course_id = $2', [
           chapterId,
@@ -633,9 +662,8 @@ export const postgresAuthoringRepository: AuthoringRepository = {
       async (client) => {
         const state = await loadState(client, courseId);
         if (!state || !state.can_author) return { ok: false as const, code: 'not_found' as const };
-        if (!CURRICULUM_STATES.includes(state.lifecycle)) {
-          return { ok: false as const, code: 'not_editable' as const };
-        }
+        const gate = await prepareStructuralWrite(client, state, CURRICULUM_STATES);
+        if (!gate.ok) return gate;
 
         const before = await client.query<{ title: string; type: string }>(
           `select title, lesson_type::text as type from catalogue.lessons where id = $1 and course_id = $2`,
@@ -694,9 +722,8 @@ export const postgresAuthoringRepository: AuthoringRepository = {
       async (client) => {
         const state = await loadState(client, courseId);
         if (!state || !state.can_author) return { ok: false as const, code: 'not_found' as const };
-        if (!DELETION_STATES.includes(state.lifecycle)) {
-          return { ok: false as const, code: 'not_editable' as const };
-        }
+        const gate = await prepareStructuralWrite(client, state, DELETION_STATES);
+        if (!gate.ok) return gate;
 
         const current = await client.query<{ title: string; type: string; position: number }>(
           `select ${LESSON_COLUMNS} from catalogue.lessons l where l.id = $1 and l.course_id = $2`,
