@@ -2702,3 +2702,29 @@ instructor profiles and zero probe rows.
   nothing because `catalogue.course_moderation` holds no decision on the hosted database yet; the
   owner/non-owner cases rest on `supabase/tests/course_moderation.sql`, which passes locally. No
   application code, deployment or `npm run db:verify` run against the hosted project followed.
+
+### 2026-11-30 — P10-5 slice E: re-review after a structural edit, and the decision history
+
+- Commit: `d811839`
+- Change: an approved course that is edited structurally now goes back through review, which is the
+  Product Owner's answer to Q1 (D12): the schema holds one curriculum, so the catalogue stops serving
+  the approved version until the edit is approved and published again. `catalogue.reopen_course_review`
+  is the transition — guarded by `identity.can_author_course`, refusing anything whose moderation is
+  not `approved` with `22023`, writing `submitted` + `pending` + a fresh `submitted_at`, its
+  `course.rereview_requested` audit row and the reviewers' in-app notice in one transaction. The
+  authoring adapter calls it inside the structural write that needs it (chapter create, rename, reorder
+  and delete; lesson create, edit and delete), so the edit and its re-review cannot be separated; a
+  course already pending is left alone, and metadata edits never trigger it. The editor accepts
+  curriculum edits on published and submitted courses, warns before saving that a structural change
+  takes the course out of the catalogue while a metadata edit does not, and lists the whole decision
+  history (the read is `getModerationHistory`, over the owner-read policy from slice D).
+- Verified: `npm run db:verify` **exit 0** over **34 migrations** and **ten SQL suites**, with the new
+  `supabase/tests/course_rereview.sql` proving the transition, the audit and notice rows, the
+  retained entitlement, the catalogue gate, the refusals (another instructor, a learner, `anon`, a
+  second call, a draft), the owner/staff history split and the closing approval; `npx tsc --noEmit`
+  **exit 0**; `npm run lint` **exit 0** (0 errors, the same 7 warnings); `npx vitest run --coverage`
+  **exit 0** at **30 files / 479 tests**; `npm run build` **exit 0**.
+- Notes: no browser exists in this shell, so the editor's warning and history list are the markup
+  contract, not an observation. `20261129150000_course_rereview.sql` is in the local harness only — the
+  hosted ledger is **33 = 33** and nothing was deployed. Slice F (the closure) remains, held behind the
+  R2 gate.
