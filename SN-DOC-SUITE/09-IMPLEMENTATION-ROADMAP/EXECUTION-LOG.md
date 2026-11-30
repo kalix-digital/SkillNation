@@ -2646,3 +2646,38 @@ instructor profiles and zero probe rows.
   application code, so the answer needs no migration. Q3 and Q4 describe behaviour slice B already has, so
   the decisions confirm it rather than change it, and Q1 settles the design slice E will build once the R2
   gate lifts. Slices D–F remain held; the hosted ledger is still 31 = 31.
+
+### 2026-11-30 — P10-5 slice D: the review surfaces and the narrowed publish guard
+
+- Commit: `79beefe`
+- Change: the submission and moderation loop now has its screens. The instructor editor's readiness
+  section ends in a *Submit for review* form, disabled until every F12 item passes, posting to
+  `submitOwnedCourse` — which calls `submitCourse` and shows the failing item's own label when the
+  function refuses. A course with the reviewers shows the submitted date and that it is read-only, an
+  approved one says an administrator publishes it, and a returned course shows the last decision, its
+  date and the reviewer's reason with the reminder that there is no cooling period (D15).
+  `/admin/courses?lifecycle=submitted` is now the F30 queue: `CourseReviewQueue` lists the wait, the
+  owner, a curriculum sample, the three most recent decisions and a dialog that posts through
+  `decideCourseReview` — the same use case SN-API-104 calls — with submit disabled until the D6 reason
+  rule is met. Decided courses stay in the table below the queue, so an approved course still reaches
+  publication, and the publication control is shown only to an Administrator or Course Manager.
+  **G5 is closed:** `canPublish` narrows publication to those two roles and is used by
+  `POST /api/v1/admin/courses/{courseId}/publish`, `changeCourseLifecycle` and the console table, so a
+  moderator reviews and no longer publishes (D13).
+- The owner's reviewer note needed one migration: `20261129140000_course_moderation_owner_read.sql`
+  adds a select policy on `catalogue.course_moderation` so an account reads the decisions recorded on a
+  course it owns. The history table had been staff-read only, so the editor could not have shown the
+  reason sent back to the owner. Staff keep their policy and no write is added.
+- Verified: `npm run db:verify` **exit 0** over **33 migrations** and **nine SQL suites**, with the new
+  policy and two owner-read cases added to `course_moderation.sql` (the owner reads both decisions on
+  their own course with the change-request reason, and a second instructor reads none);
+  `npx tsc --noEmit` **exit 0**; `npm run lint` **exit 0** (0 errors, the same 7 warnings — the new
+  files add none); `npx vitest run --coverage` **exit 0** at **30 files / 477 tests** with the 80%
+  thresholds met, including the two review reads and a new `tests/unit/admin/guard.test.ts` that pins
+  the moderator refusal; `npm run build` **exit 0** with `/instructor/courses/[courseId]` and
+  `/admin/courses` in the route table.
+- Notes: **no browser exists in this shell**, so the submit form, the review state, the queue, the
+  dialog and the hidden publish form are the markup contract, not an observation. Both P10-5
+  migrations in the repository (slice B's and slice D's) are in the local harness only, so the hosted
+  ledger is still 31 = 31 and nothing was deployed. Slice E (the re-review path per D12 and the
+  moderation-history read) and slice F (the closure) remain, held behind the R2 gate.
