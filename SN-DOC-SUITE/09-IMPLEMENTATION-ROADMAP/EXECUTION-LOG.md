@@ -2728,3 +2728,28 @@ instructor profiles and zero probe rows.
   contract, not an observation. `20261129150000_course_rereview.sql` is in the local harness only — the
   hosted ledger is **33 = 33** and nothing was deployed. Slice F (the closure) remains, held behind the
   R2 gate.
+
+### 2026-11-30 — P10-5 slice E applied to the hosted database
+
+- Commit: documentation only (no code change)
+- Change: the re-review migration `20261129150000_course_rereview.sql` is on the hosted project, so the
+  hosted schema now carries the whole P10-5 loop — submission, decision, the owner-read policy and the
+  re-review transition. At the Product Owner's instruction it went in through the Management API as one
+  `begin; … commit;` batch with its `schema_migrations` row. The project's token came from `.env.local`
+  through `node --env-file`; no value was read out or printed.
+- Verified: the pre-flight read the hosted ledger at **33** with the version absent. Read back from the
+  database afterwards: the ledger is **34 = 34** and all three P10-5 versions
+  (`20261129130000`, `20261129140000`, `20261129150000`) are recorded;
+  `catalogue.reopen_course_review(uuid)` exists as a `SECURITY DEFINER` function whose definition
+  carries the `course.rereview_requested` audit call and the `queue_course_notice` loop;
+  `authenticated` holds EXECUTE on it and no `public` grant remains; and the earlier probes still read
+  the same — five `catalogue` functions with `submit_course` `SECURITY DEFINER`, the `submitted_at`
+  column with its `idx_courses_review_queue` index, the `course_moderation_owner_read` select policy,
+  the G1 guard naming `submitted_at`, and execute for `authenticated` on `submit_course`/`decide_course`
+  but not on `queue_course_notice`.
+- Notes: applying the migration is not a functional test of it — the hosted `catalogue.course_moderation`
+  table still holds no decision, so the transition and the notice/Audit rows rest on
+  `supabase/tests/course_rereview.sql`, which passes locally. No application code, deployment or
+  `npm run db:verify` run against the hosted project followed. This entry supersedes the "local only,
+  ledger 33 = 33" note in the slice E entry above; that entry is left as written. Slice F (the closure)
+  remains, held behind the R2 gate.
