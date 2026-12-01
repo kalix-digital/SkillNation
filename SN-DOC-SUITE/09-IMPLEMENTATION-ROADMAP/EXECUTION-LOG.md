@@ -3009,3 +3009,29 @@ instructor profiles and zero probe rows.
   versions, so the editor, publish, revert and history paths rest on `supabase/tests/static_page_cms.sql`
   and the unit suite rather than on a hosted rehearsal. The deployment-order condition slice E raised is
   met: both CMS migrations are on the hosted database, so `bc4628c` can ship.
+
+### 2026-12-01 — P10-7 authority corrected; the step stays deferred
+
+- Commit: documentation only — no code, migration, test, database or configuration changed.
+- Change: the roadmap's P10-7 row now cites **SN-FS-IM-F09** (with SN-API-051 and SN-FR-057) instead of
+  `SN-FS-CM-F30+`, which does not exist — SN-FS-CM's requirements end at F28 — and it records what is
+  already delivered, what is missing and which release owns each missing piece. The step stays
+  `DEFERRED-R2`; nothing about its scope or position changes.
+- Verified: read from the repository and the suite rather than assumed — F09 in
+  `SN-DOC-SUITE/05-FUNCTIONAL-SPECIFICATIONS/INSTRUCTOR-MANAGEMENT.md` §4 is the requirement ("own
+  courses: enrolments, completions, average progress, rating summary, revenue (R3)"), and
+  `SN-DOC-SUITE/05-FUNCTIONAL-SPECIFICATIONS/COURSE-MANAGEMENT.md` runs F01–F28 only, so the old
+  authority pointed at nothing. The R2 half is present: `instructor.my_analytics()`
+  (`supabase/migrations/20261123140000_instructor_dashboard.sql:102`), `GET /api/v1/instructor/analytics`
+  (SN-API-051), the four tiles and progress bar in `components/instructor/overview.tsx`, and the
+  ownership cases in `supabase/tests/instructor_dashboard.sql`. The remainder is absent, not merely
+  unbuilt: a search of every migration found no reviews table and no rating column, and no ledger,
+  order or balance table, while the roadmap holds P11-3/P11-4 at `DEFERRED-R3` and the reviews module
+  in P12 at `DEFERRED-R4`. SN-API-051 is the only analytics route in the API specification and
+  UI-SPEC §2.3 gives the instructor shell no analytics screen beyond Overview. No command was run: the
+  evidence is source and suite text, quoted above, and no executable artifact changed.
+- Notes: the review that produced this correction also settles why the step should not be opened now —
+  every remaining figure depends on R3 or R4 data, so delivering it in R2 would either repeat P10-2 or
+  invent numbers the suite does not define, which the working contract forbids. If the Product Owner
+  prefers a tidy R2 board, P10-7 can be closed as superseded by P10-2 with its remainder reassigned to
+  P11 and P12; that is a separate instruction and is not done here.
