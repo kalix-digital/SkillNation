@@ -12,6 +12,7 @@ import {
 } from '@/modules/admin';
 import { decideApplication, revokeInstructor } from '@/modules/instructor';
 import { decideCourse } from '@/modules/moderation';
+import { revertPage, savePage } from '@/modules/cms';
 import {
   addChapter,
   addLesson,
@@ -371,5 +372,98 @@ export async function revokeInstructorProfile(formData: FormData): Promise<void>
     result.ok
       ? `/admin/instructors?ok=${encodeURIComponent(`${result.coursesUnlisted} course(s) unlisted`)}`
       : `/admin/instructors?error=${encodeURIComponent(result.code === 'validation_failed' ? Object.values(result.fields)[0]! : result.message)}`,
+  );
+}
+
+/**
+ * Static page editing (SN-SPC-001 §5.7, SN-FR-150). The form carries the fields the renderer draws —
+ * a section per slot with its paragraphs and bullets one per line, an FAQ group per slot with its
+ * questions and answers — and the use case hands the body to `content.save_page`, so the console and
+ * SN-API-116 cannot disagree about a limit.
+ */
+const MAX_SECTION_SLOTS = 20;
+const MAX_FAQ_GROUP_SLOTS = 10;
+const MAX_FAQ_ITEM_SLOTS = 20;
+
+function fieldText(formData: FormData, name: string): string {
+  return String(formData.get(name) ?? '').trim();
+}
+
+function readSections(formData: FormData): unknown[] {
+  const sections: unknown[] = [];
+  for (let slot = 0; slot < MAX_SECTION_SLOTS; slot += 1) {
+    const heading = fieldText(formData, `section-${slot}-heading`);
+    const paragraphs = lines(formData.get(`section-${slot}-paragraphs`));
+    const bullets = lines(formData.get(`section-${slot}-bullets`));
+    if (heading === '' && paragraphs.length === 0 && bullets.length === 0) continue;
+    sections.push({
+      ...(heading === '' ? {} : { heading }),
+      ...(paragraphs.length === 0 ? {} : { paragraphs }),
+      ...(bullets.length === 0 ? {} : { bullets }),
+    });
+  }
+  return sections;
+}
+
+function readFaqs(formData: FormData): unknown[] {
+  const groups: unknown[] = [];
+  for (let group = 0; group < MAX_FAQ_GROUP_SLOTS; group += 1) {
+    const name = fieldText(formData, `faq-${group}-group`);
+    const items: unknown[] = [];
+    for (let item = 0; item < MAX_FAQ_ITEM_SLOTS; item += 1) {
+      const question = fieldText(formData, `faq-${group}-${item}-question`);
+      const answer = fieldText(formData, `faq-${group}-${item}-answer`);
+      if (question === '' && answer === '') continue;
+      items.push({ question, answer });
+    }
+    if (name === '' && items.length === 0) continue;
+    groups.push({ group: name, items });
+  }
+  return groups;
+}
+
+/** Save draft, or save and publish in one transition (§5.3). Either way a new version is appended. */
+export async function saveStaticPage(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  const slug = String(formData.get('slug') ?? '');
+  if (!canWrite(actor, 'pages')) redirect('/admin/pages?error=forbidden');
+
+  const publish = formData.get('intent') === 'publish';
+  const result = await savePage(actor.id, slug, {
+    title: formData.get('title'),
+    description: formData.get('description'),
+    intro: formData.get('intro'),
+    sections: readSections(formData),
+    faqs: readFaqs(formData),
+    publish,
+  });
+
+  revalidatePath('/admin/pages');
+  revalidatePath(`/admin/pages/${slug}`);
+  revalidatePath(`/${slug}`);
+
+  redirect(
+    result.ok
+      ? `/admin/pages/${slug}?ok=${encodeURIComponent(publish ? 'Published' : 'Draft saved')}`
+      : `/admin/pages/${slug}?error=${encodeURIComponent(result.message)}`,
+  );
+}
+
+/** Recovering a version publishes it as a new one, which is why the panel confirms first (§5.7, D4). */
+export async function recoverPageVersion(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  const slug = String(formData.get('slug') ?? '');
+  if (!canWrite(actor, 'pages')) redirect('/admin/pages?error=forbidden');
+
+  const result = await revertPage(actor.id, slug, { version: formData.get('version') });
+
+  revalidatePath('/admin/pages');
+  revalidatePath(`/admin/pages/${slug}`);
+  revalidatePath(`/${slug}`);
+
+  redirect(
+    result.ok
+      ? `/admin/pages/${slug}?ok=Version%20recovered`
+      : `/admin/pages/${slug}?error=${encodeURIComponent(result.message)}`,
   );
 }

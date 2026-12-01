@@ -1,0 +1,98 @@
+import Link from 'next/link';
+import { notFound, redirect } from 'next/navigation';
+import { PageEditor } from '@/components/admin/page-editor';
+import { PageVersions } from '@/components/admin/page-versions';
+import { canAccess } from '@/lib/admin/guard';
+import { getPageActor } from '@/lib/auth/page-actor';
+import { getPage, pageHistory } from '@/modules/cms';
+
+/**
+ * One static page's editor (SN-SPC-001 §5.7). The form is the whole body — title, description,
+ * intro, sections and FAQ groups — and the versions panel below it is the page's history, newest
+ * first. Preview renders the saved draft through the same component the public pages use.
+ */
+export const dynamic = 'force-dynamic';
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+function first(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function formatDate(isoDate: string): string {
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(
+    new Date(`${isoDate}T00:00:00Z`),
+  );
+}
+
+export default async function PageEditorRoute({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: SearchParams;
+}) {
+  const { slug } = await params;
+  const query = await searchParams;
+  const ok = first(query.ok);
+  const error = first(query.error);
+
+  const actor = await getPageActor();
+  if (!actor) redirect(`/login?next=/admin/pages/${slug}`);
+  if (!canAccess(actor, 'pages')) redirect('/admin?error=forbidden');
+
+  const result = await getPage(actor.id, slug);
+  if (!result.ok) {
+    if (result.code === 'not_found') notFound();
+    redirect('/admin/pages?error=forbidden');
+  }
+
+  const page = result.value;
+  const history = await pageHistory(actor.id, page.slug);
+
+  return (
+    <>
+      <Link href="/admin/pages" className="text-sm text-ink-secondary hover:text-ink-primary">
+        ← Pages
+      </Link>
+
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight">{page.title}</h1>
+        <span className="rounded-full border border-surface-line px-3 py-1 text-xs capitalize text-ink-secondary">
+          {page.status}
+        </span>
+        <span className="text-xs text-ink-muted">
+          v{page.version} · last updated {formatDate(page.lastUpdated)} ·{' '}
+          <Link href={`/${page.slug}`} className="hover:text-ink-secondary">
+            view the public page
+          </Link>
+        </span>
+      </div>
+
+      {ok && <p className="mt-3 text-sm text-ember-from">{ok}</p>}
+      {error && (
+        <p role="alert" className="mt-3 text-sm text-ink-secondary">
+          {error}
+        </p>
+      )}
+
+      {page.status === 'draft' && (
+        <p className="mt-3 rounded-card border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-amber-200">
+          This page is a draft: the public does not see it, and its last-updated date stays at the
+          text that was last published.
+        </p>
+      )}
+
+      <PageEditor page={page} />
+
+      <section className="mt-12">
+        <h2 className="text-lg font-semibold">Versions</h2>
+        <p className="mt-1 text-sm text-ink-secondary">
+          Every save appends a version. Recovering one republishes its text as a new version, so the
+          history is never rewritten.
+        </p>
+        <PageVersions slug={page.slug} versions={history.ok ? history.value : []} />
+      </section>
+    </>
+  );
+}

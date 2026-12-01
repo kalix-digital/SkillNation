@@ -2899,3 +2899,38 @@ instructor profiles and zero probe rows.
   slice D is what renders them. Neither CMS migration is on the hosted database (ledger 34 = 34);
   applying either is a separate instruction. Slice D (`/admin/pages`, the editor with preview and the
   versions panel, and the console nav entry) is next.
+
+## 2026-12-01 — P10-6 slice D: the console pages list, editor, preview and versions panel
+
+- Scope: the staff surfaces of the static-page CMS (SN-SPC-001 §5.7, §8 slice D; SN-FR-150, SN-MOD-018):
+  `/admin/pages`, the per-page editor, the draft preview, the versions panel and the console nav entry.
+- Changes:
+  - `app/admin/pages/page.tsx` — the six rows with their status, current version and the record's own
+    `last_updated` (SN-MOD-001), each linking to its editor and to the public page; the area is
+    Administrator and Course Manager (D7), and anyone else is redirected to `/admin`.
+  - `app/admin/pages/[slug]/page.tsx` — the editor route with the status, version and last-updated
+    header, a draft warning that the public cannot see the page and its date has not moved, the
+    editor form, and the history below it.
+  - `components/admin/page-editor.tsx` — title, description and intro with their §5.4 counters; one
+    collapsible slot per stored section plus two spare, each carrying a heading, paragraphs one per
+    line and bullets one per line; one slot per FAQ group plus two spare, with a question and answer
+    per item; **Save draft** and **Publish** submit the same form with a different intent.
+  - `components/admin/page-versions.tsx` — every version newest first with its save and publish
+    instants, and **Recover this version** behind a confirmation dialog because recovery publishes
+    immediately (D4).
+  - `app/admin/pages/[slug]/preview/page.tsx` — the saved body drawn through the same `StaticPage`
+    component the public pages use (G6), so the preview cannot drift from the live page; it shows
+    what is stored, not unsaved form state.
+  - `app/admin/actions.ts` — `saveStaticPage` and `recoverPageVersion`, which encode the form into
+    the slice C body shape (empty section and FAQ slots dropped) and call `savePage` / `revertPage`,
+    revalidating the console, the editor and the public path.
+  - `components/admin/admin-nav.tsx` — a **Pages** entry with its icon.
+- Verification: `npx tsc --noEmit` **exit 0**; `npm run lint` **exit 0** (0 errors, the same 7
+  warnings); `npx vitest run` **exit 0** at **31 files / 502 tests**; `npm run build` **exit 0** with
+  `/admin/pages`, `/admin/pages/[slug]` and `/admin/pages/[slug]/preview` in the route table.
+- Notes: no SQL changed, so the harness was not re-run and its last result stands (36 migrations,
+  eleven suites, exit 0). No browser exists in this cloud shell, so none of the three surfaces was
+  seen rendered — the markup is the contract until someone opens it, and no visual, a11y or
+  responsive claim is made. Neither CMS migration is on the hosted database (ledger 34 = 34). Slice E
+  (the public pages and the sitemap reading `content.public_page`, the contact page losing its second
+  renderer, and `lib/content/static-pages.ts` being deleted) is next.
