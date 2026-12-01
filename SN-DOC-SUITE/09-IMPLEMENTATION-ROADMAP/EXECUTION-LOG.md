@@ -2853,3 +2853,49 @@ instructor profiles and zero probe rows.
   instruction. Slice C (`modules/cms` and the proposed SN-API-115…117) is next. Q1 (structured text
   rather than rich text), Q4 (the proposed endpoints) and Q5 (per-request reading) remain the Product
   Owner's to confirm; D1, D6 and D8 record the shipped recommendation until then.
+
+## 2026-12-01 — P10-6 slice C: the CMS module, its three endpoints and the staff reads
+
+- Scope: the application half of the static-page CMS (SN-SPC-001 §5.3, §5.6, §8 slice C; SN-FR-150,
+  SN-MOD-018): `modules/cms`, SN-API-115…117, the `pages` console area, and the two guarded reads
+  slice B's function table did not cover.
+- Changes:
+  - `modules/cms/domain/page.ts` — type declarations only: the six slugs, `PageBody`, `CmsPage`,
+    `PageSummary`, `PageVersion`, `PublicPage` and the result union. The body limits stay in the
+    database (D1, §5.4).
+  - `modules/cms/ports/cms-repository.ts` — the port, with the refusals as cases
+    (`validation_failed` with its field, `not_found`, `invalid_state`, `forbidden`, `unauthenticated`).
+  - `modules/cms/adapters/postgres-cms-repository.ts` — one call per guarded function under
+    `readAs`; SQLSTATE, message and DETAIL are turned back into those cases, and the public read
+    collapses `P0002` to `null` so a draft, a future schedule and an unknown slug are indistinguishable.
+  - `modules/cms/application/pages.ts` — eight use cases: the list, the draft read, save (draft or
+    publish), publish/reschedule, revert, history, the public read and the slug check. Top-level
+    input is trimmed; `sections` and `faqs` are passed through so the database refuses a malformed
+    body whole and names the field, which the use case maps to one message per field.
+  - `app/api/v1/admin/pages/route.ts` (SN-API-115), `…/pages/[slug]/route.ts` (SN-API-116, GET and
+    PUT) and `…/pages/[slug]/revert/route.ts` (SN-API-117) — 401 before 403, the same-origin check on
+    every mutation, and `failFor` for the refusal envelope.
+  - `lib/admin/guard.ts` — `AdminArea` gains `pages`, admitting Administrator and Course Manager only
+    (D7), matching `content.require_editor`.
+  - `lib/http/response.ts` — `failFor` maps `invalid_state` to 409, `forbidden` to 403 and
+    `unauthenticated` to 401, and turns a refused `field` into the envelope's `fields` map.
+  - `supabase/migrations/20261201090000_static_page_cms_reads.sql` (migration 36, D12) — the tables
+    are closed to clients, so the console had no way to answer SN-API-115's list or SN-API-116's
+    draft read. `content.list_pages()` and `content.staff_page(slug)` are guarded
+    `SECURITY DEFINER` functions like the rest, granted to `authenticated` and revoked from `anon`.
+  - `supabase/tests/static_page_cms.sql` — a staff-reads section: `anon`, a learner and a moderator
+    are refused both functions with `42501`; a Course Manager lists the six pages in slug order with
+    their titles, reads `help` at version 2 with its stored body, and gets `P0002` for a slug outside
+    the six.
+  - `tests/unit/cms/cms.test.ts` (new, 19 cases), the `pages` cases in
+    `tests/unit/admin/guard.test.ts`, and the new `failFor` mappings in
+    `tests/unit/lib/http-response.test.ts`.
+- Verification: `npm ci` clean; `npm run typecheck` **exit 0**; `npm run lint` **exit 0** (0 errors,
+  the same 7 warnings); `npx vitest run --coverage` **exit 0** at **31 files / 502 tests** with the 80%
+  thresholds met; `npm run build` **exit 0**; `SN_PGDATA=/tmp/pgdata-p106c
+  /tmp/pgvenv/bin/python supabase/tests/verify_local.py` **exit 0** over **36 migrations** and
+  **eleven SQL suites**, every earlier suite still green.
+- Notes: no browser exists in this cloud shell, so no endpoint and no surface is claimed as observed —
+  slice D is what renders them. Neither CMS migration is on the hosted database (ledger 34 = 34);
+  applying either is a separate instruction. Slice D (`/admin/pages`, the editor with preview and the
+  versions panel, and the console nav entry) is next.

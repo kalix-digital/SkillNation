@@ -72,4 +72,23 @@ describe('failFor mapping (SN-API-001 s2.1)', () => {
     const body = (await response.json()) as { error: { message: string } };
     expect(body.error.message).toBe('Please correct the request.');
   });
+
+  it('maps invalid_state to 409, forbidden to 403 and unauthenticated to 401', async () => {
+    expect(failFor({ code: 'invalid_state', message: 'Not from here.' }).status).toBe(409);
+    expect(failFor({ code: 'forbidden' }).status).toBe(403);
+    expect(failFor({ code: 'unauthenticated' }).status).toBe(401);
+    const body = (await failFor({ code: 'invalid_state', message: 'Not from here.' }).json()) as {
+      error: { code: string };
+    };
+    expect(body.error.code).toBe('invalid_state');
+  });
+
+  it('turns a refused field into the fields map', async () => {
+    const body = (await failFor({
+      code: 'validation_failed',
+      message: 'Title must be 1–120 characters.',
+      field: 'title',
+    }).json()) as { error: { fields: Record<string, string> } };
+    expect(body.error.fields).toEqual({ title: 'Title must be 1–120 characters.' });
+  });
 });

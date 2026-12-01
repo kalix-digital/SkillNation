@@ -423,4 +423,68 @@ select public.assert_true(
 
 reset role;
 
+-- ---------------------------------------------------------------- staff reads (slice C)
+-- SN-API-115 and SN-API-116 read through guarded functions, because both tables are closed to
+-- clients and `public_page` only ever returns a published, due page. The refusals come before the
+-- reads so the reader can tell a closed function from one that happens to return nothing.
+set role anon;
+
+select public.assert_raises(
+  $sql$select content.list_pages()$sql$,
+  '42501',
+  'an anonymous caller cannot list the pages');
+
+select public.assert_raises(
+  $sql$select content.staff_page('about')$sql$,
+  '42501',
+  'an anonymous caller cannot read a page''s stored body');
+
+reset role;
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+
+select public.assert_raises(
+  $sql$select content.list_pages()$sql$,
+  '42501',
+  'a learner cannot list the pages');
+
+-- A moderator reviews courses, not policy text (D7), so the staff reads are closed to them too.
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000016';
+
+select public.assert_raises(
+  $sql$select content.staff_page('about')$sql$,
+  '42501',
+  'a moderator cannot read a page''s stored body');
+
+reset role;
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000006';
+
+select public.assert_true(
+  (select jsonb_array_length(content.list_pages()) = 6),
+  'a Course Manager lists the six pages');
+
+select public.assert_true(
+  (select content.list_pages() -> 0 ->> 'slug') = 'about'
+    and (select content.list_pages() -> 0 ->> 'title') = 'About SkillNation',
+  'the list is ordered by slug and carries each page''s title');
+
+select public.assert_true(
+  (select content.staff_page('help') ->> 'version') = '2'
+    and (select content.staff_page('help') ->> 'status') = 'published',
+  'the staff read carries the current version and status');
+
+select public.assert_true(
+  (select content.staff_page('help') -> 'sections') = '[]'::jsonb,
+  'the staff read carries the stored body, not the rendered page');
+
+select public.assert_raises(
+  $sql$select content.staff_page('pricing')$sql$,
+  'P0002',
+  'a slug outside the six has no staff row');
+
+reset role;
+
 select 'Static page CMS test passed' as result;

@@ -79,18 +79,32 @@ export function rateLimited(retryAfterSeconds: number): Response {
 
 /**
  * Maps a use-case failure onto the shared envelope (SN-API-001 s2.1). Domain refusals that are
- * really about the resource's state — a published course whose curriculum is frozen — answer 409,
- * because the request was well formed and the caller cannot fix it by editing the body.
+ * really about the resource's state — a published course whose curriculum is frozen, a page whose
+ * slug is not one of the six — answer 409, because the request was well formed and the caller
+ * cannot fix it by editing the body. A `field` becomes the envelope's `fields` map, so a client can
+ * point at the input the database refused.
  */
-export function failFor(failure: { code: string; message?: string }): Response {
+export function failFor(failure: {
+  code: string;
+  message?: string;
+  field?: string;
+  fields?: Record<string, string>;
+}): Response {
   const message = failure.message ?? 'Please correct the request.';
+  const fields = failure.fields ?? (failure.field ? { [failure.field]: message } : {});
   switch (failure.code) {
     case 'not_found':
       return fail(404, 'not_found', message);
     case 'conflict':
     case 'not_editable':
       return fail(409, 'conflict', message);
+    case 'invalid_state':
+      return fail(409, 'invalid_state', message);
+    case 'forbidden':
+      return fail(403, 'forbidden', message);
+    case 'unauthenticated':
+      return fail(401, 'unauthenticated', message);
     default:
-      return fail(422, 'validation_failed', message);
+      return fail(422, 'validation_failed', message, fields);
   }
 }

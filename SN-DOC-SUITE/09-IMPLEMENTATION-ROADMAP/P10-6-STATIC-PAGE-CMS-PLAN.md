@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-SPC-001 |
 | Title | P10-6 Static Page CMS — Implementation Plan |
-| Version | 0.2 |
-| Status | **Draft — slices A–B.** Slice B is built and verified in the local harness; slices C–F await the Product Owner's instruction |
+| Version | 0.3 |
+| Status | **Draft — slices A–C.** Slice C is built and verified locally (typecheck, lint, unit suite, build and the SQL harness); slices D–F await the Product Owner's instruction |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 30 November 2026 |
+| Date | 1 December 2026 |
 | Authority | [SN-FS-OTH-001](../05-FUNCTIONAL-SPECIFICATIONS/OTHER-MODULES.md) §9 SN-MOD-018, §2 SN-MOD-001; SN-FR-150; SN-DBD-001 §4 |
 | Related | SN-API-001 §3 (no content endpoint exists — §5.8 proposes three), SN-SEC-003 §4, SN-UIS-001 §2.4 (staff shell) |
 | Predecessor | [SN-CMS-001](P10-5-COURSE-MODERATION-PLAN.md) (P10-5, `DONE`) |
@@ -166,10 +166,18 @@ actor from `auth.uid()`:
 | `content.revert_page(slug, version)` | Administrator, Course Manager | Copies that version forward as a new version and publishes it, audits |
 | `content.public_page(slug)` | `anon`, `authenticated` | Returns the published, due record only, with `last_updated`; raises `P0002 not_found` for a draft, a future schedule or an unknown slug |
 | `content.page_history(slug)` | Administrator, Course Manager | Returns the versions newest first |
+| `content.list_pages()` | Administrator, Course Manager | Returns the six pages with status, current version and `last_updated` (SN-API-115; added in slice C, D12) |
+| `content.staff_page(slug)` | Administrator, Course Manager | Returns one page as stored, draft body included (SN-API-116's read; added in slice C, D12) |
 
 `content.public_page` is the only function granted to `anon`, and it cannot return a draft. Every
 other function refuses a caller without the staff role with `42501`, never with an empty result, so a
 silent zero-row write cannot be mistaken for a save.
+
+**The two staff reads arrive with slice C (D12).** Slice B's table stopped at the five functions the
+writes and the public read needed, and both tables are closed to clients, so the console had no way
+to answer SN-API-115's list or SN-API-116's page-with-draft-body. They are guarded
+`SECURITY DEFINER` functions like the rest rather than a widened grant, and the SQL suite proves the
+same refusals for `anon`, a learner and a moderator.
 
 ### 5.4 Validation lives in the function (G8, slice B)
 
@@ -218,7 +226,8 @@ endpoint:
 They answer the house envelopes: `401` unauthenticated, `403 page_forbidden`, `404 page_not_found`,
 `422 validation_failed` with the field names, `409 invalid_state` for a transition the row's status
 does not admit. The console's server actions call the same use cases, so the API and the forms cannot
-disagree.
+disagree. The versions panel reads `page_history` through the module rather than a fourth endpoint,
+because it is console-only and no specification asks for it.
 
 ### 5.7 Surfaces (slice D)
 
@@ -257,6 +266,7 @@ where its types move into `modules/cms/domain`; the database becomes the only so
 | D9 | Migration seeds all six pages published at v1 with the R1 text; the TS module is deleted in slice E | §5.8 — no visual or content regression when the source switches |
 | D10 | `last_updated` is written by the transition from `now()::date`; never a client field | SN-MOD-001 — the date on a policy page is a promise about the text, not an input |
 | D11 | `page_versions.saved_by` is nullable, null only on the seeded version 1 | §5.2 — a fresh database has no staff account when the seed runs; every later version records its author and is covered by S11 |
+| D12 | Two guarded staff reads — `content.list_pages()` and `content.staff_page(slug)` — join the five functions | Slice B's table omitted the reads SN-API-115/116 need and both tables are closed to clients; a guarded function keeps the refusal shape and the role check identical to the writes (D5), where a widened grant would open the tables |
 
 ---
 
@@ -285,7 +295,7 @@ where its types move into `modules/cms/domain`; the database becomes the only so
 |---|---|---|
 | A | This plan; roadmap row to `IN PROGRESS`; `RESUME-STATE.md`; `EXECUTION-LOG.md` | **Delivered 2026-11-30** — documentation only |
 | B | `20261130120000_static_page_cms.sql`: the `content` schema, both tables, the seed of the six pages, the five functions, and `supabase/tests/static_page_cms.sql` wired into `verify_local.py` | **Delivered 2026-11-30** — 35 migrations and eleven suites pass locally, and the seed was compared field by field against `lib/content/static-pages.ts`: identical |
-| C | `modules/cms` (domain, port, Postgres adapter, use cases); the four endpoints; the `pages` area in `lib/admin/guard.ts` | Pending |
+| C | `modules/cms` (domain, port, Postgres adapter, use cases); the four endpoints; the `pages` area in `lib/admin/guard.ts` | **Delivered 2026-12-01** — `modules/cms/{domain,ports,adapters,application}` with the domain declarations, the port, the adapter over every guarded function and eight use cases (list, read, save, publish, revert, history, public read, slug check); `GET /api/v1/admin/pages`, `GET`/`PUT /api/v1/admin/pages/{slug}` and `POST …/{slug}/revert` (SN-API-115…117) behind the new `pages` area (Administrator and Course Manager only); migration 0036 adds `content.list_pages()` and `content.staff_page()` with their SQL cases; `failFor` carries a refused field into the envelope. 36 migrations and eleven suites, `tsc` 0, lint 0 errors, 31 files / 502 tests, build 0 |
 | D | `/admin/pages`, the editor with preview, draft/publish and the versions panel; the console nav entry | Pending |
 | E | The six public pages and the contact page read `content.public_page`; the sitemap takes `last_modified` from the record; `lib/content/static-pages.ts` is deleted and its types move to `modules/cms/domain` | Pending |
 | F | Roadmap `DONE` with SHAs and evidence; this plan to `Delivered`; handoff and log | Pending |
@@ -311,8 +321,8 @@ Owner's instruction, per the working contract.
 
 | Item | State |
 |---|---|
-| Migration on the hosted database | **Written, not applied.** Slice B added `20261130120000_static_page_cms.sql` to the repository; applying it to the hosted database is a separate instruction |
-| Local harness | **35 migrations** and **eleven SQL suites**; the new suite runs last in `verify_local.py` |
+| Migration on the hosted database | **Written, not applied.** Slices B and C added `20261130120000_static_page_cms.sql` and `20261201090000_static_page_cms_reads.sql`; applying either to the hosted database is a separate instruction |
+| Local harness | **36 migrations** and **eleven SQL suites**; the new suite runs last in `verify_local.py` |
 | Browser check | **Not possible in the cloud shell**; no surface in this step will be claimed as observed |
 | Caching rule (SN-MOD-018) | Recorded as deliberately not implemented (D6, §5.5) rather than claimed |
 | Rich text (SN-MOD-018) | Recorded as a deviation (D1); Q1 asks the Product Owner to confirm it |

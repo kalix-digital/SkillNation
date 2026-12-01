@@ -36,3 +36,19 @@ describe('course publication guard (SN-CMS-001 G5, D13)', () => {
     expect(canPublish(actor(['super_admin']))).toBe(false);
   });
 });
+
+describe('static page CMS guard (SN-SPC-001 D7)', () => {
+  it('admits Administrator and Course Manager to the pages area', () => {
+    for (const role of ['admin', 'course_manager'] as StaffRole[]) {
+      expect(canAccess(actor([role]), 'pages')).toBe(true);
+      expect(canWrite(actor([role]), 'pages')).toBe(true);
+    }
+  });
+
+  it('refuses a moderator, a finance account and an anonymous caller', () => {
+    expect(canAccess(actor(['moderator']), 'pages')).toBe(false);
+    expect(canWrite(actor(['moderator']), 'pages')).toBe(false);
+    expect(canWrite(actor(['finance']), 'pages')).toBe(false);
+    expect(canAccess(null, 'pages')).toBe(false);
+  });
+});
