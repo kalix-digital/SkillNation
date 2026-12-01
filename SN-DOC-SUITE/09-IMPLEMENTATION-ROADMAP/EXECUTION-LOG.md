@@ -2956,3 +2956,33 @@ instructor profiles and zero probe rows.
   now depend on the `content` schema, so both CMS migrations must be applied before this slice is
   deployed — neither is on the hosted database (ledger 34 = 34). No browser exists in this cloud
   shell, so no page was seen rendered; slice F (the closure) is next.
+
+### 2026-12-01 — P10-6 CMS migrations applied to the hosted database
+
+- Commit: documentation only — no code, migration text or configuration changed in this entry.
+- Change: `20261130120000_static_page_cms.sql` and `20261201090000_static_page_cms_reads.sql` are now on
+  the hosted project (`acfeorsescznlduojrxb`), so the `content` schema and its functions exist where the
+  six public routes and the console read them, and slice E's deployment-order condition is met.
+- Verified: the first attempt on this date was refused — the `SUPABASE_ACCESS_TOKEN` in `.env.local`
+  answered `HTTP 401 {"message":"Invalid access token"}` on the query endpoint and on two unrelated
+  Management API endpoints (`GET /v1/projects`, `GET /v1/projects/{ref}/api-keys`), so nothing was sent
+  and the ledger stayed at 34. After the Product Owner replaced the credential, `check` reported both
+  versions absent at ledger **34**, and `apply` sent each migration as one `begin; … commit;` batch with
+  its `schema_migrations` row (33 420 and 2 359 bytes), both answering `[]`. Read back from the database
+  rather than trusted from the script: ledger **36 = 36** with both versions recorded and nothing newer;
+  `content` with `pages` and `page_versions`, RLS on both, zero policies, one `trg_pages_updated`
+  trigger; eleven functions present, seven of them `SECURITY DEFINER` entry points
+  (`save_page`, `publish_page`, `revert_page`, `public_page`, `page_history`, `list_pages`,
+  `staff_page`); `anon` holding execute on `public_page` and not on `list_pages`; `authenticated`
+  holding execute on the six staff functions and not on `require_editor`; and six seeded pages, all
+  `published` at version 1, with six history rows whose `saved_by` is null and whose `published_at` is
+  set. A rolled-back probe as `anon` read `content.public_page('about')` → *About SkillNation* with
+  `lastUpdated` `2026-11-16`, refused an unknown slug `P0002`, and refused `staff_page`, `list_pages`
+  and a direct `select` on `content.pages` with `42501`.
+- Notes: `npm run db:verify` was not run against the hosted project, and because no application code
+  changed no typecheck, lint, test or build was re-run. The migration text is byte-identical to the
+  files the local harness already covers (36 migrations, eleven suites, exit 0 at slice C), which is
+  what the hosted read-back and the probe confirm rather than repeat. No browser exists in this cloud
+  shell, so no public page or console surface was observed rendering against the hosted database; the
+  helper that applied the batches, `artifacts/apply-p106-api.mjs`, is gitignored and prints counts,
+  names and booleans only. Slice F (the closure) is still to do, and P10-7 remains `DEFERRED-R2`.
