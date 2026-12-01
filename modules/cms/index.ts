@@ -20,5 +20,6 @@ export type {
   PageStatus,
   PageSummary,
   PageVersion,
+  PageView,
   PublicPage,
 } from './domain/page';

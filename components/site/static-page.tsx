@@ -1,4 +1,5 @@
-import type { StaticPageRecord } from '@/lib/content/static-pages';
+import type { ReactNode } from 'react';
+import type { PageView } from '@/modules/cms';
 
 function formatDate(isoDate: string): string {
   return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(
@@ -6,8 +7,15 @@ function formatDate(isoDate: string): string {
   );
 }
 
-/** Renders policy/help content with a visible "Last updated" date (SN-MOD-001). */
-export function StaticPage({ page }: { page: StaticPageRecord }) {
+/**
+ * Renders policy/help content with a visible "Last updated" date (SN-MOD-001).
+ *
+ * It takes the CMS shape (`PageView`) rather than a record of its own, so the public pages, the
+ * console preview and the contact page cannot drift apart (SN-SPC-001 §5.7, G6). Every string is a
+ * React text node, so a stored body cannot inject markup (D1). `children` is for page-specific
+ * content that belongs below the page body — the contact form is the only user today.
+ */
+export function StaticPage({ page, children }: { page: PageView; children?: ReactNode }) {
   return (
     <main className="mx-auto max-w-3xl px-6 py-12">
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{page.title}</h1>
@@ -49,6 +57,8 @@ export function StaticPage({ page }: { page: StaticPageRecord }) {
           ))}
         </div>
       )}
+
+      {children}
     </main>
   );
 }

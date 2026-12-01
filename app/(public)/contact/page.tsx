@@ -1,47 +1,32 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ContactForm } from '@/components/contact/contact-form';
-import { getStaticPage } from '@/lib/content/static-pages';
-import { getSiteUrl } from '@/lib/site-url';
+import { StaticPage } from '@/components/site/static-page';
+import { publicPageMetadata, readPublicPage } from '@/lib/content/public-page';
 
-const page = getStaticPage('contact');
+/** Reads the CMS record per request, so a published edit needs no deployment (SN-SPC-001 §5.5, D6). */
+export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: page.title,
-  description: page.description,
-  alternates: { canonical: `${getSiteUrl()}/contact` },
-  openGraph: { title: page.title, description: page.description, url: `${getSiteUrl()}/contact`, type: 'website' },
-};
-
-function formatDate(isoDate: string): string {
-  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(
-    new Date(`${isoDate}T00:00:00Z`),
-  );
+export function generateMetadata(): Promise<Metadata> {
+  return publicPageMetadata('contact');
 }
 
-export default function ContactPage() {
+/**
+ * The body comes from the same `StaticPage` renderer as the other pages (SN-SPC-001 §5.7, G6), with
+ * the help link and the form passed as children so there is one render path rather than two.
+ */
+export default async function ContactPage() {
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
-      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{page.title}</h1>
-      <p className="mt-3 text-sm text-ink-muted">Last updated {formatDate(page.lastUpdated)}</p>
-      {page.intro && <p className="mt-6 text-lg leading-relaxed text-ink-secondary">{page.intro}</p>}
-
-      {page.sections.map((section, index) => (
-        <section key={section.heading ?? index} className="mt-8">
-          {section.heading && <h2 className="text-xl font-semibold">{section.heading}</h2>}
-          {section.paragraphs?.map((paragraph) => (
-            <p key={paragraph} className="mt-3 leading-relaxed text-ink-secondary">
-              {paragraph}
-            </p>
-          ))}
-        </section>
-      ))}
-
-      <p className="mt-6 text-sm text-ink-secondary">
-        Looking for quick answers? Visit the <Link href="/help" className="underline hover:text-ink-primary">Help centre</Link>.
+    <StaticPage page={await readPublicPage('contact')}>
+      <p className="mt-8 text-sm text-ink-secondary">
+        Looking for quick answers? Visit the{' '}
+        <Link href="/help" className="underline hover:text-ink-primary">
+          Help centre
+        </Link>
+        .
       </p>
 
       <ContactForm />
-    </main>
+    </StaticPage>
   );
 }

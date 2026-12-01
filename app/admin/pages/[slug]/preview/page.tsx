@@ -39,17 +39,7 @@ export default async function PagePreviewRoute({ params }: { params: Promise<{ s
         </p>
       </div>
 
-      <StaticPage
-        page={{
-          slug: page.slug,
-          title: page.title,
-          description: page.description,
-          lastUpdated: page.lastUpdated,
-          intro: page.intro ?? undefined,
-          sections: page.sections,
-          faqs: page.faqs ?? undefined,
-        }}
-      />
+      <StaticPage page={page} />
     </>
   );
 }

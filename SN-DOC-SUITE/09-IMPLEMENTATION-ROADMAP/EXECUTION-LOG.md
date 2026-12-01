@@ -2934,3 +2934,25 @@ instructor profiles and zero probe rows.
   responsive claim is made. Neither CMS migration is on the hosted database (ledger 34 = 34). Slice E
   (the public pages and the sitemap reading `content.public_page`, the contact page losing its second
   renderer, and `lib/content/static-pages.ts` being deleted) is next.
+
+### 2026-12-01 — P10-6 slice E: the public pages read the CMS
+- Commit: slice E of P10-6 (SN-SPC-001 §8), one step per commit.
+- Change: `/about`, `/contact`, `/help`, `/terms`, `/privacy` and `/refunds` now read
+  `content.public_page(slug)` per request instead of a compiled-in TypeScript record, so a page
+  published in the console reaches the public site without a deployment; the sitemap takes each
+  page's date from its own record; and `lib/content/static-pages.ts` is deleted.
+- Verified: `npx tsc --noEmit` **exit 0**; `npm run lint` **exit 0** (0 errors, the same 7
+  warnings); `npx vitest run` **exit 0** at **31 files / 502 tests**; `npm run build` **exit 0**
+  with all six content routes `ƒ` (dynamic) in the route table. No SQL changed, so the harness was
+  not re-run and its last result stands (36 migrations, eleven suites, exit 0).
+- Notes: `lib/content/public-page.ts` holds the shared read — `cache`-memoised, so the metadata
+  pass and the render share one query (D6) — and refuses a draft, a future schedule and an unknown
+  slug with `notFound()`, the same three answers `content.public_page` gives `anon` (S2, S3).
+  `StaticPage` gained a `children` slot, which is how `/contact` keeps its help link and
+  `ContactForm` while losing its duplicate renderer (G6); the component is typed against a new
+  `PageView` in `modules/cms/domain` (the body plus `lastUpdated`), which `PublicPage` extends, and
+  the console preview passes its record straight in. The sitemap omits a page the public cannot see
+  and keeps the other entries when one read fails (G7). **Deployment order changed:** the six routes
+  now depend on the `content` schema, so both CMS migrations must be applied before this slice is
+  deployed — neither is on the hosted database (ledger 34 = 34). No browser exists in this cloud
+  shell, so no page was seen rendered; slice F (the closure) is next.

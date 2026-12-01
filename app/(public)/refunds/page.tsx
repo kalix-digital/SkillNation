@@ -1,17 +1,14 @@
 import type { Metadata } from 'next';
 import { StaticPage } from '@/components/site/static-page';
-import { getStaticPage } from '@/lib/content/static-pages';
-import { getSiteUrl } from '@/lib/site-url';
+import { publicPageMetadata, readPublicPage } from '@/lib/content/public-page';
 
-const page = getStaticPage('refunds');
+/** Reads the CMS record per request, so a published edit needs no deployment (SN-SPC-001 §5.5, D6). */
+export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: page.title,
-  description: page.description,
-  alternates: { canonical: `${getSiteUrl()}/refunds` },
-  openGraph: { title: page.title, description: page.description, url: `${getSiteUrl()}/refunds`, type: 'website' },
-};
+export function generateMetadata(): Promise<Metadata> {
+  return publicPageMetadata('refunds');
+}
 
-export default function RefundsPage() {
-  return <StaticPage page={page} />;
+export default async function RefundsPage() {
+  return <StaticPage page={await readPublicPage('refunds')} />;
 }

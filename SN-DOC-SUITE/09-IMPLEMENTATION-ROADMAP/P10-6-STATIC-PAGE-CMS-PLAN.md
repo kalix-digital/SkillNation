@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-SPC-001 |
 | Title | P10-6 Static Page CMS — Implementation Plan |
-| Version | 0.4 |
-| Status | **Draft — slices A–D.** Slice D is built and verified locally (typecheck, lint, unit suite, build and the SQL harness); slices E–F await the Product Owner's instruction |
+| Version | 0.5 |
+| Status | **Draft — slices A–E.** Slice E is built and verified locally (typecheck, lint, unit suite, build); slice F awaits the Product Owner's instruction |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 1 December 2026 |
@@ -246,8 +246,14 @@ because it is console-only and no specification asks for it.
 
 The migration seeds the six pages as **published version 1**, carrying the exact text the R1 records
 hold, with `last_updated = '2026-11-16'`. The public pages therefore look identical the moment slice E
-lands. `lib/content/static-pages.ts` survives slice B as the seed source and is deleted in slice E,
-where its types move into `modules/cms/domain`; the database becomes the only source.
+lands. `lib/content/static-pages.ts` survived slice B as the seed source and was deleted in slice E,
+where its types moved into `modules/cms/domain`; the database is now the only source.
+
+**Deployment order matters from slice E on.** The six public routes now read `content.public_page`, so the
+application cannot be deployed before `20261130120000_static_page_cms.sql` and
+`20261201090000_static_page_cms_reads.sql` are on the database: without the function, `/about`, `/contact`,
+`/help`, `/terms`, `/privacy` and `/refunds` fail rather than render. The migrations must be applied first;
+neither is on the hosted database yet.
 
 ---
 
@@ -297,7 +303,7 @@ where its types move into `modules/cms/domain`; the database becomes the only so
 | B | `20261130120000_static_page_cms.sql`: the `content` schema, both tables, the seed of the six pages, the five functions, and `supabase/tests/static_page_cms.sql` wired into `verify_local.py` | **Delivered 2026-11-30** — 35 migrations and eleven suites pass locally, and the seed was compared field by field against `lib/content/static-pages.ts`: identical |
 | C | `modules/cms` (domain, port, Postgres adapter, use cases); the four endpoints; the `pages` area in `lib/admin/guard.ts` | **Delivered 2026-12-01** — `modules/cms/{domain,ports,adapters,application}` with the domain declarations, the port, the adapter over every guarded function and eight use cases (list, read, save, publish, revert, history, public read, slug check); `GET /api/v1/admin/pages`, `GET`/`PUT /api/v1/admin/pages/{slug}` and `POST …/{slug}/revert` (SN-API-115…117) behind the new `pages` area (Administrator and Course Manager only); migration 0036 adds `content.list_pages()` and `content.staff_page()` with their SQL cases; `failFor` carries a refused field into the envelope. 36 migrations and eleven suites, `tsc` 0, lint 0 errors, 31 files / 502 tests, build 0 |
 | D | `/admin/pages`, the editor with preview, draft/publish and the versions panel; the console nav entry | **Delivered 2026-12-01** — `/admin/pages` lists the six pages with status, version and `last_updated`; `/admin/pages/[slug]` is the editor (title, description and intro with their §5.4 counters, one slot per section with paragraphs and bullets one per line, one slot per FAQ group and item) with **Save draft** and **Publish**, plus the versions panel whose **Recover this version** confirms first because it publishes; `/admin/pages/[slug]/preview` draws the saved body through the same `StaticPage` component the public pages use; the console nav gains **Pages**. The actions call the slice C use cases, so the console and SN-API-116 share every rule. `tsc` 0, lint 0 errors, 31 files / 502 tests, build 0 with the three routes in the table |
-| E | The six public pages and the contact page read `content.public_page`; the sitemap takes `last_modified` from the record; `lib/content/static-pages.ts` is deleted and its types move to `modules/cms/domain` | Pending |
+| E | The six public pages and the contact page read `content.public_page`; the sitemap takes `last_modified` from the record; `lib/content/static-pages.ts` is deleted and its types move to `modules/cms/domain` | **Delivered 2026-12-01** — each of the five pages plus `/contact` is an async component with `dynamic = 'force-dynamic'` reading `content.public_page` through one shared, request-scoped helper (`lib/content/public-page.ts`, `cache`-memoised so metadata and render share one query per D6); a draft, a future schedule and an unknown slug all reach `notFound()` (S2, S3), and the metadata title/description/canonical now come from the record too. `/contact` renders through the same `StaticPage` component, which gained a `children` slot for the help link and the form, so the second render path is gone (G6). The sitemap reads each page's `last_updated`, leaves out a page the public cannot see and carries on after a failed read (G7). `lib/content/static-pages.ts` is deleted; `StaticPage` is typed `PageView` from `modules/cms/domain`, which `PublicPage` extends, and the console preview passes its record straight in |
 | F | Roadmap `DONE` with SHAs and evidence; this plan to `Delivered`; handoff and log | Pending |
 
 Each slice is its own commit, and no slice is applied to the hosted database without the Product

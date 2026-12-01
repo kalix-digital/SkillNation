@@ -69,11 +69,16 @@ export type PageVersion = PageBody & {
   publishedAt: string | null;
 };
 
+/**
+ * What a renderer draws: the body plus the date it promises. `StaticPage` takes this and nothing
+ * else, so the public page and the console preview draw the same shape (SN-SPC-001 s5.7, G6).
+ */
+export type PageView = PageBody & { lastUpdated: string };
+
 /** What `content.public_page` returns: a published, due page and nothing else. */
-export type PublicPage = PageBody & {
+export type PublicPage = PageView & {
   slug: PageSlug;
   version: number;
-  lastUpdated: string;
 };
 
 export type CmsFailureCode =

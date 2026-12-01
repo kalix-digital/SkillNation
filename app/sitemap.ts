@@ -1,8 +1,22 @@
 import type { MetadataRoute } from 'next';
 import { getSiteUrl } from '@/lib/site-url';
 import { listCourses } from '@/modules/catalogue';
+import { getPublicPage, type PageSlug } from '@/modules/cms';
 
 export const dynamic = 'force-dynamic';
+
+/**
+ * The six CMS-backed routes and their sitemap hints. `lastModified` is not here: it comes from the
+ * page's own record, so a published edit moves the date (SN-SPC-001 §5.5, G7).
+ */
+const CONTENT_ROUTES: { slug: PageSlug; changeFrequency: 'monthly' | 'yearly'; priority: number }[] = [
+  { slug: 'about', changeFrequency: 'monthly', priority: 0.5 },
+  { slug: 'contact', changeFrequency: 'monthly', priority: 0.5 },
+  { slug: 'help', changeFrequency: 'monthly', priority: 0.6 },
+  { slug: 'terms', changeFrequency: 'yearly', priority: 0.3 },
+  { slug: 'privacy', changeFrequency: 'yearly', priority: 0.3 },
+  { slug: 'refunds', changeFrequency: 'yearly', priority: 0.3 },
+];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
@@ -11,13 +25,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${siteUrl}/`, lastModified: now, changeFrequency: 'weekly', priority: 1 },
     { url: `${siteUrl}/courses`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
-    { url: `${siteUrl}/about`, lastModified: '2026-11-16', changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${siteUrl}/contact`, lastModified: '2026-11-16', changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${siteUrl}/help`, lastModified: '2026-11-16', changeFrequency: 'monthly', priority: 0.6 },
-    { url: `${siteUrl}/terms`, lastModified: '2026-11-16', changeFrequency: 'yearly', priority: 0.3 },
-    { url: `${siteUrl}/privacy`, lastModified: '2026-11-16', changeFrequency: 'yearly', priority: 0.3 },
-    { url: `${siteUrl}/refunds`, lastModified: '2026-11-16', changeFrequency: 'yearly', priority: 0.3 },
   ];
+
+  // A page that is a draft, scheduled for later or absent answers `null` and is left out, because
+  // the same read is a 404 for a visitor (S2, S3). One failed read does not drop the others.
+  const pageRoutes: MetadataRoute.Sitemap = [];
+  for (const route of CONTENT_ROUTES) {
+    try {
+      const page = await getPublicPage(route.slug);
+      if (!page) continue;
+      pageRoutes.push({
+        url: `${siteUrl}/${route.slug}`,
+        lastModified: page.lastUpdated,
+        changeFrequency: route.changeFrequency,
+        priority: route.priority,
+      });
+    } catch (error) {
+      console.error(`[sitemap] ${route.slug} page read failed:`, error instanceof Error ? error.message : 'unknown error');
+    }
+  }
 
   const courseRoutes: MetadataRoute.Sitemap = [];
   let cursor: string | null = null;
@@ -40,5 +66,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error('[sitemap] course listing failed:', error instanceof Error ? error.message : 'unknown error');
   }
 
-  return [...staticRoutes, ...courseRoutes];
+  return [...staticRoutes, ...pageRoutes, ...courseRoutes];
 }
