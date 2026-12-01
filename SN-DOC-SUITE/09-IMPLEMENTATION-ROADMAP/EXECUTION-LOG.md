@@ -2813,3 +2813,43 @@ instructor profiles and zero probe rows.
   and no surface was opened in a browser because the cloud shell has none. The plan's two recorded
   deviations from SN-MOD-018 — no rich text (D1) and no tag-invalidated cache (D6) — are questions for
   the Product Owner (Q1, Q5) rather than settled behaviour. P10-7 remains `DEFERRED-R2`.
+
+### 2026-11-30 — P10-6 slice B: the static page CMS database half
+
+- Commit: this commit (the slice B migration, its SQL suite and the harness wiring; no TypeScript)
+- Change: `supabase/migrations/20261130120000_static_page_cms.sql` adds the `content` schema with
+  `content.pages` and append-only `content.page_versions`, both closed to clients (RLS on with no
+  policy, no client privilege), seeds the six pages published at version 1 carrying the exact R1 text
+  with `last_updated = '2026-11-16'`, and defines five entry points: `content.save_page` (draft or
+  publish, one new version per save), `content.publish_page` (publish a draft or reschedule),
+  `content.revert_page` (republish an old version as a new one), `content.page_history`, and
+  `content.public_page`, the only function granted to `anon` and the only one that can return a page —
+  and only a published one whose `publish_at` has passed. `content.require_editor` admits
+  Administrator and Course Manager only, so a moderator is refused. The §5.4 body rules are enforced
+  in the database by `content.check_sections` and `content.check_faqs`, each refusal the page's own
+  `22023` with the field in the DETAIL, and `last_updated` is written by the transition from
+  `now()::date`. `saved_by` is nullable only on the seeded version 1, recorded as D11: a fresh
+  database has no staff account when the seed runs.
+- Verified: `SN_PGDATA=/tmp/pgdata-p106b /tmp/pgvenv/bin/python supabase/tests/verify_local.py`
+  **exit 0** over **35 migrations** and **eleven SQL suites**, the new
+  `supabase/tests/static_page_cms.sql` running last with every earlier suite still green. That suite
+  proves S1–S12: the seeded six pages and the `about` heading; `anon` reads a published page and gets
+  `P0002` for a draft, a page scheduled for tomorrow and an unknown slug; `anon`, a learner and a
+  moderator are refused every write with `42501`; `authenticated` cannot insert, update or delete
+  either table directly and the rows are untouched afterwards; an admin's draft save appends exactly
+  one version, records its author, is audited and stays invisible to `anon`; publishing stamps today's
+  date and the current version's published instant; seven validation cases (empty and 121-character
+  title, 321-character description, 21 sections, 4,001-character paragraph, 2,001-character FAQ
+  answer, unknown slug) each name their field and leave the page unchanged; revert appends version 3
+  with version 1's text while version 2 stays in the history and the public read serves the reverted
+  text; and a Course Manager's save names them as the actor. The seed was independently read back
+  from `content.pages` and compared field by field against `lib/content/static-pages.ts` — all six
+  records identical — so D9's "nothing regresses when the pages switch source" holds. The harness
+  needed `python3 -m venv /tmp/pgvenv && /tmp/pgvenv/bin/pip install pgserver` first, as
+  AI-EXECUTION-ROADMAP §6 records, because dependencies are not preserved on a restored runner.
+- Notes: no TypeScript, unit test or build was run — only SQL and one Python list changed — and no
+  browser exists in this cloud shell, so nothing is claimed as observed. The migration is **not**
+  applied to the hosted database; its ledger is still 34 = 34, and applying it is a separate
+  instruction. Slice C (`modules/cms` and the proposed SN-API-115…117) is next. Q1 (structured text
+  rather than rich text), Q4 (the proposed endpoints) and Q5 (per-request reading) remain the Product
+  Owner's to confirm; D1, D6 and D8 record the shipped recommendation until then.

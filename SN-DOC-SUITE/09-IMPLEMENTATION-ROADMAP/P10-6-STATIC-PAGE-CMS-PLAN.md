@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-SPC-001 |
 | Title | P10-6 Static Page CMS — Implementation Plan |
-| Version | 0.1 |
-| Status | **Draft — slice A only.** The step is opened with this plan; slices B–F await the Product Owner's instruction to build |
+| Version | 0.2 |
+| Status | **Draft — slices A–B.** Slice B is built and verified in the local harness; slices C–F await the Product Owner's instruction |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 30 November 2026 |
@@ -149,6 +149,9 @@ content.page_versions
   published page always has a version number that matches what is live.
 - **`last_updated` is derived (SN-MOD-001).** The transition sets it from the transaction's own
   `now()::date`; no client sends a date, so the "Last updated" line cannot be backdated or forgotten.
+- **The seeded version 1 has no author (D11).** A fresh database is migrated before any staff
+  account exists, so `page_versions.saved_by` is nullable and is null only on that seed row; every
+  save, publish and revert records its own actor in `saved_by` and in the audit entry.
 
 ### 5.3 All writes go through guarded functions (D5)
 
@@ -253,6 +256,7 @@ where its types move into `modules/cms/domain`; the database becomes the only so
 | D8 | Four endpoints proposed as SN-API-115…117 plus the list read; public read stays server-side | §5.6 — the suite is silent, so the contract is proposed for approval rather than invented in code alone |
 | D9 | Migration seeds all six pages published at v1 with the R1 text; the TS module is deleted in slice E | §5.8 — no visual or content regression when the source switches |
 | D10 | `last_updated` is written by the transition from `now()::date`; never a client field | SN-MOD-001 — the date on a policy page is a promise about the text, not an input |
+| D11 | `page_versions.saved_by` is nullable, null only on the seeded version 1 | §5.2 — a fresh database has no staff account when the seed runs; every later version records its author and is covered by S11 |
 
 ---
 
@@ -280,7 +284,7 @@ where its types move into `modules/cms/domain`; the database becomes the only so
 | Slice | Content | State |
 |---|---|---|
 | A | This plan; roadmap row to `IN PROGRESS`; `RESUME-STATE.md`; `EXECUTION-LOG.md` | **Delivered 2026-11-30** — documentation only |
-| B | `20261130120000_static_page_cms.sql`: the `content` schema, both tables, the seed of the six pages, the five functions, and `supabase/tests/static_page_cms.sql` wired into `verify_local.py` | Pending |
+| B | `20261130120000_static_page_cms.sql`: the `content` schema, both tables, the seed of the six pages, the five functions, and `supabase/tests/static_page_cms.sql` wired into `verify_local.py` | **Delivered 2026-11-30** — 35 migrations and eleven suites pass locally, and the seed was compared field by field against `lib/content/static-pages.ts`: identical |
 | C | `modules/cms` (domain, port, Postgres adapter, use cases); the four endpoints; the `pages` area in `lib/admin/guard.ts` | Pending |
 | D | `/admin/pages`, the editor with preview, draft/publish and the versions panel; the console nav entry | Pending |
 | E | The six public pages and the contact page read `content.public_page`; the sitemap takes `last_modified` from the record; `lib/content/static-pages.ts` is deleted and its types move to `modules/cms/domain` | Pending |
@@ -307,8 +311,8 @@ Owner's instruction, per the working contract.
 
 | Item | State |
 |---|---|
-| Migration on the hosted database | **Not written and not applied.** Slice B creates `20261130120000_static_page_cms.sql`; applying it is a separate instruction |
-| Local harness | Currently **34 migrations** and **ten SQL suites**; slice B adds the migration and an eleventh suite |
+| Migration on the hosted database | **Written, not applied.** Slice B added `20261130120000_static_page_cms.sql` to the repository; applying it to the hosted database is a separate instruction |
+| Local harness | **35 migrations** and **eleven SQL suites**; the new suite runs last in `verify_local.py` |
 | Browser check | **Not possible in the cloud shell**; no surface in this step will be claimed as observed |
 | Caching rule (SN-MOD-018) | Recorded as deliberately not implemented (D6, §5.5) rather than claimed |
 | Rich text (SN-MOD-018) | Recorded as a deviation (D1); Q1 asks the Product Owner to confirm it |

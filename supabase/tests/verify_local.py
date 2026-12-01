@@ -44,6 +44,9 @@ files.append("supabase/tests/lesson_read_rpc.sql")
 # Re-review runs last: it creates its own published course so no earlier fixture or catalogue count
 # moves, and it reads the accounts and moderator the earlier suites leave behind.
 files.append("supabase/tests/course_rereview.sql")
+# The static page CMS seeds its own six pages and writes only inside the `content` schema, so it
+# changes no catalogue or course fixture; it reuses the accounts and roles the earlier suites create.
+files.append("supabase/tests/static_page_cms.sql")
 
 failures = []
 for rel in files:
