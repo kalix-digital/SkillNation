@@ -2986,3 +2986,26 @@ instructor profiles and zero probe rows.
   shell, so no public page or console surface was observed rendering against the hosted database; the
   helper that applied the batches, `artifacts/apply-p106-api.mjs`, is gitignored and prints counts,
   names and booleans only. Slice F (the closure) is still to do, and P10-7 remains `DEFERRED-R2`.
+
+### 2026-12-01 — P10-6 slice F: the step closed
+
+- Commit: slice F of P10-6 (SN-SPC-001 §8) — documentation only, no code, migration, test or
+  configuration changed.
+- Change: P10-6 reads `DONE` in the roadmap with its six SHAs and per-slice evidence, its plan is
+  v1.0 `Delivered`, and `RESUME-STATE.md` carries the handoff, so the next step is P10-7, which stays
+  `DEFERRED-R2`.
+- Verified: no command was run and none was needed, because nothing executable changed in this slice.
+  The evidence the row and the plan cite is the per-slice verification already recorded — 36 migrations
+  and eleven SQL suites on the local harness, `npx tsc --noEmit` exit 0, `npm run lint` exit 0 (0
+  errors, the same 7 warnings), `npx vitest run` exit 0 at 31 files / 502 tests, `npm run build` exit 0
+  with all six content routes dynamic, and the hosted ledger read back at **36 = 36** with both CMS
+  versions recorded.
+- Notes: carried forward, and named rather than glossed — no browser exists in this cloud shell, so no
+  public page, console page, preview or versions panel was seen rendered and no visual, a11y or
+  responsive claim is made; SN-MOD-018's rich-text rule stays a recorded deviation (D1, structured
+  sections with no HTML and no sanitiser rather than rich text); SN-MOD-018's tag-invalidated caching
+  stays deliberately unimplemented (D6, one primary-key read per request); category descriptions and
+  site notices remain out of scope (Q3); and the hosted `content` tables hold only the six seeded
+  versions, so the editor, publish, revert and history paths rest on `supabase/tests/static_page_cms.sql`
+  and the unit suite rather than on a hosted rehearsal. The deployment-order condition slice E raised is
+  met: both CMS migrations are on the hosted database, so `bc4628c` can ship.
