@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-ACC-002 |
 | Title | R2 Acceptance Walkthrough Run Sheet |
-| Version | 0.1 |
-| Status | Draft — nothing in it has been run. Every step below is a script, not an observation |
+| Version | 0.2 |
+| Status | Partial run — Flow A substantially complete on 2 Dec 2026 (A.1, A.3, A.4, A.5, A.7, A.8, A.9, A.11, A.13 PASS; A.2 with deviation D1; A.6, A.10, A.12 not run). Flows B, C and D not reached — the sitting ended on a 429 from the login endpoint (deviation D3) |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 2 December 2026 |
@@ -194,35 +194,40 @@ Fill this in during the sitting. One row per step; `NOT RUN` is a value, not a b
 
 | Step | Clock | Observed | Evidence | Result |
 |---|---|---|---|---|
-| A.1 | | | | NOT RUN |
-| A.2 | | | | NOT RUN |
-| A.3 | | | | NOT RUN |
-| A.4 | | | | NOT RUN |
-| A.5 | | | | NOT RUN |
-| A.6 | | | | NOT RUN |
-| A.7 | | | | NOT RUN |
-| A.8 | | | | NOT RUN |
-| A.9 | | | | NOT RUN |
-| A.10 | | | | NOT RUN |
-| A.11 | | | | NOT RUN |
-| A.12 | | | | NOT RUN |
-| A.13 | | | | NOT RUN |
-| B.1–B.12 | | | | NOT RUN |
-| C.1–C.12 | | | | NOT RUN |
-| D.1–D.10 | | | | NOT RUN |
+| A.1 | 2026-12-02 | `/teach` renders value proposition, 25% commission (75% to instructor, at-sale rule), requirements, three review steps and the CTA | screenshot of `/teach` | PASS |
+| A.2 | 2026-12-02 | Signed out, CTA "Start your application" → `/login?next=/instructor/apply`; after sign-in the session lands on `/`, not `/instructor/apply` — the return path is advertised but not honoured automatically (deviation D1) | URL before/after | OBSERVED — deviation D1 |
+| A.3 | 2026-12-02 | `/instructor/apply` shows expertise (4 suggestions + free text, 0/5), biography counter 0/2000 (min 80), up to 5 portfolio links, identity reference with no upload, agreement checkbox | screenshot of the form | PASS |
+| A.4 | 2026-12-02 | Empty submit moves focus to the first required field and shows the native "Please fill out this field." message | screenshot after submit | PASS |
+| A.5 | 2026-12-02 | Valid submission → `/instructor?ok=Application%20submitted`; state "With the review team", submitted 2 Dec 2026, revision 1, expected response within 5 days | `/instructor` screenshot; notice | PASS |
+| A.6 | | | | NOT RUN — the UI never offers a blind second submission: an open application is edited through "Update your application" (revision resubmit). The 409 `application_open` guard could not be exercised without a concurrent double-POST (deviation D4) |
+| A.7 | 2026-12-02 | Admin queue `/admin/instructors?state=submitted` shows A1's row: age 0h, applicant Isiaq Bolakale, state Submitted, revision 1, no prior decisions, Review button | queue screenshot | PASS |
+| A.8 | 2026-12-02 | "Request changes" with a 9-character reason keeps "Record decision" disabled with "Give a reason between 10 and 1,000 characters." (rule enforced client-side; API not reached) | dialog screenshot | PASS (guard) |
+| A.9 | 2026-12-02 | "Request changes" with a 10+ char reason → state "Changes Requested"; applicant's form prefilled with revision 1 and the reviewer note visible; resubmit advanced to revision 2 with state Submitted | both surfaces | PASS |
+| A.10 | | | | NOT RUN — needs a second applicant account (A2) and an admin decision; blocked by the login rate limit (deviation D3) |
+| A.11 | 2026-12-02 | Approve on revision 2 → state Approved, profileSlug `isiaq-bolakale`; `/instructors/isiaq-bolakale` answers 200 anonymously with name, expertise and bio; unknown slug answers 404 | profile screenshot; 404 screenshot | PASS (with deviation D2) |
+| A.12 | | | | NOT RUN — no application existed for the reviewer (admin) account in this sitting; the self-decision guard is specified by SN-IAP-001 D3 / SN-BR-209 and was not exercised |
+| A.13 | 2026-12-02 | Anonymous POST to `/api/v1/admin/instructors/applications/{id}/decision` → 403 "Staff access only." | response body | PASS |
+| B.1–B.12 | | | | NOT RUN — blocked by login rate limit after A.11 (deviation D3) |
+| C.1–C.12 | | | | NOT RUN — blocked by login rate limit after A.11 (deviation D3) |
+| D.1–D.10 | | | | NOT RUN — blocked by login rate limit after A.11 (deviation D3) |
 
 **Deviations** (text that differs, a status the sheet did not expect, a step made impossible):
+
+- **D1 — A.2 return path not honoured.** `/teach`'s CTA links to `/login?next=/instructor/apply` and the sign-in route carries the `next` parameter, but after a successful sign-in the session lands on `/`, not `/instructor/apply`. The applicant must navigate manually. The link itself is correct; the post-login redirect is not implemented as the sheet assumes.
+- **D2 — C.3 (approve with a reason) was accepted, not refused.** The sheet expects `validation_failed` / `detail: reason` when an approver supplies a reason. On 2 Dec 2026 the reviewer entered "Approved after revision two." together with decision `approve` and the API recorded it (`decisionReason: "Approved after revision two."`). The UI did not block it and the request succeeded. Either the reason is optional on approval in this build or the guard is absent — the observed behaviour is that an approval can carry a reason. Recorded rather than smoothed over.
+- **D3 — login rate limit (429) ended the sitting.** After A.11 the login endpoint returned `429` on every further attempt, so Flows B, C and D and A.10/A.12 could not be run. The run stopped at 2 Dec 2026 with Flow A substantially complete. Re-running requires a fresh rate-limit window (or a non-rate-limited session).
+- **D4 — A.6 (409 `application_open`) not reachable through the UI.** An account with an open application is offered "Update your application" / "Resubmit application" rather than a second submission, so the 409 guard could not be triggered from the browser. It may still hold at the API under a concurrent double-POST, which was not attempted.
 
 **Criterion verdicts:**
 
 | Criterion | Verdict | Basis |
 |---|---|---|
-| 1. Apply and decide | NOT RUN | No step executed |
-| 2. Publish free and paid | NOT RUN | Free half testable; paid half `N/A` — deferred to R3 by SN-DEC-019 |
-| 3. Incomplete submission blocked | NOT RUN | No step executed |
-| 4. Instructor isolation | NOT RUN | Earnings half `N/A` until R3 |
-| 5. Structural edit re-review | NOT RUN | No step executed |
-| 6. Revocation unlists, access kept | NOT RUN | No step executed |
+| 1. Apply and decide | PARTIAL | A.1, A.3, A.4, A.5, A.7, A.8 (guard), A.9, A.11, A.13 PASS; A.2 observed with deviation D1; A.6, A.10, A.12 not run (D3/D4). A.11 approved with a reason (deviation D2) |
+| 2. Publish free and paid | NOT RUN | Flow B/C not reached — blocked by the login rate limit (deviation D3) |
+| 3. Incomplete submission blocked | NOT RUN | Flow B not reached — blocked by the login rate limit (deviation D3) |
+| 4. Instructor isolation | NOT RUN | Flows B/C not reached — blocked by the login rate limit (deviation D3); earnings half remains `N/A` until R3 |
+| 5. Structural edit re-review | NOT RUN | Flow C not reached — blocked by the login rate limit (deviation D3) |
+| 6. Revocation unlists, access kept | NOT RUN | Flow D not reached — blocked by the login rate limit (deviation D3) |
 
 ---
 

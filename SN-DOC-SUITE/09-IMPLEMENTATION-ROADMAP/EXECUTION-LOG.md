@@ -3136,3 +3136,24 @@ instructor profiles and zero probe rows.
   the waiver expires with R2 and cannot be carried into R3 without a new decision, so R3's order path, entitlement and
   ledger remain its own work. R2's gate still cannot pass on this alone — criteria 1 and 3–6 are still unobserved in a
   browser, which SN-ACC-002 exists to fix.
+
+### 2026-12-02 — R2 acceptance walkthrough partial run (Flow A)
+
+- Commit: documentation only — no code, migration, test, database or configuration changed.
+- Change: SN-ACC-002 v0.2 records a partial run of Flow A against the deployed application
+  (`https://skillnation-v1.vercel.app`), using the accounts in `sample_user` (admin `kalix581@me.mail.co`;
+  applicant A1 `isiaqmudathir5@gmail.com`). Executed in Freebuff's cloud browser. Observed and recorded:
+  A.1, A.3, A.4, A.5, A.7, A.8 (reason guard), A.9 (request changes then resubmit to revision 2), A.11 (approval,
+  public profile at `/instructors/isiaq-bolakale` answering 200, unknown slug 404) and A.13 (anonymous → 403
+  "Staff access only."). Four deviations recorded in §8: D1 (the `/login?next=` return path is advertised but not
+  honoured after sign-in), D2 (approving with a reason was accepted rather than refused — `decisionReason` stored),
+  D3 (the login endpoint returned 429 and ended the sitting before Flows B, C and D), and D4 (A.6's 409
+  `application_open` guard is not reachable through the UI). Criterion 1 verdict moves from `NOT RUN` to `PARTIAL`;
+  criteria 2–6 stay `NOT RUN`.
+- Verified: every recorded observation was captured from the rendered page or the network response in the same
+  sitting; no step was marked `PASS` that was not performed. No screenshot artefacts were committed (per SN-ACC-001 §6
+  they live outside the repository). The hosted application answered throughout; the only failure was the rate limit.
+- Notes: **this does not close R2.** Flow A's rejection/cooling arm (A.10), the self-decision guard (A.12) and all of
+  Flows B (authoring), C (moderation, including the unobserved C.9 re-review) and D (revocation) remain unrun. They
+  need a fresh rate-limit window and, for D, the learner (L) enrolled in A1's published course before D.4. The paid
+  half of criterion 2 and the earnings half of criterion 4 stay `N/A` (SN-DEC-019).
