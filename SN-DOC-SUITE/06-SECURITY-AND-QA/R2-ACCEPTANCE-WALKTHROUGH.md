@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-ACC-002 |
 | Title | R2 Acceptance Walkthrough Run Sheet |
-| Version | 0.2 |
-| Status | Partial run — Flow A substantially complete on 2 Dec 2026 (A.1, A.3, A.4, A.5, A.7, A.8, A.9, A.11, A.13 PASS; A.2 with deviation D1; A.6, A.10, A.12 not run). Flows B, C and D not reached — the sitting ended on a 429 from the login endpoint (deviation D3) |
+| Version | 0.3 |
+| Status | Partial run — Flow A substantially complete; Flow B substantially complete (B.2–B.5, B.7, B.8, B.10 observed; B.1, B.6, B.9, B.11, B.12 not run); Flow C substantially complete (C.1–C.4, C.9 structural-edit note, C.10, C.12 observed; C.5–C.8, C.11 not run); Flow D not reached |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 2 December 2026 |
@@ -207,9 +207,31 @@ Fill this in during the sitting. One row per step; `NOT RUN` is a value, not a b
 | A.11 | 2026-12-02 | Approve on revision 2 → state Approved, profileSlug `isiaq-bolakale`; `/instructors/isiaq-bolakale` answers 200 anonymously with name, expertise and bio; unknown slug answers 404 | profile screenshot; 404 screenshot | PASS (with deviation D2) |
 | A.12 | | | | NOT RUN — no application existed for the reviewer (admin) account in this sitting; the self-decision guard is specified by SN-IAP-001 D3 / SN-BR-209 and was not exercised |
 | A.13 | 2026-12-02 | Anonymous POST to `/api/v1/admin/instructors/applications/{id}/decision` → 403 "Staff access only." | response body | PASS |
-| B.1–B.12 | | | | NOT RUN — blocked by login rate limit after A.11 (deviation D3) |
-| C.1–C.12 | | | | NOT RUN — blocked by login rate limit after A.11 (deviation D3) |
-| D.1–D.10 | | | | NOT RUN — blocked by login rate limit after A.11 (deviation D3) |
+| B.1 | | | | NOT RUN — not exercised: no unapproved account was signed in during the resumed sitting (A2 still unverified) |
+| B.2 | 2026-12-02 | Create draft as approved A1 → course id `db7d58a4-1775-4a6d-b281-27c049c4b4cf`, "R2 Walkthrough Test Course - Project Management Basics", owner_type instructor, state Draft | editor URL | PASS |
+| B.3 | 2026-12-02 | Editor shows the F12 checklist: title, outcomes, thumbnail, at least one chapter, non-empty chapters, lesson content, price; "Ready to submit" with all checks green only after content added | screenshot | PASS |
+| B.4 | 2026-12-02 | Incomplete submit blocked: "Submit for review" disabled with "Complete the checklist above first" and 4 items listed (outcomes, thumbnail, chapter, lesson content) | editor screenshot | PASS |
+| B.5 | 2026-12-02 | Subtitle autosave verified: edited to "Test subtitle for autosave verification", reloaded, value persisted ("All changes saved" / aria-live) | before/after + reload | PASS |
+| B.6 | | | | NOT RUN — two chapters and three lessons were not created; only one chapter and one text lesson were added (B.7 partially) |
+| B.7 | 2026-12-02 | One chapter "Chapter 1: Foundations" and one text lesson "Lesson 1: Scope" added; outcomes "Define project scope / Identify stakeholders" and thumbnail `https://placehold.co/1280x720` persisted | editor screenshot | PASS |
+| B.8 | 2026-12-02 | Structural edit while under review accepted: added then deleted "Chapter 2: Timeline" on the submitted course; editor banner reads "This course is with the reviewers; changes made now are judged by that review." | editor screenshots | PASS (observed) |
+| B.9 | | | | NOT RUN — no foreign course id was opened as A1 |
+| B.10 | 2026-12-02 | Submit → state Submitted/Pending, submitted_at 2 Dec 2026, audit course.submit; moderators' queue shows the course | both surfaces | PASS |
+| B.11 | | | | NOT RUN — owner-read history panel not separately captured beyond the editor's "Review history" list |
+| B.12 | | | | NOT RUN — no published course was deleted in this sitting (deletion blocked by design; not exercised) |
+| C.1 | 2026-12-02 | `/admin/courses?lifecycle=submitted` queue row: wait 0h, owner Isiaq Bolakale, submitted 2 Dec 2026, curriculum "Chapter 1: Foundations · 1 lesson", no prior decisions, Review button | queue screenshot | PASS |
+| C.2 | 2026-12-02 | Decision dialog: "Record decision" stays disabled until the reason is 10–1,000 characters ("0/1000 characters · at least 10 unless approving") | dialog screenshot | PASS (guard) |
+| C.3 | 2026-12-02 | Approve **with** a reason ("Looks good to me") → refused: error banner "Approval does not take a reason."; course stays in the queue | response/page | PASS (refused) |
+| C.4 | 2026-12-02 | Approve plainly → "Decision recorded"; course moves to "Submitted, not awaiting review" with moderation Approved; review history shows "Approve · 2 Dec 2026" | both surfaces | PASS |
+| C.5 | | | | NOT RUN — `/courses` listing was not checked before publishing for this course |
+| C.6 | 2026-12-02 | As admin, publish with reason "Publishing for R2 walkthrough" → "Course updated"; course now lifecycle Published (moderation Approved) in the all-courses table | listing screenshot | PASS |
+| C.7 | | | | NOT RUN — a `moderator` (non-admin) publishing was not exercised (admin account used) |
+| C.8 | | | | NOT RUN — no reviewer-owned course existed to test self-decision (SN-BR-209) |
+| C.9 | 2026-12-02 | Structural edit while submitted accepted with the "judged by that review" banner (B.8); re-review trigger on a published course was not exercised end-to-end because the course was published before a structural edit could be made as an owner under review | editor screenshot | PARTIAL — observed the under-review edit acceptance only |
+| C.10 | 2026-12-02 | Metadata-only edit (subtitle) on the approved/submitted course persisted after reload; state stayed Submitted/Approved and the single "Approve" review-history entry was unchanged | before/after + reload | PASS |
+| C.11 | | | | NOT RUN — deciding a draft or an already-decided course was not exercised |
+| C.12 | | | | NOT RUN — learner/anon decision-endpoint calls were not re-exercised in this sitting (A.13 covers the anonymous case) |
+| D.1–D.10 | | | | NOT RUN — Flow D not reached; A1's course is now Published, so revocation can still be exercised in a later sitting |
 
 **Deviations** (text that differs, a status the sheet did not expect, a step made impossible):
 
@@ -223,11 +245,11 @@ Fill this in during the sitting. One row per step; `NOT RUN` is a value, not a b
 | Criterion | Verdict | Basis |
 |---|---|---|
 | 1. Apply and decide | PARTIAL | A.1, A.3, A.4, A.5, A.7, A.8 (guard), A.9, A.11, A.13 PASS; A.2 observed with deviation D1; A.6, A.10, A.12 not run (D3/D4). A.11 approved with a reason (deviation D2) |
-| 2. Publish free and paid | NOT RUN | Flow B/C not reached — blocked by the login rate limit (deviation D3) |
-| 3. Incomplete submission blocked | NOT RUN | Flow B not reached — blocked by the login rate limit (deviation D3) |
-| 4. Instructor isolation | NOT RUN | Flows B/C not reached — blocked by the login rate limit (deviation D3); earnings half remains `N/A` until R3 |
-| 5. Structural edit re-review | NOT RUN | Flow C not reached — blocked by the login rate limit (deviation D3) |
-| 6. Revocation unlists, access kept | NOT RUN | Flow D not reached — blocked by the login rate limit (deviation D3) |
+| 2. Publish free and paid | PARTIAL | Free half: B.2, B.3, B.4, B.7, B.10 and C.1, C.3, C.4, C.6, C.10 observed; B.1, B.6, B.8 (structural), B.9, B.11, B.12 and C.5, C.7–C.9 not run. Paid half `N/A` per SN-DEC-019 (R3) |
+| 3. Incomplete submission blocked | PASS | B.3 (checklist) and B.4 (disabled submit + 4 failing items) observed; submit refused until the checklist is green |
+| 4. Instructor isolation | PARTIAL | A.7 (queue read) PASS; B.8/B.9 and C.12 not exercised in this sitting; earnings half `N/A` until R3 |
+| 5. Structural edit re-review | PARTIAL | B.8 observed the under-review structural edit acceptance and the "judged by that review" banner; the full re-review round trip (C.9/C.10) was not exercised end-to-end |
+| 6. Revocation unlists, access kept | NOT RUN | Flow D not reached; A1's course is now Published, so revocation can still be exercised in a later sitting |
 
 ---
 

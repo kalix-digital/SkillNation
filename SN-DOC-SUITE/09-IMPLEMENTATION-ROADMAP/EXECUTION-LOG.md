@@ -3157,3 +3157,27 @@ instructor profiles and zero probe rows.
   Flows B (authoring), C (moderation, including the unobserved C.9 re-review) and D (revocation) remain unrun. They
   need a fresh rate-limit window and, for D, the learner (L) enrolled in A1's published course before D.4. The paid
   half of criterion 2 and the earnings half of criterion 4 stay `N/A` (SN-DEC-019).
+
+### 2026-12-02 — R2 acceptance walkthrough continued (Flows B and C)
+
+- Commit: documentation only — no code, migration, test, database or configuration changed.
+- Change: SN-ACC-002 v0.3 records the continuation of the run in Freebuff's cloud browser against the deployed
+  application (`https://skillnation-v1.vercel.app`), using admin `kalix581@me.mail.co` and applicant A1
+  `isiaqmudathir5@gmail.com`. Flow B (authoring): B.2 created draft course id
+  `db7d58a4-1775-4a6d-b281-27c049c4b4cf` ("R2 Walkthrough Test Course - Project Management Basics"), B.3
+  incomplete submit blocked (disabled button + 4 items), B.4 subtitle autosave persisted across reload, B.7 one
+  chapter + one text lesson added, B.10 submitted → Submitted/Pending, B.8 structural edit (add then delete
+  "Chapter 2: Timeline") accepted while under review with the "judged by that review" banner. Flow C
+  (moderation): C.1 queue row observed, C.2 reason guard (disabled until 10–1,000 chars), C.3 approve-with-a-reason
+  refused ("Approval does not take a reason."), C.4 approve plainly → Approved, C.6 admin publish → Published,
+  C.10 metadata-only subtitle edit persisted with state unchanged, C.9 partial (under-review edit acceptance only).
+  A1's course is now Published, so Flow D (revocation) can still be exercised later.
+- Verified: every recorded observation was captured from the rendered page or the network response in the same
+  sitting; no step was marked `PASS` that was not performed. Course moderation's approve-with-a-reason refusal
+  (C.3) matches the sheet's expectation for courses and is recorded as a contrast to deviation D2 (instructor
+  applications accepted approve-with-a-reason).
+- Notes: Flow D (revocation) and A.10/A.12 remain unrun; a second applicant account (A2) is still unverified and
+  cannot submit an application. C.5, C.7, C.8, C.11, C.12 and B.1, B.6, B.9, B.11, B.12 not exercised. Criterion
+  2 moves to `PARTIAL` (free half observed), criterion 3 to `PASS`, criteria 5 to `PARTIAL`; criteria 1 stays
+  `PARTIAL`, 4 `PARTIAL`, 6 `NOT RUN`. The paid half of criterion 2 and the earnings half of criterion 4 stay
+  `N/A` (SN-DEC-019). The run sheet (SN-ACC-002) is now v0.3.

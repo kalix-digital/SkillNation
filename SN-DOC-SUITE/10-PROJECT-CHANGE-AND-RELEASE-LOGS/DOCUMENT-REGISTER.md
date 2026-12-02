@@ -94,7 +94,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-A11Y-001 | Accessibility, Responsive and Performance Evidence | 0.10 | Complete — human audit approved; §3.4 row wording synced to SN-QG-001 1.23, 23 Nov 2026 | Technical Lead |
 | SN-A11Y-002 | P8-6 Browser Pass Checklist | 1.4 | Complete — human audit approved | Technical Lead |
 | SN-ACC-001 | R1 Acceptance Walkthrough Run Sheet | 0.10 | Complete — every criterion `PASS` or recorded `N/A` (C1 in one session, C1.5/1.6/1.11, C2.1–2.5, C4 after its defect was fixed and re-observed, C6.1–6.6, axe scan, C7 `PASS` at payload p95 127.5 ms against 300 ms), 20 Nov 2026 | Technical Lead |
-| SN-ACC-002 | R2 Acceptance Walkthrough Run Sheet | 0.2 | Partial run — Flow A substantially complete on 2 Dec 2026 (A.1, A.3, A.4, A.5, A.7, A.8, A.9, A.11, A.13 PASS; A.2 with deviation D1; A.6, A.10, A.12 not run). Flows B–D not reached — the sitting ended on a 429 from the login endpoint (deviation D3) | Technical Lead |
+| SN-ACC-002 | R2 Acceptance Walkthrough Run Sheet | 0.3 | Partial run — Flow A substantially complete; Flow B substantially complete (B.2–B.5, B.7, B.8, B.10 observed); Flow C substantially complete (C.1–C.4, C.6, C.10 PASS; C.3 refused; C.9 partial); Flow D not reached. Criteria: 1 PARTIAL, 2 PARTIAL (free half), 3 PASS, 4 PARTIAL, 5 PARTIAL, 6 NOT RUN | Technical Lead |
 
 ### 2.7 DevOps
 
