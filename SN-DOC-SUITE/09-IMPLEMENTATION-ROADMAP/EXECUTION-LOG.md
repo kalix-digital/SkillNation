@@ -3117,3 +3117,22 @@ instructor profiles and zero probe rows.
   criterion stands as written and R2's gate still cannot pass; the §5 expiry keeps the waiver inside R2 only, and it
   cannot be renewed for R3 without a new decision. No baseline value in SN-DEC-REG-001 §3 moved, so no Sponsor
   signature is needed. `RESUME-STATE.md` is untouched because the position and blockers do not change.
+
+### 2026-12-02 — SN-DEC-019 signed: R2's paid-course criterion deferred to R3
+
+- Commit: documentation only — no code, migration, test, database or configuration changed.
+- Change: the Product Owner's signature is recorded on [SN-DEC-019](../10-PROJECT-CHANGE-AND-RELEASE-LOGS/SN-DEC-019-R2-PAID-COURSE-WAIVER.md),
+  which moves the paper to v0.2 `Approved` (2 December 2026) with the signature row filled in §7. The waiver is now in
+  force for R2: SN-REL-001 §4 criterion 2 reads as the free course, with the paid course belonging to R3 and its own
+  criterion 1. Carried through every affected record — SN-DEC-REG-001 v3.3 (§1 note, §11 row `Approved 2 Dec 2026`,
+  §13 count moved from pending to approved, §15 approval record), the SN-REL-001 annotation, the SN-PRD-001 §7.2 and
+  SN-PRD-ROADMAP-001 §3 annotations, SN-ACC-002's criterion 2 rows (now explicitly `N/A` for the paid half, free half
+  testable), the SN-REL-HIST-001 §4 R2 row, and the document register (§2.10).
+- Verified: the signature recorded is the Product Owner of record used by the R1 approval — Isiaq Mudathir Bolakale,
+  Kalix Digital Solution (SN-REL-HIST-001 §4.1, SN-QG-001 §9) — at the instruction given in this session. Read back
+  across the files: no baseline value in SN-DEC-REG-001 §3 changed, `SN-ICA-001` D2 is untouched, and no document still
+  describes the decision as pending. No command was run and none was needed: nothing executable changed.
+- Notes: **this changes an acceptance record, not an implementation.** No code, schema, price field or endpoint moved;
+  the waiver expires with R2 and cannot be carried into R3 without a new decision, so R3's order path, entitlement and
+  ledger remain its own work. R2's gate still cannot pass on this alone — criteria 1 and 3–6 are still unobserved in a
+  browser, which SN-ACC-002 exists to fix.

@@ -94,7 +94,7 @@ Planned entries, to be completed at delivery time:
 | Release | Planned contents | Status |
 |---|---|---|
 | R1 | Core learning platform | Release candidate drafted 19 Nov 2026 — approval pending (§4.1) |
-| R2 | Instructor marketplace | Not started |
+| R2 | Instructor marketplace | Not started — its acceptance criterion 2 now reads as the free course, the paid course having been deferred to R3 by SN-DEC-019 (approved 2 Dec 2026) |
 | R3 | Payments and financial management | Not started |
 | R4 | Engagement and monetisation | Not started |
 | R5 | Growth and expansion (candidates) | Not started |

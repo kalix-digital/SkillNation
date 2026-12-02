@@ -340,8 +340,8 @@ Four surfaces make up the product:
 
 1. A user can apply for instructor status and receive an outcome notification.
 2. An approved instructor can create, submit and (once approved) publish a free and a paid course.
-   *The paid half is proposed for deferral to R3 (SN-DEC-019), pending the Product Owner's signature; SN-ICA-001 D2
-   keeps every instructor course free until R3 brings the order path.*
+   *The paid half was deferred to R3 by SN-DEC-019 (approved 2 December 2026); SN-ICA-001 D2 keeps every instructor
+   course free until R3 brings the order path.*
 3. A moderator can approve, reject or request changes with a recorded reason.
 4. Instructor analytics show enrolments and completions for owned courses only.
 5. No instructor can access another instructor's courses, students or data.

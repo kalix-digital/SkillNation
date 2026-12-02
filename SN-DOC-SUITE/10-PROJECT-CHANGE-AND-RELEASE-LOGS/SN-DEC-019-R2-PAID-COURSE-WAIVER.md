@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-DEC-019 |
 | Title | Waive Release 2's paid-course acceptance criterion to Release 3 |
-| Version | 0.1 |
-| Status | **Pending Approval** — drafted 2 December 2026, not signed. Until the Product Owner signs it, the criterion stands exactly as written |
+| Version | 0.2 |
+| Status | **Approved — 2 December 2026.** Signed by the Product Owner (§7); R2's criterion 2 is now the free course, with the paid course deferred to R3 |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
 | Date | 2 December 2026 |
@@ -54,9 +54,9 @@ would stay open for a reason no work can address.
 
 ---
 
-## 4. RECOMMENDATION
+## 4. DECISION (APPROVED)
 
-**Option B.** Release 2's criterion 2 becomes:
+**Option B — approved 2 December 2026.** Release 2's criterion 2 becomes:
 
 > 2. An approved instructor publishes a free course. The paid course is deferred to Release 3 by SN-DEC-019.
 
@@ -77,9 +77,9 @@ pointer rather than a rewritten historical sentence.
 `free` access type; the 25% commission or any baseline value in SN-DEC-REG-001 §3; SN-FR-056; criteria 1 and 3–6;
 and R3's inclusion and scope, which already includes orders, checkout, providers, the ledger and refunds.
 
-**Evidence consequence.** SN-ACC-002's criterion 2 row becomes `NOT RUN — paid half N/A (SN-DEC-019)`, and its free
-half remains testable (B.1–B.12 and C.4–C.7). SN-QG-001 §3.1's *"PRD acceptance criteria met and demonstrated"* row
-becomes assessable against the amended criterion. The `SN-TEST` cases for paid pricing keep their R3 target.
+**Evidence consequence (now in force).** SN-ACC-002 records criterion 2's paid half as `N/A — SN-DEC-019` and its free
+half as testable (B.1–B.12 and C.4–C.7). SN-QG-001 §3.1's *"PRD acceptance criteria met and demonstrated"* row is
+assessable against the amended criterion. The `SN-TEST` cases for paid pricing keep their R3 target.
 
 ---
 
@@ -96,7 +96,8 @@ this waiver cannot be renewed without a new decision under SN-DEC-REG-001 §14.
 
 | Date | Decision | Approved by | Signature |
 |---|---|---|---|
-| | Option B — R2's paid-course criterion deferred to R3 | Product Owner | |
+| 2 December 2026 | Option B — R2's paid-course criterion deferred to R3 | **Isiaq Mudathir Bolakale**, Product Owner, Kalix Digital Solution | I. M. Bolakale |
 
-**Until this row is signed, the decision is a recommendation only.** The criterion in SN-REL-001 §4 stands as written,
-and the pointers added to the three documents say so.
+**Signed.** The decision is binding for Release 2: SN-REL-001 §4 criterion 2 reads as the free course, and the paid
+course belongs to R3 under that release's own criterion 1. The pointers in SN-REL-001, SN-PRD-001 and
+SN-PRD-ROADMAP-001 record the signature, and the decision is logged in SN-DEC-REG-001 §11 and §15.

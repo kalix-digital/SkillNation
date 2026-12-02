@@ -74,9 +74,9 @@ pages may exist but purchases are disabled until R3.
 **Exit criteria:** an approved instructor publishes a free and a paid course; a moderator can reject a
 submission with a reason; no instructor can see another instructor's data.
 
-*The paid half of the first criterion is proposed for deferral to R3 in [SN-DEC-019](../10-PROJECT-CHANGE-AND-RELEASE-LOGS/SN-DEC-019-R2-PAID-COURSE-WAIVER.md),
-which reconciles this sentence with the "purchases are disabled until R3" rule in §2 and with SN-ICA-001 D2. It is
-pending the Product Owner's signature; until it is signed this criterion stands as written.*
+*The paid half of the first criterion is deferred to R3 by [SN-DEC-019](../10-PROJECT-CHANGE-AND-RELEASE-LOGS/SN-DEC-019-R2-PAID-COURSE-WAIVER.md),
+approved 2 December 2026, which reconciles this sentence with the "purchases are disabled until R3" rule in §2 and with
+SN-ICA-001 D2. R2's exit criterion is therefore the free course; the paid course is R3's.*
 
 **Dependency:** payment provider onboarding should complete during this release so R3 is not blocked.
 

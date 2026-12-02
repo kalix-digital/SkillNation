@@ -175,7 +175,7 @@ dialog on an approved row. Guard: `canRevokeInstructor` — **admin only**; `mod
 | SN-REL-001 §4 criterion | Steps | Gate row it feeds | Known limit before the run |
 |---|---|---|---|
 | 1. A verified user can apply and receive a decision with a reason | A.1–A.13 | SN-QG-001 §3.1 functional | Nothing; the flows exist |
-| 2. An approved instructor publishes a free course **and a paid course** | B.1–B.12, C.4–C.7 | §3.1 functional | **The paid half cannot pass.** P10-3 D2 keeps every course free (price 0) until R3, and PRODUCT-ROADMAP §3 also defers pricing to R3. The free half is testable; the paid half is blocked by a recorded decision, not by a defect. **Once [SN-DEC-019](../10-PROJECT-CHANGE-AND-RELEASE-LOGS/SN-DEC-019-R2-PAID-COURSE-WAIVER.md) is signed the paid half is `N/A` (deferred to R3); until it is signed this row stays as written** |
+| 2. An approved instructor publishes a free course (**paid course deferred to R3**) | B.1–B.12, C.4–C.7 | §3.1 functional | **The paid half is `N/A` — [SN-DEC-019](../10-PROJECT-CHANGE-AND-RELEASE-LOGS/SN-DEC-019-R2-PAID-COURSE-WAIVER.md), approved 2 December 2026, defers it to R3** because P10-3 D2 keeps every course free until R3's order path exists. The free half is testable (B.1–B.12, C.4–C.7) and is what this criterion is scored on |
 | 3. An incomplete course cannot be submitted; blocking issues link to their fields | B.3, B.4 | §3.1 functional | Nothing |
 | 4. An instructor cannot access another instructor's courses, students or earnings | B.8, B.9, A.7, C.12 | §3.2 security (RLS suite) | **Earnings have nothing to access**: P10-7 closed as superseded, and F09's revenue stays with P11-3/P11-4 (`DEFERRED-R3`). The courses and students halves are testable; the earnings half is `N/A` until R3 |
 | 5. Structural edits to a published course trigger re-review | C.9, C.10 | §3.1 functional | Nothing; the hosted history is empty, so this run would produce its first rows |
@@ -218,7 +218,7 @@ Fill this in during the sitting. One row per step; `NOT RUN` is a value, not a b
 | Criterion | Verdict | Basis |
 |---|---|---|
 | 1. Apply and decide | NOT RUN | No step executed |
-| 2. Publish free and paid | NOT RUN | Paid half blocked by P10-3 D2 (R3); `N/A` once SN-DEC-019 is signed |
+| 2. Publish free and paid | NOT RUN | Free half testable; paid half `N/A` — deferred to R3 by SN-DEC-019 |
 | 3. Incomplete submission blocked | NOT RUN | No step executed |
 | 4. Instructor isolation | NOT RUN | Earnings half `N/A` until R3 |
 | 5. Structural edit re-review | NOT RUN | No step executed |
@@ -232,7 +232,7 @@ Fill this in during the sitting. One row per step; `NOT RUN` is a value, not a b
 students halves); the first hosted rows in `catalogue.course_moderation` and the first `course.rereview_requested` and
 `instructor.revoked` audits from a real browser; and §3.5's and §3.6's rows for these four surfaces.
 
-**It would not settle:** criterion 2's paid half (deferred to R3 by SN-DEC-019 once signed) or criterion 4's earnings half (R3); the 500-concurrent load row or any
+**It would not settle:** criterion 2's paid half (deferred to R3 by SN-DEC-019) or criterion 4's earnings half (R3); the 500-concurrent load row or any
 §3.4 figure (this sheet measures behaviour, not latency); the bundle inspection in §3.2; and no step here is a
 performance, accessibility-tool or CI measurement — an axe scan would have to be run and recorded on its own.
 
