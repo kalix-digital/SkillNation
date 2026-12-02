@@ -134,7 +134,8 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
 | SN-DOC-REG-001 | Document Register | 1.3 | Draft | Documentation Lead |
-| SN-DEC-REG-001 | Project Decision Register | 3.1 | Approved — 16 Nov 2026; SN-DEC-018 added 23 Nov 2026 | Product Owner |
+| SN-DEC-REG-001 | Project Decision Register | 3.2 | Approved — 16 Nov 2026; SN-DEC-018 added 23 Nov 2026; SN-DEC-019 recorded as pending 2 Dec 2026 | Product Owner |
+| SN-DEC-019 | Waive R2's paid-course criterion to R3 | 0.1 | Pending Approval — drafted 2 Dec 2026, awaiting the Product Owner's signature | Product Owner |
 | SN-CR-REG-001 | Change Request Register | 1.3 | Draft | Product Owner |
 | SN-REL-HIST-001 | Release History | 1.12 | Approved by the Product Owner, 20 Nov 2026 | Technical Lead |
 | SN-TD-REG-001 | Technical Debt Register | 1.1 | Draft | Technical Lead |

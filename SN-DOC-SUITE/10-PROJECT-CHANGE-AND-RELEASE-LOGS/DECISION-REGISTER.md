@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-DEC-REG-001 |
 | Title | Project Decision Register |
-| Version | 3.1 |
+| Version | 3.2 |
 | Status | Approved — 16 November 2026 |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
-| Date | 23 November 2026 |
+| Date | 2 December 2026 |
 | Approval | Project Sponsor (Kalix Digital Solutions) |
 | Related | SN-PDPR-001, SN-ADR-REG-001, SN-ASM-REG-001, SN-CR-REG-001 |
 
@@ -28,6 +28,11 @@ scheduled worker. All values remain binding; any change requires a change reques
 
 **Version 3.1 records SN-DEC-018 (23 November 2026):** the 500-concurrency latency target for SN-NFR-004, approved by the
 Product Owner rather than left as the gate's unquantified "latency within target". No approved value above changed.
+
+**Version 3.2 records SN-DEC-019 as drafted and pending (2 December 2026):** [SN-DEC-019](SN-DEC-019-R2-PAID-COURSE-WAIVER.md)
+proposes to waive Release 2's paid-course half of SN-REL-001 §4 criterion 2 to R3, because approved `SN-ICA-001` D2
+creates every instructor course `free` with `price_minor = 0` until there is an order path. **It is not approved:** no
+baseline value above changed, and the criterion stands as written until the Product Owner signs the decision paper.
 
 ---
 
@@ -186,6 +191,7 @@ These values are binding for all documentation and all releases unless changed b
 | SN-DEC-016 | Governance folders fixed as `SN-DOC-SUITE/01-…10-` | Approved | Sponsor |
 | SN-DEC-017 | No implementation before Gate G-11 | Approved | Sponsor |
 | SN-DEC-018 | 500-concurrency latency target for SN-NFR-004: no errors, server p95 ≤ 2 000 ms and client p95 ≤ 3 000 ms at 500 lesson reads in flight; the ≤ 300 ms target stays a single-read figure; the ratio to the single-read baseline is reported, not gated | Approved 23 Nov 2026 | Product Owner |
+| SN-DEC-019 | Release 2's paid-course half of SN-REL-001 §4 criterion 2 is deferred to R3 (the free half stays); SN-ICA-001 D2, the schema, the 25% commission and criteria 1 and 3–6 are unchanged; valid for R2 only and lapses when R3 begins | Pending Approval — drafted 2 Dec 2026, awaiting the Product Owner's signature; until then the criterion stands as written | Product Owner |
 
 ---
 
@@ -211,6 +217,7 @@ These tasks are tracked in the [Change Request Register](CHANGE-REQUEST-REGISTER
 | Approved (stakeholder Groups A–G) | 37 |
 | Approved (process decisions) | 8 |
 | Pending Approval (technical, non-stakeholder) | 0 |
+| Pending Approval (product scope, not a baseline value) | 1 — SN-DEC-019 |
 | Deferred (approved deferrals G3, G5, A5, E4) | 4 |
 | Rejected | 0 |
 

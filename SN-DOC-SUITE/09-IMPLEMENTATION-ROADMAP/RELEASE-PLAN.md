@@ -66,6 +66,9 @@ analytics scoped to ownership; CMS for static pages; instructor notifications.
 
 1. A verified user can apply and receive a decision with a reason.
 2. An approved instructor publishes a free course and a paid course (paid purchases remain disabled).
+   *The paid half is proposed for deferral to R3 — SN-DEC-019, pending the Product Owner's signature; while it is
+   unsigned this criterion stands as written and R2 cannot pass it, because SN-ICA-001 D2 creates every instructor
+   course `free` until an order path exists.*
 3. An incomplete course cannot be submitted; blocking issues link to their fields.
 4. An instructor cannot access another instructor's courses, students or earnings.
 5. Structural edits to a published course trigger re-review.

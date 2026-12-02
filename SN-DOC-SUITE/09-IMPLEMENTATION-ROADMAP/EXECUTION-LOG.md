@@ -3094,3 +3094,26 @@ instructor profiles and zero probe rows.
   It does not change any verdict: criterion 2's paid half stays blocked by P10-3 D2 (free until R3) and criterion 4's
   earnings half by P11-3/P11-4, both recorded rather than treated as defects. `RESUME-STATE.md` is untouched because the
   position and blockers do not change; no roadmap row moves.
+
+### 2026-12-02 — R2's paid-course criterion proposed for deferral to R3 (SN-DEC-019)
+
+- Commit: documentation only — no code, migration, test, database or configuration changed.
+- Change: new [SN-DEC-019](../10-PROJECT-CHANGE-AND-RELEASE-LOGS/SN-DEC-019-R2-PAID-COURSE-WAIVER.md) v0.1
+  `Pending Approval` answers the contradiction the R2 gate assessment left open: SN-REL-001 §4 criterion 2 asks for
+  a free *and a paid* course, while approved SN-ICA-001 D2 creates every instructor course `free` with
+  `price_minor = 0` until an order path exists. Four options are recorded — keep failing (A), waive the paid half
+  to R3 (B, recommended), expose pricing in R2 with purchases disabled (C, which needs a reversal of D2 and a
+  change request), or move the whole criterion to R3 (D, which discards the shipped free half) — with what each
+  requires and why B is recommended. Pointers, not rewrites, were added to SN-REL-001 §4 criterion 2, SN-PRD-001
+  §7.2 item 2 and SN-PRD-ROADMAP-001 §3's exit criteria; SN-DEC-REG-001 moved to v3.2 with the decision in §11,
+  the §1 note and the §13 pending count; SN-ACC-002's criterion 2 rows gained the `N/A` state that applies once the
+  paper is signed; and the document register (§2.10) carries the new file.
+- Verified: read from the suite rather than assumed — criterion 2 in `SN-DOC-SUITE/09-IMPLEMENTATION-ROADMAP/RELEASE-PLAN.md:68`,
+  `SN-DOC-SUITE/02-PRODUCT-AND-BUSINESS/PRD.md:342` and `SN-DOC-SUITE/02-PRODUCT-AND-BUSINESS/PRODUCT-ROADMAP.md:74`
+  (against §2's "purchases are disabled until R3" at line 54), and `SN-ICA-001` D2 at
+  `P10-3-INSTRUCTOR-AUTHORING-PLAN.md:162`. No command was run and none was needed: nothing executable changed, and
+  the decision is not approved.
+- Notes: **this is not an approval and does not change any verdict.** The Product Owner has not signed it, so the
+  criterion stands as written and R2's gate still cannot pass; the §5 expiry keeps the waiver inside R2 only, and it
+  cannot be renewed for R3 without a new decision. No baseline value in SN-DEC-REG-001 §3 moved, so no Sponsor
+  signature is needed. `RESUME-STATE.md` is untouched because the position and blockers do not change.
