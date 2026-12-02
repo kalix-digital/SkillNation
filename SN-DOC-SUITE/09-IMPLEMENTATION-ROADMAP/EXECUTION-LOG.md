@@ -3071,3 +3071,26 @@ instructor profiles and zero probe rows.
 - Notes: the P10-5 plan keeps its v0.9 `Delivered` status and its own evidence unchanged; only the
   forward-looking sentence is annotated. `RESUME-STATE.md` is untouched because the position and
   blockers do not change.
+
+### 2026-12-02 — R2 acceptance walkthrough run sheet drafted (SN-ACC-002)
+
+- Commit: documentation only — no code, migration, test, database or configuration changed.
+- Change: new [SN-ACC-002](../06-SECURITY-AND-QA/R2-ACCEPTANCE-WALKTHROUGH.md) v0.1 `Draft`, the R2 sibling of
+  SN-ACC-001, turns SN-REL-001 §4's six criteria into a script over four flows in dependency order — apply
+  (A.1–A.13, `/teach` → `/instructor/apply` → SN-API-040/041 → SN-API-102/103, with the revision, cooling and
+  self-decision rules), author (B.1–B.12, the six SN-API-043…048 routes, F12 readiness and the autosave contract),
+  moderate (C.1–C.12, `/admin/courses?lifecycle=submitted`, SN-API-104's reason rule and SN-BR-209 self-review,
+  publication by `canPublish` only, and the `reopen_course_review` structural edit that must still leave an entitled
+  learner able to open the lesson) and revoke (D.1–D.10, `canRevokeInstructor` admin-only, the unlisted-course count,
+  `entitlementsRetained: true` and the learner's `200`). It records the accounts the flows need (two applicants, because
+  a rejection starts the 30-day cooling period), the environment precondition (hosted ledger 36 = 36), the criterion and
+  gate mapping, an empty §8 run record and what the run would not settle. Added to the document register (§2.6).
+- Verified: the flows were read from the shipped source and suite rather than assumed — `instructor.submit_application`
+  /`resubmit_application`/`decide_application`/`revoke_instructor`/`queue_notice` and `catalogue.submit_course`/
+  `decide_course`/`reopen_course_review` in `supabase/migrations`, the endpoint set under `app/api/v1/instructor`
+  and `app/api/v1/admin`, and SN-TEST-080…091 for the R2 cases. No command was run and none was needed: nothing
+  executable changed, and no step in the sheet has been executed.
+- Notes: the run sheet is the honest replacement for the "not opened in a browser" caveat carried by every closed R2 row.
+  It does not change any verdict: criterion 2's paid half stays blocked by P10-3 D2 (free until R3) and criterion 4's
+  earnings half by P11-3/P11-4, both recorded rather than treated as defects. `RESUME-STATE.md` is untouched because the
+  position and blockers do not change; no roadmap row moves.
