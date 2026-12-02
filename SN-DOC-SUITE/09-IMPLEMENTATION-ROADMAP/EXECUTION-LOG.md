@@ -3057,3 +3057,17 @@ instructor profiles and zero probe rows.
   `SN-FS-CM-F30` to SN-FS-IM-F09; this entry closes the row. P10-7 never had a plan file, so none is
   marked `Delivered` — there is nothing to mark. R2's release gate itself is untouched; only the row
   is closed, and the revenue and ratings work remains owned by P11-3/P11-4 and P12.
+
+### 2026-12-01 — P10-5 plan handoff note refreshed after P10-6 and P10-7 closed
+
+- Commit: documentation only — no code, migration, test, database or configuration changed.
+- Change: the P10-5 plan's §10 closure evidence row (SN-CMS-001 v0.9) ended with
+  "**Next:** P10-6 and P10-7, both still `DEFERRED-R2`", which was true on 2026-11-30 but stale
+  once both steps closed. The note now keeps the sentence as the position at closure and records
+  what happened next: P10-6 was delivered on 2026-12-01 (`DONE`, `68463e0`) and P10-7 is `CLOSED`
+  as superseded by the delivered P10-2 analytics on 2026-12-01 (`05e5a99`).
+- Verified: no command was run and none was needed, because nothing executable changed; the
+  evidence is the two closure commits named above and the roadmap rows they moved.
+- Notes: the P10-5 plan keeps its v0.9 `Delivered` status and its own evidence unchanged; only the
+  forward-looking sentence is annotated. `RESUME-STATE.md` is untouched because the position and
+  blockers do not change.
