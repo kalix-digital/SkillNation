@@ -3035,3 +3035,25 @@ instructor profiles and zero probe rows.
   invent numbers the suite does not define, which the working contract forbids. If the Product Owner
   prefers a tidy R2 board, P10-7 can be closed as superseded by P10-2 with its remainder reassigned to
   P11 and P12; that is a separate instruction and is not done here.
+
+### 2026-12-01 — P10-7 closed as superseded by P10-2
+
+- Commit: documentation only — no code, migration, test, database or configuration changed.
+- Change: the roadmap's P10-7 row moves from `DEFERRED-R2` to `CLOSED`, superseded by P10-2, which
+  delivered the step's done-when — metrics scoped by ownership — in full. The row keeps the evidence
+  (`66b90f5` the ownership-scoped functions and their suite; `74c4c3b` the module, SN-API-051 and the
+  surfaces), records that F09's revenue stays with P11-3/P11-4 and its rating summary with the P12
+  reviews module, and notes that no R2 row remains open. `RESUME-STATE.md` takes the same position in
+  its `Updated` field, §2 and §3.
+- Verified: no command was run and none was needed, because nothing executable changed. The evidence
+  the closure rests on is the P10-2 verification already recorded in `RESUME-STATE.md` §3 and the
+  roadmap row: `instructor.my_analytics()` is `SECURITY DEFINER` behind `instructor.require_approved()`
+  and scopes every figure to owned courses, `GET /api/v1/instructor/analytics` (SN-API-051) exposes it
+  with `401`/`403`, `/instructor` renders the four tiles and the progress bar, and
+  `supabase/tests/instructor_dashboard.sql` proves the ownership scoping. No reviews table, rating
+  column, ledger, order or balance exists in `supabase/migrations`, which is why the remaining figures
+  stay with P11 and P12 instead of being invented here.
+- Notes: the earlier entry on this date corrected the row's authority from the non-existent
+  `SN-FS-CM-F30` to SN-FS-IM-F09; this entry closes the row. P10-7 never had a plan file, so none is
+  marked `Delivered` — there is nothing to mark. R2's release gate itself is untouched; only the row
+  is closed, and the revenue and ratings work remains owned by P11-3/P11-4 and P12.
