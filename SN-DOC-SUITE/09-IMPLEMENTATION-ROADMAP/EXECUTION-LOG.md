@@ -3215,3 +3215,32 @@ instructor profiles and zero probe rows.
   C.7, C.8, C.11, C.12. Criteria 1 and 2 stay `PARTIAL`, 4 and 5 `PARTIAL`; the paid half of 2 and the earnings
   half of 4 stay `N/A` (SN-DEC-019). Reinstating A1 needs a new application and a fresh approval, so the account
   is left revoked after the sitting — that is the state the run sheet now records.
+
+### 2026-12-03 — R2 acceptance walkthrough: A1 reinstatement attempt re-verified, not in effect
+
+- Commit: documentation only — no code, migration, test, database or configuration changed.
+- Change: SN-ACC-002 v0.5 adds D.11 to its run record and deviation D7. The reinstatement of the instructor A1
+  revoked in D.4 (`artifacts/reinstate-a1.sql`: the `instructor.instructor_profiles` row back to `approved`, and the
+  one course D.4 unlisted back to `published`) was re-verified from this workspace's cloud browser on the deployed
+  application (`https://skillnation-v1.vercel.app`), cache-busted with a query string and with A1's own session plus an
+  anonymous one. Observed: `GET /api/v1/instructor/applications/me` answers `200` with `state: "approved"`,
+  revision 2 and `decisionReason: "Approved after revision two."` — A.11's decision record is intact. The profile,
+  however, is still revoked: `/admin/instructors?state=all` shows the row as `isiaqmudathir5@gmail.com · instructor
+  revoked`; `GET /api/v1/instructor/courses` and a `POST` create (D.7's exact call) both answer `403
+  instructor_not_approved`; `/instructor/courses` still renders "You have not applied yet"; and the public side is
+  unchanged — `/courses` `200`, `/courses/r2-walkthrough-test-course-project-management-basics` `404`,
+  `/instructors/isiaq-bolakale` `404`. The application row and the profile row are different records, which is why
+  `/instructor` can still print "APPLICATION STATUS Approved" (deviation D5) while authoring is refused.
+- Verified: every observation came from the rendered page, the admin roster row or the HTTP response body in the same
+  checking pass. The two cookie jars were separate (`browser.newContext()` each), so the admin read and A1's read did
+  not overwrite each other; an earlier read was discarded because it had fallen into the admin jar and answered
+  `403 instructor_not_approved` for the wrong account. No screenshot files were committed (SN-ACC-001 §6 keeps them
+  outside the repository).
+- Notes: the correction is **not in effect** on the database the deployment reads. This shell has no `DATABASE_URL`,
+  so a batch that was never run and a batch run against another Supabase project cannot be told apart here — the
+  distinction is recorded as deviation D7 rather than resolved. Nothing in Flow D's record changes: D.4–D.10 still
+  hold as observed and criterion 6 stays `PASS`. Until the deployed row is `approved`, D.6 (learner access to an
+  unlisted course, which still passes), B.8/B.9 (foreign-course refusal), C.9 and the B.6/B.9/B.11/B.12 authoring
+  steps cannot be retried, A2 (`mudathirbolakale@gmail.com`) is still unverified so A.10 is still blocked, and no
+  `moderator` account exists so D.2, C.7 and C.8 stay blocked. The run sheet (SN-ACC-002) is now v0.5 and
+  SN-ACC-002 §8 records the attempt under D.11.
