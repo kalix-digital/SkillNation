@@ -3552,3 +3552,31 @@ instructor profiles and zero probe rows.
   refused — so a run costs one administrator publish that this workspace has no credential for. Asked
   rather than performed, because mutating the walkthrough course without a way back would damage the
   criterion-state evidence the sheet already rests on.
+
+### 2026-12-03 — R2 walkthrough C.9 run end to end: criterion 5 PASS, and the course restored
+
+- Commit: this commit (pushed to main)
+- Change: no code, migration, endpoint or surface — one data change on the walkthrough course, made
+  and then undone by the product's own endpoints, plus a second staff account the Product Owner
+  approved (`manager.r2@…`, `course_manager` only, `7cfe7b82-…`). SN-ACC-002's status line, §2.1
+  accounts table, §8 C.9 row, criterion 2 and 5 verdicts and the new deviations D14/D15 carry it.
+- Verified — C.9 (a structural edit to a published course triggers re-review), 12:33 UTC: as A1,
+  `POST /api/v1/instructor/courses/db7d58a4-…/chapters` with *Chapter 2: Re-review check* answered
+  **201** (chapter `de9ea221-…`). Read back: the course moved from `published` / `approved` to
+  **`submitted` / `pending`** with `submitted_at 2026-12-03 12:33:23.813`; `GET /courses` (200) no
+  longer contained the slug and `/courses/r2-walkthrough-…` answered **404**; the first
+  `course.rereview_requested` audit row appeared (0 → 1) and the reviewer account got its first notice
+  (0 → 1). The entitled learner L opened the lesson **throughout**: payload `200` before (12:33:23),
+  during the review (12:33:25) and after (12:47:24), and `catalogue.entitlements` was untouched.
+- Verified — the restore, which is C.10's second half: as M, `POST …/decision {decision:"approve"}`
+  answered **200** and left the course `approved` but **still unlisted** (approval does not publish); as
+  the Course Manager, `POST …/publish {action:"publish", reason:"…"}` answered **200** at 12:47:20, and
+  `/courses` listed the slug again with the detail at **200**. The database reads `published` /
+  `approved`, `submitted_at` null.
+- Notes: **criterion 5 is now `PASS`** — C.9 and C.10 are both observed end to end, and the run produced
+  the first hosted `course_moderation` row and `course.rereview_requested` audit row. Criterion 2 stays
+  `PARTIAL` on B.12's archive-offer and entitlement halves and the unrun C.8 alone. Two interruptions
+  are recorded as D15 rather than retried silently: the login rate limit (`429`, 9 minutes) stripped the
+  session from the first publish call (which then answered `403`), and publish needs
+  `{action, reason}` — `{action}` alone is `422 A reason is required.`. One new course was left on the
+  walkthrough course as data (chapter *Re-review check*, empty), which the sheet's C.9 step produced.
