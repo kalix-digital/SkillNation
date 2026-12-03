@@ -3444,3 +3444,31 @@ instructor profiles and zero probe rows.
   SN-CR-005's legal review, the restore drill, monitoring/alerts and rollback rehearsal remain, and
   the backup row is now a failure rather than a gap. Nothing here was observed in a browser; the
   evidence is the build, two inspected trees, the local database replay and three API reads.
+
+### 2026-12-03 — R3 opened: P11-1's plan, and R2's phase row corrected to `DONE`
+
+- Commit: this commit (pushed to main)
+- Change: no code, migration, endpoint or surface. The Product Owner asked to move to the next phase, so
+  R3 is opened at P11-1 with its plan only, and the R2 phase-map row was wrong rather than merely stale:
+  it read `DEFERRED-R2` while every P10 row was `DONE` or `CLOSED`. [SN-ORD-001](P11-1-ORDERS-CHECKOUT-PLAN.md)
+  v0.1 is new; `AI-EXECUTION-ROADMAP` §5's two phase rows and the P11-1 row, and `RESUME-STATE`'s
+  header, `Release in progress` cell, §2 and §3 carry the handoff.
+- Verified — read, not assumed, on 3 December 2026: `enrolment.enrol_course` refuses `access_type <> 'free'`
+  with `entitlement_required` / `42501` (`20261116140000_enrolment_progress.sql:50`), the verification gate
+  repeats it at `20261117130000_email_verification_gate.sql:113`, and the `enrolments_self_insert` policy
+  requires `source = 'free'` with `access_type <> 'paid'` — three layers, not one. `purchase` already
+  exists in both `enrolment.enrolment_source` and `enrolment.entitlement_source`. `admin.settings` is
+  seeded with the commission, settlement, minimum-withdrawal, refund and price-bound values and
+  `feature_payments false`. `package.json` lists `next`, `pg`, `react` and `react-dom` only, so the
+  provider adapter will be a `fetch` client; and no `orders`, ledger, withdrawal, receipt or history code
+  exists in `modules/`, `app/api` or `supabase/migrations`.
+- Notes: **R2 is not accepted and this entry does not move it.** Every R2 build row is closed (P10-1…P10-6
+  `DONE`, P10-7 `CLOSED`), while SN-ACC-002 is still a partial run — criteria 1, 2, 4 and 5 `PARTIAL`, with
+  C.7/C.8 and D.2 blocked on the absence of a `moderator` account and B.8's structural half and C.5/C.9
+  unrun — so only the phase-map row's *build* state moved. R3's own entry condition (`RELEASE-PLAN` §2: "R2
+  stable; provider onboarding complete") is unmet: Paystack onboarding is unfinished (no key confirmed on the
+  deployment, no webhook endpoint registered with the provider) and neither half is checkable from this shell.
+  The plan records that instead of restating it as satisfied, and orders its slices so the schema, refusals and
+  price authority land first with the provider behind a port. No surface was opened anywhere; there is no
+  browser here. The `d236be8` owner-remedy commit touched `QUALITY-GATES` only and left no log entry of its
+  own; this entry records it rather than retracting it.
