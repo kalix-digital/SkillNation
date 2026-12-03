@@ -3244,3 +3244,32 @@ instructor profiles and zero probe rows.
   steps cannot be retried, A2 (`mudathirbolakale@gmail.com`) is still unverified so A.10 is still blocked, and no
   `moderator` account exists so D.2, C.7 and C.8 stay blocked. The run sheet (SN-ACC-002) is now v0.5 and
   SN-ACC-002 §8 records the attempt under D.11.
+
+### 2026-12-03 — A1 reinstated: the correction applied to the hosted database and re-verified on the deployment
+
+- Commit: documentation only — no code, migration, test or configuration changed.
+- Change: SN-ACC-002 v0.6 records D.11 as `PASS` and closes deviation D7. `artifacts/reinstate-a1.sql` was
+  run against the hosted project (`acfeorsescznlduojrxb`) through the Management API with the credentials in
+  `.env.local` — `SUPABASE_ACCESS_TOKEN`, and the project ref derived from `NEXT_PUBLIC_SUPABASE_URL` — as one
+  `begin; … commit;` batch, because this shell still has no `DATABASE_URL`. Read back from the database rather than
+  from the script's own claim: `instructor.instructor_profiles` for `899fc455-b55c-4d56-bc69-78587264d9f6` now
+  reads `status = approved`, `approved_at 2026-12-02 14:03:13`, `revoked_at = null`, `revocation_reason = null`, and
+  `catalogue.courses` reads `db7d58a4-…` / `r2-walkthrough-test-course-project-management-basics` as
+  `lifecycle_state = published`, `moderation_state = approved`. The migration ledger is unchanged at **36 = 36**, which
+  is correct for a data correction — no version was added. Re-verified on the deployment: `/courses` `200`,
+  `/courses/r2-walkthrough-test-course-project-management-basics` `200`, `/instructors/isiaq-bolakale` `200`; the
+  course detail and the public profile both answered `404` in the 3 December sitting before the correction.
+- Verified: the read-backs above came from the same project the deployment reads, which the pre-apply check confirmed —
+  the ledger read **36** with the latest version `20261201090000`, and the profile read `revoked` and the course
+  `unpublished` exactly as the deployed application showed. The three public routes were then requested from this shell
+  against `https://skillnation-v1.vercel.app`. **Not run:** the signed-in authoring write (`POST
+  /api/v1/instructor/courses`) was not re-issued from A1's own session in this pass, so "A1 can author" is
+  database-and-public-route evidence, not a fresh write observation; no surface was re-opened in a browser; and no
+  screenshot file was committed (SN-ACC-001 §6 keeps them outside the repository).
+- Notes: deviation D7 was about reach, not about the correction being wrong — the batch had to run against the project
+  the deployment reads, and with the Management API token it did. Deviation D5 (a revoked instructor's status page
+  still printing "Approved") is unchanged by this correction and is not settled by it: `/instructor` reads the
+  decision record, not the profile row, and it will read the same way for any account whose profile and application
+  disagree. What Flow D left unrun can now be retried: B.6, B.9, B.11, B.12 and C.12, which needed A1 to hold an
+  approved profile. A.10, D.2, C.7 and C.8 stay blocked on people — no verified second applicant and no
+  `moderator` account. Nothing in this entry is a product change.
