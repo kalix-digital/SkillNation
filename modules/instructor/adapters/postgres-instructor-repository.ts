@@ -31,7 +31,7 @@ type ApplicationRow = {
 type SettingsRow = {
   expected_days: number;
   cooling_days: number;
-  last_rejected_at: Date | null;
+  last_decision_at: Date | null;
   now_ts: Date;
 };
 
@@ -53,8 +53,8 @@ type QueueRow = {
 const SETTINGS_SQL = `
   select instructor.setting_days('instructor.expected_response_days', 5) as expected_days,
          instructor.setting_days('instructor.reapply_cooling_days', 30) as cooling_days,
-         (select max(a.created_at) from instructor.applications a
-           where a.account_id = $1 and a.state = 'rejected') as last_rejected_at,
+         (select max(coalesce(a.decided_at, a.updated_at)) from instructor.applications a
+           where a.account_id = $1 and a.state = 'rejected') as last_decision_at,
          now() as now_ts
 `;
 
@@ -96,10 +96,14 @@ function toQueueApplication(row: QueueRow): QueueApplication {
   };
 }
 
-/** The instant the cooling period ends, or null when it is not running. */
+/**
+ * The instant the cooling period ends, or null when it is not running. The period starts at the
+ * decision (`decide_application` writes `decided_at`), not at the submission the row was created by;
+ * the SQL function reads the same column, so the refusal and the instant it reports agree.
+ */
 function coolingEnd(settings: SettingsRow): string | null {
-  if (!settings.last_rejected_at) return null;
-  const until = new Date(settings.last_rejected_at.getTime() + settings.cooling_days * DAY_MS);
+  if (!settings.last_decision_at) return null;
+  const until = new Date(settings.last_decision_at.getTime() + settings.cooling_days * DAY_MS);
   return until.getTime() > settings.now_ts.getTime() ? until.toISOString() : null;
 }
 

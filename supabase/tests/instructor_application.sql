@@ -166,9 +166,12 @@ select public.assert_raises(
   '42501',
   'a rejected applicant cannot reapply inside the cooling period');
 
+-- The period runs from the decision, so the decision instant is what ages it, not the submission.
 reset role;
-update instructor.applications set created_at = now() - interval '31 days'
-where account_id = '00000000-0000-0000-0000-00000000000b' and state = 'rejected';
+update instructor.applications
+   set created_at = now() - interval '31 days',
+       decided_at = now() - interval '31 days'
+ where account_id = '00000000-0000-0000-0000-00000000000b' and state = 'rejected';
 
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
@@ -178,6 +181,50 @@ select public.assert_true(
     '{"expertise": ["Design"], "biography": "A biography that is long enough to satisfy the eighty character minimum for the field.", "portfolioLinks": [], "identityReference": "ID-0007"}'::jsonb
   )).revision) = 2,
   'after the cooling period the reapplication increments the revision');
+
+-- ---------------------------------------------------------------- the decision starts the period
+-- Two rows with the submission and the decision crossed. The period follows `decided_at`, so a
+-- submission older than 30 days does not end it (it used to, which is what SN-ACC-002 A.10 observed:
+-- 2 January 2027 reported from a 3 December submission while the decision came 67 seconds later), and
+-- a submission inside 30 days does not start it.
+reset role;
+
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-00000000001b', 'late-decision@example.test'),
+  ('00000000-0000-0000-0000-00000000001c', 'early-submission@example.test');
+
+update identity.accounts set email_verified_at = now()
+where id in (
+  '00000000-0000-0000-0000-00000000001b',
+  '00000000-0000-0000-0000-00000000001c'
+);
+
+insert into instructor.applications
+  (account_id, revision, payload, state, decision_reason, created_at, decided_at)
+values
+  ('00000000-0000-0000-0000-00000000001b', 1,
+   '{"expertise": ["Design"], "biography": "First attempt biography that is long enough to satisfy the eighty character minimum.", "portfolioLinks": [], "identityReference": "ID-0011"}'::jsonb,
+   'rejected', 'Not enough evidence of teaching.', now() - interval '41 days', now() - interval '5 days'),
+  ('00000000-0000-0000-0000-00000000001c', 1,
+   '{"expertise": ["Design"], "biography": "First attempt biography that is long enough to satisfy the eighty character minimum.", "portfolioLinks": [], "identityReference": "ID-0012"}'::jsonb,
+   'rejected', 'Not enough evidence of teaching.', now() - interval '2 days', now() - interval '31 days');
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000001b';
+
+select public.assert_raises(
+  $sql$select instructor.submit_application(
+    '{"expertise": ["Design"], "biography": "A biography that is long enough to satisfy the eighty character minimum for the field.", "portfolioLinks": [], "identityReference": "ID-0011"}'::jsonb)$sql$,
+  '42501',
+  'a 41-day-old submission does not end cooling when the decision is five days old');
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000001c';
+
+select public.assert_true(
+  (select (instructor.submit_application(
+    '{"expertise": ["Design"], "biography": "A biography that is long enough to satisfy the eighty character minimum for the field.", "portfolioLinks": [], "identityReference": "ID-0012"}'::jsonb
+  )).revision) = 2,
+  'a 31-day-old decision ends cooling even when the submission is two days old');
 
 -- ---------------------------------------------------------------- decisions (F05)
 reset role;

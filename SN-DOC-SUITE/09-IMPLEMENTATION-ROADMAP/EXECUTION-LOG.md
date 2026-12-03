@@ -3350,3 +3350,34 @@ instructor profiles and zero probe rows.
   the tester's convenience. Criterion 2's basis now cites B.1 and criterion 1's cites A.10; both stay
   `PARTIAL`, because A.6, A.12, C.5 and C.7–C.9 remain unrun and the paid half is still deferred by
   SN-DEC-019. Nothing in this entry is a product change.
+
+### 2026-12-03 — The cooling period now starts at the decision, not the submission
+
+- Commit: code, a migration and a SQL suite case; no endpoint, surface or configuration changed.
+- Change: `instructor.submit_application` read `max(created_at)` over the account's `rejected` rows, so
+  the cooling period — and the instant the refusal reports — ran from the day the applicant applied
+  rather than from the day their application was decided. SN-ACC-002 A.10 observed it on 3 December 2026
+  (deviation D13): the refusal reported `2027-01-02T09:46:00.111Z`, the submission's `created_at` plus
+  30 days, 67 seconds before the decision's instant. Migration
+  `20261203100000_cooling_period_from_decision.sql` replaces the function with the same rule read from
+  `max(coalesce(decided_at, updated_at))`: `instructor.decide_application` writes `decided_at`
+  (20261123120000), and a row decided before that column existed falls back to `updated_at`, which the
+  decision itself touched. Nothing else in the function moves — the setting, the 30 days, the
+  `42501 cooling_period` exception, the revision numbering and the notice payload (`coolingDays` is a
+  length, not an instant). The adapter's `SETTINGS_SQL` is what computes the instant the API and the
+  surface report, so it carries the same correction and its field is renamed `last_decision_at`
+  (`modules/instructor/adapters/postgres-instructor-repository.ts`, `coolingEnd`).
+- Verified: `npm run db:verify` **exit 0** over **37 migrations** and eleven suites, run with pgserver in
+  `/tmp/pgvenv` and `SN_PGDATA=/tmp/pgdata-cooling` after `npm ci`. The suite gains a crossed-instants
+  section in `supabase/tests/instructor_application.sql`: a row submitted 41 days ago and decided 5 days
+  ago is **refused** `42501` ("a 41-day-old submission does not end cooling when the decision is five
+  days old"), and a row submitted 2 days ago and decided 31 days ago is **allowed** at revision 2. The
+  first case fails against the old function, so it pins the change rather than describing it. The
+  existing "after the cooling period" case now ages `decided_at` alongside `created_at`, since the
+  decision is what the period follows. `npx tsc --noEmit` **exit 0** and `npx vitest run` **exit 0** at
+  the same suite total — no unit test changed, because the adapter is mocked at the use-case boundary.
+- Notes: **not applied to the hosted database and not deployed.** The hosted ledger was read at 36 before
+  this change, so the deployed application still reports the submission instant until the migration is
+  applied and a build is shipped; applying a production migration is the repository owner's instruction
+  (`AGENTS.md`), so SN-ACC-002 D13 stays open on the deployment until then. Nothing here was observed in
+  a browser: the evidence is the local harness, the typecheck and the unit suite.
