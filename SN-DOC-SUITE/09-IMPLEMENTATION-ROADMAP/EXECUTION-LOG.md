@@ -3410,3 +3410,37 @@ instructor profiles and zero probe rows.
   first probe answered `422 validation_failed` on `biography`/`identityReference` because it sent
   `headline`/`bio`; the valid payload produced the refusal. **SN-ACC-002 D13 is closed** and criterion 1
   stays `PARTIAL` for A.6, A.12 and the admin-instead-of-moderator deviation D10, not for the instant.
+
+### 2026-12-03 — Three R1 gate rows measured: the client bundle, the migration rehearsal and the backup record
+
+- Change: no code, migration or endpoint. SN-QG-001's §3.2 client-bundle row and two §3.6 rows were
+  measured, and the documents that name the open rows (SN-QG-001, SN-REL-HIST-001, RESUME-STATE,
+  AI-EXECUTION-ROADMAP and the register) were updated.
+- Verified — §3.2, no secrets in the client bundle (**PASS**): `npm run build` **exit 0** (plain
+  `npm ci` was not needed; `node_modules` was already complete at 340 entries). A scanner walked
+  **119** files / **975 436** bytes under `.next/static` and `public` for nine patterns — JWT-shaped
+  tokens, `sb_secret_`/`sb_publishable_`, `sbp_`, `re_`, `sk-`, `AKIA…`, a private-key block, a
+  server-only variable name and the `service_role` literal — and found **zero hits**, **zero**
+  JWT-shaped tokens (so nothing to decode) and **zero** `NEXT_PUBLIC_…` names. A clean result was not
+  trusted on its own: a `--self-test` proved all nine matchers fire on a synthetic sample, and the
+  boundary they rest on is visible in the same build — **10** server chunks in `.next/server` name
+  `SUPABASE_SERVICE_ROLE_KEY`. Scope: a local production build of HEAD, not the deployed chunks, and
+  a pattern inspection rather than an entropy scan. The first attempt was wrong twice and is recorded
+  rather than hidden: its controls read `false` because the server check searched `service_role`
+  (lowercase) against a build that names the variable in upper case.
+- Verified — §3.6, migrations applied cleanly (**CONDITIONAL**): `SN_PGDATA=/tmp/pgdata-r1` and
+  `/tmp/pgvenv/bin/python supabase/tests/verify_local.py` **exit 0** over **37 migrations** and
+  **eleven SQL suites** from an empty cluster, including
+  `20261203100000_cooling_period_from_decision.sql`. That is a from-empty replay, which is what a
+  staging rehearsal is for, but it is not a *copy of staging* — the project has no staging project, and
+  the migrations were applied to the hosted database directly.
+- Measured — §3.6, backup within 24 hours (**FAIL**): the Management API's backup record for the
+  hosted project answers `backups: []`, `physical_backup_data: {}`, `pitr_enabled: false`
+  (`walg_enabled: true`, region `eu-west-1`; `GET /database/backups/pitr` answers `404`), so **no
+  completed backup exists to verify** and the restore drill has no restore point to start from. The row
+  is not "unevidenced" any more: it is a measured absence, and it is the gate's most concrete
+  blocker. Nothing here could create a backup; that is the owner's action on the hosted project.
+- Notes: the overall §3.8 verdict is unchanged and still **not passed** — SN-RTM-001's re-check,
+  SN-CR-005's legal review, the restore drill, monitoring/alerts and rollback rehearsal remain, and
+  the backup row is now a failure rather than a gap. Nothing here was observed in a browser; the
+  evidence is the build, two inspected trees, the local database replay and three API reads.

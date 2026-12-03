@@ -90,7 +90,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-SEC-003 | Access Control Model | 1.0 | Draft | Technical Lead |
 | SN-TP-001 | Test Plan | 1.0 | Draft | QA Lead |
 | SN-TC-001 | Test Case Catalogue | 1.1 | Draft — SN-TEST-171 expected result follows SN-NFR-004 | QA Lead |
-| SN-QG-001 | Quality Gates | 1.23 | Approved by the Product Owner, 20 Nov 2026 — §3.8 verdict still not passed; §3.4's 500-concurrency row `PASS` on the target approved 23 Nov 2026 | QA Lead |
+| SN-QG-001 | Quality Gates | 1.24 | Approved by the Product Owner, 20 Nov 2026 — §3.8 verdict still not passed; §3.4's 500-concurrency row `PASS` on the target approved 23 Nov 2026; §3.2's bundle inspection `PASS` 3 Dec 2026, the migration rehearsal `CONDITIONAL`, and the backup row `FAIL` because the hosted project records no backup | QA Lead |
 | SN-A11Y-001 | Accessibility, Responsive and Performance Evidence | 0.10 | Complete — human audit approved; §3.4 row wording synced to SN-QG-001 1.23, 23 Nov 2026 | Technical Lead |
 | SN-A11Y-002 | P8-6 Browser Pass Checklist | 1.4 | Complete — human audit approved | Technical Lead |
 | SN-ACC-001 | R1 Acceptance Walkthrough Run Sheet | 0.10 | Complete — every criterion `PASS` or recorded `N/A` (C1 in one session, C1.5/1.6/1.11, C2.1–2.5, C4 after its defect was fixed and re-observed, C6.1–6.6, axe scan, C7 `PASS` at payload p95 127.5 ms against 300 ms), 20 Nov 2026 | Technical Lead |
