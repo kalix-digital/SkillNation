@@ -3181,3 +3181,37 @@ instructor profiles and zero probe rows.
   2 moves to `PARTIAL` (free half observed), criterion 3 to `PASS`, criteria 5 to `PARTIAL`; criteria 1 stays
   `PARTIAL`, 4 `PARTIAL`, 6 `NOT RUN`. The paid half of criterion 2 and the earnings half of criterion 4 stay
   `N/A` (SN-DEC-019). The run sheet (SN-ACC-002) is now v0.3.
+
+### 2026-12-03 — R2 acceptance walkthrough: Flow D (revocation), in Freebuff's cloud browser
+
+- Commit: documentation only — no code, migration, test, database or configuration changed.
+- Change: SN-ACC-002 v0.4 records Flow D against the deployed application
+  (`https://skillnation-v1.vercel.app`), driven from this workspace's cloud browser rather than a local one. The
+  sitting used four cookie jars at once (`browser.newContext()`), so admin R `kalix581@me.mail.co`, applicant A1
+  `isiaqmudathir5@gmail.com` and learner L `mudathirbolakale@gmail.com` were signed in simultaneously and the
+  login rate limit that ended the 2 December sitting (deviation D3) never recurred. L enrolled in A1's published
+  course **before** D.4, which is what D.6 needs. Observed: D.1 (the approved row carries a **Revoke** button and
+  the dialog's copy), D.3 (a 9-character reason keeps **Revoke access** disabled at "9/1000 · at least 10", and the
+  endpoint itself answers `422 validation_failed` with `fields.reason`), D.4 (revoked with a reason; redirect
+  `?ok=1%20course(s)%20unlisted`; the applicant read now says `instructorStatus: "revoked"`; audit
+  `instructor.revoked` records `{status:"approved",coursesUnlisted:0}` → `{reason, status:"revoked",reviewerId,
+  coursesUnlisted:1, entitlementsRetained:true}`), D.5 (listing `200` without the course, course `404`, profile
+  `404`), D.6 (L still opens the unlisted lesson, `200`, and `/dashboard` still lists the course), D.7
+  (`403 instructor_not_approved` on the authoring write), D.8 (`403 instructor_revoked`), D.9 (`409
+  invalid_state` on a second revocation; the pending half is `N/A`), D.10 (no action on the revoked row, no
+  un-revoke route).
+- Verified: every recorded observation came from the rendered page, the redirect notice or the HTTP response body in
+  the same sitting; D.3's refusal was re-checked by reading the profile back afterwards (still `approved` before
+  D.4), so the guard is shown to be non-destructive rather than assumed. No screenshot files were committed
+  (SN-ACC-001 §6 keeps them outside the repository); the captures are the page text, the notice and the response
+  bodies quoted in §8.
+- Notes: criterion 6 moves from `NOT RUN` to `PASS` — revocation unlisted the course while leaving L's access
+  intact, which is the first time either half has been observed. Two new deviations are recorded: **D5**, a revoked
+  instructor's `/instructor` still reports "APPLICATION STATUS Approved" and links to a public profile that now
+  answers `404`, while the API correctly refuses authoring (a display defect, not an authorisation hole); and **D6**,
+  no `moderator` account exists, so D.1's reviewer half and D.2 are blocked, with C.7 and C.8. D.8's answer
+  ("A revoked instructor cannot reapply. Contact support.") is evidence for P10-1's open D6 question rather than a
+  verdict on it. Still unrun: A.10 (needs a verified second applicant), A.12, B.1, B.6, B.9, B.11, B.12, C.5,
+  C.7, C.8, C.11, C.12. Criteria 1 and 2 stay `PARTIAL`, 4 and 5 `PARTIAL`; the paid half of 2 and the earnings
+  half of 4 stay `N/A` (SN-DEC-019). Reinstating A1 needs a new application and a fresh approval, so the account
+  is left revoked after the sitting — that is the state the run sheet now records.

@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-ACC-002 |
 | Title | R2 Acceptance Walkthrough Run Sheet |
-| Version | 0.3 |
-| Status | Partial run — Flow A substantially complete; Flow B substantially complete (B.2–B.5, B.7, B.8, B.10 observed; B.1, B.6, B.9, B.11, B.12 not run); Flow C substantially complete (C.1–C.4, C.9 structural-edit note, C.10, C.12 observed; C.5–C.8, C.11 not run); Flow D not reached |
+| Version | 0.4 |
+| Status | Partial run — Flow A substantially complete; Flow B substantially complete (B.2–B.5, B.7, B.8, B.10 observed; B.1, B.6, B.9, B.11, B.12 not run); Flow C substantially complete (C.1–C.4, C.9 structural-edit note, C.10 observed; C.5–C.8, C.11, C.12 not run); **Flow D run 3 December 2026** — D.1 (admin half), D.3–D.10 PASS, D.2 blocked (no moderator account) |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 2 December 2026 |
+| Date | 2–3 December 2026 |
 | Related | SN-REL-001 §4, SN-QG-001 §3.1–§3.7, SN-IAP-001, SN-ICA-001, SN-IAD-001, SN-CMS-001, SN-TC-001, SN-ACC-001 |
 
 ---
@@ -231,7 +231,16 @@ Fill this in during the sitting. One row per step; `NOT RUN` is a value, not a b
 | C.10 | 2026-12-02 | Metadata-only edit (subtitle) on the approved/submitted course persisted after reload; state stayed Submitted/Approved and the single "Approve" review-history entry was unchanged | before/after + reload | PASS |
 | C.11 | | | | NOT RUN — deciding a draft or an already-decided course was not exercised |
 | C.12 | | | | NOT RUN — learner/anon decision-endpoint calls were not re-exercised in this sitting (A.13 covers the anonymous case) |
-| D.1–D.10 | | | | NOT RUN — Flow D not reached; A1's course is now Published, so revocation can still be exercised in a later sitting |
+| D.1 | 2026-12-03 | As admin, `/admin/instructors?state=approved` shows A1's row (age 17h, `instructor`, approved, Approved, rev 2) with a **Revoke** button. The dialog reads "Revoke instructor access — Isiaq Bolakale's published courses leave the catalogue. Learners who already hold access keep it, and the instructor cannot apply again." | row and dialog text from the page | PASS (admin half only) |
+| D.2 | | | | NOT RUN — no `moderator` or `course_manager` account exists in this project, so the reviewer's refusal could not be exercised (deviation D6) |
+| D.3 | 2026-12-03 | A 9-character reason in the dialog keeps **Revoke access** disabled with "9/1000 characters · at least 10" and "Give a reason between 10 and 1,000 characters."; the same 9 characters posted straight to the endpoint answer `422 validation_failed` with `fields.reason` and leave the profile `approved` | dialog text; response body | PASS |
+| D.4 | 2026-12-03 | Revoked with "Revoked during the R2 acceptance walkthrough on 3 December 2026." → redirect to `/admin/instructors?ok=1%20course(s)%20unlisted`; the approved read now carries `instructorStatus: "revoked"`; the audit row `instructor.revoked` by `kalix581@me.mail.co` records `{status:"approved",coursesUnlisted:0}` → `{reason, status:"revoked", reviewerId, coursesUnlisted:1, entitlementsRetained:true}` | notice, API read and the audit row text | PASS |
+| D.5 | 2026-12-03 | Anonymous: `/courses` answers `200` and no longer lists the course; `/courses/r2-walkthrough-test-course-project-management-basics` answers `404`; `/instructors/isiaq-bolakale` answers `404` | three status codes | PASS |
+| D.6 | 2026-12-03 | L, enrolled before D.4, opens `/learn/db7d58a4…/38dba6ef…` → `200` with the lesson body ("Lesson 1: Scope … Scope is the boundary of what a project will and will not deliver"); `/dashboard` still lists the course at 0 of 1 lessons | status and page text | PASS |
+| D.7 | 2026-12-03 | A1's authoring write `POST /api/v1/instructor/courses` answers `403 instructor_not_approved` ("Instructor access is not active for this account."). The UI half does **not** show a refusal: `/instructor` and `/instructor/courses` both render the status page as if still approved (deviation D5) | response body | PASS (API); UI half recorded under D5 |
+| D.8 | 2026-12-03 | A1's new application with a complete payload answers `403 instructor_revoked` — "A revoked instructor cannot reapply. Contact support." | response body | PASS (recorded as evidence for P10-1 D6, not a verdict on it) |
+| D.9 | 2026-12-03 | A second revocation answers `409 invalid_state` — "That instructor is not currently approved." The pending-profile half is `N/A`: no application was in the Submitted state when Flow D began | response bodies | PASS (second half); pending half N/A |
+| D.10 | 2026-12-03 | `/admin/instructors?state=all` lists the row as `instructor` / `revoked` with **no action button**, and the API exposes no un-revoke route; reinstatement is by re-approval only, which D.8 shows the account itself cannot start | console text | PASS |
 
 **Deviations** (text that differs, a status the sheet did not expect, a step made impossible):
 
@@ -239,6 +248,8 @@ Fill this in during the sitting. One row per step; `NOT RUN` is a value, not a b
 - **D2 — C.3 (approve with a reason) was accepted, not refused.** The sheet expects `validation_failed` / `detail: reason` when an approver supplies a reason. On 2 Dec 2026 the reviewer entered "Approved after revision two." together with decision `approve` and the API recorded it (`decisionReason: "Approved after revision two."`). The UI did not block it and the request succeeded. Either the reason is optional on approval in this build or the guard is absent — the observed behaviour is that an approval can carry a reason. Recorded rather than smoothed over.
 - **D3 — login rate limit (429) ended the sitting.** After A.11 the login endpoint returned `429` on every further attempt, so Flows B, C and D and A.10/A.12 could not be run. The run stopped at 2 Dec 2026 with Flow A substantially complete. Re-running requires a fresh rate-limit window (or a non-rate-limited session).
 - **D4 — A.6 (409 `application_open`) not reachable through the UI.** An account with an open application is offered "Update your application" / "Resubmit application" rather than a second submission, so the 409 guard could not be triggered from the browser. It may still hold at the API under a concurrent double-POST, which was not attempted.
+- **D5 — a revoked instructor's status page still reports "Approved".** After D.4 the database and the audit row both say `revoked`, and D.7's API refuses authoring, but `/instructor` and `/instructor/courses` render "APPLICATION STATUS Approved · Submitted 2 December 2026 · Revision 2 · Decided 2 December 2026 · Approved after revision two" with a **View your public profile** link whose target (`/instructors/isiaq-bolakale`) answers `404` (D.5). The authoring half of D.7 therefore passes at the API and is silent in the UI: a revoked instructor sees no refusal, only a dead link and a stale status. Recorded rather than smoothed over; it is a display defect, not an authorisation hole (the write policies refuse).
+- **D6 — no moderator account exists, so the reviewer halves are blocked.** D.1's second half (the same row offering no dialog as M) and D.2 (`403 forbidden` when a reviewer calls revoke) both need a `moderator` or `course_manager` account in `identity.role_assignments`, and the project has none. C.7 and C.8 are blocked for the same reason. Creating a staff role is the Product Owner's instruction (SN-ACC-001 §2 rule 5), not the tester's convenience.
 
 **Criterion verdicts:**
 
@@ -249,7 +260,7 @@ Fill this in during the sitting. One row per step; `NOT RUN` is a value, not a b
 | 3. Incomplete submission blocked | PASS | B.3 (checklist) and B.4 (disabled submit + 4 failing items) observed; submit refused until the checklist is green |
 | 4. Instructor isolation | PARTIAL | A.7 (queue read) PASS; B.8/B.9 and C.12 not exercised in this sitting; earnings half `N/A` until R3 |
 | 5. Structural edit re-review | PARTIAL | B.8 observed the under-review structural edit acceptance and the "judged by that review" banner; the full re-review round trip (C.9/C.10) was not exercised end-to-end |
-| 6. Revocation unlists, access kept | NOT RUN | Flow D not reached; A1's course is now Published, so revocation can still be exercised in a later sitting |
+| 6. Revocation unlists, access kept | PASS | D.4 revoked A1 and recorded `coursesUnlisted: 1` with `entitlementsRetained: true`; D.5 shows the listing without the course and both public routes at `404`; D.6 shows L, enrolled beforehand, still opening the unlisted lesson with `200` and the course still on `/dashboard`. First half from D.4/D.5, second half from D.6. D.2 (the reviewer's refusal) is blocked by D6 |
 
 ---
 
