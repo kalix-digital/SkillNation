@@ -3273,3 +3273,42 @@ instructor profiles and zero probe rows.
   disagree. What Flow D left unrun can now be retried: B.6, B.9, B.11, B.12 and C.12, which needed A1 to hold an
   approved profile. A.10, D.2, C.7 and C.8 stay blocked on people — no verified second applicant and no
   `moderator` account. Nothing in this entry is a product change.
+
+### 2026-12-03 — Flow B and C completed: the authoring steps A1's revocation had blocked
+
+- Commit: documentation only — no code, migration, test or configuration changed.
+- Change: SN-ACC-002 v0.7 fills the five `NOT RUN` rows that needed an approved instructor.
+  **B.6** ran on a new draft course `0b50dbf8-5998-4f52-8690-b0d02ef89055`
+  (`r2-authoring-exercise-curriculum-order`), created through `SN-API-043` from A1's session because the
+  published course's curriculum is frozen (`SN-FS-CM §6`) and adding chapters to it would have re-requested
+  review, unlisted it and undone D.11 — deviation D8. Through the editor's own forms: "Chapter 1: Getting
+  started", "Chapter 2: Going further", then ↓ on the first, so after a reload the page reads *Chapter 2: Going
+  further* above *Chapter 1: Getting started*; three text lessons added ("Lesson 1: Milestones", "Lesson 2: Risks"
+  in chapter 2, "Lesson 1: Scope" in chapter 1) so the header reads *2 chapters · 3 lessons*; the milestones body
+  edited and the `aria-live` indicator went **Saving…** → **All changes saved**, with the database then reading the
+  new 227-character text and a later `updated_at` than the other two lessons. **B.9** — as A1, `PATCH
+  /api/v1/instructor/courses/c5192298-f1aa-492c-9a76-9e61a56bff25` (platform-owned *Practical Project
+  Management*, `owner_account_id` null) answers `404 {"code":"not_found"}` rather than a zero-row `ok`. **B.11** —
+  the owner reads the history through `course_moderation_owner_read`: the editor shows "Review history · Approve ·
+  2 Dec 2026", and rolled-back probes read the row (`approve`, reviewer `91906482-…`, no reason, 16:26:51) as
+  `authenticated` with A1's subject, and 0 rows for another instructor (`91006482-…`), a learner and `anon`.
+  **B.12** — the published course's subtitle was changed through the metadata form (**All changes saved**,
+  survived a reload), the course stayed `published`/`approved` with `submitted_at` null and audit `course.updated`
+  09:19:26, so metadata does not re-request review; the subtitle was then restored. `DELETE
+  /api/v1/instructor/courses/{id}` answers `405` (no delete route) and the instructor editor offers no delete or
+  archive control. **C.12** — `POST /api/v1/admin/courses/{id}/decision` answers `403 forbidden` "Staff access
+  only." for both an anonymous context and L's signed-in session, so no `401` was observed (deviation D9).
+- Verified: every observation is the rendered page, the `aria-live` text, the HTTP status and body, or a read-back
+  from the hosted database; the database state was read through the Management API after the browser steps — the R2
+  test course is `published`/`approved` with its subtitle restored, the exercise course is a `draft` with the two
+  reordered chapters and three lessons, and the audit rows are `course.created` 09:03:51 and `course.updated`
+  09:17:36/09:19:26. The B.11 probes ran in rolled-back transactions as `authenticated` with each subject and as
+  `anon`, so no role or policy was changed. C.12's two refusals came from separate browser contexts, so L's
+  session did not inherit A1's. **Not run:** B.1 (needs A2 verified, and A2's mailbox is not available), B.8's
+  foreign-editor half was not re-opened this sitting, the entitlement half of B.12 (this database has no
+  `catalogue.entitlements` relation), and no screenshot file was committed (SN-ACC-001 §6 keeps them outside the
+  repository).
+- Notes: Flow B is now complete except B.1; Flow C except C.5 and C.7–C.8, both blocked on people — no
+  `moderator`/`course_manager` account exists, and creating a staff role is the Product Owner's instruction. The
+  exercise course (`0b50dbf8-…`, draft) is left in the database as the test artefact for any later authoring
+  retry; deleting it is not a step the suite defines. Nothing in this entry is a product change.
