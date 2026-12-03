@@ -3376,8 +3376,37 @@ instructor profiles and zero probe rows.
   existing "after the cooling period" case now ages `decided_at` alongside `created_at`, since the
   decision is what the period follows. `npx tsc --noEmit` **exit 0** and `npx vitest run` **exit 0** at
   the same suite total — no unit test changed, because the adapter is mocked at the use-case boundary.
-- Notes: **not applied to the hosted database and not deployed.** The hosted ledger was read at 36 before
-  this change, so the deployed application still reports the submission instant until the migration is
-  applied and a build is shipped; applying a production migration is the repository owner's instruction
-  (`AGENTS.md`), so SN-ACC-002 D13 stays open on the deployment until then. Nothing here was observed in
-  a browser: the evidence is the local harness, the typecheck and the unit suite.
+- Notes: **not applied to the hosted database and not deployed at that point.** The hosted ledger was read
+  at 36 before this change, and applying a production migration is the repository owner's instruction
+  (`AGENTS.md`). The owner gave that instruction the same day; the application and the deployment re-check
+  are the next entry. Nothing in this entry was observed in a browser: the evidence is the local harness,
+  the typecheck and the unit suite.
+
+### 2026-12-03 — The cooling-period migration is applied, and the deployment reports the decision instant
+
+- Change: none to the repository. The migration written in the previous entry was applied to the hosted
+  project at the owner's instruction, and A.10 was re-checked on the deployment. No code, endpoint, surface,
+  configuration or test moved, so nothing new is claimed as built.
+- Applied: `20261203100000_cooling_period_from_decision.sql` ran against project `acfeorsescznlduojrxb`
+  through the Management API with the credentials in `.env.local` (this shell still has no `DATABASE_URL`)
+  as one `begin; … commit;` batch with its `schema_migrations` row, exactly as the earlier migration helpers
+  do. Read back from the database rather than from the script's own claim:
+  `supabase_migrations.schema_migrations` is **37** rows, this version present, `max(version)`
+  `20261203100000`; `pg_get_functiondef(instructor.submit_application)` matches
+  `coalesce(decided_at, updated_at)`; A2's rejected row is unchanged (`created_at`
+  `2026-12-03 09:46:00.111267+00`, `decided_at` `09:47:07.486531+00`, `state = rejected`).
+- Re-checked on the deployment (`https://skillnation-v1.vercel.app`): A2 signed in in a private browser
+  context, so the session did not inherit another account's role. `/instructor` read **Not approved**, the
+  reviewer note, decided 3 December 2026 and "You can apply again after 2 January 2027";
+  `/instructor/apply` read "You cannot apply yet"; and a valid re-apply `POST
+  /api/v1/instructor/applications` answered `403 cooling_period` with
+  `fields.reapplyAfter: 2027-01-02T09:47:07.486Z`. That is the decision's `decided_at` plus 30 days,
+  67 seconds after the submission instant the same call reported before the migration. `/api/v1/instructor/
+  settings` is not a route (`404`), so the instant is read from the refusal body.
+- Notes: the deployment's refusal carries an instant the database function's `cooling_period` error does not,
+  so that instant comes from the adapter's `SETTINGS_SQL`; the deployment therefore already serves the
+  correction committed in the previous entry, and no build was shipped for this result. The two surfaces
+  still name only a date ("2 January 2027"), so the shift is measurable in the response body alone. The
+  first probe answered `422 validation_failed` on `biography`/`identityReference` because it sent
+  `headline`/`bio`; the valid payload produced the refusal. **SN-ACC-002 D13 is closed** and criterion 1
+  stays `PARTIAL` for A.6, A.12 and the admin-instead-of-moderator deviation D10, not for the instant.
