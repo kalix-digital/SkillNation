@@ -3502,3 +3502,29 @@ instructor profiles and zero probe rows.
   the repository, a document or this log; the owner rotates it through the Auth admin endpoint before a
   sitting. Creating a staff role is the Product Owner's instruction and is recorded as given, not as the
   tester's convenience.
+
+### 2026-12-03 — R2 walkthrough C.7 and D.2 run as the moderator: both PASS
+
+- Commit: this commit (pushed to main)
+- Change: no code, migration, endpoint or surface. The two rows the missing `moderator` account had
+  blocked were walked through on the deployment, and SN-ACC-002's status line, §8 rows, criterion
+  bases and deviation D6 carry the result, with `RESUME-STATE`'s header and §3 in step.
+- Verified — C.7 (a moderator must not publish), 12:13 UTC: signed in as
+  `moderator.r2@this-domain-does-not-exist-12345.com` on the deployment, `POST
+  /api/v1/admin/courses/db7d58a4-1775-4a6d-b281-27c049c4b4cf/publish` answered **403 forbidden**
+  *Staff access only.* twice — once with `{lifecycleState:"published"}`, once with
+  `{action:"unpublish"}` — with correlation ids `5757cd5e-…` and `6577ad67-…`. A real published course
+  was the target, and the guard answers before the id, so no state was reachable.
+- Verified — D.2 (a reviewer must not revoke), 12:13 UTC: `POST
+  /api/v1/admin/instructors/899fc455-b55c-4d56-bc69-78587264d9f6/revoke` on A1's real approved profile
+  with a 78-character reason answered **403 forbidden** *Only an administrator can revoke an
+  instructor.* (`ea87f9ed-…`).
+- Verified — both refusals changed nothing, read back from the database before and after and compared:
+  the course is `published` / `approved` with `submitted_at` null, A1's profile is `approved` with
+  `revoked_at` null, `catalogue.course_moderation` still holds 1 decision, and the `course.publish` and
+  `instructor.revoked` audit counts are unchanged at 8 and 1.
+- Notes: **criterion 2 stays `PARTIAL`** — C.5, C.8 and C.9 are still unrun — and criterion 6 stays
+  `PASS`, now with D.2 observed instead of blocked. **C.8 remains open and needs the Product Owner**:
+  the self-decision guard needs a course the reviewer owns, and `canAuthor` excludes `moderator`.
+  No screenshot was taken: these rows' evidence is the response bodies, the correlation ids and the
+  before/after read-backs, as with B.1, B.9 and C.12.
