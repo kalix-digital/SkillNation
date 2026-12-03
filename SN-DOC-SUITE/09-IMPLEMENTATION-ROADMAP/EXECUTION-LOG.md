@@ -3312,3 +3312,41 @@ instructor profiles and zero probe rows.
   `moderator`/`course_manager` account exists, and creating a staff role is the Product Owner's instruction. The
   exercise course (`0b50dbf8-…`, draft) is left in the database as the test artefact for any later authoring
   retry; deleting it is not a step the suite defines. Nothing in this entry is a product change.
+
+### 2026-12-03 — B.1 and A.10 run: the second applicant was never unverified
+
+- Commit: documentation only — no code, migration, test or configuration changed.
+- Change: SN-ACC-002 v0.8 fills the last two rows A1's revocation had left `NOT RUN`, and corrects the reason
+  both carried. **The blocker was wrong:** A2's address is verified — `auth.users.email_confirmed_at`
+  `2026-11-20T12:55:22.566623Z` and the matching `identity.accounts.email_verified_at`, read through the
+  Management API. The 3 December sitting's `401 unauthenticated` came from calling the endpoint without a
+  session, not from the verification gate, and `/instructor/apply` rendered no verification banner for A2
+  (deviation D12). That also settles why no admin confirmation was sent: none was needed.
+  **B.1** ran as A2 as a learner who had never applied: `/instructor/courses/new` redirected to
+  `/instructor`, which read "You have not applied yet" with **Apply to teach** — the page refuses by
+  redirecting rather than rendering a `403` (deviation D11) — while `POST /api/v1/instructor/courses`
+  answered the documented `403 instructor_not_approved` "Instructor access is not active for this account."
+  (`correlationId` `6ebbfa2a-0fd0-4880-b9d3-5656a4b1934b`). **A.10** ran as **admin R**
+  (`kalix581@me.mail.co`) rather than a reviewer M, because the project holds no `moderator` or
+  `course_manager` account and `canDecide`/`decide_application` both admit `admin` (deviation D10). A2
+  submitted a valid application through `/instructor/apply` → `/instructor?ok=Application%20submitted`,
+  "With the review team", submitted 3 December 2026, revision 1, id `869b74e7-bcd5-4502-bec7-7007da8b2eae`.
+  `/admin/instructors?state=submitted` showed the row (0h, `mudathirbolakale@gmail.com`, Submitted,
+  revision 1, no prior decisions); **Review** → `reject` with "Portfolio evidence does not yet show delivery
+  ownership; apply again after building a course-sized project." → "Decision recorded", and the queue then
+  read *No applications in this state*. A2's `/instructor` read **Not approved** with the reviewer note,
+  decided 3 December 2026, and "You can apply again after 2 January 2027"; `/instructor/apply` answered
+  "You cannot apply yet"; the re-apply `POST /api/v1/instructor/applications` answered `403
+  cooling_period` with `fields.reapplyAfter` `2027-01-02T09:46:00.111Z` — the submission's `created_at` plus
+  30 days, 67 seconds before the decision's instant, which is what `submit_application` reads (deviation D13).
+- Verified: every observation is the rendered page, the redirect URL, the HTTP status and body, or a read-back
+  from the hosted database — `instructor.applications` row `869b74e7-…` is `state = rejected`, revision 1,
+  `reviewer_id 91906482-9e8e-4a7e-9f4b-649425269977` (`kalix581@me.mail.co`) with the reason stored. The
+  two sessions were separate browser contexts, so A2's session did not inherit R's staff role. **Not run:** no
+  screenshot file was committed (SN-ACC-001 §6 keeps them outside the repository), and B.8's foreign-editor
+  half was not re-opened.
+- Notes: Flow B is now complete; Flow C is complete except C.5 and C.7–C.8. D.2, C.7 and C.8 still need a
+  `moderator` or `course_manager` account, and creating a staff role is the Product Owner's instruction, not
+  the tester's convenience. Criterion 2's basis now cites B.1 and criterion 1's cites A.10; both stay
+  `PARTIAL`, because A.6, A.12, C.5 and C.7–C.9 remain unrun and the paid half is still deferred by
+  SN-DEC-019. Nothing in this entry is a product change.
