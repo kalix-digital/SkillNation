@@ -3472,3 +3472,33 @@ instructor profiles and zero probe rows.
   price authority land first with the provider behind a port. No surface was opened anywhere; there is no
   browser here. The `d236be8` owner-remedy commit touched `QUALITY-GATES` only and left no log entry of its
   own; this entry records it rather than retracting it.
+
+### 2026-12-03 — The project's first moderator account, so R2's C.7, C.8 and D.2 are unblocked
+
+- Commit: this commit (pushed to main)
+- Change: one hosted data change, no code, migration, endpoint or surface. At the Product Owner's
+  instruction — the instruction SN-ACC-002 §2 rule 5 requires before any `/admin` step — the hosted
+  project now holds its first `moderator`: `moderator.r2@this-domain-does-not-exist-12345.com`,
+  account `76abffc5-7b2e-434c-b926-f44abe3b89b9`. SN-ACC-002's status line, §2.1 account table and
+  deviation D6, and `RESUME-STATE`'s header and §3 carry the handoff.
+- Verified — creation, read back from the database: `POST /auth/v1/admin/users` answered **200** with
+  a user id (`email_confirm: true`, a domain that cannot exist, so no mail is sent); `identity.accounts`
+  reads `active` with `email_verified_at` set, `identity.profiles` has the row (`trg_provision_account`
+  did the mirroring, not this script), and `identity.role_assignments` holds **`moderator` only** with
+  `granted_by` naming the administrator. A password grant against the provider answered **200** with an
+  access token, so the account is usable.
+- Verified — the guards, signed in on `https://skillnation-v1.vercel.app`: login **200** with the actor
+  id matching; `GET /api/v1/admin/courses` **200**; `GET /api/v1/admin/users` **403** *Staff access
+  only.* (so it holds no `admin`); `GET /api/v1/admin/instructors/applications` **200** with zero
+  applications; `POST /api/v1/admin/courses/00000000-…/publish` **403** *Staff access only.* — the
+  refusal C.7 checks, and the publish route tests the guard before the id, so a bogus id still proves
+  it; `POST /api/v1/admin/instructors/00000000-…/revoke` **403** *Only an administrator can revoke an
+  instructor.* — the refusal D.2 checks, likewise before the id.
+- Notes: **C.7, C.8 and D.2 are still `NOT RUN`.** A guard probe is not a walkthrough: C.7 needs a real
+  course a moderator must not publish, and D.2 a real instructor. **C.8 needs a Product Owner decision**:
+  the self-decision guard needs a course the reviewer owns, and `canAuthor` excludes `moderator`, so this
+  account cannot create one — it needs either `course_manager` granted alongside `moderator` or an
+  owner set on a course as data. The password was set at creation and is deliberately not written into
+  the repository, a document or this log; the owner rotates it through the Auth admin endpoint before a
+  sitting. Creating a staff role is the Product Owner's instruction and is recorded as given, not as the
+  tester's convenience.
