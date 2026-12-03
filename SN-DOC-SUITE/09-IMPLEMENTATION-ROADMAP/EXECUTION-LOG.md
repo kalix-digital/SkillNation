@@ -3528,3 +3528,27 @@ instructor profiles and zero probe rows.
   the self-decision guard needs a course the reviewer owns, and `canAuthor` excludes `moderator`.
   No screenshot was taken: these rows' evidence is the response bodies, the correlation ids and the
   before/after read-backs, as with B.1, B.9 and C.12.
+
+### 2026-12-03 — R2 walkthrough C.5 run and PASS; C.9's step text found wrong (D14)
+
+- Commit: this commit (pushed to main)
+- Change: no code, migration, endpoint or surface. C.5 was walked through read-only on the deployed
+  catalogue; C.9 was prepared and not run, because its actor cannot perform the step, and that is now
+  deviation D14 in SN-ACC-002.
+- Verified — C.5 (approval does not publish), 12:22 UTC, anonymous, no mutation: the subject
+  `acceptance-walkthrough-course` (`bf982756-…`) is `approved` in moderation and `unpublished` in
+  lifecycle, with `published_at` `2026-11-20 13:10:46`. `GET /courses` answered **200** with no
+  occurrence of the slug; `GET /api/v1/courses` answered **200** with **5** courses and the slug absent;
+  `GET /courses/acceptance-walkthrough-course` answered **404**. Positive control in the same minute:
+  `/courses/ui-ux-design-fundamentals` answered **200** and was listed.
+- Verified — D14, measured on the moderator: `PATCH /api/v1/instructor/courses/db7d58a4-…` and
+  `POST /api/v1/instructor/courses` each answered **403 `instructor_not_approved`**
+  (`99c63f35-…`, `f448344c-…`), matching `canAuthor` in `lib/admin/guard.ts` and
+  `identity.can_author_course` in the database. C.9 and C.10 say "as M, edit …", which no moderator can
+  do; the edit belongs to the owner A1, with M deciding and R or a Course Manager publishing.
+- Notes: **criterion 2 stays `PARTIAL`** — C.8 and C.9 remain unrun, and B.8's structural half with
+  them. C.9 is blocked on two things, neither of them code: a structural edit by A1 unlists the only
+  instructor-owned published course, and restoring it needs `canPublish`, which the moderator is
+  refused — so a run costs one administrator publish that this workspace has no credential for. Asked
+  rather than performed, because mutating the walkthrough course without a way back would damage the
+  criterion-state evidence the sheet already rests on.
