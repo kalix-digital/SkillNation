@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-ORD-002 |
 | Title | P11-2 Payment Webhook Intake, Signature Verification and Fulfilment — Implementation Plan |
-| Version | 0.1 |
-| Status | Draft — plan only (4 December 2026); slices B–E not started |
+| Version | 0.2 |
+| Status | Draft (4 December 2026) — slice A (this plan) and slice B (the intake, verifier and event store) delivered; slices C–E not started |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 4 December 2026 |
@@ -202,7 +202,7 @@ it needs the receipt's final wording and the provider's own receipt mail may alr
 | Slice | What lands | Verified by |
 |---|---|---|
 | **A** (this document) | The plan, the roadmap row and the resume state | Nothing — documentation only |
-| B | `payments.provider_events` and its grants/RLS, the `provider_reference` unique index, `lib/webhooks/paystack.ts` (HMAC-SHA512 over the raw body, timing-safe, secret precedence), the route `POST /api/v1/webhooks/payments` and its event store write, with a SQL case for the unique hash and a unit suite for the verifier | `npm run db:verify`, `npx vitest run` |
+| B (**delivered 4 December 2026**) | `20261204170000_payments_provider_events.sql` (schema, table, hash unique index, `provider_reference` unique index, staff read policy and grants), `lib/webhooks/paystack.ts`, `modules/payments/{domain,ports,adapters,application}` and `app/api/v1/webhooks/payments/route.ts`; the `orders.sql` cases for the hash, SN-BR-603, anon and learner access and the staff read; `tests/unit/lib/paystack.test.ts` and `tests/unit/payments/record-payment-event.test.ts` | `npx tsc --noEmit`, `npm run lint`, `npx vitest run` (554), `SN_PGDATA=… npm run db:verify` (43 migrations, 11 suites) — all green |
 | C | The ledger core (`ledger.accounts`, `ledger.entries`, `ledger.earnings`), `payments.fulfil_order` (lock, re-check, amount match, entitlement, ledger set, paid→fulfilled, audit) and the intake's call into it; the amount-mismatch path | `npm run db:verify` (replay, concurrency, mismatch, failure), `npx vitest run` |
 | D | The F12 event read and the admin order detail/timeline, the staff guard entry, and the in-app notices from the fulfilment transaction | `npm run build`, `npx vitest run` |
 | E | Documentation closure: plan status, roadmap, log and resume state | Nothing |
@@ -256,6 +256,30 @@ it needs the receipt's final wording and the provider's own receipt mail may alr
 | Q3 | With no signed timestamp from Paystack, is payload-hash uniqueness plus the authoritative lookup an acceptable reading of "±5 minutes"? | Yes, and the plan records it; the alternative is a fiction |
 | Q4 | Does the learner receive an email receipt in this step, and with what copy? | In-app notices now; email deferred until the copy is approved, since the provider may already send its own |
 | Q5 | For an unknown reference, `404` (spec) causes provider retries; is `200` with `unknown_reference` preferred? | Follow the spec (`404`); retries are bounded and the row records each one |
+
+---
+
+## 8a. Implementation record — slice B (4 December 2026)
+
+| Landed | Where |
+|---|---|
+| `payments` schema, `payments.provider_events` (`payload jsonb`, `payload_hash` hex check, `signature_valid`, `outcome` seven-state check, `received_at`/`processed_at`), `unique (provider, payload_hash, event_type)`, `provider_reference` index | `supabase/migrations/20261204170000_payments_provider_events.sql` |
+| SN-BR-603's unique index on `orders.orders (provider_reference)` (partial, nulls allowed) | same migration |
+| RLS forced, one staff read policy, no write policy; `usage`+`select` to `authenticated`, `anon` revoked | same migration |
+| `verifyPaystackSignature` (hex HMAC-SHA512, timing-safe, missing vs invalid, requires 64-byte hex) and `paystackWebhookSecret` (dedicated secret preferred, secret key fallback flagged, null when neither) | `lib/webhooks/paystack.ts` |
+| `PaystackEventOutcome`/`RecordPaymentEventResult` declarations; `PaymentEventRepository` port | `modules/payments/domain/provider-event.ts`, `modules/payments/ports/payment-event-repository.ts` |
+| `postgresPaymentEventRepository`: insert `on conflict do nothing returning id`, duplicate answered from the existing row, `markOutcome`, `orderExists` — all on the server connection, no actor | `modules/payments/adapters/postgres-payment-event-repository.ts` |
+| `recordPaymentEvent`: SHA-256 payload hash, `event`/`data.reference` extraction with `transaction_reference` fallback, duplicate → `200`, non-charge or reference-less → `ignored`, unknown order → `unknown_reference` (`404`), otherwise `received` | `modules/payments/application/record-payment-event.ts` |
+| `POST /api/v1/webhooks/payments`: `503` no secret, `401` bad signature (logs the reason, never the body), `400` invalid JSON, `404` unknown reference, `200` for received/ignored/duplicate, `500` on a store failure | `app/api/v1/webhooks/payments/route.ts` |
+| Suites: 10 verifier cases and 8 use-case cases (18 new) | `tests/unit/lib/paystack.test.ts`, `tests/unit/payments/record-payment-event.test.ts` |
+| SQL cases: the hash unique, SN-BR-603, `anon` denied, a learner sees and writes nothing, staff read | `supabase/tests/orders.sql` (P11-2 slice B block) |
+
+Verified on 4 December 2026: `npx tsc --noEmit` 0, `npm run lint` 0 (7 pre-existing warnings),
+`npx vitest run` **554/554** in 36 files, `SN_PGDATA=… npm run db:verify` exit 0 over **43 migrations**
+and eleven suites, `npm run build` 0.
+
+Still open in slice B's own terms: no real Paystack delivery reached the route (onboarding is unfinished),
+so the signature check is proven against the fake provider and the SQL suite, not against a live delivery.
 
 ---
 

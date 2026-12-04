@@ -3916,3 +3916,32 @@ instructor profiles and zero probe rows.
     to the secret key (D5, Q2).
 - Notes: no code, migration, configuration or deployment changed. The roadmap row moves P11-2 from
   `DEFERRED-R3` to `IN PROGRESS` with the plan, and P11-1 stays `DONE`.
+
+### 2026-12-04 — P11-2 slice B: the event store, the Paystack verifier and the intake route
+
+- Schema: `20261204170000_payments_provider_events.sql` creates the `payments` schema and
+  `payments.provider_events` (`payload jsonb`, `payload_hash` hex check, `signature_valid`, `outcome` with seven
+  states, `received_at`/`processed_at`) with `unique (provider, payload_hash, event_type)`, a `provider_reference`
+  index, forced RLS, one staff read policy and no write policy; `authenticated` gets `usage`+`select` and `anon`
+  gets nothing. The same migration adds SN-BR-603's unique index on `orders.orders (provider_reference)`
+  (partial, so an unpaid order may carry none).
+- The verifier: `lib/webhooks/paystack.ts` checks the 64-byte hex `x-paystack-signature` as a timing-safe
+  HMAC-SHA512 of the raw body, distinguishes a missing header from an invalid one, and resolves the secret at call
+  time — `PAYSTACK_WEBHOOK_SECRET` preferred, `PAYSTACK_SECRET_KEY` accepted and flagged as not dedicated, nothing
+  when neither is set (D5). There is no bearer path, unlike the email intake.
+- The intake: `modules/payments` (declarative domain types, a repository port, a Postgres adapter that writes on the
+  server connection rather than through `readAs`, since a provider delivery has no actor) plus
+  `recordPaymentEvent` — SHA-256 payload hash, `event`/`data.reference` with `transaction_reference` fallback,
+  duplicate answered from the existing row, non-charge and reference-less events stored `ignored`, an unknown order
+  stored `unknown_reference`, an existing order `received` and waiting for slice C.
+- The route: `app/api/v1/webhooks/payments` reads the body once as bytes, answers `503`/`401`/`400`/`404`/`200`/`500`
+  as §4.6 says, and logs a rejected signature's reason without its body.
+- Tests: `tests/unit/lib/paystack.test.ts` (10 cases, including the raw-bytes and secret-precedence cases) and
+  `tests/unit/payments/record-payment-event.test.ts` (8 cases); the `orders.sql` suite gains the hash unique, the
+  SN-BR-603 collision, `anon` denied, a learner's empty read and refused writes, and the staff read.
+- Verified: `npx tsc --noEmit` 0; `npm run lint` 0 (7 pre-existing warnings); `npx vitest run` **554/554** in 36
+  files; `SN_PGDATA=/tmp/pgdata-p112b npm run db:verify` exit 0 over **43 migrations** and eleven suites;
+  `npm run build` 0. `pgserver` had to be reinstalled in this workspace before the suite could run.
+- Notes: no live Paystack delivery has reached the route — onboarding is still unfinished, so the signature and the
+  store are proven against the fake provider and SQL, not a real delivery. `feature_payments` stays `false`,
+  `payments.payments` is still not created (D2), and fulfilment, the ledger and refunds remain slices C–E.

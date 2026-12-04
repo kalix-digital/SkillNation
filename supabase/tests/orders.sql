@@ -428,3 +428,73 @@ select public.assert_raises(
   'a learner without the entitlement cannot write itself into a paid course');
 
 reset role;
+
+-- ---------------------------------------------------------------- P11-2 slice B
+-- The webhook event store (SN-FS-PAY-001 F04, SN-DBD-001 §7.3): written by the intake on the
+-- server connection, read by staff for the timeline, closed to every browser role.
+reset role;
+
+insert into payments.provider_events
+  (provider, event_type, provider_reference, payload, payload_hash, signature_valid)
+values
+  ('paystack', 'charge.success',
+   (select reference from orders.orders where idempotency_key = 'orders-key-one'),
+   '{"event":"charge.success"}'::jsonb, repeat('a', 64), true);
+
+select public.assert_true(
+  (select count(*) = 1 from payments.provider_events where payload_hash = repeat('a', 64)),
+  'the intake stores one row for a signed delivery');
+
+-- S4: the same body and event name is stored once, whatever its reference, so a replay is a
+-- duplicate rather than a second row.
+select public.assert_raises(
+  $$insert into payments.provider_events
+      (provider, event_type, provider_reference, payload, payload_hash, signature_valid)
+    values ('paystack', 'charge.success', 'another-reference',
+            '{"event":"charge.success"}'::jsonb, repeat('a', 64), true)$$,
+  '23505',
+  'the same body and event name is stored once, so a redelivery is a duplicate');
+
+-- SN-BR-603: one provider reference maps to at most one order. Slice C carried the column
+-- without a constraint; the webhook is the path that would have broken the rule.
+update orders.orders set provider_reference = 'prov-shared'
+where idempotency_key = 'orders-key-one';
+
+select public.assert_raises(
+  $$update orders.orders set provider_reference = 'prov-shared'
+    where idempotency_key = 'orders-key-twelve'$$,
+  '23505',
+  'two orders cannot share a provider reference');
+
+-- S10: no browser role reads or writes the event store.
+set role anon;
+select public.assert_raises(
+  $$select count(*) from payments.provider_events$$,
+  '42501',
+  'anon cannot read the payment event store');
+
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+select public.assert_true(
+  (select count(*) = 0 from payments.provider_events),
+  'a learner reads no payment event');
+
+select public.assert_raises(
+  $$insert into payments.provider_events
+      (provider, event_type, payload, payload_hash, signature_valid)
+    values ('paystack', 'charge.success', '{}'::jsonb, repeat('b', 64), true)$$,
+  '42501',
+  'no client role writes the payment event store');
+
+select public.assert_raises(
+  $$update payments.provider_events set outcome = 'fulfilled'$$,
+  '42501',
+  'no client role edits an outcome');
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000004';
+select public.assert_true(
+  (select count(*) = 1 from payments.provider_events where payload_hash = repeat('a', 64)),
+  'an administrator reads the delivery through the staff policy');
+
+reset role;

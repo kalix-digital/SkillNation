@@ -1,0 +1,26 @@
+import type {
+  PaymentEventOutcome,
+  PaymentProvider,
+} from '../domain/provider-event';
+
+export type PaymentEventRecord = {
+  provider: PaymentProvider;
+  eventType: string;
+  providerReference: string | null;
+  payload: unknown;
+  /** SHA-256 hex of the raw body: the replay key (SN-SEC-003 §7). */
+  payloadHash: string;
+  signatureValid: boolean;
+};
+
+export type RecordedEvent = { id: string; duplicate: boolean };
+
+/** Persistence port (SN-SDD-001 §4). The intake is server-side, so these run without an actor. */
+export interface PaymentEventRepository {
+  /** Stores the delivery once per `(provider, payload_hash, event_type)`; a repeat is a duplicate. */
+  record(event: PaymentEventRecord): Promise<RecordedEvent>;
+  /** Records what was done with the event, which is what the F12 timeline shows. */
+  markOutcome(id: string, outcome: PaymentEventOutcome): Promise<void>;
+  /** Whether an order carries this provider-facing reference (SN-BR-603). */
+  orderExists(reference: string): Promise<boolean>;
+}
