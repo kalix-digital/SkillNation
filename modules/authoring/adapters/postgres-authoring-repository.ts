@@ -224,7 +224,11 @@ export const postgresAuthoringRepository: AuthoringRepository = {
                   c.price_minor
            from catalogue.courses c
            join catalogue.categories cat on cat.id = c.category_id
-           where c.id = $1 and c.deleted_at is null`,
+           where c.id = $1 and c.deleted_at is null
+             -- The editor is an authoring surface, so a readable-but-foreign course is not found
+             -- here the same way the write path answers it (SN-TEST-084, B.8/B.9): the ownership
+             -- test is the helper the update policies already use, not a second predicate.
+             and identity.can_author_course(c.id)`,
           [courseId],
         );
 
