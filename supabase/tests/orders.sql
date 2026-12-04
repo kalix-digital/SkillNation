@@ -254,7 +254,96 @@ select public.assert_raises(
 
 reset role;
 
--- The fixture order count is what the suites before this one left: nothing else moved.
+-- ---------------------------------------------------------------- slice C: handoff and verify
+-- The order above is expired, so slice C creates its own: an expired order's key is free again (§4.2).
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+select orders.create_order('00000000-0000-0000-0000-0000000000d8', 'orders-key-twelve', null);
+
+-- S: initialise stores the provider's transaction and moves the order to pending, never paid.
 select public.assert_true(
-  (select count(*) = 1 from orders.orders),
-  'the suite leaves exactly one order row behind');
+  (select state = 'pending'
+          and provider_reference = 'prov-one'
+          and checkout_url = 'https://pay.test/one'
+     from orders.record_initialised(
+       (select reference from orders.orders where idempotency_key = 'orders-key-twelve'),
+       'prov-one', 'https://pay.test/one')),
+  'initialising stores the provider reference and moves the order to pending');
+
+-- S8: an order past its expiry is refused with the instant, and stays expired.
+reset role;
+update orders.orders set expires_at = now() - interval '1 minute'
+where idempotency_key = 'orders-key-twelve';
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+select public.assert_raises(
+  $$select orders.record_initialised(
+      (select reference from orders.orders where idempotency_key = 'orders-key-twelve'),
+      'prov-two', 'https://pay.test/two')$$,
+  '22023',
+  'an initialise on an expired order is refused');
+
+-- S: a success answer is recorded, the audit row is written, and the state stays pending (D10).
+reset role;
+update orders.orders set expires_at = now() + interval '30 minutes'
+where idempotency_key = 'orders-key-twelve';
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+select public.assert_true(
+  (select state = 'pending'
+     from orders.record_verification(
+       (select reference from orders.orders where idempotency_key = 'orders-key-twelve'),
+       'prov-one', 'success', 100000, 'NGN', 'card', now(), 'test-verify-correlation')),
+  'verification records the provider answer without settling');
+
+reset role;
+select public.assert_true(
+  (select count(*) = 1 from admin.audit_log
+    where action = 'order.verification_recorded'
+      and correlation_id = 'test-verify-correlation'
+      and after ->> 'providerStatus' = 'success'),
+  'verification writes its audit row with the answer and the correlation id');
+select public.assert_true(
+  (select state = 'pending' from orders.orders where idempotency_key = 'orders-key-twelve'),
+  'the order is still pending after a successful verification');
+
+-- S1: an amount the provider reports that differs from the order is refused, not stored.
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+select public.assert_raises(
+  $$select orders.record_verification(
+      (select reference from orders.orders where idempotency_key = 'orders-key-twelve'),
+      'prov-one', 'success', 1, 'NGN', 'card', now(), null)$$,
+  '22023',
+  'a provider amount that differs from the order is refused');
+
+-- S6: another learner cannot initialise or verify it.
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003';
+select public.assert_raises(
+  $$select orders.record_initialised(
+      (select reference from orders.orders where idempotency_key = 'orders-key-twelve'),
+      'prov-three', 'https://pay.test/three')$$,
+  'P0002',
+  'another learner cannot initialise the order');
+
+-- S9: a settled order cannot be handed off again.
+reset role;
+update orders.orders set state = 'paid' where idempotency_key = 'orders-key-twelve';
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+select public.assert_raises(
+  $$select orders.record_initialised(
+      (select reference from orders.orders where idempotency_key = 'orders-key-twelve'),
+      'prov-four', 'https://pay.test/four')$$,
+  '42501',
+  'a paid order cannot be sent to the provider again');
+
+reset role;
+
+-- The fixture order count is what the suites before this one left, plus slice C's own order.
+select public.assert_true(
+  (select count(*) = 2 from orders.orders),
+  'the suite leaves exactly two order rows behind');

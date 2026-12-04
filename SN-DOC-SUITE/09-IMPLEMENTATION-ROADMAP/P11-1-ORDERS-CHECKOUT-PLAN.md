@@ -5,7 +5,7 @@
 | Document ID | SN-ORD-001 |
 | Title | P11-1 Orders, Checkout Handoff and Pending States — Implementation Plan |
 | Version | 0.1 |
-| Status | Draft — slice A (plan only); no code, migration, endpoint or surface changed |
+| Status | Draft — slices A, B and C delivered (4 December 2026); slices D (surfaces) and E (purchase history, receipt and the paid-entitlement access path) remain |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 3 December 2026 |
@@ -95,7 +95,7 @@ the ledger, earnings, withdrawals and refunds are other steps of the same phase 
 | `admin.settings` read through a guarded helper in a function | `20261123120000_instructor_application_workflow.sql` | Present — the pattern to reuse for `commission_rate_bps` |
 | `notify` outbox, worker, in-app notices, provider-event intake for email (Svix signature, replay window, idempotent duplicate handling) | `20261116090009_notify.sql`, `20261117140000_email_bounce_handling.sql`, `app/api/internal/webhooks/email/route.ts` | Present — the shape P11-2's payment intake follows, not something this step reuses |
 | Payments rate limit on the existing limiter | `lib/` rate-limit helpers; lesson and catalogue buckets exist | Present; no payments bucket yet |
-| `orders`, ledger, withdrawals, receipts, purchase history, provider port and adapter | — | **Missing — this step (orders, states, handoff, history) and P11-2…P11-6** |
+| `orders`, ledger, withdrawals, receipts, purchase history | — | **Partially present 4 December 2026** — slice B's `orders` schema and slice C's module, port, Paystack/fake adapters and five routes exist; the ledger, withdrawals and the four surfaces are P11-2…P11-6 and slice D |
 | Provider SDK | `package.json` — `next`, `pg`, `react`, `react-dom` only | **None** — the adapter will be a `fetch` client, as the Supabase and Resend adapters already are |
 
 **Two facts that decide the design.** First, the paid refusal is already three layers deep (`enrol_course`,
@@ -204,8 +204,8 @@ the flag off the course detail keeps its read-only price and the existing free p
 | Slice | What lands | Verified by |
 |---|---|---|
 | **A** (this document) | The plan, the roadmap row and the resume state | Nothing — documentation only |
-| B | `orders` schema: `orders.orders` (closed table), the `created → pending → paid → fulfilled → refunded / expired / abandoned` state column, `commission_bps`, `expires_at`, the idempotency unique index and `orders.create_order`/`order_for_verify`/`list_orders`, with a `SQL` suite for the price and refusal cases | `npm run db:verify` |
-| C | `modules/orders` (domain, port, Paystack `fetch` adapter, fake adapter, `createOrder`/`initialisePayment`/`verifyPayment`/`readOrder` use cases), the five routes SN-API-030…034 and the payments rate-limit bucket | `npx tsc --noEmit`, `npm run lint`, `npx vitest run --coverage` |
+| B | `orders` schema: `orders.orders` (closed table), the `created → pending → paid → fulfilled → refunded / expired / abandoned` state column, `commission_bps`, `expires_at`, the idempotency unique index and `orders.create_order`/`order_for_verify`/`list_orders`, with a `SQL` suite for the price and refusal cases | `npm run db:verify` — **delivered**: `20261204120000_orders_orders.sql`, `20261204130000_orders_checkout.sql` and `supabase/tests/orders.sql`, exit 0 over 39 migrations and twelve suites |
+| C | `modules/orders` (domain, port, Paystack `fetch` adapter, fake adapter, `createOrder`/`initialisePayment`/`verifyPayment`/`readOrder` use cases), the five routes SN-API-030…034 and the payments rate-limit bucket | `npx tsc --noEmit`, `npm run lint`, `npx vitest run` — **delivered**: 0, 0 and 529/529 (27 of them the orders use cases and the fake provider) |
 | D | The four surfaces and the server actions; `feature_payments` read through the existing settings helper | `npm run build`; route table |
 | E | The purchase-history and receipt reads, the access path for a paid entitlement, and the documentation closure | `npm run db:verify`, `npm run build` |
 

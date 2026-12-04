@@ -3748,3 +3748,35 @@ instructor profiles and zero probe rows.
   these functions yet (slice C), `feature_payments` stays `false` and no provider was contacted, so
   nothing here is a checkout. Slices C–E remain, and the release's provider-onboarding half is still
   the owner's action.
+
+### 2026-12-04 — P11-1 slice C: the orders module, the provider port and five routes
+
+- Commit: this commit (pushed to main)
+- Change: `modules/orders` (domain types, the repository and provider ports, the Paystack `fetch`
+  adapter, a fake adapter, `createOrder`/`initialisePayment`/`verifyPayment`/`getOrder`/`listMyOrders`
+  and the refusal envelope), `app/api/v1/orders` (SN-API-030 create, SN-API-032 read, SN-API-031 pay,
+  SN-API-034 verify), `app/api/v1/me/orders` (SN-API-033), the two guarded functions in
+  `20261204130000_orders_checkout.sql`, the payments bucket in `lib/rate-limit.ts`, the eight order
+  codes in `lib/http/response.ts` and slice C's cases in `supabase/tests/orders.sql`.
+- Verified — schema: `orders.record_initialised` moves `created` to `pending`, stores the provider
+  reference and the checkout URL, and refuses an expired (`22023` with the instant), settled (`42501`) or
+  foreign (`P0002`) order; `orders.record_verification` records the provider's answer in
+  `admin.audit_log` (`order.verification_recorded`, with the correlation id), leaves the state
+  `pending` (D10: fulfilment is P11-2's transaction), and refuses a provider amount or currency that
+  does not match the order (`22023 amount_mismatch`).
+- Verified — the suite: `SN_PGDATA=/tmp/pgdata-r3h /tmp/pgvenv/bin/python
+  supabase/tests/verify_local.py` **exit 0** over **39 migrations** and **twelve suites**; the orders
+  suite now also proves the handoff, the expired and settled refusals, the recorded answer with its
+  audit row staying `pending`, the amount mismatch, the foreign-order `P0002` and the settled-order
+  `42501`.
+- Verified — TypeScript: `npx tsc --noEmit` **0**, `npm run lint` **0** (only the seven existing
+  warnings), `npm run build` **0** with `/api/v1/orders`, `/api/v1/orders/[reference]`,
+  `.../pay`, `.../verify` and `/api/v1/me/orders` in the route table, and `npx vitest run`
+  **529/529** in 33 files, 27 of them new here — the input refusals, the idempotent create, every
+  refusal mapping, the handoff with its existing checkout page, the expired/settled refusals, the
+  provider-unavailable answers and the verification that settles nothing.
+- Notes: **no live charge and no hosted migration.** `feature_payments` stays `false` and the Paystack
+  key is read at call time, so a missing key answers `502 provider_unavailable` rather than a fake
+  success; slices B–D are verified against the fake adapter and SQL only (§9). The domain layer stays
+  declarative — the refusal envelope lives in `modules/orders/application/failure.ts`, which the
+  declarative-domain guard requires. Slices D (surfaces) and E remain.

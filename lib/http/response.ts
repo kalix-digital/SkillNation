@@ -34,7 +34,16 @@ export type ApiErrorCode =
   | 'instructor_not_approved'
   // P10-4: an upload or download could not be signed, and a lesson has no resource (SN-UPL-001).
   | 'media_unavailable'
-  | 'resource_not_found';
+  | 'resource_not_found'
+  // P11-1: the order's own refusals (SN-ORD-001 §4.6), each a code the client can act on.
+  | 'already_entitled'
+  | 'course_is_free'
+  | 'not_purchasable'
+  | 'self_purchase'
+  | 'order_expired'
+  | 'order_not_payable'
+  | 'amount_mismatch'
+  | 'provider_unavailable';
 
 export function ok<T>(data: T, page?: PageInfo, init?: ResponseInit): Response {
   const body = page ? { data, page } : { data };
