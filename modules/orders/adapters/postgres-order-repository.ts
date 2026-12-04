@@ -133,6 +133,21 @@ export const postgresOrderRepository: OrderRepository = {
     );
   },
 
+  async listAll(accountId): Promise<Order[]> {
+    // The staff policy, not this query, decides what is visible; the bound keeps a wide console read
+    // from turning into an unbounded page.
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const result = await client.query<OrderRow>(
+          `select * from orders.orders order by created_at desc limit 200`,
+        );
+        return result.rows.map(toOrder);
+      },
+      accountId,
+    );
+  },
+
   async courseTitle(courseId): Promise<string | null> {
     return readAs('anon', async (client) => {
       const result = await client.query<{ title: string }>(

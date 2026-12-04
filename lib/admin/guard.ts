@@ -1,6 +1,13 @@
 import type { Actor, StaffRole } from '@/lib/auth/actor';
 
-export type AdminArea = 'users' | 'courses' | 'categories' | 'audit' | 'instructors' | 'pages';
+export type AdminArea =
+  | 'users'
+  | 'courses'
+  | 'categories'
+  | 'audit'
+  | 'instructors'
+  | 'pages'
+  | 'orders';
 
 /**
  * Which staff role may do what, per the SN-FS-ADM role table. Kept beside the routes rather than
@@ -18,6 +25,9 @@ const AREA_ROLES: Record<AdminArea, StaffRole[]> = {
   // Static page CMS (SN-SPC-001 D7). A moderator reviews courses, not policy or legal text, so
   // this matches `content.require_editor` in the database rather than `instructors`.
   pages: ['admin', 'course_manager'],
+  // P11-1 §4.7: the orders console reads through `orders_staff_read`, whose roles are these four.
+  // A moderator decides courses and never reads a learner's purchases, so it is not one of them.
+  orders: ['admin', 'course_manager', 'finance', 'super_admin'],
 };
 
 export function canAccess(actor: Actor | null, area: AdminArea): actor is Actor {

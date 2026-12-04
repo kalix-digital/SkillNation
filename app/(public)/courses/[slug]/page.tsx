@@ -7,6 +7,9 @@ import { getSiteUrl } from '@/lib/site-url';
 import { getCourseBySlug, type CourseDetail, type CurriculumChapter } from '@/modules/catalogue';
 import { getMyEnrolment } from '@/modules/enrolment';
 import { formatDuration, formatMoney } from '@/lib/money';
+import { orderMessage } from '@/lib/orders/messages';
+import { paymentsEnabled } from '@/lib/settings';
+import { startPurchase } from './actions';
 
 /** Course detail (SN-UIS-001 s3.3, SN-WF-001 s4). Lesson content is gated server-side. */
 export const dynamic = 'force-dynamic';
@@ -91,10 +94,13 @@ function Curriculum({ chapters }: { chapters: CurriculumChapter[] }) {
 
 export default async function CourseDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { slug } = await params;
+  const query = await searchParams;
 
   // A failed read must not be reported as 404: that tells the visitor the course does not exist
   // when the catalogue is merely unreachable (SN-API-012 distinguishes absent from unavailable).
@@ -116,6 +122,10 @@ export default async function CourseDetailPage({
   const actor = await getPageActor();
   const enrolment = actor ? await getMyEnrolment(actor.id, course.id) : null;
   const firstLesson = course.chapters.flatMap((chapter) => chapter.lessons)[0] ?? null;
+  // SN-ORD-001 §4.7/D7: the Buy control is rendered only while the payments flag is on, and the
+  // paid price stays a read-only figure with it off.
+  const canBuy = isPaid && !enrolment && (await paymentsEnabled());
+  const paymentError = orderMessage(query.error);
 
   return (
     <main className="mx-auto max-w-6xl px-6 py-10">
@@ -167,19 +177,35 @@ export default async function CourseDetailPage({
                 : 'Free course · lifetime access'}
             </p>
 
-            <EnrolButton
-              slug={course.slug}
-              enrolled={enrolment !== null}
-              eligible={actor !== null}
-              email={actor?.email ?? null}
-              nextLessonHref={
-                enrolment
-                  ? `/learn/${course.id}/${enrolment.chapters.flatMap((c) => c.lessons).find((l) => !l.completed)?.id ?? firstLesson?.id ?? ''}`
-                  : firstLesson
-                    ? `/learn/${course.id}/${firstLesson.id}`
-                    : null
-              }
-            />
+            {canBuy ? (
+              <form action={startPurchase} className="mt-5">
+                <input type="hidden" name="slug" value={course.slug} />
+                <input type="hidden" name="courseId" value={course.id} />
+                <button type="submit" className="btn-primary w-full">
+                  Buy for {formatMoney(course.price)}
+                </button>
+              </form>
+            ) : (
+              <EnrolButton
+                slug={course.slug}
+                enrolled={enrolment !== null}
+                eligible={actor !== null}
+                email={actor?.email ?? null}
+                nextLessonHref={
+                  enrolment
+                    ? `/learn/${course.id}/${enrolment.chapters.flatMap((c) => c.lessons).find((l) => !l.completed)?.id ?? firstLesson?.id ?? ''}`
+                    : firstLesson
+                      ? `/learn/${course.id}/${firstLesson.id}`
+                      : null
+                }
+              />
+            )}
+
+            {paymentError && (
+              <p role="alert" className="mt-3 text-sm text-ink-secondary">
+                {paymentError}
+              </p>
+            )}
 
             <ul className="mt-5 space-y-2 text-sm text-ink-secondary">
               {[

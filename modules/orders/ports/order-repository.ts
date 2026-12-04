@@ -34,6 +34,11 @@ export interface OrderRepository {
   readForVerify(accountId: string, reference: string): Promise<Order | Refusal>;
   /** F11: the caller's purchase history, newest first. */
   list(accountId: string): Promise<Order[]>;
+  /**
+   * SN-ORD-001 §4.7: the console's read. The `orders_staff_read` policy returns every order to a
+   * staff reader and only its own to anyone else, so the caller cannot widen it here (S11).
+   */
+  listAll(accountId: string): Promise<Order[]>;
   /** F02: the course title the provider's page needs. */
   courseTitle(courseId: string): Promise<string | null>;
   /** F02: stores the provider's transaction on the order and moves it to pending. */

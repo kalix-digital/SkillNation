@@ -25,6 +25,12 @@ export type Order = {
   providerReference: string | null;
 };
 
+/**
+ * A history or receipt row (SN-FS-PAY-001 F11/F08): the order plus the course title the surface
+ * names. The title is a catalogue read, not part of the order's own projection.
+ */
+export type OrderView = { order: Order; courseTitle: string | null };
+
 /** Plan §4.6: the refusals, in the order the database checks them. */
 export type OrderRefusalCode =
   | 'unauthenticated'

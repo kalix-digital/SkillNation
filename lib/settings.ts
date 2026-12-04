@@ -1,0 +1,32 @@
+import { readAs } from '@/lib/db';
+
+/**
+ * Feature flags from `admin.settings` (SN-ORD-001 §4.7).
+ *
+ * The table is staff-readable, so the flag is read through `orders.setting_bool`, which `anon` may
+ * execute because the course page it gates is public. A failed read answers the fallback: an
+ * unreachable settings row must not turn a public page into an error, and the safe answer for a
+ * payment control is off (D7).
+ */
+export async function readSettingFlag(key: string, fallback = false): Promise<boolean> {
+  try {
+    return await readAs('anon', async (client) => {
+      const result = await client.query<{ value: boolean }>(
+        'select orders.setting_bool($1, $2) as value',
+        [key, fallback],
+      );
+      return result.rows[0]?.value ?? fallback;
+    });
+  } catch (error) {
+    console.error(
+      '[settings] flag read failed:',
+      error instanceof Error ? error.message : 'unknown error',
+    );
+    return fallback;
+  }
+}
+
+/** D7: the Buy control is rendered only when this is on, and it is `false` until the R3 gate. */
+export function paymentsEnabled(): Promise<boolean> {
+  return readSettingFlag('feature_payments');
+}

@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-ORD-001 |
 | Title | P11-1 Orders, Checkout Handoff and Pending States — Implementation Plan |
-| Version | 0.1 |
-| Status | Draft — slices A, B and C delivered (4 December 2026); slices D (surfaces) and E (purchase history, receipt and the paid-entitlement access path) remain |
+| Version | 0.2 |
+| Status | Draft — slices A–D delivered (4 December 2026); slice E (purchase history and receipt reads, the paid-entitlement access path and the documentation closure) remains |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 3 December 2026 |
@@ -195,7 +195,10 @@ case rather than a paragraph.
   will sit; this step renders the list only.
 
 `feature_payments` stays `false` until the R3 gate, so the Buy control is rendered only when the flag is on; with
-the flag off the course detail keeps its read-only price and the existing free path.
+the flag off the course detail keeps its read-only price and the existing free path. The flag is read through
+`orders.setting_bool` (slice D's only SQL), because `admin.settings` is staff-readable and the course page is
+public: the helper is executable as `anon`, and `anon` needs `USAGE` on the `orders` schema, which slice B had
+granted to `authenticated` only — the SQL suite found that and the same migration grants it.
 
 ---
 
@@ -206,7 +209,7 @@ the flag off the course detail keeps its read-only price and the existing free p
 | **A** (this document) | The plan, the roadmap row and the resume state | Nothing — documentation only |
 | B | `orders` schema: `orders.orders` (closed table), the `created → pending → paid → fulfilled → refunded / expired / abandoned` state column, `commission_bps`, `expires_at`, the idempotency unique index and `orders.create_order`/`order_for_verify`/`list_orders`, with a `SQL` suite for the price and refusal cases | `npm run db:verify` — **delivered**: `20261204120000_orders_orders.sql`, `20261204130000_orders_checkout.sql` and `supabase/tests/orders.sql`, exit 0 over 39 migrations and twelve suites |
 | C | `modules/orders` (domain, port, Paystack `fetch` adapter, fake adapter, `createOrder`/`initialisePayment`/`verifyPayment`/`readOrder` use cases), the five routes SN-API-030…034 and the payments rate-limit bucket | `npx tsc --noEmit`, `npm run lint`, `npx vitest run` — **delivered**: 0, 0 and 529/529 (27 of them the orders use cases and the fake provider) |
-| D | The four surfaces and the server actions; `feature_payments` read through the existing settings helper | `npm run build`; route table |
+| D | The four surfaces and the server actions; `feature_payments` read through the settings helper | `npm run build`; route table — **delivered**: `/courses/{slug}` (the Buy control posting through a server action), `/checkout/{reference}`, `/dashboard/purchases`, `/dashboard/purchases/{reference}` and `/admin/orders`, with `getOrderView`/`listMyOrderViews`/`listAllOrderViews` and `20261204140000_orders_feature_flag.sql` (`orders.setting_bool`); build 0 with the four routes, 534/534 unit tests, 40 migrations and twelve SQL suites (exit 0) |
 | E | The purchase-history and receipt reads, the access path for a paid entitlement, and the documentation closure | `npm run db:verify`, `npm run build` |
 
 Slice E's "access path" is deliberately in this step and not in P11-2: after a purchase exists, the three

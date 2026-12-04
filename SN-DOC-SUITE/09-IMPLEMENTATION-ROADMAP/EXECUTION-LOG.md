@@ -3780,3 +3780,49 @@ instructor profiles and zero probe rows.
   success; slices B–D are verified against the fake adapter and SQL only (§9). The domain layer stays
   declarative — the refusal envelope lives in `modules/orders/application/failure.ts`, which the
   declarative-domain guard requires. Slices D (surfaces) and E remain.
+
+### 2026-12-04 — P11-1 slice D: the four surfaces and the `feature_payments` gate
+
+- Scope: SN-ORD-001 §4.7 (with D7), §5 slice D — the four surfaces, their server actions and the flag read
+  that decides whether the Buy control renders.
+- Changes:
+  - `app/(public)/courses/[slug]/actions.ts` — `startPurchase`, the Buy control's server action: it calls
+    `createOrder` with a fresh idempotency key and the course id only, sends a signed-out visitor to
+    `/login?next=…`, a refusal back to the course with its code, and a new order to `/checkout/{reference}`.
+  - `app/(public)/courses/[slug]/page.tsx` — a paid course the caller has not enrolled in renders **Buy for
+    ₦X** as a no-JavaScript form when `paymentsEnabled()` is on, and keeps the read-only price and the
+    existing `EnrolButton` when it is off; the refusal sentence is shown from the `error` query code.
+  - `app/(learner)/checkout/[reference]/page.tsx` and `.../actions.ts` — the handoff and status page:
+    **Pay now** / **Continue to payment** (SN-API-031, redirecting to the provider's own page), **Check
+    again** (SN-API-034, with the provider's answer surfaced and the failed answer offering **Retry**), the
+    expired state offering **Start a new order** (a second `createOrder`), and the receipt link once settled.
+  - `app/(learner)/dashboard/purchases/page.tsx` — the F11 history: every order newest first with its
+    course, status, amount, date and receipt link.
+  - `app/(learner)/dashboard/purchases/[reference]/page.tsx` — the F08 receipt, reachable only by its
+    owner because the read is scoped to `auth.uid()`; `not_found` is a 404 rather than an empty page.
+  - `app/admin/orders/page.tsx` — the staff list (reference, course, state, amount, created) with state
+    filters, behind a new `orders` guard area whose rows are the `orders_staff_read` roles, and a **Purchases**
+    link on the learner dashboard.
+  - `modules/orders` — `OrderView`, `getOrderView`, `listMyOrderViews`, `listAllOrderViews`, and the
+    `listAll` port/adapter read for the console.
+  - `20261204140000_orders_feature_flag.sql` — `orders.setting_bool`, the settings helper for a JSON boolean,
+    executable by `authenticated` **and `anon`** (the course page is public), plus the schema `USAGE` grant
+    the suite showed `anon` lacked.
+  - `lib/settings.ts` (the flag reader, answering `false` on a failed read), `lib/orders/messages.ts` (a
+    refusal code to a sentence), and the console nav's **Orders** entry.
+- Verified: `npx tsc --noEmit` **0**; `npm run lint` **0** (0 errors, the seven existing warnings);
+  `npm run build` **0** with `/checkout/[reference]`, `/dashboard/purchases`,
+  `/dashboard/purchases/[reference]` and `/admin/orders` in the route table; `npx vitest run` **534/534** in
+  34 files (five new: the order-plus-title reads, the one-title-per-course rule and the console read);
+  `SN_PGDATA=/tmp/pgdata-r3d /tmp/pgvenv/bin/python supabase/tests/verify_local.py` **exit 0** over **40
+  migrations** and **twelve SQL suites**.
+- Found and fixed in the same work: the flag's first suite run answered `permission denied for schema
+  orders` as `anon` — slice B granted the schema to `authenticated` only, and the new assertion read the flag
+  as a visitor would, so the migration now grants `USAGE` to `anon` alongside the execute grant. It opens
+  no table: the `orders` tables still carry no `anon` grant and no write policy.
+- Notes: **no live charge and no hosted migration.** `feature_payments` stays `false`, so the Buy control is
+  not rendered on the deployment until the R3 gate's own step; the surfaces are verified only by the build,
+  the route table and the markup. No browser exists in this cloud shell, so none of the four was seen
+  rendered and no visual, a11y or responsive claim is made. Slice E (the purchase-history and receipt reads
+  for the payment method and the paid time, the paid-entitlement access path, and the documentation closure)
+  remains.

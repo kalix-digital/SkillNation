@@ -347,3 +347,14 @@ reset role;
 select public.assert_true(
   (select count(*) = 2 from orders.orders),
   'the suite leaves exactly two order rows behind');
+
+-- Slice D: the payments flag is readable by an anonymous visitor, because the course page that
+-- renders the Buy control is public, and it reads the seeded `false` rather than the fallback.
+set role anon;
+set request.jwt.claim.sub = '';
+
+select public.assert_true(
+  orders.setting_bool('feature_payments', true) = false,
+  'the payments flag reads the seeded setting, not the fallback');
+
+reset role;

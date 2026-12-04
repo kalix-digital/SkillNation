@@ -1,4 +1,4 @@
-import type { Order, ReadOrderResult } from '../domain/order';
+import type { Order, OrderView, ReadOrderResult } from '../domain/order';
 import { failureFrom } from './failure';
 import { isRefusal, type OrderRepository } from '../ports/order-repository';
 import { postgresOrderRepository } from '../adapters/postgres-order-repository';
@@ -25,4 +25,47 @@ export async function listMyOrders(
   repository: OrderRepository = postgresOrderRepository,
 ): Promise<Order[]> {
   return repository.list(accountId);
+}
+
+/**
+ * The same read for a surface (SN-ORD-001 §4.7): the order and the course title beside it, so a
+ * history row or a receipt names the course instead of a UUID. The title is a catalogue read of the
+ * course's own row — the order stays the only source of the amount, the status and the reference.
+ */
+export function titles(orders: Order[], repository: OrderRepository): Promise<OrderView[]> {
+  const courseIds = [...new Set(orders.map((order) => order.courseId))];
+
+  return Promise.all(
+    courseIds.map(async (courseId) => [courseId, await repository.courseTitle(courseId)] as const),
+  ).then((entries) => {
+    const byCourse = new Map(entries);
+    return orders.map((order) => ({ order, courseTitle: byCourse.get(order.courseId) ?? null }));
+  });
+}
+
+export async function getOrderView(
+  accountId: string,
+  reference: string,
+  repository: OrderRepository = postgresOrderRepository,
+): Promise<{ ok: true; view: OrderView } | Extract<ReadOrderResult, { ok: false }>> {
+  const outcome = await getOrder(accountId, reference, repository);
+  if (!outcome.ok) return outcome;
+  const [view] = await titles([outcome.order], repository);
+  return { ok: true, view: view ?? { order: outcome.order, courseTitle: null } };
+}
+
+/** F11 at `/dashboard/purchases`: the caller's orders with their course titles, newest first. */
+export async function listMyOrderViews(
+  accountId: string,
+  repository: OrderRepository = postgresOrderRepository,
+): Promise<OrderView[]> {
+  return titles(await repository.list(accountId), repository);
+}
+
+/** §4.7 at `/admin/orders`: the staff read, scoped by `orders_staff_read` rather than by this code. */
+export async function listAllOrderViews(
+  accountId: string,
+  repository: OrderRepository = postgresOrderRepository,
+): Promise<OrderView[]> {
+  return titles(await repository.listAll(accountId), repository);
 }

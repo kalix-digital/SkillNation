@@ -3,7 +3,13 @@ export type { CreateOrderInput } from './application/create-order';
 export { initialisePayment, checkoutDependencies } from './application/initialise-payment';
 export type { CheckoutDependencies, HandoffContext } from './application/initialise-payment';
 export { verifyPayment } from './application/verify-payment';
-export { getOrder, listMyOrders } from './application/read-order';
+export {
+  getOrder,
+  getOrderView,
+  listAllOrderViews,
+  listMyOrders,
+  listMyOrderViews,
+} from './application/read-order';
 export { failure, failureFrom, REFUSAL_MESSAGES } from './application/failure';
 export type {
   CreateOrderResult,
@@ -12,6 +18,7 @@ export type {
   OrderFailure,
   OrderRefusalCode,
   OrderState,
+  OrderView,
   ProviderStatus,
   ReadOrderResult,
   VerifyResult,
