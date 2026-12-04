@@ -3650,3 +3650,35 @@ instructor profiles and zero probe rows.
   quietly dropped, because the earlier row's reasoning rested on the wrong schema. R2's sheet remains a
   partial run on criteria 1 and 4. Markup was fetched, not rendered: this shell has no browser, so
   neither screenshot the sheet asks for was taken.
+
+### 2026-12-04 — R2 walkthrough A.6 and A.12 run: criterion 1 is PASS
+
+- Commit: this commit (pushed to main)
+- Change: no code, migration, endpoint or surface — two fixture application rows written and then
+  deleted, one valid second-submission attempt as A1 and one as L, and one refused self-decision as
+  the moderator. SN-ACC-002's status line, §8 A.6/A.12 rows, criterion 1 verdict and the new
+  deviation D18 (D17 extended) carry the run.
+- Verified — A.6, the open-row guard: the sheet's actor **A1** is approved since A.11, so
+  `POST /api/v1/instructor/applications` with a valid payload answered **409 already_instructor**
+  (`fields.profileSlug: isiaq-bolakale`, `47dbd294-…`) — the profile branch runs first. The guard
+  itself ran as **L**, holding one open application written as data (D18): the same call answered
+  **409 application_open**, *You already have an application with the review team.*
+  (`16f1ae28-…`).
+- Verified — A.12, self-decision: as the moderator, `POST
+  /api/v1/admin/instructors/applications/{id}/decision` on an application it owned (the second
+  fixture) answered **403 forbidden** (`6e438073-…`). Control in the same session: a nonexistent id
+  answered **404 not_found** (*That application does not exist.*, `5a17b38d-…`), so `canDecide` and
+  `identity.is_staff` admit the moderator and the 403 is SN-IAP-001 D3's self-review check, before
+  the state check.
+- Read back, unchanged: both fixtures exactly as written (L `submitted` revision 2, M `submitted`
+  revision 1, `decided_at` and `reviewer_id` null), L's rejected revision 1 untouched,
+  `instructor.*` audits still **4**, no notice queued by either insert or either attempt. Both
+  fixtures were then deleted as data — M has no application row and L's list is back to its single
+  rejected one.
+- Notes: **criterion 1 is `PASS`** — A.1, A.3–A.5, A.7–A.9, A.11 and A.13 observed, A.2 recorded
+  as it actually behaves (D1), A.10 as admin R (D10/D13 closed), and A.6/A.12 today (D18). Only
+  **criterion 4 stays `PARTIAL`** (B.8's foreign-editor half), so R2's sheet is a partial run on one
+  criterion. **D17 extended:** the applications endpoint also answers the generic *Staff access only.*
+  for a self-review refusal, so the body cannot tell a self-review from a role refusal there either.
+  Markup/HTTP and SQL only — no browser exists in this shell, so no screenshot was taken and none of
+  these steps is a UI observation.
