@@ -3887,3 +3887,32 @@ instructor profiles and zero probe rows.
 - Notes: this is a schema application, not a deployment or a release. `feature_payments` stays `false`, so the
   live site still renders no Buy control, and no order can reach `paid` because P11-2's fulfilment function does
   not exist yet. No live charge was made.
+
+### 2026-12-04 — P11-2 slice A: the webhook intake, verification and fulfilment plan
+
+- Scope: SN-ORD-002 v0.1 — the plan for SN-FS-PAY-001 §4 F04–F06/F12 and §8's normative fulfilment algorithm,
+  SN-SEC-003 §7's signature and replay controls, SN-FR-072…075 and SN-API-037. Documentation only.
+- The plan: `POST /api/v1/webhooks/payments` reads the raw body once, verifies Paystack's
+  `x-paystack-signature` (hex HMAC-SHA512, timing-safe, `PAYSTACK_WEBHOOK_SECRET` preferred and the secret key
+  accepted with a warning, `503` when neither is set, no bearer path); stores the event in
+  `payments.provider_events` keyed by `(provider, payload_hash, event_type)` with its raw payload, signature
+  validity and outcome; resolves the reference, re-asks the provider through the existing `lookup` port; and calls
+  one `SECURITY DEFINER` fulfilment function that locks the order, returns early when settled, refuses a
+  mismatched amount or currency without fulfilling, then writes `paid`, the `purchase` entitlement, the ledger set
+  and `fulfilled` in one transaction. Five slices B–E are laid out, with twelve security cases and five Product
+  Owner questions.
+- Gaps the plan records rather than assumes away:
+  - **SN-BR-604 vs P11-3's ownership of the ledger.** An entitlement cannot be written without the ledger entries
+    in the same transaction, and P11-2's done-when is one entitlement from replayed webhooks, so D1 carries the
+    minimum `ledger.accounts`/`entries`/`earnings` core here and leaves balances, immutability enforcement,
+    statements and reconciliation to P11-3. Q1 asks the Product Owner to confirm.
+  - **SN-BR-603 is unenforced today.** `orders.orders.provider_reference` has no unique index; slice B adds it.
+  - **SN-SEC-003's ±5-minute window has no timestamp to read.** Paystack signs the body only, so D6 applies the
+    tolerance to the event's own instant where one exists and rests replay resistance on the payload hash plus the
+    authoritative lookup. Q3 asks the Product Owner to accept that reading.
+  - `payments.payments` (SN-DBD-001 §7.2) is not created: the transaction already lives on the order from slices C
+    and E, and a second table would create two truths (D2, a recorded deviation).
+  - `.env.example` names no `PAYSTACK_WEBHOOK_SECRET`; the plan prefers its own secret per SN-SEC-003 and falls back
+    to the secret key (D5, Q2).
+- Notes: no code, migration, configuration or deployment changed. The roadmap row moves P11-2 from
+  `DEFERRED-R3` to `IN PROGRESS` with the plan, and P11-1 stays `DONE`.
