@@ -3863,3 +3863,27 @@ instructor profiles and zero probe rows.
   lands; the SQL suite supplies the entitlement as data. No browser exists in this cloud shell, so none of the
   surfaces was seen rendered. With this entry P11-1 is `DONE`; fulfilment, the ledger, refunds and the provider
   webhook are P11-2…P11-6.
+
+### 2026-12-04 — P11-1's five migrations applied to the hosted database
+
+- Scope: the Product Owner's instruction to apply the orders and paid-access migrations to the hosted project and
+  read the ledger back. Five migrations were pending, not six: `20261204120000_orders_orders.sql`,
+  `20261204130000_orders_checkout.sql`, `20261204140000_orders_feature_flag.sql`,
+  `20261204150000_orders_receipt.sql` and `20261204160000_paid_access.sql`.
+- Applied: through the Management API (`artifacts/apply-p111-migrations.mjs`, gitignored), each migration in its
+  own `begin; … commit;` batch with its `supabase_migrations.schema_migrations` row, in version order. The ledger
+  moved **37 → 42**; before applying, all five versions read absent, so nothing was applied twice.
+- Read back (counts and booleans only): the `orders` schema exists; `orders.orders` exists with row-level security
+  and **2** policies; the `order_state` enum has all seven labels; the `provider_status`, `method` and `paid_at`
+  columns are present; **9** `orders` functions exist (`create_order`, `read_order`, `order_for_verify`,
+  `list_orders`, `record_initialised`, `record_verification`, `setting_int`, `setting_bool`, `guard_orders`);
+  `anon` holds `USAGE` on the schema and `EXECUTE` on `setting_bool` but **not** on `create_order`, which
+  `authenticated` holds; `enrolment.enrol_entitled` is present, `SECURITY DEFINER`, executable by `authenticated`;
+  and `enrolments_self_insert` is an INSERT policy whose `WITH CHECK` names `purchase` and `has_entitlement`.
+  The state probes are unchanged: `feature_payments` = `false`, `orders.orders` = 0 rows, 9 courses.
+- Note: the first read-back probe for the self-insert policy printed `null` because it read `polqual`, which is
+  null on an INSERT-only policy; re-probed against `polwithcheck`, the expression mentions both `purchase` and
+  `has_entitlement`. The probe was wrong, not the policy.
+- Notes: this is a schema application, not a deployment or a release. `feature_payments` stays `false`, so the
+  live site still renders no Buy control, and no order can reach `paid` because P11-2's fulfilment function does
+  not exist yet. No live charge was made.

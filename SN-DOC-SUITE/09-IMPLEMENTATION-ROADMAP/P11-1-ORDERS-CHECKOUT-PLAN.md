@@ -5,7 +5,7 @@
 | Document ID | SN-ORD-001 |
 | Title | P11-1 Orders, Checkout Handoff and Pending States — Implementation Plan |
 | Version | 0.3 |
-| Status | Delivered — all five slices A–E, 3–4 December 2026 |
+| Status | Delivered — all five slices A–E, 3–4 December 2026, with the five migrations applied to the hosted database on 4 December 2026 (ledger 42 = 42) |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 3 December 2026 |
@@ -269,7 +269,7 @@ used, and it stays behind P11-2's fulfilment because no order becomes `fulfilled
 
 ## 9. What this step will not settle
 
-- A live charge: Paystack onboarding is unfinished, so slices B–D are verified against the fake adapter and
+- A live charge: Paystack onboarding is unfinished, so slices B–E are verified against the fake adapter and
   against SQL only; a real transaction is a post-onboarding check and is not claimed here.
 - Fulfilment, the ledger, earnings, withdrawals, refunds and reconciliation: P11-2…P11-7.
 - The R3 gate's own rows (SN-QG-001 §3.3): a Finance Controller signature is a human step.
