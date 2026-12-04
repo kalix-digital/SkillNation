@@ -3621,3 +3621,32 @@ instructor profiles and zero probe rows.
   reviewer who owns a course is told the console is staff-only. No code, migration or endpoint was
   changed by the run, and no surface was opened in a browser (this shell has none), so nothing here is
   a UI observation.
+
+### 2026-12-04 — R2 walkthrough B.12's last two halves run: criterion 2 is PASS
+
+- Commit: this commit (pushed to main)
+- Change: no code, migration, endpoint or surface — one refused delete, one metadata edit and its
+  restore on the published walkthrough course, one console page fetched as the archive offer, and the
+  entitlement read-back. SN-ACC-002's status line, its §8 B.12 row and criterion 2 verdict carry it.
+- Verified — deletion blocked with the archive offered, 08:23 UTC: as A1,
+  `DELETE /api/v1/instructor/courses/db7d58a4-…` answered **405** with an **empty body** — the route
+  does not exist, so there is no JSON error to read; the editor page (`200`, fetched) offers **no**
+  archive control and **no** course delete, only *Delete chapter* / *Delete lesson*; as the Course
+  Manager, `/admin/courses` (`200`) renders **`<option value="archive">`** for the row beside
+  `publish` and `unpublish`. The archive offer is the console's surface, not the editor's.
+- Verified — metadata edit allowed and entitlements unaffected: as A1,
+  `PATCH /api/v1/instructor/courses/db7d58a4-…` with a new subtitle answered **200**; read back, the
+  subtitle had changed, the course stayed `published` / `approved` with `submitted_at` null,
+  `course.rereview_requested` stayed **1** and `course.updated` audits went 17 → 18 — a metadata edit
+  does not re-trigger review. Before and after, the course's one `enrolment.entitlements` row
+  (`16f539c1-…`, learner `ce63fe10-…`, `granted_at` 3 December 07:46:48) was identical — not revoked,
+  `expires_at` null — and the table held 7 rows throughout. The entitled learner signed in and
+  `GET /learn/db7d58a4-…/38dba6ef-…` answered **200** with the lesson body. The subtitle was then
+  restored to its previous value.
+- Notes: **criterion 2 is `PASS`** — the free half is observed end to end (B.1 with D11, B.2–B.11,
+  C.1–C.10, C.12) and the paid half is `N/A` per SN-DEC-019 with its reason recorded. The 3 December
+  row called the entitlement half unverifiable because it looked for `catalogue.entitlements`; the
+  relation is **`enrolment.entitlements`**, and it was read back today. Corrected here rather than
+  quietly dropped, because the earlier row's reasoning rested on the wrong schema. R2's sheet remains a
+  partial run on criteria 1 and 4. Markup was fetched, not rendered: this shell has no browser, so
+  neither screenshot the sheet asks for was taken.
