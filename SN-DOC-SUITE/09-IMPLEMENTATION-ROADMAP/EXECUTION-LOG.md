@@ -3682,3 +3682,69 @@ instructor profiles and zero probe rows.
   for a self-review refusal, so the body cannot tell a self-review from a role refusal there either.
   Markup/HTTP and SQL only — no browser exists in this shell, so no screenshot was taken and none of
   these steps is a UI observation.
+
+### 2026-12-04 — R2 walkthrough closed: B.8's foreign-editor defect fixed, C.11 and D.1's second half run
+
+- Commits: `821484c` (the fix) and this commit
+- Change: one adapter read (`modules/authoring/adapters/postgres-authoring-repository.ts`) and the
+  walkthrough's last three rows. SN-ACC-002's status line, §8 B.8/C.11/D.1, criterion 4's verdict,
+  §9 and the new deviation D19 carry the run.
+- Verified — the defect (D19): as A1, `/instructor/courses/c5192298-…` (the platform-owned *Practical
+  Project Management*) answered **200** with the whole editor — readiness checklist, metadata form and
+  curriculum — while A1's own course answered 200 with its editor as the control. `getCourse` filtered
+  on `c.id` and `deleted_at` only, and the select policy admits any published course, so the page's
+  `notFound()` never ran; the write path was already safe (B.9's `PATCH` answers 404).
+- Verified — the fix: the read now carries `identity.can_author_course(c.id)`, the helper the update
+  policies already use. `npx tsc --noEmit` **exit 0**, `npx vitest run tests/unit/authoring` **76/76**,
+  `npm run build` **exit 0**, pushed and deployed; the same request then answered **404** while A1's own
+  course stayed **200** with its editor.
+- Verified — C.11: as the moderator, `POST /api/v1/admin/courses/{id}/decision` on the draft
+  `r2-authoring-exercise-curriculum-order` answered **409 invalid_state** (`749d646c-…`) and the same
+  call on the already-decided `acceptance-walkthrough-course` answered **409 invalid_state**
+  (`5f86ab55-…`); read back: the draft still `draft`/`none`, the decided course still
+  `unpublished`/`approved`, `catalogue.course_moderation` still 2 rows, audits unchanged.
+- Verified — D.1's second half: as the moderator, `/admin/instructors?state=approved` (200) lists A1's
+  approved row and the page's serialized props carry **`canRevoke: false`**, so the client is told not
+  to render the revoke control and the row offers no dialog (`canRevokeInstructor` admits `admin` only).
+- Notes: **R2's sheet is a complete run** — all six criteria `PASS` or `N/A` with their reasons, with
+  the paid half `N/A` per SN-DEC-019 and the earnings half `N/A` until R3. The limitation is unchanged
+  and recorded in §9: this shell has no browser, so the steps added after 2 December rest on fetched
+  markup, serialized props and HTTP bodies, and their screenshots were not taken.
+
+### 2026-12-04 — R3's first build: P11-1 slice B, the orders schema and its SQL suite
+
+- Commit: this commit (pushed to main)
+- Change: `supabase/migrations/20261204120000_orders_orders.sql` and `supabase/tests/orders.sql`,
+  wired into `supabase/tests/verify_local.py`; the roadmap's P11 row and P11-1 row, this file and
+  `RESUME-STATE.md`. No TypeScript, endpoint or surface changed; **nothing is applied to the hosted
+  database** (its ledger stays at 37) and no provider call is made.
+- Verified — the schema: `orders.order_state` (`created`, `pending`, `paid`, `fulfilled`, `refunded`,
+  `expired`, `abandoned`); `orders.orders` with the copied `amount_minor`, `currency` and
+  `commission_bps`, the required idempotency key and its **live-only** unique index (SN-ORD-001 §4.2
+  lets a key open a new order once the old one has ended), `expires_at`, `updated_at`, and indexes for
+  the account, the course and the expiry; `orders.setting_int` reads `admin.settings` with the seed's
+  defaults (2500 bps, 100000/50000000 price bounds, 30-minute expiry); `create_order` resolves the
+  price from the catalogue row in one transaction, refuses a hidden course, a free course, an
+  already-entitled account, an instructor's own course and a price outside the bounds, writes its
+  `order.created` audit row with the correlation id, and returns the same row for a repeated key;
+  `read_order`/`order_for_verify`/`list_orders` implement the lazy expiry and the owner's history. The
+  table is closed: RLS on and forced, a self-read and a staff-read policy only, no write policy, and
+  `orders.guard_orders` raises `42501 orders_are_managed` on any direct insert, update or delete from
+  `authenticated` or `anon`.
+- Verified — the suite: `SN_PGDATA=/tmp/pgdata-r3g /tmp/pgvenv/bin/python supabase/tests/verify_local.py`
+  **exit 0** over **38 migrations** and **twelve SQL suites**. `supabase/tests/orders.sql` proves
+  S1–S12's schema half: the stored amount, currency and commission come from the course and the
+  settings and the function's signature takes no amount at all; a repeat key returns the same order and
+  creates no second row; the live-only unique index refuses a duplicate written as superuser; an
+  entitled account is refused `23505` with its source in DETAIL; a free course, a price below the floor,
+  a paid course with no price and an order with no amount are refused by the function or the table; a
+  draft, a deleted and an unknown course are `P0002` not_found; an instructor's own course is `42501`;
+  another learner reads no rows and an empty history; direct insert and `state = 'paid'` are refused;
+  staff read the row; an expired order reads as `expired` with its `order.expired` audit row and a
+  verify answers `order_expired` with the instant; and `anon` holds no order path.
+- Notes: the environment had to be built — `npm ci` for the TypeScript checks and
+  `/tmp/pgvenv` + `pip install pgserver` for the harness; both are rebuildable and not committed.
+  **What is not done and not claimed:** the migration is not on the hosted database, no route calls
+  these functions yet (slice C), `feature_payments` stays `false` and no provider was contacted, so
+  nothing here is a checkout. Slices C–E remain, and the release's provider-onboarding half is still
+  the owner's action.

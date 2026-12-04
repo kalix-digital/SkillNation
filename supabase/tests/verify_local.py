@@ -47,6 +47,9 @@ files.append("supabase/tests/course_rereview.sql")
 # The static page CMS seeds its own six pages and writes only inside the `content` schema, so it
 # changes no catalogue or course fixture; it reuses the accounts and roles the earlier suites create.
 files.append("supabase/tests/static_page_cms.sql")
+# The orders suite reuses the same accounts and courses; it writes only inside the `orders` schema
+# and adds its own courses, so no earlier fixture or count moves.
+files.append("supabase/tests/orders.sql")
 
 failures = []
 for rel in files:
