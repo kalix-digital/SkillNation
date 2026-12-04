@@ -3580,3 +3580,44 @@ instructor profiles and zero probe rows.
   session from the first publish call (which then answered `403`), and publish needs
   `{action, reason}` — `{action}` alone is `422 A reason is required.`. One new course was left on the
   walkthrough course as data (chapter *Re-review check*, empty), which the sheet's C.9 step produced.
+
+### 2026-12-04 — R2 walkthrough C.8 settled and run: a moderator is refused its own course (SN-BR-209)
+
+- Commit: this commit (pushed to main)
+- Change: no code, migration, endpoint or surface — a decision (D16) on how the reviewer gets a
+  course it owns, one fixture course created from the Management API and then removed, one real
+  submission through the application, and one refused decision. SN-ACC-002's status line, its §8 C.8
+  row, criterion 2's verdict and the new deviations D16/D17 carry the run.
+- Decision (D16): C.8 needs a course the reviewer owns, and `canAuthor` forbids a `moderator` writing
+  one (`lib/admin/guard.ts`, `identity.can_author_course`). The two open routes were granting the
+  account a second `course_manager` role, or making it the owner of a course created as data. The
+  narrower route was taken: **no role was added to any account.** The fixture
+  `r2-self-review-guard-course` (`1708f09f-afc4-4705-9f62-c4b7974d7e15`) was written through the
+  Management API with `owner_account_id` set to the moderator (`76abffc5-…`), one chapter and one text
+  lesson with it, and `catalogue.validate_course_readiness` returned clean.
+- Verified — the submission, which makes the course subject of the step, 08:07 UTC: as the Course
+  Manager, `POST /api/v1/instructor/courses/1708f09f-…/submit` answered **200**; read back
+  `submitted` / `pending` with `submitted_at 2026-12-04 08:07:21.067676+00` and `course.submitted`
+  audits 1 → 2. The course reached the real review queue, not a SQL-written state.
+- Verified — C.8, 08:07 UTC: as M, `POST /api/v1/admin/courses/1708f09f-…/decision` with
+  `{decision:"approve"}` answered **403 forbidden** (`correlationId` `40f531cb-…`). Read back
+  afterwards, identical: `submitted` / `pending`, `submitted_at` unchanged, **0** decisions for the
+  course, `catalogue.course_moderation` still **2** rows, `course.approve` audits still **2** —
+  the refusal changed nothing.
+- Verified — that the 403 is SN-BR-209 and not the role guard: in the same session,
+  `POST …/courses/bf982756-…/decision` (a course the moderator does not own, `unpublished` /
+  `approved`) answered **409 invalid_state**, *That course is not waiting for a decision.*
+  (`90c86887-…`), so `canModerate` on the route admits the moderator and the refusal on its own
+  course is the ownership check in `catalogue.decide_course`, before the state check.
+- Cleanup: the fixture was deleted as data in one transaction — its lesson, its chapter and the course
+  — and read back as 0 course, 0 chapter and 0 lesson rows, `catalogue.course_moderation` unchanged
+  at 2. Its `course.submitted` audit rows stay, because that log is append-only, and so do the staff
+  notices the submission queued.
+- Notes: **criterion 2 stays `PARTIAL`** on B.12's archive-offer and entitlement halves alone — every
+  Flow C row is now observed except C.11 (`NOT RUN`). **D17 recorded, not fixed:** the self-review
+  refusal carries `{"error":{"code":"forbidden","message":"Staff access only."}}`, the body a role
+  refusal returns, because `decide_course` raises plain `forbidden` (`42501`) for both cases and
+  `decide-course.ts` maps it to *Staff access only.*; the criterion only asks for `403`, but a
+  reviewer who owns a course is told the console is staff-only. No code, migration or endpoint was
+  changed by the run, and no surface was opened in a browser (this shell has none), so nothing here is
+  a UI observation.
