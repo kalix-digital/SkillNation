@@ -86,17 +86,22 @@ export const postgresEnrolmentRepository: EnrolmentRepository = {
         if (row.lifecycle_state !== 'published' || row.moderation_state !== 'approved') {
           return { status: 'unpublished', courseId: row.id } as EnrolLookup;
         }
-        // Paid courses need a purchase (R3) and referral unlocks are R4; both are refused here.
-        if (row.access_type !== 'free') {
-          return { status: 'not_free', courseId: row.id } as EnrolLookup;
-        }
-
         try {
-          const result = await client.query<{
-            enrolment_id: string;
-            entitlement_id: string;
-            already_enrolled: boolean;
-          }>('select * from enrolment.enrol_free($1)', [row.id]);
+          // A free course is enrolled directly; a paid one only when the learner already holds the
+          // entitlement it unlocks (P11-1 slice E). Referral unlocks remain R4.
+          const result =
+            row.access_type === 'free'
+              ? await client.query<{
+                  enrolment_id: string;
+                  entitlement_id: string;
+                  already_enrolled: boolean;
+                }>('select * from enrolment.enrol_free($1)', [row.id])
+              : await client.query<{
+                  enrolment_id: string;
+                  entitlement_id: string;
+                  already_enrolled: boolean;
+                  source: string;
+                }>('select * from enrolment.enrol_entitled($1)', [row.id]);
 
           const enrolment = result.rows[0];
           if (!enrolment) throw new Error('enrol_free returned no row');
@@ -116,6 +121,10 @@ export const postgresEnrolmentRepository: EnrolmentRepository = {
             courseId: row.id,
             enrolmentId: enrolment.enrolment_id,
             entitlementId: enrolment.entitlement_id,
+            source:
+              row.access_type === 'free'
+                ? 'free'
+                : (('source' in enrolment ? enrolment.source : 'purchase') as EnrolmentSource),
             alreadyEnrolled: enrolment.already_enrolled,
           } as EnrolLookup;
         } catch (error) {
@@ -127,6 +136,10 @@ export const postgresEnrolmentRepository: EnrolmentRepository = {
             return { status: 'unpublished', courseId: row.id } as EnrolLookup;
           }
           if (message.includes('course_not_found')) return { status: 'missing' } as EnrolLookup;
+          // Slice E: a paid course without the entitlement is the same refusal the free path gives.
+          if (message.includes('entitlement_required')) {
+            return { status: 'not_free', courseId: row.id } as EnrolLookup;
+          }
           throw error;
         }
       },
@@ -309,6 +322,22 @@ export const postgresEnrolmentRepository: EnrolmentRepository = {
           progress: toProgress(row),
           chapters,
         };
+      },
+      accountId,
+    );
+  },
+
+  async entitled(accountId: string, courseId: string): Promise<boolean> {
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const result = await client.query(
+          `select 1 from enrolment.entitlements
+           where account_id = $1 and course_id = $2 and revoked_at is null
+             and (expires_at is null or expires_at > now())`,
+          [accountId, courseId],
+        );
+        return result.rowCount !== null && result.rowCount > 0;
       },
       accountId,
     );

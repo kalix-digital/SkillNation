@@ -3826,3 +3826,40 @@ instructor profiles and zero probe rows.
   rendered and no visual, a11y or responsive claim is made. Slice E (the purchase-history and receipt reads
   for the payment method and the paid time, the paid-entitlement access path, and the documentation closure)
   remains.
+
+### 2026-12-04 — P11-1 slice E: the receipt's method and paid time, the paid access path, and the step's closure
+
+- Scope: SN-ORD-001 §5 slice E — the receipt's remaining fields (SN-FS-PAY-001 F08), the path a held purchase
+  entitlement takes into a paid course, and the plan/roadmap/resume closure of P11-1.
+- Changes:
+  - `20261204150000_orders_receipt.sql` — `orders.orders` gains `provider_status`, `method` and `paid_at`, and
+    `record_verification` stores the provider's answer on the row as well as in the audit log. The state still
+    does not move (D10); `read_order` returns the new columns with the rest of the row, so the learner's own read
+    carries them.
+  - `modules/orders` — `Order` gains `providerStatus`, `method` and `paidAt`, and the Postgres adapter maps them;
+    the receipt shows **Method** and **Paid** when they exist, and the checkout page reads the stored answer for
+    the pending, failed and settled states (a failed answer now survives a reload and still offers **Retry**).
+  - `20261204160000_paid_access.sql` — `enrolment.enrol_entitled(p_course)`: the active, verified, published
+    checks `enrol_free` runs, plus a live-entitlement check whose source is copied onto the enrolment
+    (`purchase`), and idempotent on a second call. `enrolments_self_insert` is widened to admit a paid course only
+    with `source = 'purchase'` and `identity.has_entitlement(course_id)`, so a browser still cannot write itself
+    into a course it has not bought.
+  - `modules/enrolment` — the adapter calls `enrol_entitled` for a paid course and maps its refusals
+    (`entitlement_required` → `not_free`), `EnrolLookup` carries the entitlement's `source`, and `hasEntitlement`
+    exposes the live-entitlement read.
+  - `components/catalogue/enrol-button.tsx` and `app/(public)/courses/[slug]/page.tsx` — an entitled learner is
+    not offered the Buy control and sees **Start course**; `canBuy` also requires that no entitlement is held, so
+    the `already_entitled` refusal is not reachable from the page.
+- Verified: `npx tsc --noEmit` **0**; `npm run lint` **0** (0 errors, the seven existing warnings); `npm run build`
+  **0**; `npx vitest run` **536/536** in 34 files (two new: the purchase source kept on the enrolment and the
+  entitlement read). `SN_PGDATA=/tmp/pgdata-r3e /tmp/pgvenv/bin/python supabase/tests/verify_local.py` **exit 0**
+  over **42 migrations** and **twelve SQL suites**; the orders suite now proves the stored answer and the
+  entitlement path, and its three failures along the way were fixture errors, not product ones: the verification
+  case needed the handoff first because `record_verification` never moves the state, the audit assertion needed a
+  superuser read because learners cannot read `admin.audit_log`, and the audit count needed `>= 1` because an
+  earlier slice C case writes the same action.
+- Notes: **no live charge and no hosted migration.** `feature_payments` stays `false` and nothing writes `paid` or
+  a purchase entitlement until P11-2's fulfilment transaction, so the new access path is reachable only once that
+  lands; the SQL suite supplies the entitlement as data. No browser exists in this cloud shell, so none of the
+  surfaces was seen rendered. With this entry P11-1 is `DONE`; fulfilment, the ledger, refunds and the provider
+  webhook are P11-2…P11-6.

@@ -1,14 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/modules/enrolment/adapters/postgres-enrolment-repository', () => ({
-  postgresEnrolmentRepository: { enrol: vi.fn(), progressFor: vi.fn(), list: vi.fn(), detail: vi.fn() },
+  postgresEnrolmentRepository: {
+    enrol: vi.fn(),
+    progressFor: vi.fn(),
+    list: vi.fn(),
+    detail: vi.fn(),
+    entitled: vi.fn(),
+  },
 }));
 
 const { postgresEnrolmentRepository } = await import(
   '@/modules/enrolment/adapters/postgres-enrolment-repository'
 );
 const { enrolInCourse } = await import('@/modules/enrolment/application/enrol');
-const { listMyEnrolments, getMyEnrolment } = await import(
+const { listMyEnrolments, getMyEnrolment, hasEntitlement } = await import(
   '@/modules/enrolment/application/list-enrolments'
 );
 
@@ -16,6 +22,7 @@ const enrol = vi.mocked(postgresEnrolmentRepository.enrol);
 const progressFor = vi.mocked(postgresEnrolmentRepository.progressFor);
 const list = vi.mocked(postgresEnrolmentRepository.list);
 const detail = vi.mocked(postgresEnrolmentRepository.detail);
+const entitled = vi.mocked(postgresEnrolmentRepository.entitled);
 
 const ACCOUNT = 'account-1';
 const COURSE = '33333333-3333-3333-3333-333333333333';
@@ -51,6 +58,7 @@ describe('successful enrolment (SN-FS-SM s7 idempotency)', () => {
       courseId: COURSE,
       enrolmentId: 'enrolment-1',
       entitlementId: 'entitlement-1',
+      source: 'free',
       alreadyEnrolled: false,
     });
 
@@ -71,6 +79,7 @@ describe('successful enrolment (SN-FS-SM s7 idempotency)', () => {
       courseId: COURSE,
       enrolmentId: 'enrolment-1',
       entitlementId: 'entitlement-1',
+      source: 'free',
       alreadyEnrolled: true,
     });
 
@@ -86,17 +95,49 @@ describe('successful enrolment (SN-FS-SM s7 idempotency)', () => {
         courseId: COURSE,
         enrolmentId: 'e',
         entitlementId: 't',
+        source: 'free',
         alreadyEnrolled: false,
       }),
       progressFor: vi.fn().mockResolvedValue(PROGRESS),
       list: vi.fn(),
       detail: vi.fn(),
       exists: vi.fn(),
+      entitled: vi.fn(),
     };
 
     await enrolInCourse(ACCOUNT, 'learning-typescript', injected);
     expect(injected.enrol).toHaveBeenCalledWith(ACCOUNT, 'learning-typescript');
     expect(enrol).not.toHaveBeenCalled();
+  });
+});
+
+describe('a paid entitlement opens the paid course (P11-1 slice E)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    progressFor.mockResolvedValue(PROGRESS);
+  });
+
+  it('keeps the purchase source on the entitlement the enrolment opens with', async () => {
+    enrol.mockResolvedValue({
+      status: 'ok',
+      courseId: COURSE,
+      enrolmentId: 'enrolment-1',
+      entitlementId: 'entitlement-1',
+      source: 'purchase',
+      alreadyEnrolled: false,
+    });
+
+    await expect(enrolInCourse(ACCOUNT, 'paid-course')).resolves.toMatchObject({
+      ok: true,
+      entitlement: { id: 'entitlement-1', source: 'purchase' },
+    });
+  });
+
+  it('reads whether a live entitlement unlocks the course', async () => {
+    entitled.mockResolvedValue(true);
+
+    await expect(hasEntitlement(ACCOUNT, COURSE)).resolves.toBe(true);
+    expect(entitled).toHaveBeenCalledWith(ACCOUNT, COURSE);
   });
 });
 

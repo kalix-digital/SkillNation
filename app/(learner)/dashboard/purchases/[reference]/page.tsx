@@ -83,6 +83,8 @@ export default async function ReceiptPage({
           },
           { term: 'Status', detail: STATE_LABEL[order.state] },
           { term: 'Ordered', detail: stamp(order.createdAt) },
+          ...(order.method ? [{ term: 'Method', detail: order.method }] : []),
+          ...(order.paidAt ? [{ term: 'Paid', detail: stamp(order.paidAt) }] : []),
           ...(order.providerReference
             ? [
                 {
@@ -99,9 +101,11 @@ export default async function ReceiptPage({
         ))}
       </dl>
 
-      <p className="mt-4 text-xs text-ink-muted">
-        The payment method and the paid time appear here once the provider&apos;s payment is applied.
-      </p>
+      {!order.paidAt && (
+        <p className="mt-4 text-xs text-ink-muted">
+          The payment method and the paid time appear here once the provider confirms the payment.
+        </p>
+      )}
 
       <p className="mt-6 text-sm text-ink-secondary">
         {order.state === 'paid' ||

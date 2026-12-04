@@ -50,7 +50,8 @@ export async function verifyOrder(formData: FormData): Promise<void> {
 
   // The history's status moves with the answer, so its page must not serve a cached list.
   revalidatePath('/dashboard/purchases');
-  redirect(checkoutHref(reference, { verified: outcome.providerStatus }));
+  // The answer is on the order now (slice E), so the page reads it rather than a query flag.
+  redirect(checkoutHref(reference));
 }
 
 /** **Start a new order** for an expired checkout (F09: retry until expiry). */

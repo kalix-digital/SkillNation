@@ -20,6 +20,17 @@ export async function listMyEnrolments(
   };
 }
 
+/**
+ * Whether a live entitlement unlocks the course (P11-1 slice E). The course page asks before it
+ * offers a purchase, so an entitled learner is never sent to buy what they already own.
+ */
+export async function hasEntitlement(
+  accountId: string,
+  courseId: string,
+): Promise<boolean> {
+  return postgresEnrolmentRepository.entitled(accountId, courseId);
+}
+
 /** GET /api/v1/me/enrolments/{courseId} (SN-API-022). */
 export async function getMyEnrolment(
   accountId: string,

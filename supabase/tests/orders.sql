@@ -358,3 +358,73 @@ select public.assert_true(
   'the payments flag reads the seeded setting, not the fallback');
 
 reset role;
+
+-- ---------------------------------------------------------------- slice E
+-- The provider's answer is stored on the order, so a receipt can name the method and the time
+-- after a reload. The suite re-opens the expired fixture order as data first.
+reset role;
+update orders.orders set state = 'created', expires_at = now() + interval '30 minutes'
+where idempotency_key = 'orders-key-one';
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+
+-- The handoff comes first: `record_verification` records the answer but never moves the state (D10).
+select orders.record_initialised(
+  (select reference from orders.orders where idempotency_key = 'orders-key-one'),
+  'prov-five', 'https://pay.test/five');
+
+select public.assert_true(
+  (select state = 'pending' and method = 'card' and paid_at is not null
+          and provider_status = 'success'
+     from orders.record_verification(
+       (select reference from orders.orders where idempotency_key = 'orders-key-one'),
+       'prov-five', 'success', 100000, 'NGN', 'card', '2026-12-04T12:45:00Z', null)),
+  'verification stores the provider answer on the order');
+
+select public.assert_true(
+  (select method = 'card' and paid_at = '2026-12-04T12:45:00Z'::timestamptz
+     from orders.read_order((select reference from orders.orders
+                                where idempotency_key = 'orders-key-one'))),
+  'the learner read returns the method and the paid time the receipt names');
+
+reset role;
+select public.assert_true(
+  (select count(*) >= 1 from admin.audit_log
+    where action = 'order.verification_recorded' and after ->> 'method' = 'card'),
+  'the audit row still records the answer');
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+
+-- A held purchase entitlement is what opens a paid course. The fixture entitlement is account
+-- 0001's on `orders-entitled-course`.
+select public.assert_true(
+  (select source = 'purchase' and not already_enrolled
+     from enrolment.enrol_entitled('00000000-0000-0000-0000-0000000000d5')),
+  'an entitled learner enrols in the paid course with the purchase source');
+
+select public.assert_true(
+  (select already_enrolled
+     from enrolment.enrol_entitled('00000000-0000-0000-0000-0000000000d5')),
+  'a second call returns the existing enrolment');
+
+select public.assert_raises(
+  $$select enrolment.enrol_entitled('00000000-0000-0000-0000-0000000000d8')$$,
+  '42501',
+  'a paid course without the entitlement is refused');
+
+select public.assert_raises(
+  $$select enrolment.enrol_entitled('00000000-0000-0000-0000-0000000000d2')$$,
+  '42501',
+  'a free course has no entitlement path');
+
+-- The browser's own insert admits a paid course only when the entitlement is already behind it.
+select public.assert_raises(
+  $$insert into enrolment.enrolments (account_id, course_id, status, source)
+    values ('00000000-0000-0000-0000-000000000003',
+            '00000000-0000-0000-0000-0000000000d5', 'active', 'purchase')$$,
+  '42501',
+  'a learner without the entitlement cannot write itself into a paid course');
+
+reset role;

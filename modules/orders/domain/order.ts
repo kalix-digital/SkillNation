@@ -23,6 +23,12 @@ export type Order = {
   createdAt: string;
   checkoutUrl: string | null;
   providerReference: string | null;
+  /** F08: what the provider last answered, so a failed payment keeps its reason after reload. */
+  providerStatus: ProviderStatus | null;
+  /** F08: the method the provider reported, kept on the order so the receipt can name it. */
+  method: string | null;
+  /** F08: the instant the provider says it took the payment. */
+  paidAt: string | null;
 };
 
 /**

@@ -21,6 +21,9 @@ const ORDER: Order = {
   createdAt: '2026-12-04T12:30:00.000Z',
   checkoutUrl: null,
   providerReference: null,
+  providerStatus: null,
+  method: null,
+  paidAt: null,
 };
 
 function fakeRepository(overrides: Partial<Record<keyof OrderRepository, unknown>> = {}) {

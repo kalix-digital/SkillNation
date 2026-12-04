@@ -33,7 +33,7 @@ export async function enrolInCourse(
         ok: true,
         enrolmentId: lookup.enrolmentId,
         courseId: lookup.courseId,
-        entitlement: { id: lookup.entitlementId, source: 'free', revokedAt: null },
+        entitlement: { id: lookup.entitlementId, source: lookup.source, revokedAt: null },
         progress,
         alreadyEnrolled: lookup.alreadyEnrolled,
       };

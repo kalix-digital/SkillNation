@@ -1,4 +1,9 @@
-import type { EnrolmentDetail, EnrolmentSummary, Progress } from '../domain/enrolment';
+import type {
+  EnrolmentDetail,
+  EnrolmentSource,
+  EnrolmentSummary,
+  Progress,
+} from '../domain/enrolment';
 
 export type EnrolRecord = {
   enrolmentId: string;
@@ -12,7 +17,15 @@ export type EnrolLookup =
   | { status: 'inactive_account' }
   | { status: 'email_unverified' }
   | { status: 'not_free'; courseId: string }
-  | { status: 'ok'; courseId: string; enrolmentId: string; entitlementId: string; alreadyEnrolled: boolean };
+  | {
+      status: 'ok';
+      courseId: string;
+      enrolmentId: string;
+      entitlementId: string;
+      /** The entitlement's own source: `free` here, `purchase` for a paid course (P11-1 slice E). */
+      source: EnrolmentSource;
+      alreadyEnrolled: boolean;
+    };
 
 export type ListEnrolmentsResult = {
   items: EnrolmentSummary[];
@@ -27,4 +40,6 @@ export interface EnrolmentRepository {
   list(accountId: string, limit: number, cursor: string | null): Promise<ListEnrolmentsResult>;
   detail(accountId: string, courseId: string): Promise<EnrolmentDetail | null>;
   exists(accountId: string, courseId: string): Promise<boolean>;
+  /** Whether a live entitlement unlocks the course (P11-1 slice E), so the page can offer it. */
+  entitled(accountId: string, courseId: string): Promise<boolean>;
 }

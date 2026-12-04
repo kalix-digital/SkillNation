@@ -1,6 +1,6 @@
 import type { PoolClient } from 'pg';
 import { readAs } from '@/lib/db';
-import type { Order, OrderRefusalCode, OrderState } from '../domain/order';
+import type { Order, OrderRefusalCode, OrderState, ProviderStatus } from '../domain/order';
 import type {
   CreateResult,
   OrderRepository,
@@ -20,6 +20,9 @@ type OrderRow = {
   created_at: Date;
   checkout_url: string | null;
   provider_reference: string | null;
+  provider_status: ProviderStatus | null;
+  method: string | null;
+  paid_at: Date | null;
 };
 
 type PgError = Error & { code?: string; detail?: string };
@@ -59,6 +62,9 @@ function toOrder(row: OrderRow): Order {
     createdAt: row.created_at.toISOString(),
     checkoutUrl: row.checkout_url,
     providerReference: row.provider_reference,
+    providerStatus: row.provider_status,
+    method: row.method,
+    paidAt: row.paid_at ? row.paid_at.toISOString() : null,
   };
 }
 

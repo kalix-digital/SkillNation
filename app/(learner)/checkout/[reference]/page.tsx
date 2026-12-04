@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { formatMoney } from '@/lib/money';
 import { orderMessage } from '@/lib/orders/messages';
-import { getOrderView } from '@/modules/orders';
+import { getOrderView, type ProviderStatus } from '@/modules/orders';
 import { payOrder, startNewOrder, verifyOrder } from './actions';
 
 /**
@@ -11,14 +11,14 @@ import { payOrder, startNewOrder, verifyOrder } from './actions';
  *
  * It shows the amount and the course, **Pay now** (the provider's own page), the pending state with
  * **Check again**, the failed state with its reason and **Retry**, and the expired state with
- * **Start a new order**. The state comes from the order's own row, with the lazy expiry applied by the
- * read — the page never infers a status from the query string.
+ * **Start a new order**. The state and the reason come from the order's own row — the provider's
+ * answer is stored by the re-check (slice E), so a reload still says what happened.
  */
 export const dynamic = 'force-dynamic';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-const VERIFIED: Record<string, string> = {
+const ANSWER: Record<ProviderStatus, string> = {
   success: 'The provider confirmed this payment. Your access appears here as soon as it is applied.',
   failed: 'The provider reports that this payment did not go through. You can retry before the checkout expires.',
   pending: 'The provider says the payment is still being confirmed. Check again in a moment.',
@@ -35,8 +35,6 @@ export default async function CheckoutPage({
 }) {
   const { reference } = await params;
   const query = await searchParams;
-  const first = (value: string | string[] | undefined) =>
-    (Array.isArray(value) ? value[0] : value) ?? '';
 
   const actor = await getPageActor();
   if (!actor) redirect(`/login?next=${encodeURIComponent(`/checkout/${reference}`)}`);
@@ -59,12 +57,10 @@ export default async function CheckoutPage({
 
   const { order, courseTitle } = outcome.view;
   const error = orderMessage(query.error);
-  const answer = first(query.verified);
-  const verified = VERIFIED[answer] ?? null;
-  // F09: a failed answer offers the retry on the same order until it expires.
-  const failed = answer === 'failed' || answer === 'abandoned';
   const settled = order.state === 'paid' || order.state === 'fulfilled';
   const payAgain = order.state === 'created' || order.state === 'pending';
+  // F09: a failed answer offers the retry on the same order until it expires.
+  const failed = order.providerStatus === 'failed' || order.providerStatus === 'abandoned';
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
@@ -89,9 +85,9 @@ export default async function CheckoutPage({
           </p>
         )}
 
-        {verified && (
+        {payAgain && order.providerStatus && (
           <p role="status" className="mt-4 text-sm text-ink-secondary">
-            {verified}
+            {ANSWER[order.providerStatus]}
           </p>
         )}
 

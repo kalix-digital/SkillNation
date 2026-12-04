@@ -1,5 +1,5 @@
 export { enrolInCourse } from './application/enrol';
-export { getMyEnrolment, listMyEnrolments } from './application/list-enrolments';
+export { getMyEnrolment, hasEntitlement, listMyEnrolments } from './application/list-enrolments';
 export type {
   EnrolmentDetail,
   EnrolmentLesson,

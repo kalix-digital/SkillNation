@@ -14,12 +14,15 @@ export function EnrolButton({
   enrolled,
   eligible,
   email,
+  entitled = false,
 }: {
   slug: string;
   nextLessonHref: string | null;
   enrolled: boolean;
   eligible: boolean;
   email: string | null;
+  /** A held entitlement on a paid course (P11-1 slice E): enrolling opens it, not sells it. */
+  entitled?: boolean;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -76,7 +79,7 @@ export function EnrolButton({
   return (
     <div className="mt-5">
       <button type="button" className="btn-primary w-full" onClick={enrol} disabled={busy}>
-        {busy ? 'Enrolling…' : 'Enrol for free'}
+        {busy ? 'Enrolling…' : entitled ? 'Start course' : 'Enrol for free'}
       </button>
       {error && (
         <p role="alert" className="mt-3 text-sm text-ink-secondary">

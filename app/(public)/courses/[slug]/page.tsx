@@ -5,7 +5,7 @@ import { EnrolButton } from '@/components/catalogue/enrol-button';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { getSiteUrl } from '@/lib/site-url';
 import { getCourseBySlug, type CourseDetail, type CurriculumChapter } from '@/modules/catalogue';
-import { getMyEnrolment } from '@/modules/enrolment';
+import { getMyEnrolment, hasEntitlement } from '@/modules/enrolment';
 import { formatDuration, formatMoney } from '@/lib/money';
 import { orderMessage } from '@/lib/orders/messages';
 import { paymentsEnabled } from '@/lib/settings';
@@ -122,9 +122,11 @@ export default async function CourseDetailPage({
   const actor = await getPageActor();
   const enrolment = actor ? await getMyEnrolment(actor.id, course.id) : null;
   const firstLesson = course.chapters.flatMap((chapter) => chapter.lessons)[0] ?? null;
+  // Slice E: a learner who already holds the purchase entitlement is not offered the Buy control.
+  const entitled = actor && !enrolment ? await hasEntitlement(actor.id, course.id) : false;
   // SN-ORD-001 §4.7/D7: the Buy control is rendered only while the payments flag is on, and the
   // paid price stays a read-only figure with it off.
-  const canBuy = isPaid && !enrolment && (await paymentsEnabled());
+  const canBuy = isPaid && !enrolment && !entitled && (await paymentsEnabled());
   const paymentError = orderMessage(query.error);
 
   return (
@@ -191,6 +193,7 @@ export default async function CourseDetailPage({
                 enrolled={enrolment !== null}
                 eligible={actor !== null}
                 email={actor?.email ?? null}
+                entitled={entitled}
                 nextLessonHref={
                   enrolment
                     ? `/learn/${course.id}/${enrolment.chapters.flatMap((c) => c.lessons).find((l) => !l.completed)?.id ?? firstLesson?.id ?? ''}`
