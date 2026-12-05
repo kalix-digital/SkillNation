@@ -5,7 +5,7 @@
 | Document ID | SN-LED-001 |
 | Title | P11-3 Append-only Ledger, Balance Derivation and Statements — Implementation Plan |
 | Version | 1.0 |
-| Status | **Delivered — all five slices, 5 December 2026.** `20261205120000_ledger_balances.sql` with its twelfth suite, `modules/ledger` with SN-API-060/052, and `/instructor/earnings` with the overview tile and the sidebar entry, each its own commit and verified locally (§10); nothing is applied to the hosted database |
+| Status | **Delivered — all five slices, 5 December 2026.** `20261205120000_ledger_balances.sql` with its twelfth suite, `modules/ledger` with SN-API-060/052, and `/instructor/earnings` with the overview tile and the sidebar entry, each its own commit and verified locally (§10); nothing is applied to the hosted database. The three Product Owner questions are answered the same day, each the plan's recommendation (§8) |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 5 December 2026 |
@@ -230,13 +230,15 @@ instruction; the ledger core is already there, so a later application is a migra
 
 ---
 
-## 8. Questions for the Product Owner
+## 8. Questions for the Product Owner — all three answered, 5 December 2026
 
-| Ref | Question | Plan's recommendation |
-|---|---|---|
-| Q1 | Does P11-3 carry the withdrawal reservation (as P11-2's D1 carried the ledger core), or does the third term of F23 wait for P11-5? | Wait for P11-5 and keep the term at zero: no withdrawal can exist before its table does, so nothing is overstated, and F30–F37 (states, approval, payout reference) stay P11-5's |
-| Q2 | Is a revoked instructor's balance and statement readable, or does revocation close the money? | Readable (§6 D8): unpaid earnings are still owed and SN-BR-611 offsets them against future sales |
-| Q3 | Is a negative balance shown as a negative figure, or clamped at zero with the deficit carried separately? | Shown negative (§6 D4): clamping hides a refund that has not been earned back |
+| Ref | Question | Plan's recommendation | Answer |
+|---|---|---|---|
+| Q1 | Does P11-3 carry the withdrawal reservation (as P11-2's D1 carried the ledger core), or does the third term of F23 wait for P11-5? | Wait for P11-5 and keep the term at zero: no withdrawal can exist before its table does, so nothing is overstated, and F30–F37 (states, approval, payout reference) stay P11-5's | **Answered — the plan's recommendation: the reservation waits for P11-5 and the third term of F23 stays zero.** It confirms D3; nothing in slices B–D needed to change, because the shipped reads already derive `available` as posted − pending − 0 |
+| Q2 | Is a revoked instructor's balance and statement readable, or does revocation close the money? | Readable (§6 D8): unpaid earnings are still owed and SN-BR-611 offsets them against future sales | **Answered — the plan's recommendation: readable, because the unpaid money is still owed.** It confirms D8, which is what slice C and D ship (any instructor profile admits the API's reads; the page keeps the approved-only gate the other instructor pages use) |
+| Q3 | Is a negative balance shown as a negative figure, or clamped at zero with the deficit carried separately? | Shown negative (§6 D4): clamping hides a refund that has not been earned back | **Answered — the plan's recommendation: shown negative, with no clamp and no separate deficit figure.** It confirms D4, which the migration already implements and `supabase/tests/ledger_balances.sql` proves with the refund's debit |
+
+No question remains open for this step, and no code, schema, migration or test changes because of these answers: each one confirms the decision the delivered slices already implement. The answers are not P11-2's Q1 (D16, the ledger core first) despite sharing the label — that question was answered on the same day and is recorded in SN-ORD-002 §6/§8.
 
 ---
 
@@ -267,4 +269,4 @@ instruction; the ledger core is already there, so a later application is a migra
 | D | `08940d5` | `/instructor/earnings`, the overview's earnings tile and the sidebar entry; build 0 with the route in the table, lint 0, vitest 577/577 |
 | E | this commit | This closure: the plan at v1.0, the roadmap row `DONE`, the resume state and an `EXECUTION-LOG` entry. No check was needed or run |
 
-**What the step proves:** a balance and a statement derived from the append-only core, one row per payable account, paged by the entry's `sequence` so two credits written in one instant never drop or repeat a row; the split and the account's identity frozen with a migration as the only way past them; an entry's currency tied to its account's and an earning's to its order's; no browser role granted a table; and the finance total behind the finance roles. **What it does not prove:** any hosted figure, withdrawals (P11-5), the settlement promotion (P11-4), reconciliation (P11-7), refunds (P11-6), or any surface observed in a browser. Q1–Q3 stay the Product Owner's, and Q2 and Q3 now have delivered behaviour behind them: a revoked instructor reads their balance (§6 D8) and a negative figure is shown as it is (§6 D4) — the question remains whether that is what the Product Owner wants.
+**What the step proves:** a balance and a statement derived from the append-only core, one row per payable account, paged by the entry's `sequence` so two credits written in one instant never drop or repeat a row; the split and the account's identity frozen with a migration as the only way past them; an entry's currency tied to its account's and an earning's to its order's; no browser role granted a table; and the finance total behind the finance roles. **What it does not prove:** any hosted figure, withdrawals (P11-5), the settlement promotion (P11-4), reconciliation (P11-7), refunds (P11-6), or any surface observed in a browser. Q1–Q3 were answered on 5 December 2026, each confirming the plan's recommendation (§8), so D3, D4 and D8 now rest on the Product Owner's decision rather than on this plan's reading alone.

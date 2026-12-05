@@ -4205,3 +4205,24 @@ instructor profiles and zero probe rows.
   Q2 and Q3 now having delivered behaviour behind them (a revoked instructor reads their balance,
   a negative figure is shown as it is). P11-4…P11-8 remain `DEFERRED-R3` and need the Product
   Owner's go-ahead, and R3's entry condition is still unmet on both halves.
+### 2026-12-05 — P11-3's Q1–Q3 answered by the Product Owner
+- Commit: `<sha>` — this commit; naming it here would change it, so it keeps the template
+  placeholder (pushed to main)
+- Change: the three questions P11-3 carried are answered, each the plan's recommendation, so no
+  decision is reversed and no code changes: **Q1** the withdrawal reservation waits for P11-5 and
+  F23's third term stays zero (D3), **Q2** a revoked instructor keeps the read because the unpaid
+  money is still owed (D8), and **Q3** a negative figure is shown as it is, with no clamp and no
+  separate deficit figure (D4). [SN-LED-001](P11-3-LEDGER-BALANCES-PLAN.md) §8 gains an Answer
+  column and its §10 stops calling them open, the roadmap's phase and P11-3 rows take the answers,
+  and `RESUME-STATE.md`'s header, R3 position and §3 record them.
+- Verified: nothing was run, and nothing needed it — this commit changes documentation only, so
+  no source, schema, migration, configuration or test moved. Slice D's results stand (tsc 0, lint
+  0 with the seven existing warnings, vitest 577/577 in 38 files, build 0 with
+  `/instructor/earnings` in the route table) and so do slice B's (`verify_local.py` exit 0 over 46
+  migrations and twelve suites). Nothing is applied to the hosted database and no surface was
+  opened in a browser.
+- Notes: the answers are not P11-2's Q1 (D16, the ledger core goes first) despite the shared
+  label — that one was answered on the same day in SN-ORD-002 §6/§8. What is still open is
+  outside this step: withdrawals (P11-5), the settlement promotion (P11-4), reconciliation
+  (P11-7) and refunds (P11-6) need the Product Owner's go-ahead, and R3's entry condition is
+  still unmet on both halves.
