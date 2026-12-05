@@ -4035,3 +4035,32 @@ instructor profiles and zero probe rows.
   proven against the fake provider and the SQL suite), the email receipt copy (Q4), refunds and reversals
   (P11-6), and enabling `feature_payments`. P11-3…P11-8 stay `DEFERRED-R3`, and the ledger core's home
   (Q1) remains the Product Owner's decision.
+
+### 2026-12-05 — P11-2's migrations reach the hosted database
+- Commit: `<sha>` — the record commit; naming it here would change it, so it keeps the template
+  placeholder like slices D and E (pushed to main)
+- Change: the Product Owner asked for slice D's admin-timeline migration on the hosted database.
+  It could not go in alone: only P11-1's five versions were there (ledger 42) and neither the
+  `payments` nor the `ledger` schema existed, so slices B and C had never been applied either. All
+  three went in, in order, through the Management API as one `begin; … commit;` batch each with its
+  `schema_migrations` row — `20261204170000_payments_provider_events.sql`,
+  `20261204180000_ledger_core.sql` and `20261204190000_admin_order_timeline.sql`. This plan moves to
+  v1.1 with a §8e hosted record and a note on each of the three slice rows, the roadmap's P11-2 row
+  moves `IN PROGRESS` → `DONE`, and `RESUME-STATE.md` takes the position and a §3 row.
+- Verified: read back from the database rather than taken from exit codes. The ledger is **45 = 45**
+  with all eight P11-2 versions and `20261204190000` latest; `payments.provider_events` and the three
+  `ledger` tables exist; `trg_ledger_entries_append_only` is present; `orders.admin_read`,
+  `payments.order_events` and `ledger.order_entries` are `SECURITY DEFINER` with `authenticated`
+  execute and no `anon` grant; `authenticated` holds `USAGE` on `ledger` and no `select` on
+  `ledger.entries`; both notice kinds are inside `payments.fulfil_order`; `feature_payments` is still
+  `false` and `orders.orders` is empty; nine courses unchanged. **Nothing was re-run locally** — no
+  source, schema, migration file or test changed — so slice D's results stand: `npx tsc --noEmit` 0,
+  `npm run lint` 0 (7 pre-existing warnings), `npx vitest run` **559/559** in 37 files, `db:verify`
+  exit 0 over **45 migrations** and eleven suites, `npm run build` 0.
+- Notes: the first `apply` answered `3F000 schema "payments" does not exist`, which is what exposed
+  that slices B and C were missing rather than applied. The roadmap's step row still read
+  `IN PROGRESS — plan only` and "Slice E is not started", which slice E meant to change and did not;
+  it was corrected in this commit. Not done and not claimed: no hosted order row, so no fulfilment,
+  ledger set or notice has run against hosted data; no live Paystack delivery (onboarding is
+  unfinished); no surface was opened in a browser; `feature_payments` stays `false`, so the deployment
+  still shows no Buy control.

@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-ORD-002 |
 | Title | P11-2 Payment Webhook Intake, Signature Verification and Fulfilment — Implementation Plan |
-| Version | 1.0 |
-| Status | Delivered (4 December 2026) — all five slices delivered (the plan, the intake, the fulfilment with its ledger core, the admin timeline with its notices, and the documentation closure); the step is `DONE` on the roadmap |
+| Version | 1.1 |
+| Status | Delivered (4 December 2026) — all five slices delivered (the plan, the intake, the fulfilment with its ledger core, the admin timeline with its notices, and the documentation closure); the step is `DONE` on the roadmap, and on 5 December 2026 slices B, C and D were applied to the hosted database (ledger 42 → 45, read back) |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 4 December 2026 |
@@ -202,9 +202,9 @@ it needs the receipt's final wording and the provider's own receipt mail may alr
 | Slice | What lands | Verified by |
 |---|---|---|
 | **A** (this document) | The plan, the roadmap row and the resume state | Nothing — documentation only |
-| B (**delivered 4 December 2026**) | `20261204170000_payments_provider_events.sql` (schema, table, hash unique index, `provider_reference` unique index, staff read policy and grants), `lib/webhooks/paystack.ts`, `modules/payments/{domain,ports,adapters,application}` and `app/api/v1/webhooks/payments/route.ts`; the `orders.sql` cases for the hash, SN-BR-603, anon and learner access and the staff read; `tests/unit/lib/paystack.test.ts` and `tests/unit/payments/record-payment-event.test.ts` | `npx tsc --noEmit`, `npm run lint`, `npx vitest run` (554), `SN_PGDATA=… npm run db:verify` (43 migrations, 11 suites) — all green |
-| C (**delivered 4 December 2026**) | `20261204180000_ledger_core.sql` (`ledger.accounts`/`entries`/`earnings`, the append-only trigger, the closed grants, the entitlement's order FK and `ledger.account`), `payments.fulfil_order` (lock, settled check, provider answer, amount match, entitlement, ledger set, paid→fulfilled, audit), `fulfilPaymentEvent` and the route's call into it; the `orders.sql` cases for fulfilment, replay, the second delivery, mismatch, failure, the platform-owned course and the closed ledger | `npx tsc --noEmit`, `npm run lint`, `npx vitest run` (559), `npm run db:verify` (44 migrations, 11 suites), `npm run build` — all green |
-| D (**delivered 4 December 2026**) | `20261204190000_admin_order_timeline.sql` (`orders.admin_read`, `payments.order_events` and `ledger.order_entries`, each guarded by the four `orders` staff roles, plus the two in-app notices inside `payments.fulfil_order`), `getAnyOrderView`, `getOrderTimeline`, `readAny` on the orders port, and `/admin/orders/{reference}` linked from the list; the `orders.sql` cases for the order read, the timeline, the ledger set, both notices and every refusal | `npx tsc --noEmit`, `npm run lint`, `npx vitest run` (559), `npm run db:verify` (45 migrations, 11 suites), `npm run build` — all green |
+| B (**delivered 4 December 2026**) | `20261204170000_payments_provider_events.sql` (schema, table, hash unique index, `provider_reference` unique index, staff read policy and grants), `lib/webhooks/paystack.ts`, `modules/payments/{domain,ports,adapters,application}` and `app/api/v1/webhooks/payments/route.ts`; the `orders.sql` cases for the hash, SN-BR-603, anon and learner access and the staff read; `tests/unit/lib/paystack.test.ts` and `tests/unit/payments/record-payment-event.test.ts` | `npx tsc --noEmit`, `npm run lint`, `npx vitest run` (554), `SN_PGDATA=… npm run db:verify` (43 migrations, 11 suites) — all green. **Applied to the hosted database 5 December 2026**, where it had never been |
+| C (**delivered 4 December 2026**) | `20261204180000_ledger_core.sql` (`ledger.accounts`/`entries`/`earnings`, the append-only trigger, the closed grants, the entitlement's order FK and `ledger.account`), `payments.fulfil_order` (lock, settled check, provider answer, amount match, entitlement, ledger set, paid→fulfilled, audit), `fulfilPaymentEvent` and the route's call into it; the `orders.sql` cases for fulfilment, replay, the second delivery, mismatch, failure, the platform-owned course and the closed ledger | `npx tsc --noEmit`, `npm run lint`, `npx vitest run` (559), `npm run db:verify` (44 migrations, 11 suites), `npm run build` — all green. **Applied to the hosted database 5 December 2026**, where it had never been |
+| D (**delivered 4 December 2026**) | `20261204190000_admin_order_timeline.sql` (`orders.admin_read`, `payments.order_events` and `ledger.order_entries`, each guarded by the four `orders` staff roles, plus the two in-app notices inside `payments.fulfil_order`), `getAnyOrderView`, `getOrderTimeline`, `readAny` on the orders port, and `/admin/orders/{reference}` linked from the list; the `orders.sql` cases for the order read, the timeline, the ledger set, both notices and every refusal | `npx tsc --noEmit`, `npm run lint`, `npx vitest run` (559), `npm run db:verify` (45 migrations, 11 suites), `npm run build` — all green. **Applied to the hosted database 5 December 2026**, where it had never been |
 | E (**delivered 4 December 2026**) | Documentation closure: this plan to v1.0 `Delivered`, the roadmap's P11-2 row to `DONE` with its evidence, `RESUME-STATE.md` and an `EXECUTION-LOG` entry | Nothing — documentation only; no code, schema, config or test changed, so no check was re-run for this slice |
 
 ---
@@ -349,7 +349,8 @@ Three things the slice settled, recorded rather than assumed:
   grant: `select count(*) from ledger.entries` as a learner still raises `42501`.
 
 Still open: no surface was opened in a browser, so the timeline and the ledger table are the markup
-contract rather than something seen rendered; the migration is not applied to the hosted database.
+contract rather than something seen rendered. The migration itself is now applied to the hosted database
+(§8e); nothing has been observed running against hosted rows, and the hosted order table holds no order.
 
 ---
 
@@ -369,6 +370,32 @@ and eleven suites, and `npm run build` 0 — and this slice neither adds to nor 
 Two things the closure records rather than resolves: **P11-3…P11-8 stay `DEFERRED-R3`** and need the Product
 Owner's go-ahead, and **Q1 remains open** — P11-2 carried the ledger core (D1) and P11-3 derives the balances,
 statements and immutability from it, which is the Product Owner's answer to give, not this documentation's.
+
+---
+
+## 8e. Hosted application — slices B, C and D (5 December 2026)
+
+| Landed | Where |
+|---|---|
+| `20261204170000_payments_provider_events.sql`, `20261204180000_ledger_core.sql` and `20261204190000_admin_order_timeline.sql` applied, each in its own `begin; … commit;` batch with its `schema_migrations` row | the hosted project, through the Management API |
+| The slice table above records each of the three as applied to the hosted database | this document |
+| The roadmap's P11-2 row, the R3 position paragraph and the history take the hosted application | `AI-EXECUTION-ROADMAP.md`, `RESUME-STATE.md`, `EXECUTION-LOG.md` |
+
+Slices B and C were **not** applied when this step closed: the hosted ledger held only P11-1's five
+versions (42), and the `payments` and `ledger` schemas did not exist there at all — so the admin timeline's
+three reads, and the `payments.fulfil_order` they sit beside, could not have worked against the hosted project.
+Applying slice D therefore meant applying its two predecessors first, in order, which is what happened.
+
+Read back from the database rather than taken from the script's exit code: the ledger is **45 = 45** with all
+eight P11-2 versions recorded and `20261204190000` as the latest; `payments.provider_events` and the three
+`ledger` tables exist; the append-only trigger `trg_ledger_entries_append_only` is in place; `orders.admin_read`,
+`payments.order_events` and `ledger.order_entries` are `SECURITY DEFINER` with `authenticated` execute and no
+`anon` grant; `authenticated` holds `USAGE` on the `ledger` schema but not `select` on `ledger.entries`; both
+notice kinds are inside `payments.fulfil_order`; and `feature_payments` is still `false` with `orders.orders`
+empty, so the deployment shows no Buy control and nothing is chargeable.
+
+Nothing in the schema is exercised by a real order: there is no hosted order row, no live Paystack delivery has
+reached the route, and no surface was opened in a browser. The local suites remain the behavioural evidence.
 
 ---
 
