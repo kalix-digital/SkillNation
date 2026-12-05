@@ -4259,3 +4259,29 @@ instructor profiles and zero probe rows.
   refunded inside the window should promote. Nothing is settled here: withdrawals (P11-5),
   reconciliation (P11-7), refunds (P11-6), the finance gate (P11-8), any live provider money, any
   browser observation and any hosted application.
+### 2026-12-05 — P11-4 slice B: the settlement promotion and its thirteenth suite
+- Commit: `<sha>` — this commit; naming it here would change it, so it keeps the template
+  placeholder like the earlier slices (pushed to main)
+- Change: [SN-SET-001](P11-4-SETTLEMENT-PLAN.md) §5 slice B.
+  `20261205130000_earning_settlement.sql` adds the owner-only `ledger.promote_earnings(int)`:
+  an earning whose order is `fulfilled` and whose `settlement_days` (7, read from
+  `admin.settings` — never a constant) have passed since the order's `paid_at` becomes
+  `available`, with `available_at` stamped as `paid_at + settlement_days` rather than the run's
+  instant. It takes `for update skip locked` with a 1–500 limit, and writes one `earning.settled`
+  audit row (actor null, one correlation id per run, pending → available) and one in-app
+  `settlement_notice` per earning, inside the same transaction, so a replay is a no-op and a
+  crash rolls the batch back. Only `pending → available` exists: a `withdrawn`, `reversed` or
+  unfulfilled-order earning is never promoted. `supabase/tests/settlement.sql` is the thirteenth
+  suite, wired last in `verify_local.py`.
+- Verified: `SN_PGDATA=/tmp/pgdata-settlec python3 supabase/tests/verify_local.py` **exit 0**,
+  every file `ok`, **47 migrations and thirteen suites**, the new suite last. It covers the
+  boundary and the inside window (S7), the already-available and reversed rows (S4/S5), the
+  unfulfilled order (S6), the exact settlement date (S8), the audit row and the notice (D7, S10),
+  the rolled-back batch (S11), the owner-only grant for `authenticated` and `anon` (S1), the
+  1–500 limit (D11), and the untouched money columns with the exact balance arithmetic (S9/S12).
+  No TypeScript, route, workflow or surface changed, so no other check was run.
+- Notes: the first run failed inside the suite's own pre-check — I had counted the platform's
+  commissions into the instructor's posted figure. The suite was corrected to the figure the read
+  produces (395000, not 475000); no assertion was weakened. **The migration is not applied to the
+  hosted database** (still 45). D5's deviation and Q1–Q3 stay open, and the job (slice C), the
+  hourly schedule (slice D) and the closure (slice E) remain.

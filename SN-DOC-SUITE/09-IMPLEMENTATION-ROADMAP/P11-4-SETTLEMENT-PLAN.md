@@ -5,7 +5,7 @@
 | Document ID | SN-SET-001 |
 | Title | P11-4 Settlement Promotion and the Hourly Earnings Job — Implementation Plan |
 | Version | 0.1 |
-| Status | In progress — **plan only, 5 December 2026**; no code, schema, migration or test changed yet |
+| Status | In progress — **slices A and B landed, 5 December 2026.** Slice B added `20261205130000_earning_settlement.sql` and `supabase/tests/settlement.sql`, verified locally; slices C–E follow, each its own commit |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 5 December 2026 |
@@ -151,7 +151,7 @@ without the Product Owner's instruction.
 | Slice | What lands | Verified by |
 |---|---|---|
 | **A** (this document) | The plan, the roadmap row and the resume state | Nothing — documentation only |
-| B | `20261205130000_earning_settlement.sql`: `ledger.promote_earnings(int)`, the `settlement_days` read and its guard, plus the audit and notice writes; `supabase/tests/settlement.sql` as the thirteenth suite, wired into `verify_local.py` | `SN_PGDATA=… python supabase/tests/verify_local.py` exit 0 over 47 migrations and thirteen suites; no TypeScript changes for this slice |
+| B | `20261205130000_earning_settlement.sql`: `ledger.promote_earnings(int)`, the `settlement_days` read and its guard, plus the audit and notice writes; `supabase/tests/settlement.sql` as the thirteenth suite, wired into `verify_local.py` | `SN_PGDATA=… python supabase/tests/verify_local.py` exit 0 over 47 migrations and thirteen suites; no TypeScript changes for this slice. **Delivered 5 December 2026:** the command was run and exited 0 with every suite `ok`, `settlement.sql` last, and it proves the boundary and the inside window (S7), the already-available and reversed rows (S4/S5), the unfulfilled order (S6), the exact settlement date (S8), the audit row and the notice (D7, S10), the rolled-back batch (S11), the owner-only grant (S1), the 1–500 bound (D11) and the untouched columns and arithmetic (S9/S12). The first run failed on a fixture count that included the platform's commissions in the instructor's posted figure; the suite was corrected to the figure the read actually produces, not the assertion relaxed. The migration is not applied to the hosted database |
 | C | `modules/ledger`'s `promoteDueEarnings` use case and `app/api/internal/jobs/settlement/route.ts` behind `JOBS_SECRET`, with its refusals | `npx tsc --noEmit`, `npm run lint`, `npx vitest run` |
 | D | `.github/workflows/settlement-worker.yml` (hourly) and the `JOBS_SECRET` it needs on the deployment | Not runnable from this shell: a workflow is not a local command, so slice D is a file and the plan reports it as unverified until the owner runs it |
 | E | The closure: this plan to v1.0 `Delivered`, the roadmap row `DONE`, the resume state and an `EXECUTION-LOG` entry | Nothing — documentation only |

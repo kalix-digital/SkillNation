@@ -53,6 +53,9 @@ files.append("supabase/tests/orders.sql")
 # The ledger balances suite derives from the ledger set the fulfilment wrote, so it runs after the
 # orders suite; it reads the accounts and the earning that suite leaves behind.
 files.append("supabase/tests/ledger_balances.sql")
+# The settlement suite promotes earnings the balances suite leaves pending or available, so it
+# runs after it; it adds its own orders, earnings and entries and moves no earlier figure.
+files.append("supabase/tests/settlement.sql")
 
 failures = []
 for rel in files:
