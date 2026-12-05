@@ -1,21 +1,28 @@
 import Link from 'next/link';
+import { formatMoney } from '@/lib/money';
 import type { DashboardAnalytics, DashboardCourse } from '@/modules/instructor';
+import type { InstructorBalance } from '@/modules/ledger';
 
 /**
  * Instructor overview (SN-UIS-001 §2.3/§7, SN-FS-IM-F09).
  *
  * The figures are the database's own ownership-scoped projections: no component here decides what
- * an instructor may see. Earnings are R3 and are deliberately absent (SN-IAD-001 §6 D2).
+ * an instructor may see. The earnings summary is P11-3's, rendered from the same derived balance
+ * the earnings page reads (SN-IAD-001 §6 D2/§6 D11), and it stays a link rather than a second
+ * source of the figure.
  */
 export function InstructorOverview({
   displayName,
   analytics,
   courses,
+  earnings,
   unavailable,
 }: {
   displayName: string;
   analytics: DashboardAnalytics;
   courses: DashboardCourse[];
+  /** The caller's derived balance, or null before the first sale (§6 D12). */
+  earnings: InstructorBalance | null;
   unavailable: boolean;
 }) {
   return (
@@ -50,6 +57,21 @@ export function InstructorOverview({
             <p className="mt-2 text-3xl font-semibold tracking-tight">{tile.value}</p>
           </div>
         ))}
+        <div className="rounded-card border border-surface-line bg-surface-raised p-5">
+          <p className="text-xs uppercase tracking-wide text-ink-muted">Earnings</p>
+          <p className="mt-2 text-3xl font-semibold tracking-tight">
+            {earnings ? formatMoney({ amount: earnings.availableMinor, currency: earnings.currency }) : '—'}
+          </p>
+          <p className="mt-1 text-xs text-ink-secondary">
+            {earnings ? `Available · ${formatMoney({ amount: earnings.pendingMinor, currency: earnings.currency })} pending` : 'Nothing sold yet'}
+          </p>
+          <Link
+            className="mt-2 inline-block text-xs text-ink-secondary hover:text-ink-primary"
+            href="/instructor/earnings"
+          >
+            View earnings
+          </Link>
+        </div>
       </section>
 
       <section className="mt-6 rounded-card border border-surface-line bg-surface-raised p-5">

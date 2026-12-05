@@ -4162,3 +4162,25 @@ instructor profiles and zero probe rows.
   surface and its earnings tile (slice D), the closure (slice E), withdrawals (P11-5), settlement
   (P11-4), reconciliation (P11-7), refunds (P11-6), any hosted application and any browser
   observation. Q1–Q3 remain the Product Owner's.
+### 2026-12-05 — P11-3 slice D: the earnings page, the overview tile and the sidebar entry
+- Commit: `<sha>` — this commit; naming it here would change it, so it keeps the template
+  placeholder (pushed to main)
+- Change: the money becomes visible. `/instructor/earnings` (SN-UIS-001 §7) reads `getMyBalance`
+  and `listMyEarnings` — the same two use cases the routes read — and renders the Available and
+  Pending tiles, the statement table (date, course, gross, commission with its rate, the
+  instructor's share, settlement date, state), a `nextCursor` pager with **Next page** and **Back
+  to the first page** (D18), and an empty state that says no sale has settled rather than ₦0. It
+  gates on an approved profile like the other instructor pages. `/instructor` regains the earnings
+  tile P10-2's D2 withheld, as a link to that page with the available figure and the pending one
+  beside it (D19), and the instructor sidebar gains **Earnings** with its own icon.
+- Verified: `npx tsc --noEmit` **0**; `npm run lint` **0** (0 errors, the seven existing
+  warnings); `npx vitest run` **577/577** in 38 files; `npm run build` **0** with
+  `/instructor/earnings` in the route table and `/api/v1/instructor/earnings` beside it. No
+  browser opened a surface, so the tiles, the table and the pager are the markup contract and the
+  build's route entry, not something observed; no SQL or hosted change, so `db:verify` was not
+  re-run.
+- Notes: D18 (a forward cursor pager, because this step stores no page history) and D19 (the tile
+  is a link, not a second derivation) are recorded in the plan. Still open: the closure (slice E),
+  withdrawals (P11-5), the settlement promotion (P11-4), reconciliation (P11-7), refunds
+  (P11-6), the hosted application and any browser observation. Q1–Q3 remain the Product
+  Owner's.

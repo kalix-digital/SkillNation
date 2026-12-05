@@ -8,6 +8,7 @@ import {
   getOwnedCourses,
   type ApplicationState,
 } from '@/modules/instructor';
+import { getMyBalance } from '@/modules/ledger';
 
 /**
  * Application status (SN-FS-IM-F03) for an applicant, and the instructor overview (SN-FS-IM-F09,
@@ -39,9 +40,10 @@ export default async function InstructorStatusPage({ searchParams }: { searchPar
   if (!actor) redirect('/login?next=/instructor');
 
   if (actor.instructorStatus === 'approved') {
-    const [analytics, courses] = await Promise.all([
+    const [analytics, courses, earnings] = await Promise.all([
       getMyAnalytics(actor.id),
       getOwnedCourses(actor.id),
+      getMyBalance(actor.id),
     ]);
 
     return (
@@ -53,6 +55,7 @@ export default async function InstructorStatusPage({ searchParams }: { searchPar
             : { courses: 0, published: 0, learners: 0, completions: 0, averagePercent: 0 }
         }
         courses={courses.ok ? courses.value : []}
+        earnings={earnings.ok ? (earnings.value[0] ?? null) : null}
         unavailable={!analytics.ok || !courses.ok}
       />
     );
