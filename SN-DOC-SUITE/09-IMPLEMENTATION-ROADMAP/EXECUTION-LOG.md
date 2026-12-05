@@ -4017,3 +4017,21 @@ instructor profiles and zero probe rows.
   `auth.uid()` is null and the guard refuses before the lookup. One slice-B row shares the order's reference,
   so the timeline shows three deliveries for it and two fulfilled. No surface was opened in a browser; the
   migration is not applied to the hosted database; refunds remain P11-6.
+
+### 2026-12-04 — P11-2 slice E: the step closes
+- Commit: `<sha>` — the closure commit; naming it here would change it, so it keeps the template placeholder like slice D (pushed to main)
+- Change: P11-2 is closed — [SN-ORD-002](P11-2-WEBHOOK-FULFILMENT-PLAN.md) moves to v1.0
+  `Delivered` with all five slices, the roadmap's P11-2 row moves `IN PROGRESS` → `DONE` with the
+  five commits and the evidence for each, and `RESUME-STATE.md` records the position, the closed step
+  and the still-open Q1.
+- Verified: nothing re-run, and nothing was meant to be. This slice changed documentation only — no
+  source, schema, migration, configuration or test file — so the slice D results stand as the last
+  verified ones: `npx tsc --noEmit` 0, `npm run lint` 0 (7 pre-existing warnings), `npx vitest run`
+  **559/559** in 37 files, `db:verify` exit 0 over **45 migrations** and eleven suites, and
+  `npm run build` 0.
+- Notes: `4aaccc9` (slice D) is now the last code commit, so that pointer in `RESUME-STATE.md` was
+  corrected rather than left naming P11-1's slice E. What the step still does not settle is unchanged and
+  named in the plan's §9: no live signed Paystack delivery (onboarding is unfinished, so everything is
+  proven against the fake provider and the SQL suite), the email receipt copy (Q4), refunds and reversals
+  (P11-6), and enabling `feature_payments`. P11-3…P11-8 stay `DEFERRED-R3`, and the ledger core's home
+  (Q1) remains the Product Owner's decision.

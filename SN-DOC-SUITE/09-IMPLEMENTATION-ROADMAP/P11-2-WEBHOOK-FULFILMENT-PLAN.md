@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-ORD-002 |
 | Title | P11-2 Payment Webhook Intake, Signature Verification and Fulfilment — Implementation Plan |
-| Version | 0.4 |
-| Status | Draft (4 December 2026) — slices A–D delivered (the plan, the intake, the fulfilment with its ledger core, and the admin timeline with its notices); slice E not started |
+| Version | 1.0 |
+| Status | Delivered (4 December 2026) — all five slices delivered (the plan, the intake, the fulfilment with its ledger core, the admin timeline with its notices, and the documentation closure); the step is `DONE` on the roadmap |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 4 December 2026 |
@@ -205,7 +205,7 @@ it needs the receipt's final wording and the provider's own receipt mail may alr
 | B (**delivered 4 December 2026**) | `20261204170000_payments_provider_events.sql` (schema, table, hash unique index, `provider_reference` unique index, staff read policy and grants), `lib/webhooks/paystack.ts`, `modules/payments/{domain,ports,adapters,application}` and `app/api/v1/webhooks/payments/route.ts`; the `orders.sql` cases for the hash, SN-BR-603, anon and learner access and the staff read; `tests/unit/lib/paystack.test.ts` and `tests/unit/payments/record-payment-event.test.ts` | `npx tsc --noEmit`, `npm run lint`, `npx vitest run` (554), `SN_PGDATA=… npm run db:verify` (43 migrations, 11 suites) — all green |
 | C (**delivered 4 December 2026**) | `20261204180000_ledger_core.sql` (`ledger.accounts`/`entries`/`earnings`, the append-only trigger, the closed grants, the entitlement's order FK and `ledger.account`), `payments.fulfil_order` (lock, settled check, provider answer, amount match, entitlement, ledger set, paid→fulfilled, audit), `fulfilPaymentEvent` and the route's call into it; the `orders.sql` cases for fulfilment, replay, the second delivery, mismatch, failure, the platform-owned course and the closed ledger | `npx tsc --noEmit`, `npm run lint`, `npx vitest run` (559), `npm run db:verify` (44 migrations, 11 suites), `npm run build` — all green |
 | D (**delivered 4 December 2026**) | `20261204190000_admin_order_timeline.sql` (`orders.admin_read`, `payments.order_events` and `ledger.order_entries`, each guarded by the four `orders` staff roles, plus the two in-app notices inside `payments.fulfil_order`), `getAnyOrderView`, `getOrderTimeline`, `readAny` on the orders port, and `/admin/orders/{reference}` linked from the list; the `orders.sql` cases for the order read, the timeline, the ledger set, both notices and every refusal | `npx tsc --noEmit`, `npm run lint`, `npx vitest run` (559), `npm run db:verify` (45 migrations, 11 suites), `npm run build` — all green |
-| E | Documentation closure: plan status, roadmap, log and resume state | Nothing |
+| E (**delivered 4 December 2026**) | Documentation closure: this plan to v1.0 `Delivered`, the roadmap's P11-2 row to `DONE` with its evidence, `RESUME-STATE.md` and an `EXECUTION-LOG` entry | Nothing — documentation only; no code, schema, config or test changed, so no check was re-run for this slice |
 
 ---
 
@@ -350,6 +350,25 @@ Three things the slice settled, recorded rather than assumed:
 
 Still open: no surface was opened in a browser, so the timeline and the ledger table are the markup
 contract rather than something seen rendered; the migration is not applied to the hosted database.
+
+---
+
+## 8d. Implementation record — slice E (4 December 2026)
+
+| Landed | Where |
+|---|---|
+| This plan moves to v1.0 `Delivered` and its slice table records every slice as delivered | this document |
+| The roadmap's P11-2 row moves `IN PROGRESS` → `DONE` with the five slices, the five commits and the evidence for each | `AI-EXECUTION-ROADMAP.md` |
+| The header, the R3 position paragraph and §2 record the closed step, and an entry records the closure | `RESUME-STATE.md`, `EXECUTION-LOG.md` |
+
+Slice E is documentation only: no code, schema, configuration, migration or test changed, so no check was
+re-run for it. The last verified results remain slice D's — `npx tsc --noEmit` 0, `npm run lint` 0 (7
+pre-existing warnings), `npx vitest run` **559/559** in 37 files, `db:verify` exit 0 over **45 migrations**
+and eleven suites, and `npm run build` 0 — and this slice neither adds to nor contradicts them.
+
+Two things the closure records rather than resolves: **P11-3…P11-8 stay `DEFERRED-R3`** and need the Product
+Owner's go-ahead, and **Q1 remains open** — P11-2 carried the ledger core (D1) and P11-3 derives the balances,
+statements and immutability from it, which is the Product Owner's answer to give, not this documentation's.
 
 ---
 
