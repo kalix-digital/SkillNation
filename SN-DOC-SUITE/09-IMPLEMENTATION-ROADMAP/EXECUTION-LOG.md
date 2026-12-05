@@ -4064,3 +4064,23 @@ instructor profiles and zero probe rows.
   ledger set or notice has run against hosted data; no live Paystack delivery (onboarding is
   unfinished); no surface was opened in a browser; `feature_payments` stays `false`, so the deployment
   still shows no Buy control.
+
+### 2026-12-05 — Q1 answered: the ledger core goes first
+- Commit: `<sha>` — the record commit; naming it here would change it, so it keeps the template
+  placeholder like slices D and E (pushed to main)
+- Change: the Product Owner answered Q1 — whether P11-2 carries the ledger core or the roadmap's
+  done-when moves so P11-3 lands first. The answer takes the plan's recommendation: P11-2 carries
+  the minimum, it is now live on the hosted database, and P11-3 lands after this step and derives
+  the balances, statements and immutability from it, so the done-when does not move. Recorded as
+  D16 in [SN-ORD-002](P11-2-WEBHOOK-FULFILMENT-PLAN.md) §6, answered against Q1 in §8, and no
+  longer called open in §8d; §8e gains the row. The roadmap's P11-2 and P11-3 rows take it, as does
+  `RESUME-STATE.md`'s header, R3 position and §3 row.
+- Verified: nothing re-run, and nothing needed it — no source, schema, migration, configuration or
+  test file changed, so the hosted read-back (ledger 45 = 45, all eight P11-2 versions, the three
+  reads as `SECURITY DEFINER`, `feature_payments` `false`, `orders.orders` empty) and slice D's
+  results stand: `npx tsc --noEmit` 0, `npm run lint` 0 (7 pre-existing warnings), `npx vitest run`
+  **559/559** in 37 files, `db:verify` exit 0 over 45 migrations and eleven suites, build 0.
+- Notes: the answer is the Product Owner's and is recorded as theirs, not inferred from the code.
+  What it does not change: P11-3…P11-8 stay `DEFERRED-R3` and need their go-ahead, so P11-3 still
+  has no plan or slice; nothing has run against hosted rows (no order, no live Paystack delivery, no
+  browser), and `feature_payments` stays `false`.

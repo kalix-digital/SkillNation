@@ -5,7 +5,7 @@
 | Document ID | SN-ORD-002 |
 | Title | P11-2 Payment Webhook Intake, Signature Verification and Fulfilment — Implementation Plan |
 | Version | 1.1 |
-| Status | Delivered (4 December 2026) — all five slices delivered (the plan, the intake, the fulfilment with its ledger core, the admin timeline with its notices, and the documentation closure); the step is `DONE` on the roadmap, and on 5 December 2026 slices B, C and D were applied to the hosted database (ledger 42 → 45, read back) |
+| Status | Delivered (4 December 2026) — all five slices delivered (the plan, the intake, the fulfilment with its ledger core, the admin timeline with its notices, and the documentation closure); the step is `DONE` on the roadmap, and on 5 December 2026 slices B, C and D were applied to the hosted database (ledger 42 → 45, read back); the Product Owner also answered Q1 the same day (D16), so the ledger core goes first and P11-3 derives from it |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 4 December 2026 |
@@ -227,6 +227,7 @@ it needs the receipt's final wording and the provider's own receipt mail may alr
 | D12 | Refund events are stored and marked `refund_not_handled`; no reversal is written | Refunds and reversals are P11-6 (F10/F25) |
 | D14 | The F41 reads are three `SECURITY DEFINER` functions guarded by the four `orders` staff roles, not policy reads | Every one of those tables is forced-RLS and closed to `authenticated`, and `authenticated` holds no `USAGE` on `ledger`: a policy would either open the ledger to every browser role or leave a definer reader returning nothing |
 | D15 | The notices are in-app only, and the ledger set needs `grant usage on schema ledger` for the call alone | Q4 keeps the email copy open, the provider already sends its own receipt, and schema `USAGE` without a table grant still leaves `ledger.entries` unreadable to a browser role |
+| D16 | Q1 answered by the Product Owner: the ledger core goes to the hosted database first and P11-3 derives from it, so the roadmap's done-when stays where it is | The core is now live on the hosted database (ledger 45 = 45, slice C among the three applied on 5 December 2026) while P11-3 has not started; moving the done-when would leave a live schema with nothing deriving from it |
 
 ---
 
@@ -253,7 +254,7 @@ it needs the receipt's final wording and the provider's own receipt mail may alr
 
 | Ref | Question | Plan's recommendation |
 |---|---|---|
-| Q1 | Does P11-2 carry the ledger core (D1), or should the roadmap's done-when move so P11-3 lands first? | Carry the minimum here; SN-BR-604 leaves no alternative that keeps the entitlement real |
+| Q1 | Does P11-2 carry the ledger core (D1), or should the roadmap's done-when move so P11-3 lands first? | **Answered 5 December 2026 — the plan's recommendation, recorded as D16.** Carry the minimum here; SN-BR-604 leaves no alternative that keeps the entitlement real. The core is now live on the hosted database (slice C, ledger 45 = 45) while P11-3 has not started, so the roadmap's done-when stays as it is and P11-3 lands after this step |
 | Q2 | Is `PAYSTACK_WEBHOOK_SECRET` provisioned as its own secret, or is the secret key acceptable? | Its own secret, as SN-SEC-003 says; the fallback exists only so a missing separate value does not stop every delivery |
 | Q3 | With no signed timestamp from Paystack, is payload-hash uniqueness plus the authoritative lookup an acceptable reading of "±5 minutes"? | Yes, and the plan records it; the alternative is a fiction |
 | Q4 | Does the learner receive an email receipt in this step, and with what copy? | In-app notices now; email deferred until the copy is approved, since the provider may already send its own |
@@ -367,9 +368,10 @@ re-run for it. The last verified results remain slice D's — `npx tsc --noEmit`
 pre-existing warnings), `npx vitest run` **559/559** in 37 files, `db:verify` exit 0 over **45 migrations**
 and eleven suites, and `npm run build` 0 — and this slice neither adds to nor contradicts them.
 
-Two things the closure records rather than resolves: **P11-3…P11-8 stay `DEFERRED-R3`** and need the Product
-Owner's go-ahead, and **Q1 remains open** — P11-2 carried the ledger core (D1) and P11-3 derives the balances,
-statements and immutability from it, which is the Product Owner's answer to give, not this documentation's.
+One thing the closure records rather than resolves: **P11-3…P11-8 stay `DEFERRED-R3`** and need the Product
+Owner's go-ahead. **Q1 was open then, not now:** the Product Owner answered it on 5 December 2026 (D16,
+§8e), so P11-2's ledger core goes first — it is live on the hosted database — and P11-3 derives the
+balances, statements and immutability from it.
 
 ---
 
@@ -380,6 +382,7 @@ statements and immutability from it, which is the Product Owner's answer to give
 | `20261204170000_payments_provider_events.sql`, `20261204180000_ledger_core.sql` and `20261204190000_admin_order_timeline.sql` applied, each in its own `begin; … commit;` batch with its `schema_migrations` row | the hosted project, through the Management API |
 | The slice table above records each of the three as applied to the hosted database | this document |
 | The roadmap's P11-2 row, the R3 position paragraph and the history take the hosted application | `AI-EXECUTION-ROADMAP.md`, `RESUME-STATE.md`, `EXECUTION-LOG.md` |
+| Q1 is answered (D16) — the core goes first and P11-3 derives from it — in §6, §8 and this section | this document, `AI-EXECUTION-ROADMAP.md`, `RESUME-STATE.md`, `EXECUTION-LOG.md` |
 
 Slices B and C were **not** applied when this step closed: the hosted ledger held only P11-1's five
 versions (42), and the `payments` and `ledger` schemas did not exist there at all — so the admin timeline's
