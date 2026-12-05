@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-ORD-002 |
 | Title | P11-2 Payment Webhook Intake, Signature Verification and Fulfilment — Implementation Plan |
-| Version | 0.2 |
-| Status | Draft (4 December 2026) — slice A (this plan) and slice B (the intake, verifier and event store) delivered; slices C–E not started |
+| Version | 0.3 |
+| Status | Draft (4 December 2026) — slices A, B and C delivered (the plan, the intake and the fulfilment with its ledger core); slices D–E not started |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 4 December 2026 |
@@ -203,7 +203,7 @@ it needs the receipt's final wording and the provider's own receipt mail may alr
 |---|---|---|
 | **A** (this document) | The plan, the roadmap row and the resume state | Nothing — documentation only |
 | B (**delivered 4 December 2026**) | `20261204170000_payments_provider_events.sql` (schema, table, hash unique index, `provider_reference` unique index, staff read policy and grants), `lib/webhooks/paystack.ts`, `modules/payments/{domain,ports,adapters,application}` and `app/api/v1/webhooks/payments/route.ts`; the `orders.sql` cases for the hash, SN-BR-603, anon and learner access and the staff read; `tests/unit/lib/paystack.test.ts` and `tests/unit/payments/record-payment-event.test.ts` | `npx tsc --noEmit`, `npm run lint`, `npx vitest run` (554), `SN_PGDATA=… npm run db:verify` (43 migrations, 11 suites) — all green |
-| C | The ledger core (`ledger.accounts`, `ledger.entries`, `ledger.earnings`), `payments.fulfil_order` (lock, re-check, amount match, entitlement, ledger set, paid→fulfilled, audit) and the intake's call into it; the amount-mismatch path | `npm run db:verify` (replay, concurrency, mismatch, failure), `npx vitest run` |
+| C (**delivered 4 December 2026**) | `20261204180000_ledger_core.sql` (`ledger.accounts`/`entries`/`earnings`, the append-only trigger, the closed grants, the entitlement's order FK and `ledger.account`), `payments.fulfil_order` (lock, settled check, provider answer, amount match, entitlement, ledger set, paid→fulfilled, audit), `fulfilPaymentEvent` and the route's call into it; the `orders.sql` cases for fulfilment, replay, the second delivery, mismatch, failure, the platform-owned course and the closed ledger | `npx tsc --noEmit`, `npm run lint`, `npx vitest run` (559), `npm run db:verify` (44 migrations, 11 suites), `npm run build` — all green |
 | D | The F12 event read and the admin order detail/timeline, the staff guard entry, and the in-app notices from the fulfilment transaction | `npm run build`, `npx vitest run` |
 | E | Documentation closure: plan status, roadmap, log and resume state | Nothing |
 
@@ -280,6 +280,42 @@ and eleven suites, `npm run build` 0.
 
 Still open in slice B's own terms: no real Paystack delivery reached the route (onboarding is unfinished),
 so the signature check is proven against the fake provider and the SQL suite, not against a live delivery.
+
+---
+
+## 8b. Implementation record — slice C (4 December 2026)
+
+| Landed | Where |
+|---|---|
+| `ledger` schema: `account_kind`, `entry_type`, `entry_direction`, `earning_state`; `ledger.accounts` with two partial unique indexes (a platform account has no owner, and `unique` treats two nulls as distinct); `ledger.earnings` (`gross = commission + net`, unique `(order_id, instructor_profile_id)`); `ledger.entries` (monotonic `sequence`, `reverses_entry_id`) | `supabase/migrations/20261204180000_ledger_core.sql` |
+| An append-only trigger that raises on every update and delete, forced RLS with no policy, and `authenticated`/`anon` revoked from all three tables | same migration |
+| `enrolment.entitlements`' `order_id` foreign key to `orders.orders` (`on delete set null`), the FK 0005 promised to the R3 migration that creates the orders table | same migration |
+| `ledger.account(kind, owner, currency)`: first use creates the account, one `on conflict` per partial index | same migration |
+| `payments.fulfil_order(eventId, status, amount, currency, method, paidAt)` returns `unknown_event`/`unknown_reference`/`settled`/`not_success`/`amount_mismatch`/`fulfilled`: it locks the event then the order, returns `settled` before writing anything, records a non-success answer and a mismatch without fulfilling, computes the split once (`round(amount × bps / 10000)`, net by subtraction), writes paid → entitlement → earning → two entries → fulfilled → audit, and marks the event's outcome | same migration |
+| `ProviderAnswer`/`FulfilmentOutcome` declarations; the port gains `event` and `fulfil`; the adapter calls `payments.fulfil_order` in its transaction and reads the delivery's reference | `modules/payments/{domain,ports,adapters}` |
+| `fulfilPaymentEvent(eventId, repository, provider)`: asks the provider for the stored reference, maps its answer and hands the one transaction to the repository; a lookup failure propagates untouched | `modules/payments/application/fulfil-payment-event.ts` |
+| The route fulfils after `recordPaymentEvent`'s `received`, answers `200` with the outcome, `404` for `unknown_reference` and `502 provider_unavailable` when the provider cannot be reached (API §4.6's retry) | `app/api/v1/webhooks/payments/route.ts` |
+| Five use-case cases with a fake provider and repository | `tests/unit/payments/fulfil-payment-event.test.ts` |
+| SQL cases: a matching success fulfils with one entitlement, one pending earning (25000 + 75000 = 100000) and two credit entries; the replay and a second delivery answer `settled` with no extra row; a mismatch and a failed answer write nothing; a platform-owned course writes one 200000 platform entry and no earning; a client role reaches neither the ledger nor the function; the entries refuse an update | `supabase/tests/orders.sql` |
+
+Verified on 4 December 2026: `npx tsc --noEmit` 0, `npm run lint` 0 (7 pre-existing warnings),
+`npx vitest run` **559/559** in 37 files, `SN_PGDATA=/tmp/pgdata-p112c npm run db:verify` exit 0 over
+**44 migrations** and eleven suites, `npm run build` 0.
+
+Three things the slice settled, recorded rather than assumed:
+
+- **D13 — the mismatch is not written to `orders.orders.provider_status`.** That column's check
+  (20261204150000) carries the provider's own five-state answer, not our anomaly. The mismatch is stored on
+  the event's `outcome` and in the audit row (`order.amount_mismatch`), and the order is left payable and
+  unmarked. The plan's §4.3 wording is read this way; D8's "record it on the order" becomes "record it beside
+  the order".
+- **§8.1's unique key is two partial indexes**, because `unique (kind, owner_account_id, currency)` would
+  admit several platform accounts per currency: two nulls are distinct in a unique index.
+- **A failed provider answer keeps the order payable**, so a successful retry on the same order can still
+  fulfil; the answer is recorded on the order and the delivery stays `received` (SN-BR-613).
+
+Still open: no live Paystack charge or delivery, so all of the above is proven against the fake provider and
+the SQL suite; the F12 timeline and the purchase notices remain slice D, and refunds remain P11-6.
 
 ---
 

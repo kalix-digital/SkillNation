@@ -3945,3 +3945,41 @@ instructor profiles and zero probe rows.
 - Notes: no live Paystack delivery has reached the route — onboarding is still unfinished, so the signature and the
   store are proven against the fake provider and SQL, not a real delivery. `feature_payments` stays `false`,
   `payments.payments` is still not created (D2), and fulfilment, the ledger and refunds remain slices C–E.
+
+### 2026-12-04 — P11-2 slice C: the ledger core and the fulfilment transaction
+
+- Schema: `20261204180000_ledger_core.sql` creates the `ledger` schema — `accounts` (two partial unique
+  indexes, since `unique (kind, owner_account_id, currency)` would admit several null-owner platform accounts),
+  append-only `entries` with a monotonic `sequence` and a trigger that raises on every update and delete, and
+  `earnings` with `gross = commission + net` and one row per order and instructor. All three are closed: forced
+  RLS, no policy and no grant to `authenticated` or `anon`. The migration also adds the entitlement's
+  `order_id` foreign key that 0005 promised to the orders migration.
+- `ledger.account(kind, owner, currency)` creates an account on first use, one `on conflict` per partial index.
+- `payments.fulfil_order(eventId, status, amount, currency, method, paidAt)`: locks the delivery then the order,
+  answers `settled` before writing anything, records a non-success answer (order stays payable) and a mismatched
+  amount (nothing is fulfilled, the audit row carries both amounts), then on success writes `paid`, the
+  `purchase` entitlement, the pending earning, two credit entries and `fulfilled`, and the audit row — the
+  commission is `round(amount × bps / 10000)` and the net is the subtraction, never a second rounding; a
+  platform-owned course takes the whole amount and writes no earning (F21).
+- `fulfilPaymentEvent(eventId, repository, provider)` asks the provider for the delivery's reference, maps the
+  answer and hands the single transaction to the repository; a provider outage propagates as
+  `ProviderUnavailableError`, so the route answers `502 provider_unavailable` and the order is untouched. The route
+  now fulfils after `recordPaymentEvent`'s `received` and answers `200` with the outcome or `404` for an
+  unknown reference.
+- Decision D13, recorded rather than assumed: the amount mismatch is **not** written to
+  `orders.orders.provider_status`, because that column's check (20261204150000) carries the provider's own
+  five-state answer. The anomaly lives on the event's `outcome` and in the audit row, and the order stays
+  payable and unmarked — D8's "record it on the order" becomes "record it beside the order".
+- Tests: `tests/unit/payments/fulfil-payment-event.test.ts` (5 cases with a fake provider and repository). The
+  `orders.sql` suite now runs a matching success (one entitlement, one pending earning with 25000 + 75000 =
+  100000, two credit entries, the audit row), the replay and a second delivery of the same order (both
+  `settled`, no extra row), a mismatched amount and a failed answer (nothing written), a platform-owned course
+  (one 200000 platform entry, no earning), a client role reaching neither the ledger nor the function, and the
+  append-only refusal.
+- Verified: `npx tsc --noEmit` 0; `npm run lint` 0 (7 pre-existing warnings); `npx vitest run` **559/559** in 37
+  files; `SN_PGDATA=/tmp/pgdata-p112c npm run db:verify` exit 0 over **44 migrations** and eleven suites;
+  `npm run build` 0.
+- Notes: two SQL assertions were initially wrong and were fixed against the schema rather than weakened — `state`
+  was ambiguous in the earning check, and `provider_status = 'amount_mismatch'` violated the column's check, which
+  is what produced D13. No live Paystack charge or delivery; `feature_payments` stays `false`, the F12 timeline and
+  the purchase notices remain slice D, and refunds remain P11-6.

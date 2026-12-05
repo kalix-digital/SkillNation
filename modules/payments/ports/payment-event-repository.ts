@@ -1,6 +1,8 @@
 import type {
+  FulfilmentOutcome,
   PaymentEventOutcome,
   PaymentProvider,
+  ProviderAnswer,
 } from '../domain/provider-event';
 
 export type PaymentEventRecord = {
@@ -23,4 +25,8 @@ export interface PaymentEventRepository {
   markOutcome(id: string, outcome: PaymentEventOutcome): Promise<void>;
   /** Whether an order carries this provider-facing reference (SN-BR-603). */
   orderExists(reference: string): Promise<boolean>;
+  /** The stored delivery's reference, which is what the provider is asked about (F05). */
+  event(id: string): Promise<{ providerReference: string | null } | null>;
+  /** The one fulfilment transaction: order lock, amount match, entitlement, ledger set (§8, F06). */
+  fulfil(eventId: string, answer: ProviderAnswer): Promise<FulfilmentOutcome>;
 }

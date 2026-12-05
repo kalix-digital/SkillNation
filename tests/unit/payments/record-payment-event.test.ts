@@ -25,6 +25,12 @@ function fakeRepository(options: { duplicate?: boolean; orderExists?: boolean } 
     async orderExists() {
       return options.orderExists ?? true;
     },
+    async event() {
+      throw new Error('not used by the intake');
+    },
+    async fulfil() {
+      throw new Error('not used by the intake');
+    },
   };
 
   return { repository, calls };

@@ -1,4 +1,5 @@
-import { recordPaymentEvent } from '@/modules/payments';
+import { fulfilPaymentEvent, recordPaymentEvent } from '@/modules/payments';
+import { ProviderUnavailableError } from '@/modules/orders';
 import { paystackWebhookSecret, verifyPaystackSignature } from '@/lib/webhooks/paystack';
 
 export const dynamic = 'force-dynamic';
@@ -60,10 +61,28 @@ export async function POST(request: Request): Promise<Response> {
       return Response.json({ received: true, status: 'unknown_reference' }, { status: 404 });
     }
 
-    return Response.json({ received: true, status: 'received' });
+    if (outcome.eventId === null) {
+      return Response.json({ received: true, status: 'received' });
+    }
+
+    // F05 then F06 (§8): the provider is asked and the order is fulfilled in one transaction.
+    // A provider that cannot be reached leaves the delivery `received` and the order payable, so
+    // answering 502 asks the provider to retry rather than losing the payment.
+    const fulfilment = await fulfilPaymentEvent(outcome.eventId);
+
+    if (fulfilment === 'unknown_reference') {
+      return Response.json({ received: true, status: 'unknown_reference' }, { status: 404 });
+    }
+
+    return Response.json({ received: true, status: fulfilment });
   } catch (error) {
+    if (error instanceof ProviderUnavailableError) {
+      console.warn('[webhooks/payments] provider lookup failed:', error.message);
+      return Response.json({ received: false, error: 'provider_unavailable' }, { status: 502 });
+    }
+
     console.error(
-      '[webhooks/payments] failed to record a delivery:',
+      '[webhooks/payments] failed to process a delivery:',
       error instanceof Error ? error.message : 'unknown error',
     );
     return Response.json({ received: false, error: 'record_failed' }, { status: 500 });

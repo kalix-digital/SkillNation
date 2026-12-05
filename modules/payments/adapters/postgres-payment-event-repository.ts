@@ -1,8 +1,10 @@
 import type { PoolClient } from 'pg';
 import { getPool } from '@/lib/db';
 import type {
+  FulfilmentOutcome,
   PaymentEventOutcome,
   PaymentProvider,
+  ProviderAnswer,
 } from '../domain/provider-event';
 import type {
   PaymentEventRecord,
@@ -95,6 +97,34 @@ export const postgresPaymentEventRepository: PaymentEventRepository & {
         [reference],
       );
       return (result.rowCount ?? 0) > 0;
+    });
+  },
+
+  async event(id: string): Promise<{ providerReference: string | null } | null> {
+    return transaction(async (client) => {
+      const result = await client.query<{ provider_reference: string | null }>(
+        `select provider_reference from payments.provider_events where id = $1`,
+        [id],
+      );
+      const row = result.rows[0];
+      return row ? { providerReference: row.provider_reference } : null;
+    });
+  },
+
+  async fulfil(eventId: string, answer: ProviderAnswer): Promise<FulfilmentOutcome> {
+    return transaction(async (client) => {
+      const result = await client.query<{ outcome: string }>(
+        `select payments.fulfil_order($1, $2, $3, $4, $5, $6) as outcome`,
+        [
+          eventId,
+          answer.status,
+          answer.amountMinor,
+          answer.currency,
+          answer.method,
+          answer.paidAt,
+        ],
+      );
+      return (result.rows[0]?.outcome ?? 'not_success') as FulfilmentOutcome;
     });
   },
 };

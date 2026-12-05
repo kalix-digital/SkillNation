@@ -498,3 +498,206 @@ select public.assert_true(
   'an administrator reads the delivery through the staff policy');
 
 reset role;
+
+-- ---------------------------------------------------------------- P11-2 slice C
+-- Fulfilment (SN-FS-PAY-001 F06, §8): the provider is asked, then one transaction moves the
+-- order paid→fulfilled, grants the purchase entitlement and appends the ledger set. A replay, a
+-- concurrent second delivery, an amount mismatch and a failed answer each write nothing twice.
+reset role;
+
+insert into catalogue.courses
+  (id, slug, title, category_id, owner_type, access_type, price_minor,
+   lifecycle_state, moderation_state, published_at)
+select '00000000-0000-0000-0000-0000000000d9', 'orders-platform-course',
+       'Orders Platform Course', c.id, 'platform', 'paid', 200000,
+       'published', 'approved', now()
+from catalogue.categories c
+where c.slug = 'web-development';
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+
+select orders.create_order('00000000-0000-0000-0000-0000000000d9', 'orders-key-fourteen', null);
+select orders.create_order('00000000-0000-0000-0000-0000000000d9', 'orders-key-fifteen', null);
+select orders.create_order('00000000-0000-0000-0000-0000000000d9', 'orders-key-sixteen', null);
+
+reset role;
+
+-- Two deliveries for one order (the replay), one for a mismatch and one for a failed answer.
+insert into payments.provider_events (provider, event_type, provider_reference, payload, payload_hash, signature_valid)
+select 'paystack', 'charge.success', reference, '{"event":"charge.success"}'::jsonb, repeat('b', 64), true
+from orders.orders where idempotency_key = 'orders-key-one';
+
+insert into payments.provider_events (provider, event_type, provider_reference, payload, payload_hash, signature_valid)
+select 'paystack', 'charge.success', reference, '{"event":"charge.success"}'::jsonb, repeat('c', 64), true
+from orders.orders where idempotency_key = 'orders-key-one';
+
+insert into payments.provider_events (provider, event_type, provider_reference, payload, payload_hash, signature_valid)
+select 'paystack', 'charge.success', reference, '{"event":"charge.success"}'::jsonb, repeat('d', 64), true
+from orders.orders where idempotency_key = 'orders-key-fifteen';
+
+insert into payments.provider_events (provider, event_type, provider_reference, payload, payload_hash, signature_valid)
+select 'paystack', 'charge.failed', reference, '{"event":"charge.failed"}'::jsonb, repeat('e', 64), true
+from orders.orders where idempotency_key = 'orders-key-sixteen';
+
+insert into payments.provider_events (provider, event_type, provider_reference, payload, payload_hash, signature_valid)
+select 'paystack', 'charge.success', reference, '{"event":"charge.success"}'::jsonb, repeat('f', 64), true
+from orders.orders where idempotency_key = 'orders-key-fourteen';
+
+-- S1/F06: a matching success fulfils the order, grants one purchase entitlement and writes the
+-- balanced set: 2500 bps of 100000 to the platform, the rest to the instructor.
+select public.assert_true(
+  payments.fulfil_order(
+    (select id from payments.provider_events where payload_hash = repeat('b', 64)),
+    'success', 100000, 'NGN', 'card', '2026-12-04T12:45:00Z'::timestamptz) = 'fulfilled',
+  'a matching success fulfils the order');
+
+select public.assert_true(
+  (select state = 'fulfilled' and provider_status = 'success' and method = 'card'
+     from orders.orders where idempotency_key = 'orders-key-one'),
+  'the order moves to fulfilled with the provider answer recorded');
+
+select public.assert_true(
+  (select count(*) = 1 from enrolment.entitlements
+    where account_id = '00000000-0000-0000-0000-000000000001'
+      and course_id = '00000000-0000-0000-0000-0000000000d8'
+      and source = 'purchase' and revoked_at is null),
+  'one purchase entitlement is granted for the course');
+
+-- SN-BR-606 and SN-FS-PAY-001 §9.1: commission 25000, net 75000, and the two sum to the gross.
+select public.assert_true(
+  (select count(*) = 1 and bool_and(e.gross_minor = 100000 and e.commission_minor = 25000
+                                   and e.net_minor = 75000 and e.state = 'pending')
+     from ledger.earnings e
+    join orders.orders o on o.id = e.order_id
+   where o.idempotency_key = 'orders-key-one'),
+  'the earning is pending and 25000 + 75000 = 100000');
+
+select public.assert_true(
+  (select count(*) = 2 and bool_and(direction = 'credit')
+     from ledger.entries en
+    join orders.orders o on o.id = en.order_id
+   where o.idempotency_key = 'orders-key-one'),
+  'two credit entries — the commission and the instructor share — are appended');
+
+select public.assert_true(
+  (select outcome = 'fulfilled' from payments.provider_events where payload_hash = repeat('b', 64)),
+  'the delivery records that it was fulfilled');
+
+select public.assert_true(
+  (select count(*) = 1 from admin.audit_log
+    where action = 'order.fulfilled'
+      and target_id = (select reference from orders.orders where idempotency_key = 'orders-key-one')),
+  'the fulfilment writes its audit row');
+
+-- S4/S5: the same delivery again, and a second delivery of the same order, both answer settled and
+-- write no second entitlement, earning or entry.
+select public.assert_true(
+  payments.fulfil_order(
+    (select id from payments.provider_events where payload_hash = repeat('b', 64)),
+    'success', 100000, 'NGN', 'card', '2026-12-04T12:45:00Z'::timestamptz) = 'settled',
+  'a replay of the same delivery is settled');
+
+select public.assert_true(
+  payments.fulfil_order(
+    (select id from payments.provider_events where payload_hash = repeat('c', 64)),
+    'success', 100000, 'NGN', 'card', '2026-12-04T12:45:00Z'::timestamptz) = 'settled',
+  'a second delivery of the same order is settled too');
+
+select public.assert_true(
+  (select count(*) = 1 from enrolment.entitlements
+    where account_id = '00000000-0000-0000-0000-000000000001'
+      and course_id = '00000000-0000-0000-0000-0000000000d8'
+      and revoked_at is null),
+  'a replay grants no second entitlement');
+
+select public.assert_true(
+  (select count(*) = 2 from ledger.entries en
+     join orders.orders o on o.id = en.order_id
+    where o.idempotency_key = 'orders-key-one'),
+  'a replay appends no second entry');
+
+select public.assert_true(
+  (select count(*) = 1 from ledger.earnings e
+     join orders.orders o on o.id = e.order_id
+    where o.idempotency_key = 'orders-key-one'),
+  'a replay writes no second earning');
+
+-- S7: an amount that differs from the order's own snapshot is recorded and fulfils nothing. The
+-- provider cannot set the price, and no ledger entry is written for the delivery.
+select public.assert_true(
+  payments.fulfil_order(
+    (select id from payments.provider_events where payload_hash = repeat('d', 64)),
+    'success', 199999, 'NGN', 'card', '2026-12-04T12:45:00Z'::timestamptz) = 'amount_mismatch',
+  'a mismatched amount does not fulfil the order');
+
+select public.assert_true(
+  (select state in ('created', 'pending') and provider_status is null
+     from orders.orders where idempotency_key = 'orders-key-fifteen'),
+  'the mismatched order stays payable and is not marked paid');
+
+select public.assert_true(
+  (select count(*) = 1 from admin.audit_log
+    where action = 'order.amount_mismatch'
+      and target_id = (select reference from orders.orders where idempotency_key = 'orders-key-fifteen')),
+  'the mismatch is alerted through the audit row');
+
+-- S8/SN-BR-613: a failed answer leaves the order payable and writes no ledger entry.
+select public.assert_true(
+  payments.fulfil_order(
+    (select id from payments.provider_events where payload_hash = repeat('e', 64)),
+    'failed', null, 'NGN', 'card', null) = 'not_success',
+  'a failed answer does not fulfil the order');
+
+select public.assert_true(
+  (select state in ('created', 'pending') and provider_status = 'failed'
+     from orders.orders where idempotency_key = 'orders-key-sixteen'),
+  'the failed order stays payable and records the reason');
+
+select public.assert_true(
+  (select count(*) = 0 from ledger.entries en
+     join orders.orders o on o.id = en.order_id
+    where o.idempotency_key = 'orders-key-sixteen'),
+  'a failed answer writes no ledger entry');
+
+-- F21: a platform-owned course earns the platform the whole amount, and writes no earning row.
+select public.assert_true(
+  payments.fulfil_order(
+    (select id from payments.provider_events where payload_hash = repeat('f', 64)),
+    'success', 200000, 'NGN', 'card', '2026-12-04T12:45:00Z'::timestamptz) = 'fulfilled',
+  'a platform course is fulfilled');
+
+select public.assert_true(
+  (select count(*) = 0 from ledger.earnings e
+     join orders.orders o on o.id = e.order_id
+    where o.idempotency_key = 'orders-key-fourteen'),
+  'a platform-owned course writes no instructor earning');
+
+select public.assert_true(
+  (select count(*) = 1 and bool_and(en.amount_minor = 200000)
+     from ledger.entries en
+    join orders.orders o on o.id = en.order_id
+   where o.idempotency_key = 'orders-key-fourteen'),
+  'the whole amount lands in the platform revenue account');
+
+-- S10: a browser role cannot reach the ledger, and the entries cannot be rewritten.
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000004';
+select public.assert_raises(
+  $$select count(*) from ledger.entries$$,
+  '42501',
+  'no client role reads the ledger');
+
+select public.assert_raises(
+  $$select payments.fulfil_order(gen_random_uuid(), 'success', 1, 'NGN', null, null)$$,
+  '42501',
+  'no client role calls the fulfilment transaction');
+
+reset role;
+
+select public.assert_raises(
+  $$update ledger.entries set amount_minor = 1$$,
+  '42501',
+  'the ledger is append-only');
+
+reset role;
