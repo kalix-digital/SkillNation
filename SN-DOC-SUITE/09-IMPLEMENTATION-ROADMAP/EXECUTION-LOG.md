@@ -4084,3 +4084,25 @@ instructor profiles and zero probe rows.
   What it does not change: P11-3…P11-8 stay `DEFERRED-R3` and need their go-ahead, so P11-3 still
   has no plan or slice; nothing has run against hosted rows (no order, no live Paystack delivery, no
   browser), and `feature_payments` stays `false`.
+
+### 2026-12-05 — P11-3 opened: balances, statements and immutability (plan only)
+- Commit: `<sha>` — the plan commit; naming it here would change it, so it keeps the template
+  placeholder like P11-2's slices (pushed to main)
+- Change: the Product Owner asked for P11-3 to be opened, so [SN-LED-001](P11-3-LEDGER-BALANCES-PLAN.md)
+  v0.1 records the plan, the roadmap's P11-3 row moves `DEFERRED-R3` → `IN PROGRESS` (plan only), the
+  phase row names it beside P11-4…P11-8, and `RESUME-STATE.md` takes the position. It maps
+  SN-FS-PAY-001 §5 F20–F24/F28, §7 SN-BR-601/606/607/611/612/614, SN-DBD-001 §8.2/§8.3/§8.5 and §12,
+  SN-API-052/060 and SN-UIS-001 §7 onto four `SECURITY DEFINER` reads and the two guards, with five
+  slices and eleven decisions.
+- Verified: nothing was run, and nothing needed it — no code, schema, migration, configuration or test
+  changed. Slice D's results stand (tsc 0, lint 0 with the seven pre-existing warnings, vitest 559/559 in
+  37 files, `db:verify` exit 0 over 45 migrations and eleven suites, build 0), and so does the hosted
+  read-back (ledger 45 = 45, the core live there, `feature_payments` `false`, `orders.orders` empty).
+- Notes: six gaps are recorded rather than hidden — an earning's money columns can be rewritten on the
+  owner connection today, no balance or statement read exists and the three tables are forced-RLS with no
+  policy, an entry's currency is not tied to its account's, an account can be re-homed, F23's reservation
+  term is P11-5's and the settlement date is P11-4's promotion. Three questions stay open (Q1 the
+  reservation, Q2 a revoked instructor's balance, Q3 a negative figure). D1 is a recorded deviation from
+  SN-DBD-001 §8.5: a guarded function rather than the balance view, because the tables are forced-RLS
+  and closed. Not settled here: withdrawals (P11-5), settlement (P11-4), reconciliation (P11-7), refunds
+  (P11-6), any live provider money, and any browser observation.
