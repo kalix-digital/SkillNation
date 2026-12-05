@@ -4238,3 +4238,24 @@ instructor profiles and zero probe rows.
   results stand, and nothing is hosted or observed in a browser.
 - Notes: no other row changed, and the step's status (`DONE`) and the release's position are
   untouched.
+### 2026-12-05 — P11-4 opened: settlement promotion and the hourly job (plan only)
+- Commit: `<sha>` — this commit; naming it here would change it, so it keeps the template
+  placeholder like P11-2's and P11-3's plan commits (pushed to main)
+- Change: the Product Owner asked for P11-4 to be opened, so [SN-SET-001](P11-4-SETTLEMENT-PLAN.md)
+  v0.1 records the plan, the roadmap's P11-4 row moves `DEFERRED-R3` → `IN PROGRESS` (plan only),
+  the phase row names it, and `RESUME-STATE.md` takes the position. It maps SN-FS-PAY-001 §5
+  F22/F26, §7 SN-BR-601/607 and §11's `settlement_days` (7, D2) onto one server-only
+  `ledger.promote_earnings(int)` — `for update skip locked`, a bounded limit, `pending →
+  available` with `available_at = paid_at + settlement_days`, one audit row and one in-app notice
+  per earning — an hourly job at `/api/internal/jobs/settlement` behind `JOBS_SECRET`, and an
+  Actions schedule. Five slices, twelve decisions, twelve security cases, three questions.
+- Verified: nothing was run, and nothing needed it — no code, schema, migration, configuration or
+  test changed. P11-3's results stand (tsc 0, lint 0 with the seven existing warnings, vitest
+  577/577 in 38 files, build 0 with `/instructor/earnings` in the route table, `verify_local.py`
+  exit 0 over 46 migrations and twelve suites) and so does the hosted read-back (ledger 45 = 45).
+- Notes: one deviation and three questions are recorded rather than hidden — the promotion is
+  triggered by our 7-day contract window, because Paystack exposes no settlement date we can read
+  (D5, Q1); Q2 is whether the settlement notice also goes by email, and Q3 whether an order
+  refunded inside the window should promote. Nothing is settled here: withdrawals (P11-5),
+  reconciliation (P11-7), refunds (P11-6), the finance gate (P11-8), any live provider money, any
+  browser observation and any hosted application.
