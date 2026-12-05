@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-LED-001 |
 | Title | P11-3 Append-only Ledger, Balance Derivation and Statements — Implementation Plan |
-| Version | 0.2 |
-| Status | In progress — **slice B delivered, 5 December 2026** (`20261205120000_ledger_balances.sql` and its twelfth suite, verified locally); slices C–E remain, so no TypeScript, surface or hosted change has been made |
+| Version | 0.3 |
+| Status | In progress — **slices B and C delivered, 5 December 2026** (`20261205120000_ledger_balances.sql` with its twelfth suite, and `modules/ledger` with SN-API-060/052, all verified locally); slices D–E remain, so no surface and no hosted change has been made |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 5 December 2026 |
@@ -176,7 +176,7 @@ the sidebar gains **Earnings** (SN-UIS-001 §7).
 |---|---|---|
 | **A** (this document) | The plan, the roadmap row and the resume state | Nothing — documentation only |
 | B | `20261205120000_ledger_balances.sql`: the `earnings` money and `accounts` identity guards, both currency agreement checks, `ledger.instructor_balance()`, `ledger.instructor_earnings(int, bigint)` and `ledger.finance_balances(char(3))` with their grants; `supabase/tests/ledger_balances.sql` wired into `verify_local.py` as the twelfth suite | `SN_PGDATA=… python supabase/tests/verify_local.py` exit 0 over 46 migrations and twelve suites; no TypeScript changes, so nothing else is re-run for this slice. **Delivered 5 December 2026:** that command was run and exited 0 with every suite `ok`, the new one last; the hosted database is untouched (slice B is not applied there), so no balance read exists on the deployment yet |
-| C | `modules/ledger` (domain, port, Postgres adapter, `getMyBalance`/`listMyEarnings`), `GET /api/v1/instructor/balance` (SN-API-060) and `GET /api/v1/instructor/earnings` (SN-API-052) with their refusals | `npx tsc --noEmit`, `npm run lint`, `npx vitest run` |
+| C | `modules/ledger` (domain, port, Postgres adapter, `getMyBalance`/`listMyEarnings`), `GET /api/v1/instructor/balance` (SN-API-060) and `GET /api/v1/instructor/earnings` (SN-API-052) with their refusals | `npx tsc --noEmit`, `npm run lint`, `npx vitest run` — **delivered 5 December 2026:** tsc 0, lint 0 (0 errors, the seven existing warnings), vitest **577/577** in 38 files with coverage above every threshold (96.36 lines / 91.11 branches). No surface, no SQL change and nothing hosted |
 | D | `/instructor/earnings` (SN-UIS-001 §7), the overview's earnings tile that P10-2's D2 deferred, and the sidebar's **Earnings** entry | `npm run build` with the route in the table, `npm run lint`, `npx vitest run` |
 | E | The closure: this plan to v1.0 `Delivered`, the roadmap row `DONE`, the resume state and an `EXECUTION-LOG` entry | Nothing — documentation only |
 
@@ -204,6 +204,8 @@ instruction; the ledger core is already there, so a later application is a migra
 | D13 | The guards name their refusals: `42501 ledger_earning_is_immutable`, `42501 ledger_account_is_immutable`, and `23514 ledger_currency_mismatch` with the two currencies in the DETAIL | F28/SN-BR-612 name no code, so the frozen-column guards take the append-only trigger's `42501`; an agreement is a check, so it takes `23514`. The tests assert those codes |
 | D14 | `instructor_earnings` refuses a limit outside 1–100 with `22023 invalid_limit` instead of clamping it | SN-API-052's route answers `422` for the same range; a silent clamp would make a bad page look like a shorter statement |
 | D15 | `finance_balances` takes an optional currency and reads every currency when it is omitted | SN-DBD-001 §12 asks for the whole ledger, and P11-7 reconciles period totals rather than one currency; passing a currency narrows it without a second function |
+| D16 | `403` for an account with no instructor profile is decided from the actor's own `instructorStatus`, not by a second database read | The status already arrives with the session, so the route refuses before the balance is asked, and a revoked instructor still reads because any status at all admits it (§6 D8) |
+| D17 | The statement's cursor is the entry's `sequence` as a decimal string, and `nextCursor` is the last row of a full page | The page key is the only order a shared instant leaves (§4.3); a short page has nothing behind it, so its cursor is null rather than a value that would read an empty page |
 
 ---
 

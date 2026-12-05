@@ -4139,3 +4139,26 @@ instructor profiles and zero probe rows.
   open: withdrawals (P11-5), the settlement promotion (P11-4), reconciliation (P11-7), refunds
   (P11-6), the module, routes and surface (slices C–D), any live provider money, and any browser
   observation. Q1–Q3 remain the Product Owner's.
+### 2026-12-05 — P11-3 slice C: the ledger module and the two routes
+- Commit: `<sha>` — this commit; naming it here would change it, so it keeps the template
+  placeholder (pushed to main)
+- Change: the derived figures reach the API. `modules/ledger` holds the domain declarations, a
+  `LedgerRepository` port, a Postgres adapter over the guarded reads (`getMyBalance` maps
+  `ledger.instructor_balance()`, `listMyEarnings` maps `ledger.instructor_earnings($1::int,
+  $2::bigint)`), and two use cases: `getMyBalance` and `listMyEarnings`, which refuses a limit
+  outside 1–100 or a cursor that is not a sequence before anything is read and sets `nextCursor`
+  to a full page's last sequence. `GET /api/v1/instructor/balance` (SN-API-060) answers one entry
+  per payable account, and `GET /api/v1/instructor/earnings?cursor=&limit=` (SN-API-052) pages the
+  statement by that cursor. Both answer `401` without a session, `403` for an account with no
+  instructor profile (decided from the actor's own `instructorStatus`, so no second read), and the
+  statement route `422` for a bad limit or cursor.
+- Verified: `npx tsc --noEmit` **0**; `npm run lint` **0** (0 errors, the seven existing warnings);
+  `npx vitest run --coverage` **577/577** in 38 files, with the new suite at 18 tests and coverage
+  at 96.36 lines / 91.11 branches, above every threshold. One fix: `new URL(request.url)`.
+  No SQL, surface or hosted change, so `db:verify` and `build` were not re-run; no browser
+  surface was opened.
+- Notes: D16 (the `403` comes from the actor's status, not a second read) and D17 (the cursor is
+  the entry's `sequence`, and only a full page has one) are recorded in the plan. Still open: the
+  surface and its earnings tile (slice D), the closure (slice E), withdrawals (P11-5), settlement
+  (P11-4), reconciliation (P11-7), refunds (P11-6), any hosted application and any browser
+  observation. Q1–Q3 remain the Product Owner's.
