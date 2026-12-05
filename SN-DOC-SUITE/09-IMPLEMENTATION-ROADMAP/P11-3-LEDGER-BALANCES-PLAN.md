@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-LED-001 |
 | Title | P11-3 Append-only Ledger, Balance Derivation and Statements — Implementation Plan |
-| Version | 0.1 |
-| Status | In progress — **plan only, 5 December 2026**; no code, schema, migration or test changed yet |
+| Version | 0.2 |
+| Status | In progress — **slice B delivered, 5 December 2026** (`20261205120000_ledger_balances.sql` and its twelfth suite, verified locally); slices C–E remain, so no TypeScript, surface or hosted change has been made |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 5 December 2026 |
@@ -71,10 +71,10 @@ from a schema that is already live rather than moving the roadmap's done-when.
 | `ledger.account(kind, owner, currency)` | Creates an account on first use, `on conflict` per partial index | same migration |
 | The one writer | `payments.fulfil_order` creates the pending earning and the two credit entries (commission to platform revenue, net to instructor payable) inside the fulfilment transaction | `20261204190000_admin_order_timeline.sql` |
 | `ledger.order_entries(reference)` | The admin timeline's set beside one order, `SECURITY DEFINER` behind the four staff roles, with `USAGE` on `ledger` for the call alone | same migration |
-| No balance, no statement, no route | No `account_balances` view or function, no earned-per-transaction read, no `modules/ledger`, no `app/api/v1/instructor/{balance,earnings}` | repository |
+| No balance, no statement, no route | Before slice B: no `account_balances` view or function, no earned-per-transaction read, no `modules/ledger`, no `app/api/v1/instructor/{balance,earnings}`. Slice B added the three functions and their suite; the module, the two routes and the surface stay slices C–D | repository |
 | The surface is specified, not built | `/instructor/earnings` (SN-UIS-001 §7) and the sidebar's Earnings entry (R3) do not exist; P10-2's D2 deliberately rendered no earnings tile and said revenue is R3's | `SN-DOC-SUITE/09-IMPLEMENTATION-ROADMAP/P10-2-INSTRUCTOR-DASHBOARD-PLAN.md` §5 |
 | Hosted database | Ledger **45 = 45**, `ledger` and `payments` schemas present, the append-only trigger in place, `feature_payments` `false`, `orders.orders` empty | read back 5 December 2026 |
-| Local harness | 45 migrations and eleven SQL suites, `orders.sql` last | `supabase/tests/verify_local.py` |
+| Local harness | 46 migrations and twelve SQL suites, `ledger_balances.sql` last | `supabase/tests/verify_local.py` |
 
 ---
 
@@ -83,7 +83,9 @@ from a schema that is already live rather than moving the roadmap's done-when.
 ### 4.1 Three derived numbers, never a stored balance
 
 `ledger.instructor_balance()` returns four integers and a currency for the caller's own
-`instructor_payable` account:
+`instructor_payable` account — one row per payable account the caller owns, because a balance is only
+meaningful in one currency, and no row at all when the caller has none (`created_at` order is the only
+stable tie-break if there were ever two, and two currencies are never summed, D12):
 
 | Figure | Definition |
 |---|---|
@@ -141,7 +143,7 @@ browser role or leave a definer read returning nothing (the same reason as P11-2
 
 | Read | Grants | Guard |
 |---|---|---|
-| `ledger.instructor_balance()` | `authenticated` | the caller's own account, resolved from `auth.uid()`; no argument, so no id can be supplied |
+| `ledger.instructor_balance()` | `authenticated` | the caller's own account, resolved from `auth.uid()`; no argument, so no id can be supplied, and one row per payable account rather than a total across currencies (D12) |
 | `ledger.instructor_earnings(int, bigint)` | `authenticated` | the caller's own `instructor_payable` account, from `auth.uid()` |
 | `ledger.finance_balances(char(3))` | `authenticated`, guarded | `identity.is_staff(['finance', 'super_admin'])` — the §12 matrix's Finance Controller row, which P11-7 reads |
 | `ledger.order_entries(text)` | exists | unchanged |
@@ -173,7 +175,7 @@ the sidebar gains **Earnings** (SN-UIS-001 §7).
 | Slice | What lands | Verified by |
 |---|---|---|
 | **A** (this document) | The plan, the roadmap row and the resume state | Nothing — documentation only |
-| B | `20261205120000_ledger_balances.sql`: the `earnings` money and `accounts` identity guards, both currency agreement checks, `ledger.instructor_balance()`, `ledger.instructor_earnings(int, bigint)` and `ledger.finance_balances(char(3))` with their grants; `supabase/tests/ledger_balances.sql` wired into `verify_local.py` as the twelfth suite | `SN_PGDATA=… python supabase/tests/verify_local.py` exit 0 over 46 migrations and twelve suites; no TypeScript changes, so nothing else is re-run for this slice |
+| B | `20261205120000_ledger_balances.sql`: the `earnings` money and `accounts` identity guards, both currency agreement checks, `ledger.instructor_balance()`, `ledger.instructor_earnings(int, bigint)` and `ledger.finance_balances(char(3))` with their grants; `supabase/tests/ledger_balances.sql` wired into `verify_local.py` as the twelfth suite | `SN_PGDATA=… python supabase/tests/verify_local.py` exit 0 over 46 migrations and twelve suites; no TypeScript changes, so nothing else is re-run for this slice. **Delivered 5 December 2026:** that command was run and exited 0 with every suite `ok`, the new one last; the hosted database is untouched (slice B is not applied there), so no balance read exists on the deployment yet |
 | C | `modules/ledger` (domain, port, Postgres adapter, `getMyBalance`/`listMyEarnings`), `GET /api/v1/instructor/balance` (SN-API-060) and `GET /api/v1/instructor/earnings` (SN-API-052) with their refusals | `npx tsc --noEmit`, `npm run lint`, `npx vitest run` |
 | D | `/instructor/earnings` (SN-UIS-001 §7), the overview's earnings tile that P10-2's D2 deferred, and the sidebar's **Earnings** entry | `npm run build` with the route in the table, `npm run lint`, `npx vitest run` |
 | E | The closure: this plan to v1.0 `Delivered`, the roadmap row `DONE`, the resume state and an `EXECUTION-LOG` entry | Nothing — documentation only |
@@ -198,6 +200,10 @@ instruction; the ledger core is already there, so a later application is a migra
 | D9 | The balance read needs no argument: `auth.uid()` resolves the account | API-060's "Instructor" scope; an id parameter would turn a definer read into an oracle for every other instructor's balance |
 | D10 | `ledger.finance_balances` is finance-only and reads every account | SN-DBD-001 §12's Finance Controller row; P11-7 reconciles it, this step only makes the total readable |
 | D11 | The earnings tile returns to `/instructor` in slice D | P10-2's D2 withheld it because the figure did not exist; a zero tile was the wrong answer then, and the figure exists now |
+| D12 | `instructor_balance()` returns one row per payable account, and no row when the caller has none | A balance is per currency; summing two would be wrong and returning a currency the caller does not hold would invent one. Slice C maps the empty set to the page's empty state and to `403` for an account with no instructor profile |
+| D13 | The guards name their refusals: `42501 ledger_earning_is_immutable`, `42501 ledger_account_is_immutable`, and `23514 ledger_currency_mismatch` with the two currencies in the DETAIL | F28/SN-BR-612 name no code, so the frozen-column guards take the append-only trigger's `42501`; an agreement is a check, so it takes `23514`. The tests assert those codes |
+| D14 | `instructor_earnings` refuses a limit outside 1–100 with `22023 invalid_limit` instead of clamping it | SN-API-052's route answers `422` for the same range; a silent clamp would make a bad page look like a shorter statement |
+| D15 | `finance_balances` takes an optional currency and reads every currency when it is omitted | SN-DBD-001 §12 asks for the whole ledger, and P11-7 reconciles period totals rather than one currency; passing a currency narrows it without a second function |
 
 ---
 

@@ -50,6 +50,9 @@ files.append("supabase/tests/static_page_cms.sql")
 # The orders suite reuses the same accounts and courses; it writes only inside the `orders` schema
 # and adds its own courses, so no earlier fixture or count moves.
 files.append("supabase/tests/orders.sql")
+# The ledger balances suite derives from the ledger set the fulfilment wrote, so it runs after the
+# orders suite; it reads the accounts and the earning that suite leaves behind.
+files.append("supabase/tests/ledger_balances.sql")
 
 failures = []
 for rel in files:

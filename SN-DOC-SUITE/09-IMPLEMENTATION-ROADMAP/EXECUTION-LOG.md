@@ -4106,3 +4106,36 @@ instructor profiles and zero probe rows.
   SN-DBD-001 §8.5: a guarded function rather than the balance view, because the tables are forced-RLS
   and closed. Not settled here: withdrawals (P11-5), settlement (P11-4), reconciliation (P11-7), refunds
   (P11-6), any live provider money, and any browser observation.
+### 2026-12-05 — P11-3 slice B: the guards, the currency agreements and the derived reads
+- Commit: `<sha>` — this commit; naming it here would change it, so it keeps the template
+  placeholder like the plan commits (pushed to main)
+- Change: the ledger's money becomes readable and uneditable. `20261205120000_ledger_balances.sql`
+  freezes an earning's split (`instructor_profile_id`, `order_id`, `gross_minor`,
+  `commission_minor`, `net_minor`, `commission_rate_bps`, `currency`) and an account's identity
+  (`kind`, `owner_account_id`, `currency`), each raising `42501`; checks that an entry's currency is
+  its account's and an earning's is its order's (`23514 ledger_currency_mismatch`, with the two
+  currencies in the DETAIL); and adds three `SECURITY DEFINER` reads granted to `authenticated`
+  alone — `ledger.instructor_balance()` (posted = the entries' sum, pending = the unsettled net,
+  reserved = 0 until P11-5, available = the difference, one row per payable account),
+  `ledger.instructor_earnings(p_limit, p_before_sequence)` (ordered and paged by `sequence`, newest
+  first, refusing 1–100 with `22023`) and `ledger.finance_balances(p_currency)` behind the finance
+  roles. `supabase/tests/ledger_balances.sql` is the twelfth suite, wired last in
+  `supabase/tests/verify_local.py`.
+- Verified: `SN_PGDATA=/tmp/pgdata-p113b /tmp/pgvenv/bin/python supabase/tests/verify_local.py`
+  **exit 0** over **46 migrations** and **twelve SQL suites**, every suite `ok` — including the
+  fixture the orders suite leaves (one payable account, one pending earning) and the twelve §7 cases:
+  the derivation (155000 posted = the sum of the entries, 100000 pending, 55000 available), the
+  statement (`gross = commission + net`, 175000 net, newest first, settlement dates), paging by
+  `sequence` for two credits written in one instant, the limit refusal, no session, `anon`, no
+  direct table read, an instructor with no account, `state` still promotable, and the finance total
+  (258333 platform + 155000 instructor). Four fixes came out of the run, all inside the suite: two
+  `state` columns needed qualifying, and the page-of-two and the finance totals were asserted from
+  the wrong rows. No TypeScript, surface or hosted change, so `tsc`, lint, vitest and build were
+  not re-run; the hosted database is untouched.
+- Notes: this is a deviation from SN-DBD-001 §8.5 recorded as D1: the balance is a guarded function,
+  not the spec's view, because the tables are forced-RLS and closed. New decisions D12 (one row per
+  payable account, none when the caller has none, so no currency is invented), D13 (the guards'
+  codes and names), D14 (`invalid_limit`) and D15 (`finance_balances`' optional currency). Still
+  open: withdrawals (P11-5), the settlement promotion (P11-4), reconciliation (P11-7), refunds
+  (P11-6), the module, routes and surface (slices C–D), any live provider money, and any browser
+  observation. Q1–Q3 remain the Product Owner's.
