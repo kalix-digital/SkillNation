@@ -154,6 +154,17 @@ export const postgresOrderRepository: OrderRepository = {
     );
   },
 
+  async readAny(accountId, reference): Promise<Order | Refusal> {
+    // `orders.admin_read` (20261204190000) is the staff read; unlike `read_order` it stores no lazy
+    // expiry, because looking at an order must not change it.
+    return guarded(accountId, async (client) => {
+      const result = await client.query<OrderRow>(`select * from orders.admin_read($1)`, [reference]);
+      const row = result.rows[0];
+      if (!row) throw new Error('admin_read returned no row');
+      return toOrder(row);
+    });
+  },
+
   async courseTitle(courseId): Promise<string | null> {
     return readAs('anon', async (client) => {
       const result = await client.query<{ title: string }>(

@@ -39,6 +39,8 @@ export interface OrderRepository {
    * staff reader and only its own to anyone else, so the caller cannot widen it here (S11).
    */
   listAll(accountId: string): Promise<Order[]>;
+  /** SN-FS-ADM-F41: the console's one-order read, guarded by the same staff roles as the list. */
+  readAny(accountId: string, reference: string): Promise<Order | Refusal>;
   /** F02: the course title the provider's page needs. */
   courseTitle(courseId: string): Promise<string | null>;
   /** F02: stores the provider's transaction on the order and moves it to pending. */

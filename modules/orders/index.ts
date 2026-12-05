@@ -4,6 +4,7 @@ export { initialisePayment, checkoutDependencies } from './application/initialis
 export type { CheckoutDependencies, HandoffContext } from './application/initialise-payment';
 export { verifyPayment } from './application/verify-payment';
 export {
+  getAnyOrderView,
   getOrder,
   getOrderView,
   listAllOrderViews,

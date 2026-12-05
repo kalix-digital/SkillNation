@@ -62,6 +62,21 @@ export async function listMyOrderViews(
   return titles(await repository.list(accountId), repository);
 }
 
+/**
+ * SN-FS-ADM-F41 at `/admin/orders/{reference}`: the console's one order, through `orders.admin_read`
+ * (the staff read), with the course title beside it so the page names the course.
+ */
+export async function getAnyOrderView(
+  accountId: string,
+  reference: string,
+  repository: OrderRepository = postgresOrderRepository,
+): Promise<{ ok: true; view: OrderView } | Extract<ReadOrderResult, { ok: false }>> {
+  const order = await repository.readAny(accountId, reference);
+  if (isRefusal(order)) return failureFrom(order);
+  const [view] = await titles([order], repository);
+  return { ok: true, view: view ?? { order, courseTitle: null } };
+}
+
 /** §4.7 at `/admin/orders`: the staff read, scoped by `orders_staff_read` rather than by this code. */
 export async function listAllOrderViews(
   accountId: string,

@@ -701,3 +701,128 @@ select public.assert_raises(
   'the ledger is append-only');
 
 reset role;
+
+-- ---------------------------------------------------------------- P11-2 slice D
+-- The admin order detail (SN-FS-ADM-F41): the staff order read, the F12 timeline and the ledger
+-- set beside it, plus the notices §8's closing step writes inside the fulfilment transaction.
+
+-- §8's last step, written for the order key-one fulfilled above: one receipt for the learner and one
+-- sale notice for the instructor, whose profile a2 is owned by account 2. The replay wrote neither
+-- twice, because it returned before this point.
+select public.assert_true(
+  (select count(*) = 1 from notify.notifications n
+    where n.kind = 'purchase_receipt'
+      and n.account_id = '00000000-0000-0000-0000-000000000001'
+      and n.link_path = '/dashboard/purchases/'
+        || (select reference from orders.orders where idempotency_key = 'orders-key-one')),
+  'the fulfilment writes the learner receipt notice once');
+
+select public.assert_true(
+  (select count(*) = 1 from notify.notifications n
+    where n.kind = 'sale_notice'
+      and n.account_id = '00000000-0000-0000-0000-000000000002'
+      and n.link_path = '/instructor'),
+  'the fulfilment writes the instructor sale notice once');
+
+-- F21: a platform-owned course earns no instructor, so it writes no sale notice either.
+select public.assert_true(
+  (select count(*) = 1 from notify.notifications n
+    where n.kind = 'purchase_receipt'
+      and n.link_path = '/dashboard/purchases/'
+        || (select reference from orders.orders where idempotency_key = 'orders-key-fourteen')),
+  'a platform course still writes the learner receipt');
+
+-- Staff read the order through the console read, which is not `orders.read_order`.
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000004';
+
+select public.assert_true(
+  (select (orders.admin_read(o.reference)).state = 'fulfilled'
+     from orders.orders o where o.idempotency_key = 'orders-key-one'),
+  'an administrator reads one order through the console read');
+
+select public.assert_true(
+  (select (orders.admin_read(o.reference)).provider_status = 'success'
+     from orders.orders o where o.idempotency_key = 'orders-key-one'),
+  'the console read carries the provider answer on the order');
+
+-- F12: both deliveries of the order, with their outcome, through the staff read.
+-- Three deliveries carry this reference: slice B stored one and never processed it, and slice C
+-- fulfilled the other two.
+select public.assert_true(
+  (select count(*) = 3
+     from payments.order_events(
+       (select reference from orders.orders where idempotency_key = 'orders-key-one'))),
+  'staff read every delivery of the order');
+
+select public.assert_true(
+  (select count(*) = 2
+     from payments.order_events(
+       (select reference from orders.orders where idempotency_key = 'orders-key-one'))
+    where outcome = 'fulfilled'),
+  'the two deliveries the fulfilment handled are marked fulfilled');
+
+select public.assert_true(
+  (select count(*) = 1
+     from payments.order_events(
+       (select reference from orders.orders where idempotency_key = 'orders-key-fifteen'))),
+  'the mismatched order lists its own delivery');
+
+-- F41: the ledger set beside the timeline, in append order.
+select public.assert_true(
+  (select count(*) = 2
+     from ledger.order_entries(
+       (select reference from orders.orders where idempotency_key = 'orders-key-one'))),
+  'the two ledger entries are read beside the timeline');
+
+select public.assert_true(
+  (select bool_and(account_kind in ('platform_revenue', 'instructor_payable'))
+     from ledger.order_entries(
+       (select reference from orders.orders where idempotency_key = 'orders-key-one'))),
+  'the entries name the platform and the instructor account');
+
+select public.assert_true(
+  (select sum(amount_minor) = 100000
+     from ledger.order_entries(
+       (select reference from orders.orders where idempotency_key = 'orders-key-one'))),
+  'the set still sums to the gross the order recorded');
+
+-- S10: a learner and an anonymous caller reach none of the three reads.
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+
+select public.assert_raises(
+  $$select count(*) from payments.order_events('orders-unknown')$$,
+  '42501',
+  'a learner cannot read the provider timeline');
+
+select public.assert_raises(
+  $$select count(*) from ledger.order_entries('orders-unknown')$$,
+  '42501',
+  'a learner cannot read a ledger set');
+
+select public.assert_raises(
+  $$select (orders.admin_read('orders-unknown')).state$$,
+  '42501',
+  'a learner cannot read an order through the console read');
+
+reset role;
+
+set role anon;
+set request.jwt.claim.sub = '';
+
+select public.assert_raises(
+  $$select count(*) from payments.order_events('orders-unknown')$$,
+  '42501',
+  'an anonymous caller cannot read the provider timeline');
+
+reset role;
+
+-- An unknown reference is a not-found answer, not an empty page.
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000004';
+select public.assert_raises(
+  $$select (orders.admin_read('orders-unknown')).state$$,
+  'P0002',
+  'an unknown reference answers not_found');
+
+reset role;

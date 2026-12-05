@@ -3983,3 +3983,37 @@ instructor profiles and zero probe rows.
   was ambiguous in the earning check, and `provider_status = 'amount_mismatch'` violated the column's check, which
   is what produced D13. No live Paystack charge or delivery; `feature_payments` stays `false`, the F12 timeline and
   the purchase notices remain slice D, and refunds remain P11-6.
+
+### 2026-12-04 — P11-2 slice D: the admin order timeline and the fulfilment's notices
+- Commit: `<sha>` (pushed to main)
+- Change: `/admin/orders/{reference}` shows one order, every provider delivery that reached it and
+  the ledger set the fulfilment appended; a fulfilled order now also writes the learner's receipt notice
+  and, for an instructor-owned course, the instructor's sale notice in the same transaction.
+- `20261204190000_admin_order_timeline.sql` adds three `SECURITY DEFINER` reads, each guarded by the
+  four `orders` console roles (`lib/admin/guard.ts`): `orders.admin_read(reference)` (the console's order,
+  answering `not_found` for an unknown reference and storing no lazy expiry), `payments.order_events(reference)`
+  (every delivery newest first, joined on `orders.reference` — a delivery carries the reference we generated,
+  which is what `fulfil_order` resolves it by) and `ledger.order_entries(reference)` (the set in append
+  order with the account kind each entry lands in, plus `grant usage on schema ledger` for the call alone).
+- `payments.fulfil_order` is re-created with §8's closing step only: one `purchase_receipt` notice for
+  the learner and one `sale_notice` for the instructor of an instructor-owned course. A replay returns
+  before that point, so it writes neither twice; a platform-owned course writes no sale notice (F21).
+- TypeScript: `OrderTimeline`/`ProviderEventTimelineRow`/`LedgerEntryRow`, `timeline(accountId, reference)`
+  on the payments port and its adapter (`int8` read as numbers), `getOrderTimeline`, and `readAny` plus
+  `getAnyOrderView` on the orders port, adapter and use cases; the page itself and the list's new links.
+- Decision D14, recorded rather than assumed: policy reads were rejected. Every one of those tables is
+  forced-RLS and closed to `authenticated`, and `authenticated` held no `USAGE` on `ledger`, so a policy
+  would have handed the whole ledger to every browser role while a definer reader would have returned nothing.
+  The three functions bypass the same way `payments.fulfil_order` already does.
+- Decision D15: the notices are in-app only. Q4 keeps the receipt's email copy open, and the provider
+  already mails the learner its own receipt.
+- Verified: `npx tsc --noEmit` 0; `npm run lint` 0 (7 pre-existing warnings); `npx vitest run` **559/559**
+  in 37 files; `SN_PGDATA=/tmp/pgdata-p112d /tmp/pgvenv/bin/python supabase/tests/verify_local.py` exit 0
+  over **45 migrations** and eleven suites; `npm run build` 0 with `/admin/orders/[reference]` in the table.
+- Notes: three assertions were fixed against the schema rather than weakened — the join had to be
+  `orders.reference` (joining on `provider_reference` matched nothing, since no order in the suite was ever
+  initialised through the provider), `authenticated` needed `USAGE` on the `ledger` schema to call the read
+  at all, and the unknown-reference case needed a staff actor because the harness connection has no JWT, so
+  `auth.uid()` is null and the guard refuses before the lookup. One slice-B row shares the order's reference,
+  so the timeline shows three deliveries for it and two fulfilled. No surface was opened in a browser; the
+  migration is not applied to the hosted database; refunds remain P11-6.

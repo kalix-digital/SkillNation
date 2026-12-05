@@ -29,6 +29,9 @@ function fakeRepository(options: { reference?: string | null; outcome?: Fulfilme
       calls.push({ kind: 'fulfil', value: { eventId, answer } });
       return options.outcome ?? 'fulfilled';
     },
+    async timeline() {
+      throw new Error('not used');
+    },
   };
 
   return { repository, calls };

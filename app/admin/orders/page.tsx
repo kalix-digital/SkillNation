@@ -9,8 +9,8 @@ import { listAllOrderViews, type OrderState } from '@/modules/orders';
  * `/admin/orders` (SN-ORD-001 §4.7): orders by state, with their references, for staff.
  *
  * The read is `orders.listAll`, scoped by the `orders_staff_read` policy rather than by this page,
- * and the entry that guards it names the same roles. P11-2's provider event timeline (F12) will sit
- * here; this step renders the list only.
+ * and the entry that guards it names the same roles. Each reference opens the order's detail page,
+ * where P11-2's provider event timeline (F12) and the ledger set sit beside it.
  */
 export const dynamic = 'force-dynamic';
 
@@ -52,8 +52,8 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
     <>
       <h1 className="text-2xl font-semibold tracking-tight">Orders</h1>
       <p className="mt-1 text-sm text-ink-secondary">
-        Purchases across the platform, newest first. The provider&apos;s events for an order will be
-        listed here.
+        Purchases across the platform, newest first, each opening its provider events and its ledger
+        entries.
       </p>
 
       <nav aria-label="Filter by state" className="mt-5 flex flex-wrap gap-2">
@@ -93,7 +93,11 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
           <tbody className="divide-y divide-surface-line">
             {orders.map(({ order, courseTitle }) => (
               <tr key={order.reference}>
-                <td className="px-4 py-3 font-mono text-xs">{order.reference}</td>
+                <td className="px-4 py-3 font-mono text-xs">
+                  <Link href={`/admin/orders/${order.reference}`} className="hover:text-ink-primary">
+                    {order.reference}
+                  </Link>
+                </td>
                 <td className="px-4 py-3">{courseTitle ?? 'Course'}</td>
                 <td className="px-4 py-3 capitalize">{order.state}</td>
                 <td className="px-4 py-3">

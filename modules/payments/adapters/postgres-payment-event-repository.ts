@@ -1,7 +1,9 @@
 import type { PoolClient } from 'pg';
-import { getPool } from '@/lib/db';
+import { getPool, readAs } from '@/lib/db';
 import type {
   FulfilmentOutcome,
+  LedgerEntryRow,
+  OrderTimeline,
   PaymentEventOutcome,
   PaymentProvider,
   ProviderAnswer,
@@ -13,6 +15,25 @@ import type {
 } from '../ports/payment-event-repository';
 
 type EventRow = { id: string };
+
+type TimelineRow = {
+  received_at: Date;
+  event_type: string;
+  signature_valid: boolean;
+  outcome: PaymentEventOutcome;
+  processed_at: Date | null;
+};
+
+type EntryRow = {
+  account_kind: LedgerEntryRow['accountKind'];
+  entry_type: LedgerEntryRow['entryType'];
+  direction: LedgerEntryRow['direction'];
+  amount_minor: string;
+  currency: string;
+  sequence: string;
+  description: string;
+  created_at: Date;
+};
 
 /**
  * The intake runs without an actor: it is a provider's signed delivery, not a session, so these
@@ -109,6 +130,44 @@ export const postgresPaymentEventRepository: PaymentEventRepository & {
       const row = result.rows[0];
       return row ? { providerReference: row.provider_reference } : null;
     });
+  },
+
+  async timeline(accountId: string, reference: string): Promise<OrderTimeline> {
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const events = await client.query<TimelineRow>(
+          `select * from payments.order_events($1)`,
+          [reference],
+        );
+        const entries = await client.query<EntryRow>(
+          `select * from ledger.order_entries($1)`,
+          [reference],
+        );
+
+        return {
+          events: events.rows.map((row) => ({
+            receivedAt: row.received_at.toISOString(),
+            eventType: row.event_type,
+            signatureValid: row.signature_valid,
+            outcome: row.outcome,
+            processedAt: row.processed_at ? row.processed_at.toISOString() : null,
+          })),
+          // int8 and bigint arrive as strings through the driver, so both numbers are read here.
+          entries: entries.rows.map((row) => ({
+            accountKind: row.account_kind,
+            entryType: row.entry_type,
+            direction: row.direction,
+            amountMinor: Number(row.amount_minor),
+            currency: row.currency.trim(),
+            sequence: Number(row.sequence),
+            description: row.description,
+            createdAt: row.created_at.toISOString(),
+          })),
+        };
+      },
+      accountId,
+    );
   },
 
   async fulfil(eventId: string, answer: ProviderAnswer): Promise<FulfilmentOutcome> {

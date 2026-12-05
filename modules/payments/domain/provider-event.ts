@@ -30,6 +30,41 @@ export type FulfilmentOutcome =
   | 'amount_mismatch'
   | 'unknown_reference';
 
+/** One delivery as the F12 timeline shows it (SN-FS-PAY-001 §4 F12). */
+export type ProviderEventTimelineRow = {
+  receivedAt: string;
+  eventType: string;
+  signatureValid: boolean;
+  outcome: PaymentEventOutcome;
+  processedAt: string | null;
+};
+
+/** One ledger entry beside that timeline (SN-FS-ADM-F41), append-only (§8.2). */
+export type LedgerEntryRow = {
+  accountKind: 'platform_revenue' | 'instructor_payable' | 'learner_receivable' | 'adjustments';
+  entryType:
+    | 'sale'
+    | 'commission'
+    | 'earning'
+    | 'refund'
+    | 'reversal'
+    | 'payout'
+    | 'adjustment'
+    | 'chargeback';
+  direction: 'debit' | 'credit';
+  amountMinor: number;
+  currency: string;
+  sequence: number;
+  description: string;
+  createdAt: string;
+};
+
+/** The admin order detail: the order's deliveries and the set it produced (F12, F41). */
+export type OrderTimeline = {
+  events: ProviderEventTimelineRow[];
+  entries: LedgerEntryRow[];
+};
+
 /** The intake's answer, which the route turns into its status code (§4.6). */
 export type RecordPaymentEventResult = {
   outcome: 'received' | 'ignored' | 'unknown_reference' | 'duplicate';

@@ -1,5 +1,6 @@
 import type {
   FulfilmentOutcome,
+  OrderTimeline,
   PaymentEventOutcome,
   PaymentProvider,
   ProviderAnswer,
@@ -29,4 +30,10 @@ export interface PaymentEventRepository {
   event(id: string): Promise<{ providerReference: string | null } | null>;
   /** The one fulfilment transaction: order lock, amount match, entitlement, ledger set (§8, F06). */
   fulfil(eventId: string, answer: ProviderAnswer): Promise<FulfilmentOutcome>;
+  /**
+   * F12 and SN-FS-ADM-F41: one order's deliveries, newest first, and the ledger set beside them.
+   * Both reads are the staff-guarded functions (`payments.order_events`, `ledger.order_entries`), so
+   * a learner's call is refused rather than answered empty.
+   */
+  timeline(accountId: string, reference: string): Promise<OrderTimeline>;
 }

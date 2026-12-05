@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-ORD-002 |
 | Title | P11-2 Payment Webhook Intake, Signature Verification and Fulfilment — Implementation Plan |
-| Version | 0.3 |
-| Status | Draft (4 December 2026) — slices A, B and C delivered (the plan, the intake and the fulfilment with its ledger core); slices D–E not started |
+| Version | 0.4 |
+| Status | Draft (4 December 2026) — slices A–D delivered (the plan, the intake, the fulfilment with its ledger core, and the admin timeline with its notices); slice E not started |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 4 December 2026 |
@@ -204,7 +204,7 @@ it needs the receipt's final wording and the provider's own receipt mail may alr
 | **A** (this document) | The plan, the roadmap row and the resume state | Nothing — documentation only |
 | B (**delivered 4 December 2026**) | `20261204170000_payments_provider_events.sql` (schema, table, hash unique index, `provider_reference` unique index, staff read policy and grants), `lib/webhooks/paystack.ts`, `modules/payments/{domain,ports,adapters,application}` and `app/api/v1/webhooks/payments/route.ts`; the `orders.sql` cases for the hash, SN-BR-603, anon and learner access and the staff read; `tests/unit/lib/paystack.test.ts` and `tests/unit/payments/record-payment-event.test.ts` | `npx tsc --noEmit`, `npm run lint`, `npx vitest run` (554), `SN_PGDATA=… npm run db:verify` (43 migrations, 11 suites) — all green |
 | C (**delivered 4 December 2026**) | `20261204180000_ledger_core.sql` (`ledger.accounts`/`entries`/`earnings`, the append-only trigger, the closed grants, the entitlement's order FK and `ledger.account`), `payments.fulfil_order` (lock, settled check, provider answer, amount match, entitlement, ledger set, paid→fulfilled, audit), `fulfilPaymentEvent` and the route's call into it; the `orders.sql` cases for fulfilment, replay, the second delivery, mismatch, failure, the platform-owned course and the closed ledger | `npx tsc --noEmit`, `npm run lint`, `npx vitest run` (559), `npm run db:verify` (44 migrations, 11 suites), `npm run build` — all green |
-| D | The F12 event read and the admin order detail/timeline, the staff guard entry, and the in-app notices from the fulfilment transaction | `npm run build`, `npx vitest run` |
+| D (**delivered 4 December 2026**) | `20261204190000_admin_order_timeline.sql` (`orders.admin_read`, `payments.order_events` and `ledger.order_entries`, each guarded by the four `orders` staff roles, plus the two in-app notices inside `payments.fulfil_order`), `getAnyOrderView`, `getOrderTimeline`, `readAny` on the orders port, and `/admin/orders/{reference}` linked from the list; the `orders.sql` cases for the order read, the timeline, the ledger set, both notices and every refusal | `npx tsc --noEmit`, `npm run lint`, `npx vitest run` (559), `npm run db:verify` (45 migrations, 11 suites), `npm run build` — all green |
 | E | Documentation closure: plan status, roadmap, log and resume state | Nothing |
 
 ---
@@ -225,6 +225,8 @@ it needs the receipt's final wording and the provider's own receipt mail may alr
 | D10 | An empty or unknown event type is stored with outcome `ignored` and answers `200` | Providers send more event types than we consume; refusing them would cause retries |
 | D11 | `feature_payments` does not gate the intake | An order can only exist because the flag was on when it was created; turning the flag off must not strand a payment already taken |
 | D12 | Refund events are stored and marked `refund_not_handled`; no reversal is written | Refunds and reversals are P11-6 (F10/F25) |
+| D14 | The F41 reads are three `SECURITY DEFINER` functions guarded by the four `orders` staff roles, not policy reads | Every one of those tables is forced-RLS and closed to `authenticated`, and `authenticated` holds no `USAGE` on `ledger`: a policy would either open the ledger to every browser role or leave a definer reader returning nothing |
+| D15 | The notices are in-app only, and the ledger set needs `grant usage on schema ledger` for the call alone | Q4 keeps the email copy open, the provider already sends its own receipt, and schema `USAGE` without a table grant still leaves `ledger.entries` unreadable to a browser role |
 
 ---
 
@@ -315,7 +317,39 @@ Three things the slice settled, recorded rather than assumed:
   fulfil; the answer is recorded on the order and the delivery stays `received` (SN-BR-613).
 
 Still open: no live Paystack charge or delivery, so all of the above is proven against the fake provider and
-the SQL suite; the F12 timeline and the purchase notices remain slice D, and refunds remain P11-6.
+the SQL suite, and refunds remain P11-6.
+
+---
+
+## 8c. Implementation record — slice D (4 December 2026)
+
+| Landed | Where |
+|---|---|
+| `orders.admin_read(reference)` — the console's one-order read, guarded by the four `orders` roles and answering `not_found` for an unknown reference; it stores no lazy expiry, so looking at an order never changes it | `supabase/migrations/20261204190000_admin_order_timeline.sql` |
+| `payments.order_events(reference)` — every delivery for the order newest first (received, type, signature validity, outcome, processed), joined on `orders.reference` because a delivery carries the reference we generated | same migration |
+| `ledger.order_entries(reference)` — the set in append order with the account kind each entry lands in, and `grant usage on schema ledger` for the call alone (the tables stay closed) | same migration |
+| `payments.fulfil_order` re-created with §8's closing step: one learner receipt notice and, for an instructor-owned course, one instructor sale notice, in the same transaction as the fulfilment | same migration |
+| `OrderTimeline`, `ProviderEventTimelineRow` and `LedgerEntryRow` declarations; `timeline(accountId, reference)` on the payments port; the adapter's two staff reads with `int8`/bigint read as numbers | `modules/payments/{domain,ports,adapters}` |
+| `getOrderTimeline` (payments) and `getAnyOrderView` plus `readAny` on the orders port | `modules/payments/application/read-order-timeline.ts`, `modules/orders/application/read-order.ts`, `modules/orders/adapters/postgres-order-repository.ts` |
+| `/admin/orders/{reference}` — the order, its provider events and its ledger entries, with the list's references now links; no edit affordance anywhere | `app/admin/orders/[reference]/page.tsx`, `app/admin/orders/page.tsx` |
+| SQL cases: the console order read, the three deliveries for one reference with two fulfilled, the mismatched order's own delivery, the two entries naming both accounts and summing to the gross, one receipt and one sale notice (and none for the platform course), a learner and an anonymous caller refused by all three reads, and an unknown reference answering `not_found` | `supabase/tests/orders.sql` |
+
+Verified on 4 December 2026: `npx tsc --noEmit` 0, `npm run lint` 0 (7 pre-existing warnings),
+`npx vitest run` **559/559** in 37 files, `SN_PGDATA=/tmp/pgdata-p112d npm run db:verify` exit 0 over
+**45 migrations** and eleven suites, `npm run build` 0 with `/admin/orders/[reference]` in the route table.
+
+Three things the slice settled, recorded rather than assumed:
+
+- **D14** — three guarded functions rather than policies. Every table here is forced-RLS and closed to
+  `authenticated`, so a definer reader must bypass it the same way `payments.fulfil_order` already does,
+  and a policy would have handed the whole ledger to every browser role instead.
+- **The event join is `orders.reference`.** A delivery carries the reference we generated for the order,
+  which is what `fulfil_order` resolves it by; joining on `orders.provider_reference` matched nothing.
+- **`grant usage on schema ledger`** is needed to call `ledger.order_entries` at all, and it is not a table
+  grant: `select count(*) from ledger.entries` as a learner still raises `42501`.
+
+Still open: no surface was opened in a browser, so the timeline and the ledger table are the markup
+contract rather than something seen rendered; the migration is not applied to the hosted database.
 
 ---
 
@@ -326,6 +360,8 @@ the SQL suite; the F12 timeline and the purchase notices remain slice D, and ref
 - Balances, statements, settlement, withdrawals and reconciliation: P11-3…P11-5, with the ledger core
   P11-2 writes as their input.
 - Refunds and reversals: P11-6.
+- The purchase receipt's and the sale notice's email copy: Q4 keeps it open, and this step writes the
+  in-app notices only.
 - The alerting channel SN-SEC-003 asks for: this step records the anomaly in the audit log and the
   application log; an external alert destination is an operations decision, not a schema one.
 - Enabling `feature_payments`, which stays `false` until the R3 gate.
