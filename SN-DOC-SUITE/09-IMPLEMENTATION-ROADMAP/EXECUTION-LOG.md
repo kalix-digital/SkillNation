@@ -4184,3 +4184,24 @@ instructor profiles and zero probe rows.
   withdrawals (P11-5), the settlement promotion (P11-4), reconciliation (P11-7), refunds
   (P11-6), the hosted application and any browser observation. Q1–Q3 remain the Product
   Owner's.
+### 2026-12-05 — P11-3 closed: balances, statements and immutability delivered
+- Commit: `<sha>` — this commit; naming it here would change it, so it keeps the template
+  placeholder (pushed to main)
+- Change: P11-3 is `DONE` on the roadmap. [SN-LED-001](P11-3-LEDGER-BALANCES-PLAN.md) is
+  v1.0 `Delivered` with a new §10 recording each slice's commit and what the step proves and does
+  not, the plan's status and slice E row take the delivery, and the roadmap's phase and P11-3 rows
+  move to `DONE` with the evidence. The step's five slices: `af6a3b6` the plan, `41bb04f` the
+  guards, the currency agreements and the three guarded reads with their twelfth suite, `9b14b8f`
+  the module and the two routes, `08940d5` the earnings page, the overview tile and the sidebar
+  entry, and this closure.
+- Verified: nothing was run, and nothing needed it — this commit changes documentation only, so no
+  code, schema, migration, configuration or test moved. Slice D's results stand (tsc 0, lint 0 with
+  the seven existing warnings, vitest 577/577 in 38 files, build 0 with `/instructor/earnings` in
+  the route table) and so do slice B's (`verify_local.py` exit 0 over 46 migrations and twelve
+  suites). Nothing is applied to the hosted database and no surface was opened in a browser.
+- Notes: the step is closed, not the release. What it does not prove is named in its plan §10:
+  withdrawals (P11-5), the settlement promotion (P11-4), reconciliation (P11-7), refunds (P11-6),
+  any hosted figure, and any surface observed in a browser. Q1–Q3 stay the Product Owner's, with
+  Q2 and Q3 now having delivered behaviour behind them (a revoked instructor reads their balance,
+  a negative figure is shown as it is). P11-4…P11-8 remain `DEFERRED-R3` and need the Product
+  Owner's go-ahead, and R3's entry condition is still unmet on both halves.

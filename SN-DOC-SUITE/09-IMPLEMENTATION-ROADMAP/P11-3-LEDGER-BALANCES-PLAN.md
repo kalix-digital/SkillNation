@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-LED-001 |
 | Title | P11-3 Append-only Ledger, Balance Derivation and Statements — Implementation Plan |
-| Version | 0.4 |
-| Status | In progress — **slices B, C and D delivered, 5 December 2026** (`20261205120000_ledger_balances.sql` with its twelfth suite, `modules/ledger` with SN-API-060/052, and `/instructor/earnings` with the overview tile and the sidebar entry, all verified locally); slice E remains, and nothing is applied to the hosted database |
+| Version | 1.0 |
+| Status | **Delivered — all five slices, 5 December 2026.** `20261205120000_ledger_balances.sql` with its twelfth suite, `modules/ledger` with SN-API-060/052, and `/instructor/earnings` with the overview tile and the sidebar entry, each its own commit and verified locally (§10); nothing is applied to the hosted database |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 5 December 2026 |
@@ -178,7 +178,7 @@ the sidebar gains **Earnings** (SN-UIS-001 §7).
 | B | `20261205120000_ledger_balances.sql`: the `earnings` money and `accounts` identity guards, both currency agreement checks, `ledger.instructor_balance()`, `ledger.instructor_earnings(int, bigint)` and `ledger.finance_balances(char(3))` with their grants; `supabase/tests/ledger_balances.sql` wired into `verify_local.py` as the twelfth suite | `SN_PGDATA=… python supabase/tests/verify_local.py` exit 0 over 46 migrations and twelve suites; no TypeScript changes, so nothing else is re-run for this slice. **Delivered 5 December 2026:** that command was run and exited 0 with every suite `ok`, the new one last; the hosted database is untouched (slice B is not applied there), so no balance read exists on the deployment yet |
 | C | `modules/ledger` (domain, port, Postgres adapter, `getMyBalance`/`listMyEarnings`), `GET /api/v1/instructor/balance` (SN-API-060) and `GET /api/v1/instructor/earnings` (SN-API-052) with their refusals | `npx tsc --noEmit`, `npm run lint`, `npx vitest run` — **delivered 5 December 2026:** tsc 0, lint 0 (0 errors, the seven existing warnings), vitest **577/577** in 38 files with coverage above every threshold (96.36 lines / 91.11 branches). No surface, no SQL change and nothing hosted |
 | D | `/instructor/earnings` (SN-UIS-001 §7), the overview's earnings tile that P10-2's D2 deferred, and the sidebar's **Earnings** entry | `npm run build` with the route in the table, `npm run lint`, `npx vitest run` — **delivered 5 December 2026:** build 0 with `/instructor/earnings` in the route table, lint 0 (0 errors, the seven existing warnings), vitest **577/577** in 38 files. The page was not opened in a browser, so the tiles, the table and the pager are the markup contract rather than something observed |
-| E | The closure: this plan to v1.0 `Delivered`, the roadmap row `DONE`, the resume state and an `EXECUTION-LOG` entry | Nothing — documentation only |
+| E | The closure: this plan to v1.0 `Delivered`, the roadmap row `DONE`, the resume state and an `EXECUTION-LOG` entry | Nothing — documentation only. **Delivered 5 December 2026** |
 
 Each slice is its own commit. No slice is applied to the hosted database without the Product Owner's
 instruction; the ledger core is already there, so a later application is a migration and a read-back.
@@ -240,7 +240,7 @@ instruction; the ledger core is already there, so a later application is a migra
 
 ---
 
-## 9. What this step will not settle
+## 9. What this step does not settle
 
 - **Withdrawals.** F30–F37, the reservation, approval, payout recording and export are P11-5's; this
   step only leaves the third term of F23 in place.
@@ -254,3 +254,17 @@ instruction; the ledger core is already there, so a later application is a migra
   rows the local suites write, not from money that moved.
 - **A browser.** No surface is opened in this shell, so the tiles, the table and the pager are the markup
   contract until someone opens them.
+
+---
+
+## 10. Delivery record
+
+| Slice | Commit | What landed and how it was verified |
+|---|---|---|
+| A | `af6a3b6` | This plan (v0.1) and the roadmap row. Documentation only |
+| B | `41bb04f` | `20261205120000_ledger_balances.sql`: the two frozen-column guards, the entry/earning currency agreements and the three reads with their grants; `supabase/tests/ledger_balances.sql` as the twelfth suite. `verify_local.py` exit 0 over 46 migrations and twelve suites |
+| C | `9b14b8f` | `modules/ledger` and the two routes (SN-API-060/052) with their `401`/`403`/`422`; tsc 0, lint 0, vitest 577/577 in 38 files |
+| D | `08940d5` | `/instructor/earnings`, the overview's earnings tile and the sidebar entry; build 0 with the route in the table, lint 0, vitest 577/577 |
+| E | this commit | This closure: the plan at v1.0, the roadmap row `DONE`, the resume state and an `EXECUTION-LOG` entry. No check was needed or run |
+
+**What the step proves:** a balance and a statement derived from the append-only core, one row per payable account, paged by the entry's `sequence` so two credits written in one instant never drop or repeat a row; the split and the account's identity frozen with a migration as the only way past them; an entry's currency tied to its account's and an earning's to its order's; no browser role granted a table; and the finance total behind the finance roles. **What it does not prove:** any hosted figure, withdrawals (P11-5), the settlement promotion (P11-4), reconciliation (P11-7), refunds (P11-6), or any surface observed in a browser. Q1–Q3 stay the Product Owner's, and Q2 and Q3 now have delivered behaviour behind them: a revoked instructor reads their balance (§6 D8) and a negative figure is shown as it is (§6 D4) — the question remains whether that is what the Product Owner wants.
