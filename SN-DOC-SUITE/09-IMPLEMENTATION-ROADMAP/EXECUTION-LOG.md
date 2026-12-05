@@ -4226,3 +4226,15 @@ instructor profiles and zero probe rows.
   outside this step: withdrawals (P11-5), the settlement promotion (P11-4), reconciliation
   (P11-7) and refunds (P11-6) need the Product Owner's go-ahead, and R3's entry condition is
   still unmet on both halves.
+### 2026-12-05 — Correct P11-3's roadmap row after its closure
+- Commit: `<sha>` — this commit; naming it here would change it, so it keeps the template
+  placeholder (pushed to main)
+- Change: the closed row still cited the plan at v0.3, said slices A–E "follow", and listed the
+  two gaps slice B closed (no balance or statement read; an entry's currency not tied to its
+  account's) among the ones still open. It now cites v1.0 `Delivered`, says the five slices
+  landed, and splits the six gaps into the four the slices closed and the two that stay open
+  (F23's reservation term is P11-5's, the settlement date is P11-4's).
+- Verified: nothing was run, and nothing needed it — documentation only. Slice D's and slice B's
+  results stand, and nothing is hosted or observed in a browser.
+- Notes: no other row changed, and the step's status (`DONE`) and the release's position are
+  untouched.
