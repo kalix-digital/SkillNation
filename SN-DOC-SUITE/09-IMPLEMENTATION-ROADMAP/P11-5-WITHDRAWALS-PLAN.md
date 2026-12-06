@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-WDR-001 |
 | Title | P11-5 Withdrawals with Reservation and Approval — Implementation Plan |
-| Version | 0.1 |
-| Status | In progress — **plan only, 6 December 2026.** Slices A–G follow, each its own commit |
+| Version | 0.2 |
+| Status | In progress — **plan only, 6 December 2026.** Slices A–G follow, each its own commit. The four Product Owner questions are answered the same day, each the plan's recommendation (§8), so no question is open when slice B starts |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 6 December 2026 |
@@ -170,16 +170,17 @@ plaintext insert (D9: `pgp_sym_encrypt` with a server-only key, the first use of
 **Gap recorded, not closed:** SN-BR-608 also asks the account's *name* to match the instructor's *legal name*,
 and no column in `identity.accounts`, `instructor.instructor_profiles` or `instructor.applications.payload`
 holds a legal name we could compare. The comparison is therefore a finance officer's judgement in the console,
-recorded as (D7) and asked as (Q1) — either that is accepted, or the profile gains a verified legal name
-before withdrawals open.
+recorded as (D7) and asked as (Q1). **Answered (Q1, 6 December 2026):** the Product Owner accepted the officer's
+check, so this step adds no name column; a verified legal name on the profile is the upgrade that would make
+SN-BR-608's second half an automated comparison rather than a judgement.
 
 ### 4.6 No new money, and no email
 
 This step never writes a refund, a reversal or a commission change (P11-6 owns them), never moves `posted` on
 a request, never edits an earning's money columns (P11-3's guard still raises), never reconciles a period
 (P11-7) and never touches a provider key. A negative `available` after a refund is shown as it is
-(SN-BR-611), never clamped to zero. Notices are in-app only, with the email copy left open as P11-2's Q4 and
-P11-4's Q2 left it.
+(SN-BR-611), never clamped to zero. Notices are in-app only (Q2 answered the same way P11-2's D15 and P11-4's
+Q2 answered it), so no email template or copy is written here.
 
 ### 4.7 What is never done here
 
@@ -216,13 +217,13 @@ instruction; a later application is a migration and a read-back.
 | D4 | The request is one guarded function, owner-only, not an insert from code | `ledger.withdrawals` is forced-RLS and closed to browser roles by SN-DBD-001 §12; the owner connection through one function is the only path a migration does not need |
 | D5 | The minimum is `min_withdrawal_minor` from `admin.settings`, never a constant | D3's approved figure is the console's policy; a constant would drift from the setting the admin screen edits |
 | D6 | A refusal is the spec's code: `409 insufficient_balance` with the shortfall, `422 amount_below_minimum` with the minimum, `403 bank_account_unverified` | SN-FS-PAY-001 §12 names exactly these answers, and an instructor needs the number that blocked them |
-| D7 | SN-BR-608's legal-name match is **not enforceable**: no stored legal name exists | Recorded as a gap, not hidden; the finance officer's check in the console stands in for it, and Q1 asks whether that is acceptable or the profile must capture a name first |
+| D7 | SN-BR-608's legal-name match is **not enforceable**: no stored legal name exists | Recorded as a gap, not hidden; the finance officer's check in the console stands in for it. **Q1 is answered this way** (6 December 2026), so the check is the step's control and no name column is added |
 | D8 | A second decision on a decided row is refused (`409`), never overwritten | A financial decision is history; a mistake is corrected by a new request, not by rewriting the decision record |
 | D9 | Bank accounts are encrypted with `pgp_sym_encrypt` under a server-only key, or refused (`503`) | `account_number_enc` is `not null`; storing a number in plaintext would put it in every backup, and a missing key must be visible rather than a silent fallback |
-| D10 | A payout is **recorded**, not initiated: finance enters the provider reference and method | Paystack's transfers API needs onboarding that is not complete; the state model must not depend on it, and the record is what the provider's own statement will later be reconciled against (P11-7) |
-| D11 | A payout writes one debit entry with `withdrawal_id` and marks `available` earnings `withdrawn` oldest-first | The debit is what ends the reservation in the ledger (P11-3's `withdrawal_id` column), and the statement has to show which sale was withdrawn; FIFO is the only order two runs agree on |
+| D10 | A payout is **recorded**, not initiated: finance enters the provider reference and method | Paystack's transfers API needs onboarding that is not complete; the state model must not depend on it, and the record is what the provider's own statement will later be reconciled against (P11-7). **Q4 is answered this way** (6 December 2026): not in this step |
+| D11 | A payout writes one debit entry with `withdrawal_id` and marks `available` earnings `withdrawn` oldest-first | The debit is what ends the reservation in the ledger (P11-3's `withdrawal_id` column), and the statement has to show which sale was withdrawn; FIFO is the only order two runs agree on. **Q3 is answered this way** (6 December 2026) |
 | D12 | A failed payout releases the reservation and writes no entry | F35: the money never left, so `available` must return to its earlier figure and nothing may claim it was paid |
-| D13 | Every state change writes one audit row and one in-app notice | §14 wants actor, instant, correlation and before/after; the notice is in-app because the email copy is Q2 |
+| D13 | Every state change writes one audit row and one in-app notice | §14 wants actor, instant, correlation and before/after; the notice is in-app, which **Q2 answered** (6 December 2026): no email copy, the same answer P11-2's D15 and P11-4's Q2 gave |
 | D14 | A self-decision is refused | P10-1 refused a self-review for the same reason: a finance officer cannot approve their own request |
 
 ---
@@ -246,14 +247,19 @@ instruction; a later application is a migration and a read-back.
 
 ---
 
-## 8. Questions for the Product Owner
+## 8. Questions for the Product Owner — all four answered, 6 December 2026
 
-| Ref | Question | Plan's recommendation |
-|---|---|---|
-| Q1 | SN-BR-608 wants the bank account's name to match the instructor's legal name, but no legal name is stored anywhere. Is a finance officer's check in the queue enough, or must the profile capture a verified legal name before withdrawals open? | The officer's check (D7): it is the same evidence a manual payout process uses, it needs no schema change, and the money is approved by a person either way. A verified legal name on the profile is the stronger answer when onboarding asks for it |
-| Q2 | Does the decision, payout and failure notice reach the instructor by email as well as in-app? | In-app only (D13), the same answer P11-2's D15 and P11-4's Q2 recorded; the notice is status, not the receipt of money |
-| Q3 | Which earnings become `withdrawn` when the money is paid: the oldest `available` sale first, or none — with only the debit entry recording the payout? | Oldest first (D11): the statement has to show which sale left the platform, and FIFO is the only order two runs agree on. Leaving every earning `available` would make the list unreadable after three payouts |
-| Q4 | Is a payout ever initiated by the platform (Paystack's transfers API) rather than recorded by finance? | Not in this step (D10): onboarding is unfinished, and the state model is the same either way. When the API arrives it replaces the recording, not the states |
+| Ref | Question | Plan's recommendation | Answer |
+|---|---|---|---|
+| Q1 | SN-BR-608 wants the bank account's name to match the instructor's legal name, but no legal name is stored anywhere. Is a finance officer's check in the queue enough, or must the profile capture a verified legal name before withdrawals open? | The officer's check (D7): it is the same evidence a manual payout process uses, it needs no schema change, and the money is approved by a person either way. A verified legal name on the profile is the stronger answer when onboarding asks for it | **Answered — the plan's recommendation: a finance officer's check in the queue is enough, and no legal-name column is added by this step.** It confirms D7; slice B therefore stores no name and slice F shows `bank_accounts.account_name` beside the account's last four, with the match to the instructor's identity left as the officer's judgement. A verified legal name on the instructor profile stays the upgrade that would make SN-BR-608's second half automatic |
+| Q2 | Does the decision, payout and failure notice reach the instructor by email as well as in-app? | In-app only (D13), the same answer P11-2's D15 and P11-4's Q2 recorded; the notice is status, not the receipt of money | **Answered — the plan's recommendation: in-app only, with no email template and no copy written for this step.** It confirms D13, so slices C and F write `notify.notifications` rows and nothing to `notify.email_outbox`; the notice stays status, and a mailed receipt is a later step's change |
+| Q3 | Which earnings become `withdrawn` when the money is paid: the oldest `available` sale first, or none — with only the debit entry recording the payout? | Oldest first (D11): the statement has to show which sale left the platform, and FIFO is the only order two runs agree on. Leaving every earning `available` would make the list unreadable after three payouts | **Answered — the plan's recommendation: the oldest `available` earnings become `withdrawn`, oldest first, until the payout is covered.** It confirms D11, so `record_payout` also writes the earning states in its own transaction and `/instructor/earnings` keeps showing which sale left the platform; the order is the earning's settlement instant (`available_at`) with a deterministic tie-break, so two runs agree |
+| Q4 | Is a payout ever initiated by the platform (Paystack's transfers API) rather than recorded by finance? | Not in this step (D10): onboarding is unfinished, and the state model is the same either way. When the API arrives it replaces the recording, not the states | **Answered — the plan's recommendation: not in this step; a finance officer records the reference and method a real transfer produced.** It confirms D10, so no transfers client, no payout webhook and no provider key enters this step, and the five states are unchanged when the API does arrive — it would fill `reference` itself rather than change `approved → paid` into anything else |
+
+No question remains open for this step. Each answer confirms the decision the plan already carries, so no slice's scope changes and
+nothing in slices B–G needs re-planning; the answers are design input for the build rather than a correction of it. The answers are
+not P11-4's Q2 or P11-2's Q4 despite the shared labels — those were answered on their own steps and are recorded in SN-SET-001 §6/§8
+and SN-ORD-002 §6/§8.
 
 ---
 
@@ -266,6 +272,7 @@ instruction; a later application is a migration and a read-back.
   Controller's signature; this step contributes its audit rows but does not close the gate.
 - **A provider.** No live transfer, no transfers API and no payout webhook exist, so every payout here is a
   record a finance officer makes.
-- **A legal name.** No stored legal name exists to compare a bank account against (D7, Q1).
+- **A legal name.** No stored legal name exists to compare a bank account against, and Q1 accepted the finance
+officer's check in its place (D7), so the match stays a judgement rather than an automated comparison.
 - **A browser.** Slices F's two surfaces are in the repository and in the build's route table, but no surface
   here is claimed as observed.

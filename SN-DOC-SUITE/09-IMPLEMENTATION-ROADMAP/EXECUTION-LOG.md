@@ -4390,3 +4390,30 @@ instructor profiles and zero probe rows.
   settlement is claimed. **What P11-4 still does not settle:** withdrawals (P11-5), reconciliation
   (P11-7), refunds and reversals (P11-6), a live provider settlement feed (D5, Q1), the
   browser observation of `/instructor/earnings` after a promotion, and SN-QG-001 §3.3's finance gate.
+### 2026-12-06 — P11-5's Q1–Q4 answered by the Product Owner
+- Commit: `<sha>` — this commit; naming it here would change it, so it keeps the template
+  placeholder like the earlier steps (pushed to main)
+- Change: the four questions P11-5 carried are answered, each the plan's recommendation, so no
+  decision is reversed, no slice's scope moves and no code changes: **Q1** a finance officer's
+  check in the queue stands in for SN-BR-608's legal-name match and no legal-name column is
+  added (D7), **Q2** the decision, payout and failure notices are in-app only, with no email
+  template or copy (D13), **Q3** the oldest `available` earnings become `withdrawn` first until
+  a payout is covered (D11), and **Q4** the platform does not initiate a transfer in this step —
+  finance records the reference and method a real transfer produced (D10).
+  [SN-WDR-001](P11-5-WITHDRAWALS-PLAN.md) is v0.2: §8 gains an Answer column heading the
+  section as all four answered, §4.5 records Q1 accepting the officer's check, §4.6 and D13
+  record the in-app-only notice, §6's D7/D10/D11/D13 name the answer that rests on them, and §9
+  no longer calls the legal name open. The roadmap's phase and P11-5 rows take the answers, and
+  this file's header, R3 position and §3 record them.
+- Verified: nothing was run, and nothing needed it — this commit changes documentation only, so
+  no source, schema, migration, configuration or test moved. P11-4 slice C's results stand
+  (`npx tsc --noEmit` 0, `npm run lint` 0 with the seven existing warnings, `npx vitest run`
+  **582/582 in 39 files**) and so do slice B's (`verify_local.py` exit 0 over **47 migrations and
+  thirteen suites**). The hosted database stays at **47**, latest `20261205130000`, and no
+  surface was opened in a browser.
+- Notes: the answers are design input for the build, not a correction of it — slices B–G are
+  unblocked and unchanged. Q2 is not P11-4's Q2 or P11-2's Q4 despite the shared label; those
+  were answered on their own steps (SN-SET-001 §6/§8, SN-ORD-002 §6/§8). Still open outside this
+  step: R3's entry condition is unmet on both halves (R2 is not *stable*, Paystack onboarding is
+  unfinished), so the last leg — a real transfer — waits on the provider, and P11-6…P11-8 need
+  the Product Owner's go-ahead.
