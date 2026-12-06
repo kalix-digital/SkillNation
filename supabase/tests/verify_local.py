@@ -62,6 +62,9 @@ files.append("supabase/tests/withdrawal_requests.sql")
 # The decisions suite decides and pays the rows the requests suite leaves requested, so it runs
 # after it and adds no new fixture account.
 files.append("supabase/tests/withdrawal_decisions.sql")
+# The reservation suite reads and pays the rows the decisions suite leaves approved or open, so it
+# runs after it; it adds one funded sale and deletes its own open request at the end.
+files.append("supabase/tests/withdrawal_reservation.sql")
 
 failures = []
 for rel in files:

@@ -4491,3 +4491,34 @@ instructor profiles and zero probe rows.
   `posted` and the request ability rather than `available`), the routes and pages (E/F), the hosted
   application, and a real transfer — Paystack onboarding is unfinished, so a payout is a record a
   finance officer makes (D10/Q4).
+### 2026-12-06 — P11-5 slice D: the reserved term and the finance queue
+- Commit: `<sha>` — this commit; naming it here would change it, so it keeps the template
+  placeholder like the earlier slices (pushed to main)
+- Change: `supabase/migrations/20261206090002_withdrawal_reservation.sql` closes the third term of
+  F23. `ledger.instructor_balance()` keeps its signature and now derives
+  `reserved = sum(amount_minor) for withdrawals in ('requested','approved')` for the account's
+  instructor and currency, so `available = posted − pending − reserved`: a request takes the money
+  out of the spendable figure the instant it is made, approval keeps it out, and rejection, failure
+  or payout returns it. It also adds `ledger.finance_withdrawals(state, limit)` — the F32 queue —
+  returning one row per request with the instructor's slug and display name, the bank account's
+  name and last four (**never** the number: it is not in the return type), the verification state,
+  the decision and payout fields, and that instructor's current available balance derived the same
+  way the instructor's own read derives it (D18). Finance-only (`admin`/`finance`/`super_admin`),
+  newest first, limit 1–200.
+- Verified: `SN_PGDATA=/tmp/pgdata-wdr python supabase/tests/verify_local.py` **exit 0** over
+  **50 migrations and sixteen suites**, every file `ok` with `withdrawal_reservation.sql` last. The
+  new suite proves `reserved` rises with a request (S12), that the reserved money cannot be
+  requested again, that approval keeps it reserved, that the payout ends it and leaves `available`
+  where the request found it (S8), that a failure releases it without moving `posted` (S9), and the
+  queue (S11/F32): finance reads every row, the state filter narrows it, the limit bounds it and
+  0/201 are refused, the balance agrees with the instructor's read, the return type contains no
+  `account_number_enc`, and an instructor or `anon` is refused. One fix came out of it, inside the
+  suite: `identity.profiles.display_name` is 'instructor' by this point in the run (an earlier
+  suite updates it), so the row assertion checks the slug and that the name is present rather than
+  a literal.
+- Notes: nothing is applied to the hosted database, which stays at **47** with `20261205130000`
+  last. **What slice D does not settle:** the module, the six routes and the two surfaces (E/F), so
+  nothing was opened in a browser; the hosted application; and the transfer itself — Paystack
+  onboarding is still unfinished, so every payout is a record a finance officer makes (D10/Q4). The
+  queue has no page yet, and `/instructor/earnings`'s tiles now include a reserved figure it does
+  not display until slice F.
