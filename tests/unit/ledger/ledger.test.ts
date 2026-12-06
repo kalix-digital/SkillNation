@@ -29,6 +29,7 @@ function repository() {
   return {
     myBalance: vi.fn().mockResolvedValue([BALANCE]),
     myEarnings: vi.fn().mockResolvedValue([LINE]),
+    promoteDueEarnings: vi.fn().mockResolvedValue(0),
   };
 }
 

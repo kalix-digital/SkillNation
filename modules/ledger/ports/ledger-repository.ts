@@ -23,4 +23,14 @@ export interface LedgerRepository {
     actorId: string,
     query: { limit: number; beforeSequence: string | null },
   ): Promise<EarningsResult>;
+  /**
+   * SN-FS-PAY-F26 / P11-4 §4.2: promotes up to `limit` ready earnings `pending → available` as
+   * the connection owner, behind `ledger.promote_earnings(int)`, and returns how many it promoted.
+   *
+   * There is no actor and no session here: the job is the system, the function is closed to every
+   * browser role (D1), and the `state = 'pending'` guard is the idempotency (§4.3). A real fault is
+   * thrown so the route answers `500` rather than `0`, because a zero on a fault would make a broken
+   * job look like a quiet hour.
+   */
+  promoteDueEarnings(limit: number): Promise<number>;
 }

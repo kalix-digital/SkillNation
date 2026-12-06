@@ -2,6 +2,8 @@ export { getMyBalance } from './application/get-balance';
 export type { LedgerOutcome } from './application/get-balance';
 export { listMyEarnings } from './application/list-earnings';
 export type { EarningsQuery } from './application/list-earnings';
+export { promoteDueEarnings } from './application/promote-due-earnings';
+export type { PromotionOutcome, PromotionQuery } from './application/promote-due-earnings';
 export type {
   EarningLine,
   EarningsPage,

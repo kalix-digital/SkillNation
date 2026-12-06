@@ -4285,3 +4285,29 @@ instructor profiles and zero probe rows.
   produces (395000, not 475000); no assertion was weakened. **The migration is not applied to the
   hosted database** (still 45). D5's deviation and Q1–Q3 stay open, and the job (slice C), the
   hourly schedule (slice D) and the closure (slice E) remain.
+### 2026-12-05 — P11-4 slice C: the settlement job behind the job secret
+- Commit: `<sha>` — this commit; naming it here would change it, so it keeps the template
+  placeholder like the earlier slices (pushed to main)
+- Change: [SN-SET-001](P11-4-SETTLEMENT-PLAN.md) §4.4 and §5 slice C.
+  `modules/ledger` gains `promoteDueEarnings` — the use case in
+  `application/promote-due-earnings.ts`, the port method, and the adapter method that runs
+  `ledger.promote_earnings($1::int)` as the connection owner. That is the one path in the module
+  that does not go through `readAs`: the ledger tables are forced-RLS and closed to every browser
+  role (P11-3's D1, S1), and the function is `SECURITY DEFINER`, so the job connects as the
+  owner. The use case defaults the limit to 100 (D11 — an hourly run settles a day's sales, so the
+  email worker's 25 would leave a backlog) and refuses anything outside 1–500 with `422` instead of
+  clamping, because the function itself raises `22023`; a mistyped query therefore never becomes a
+  database error the route reports as a fault. A real error is rethrown, never answered as zero, so
+  a broken job cannot look like a quiet hour. `app/api/internal/jobs/settlement/route.ts` follows
+  the email worker's contract exactly: `503` when `JOBS_SECRET` is unset, `401` on a timing-safe
+  mismatch, `422` for the refused limit, `{ ok: true, promoted }` on success and `500` on a fault,
+  with GET and POST, no session and no cookie, and no UI change anywhere (D8).
+- Verified: `npx tsc --noEmit` **0**, `npm run lint` **0** (0 errors, 7 pre-existing warnings),
+  `npx vitest run` **582/582 in 39 files**. `tests/unit/ledger/settlement.test.ts` is new — the
+  default 100, the 1 and 500 bounds passed through, 0/−1/501/1.5/NaN refused without running the
+  promotion, the count passed through, and a fault rethrown — and P11-3's eighteen cases still pass
+  with the widened port (its mock factory now carries the new method).
+- Notes: the route was not called from this shell — there is no browser and no `JOBS_SECRET` here —
+  so its `503`/`401`/`422`/`200` are the code's contract, not an observed response. No surface
+  changed, and the migration is still not applied to the hosted database (45). Slices D–E remain:
+  the hourly workflow and the closure.

@@ -1,4 +1,4 @@
-import { readAs } from '@/lib/db';
+import { getPool, readAs } from '@/lib/db';
 import type { EarningLine, EarningState, InstructorBalance } from '../domain/ledger';
 import type { BalanceResult, EarningsResult, LedgerFailure, LedgerRepository } from '../ports/ledger-repository';
 
@@ -97,6 +97,18 @@ export const postgresLedgerRepository: LedgerRepository = {
     } catch (error) {
       return mapFailure(error);
     }
+  },
+
+  async promoteDueEarnings(limit: number): Promise<number> {
+    // The ledger tables are forced-RLS and closed to `authenticated` and `anon` (P11-3's D1, S1), so
+    // this is the one path that does not run through `readAs`: the job connects as the owner, which
+    // `ledger.promote_earnings` is `SECURITY DEFINER` for. The function's own transaction is the
+    // batch (§4.3); this wrapper adds none, so a crash still rolls the whole batch back.
+    const result = await getPool().query<{ promoted: number }>(
+      'select ledger.promote_earnings($1::int) as promoted',
+      [limit],
+    );
+    return Number(result.rows[0]?.promoted ?? 0);
   },
 };
 
