@@ -65,6 +65,9 @@ files.append("supabase/tests/withdrawal_decisions.sql")
 # The reservation suite reads and pays the rows the decisions suite leaves approved or open, so it
 # runs after it; it adds one funded sale and deletes its own open request at the end.
 files.append("supabase/tests/withdrawal_reservation.sql")
+# The reads suite pages over the rows every earlier withdrawal suite leaves on account 2, including
+# the failed request the reservation suite writes last.
+files.append("supabase/tests/withdrawal_reads.sql")
 
 failures = []
 for rel in files:

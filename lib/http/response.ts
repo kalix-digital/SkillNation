@@ -43,7 +43,22 @@ export type ApiErrorCode =
   | 'order_expired'
   | 'order_not_payable'
   | 'amount_mismatch'
-  | 'provider_unavailable';
+  | 'provider_unavailable'
+  // P11-5: a withdrawal's refusals (SN-WDR-001 §4.4), each carrying the number that blocked it.
+  | 'invalid_amount'
+  | 'amount_below_minimum'
+  | 'insufficient_balance'
+  | 'bank_account_unverified'
+  | 'currency_required'
+  | 'invalid_currency'
+  | 'self_decision'
+  | 'already_decided'
+  | 'reason_required'
+  | 'approval_required'
+  | 'not_payable'
+  | 'invalid_reference'
+  | 'invalid_method'
+  | 'bank_encryption_unavailable';
 
 export function ok<T>(data: T, page?: PageInfo, init?: ResponseInit): Response {
   const body = page ? { data, page } : { data };

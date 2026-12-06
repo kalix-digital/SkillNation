@@ -4522,3 +4522,63 @@ instructor profiles and zero probe rows.
   onboarding is still unfinished, so every payout is a record a finance officer makes (D10/Q4). The
   queue has no page yet, and `/instructor/earnings`'s tiles now include a reserved figure it does
   not display until slice F.
+
+---
+
+## P11-5 slice E — the withdrawals module, the six routes and the encrypted bank-account path
+
+- Date: 2026-12-06
+- Step: P11-5 (SN-WDR-001 v0.3) — slice E. Slices B–D are above; F and G remain.
+- Commit: `<sha>` — this commit; naming it here would change it, so it keeps the template
+  placeholder like the earlier slices (pushed to main)
+- Change: `modules/withdrawals` is the step's code. The domain file is declarations only
+  (`WithdrawalState`, `Withdrawal`, `BankAccount`, `FinanceWithdrawal`, the request and payout
+  inputs); the port names the eight operations and the refusals with the numbers that blocked the
+  caller; the Postgres adapter runs each of them through `readAs('authenticated', …)` over the six
+  functions slices B–D added, and maps the functions' messages and DETAIL into cases. The eight use
+  cases are `requestWithdrawal` (SN-API-061), `listMyWithdrawals` (SN-API-062),
+  `listMyBankAccounts` (SN-API-063), `addBankAccount` (SN-API-064), `listFinanceWithdrawals`
+  (SN-API-107), `decideWithdrawal` (SN-API-108), `recordWithdrawalPayout` and
+  `failWithdrawalPayout` (the console's server actions in slice F). Four route files carry them:
+  `app/api/v1/instructor/withdrawals/route.ts` (GET + POST),
+  `app/api/v1/instructor/bank-accounts/route.ts` (GET + POST),
+  `app/api/v1/admin/withdrawals/route.ts` (GET) and
+  `app/api/v1/admin/withdrawals/[withdrawalId]/decision/route.ts` (POST), with the shared
+  `lib/http/withdrawal-failure.ts` status table and a new `withdrawals` admin guard area.
+  - `supabase/migrations/20261206090003_withdrawal_reads.sql` adds
+    `ledger.my_withdrawals(p_limit, p_before, p_id)`: the caller's own rows from a table that is
+    forced-RLS with no policy, newest first, pageable by the last id, one row when `p_id` is given,
+    with the bank account's name and last four and **never** its number. A cursor that is not one of
+    the caller's own rows answers an empty page, so an id is not a probe, and a revoked instructor
+    still reads (P11-3 D8).
+  - The bank-account write path (D9) inserts through the existing owner-insert policy with
+    `pgp_sym_encrypt(account_number, BANK_ACCOUNT_ENCRYPTION_KEY)` and only the last four in clear.
+    `.env.example` names the new variable; when it is unset the route answers
+    `503 bank_encryption_unavailable` and writes nothing rather than storing a number in plaintext.
+    An account is stored unverified, and the first one saved is the default (D20).
+  - Two decisions the build added are recorded in the plan §6: D19 — the `201` carries
+    `estimatedSettlementAt: null`, because no column, setting or provider call defines an estimate
+    for a payout that is recorded rather than initiated; D20 — the first saved account is the
+    default, so the request form has one selected.
+- Verified: `npx tsc --noEmit` **0**; `npm run lint` **0** (0 errors, the seven pre-existing
+  warnings); `npx vitest run --coverage` **631/631 in 40 files** (from 582/39) above every
+  threshold, with `tests/unit/withdrawals/withdrawals.test.ts` covering the amount refusal, the
+  minimum and the shortfall carrying their figures, an unverified account, a self-decision, a second
+  decision, a rejection without a reason, a payout before approval, the missing encryption key and
+  each refusal's status; `SN_PGDATA=/tmp/pgdata-wdr python supabase/tests/verify_local.py`
+  **exit 0** over **51 migrations and seventeen suites**, every file `ok` with
+  `withdrawal_reads.sql` last. That suite proves own-rows-only, newest-first order, the cursor
+  moving the page on by one, the 1–100 limit bounds, `p_id` reading one row while another
+  instructor's id answers none, no bank number in the return type, `42501` for `anon` and for an
+  account with no instructor profile, a revoked instructor's empty-but-allowed read, and that
+  `gross = commission + net` and the posted total are unchanged. Two in-suite fixes came out of the
+  run: accounts 14 and 15 are `…000e` and `…000f`, not `…0014`/`…0015`, and the suite had to move
+  after the reservation suite because the failed request it reads is that suite's.
+- Notes: **not applied to the hosted database**, which stays at 47 with `20261205130000` last.
+  **What slice E does not settle:** the two surfaces (F) — `/instructor/withdrawals` and
+  `/admin/withdrawals` with their nav entries — so the payout and failure use cases have no caller
+  yet and nothing was opened in a browser; the routes were compiled and their use cases unit-tested
+  but not called against a database from this shell; and the transfer itself, which stays a record a
+  finance officer makes (D10/Q4) until Paystack onboarding completes. `.env.example` now names
+  `BANK_ACCOUNT_ENCRYPTION_KEY`, so a deployment that adds the bank-account route without setting it
+  answers `503` there rather than creating accounts in plaintext.
