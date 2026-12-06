@@ -4574,7 +4574,8 @@ instructor profiles and zero probe rows.
   `gross = commission + net` and the posted total are unchanged. Two in-suite fixes came out of the
   run: accounts 14 and 15 are `…000e` and `…000f`, not `…0014`/`…0015`, and the suite had to move
   after the reservation suite because the failed request it reads is that suite's.
-- Notes: **not applied to the hosted database**, which stays at 47 with `20261205130000` last.
+- Notes: **applied to the hosted database after this entry was written** — see the next entry;
+  the four migrations are live there at 51.
   **What slice E does not settle:** the two surfaces (F) — `/instructor/withdrawals` and
   `/admin/withdrawals` with their nav entries — so the payout and failure use cases have no caller
   yet and nothing was opened in a browser; the routes were compiled and their use cases unit-tested
@@ -4582,3 +4583,40 @@ instructor profiles and zero probe rows.
   finance officer makes (D10/Q4) until Paystack onboarding completes. `.env.example` now names
   `BANK_ACCOUNT_ENCRYPTION_KEY`, so a deployment that adds the bank-account route without setting it
   answers `503` there rather than creating accounts in plaintext.
+
+---
+
+## P11-5's four migrations applied to the hosted database
+
+- Date: 2026-12-06
+- Step: P11-5 (SN-WDR-001) — the hosted application, at the Product Owner's instruction.
+- Commit: `<sha>` — this commit; naming it here would change it, so it keeps the template
+  placeholder (pushed to main)
+- Change: **nothing in the repository's schema changed** — the four committed migrations were sent
+  to the hosted project through the Management API, each as its own `begin; … commit;` batch with
+  its `supabase_migrations.schema_migrations` row, because this shell has no `DATABASE_URL`:
+  `20261206090000_withdrawal_requests.sql`, `20261206090001_withdrawal_decisions.sql`,
+  `20261206090002_withdrawal_reservation.sql` and `20261206090003_withdrawal_reads.sql`. The
+  pre-apply check read the hosted ledger at **47** with `20261205130000` latest and all four
+  versions absent, so nothing was applied twice.
+- Verified, read back from the database rather than trusted from the script's exit code: ledger
+  **47 → 51**, latest `20261206090003`, four new rows. `ledger.withdrawals` exists with **RLS and
+  forced RLS on and zero policies**, the `entries_withdrawal_fk` constraint, four indexes, the
+  `requested, approved, rejected, paid, failed` enum, and `decision_reason`, `payout_reference`,
+  `paid_at`, `payout_method`, `failure_reason` present; neither `authenticated` nor `anon` holds
+  `select` on it. All seven functions — `request_withdrawal`, `decide_withdrawal`,
+  `record_payout`, `fail_payout`, `instructor_balance`, `finance_withdrawals`, `my_withdrawals` —
+  are `SECURITY DEFINER` with execute for `authenticated` and **not** `anon`, and
+  `instructor_balance()` still returns `currency, posted_minor, pending_minor, reserved_minor,
+  available_minor`, so slice D's `reserved` term is live. `min_withdrawal_minor` is `500000`,
+  `feature_payments` is `false`, and there are zero withdrawals, zero orders and zero bank accounts.
+  A rolled-back probe answered `42501` to `anon` on `my_withdrawals` and on `finance_withdrawals`,
+  and to a signed-out `request_withdrawal`, so the grant pair holds at runtime and not only in the
+  catalogue.
+- Notes: **what this does not do:** it deploys no code — the application routes in `app/api/v1/
+  {instructor,admin}/…` are in the repository and not on the deployment, so nothing calls these
+  functions there yet; it sets no `BANK_ACCOUNT_ENCRYPTION_KEY`, so the bank-account add route will
+  answer `503 bank_encryption_unavailable` on the deployment until that secret exists; it writes no
+  withdrawal, no account and no payout; and it opens no surface in a browser. The migration
+  rehearsal row of SN-QG-001 §3.8 stays `CONDITIONAL` — a from-empty local replay is not a copy of
+  staging — and this was a forward application to the one hosted project, not a rehearsal.
