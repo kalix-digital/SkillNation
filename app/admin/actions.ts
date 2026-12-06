@@ -2,7 +2,15 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { canAuthor, canDecide, canModerate, canPublish, canRevokeInstructor, canWrite } from '@/lib/admin/guard';
+import {
+  canAuthor,
+  canDecide,
+  canFinanceWithdrawals,
+  canModerate,
+  canPublish,
+  canRevokeInstructor,
+  canWrite,
+} from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import {
   createCategory,
@@ -13,6 +21,12 @@ import {
 import { decideApplication, revokeInstructor } from '@/modules/instructor';
 import { decideCourse } from '@/modules/moderation';
 import { revertPage, savePage } from '@/modules/cms';
+import {
+  decideWithdrawal,
+  failWithdrawalPayout as failPayout,
+  recordWithdrawalPayout as recordPayout,
+  type WithdrawalFailure,
+} from '@/modules/withdrawals';
 import {
   addChapter,
   addLesson,
@@ -465,5 +479,76 @@ export async function recoverPageVersion(formData: FormData): Promise<void> {
     result.ok
       ? `/admin/pages/${slug}?ok=Version%20recovered`
       : `/admin/pages/${slug}?error=${encodeURIComponent(result.message)}`,
+  );
+}
+
+/**
+ * P11-5's three console writes (SN-UIS-001 §8, SN-API-108 and the payout recordings beside it).
+ * Each calls the same use case the API calls, so the reason rules, the decision-once rule and the
+ * reservation's arithmetic cannot drift between the console and the routes.
+ */
+function withdrawalError(failure: WithdrawalFailure): string {
+  if (failure.fields) {
+    const [first] = Object.values(failure.fields);
+    if (first) return first;
+  }
+  return failure.message;
+}
+
+export async function decideWithdrawalRequest(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canFinanceWithdrawals(actor)) redirect('/admin/withdrawals?error=forbidden');
+
+  const approve = formData.get('approve') === 'true';
+  const outcome = await decideWithdrawal(actor.id, String(formData.get('withdrawalId') ?? ''), {
+    approve,
+    reason: formData.get('reason'),
+  });
+
+  revalidatePath('/admin/withdrawals');
+  revalidatePath('/instructor/withdrawals');
+
+  redirect(
+    outcome.ok
+      ? `/admin/withdrawals?ok=${encodeURIComponent(approve ? 'Withdrawal approved' : 'Withdrawal rejected')}`
+      : `/admin/withdrawals?error=${encodeURIComponent(withdrawalError(outcome))}`,
+  );
+}
+
+export async function recordWithdrawalPayout(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canFinanceWithdrawals(actor)) redirect('/admin/withdrawals?error=forbidden');
+
+  const outcome = await recordPayout(actor.id, String(formData.get('withdrawalId') ?? ''), {
+    reference: formData.get('reference'),
+    method: formData.get('method'),
+  });
+
+  revalidatePath('/admin/withdrawals');
+  revalidatePath('/instructor/withdrawals');
+  revalidatePath('/instructor/earnings');
+
+  redirect(
+    outcome.ok
+      ? '/admin/withdrawals?ok=Payout%20recorded'
+      : `/admin/withdrawals?error=${encodeURIComponent(withdrawalError(outcome))}`,
+  );
+}
+
+export async function failWithdrawalPayout(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canFinanceWithdrawals(actor)) redirect('/admin/withdrawals?error=forbidden');
+
+  const outcome = await failPayout(actor.id, String(formData.get('withdrawalId') ?? ''), {
+    reason: formData.get('reason'),
+  });
+
+  revalidatePath('/admin/withdrawals');
+  revalidatePath('/instructor/withdrawals');
+
+  redirect(
+    outcome.ok
+      ? '/admin/withdrawals?ok=Failure%20recorded'
+      : `/admin/withdrawals?error=${encodeURIComponent(withdrawalError(outcome))}`,
   );
 }

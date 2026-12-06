@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 type NavItem = {
   href: string;
   label: string;
-  icon: 'dashboard' | 'learning' | 'explore' | 'earnings' | 'profile';
+  icon: 'dashboard' | 'learning' | 'explore' | 'earnings' | 'withdrawals' | 'profile';
 };
 
 const NAV: NavItem[] = [
@@ -16,13 +16,14 @@ const NAV: NavItem[] = [
   { href: '/profile', label: 'Profile', icon: 'profile' },
 ];
 
-/** SN-UIS-001 §2.3/§7: Overview, Courses, Students and Earnings for an approved instructor.
- * Withdrawals stay R3 and are not rendered, and "Switch to learning" sits on the overview itself. */
+/** SN-UIS-001 §2.3/§7: Overview, Courses, Students, Earnings and Withdrawals for an approved
+ * instructor; "Switch to learning" sits on the overview itself. */
 const INSTRUCTOR_NAV: NavItem[] = [
   { href: '/instructor', label: 'Overview', icon: 'dashboard' },
   { href: '/instructor/courses', label: 'Courses', icon: 'learning' },
   { href: '/instructor/students', label: 'Students', icon: 'explore' },
   { href: '/instructor/earnings', label: 'Earnings', icon: 'earnings' },
+  { href: '/instructor/withdrawals', label: 'Withdrawals', icon: 'withdrawals' },
 ];
 
 const BOTTOM_NAV: NavItem[] = [
@@ -62,6 +63,14 @@ function Icon({ name }: { name: NavItem['icon'] }) {
         <rect x="3" y="6.5" width="18" height="11" rx="2" />
         <circle cx="12" cy="12" r="2.6" />
         <path strokeLinecap="round" d="M6.5 9.5v5M17.5 9.5v5" />
+      </svg>
+    );
+  }
+  if (name === 'withdrawals') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M3.5 8.5h13a1 1 0 0 1 1 1v2.2M3.5 8.5V16a1 1 0 0 0 1 1h7.5" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M13 11.5h6a1 1 0 0 1 1 1v3.5a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-3.5a1 1 0 0 1 1-1Zm3 1.75v2" />
       </svg>
     );
   }

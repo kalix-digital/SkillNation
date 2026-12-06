@@ -11,6 +11,7 @@ const NAV = [
   { href: '/admin/users', label: 'Users', icon: 'users' },
   { href: '/admin/courses', label: 'Courses', icon: 'courses' },
   { href: '/admin/orders', label: 'Orders', icon: 'orders' },
+  { href: '/admin/withdrawals', label: 'Withdrawals', icon: 'withdrawals' },
   { href: '/admin/instructors', label: 'Instructors', icon: 'instructors' },
   { href: '/admin/categories', label: 'Categories', icon: 'categories' },
   { href: '/admin/pages', label: 'Pages', icon: 'pages' },
@@ -53,6 +54,14 @@ function Icon({ name }: { name: IconName }) {
     return (
       <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
         <path strokeLinecap="round" strokeLinejoin="round" d="M5.5 3.5h13v17l-2.6-1.7-2.6 1.7-2.6-1.7-2.6 1.7-2.6-1.7V3.5Zm3 5h7m-7 3h7m-7 3h4" />
+      </svg>
+    );
+  }
+  if (name === 'withdrawals') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M3.5 8.5h13a1 1 0 0 1 1 1v2.2M3.5 8.5V16a1 1 0 0 0 1 1h7.5" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M13 11.5h6a1 1 0 0 1 1 1v3.5a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-3.5a1 1 0 0 1 1-1Zm3 1.75v2" />
       </svg>
     );
   }

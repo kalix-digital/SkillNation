@@ -57,6 +57,8 @@ export interface WithdrawalRepository {
   ): Promise<Withdrawal | WithdrawalRefusal>;
   /** SN-API-062: the caller's own rows, newest first. */
   list(actorId: string, query: WithdrawalQuery): Promise<Withdrawal[] | WithdrawalRefusal>;
+  /** SN-UIS-001 §7: the console's smallest withdrawal, so the form can state it (D5). */
+  minimum(actorId: string): Promise<number | WithdrawalRefusal>;
   /** SN-API-063: the caller's saved accounts. */
   bankAccounts(actorId: string): Promise<BankAccount[] | WithdrawalRefusal>;
   /**

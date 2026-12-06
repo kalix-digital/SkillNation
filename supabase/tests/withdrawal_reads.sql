@@ -117,6 +117,26 @@ select public.assert_raises(
 
 reset role;
 
+-- ------------------------------------------------------------ the form's minimum
+-- SN-UIS-001 §7 wants the smallest withdrawal stated before the caller tries, and D5 makes it the
+-- console's setting rather than a constant.
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+
+select public.assert_true(
+  (select min_withdrawal_minor = 500000 from ledger.withdrawal_policy()),
+  'the policy read names the console''s minimum');
+
+set role anon;
+set request.jwt.claim.sub = '';
+
+select public.assert_raises(
+  $$select min_withdrawal_minor from ledger.withdrawal_policy()$$,
+  '42501',
+  'anon cannot read the platform policy');
+
+reset role;
+
 -- ------------------------------------------------------------ nothing else moved
 select public.assert_true(
   (select bool_and(gross_minor = commission_minor + net_minor) from ledger.earnings),

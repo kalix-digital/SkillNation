@@ -2,6 +2,7 @@ export { requestWithdrawal, readRequestWithdrawalInput } from './application/req
 export type { RequestWithdrawalInput } from './application/request-withdrawal';
 export { listMyWithdrawals } from './application/list-withdrawals';
 export type { WithdrawalQueryInput } from './application/list-withdrawals';
+export { getWithdrawalPolicy } from './application/withdrawal-policy';
 export { listMyBankAccounts } from './application/list-bank-accounts';
 export { addBankAccount, readAddBankAccountInput } from './application/add-bank-account';
 export type { AddBankAccountInput } from './application/add-bank-account';

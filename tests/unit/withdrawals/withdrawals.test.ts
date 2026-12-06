@@ -4,6 +4,7 @@ import {
   addBankAccount,
   decideWithdrawal,
   failWithdrawalPayout,
+  getWithdrawalPolicy,
   listFinanceWithdrawals,
   listMyBankAccounts,
   listMyWithdrawals,
@@ -46,6 +47,7 @@ function repository() {
   return {
     request: vi.fn().mockResolvedValue(WITHDRAWAL_ROW),
     list: vi.fn().mockResolvedValue([WITHDRAWAL_ROW]),
+    minimum: vi.fn().mockResolvedValue(500000),
     bankAccounts: vi.fn().mockResolvedValue([ACCOUNT]),
     addBankAccount: vi.fn().mockResolvedValue(ACCOUNT),
     financeQueue: vi.fn().mockResolvedValue([
@@ -194,6 +196,23 @@ describe('withdrawal history (SN-API-062)', () => {
       fields: { cursor: 'Use the cursor from the previous page.' },
     });
     expect(repo.list).not.toHaveBeenCalled();
+  });
+});
+
+describe('the withdrawal minimum (SN-UIS-001 §7, D5)', () => {
+  it('reads the console\u2019s figure rather than a constant', async () => {
+    const repo = repository();
+    await expect(getWithdrawalPolicy(ACTOR, repo)).resolves.toEqual({ ok: true, value: 500000 });
+    expect(repo.minimum).toHaveBeenCalledWith(ACTOR);
+  });
+
+  it('passes a refusal through', async () => {
+    const repo = repository();
+    repo.minimum.mockResolvedValue({ refused: 'unauthenticated' });
+    await expect(getWithdrawalPolicy(ACTOR, repo)).resolves.toMatchObject({
+      ok: false,
+      code: 'unauthenticated',
+    });
   });
 });
 

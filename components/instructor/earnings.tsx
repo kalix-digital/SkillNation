@@ -74,7 +74,10 @@ export function InstructorEarnings({
                 {money(balance.availableMinor, balance.currency)}
               </p>
               <p className="mt-1 text-xs text-ink-secondary">
-                Settled money you can withdraw once withdrawals land (R3).
+                Settled money you can withdraw.{' '}
+                <Link className="underline" href="/instructor/withdrawals">
+                  Withdraw
+                </Link>
               </p>
             </div>
             <div className="rounded-card border border-surface-line bg-surface-raised p-5">
@@ -182,8 +185,8 @@ export function InstructorEarnings({
       )}
 
       <p className="mt-10 text-xs text-ink-muted">
-        Withdrawals, reconciliation and settlement dates are the rest of the finance work (R3). Every
-        figure here is derived from the ledger and cannot be edited.
+        Reconciliation and period reporting are the rest of the finance work (R3). Every figure here
+        is derived from the ledger and cannot be edited.
       </p>
     </div>
   );

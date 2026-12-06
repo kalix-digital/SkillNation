@@ -206,6 +206,23 @@ export const postgresWithdrawalRepository: WithdrawalRepository = {
     }
   },
 
+  async minimum(actorId: string): Promise<number | WithdrawalRefusal> {
+    try {
+      return await readAs(
+        'authenticated',
+        async (client) => {
+          const result = await client.query<{ min_withdrawal_minor: string }>(
+            `select min_withdrawal_minor from ledger.withdrawal_policy()`,
+          );
+          return Number(result.rows[0]?.min_withdrawal_minor ?? 0);
+        },
+        actorId,
+      );
+    } catch (error) {
+      return mapRefusal(error);
+    }
+  },
+
   async bankAccounts(actorId: string): Promise<BankAccount[] | WithdrawalRefusal> {
     try {
       return await readAs(

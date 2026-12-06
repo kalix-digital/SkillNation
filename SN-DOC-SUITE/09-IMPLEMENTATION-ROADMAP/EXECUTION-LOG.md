@@ -4620,3 +4620,54 @@ instructor profiles and zero probe rows.
   withdrawal, no account and no payout; and it opens no surface in a browser. The migration
   rehearsal row of SN-QG-001 §3.8 stays `CONDITIONAL` — a from-empty local replay is not a copy of
   staging — and this was a forward application to the one hosted project, not a rehearsal.
+
+---
+
+## P11-5 slice F — the instructor and finance withdrawal surfaces
+
+- Date: 2026-12-06
+- Step: P11-5 (SN-WDR-001 v0.4) — slice F. Slices B–E are above; G remains.
+- Commit: `<sha>` — this commit; naming it here would change it, so it keeps the template
+  placeholder like the earlier slices (pushed to main)
+- Change: the two surfaces SN-UIS-001 §7/§8 name, both server-rendered over the use cases slice E
+  added.
+  - `/instructor/withdrawals` (`app/(learner)/instructor/withdrawals/`, `components/instructor/
+    withdrawals.tsx`): the available figure and the reserved-plus-pending figure from the same
+    balance read, the request form (amount in naira converted to minor units, the minimum stated
+    from the policy read, a selector limited to the caller's saved accounts and marking an
+    unverified one), a `<details>` add-account form over the encrypted write path, the history
+    table (date, amount, account, state, decision or reference) with its cursor pager, and the
+    saved-accounts list.
+  - `/admin/withdrawals` (`app/admin/withdrawals/`, `components/admin/withdrawals.tsx`): the F32
+    queue finance-only through `canFinanceWithdrawals`, each row naming the instructor (linked to
+    their public page), the bank account's name and last four with its verification state, the
+    instructor's current available balance, the state with its decision and payout facts, and the
+    actions — approve, reject with a mandatory reason, record a payout with its reference and
+    method, and record a failure with its reason — as plain forms posting to server actions.
+  - Three console server actions in `app/admin/actions.ts` (`decideWithdrawalRequest`,
+    `recordWithdrawalPayout`, `failWithdrawalPayout`) and two in
+    `app/(learner)/instructor/withdrawals/actions.ts` (`submitWithdrawalRequest`,
+    `submitBankAccount`). Each calls the same use case its API route calls, so the reason rules,
+    the decision-once rule and the reservation arithmetic cannot drift.
+  - The instructor sidebar gains **Withdrawals** (with an icon) and the admin nav gains
+    **Withdrawals** after **Orders**; `/instructor/earnings`'s available tile now links there
+    instead of promising that withdrawals will land.
+  - `supabase/migrations/20261206090004_withdrawal_policy.sql` adds
+    `ledger.withdrawal_policy()`: the console's `min_withdrawal_minor` through one guarded read,
+    granted to `authenticated` and not `anon`. The form has to state the minimum (UIS §7) and D5
+    forbids a constant, while neither `admin.settings` nor `orders.setting_int` is readable by an
+    instructor. Recorded as D21.
+- Verified: `npx tsc --noEmit` **0**; `npm run lint` **0** (0 errors, the seven pre-existing
+  warnings); `npx vitest run --coverage` **633/633 in 40 files** above every threshold, with the new
+  policy use case at 100%; `SN_PGDATA=/tmp/pgdata-wdr python supabase/tests/verify_local.py`
+  **exit 0** over **52 migrations and seventeen suites**, the reads suite now also proving the
+  policy answers 500000 to a session and `42501` to `anon`; `npm run build` **0**, with
+  `/(learner)/instructor/withdrawals/page` and `/admin/withdrawals/page` present in
+  `.next/app-path-routes-manifest.json` beside slice E's four route files.
+- Notes: **no browser exists in this shell**, so neither page was rendered, no form was submitted
+  and no layout was seen — nothing here is claimed as observed. The fifth migration is **not**
+  applied to the hosted database, which stays at **51** with `20261206090003` latest, so a
+  deployment of this slice would render the instructor page with its policy read failing (the form
+  hides itself and the page says it could not be loaded) until it is applied; applying it is the
+  Product Owner's instruction, not this slice's. Nothing was deployed. Slice G — the closure — is
+  what remains.
