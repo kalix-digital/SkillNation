@@ -4671,3 +4671,33 @@ instructor profiles and zero probe rows.
   hides itself and the page says it could not be loaded) until it is applied; applying it is the
   Product Owner's instruction, not this slice's. Nothing was deployed. Slice G — the closure — is
   what remains.
+
+---
+
+## P11-5 slice G — the step closes, and its fifth migration reaches the hosted database
+
+- Date: 2026-12-06
+- Step: P11-5 (SN-WDR-001 v1.0 `Delivered`). Closes the step slices B–F built.
+- Commit: `<sha>` — this commit
+- Change: two halves, in this order. (1) At the Product Owner's instruction,
+  `supabase/migrations/20261206090004_withdrawal_policy.sql` was applied to the hosted project through
+  the Management API — the repository's only route to it, since this shell has no `DATABASE_URL` —
+  inside one `begin; … commit;` batch with its `supabase_migrations.schema_migrations` row. (2) The
+  documentation closure: [SN-WDR-001](P11-5-WITHDRAWALS-PLAN.md) v0.4 → **v1.0 `Delivered`** with a
+  new §10 recording each slice and its commit and saying plainly what the step does not prove; the
+  roadmap's P11-5 row `IN PROGRESS` → **`DONE`** and its phase row; this file's position rows and
+  §2/§3 in `RESUME-STATE.md`.
+- Verified: `apply-p115f-migration.mjs check` read the hosted ledger at **51 rows** with
+  `20261206090004` absent; `apply` reported **1031 bytes** and an empty result (the batch committed);
+  `readback` reports **52 rows, latest `20261206090004`**, `ledger.withdrawal_policy` as
+  `SECURITY DEFINER`, `stable`, `search_path=public, pg_temp`, returning
+  `TABLE(min_withdrawal_minor bigint)`, `auth_execute=true`, `anon_execute=false`,
+  `public_execute=false`, and the value **500000** with `admin.settings`' `min_withdrawal_minor` also
+  500000; zero withdrawal rows and zero entry rows. `probe` (rolled back) reports
+  `anon withdrawal_policy → refused 42501` and `session withdrawal_policy → answered 500000`.
+- Notes: no source, schema, migration or test file changed by the documentation half, so nothing was
+  re-run and slice F's results stand as the last verified one (`tsc` 0, lint 0, `vitest` 633/633 in 40
+  files, `verify_local.py` exit 0 over 52 migrations and seventeen suites, `npm run build` 0). The
+  hosted database and the repository now agree at **52**. Nothing was deployed — the surfaces exist in
+  the repository and are on no deployment — and no surface was opened in a browser. P11-5 is closed;
+  **P11-6…P11-8 stay `DEFERRED-R3` and need the Product Owner's go-ahead.**
