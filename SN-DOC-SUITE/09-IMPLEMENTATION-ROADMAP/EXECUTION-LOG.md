@@ -4456,3 +4456,38 @@ instructor profiles and zero probe rows.
   hosted application, and the transfer itself — Paystack onboarding is still unfinished, so the
   payout remains a record (D10/Q4). The bank-account writer and its encryption key (D9) are slice
   E's, and the suite writes its fixtures' `account_number_enc` directly because of that.
+### 2026-12-06 — P11-5 slice C: the decision, the payout and the failure
+- Commit: `<sha>` — this commit; naming it here would change it, so it keeps the template
+  placeholder like the earlier slices (pushed to main)
+- Change: `supabase/migrations/20261206090001_withdrawal_decisions.sql` turns a requested row into
+  a decided, paid or failed one. `ledger.decide_withdrawal(uuid, boolean, text)` is finance only
+  (`admin`/`finance`/`super_admin`), refuses a self-decision even when the requester holds a finance
+  role (D14), demands a reason on a rejection and refuses a second decision on a decided row
+  (`23505 already_decided`, D8). `ledger.record_payout(uuid, text, text)` is approved only
+  (`403 approval_required` on a requested row, SN-BR-609), writes exactly one `payout` debit on the
+  instructor's payable account with `withdrawal_id` set, marks the oldest `available` earnings
+  `withdrawn` by `available_at` until the amount is covered (D11 — one earning whole, since the
+  ledger has no partial state) and treats a replay against a paid row as a no-op (S10).
+  `ledger.fail_payout(uuid, text)` is approved only, writes **no** entry and stores the reason; the
+  reservation is released because the row stops being `approved`, so `available` returns by itself
+  (D12). Each writes one audit row and one in-app notice (Q2: in-app only, no email). Two columns
+  §8.4 does not list are added under **D17** — `payout_method` (F34) and `failure_reason` (F35) —
+  with a unique `payout_reference` index, SN-BR-603's shape applied to the payout so P11-7 can
+  reconcile one reference to one withdrawal.
+- Verified: `SN_PGDATA=/tmp/pgdata-wdr python supabase/tests/verify_local.py` **exit 0** over
+  **49 migrations and fifteen suites**, every file `ok` with `withdrawal_decisions.sql` last. The
+  new suite proves approval and rejection with actor, instant and reason (S6/F33); the self-decision
+  refusal under a finance role (D14); the second-decision refusal (D8); a payout refused before
+  approval and a failure refused before it (S7); exactly one debit carrying the `withdrawal_id`,
+  with the three oldest available earnings marked `withdrawn` and the newer ones untouched (S8/D11);
+  one payout reference per withdrawal; a replayed payout and a replayed failure writing no entry,
+  no audit row and no rewritten field (S10); and a failure that writes no entry, stores its reason,
+  notifies the instructor and releases the reservation so the whole balance is requestable again
+  (S9/D12).
+- Notes: nothing is applied to the hosted database, which stays at **47** with `20261205130000`
+  last, and no route, module or surface exists yet, so nothing was opened in a browser. **What
+  slice C does not settle:** `ledger.instructor_balance()`'s `reserved` term and the finance queue
+  read (slice D — until then the balance still reports `reserved = 0`, so the suite asserts
+  `posted` and the request ability rather than `available`), the routes and pages (E/F), the hosted
+  application, and a real transfer — Paystack onboarding is unfinished, so a payout is a record a
+  finance officer makes (D10/Q4).

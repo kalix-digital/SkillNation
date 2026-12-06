@@ -59,6 +59,9 @@ files.append("supabase/tests/settlement.sql")
 # The withdrawal requests suite reserves the balance the settlement suite leaves available, so it
 # runs after it; it adds its own orders, earnings, entries and bank accounts and moves no earlier row.
 files.append("supabase/tests/withdrawal_requests.sql")
+# The decisions suite decides and pays the rows the requests suite leaves requested, so it runs
+# after it and adds no new fixture account.
+files.append("supabase/tests/withdrawal_decisions.sql")
 
 failures = []
 for rel in files:
