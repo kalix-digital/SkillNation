@@ -4331,3 +4331,28 @@ instructor profiles and zero probe rows.
   schema, migration or test changed, so tsc, lint and the unit suite were not re-run.
 - Notes: slice C's `582/582 in 39 files` remains the last verified result, and the migration
   is still not applied to the hosted database (45). Slice E — the closure — remains.
+### 2026-12-06 — P11-4 slice E: the closure, and both migrations applied to the hosted database
+- Commit: `<sha>` — this commit; naming it here would change it, so it keeps the template
+  placeholder like the earlier slices (pushed to main)
+- Change: the Product Owner instructed that all migrations be applied to the hosted project, so
+  `20261205120000_ledger_balances.sql` and `20261205130000_earning_settlement.sql` were applied
+  through the Management API, each as one `begin; … commit;` batch with its
+  `supabase_migrations.schema_migrations` row — this shell has no `DATABASE_URL`. Then
+  [SN-SET-001](P11-4-SETTLEMENT-PLAN.md) §5 slice E closed the step: the plan is v1.0
+  `Delivered`, the roadmap's P11-4 row is `DONE`, and the resume state carries the position.
+- Verified: the read-back before applying showed **45** rows, latest `20261204190000`, and neither
+  new version recorded; after applying it shows **47** rows, latest `20261205130000`, both new rows
+  present, the three `ledger` tables, `trg_ledger_earnings_immutable` (the money guard) and
+  `trg_ledger_entries_append_only` (1 each), the two currency-guard functions,
+  `ledger.promote_earnings(int)` `SECURITY DEFINER` with `execute` granted to **neither**
+  `authenticated` nor `anon` (the job runs as the connection owner), `ledger.instructor_balance()`
+  executable by `authenticated` and not `anon`, `ledger.earnings` unreadable by `authenticated`,
+  `settlement_days` **7**, `feature_payments` `false`, and zero rows in `orders.orders` and
+  `ledger.earnings`.
+- Notes: no code, schema file or test changed in this slice, so tsc, lint and the unit suite were
+  not re-run; P11-4's last code slice remains the verified one (**582/582 in 39 files**). Nothing
+  was promoted — the hosted instance holds no order and no earning — and neither the hourly
+  workflow nor the endpoint was run (no GitHub runner, no `JOBS_SECRET`), so no production
+  settlement is claimed. **What P11-4 still does not settle:** withdrawals (P11-5), reconciliation
+  (P11-7), refunds and reversals (P11-6), a live provider settlement feed (D5, Q1), the
+  browser observation of `/instructor/earnings` after a promotion, and SN-QG-001 §3.3's finance gate.
