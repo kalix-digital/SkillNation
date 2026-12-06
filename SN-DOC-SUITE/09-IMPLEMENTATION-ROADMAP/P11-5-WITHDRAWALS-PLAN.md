@@ -1,0 +1,271 @@
+# Withdrawals with Reservation and Approval — P11-5 Implementation Plan
+
+| Field | Value |
+|---|---|
+| Document ID | SN-WDR-001 |
+| Title | P11-5 Withdrawals with Reservation and Approval — Implementation Plan |
+| Version | 0.1 |
+| Status | In progress — **plan only, 6 December 2026.** Slices A–G follow, each its own commit |
+| Owner | Technical Lead |
+| Classification | Internal — Confidential |
+| Date | 6 December 2026 |
+| Authority | [SN-FS-PAY-001](../05-FUNCTIONAL-SPECIFICATIONS/PAYMENT-SYSTEM.md) §6 F30–F37, §7 SN-BR-602/607/608/609/611, §11 (`min_withdrawal_minor` 500,000, D3), §12, §14; [SN-DBD-001](../03-SOFTWARE-ENGINEERING/DATABASE-DESIGN.md) §8.4/§8.5, §12; [SN-API-001](../03-SOFTWARE-ENGINEERING/API-SPECIFICATION.md) §3.6 (SN-API-061…064), §3.9 (SN-API-107/108), §4.7; [SN-UIS-001](../04-UI-UX-DESIGN/UI-SPECIFICATION.md) §7 (`/instructor/withdrawals`), §8 (`/admin/withdrawals`); SN-QG-001 §3.3 |
+| Related | [SN-SET-001](P11-4-SETTLEMENT-PLAN.md) (`DONE` — the money this spends), [SN-LED-001](P11-3-LEDGER-BALANCES-PLAN.md) (`DONE` — the `reserved` term this fills), [SN-ORD-002](P11-2-WEBHOOK-FULFILMENT-PLAN.md) (`DONE` — the ledger core this debits) |
+| Predecessor | [SN-SET-001](P11-4-SETTLEMENT-PLAN.md) (P11-4, `DONE`) |
+
+---
+
+## 1. Purpose and entry condition
+
+P11-5 turns an available balance into money paid out, without letting it be spent twice. P11-3 derives
+`available = posted − pending − reserved` and P11-4 makes money `available`; today `reserved` is hard-coded
+to `0` in `ledger.instructor_balance()` (its comment says "Zero until P11-5's withdrawals exist (Q1)"), and
+no withdrawal row, route, function or surface exists. The step's done-when is that **no double spend is
+possible and finance approval is recorded**: a request reserves its amount the instant it is made, every decision
+records who made it and why, and a payout writes the debit that ends the reservation.
+
+**Entry condition, recorded as unmet rather than restated.** The roadmap's R3 entry reads "R2 stable; provider
+onboarding complete". R2's acceptance sheet is a complete run but does not claim R2 *stable*, and Paystack
+onboarding is unfinished — the same pair P11-1…P11-4 opened under. Unlike P11-4, this step does need the
+provider for the last leg: a real payout is a Paystack transfer. That leg is designed behind a recorded
+decision (D10) so the state model does not depend on it.
+
+---
+
+## 2. Authority map
+
+| Authority | What it requires here | Where it lands |
+|---|---|---|
+| SN-FS-PAY-F30 | Amount ≥ minimum and ≤ available; bank account required and verified | §4.2, slice B |
+| SN-FS-PAY-F31 | A request reserves the funds, preventing double spending | §4.1, slice B |
+| SN-FS-PAY-F32 | Finance sees instructor, amount, verified bank details, balance, history | §4.4, slice F |
+| SN-FS-PAY-F33 | Approve or reject; reason mandatory on rejection; actor and instant recorded | §4.3, slice C |
+| SN-FS-PAY-F34 | Record the payout's provider reference, method and instant; state `paid` | §4.3, slice C |
+| SN-FS-PAY-F35 | A failed payout releases the reservation and notifies with the reason | §4.3, slice C |
+| SN-FS-PAY-F37 | Bank account name match; a change of details forces re-verification | §4.5, slice E (gap recorded) |
+| SN-FS-PAY-F23 | `available = credits − debits − reserved withdrawals` | §4.1, slice D |
+| SN-BR-602 | Amounts are computed server-side; a client-supplied amount is rejected | §4.2, S2 |
+| SN-BR-607 | Nothing is withdrawn before settlement | §4.2 — only `available` (never `pending`) is reservable |
+| SN-BR-608 | A verified bank account matching the instructor's legal name | §4.5 — the second half is a recorded gap |
+| SN-BR-609 | Every withdrawal requires finance approval before payout | §4.3 |
+| SN-BR-611 | A refund after withdrawal may make the balance negative | §4.6 — shown as it is, never clamped |
+| SN-FS-PAY-001 §11 | `min_withdrawal_minor` is 500,000 (D3) | §4.2 — read from `admin.settings`, never hard-coded |
+| SN-FS-PAY-001 §14 | Every financial state change records actor, instant, correlation and before/after | §4.3 |
+| SN-DBD-001 §8.4 | `ledger.withdrawals` with its five states and decision columns | slice B |
+| SN-DBD-001 §8.5 | The balance view excludes `requested`/`approved` amounts | §4.1, slice D |
+| SN-DBD-001 §12 | Withdrawals: an instructor selects/inserts their own; finance selects and decides | §4.4 — forced RLS, so guarded functions are the only read |
+| SN-API-061/062 | Request and history routes | §4.4, slice E |
+| SN-API-063/064 | Saved bank accounts and adding one | §4.5, slice E |
+| SN-API-107/108 | The finance queue and its decision | §4.4, slice E |
+| SN-UIS-001 §7/§8 | `/instructor/withdrawals` and `/admin/withdrawals` | §4.4, slice F |
+| SN-QG-001 §3.3 | The finance gate this step contributes to but does not close | §9 |
+
+---
+
+## 3. What already exists (read from the repository on 6 December 2026)
+
+| Present | Detail | Where |
+|---|---|---|
+| `instructor.bank_accounts` | `bank_code`, `bank_name`, `account_number_enc`, `account_number_last4`, `account_name`, `verified_at` nullable, `is_default` (one default per instructor) | `20261116090003_instructor.sql` |
+| Its policies | Owner read/insert/update/delete, plus `bank_accounts_finance_read` for `admin`/`finance`; forced RLS | `20261116090007_rls.sql` |
+| `pgcrypto` | Installed in 0000, so `pgp_sym_encrypt` is available for `account_number_enc` | `20261116090000_extensions.sql` |
+| The balance read | `ledger.instructor_balance()` returns `posted`, `pending`, `reserved` (`0::bigint` today) and `available = posted − pending` | `20261205120000_ledger_balances.sql` |
+| The ledger's `withdrawal_id` | `ledger.entries.withdrawal_id uuid`, nullable, with no table behind it yet | `20261204180000_ledger_core.sql` |
+| The setting | `min_withdrawal_minor` = `500000` (D3), read through `orders.setting_int(key, default)` | `20261116090008_seed.sql`, `20261204120000_orders_orders.sql` |
+| The role guard | `identity.is_staff(array[...])` over `moderator`, `course_manager`, `admin`, `finance`, `super_admin` | `20261116090001_foundation.sql` |
+| The audit and notice stores | `admin.audit_log` (actor, action, target, before, after, correlation) and `notify.notifications` (in-app) | `20261116090006_admin.sql`, `20261116180000_notifications.sql` |
+| The earnings | `state` = `pending`/`available`/`withdrawn`/`reversed`, `available_at`, money columns frozen | `20261204180000_ledger_core.sql`, `20261205120000_ledger_balances.sql` |
+| No withdrawal anything | No `ledger.withdrawals` table, enum, function, route, module or page; `ledger.entries.withdrawal_id` is never written | repository, read 6 December 2026 |
+| No name to match | Neither `identity.accounts` nor `instructor.instructor_profiles` stores a legal name — only `bank_accounts.account_name` | `20261116090001_foundation.sql`, `20261116090003_instructor.sql` |
+| Hosted database | 47 migrations, latest `20261205130000`, applied 6 December 2026 (read back) | deployed project |
+
+---
+
+## 4. Design
+
+### 4.1 The reservation, and why the arithmetic still sums
+
+`available` must fall the instant a request is made, or a second request could reserve the same money. The
+reservation is therefore **a row in `ledger.withdrawals`**, not a column on an earning and not a negative ledger
+entry: a `requested` or `approved` withdrawal is money already claimed but not yet paid.
+
+`ledger.instructor_balance()` keeps its signature and computes the third term P11-3 left at zero:
+
+```
+reserved_minor  = sum(w.amount_minor) where w.state in ('requested', 'approved')
+available_minor = posted_minor - pending_minor - reserved_minor
+```
+
+`posted` and `pending` do not move when a request is made, so the figures a statement shows stay
+explainable: the request is not a ledger entry, and no `available` earning changes state until the money is
+actually paid (§4.3). `reserved` can never exceed `available` because the request function refuses anything above
+it (§4.2), and `available` may be negative only after a refund (SN-BR-611), which is P11-6's write.
+
+### 4.2 One guarded function requests, and the server owns the amount
+
+`ledger.request_withdrawal(p_amount_minor bigint, p_bank_account_id uuid) returns uuid` is `SECURITY DEFINER`,
+server-only (no grant to any browser role), and in one transaction:
+
+- resolves the actor's approved instructor profile, then their `instructor_payable` account(s);
+- reads `min_withdrawal_minor` from `admin.settings` (via `orders.setting_int`, D5) and refuses
+  `422 amount_below_minimum` — carrying the minimum — below it;
+- requires the bank account to belong to the caller and be verified (`verified_at is not null`), refusing
+  `403 bank_account_unverified` otherwise (SN-BR-608's first half);
+- computes `available` **inside the same transaction**, taking a row lock on the account so two concurrent
+  requests cannot both pass, and refuses `409 insufficient_balance` with the exact shortfall (D8, SN-BR-602,
+  S2/S3);
+- writes the `requested` withdrawal row and one `withdrawal.requested` audit row, never a ledger entry.
+
+The amount is a parameter but is never trusted on its own: the function re-derives the balance it must fit
+inside, so a client-supplied amount can only be *too small to matter* or refused — never a way to overdraw.
+
+### 4.3 Decide, pay, and fail
+
+Three more guarded functions, each `SECURITY DEFINER` and owner-only, each one transaction:
+
+- `ledger.decide_withdrawal(p_id uuid, p_approve boolean, p_reason text)`: finance only
+  (`admin`, `finance`, `super_admin`), refusing a self-decision the way P10-1 refuses a self-review; a rejection
+  requires a reason (`422 reason_required`) and is refused without one; the row moves `requested → approved` or
+  `requested → rejected` with `decided_by`, `decided_at` and `decision_reason`, one audit row and one in-app
+  notice. A second decision on a decided row is refused rather than overwriting (`409 already_decided`).
+- `ledger.record_payout(p_id uuid, p_reference text, p_method text)`: approved only, refusing
+  `403 approval_required` on a `requested` row (SN-BR-609, S7); writes `paid`, the reference, method and
+  instant, **one debit entry** on the instructor's payable account with `withdrawal_id` set, and marks
+  `available` earnings `withdrawn` oldest-first until the amount is covered (D11, S8) — all inside the same
+  transaction, so a replay is a no-op (S10) and the arithmetic still sums exactly.
+- `ledger.fail_payout(p_id uuid, p_reason text)`: approved only; moves the row to `failed`, writes no ledger
+  entry, releases the reservation (so `available` returns to its earlier figure) and notifies the instructor with
+  the reason (F35, S9).
+
+The payout is **recorded, not initiated** (D10): Paystack's transfers API needs merchant onboarding that is not
+complete, so a finance officer records the reference and method the console shows, exactly as P11-2 records the
+provider's answer instead of trusting it.
+
+### 4.4 The surfaces and the routes
+
+- `POST /api/v1/instructor/withdrawals` (SN-API-061): `401` without a session, `403` for an account with no
+  approved instructor profile, `422 amount_below_minimum`/**`422 invalid_amount`**, `409 insufficient_balance`,
+  `403 bank_account_unverified`, `201` with the withdrawal (amount, status, `requestedAt`,
+  `estimatedSettlementAt`).
+- `GET /api/v1/instructor/withdrawals` (SN-API-062): the caller's own rows, newest first, with a `limit`
+  bounded 1–100 and a `nextCursor`.
+- `GET /api/v1/admin/withdrawals` (SN-API-107): finance only (`403` otherwise), filters by state, rows
+  carrying instructor, amount, bank state (name and last four — never the number), the current balance and the
+  instructor's recent history.
+- `POST /api/v1/admin/withdrawals/{id}/decision` (SN-API-108): approve or reject with the reason rule; the
+  payout and failure recordings live on the same console as server actions beside that route.
+- `/instructor/withdrawals` (SN-UIS-001 §7): available balance, the request form (amount with the minimum
+  stated, bank account selector), and the history with each state.
+- `/admin/withdrawals` (SN-UIS-001 §8): the queue with each instructor's bank verification state and balance,
+  approve/reject with reason, a payout reference entry, and a failure entry with its reason.
+
+### 4.5 Bank accounts: what exists, what does not, and the gap
+
+`instructor.bank_accounts` exists with its policies, but **nothing writes it** — no module, route or encryption
+helper. `account_number_enc` is `not null`, so writing an account needs an encryption decision rather than a
+plaintext insert (D9: `pgp_sym_encrypt` with a server-only key, the first use of that key in the repository;
+`503 bank_encryption_unavailable` when it is unset, never a plaintext write). Adding an account stores it
+**unverified**, and finance verifies it in the queue.
+
+**Gap recorded, not closed:** SN-BR-608 also asks the account's *name* to match the instructor's *legal name*,
+and no column in `identity.accounts`, `instructor.instructor_profiles` or `instructor.applications.payload`
+holds a legal name we could compare. The comparison is therefore a finance officer's judgement in the console,
+recorded as (D7) and asked as (Q1) — either that is accepted, or the profile gains a verified legal name
+before withdrawals open.
+
+### 4.6 No new money, and no email
+
+This step never writes a refund, a reversal or a commission change (P11-6 owns them), never moves `posted` on
+a request, never edits an earning's money columns (P11-3's guard still raises), never reconciles a period
+(P11-7) and never touches a provider key. A negative `available` after a refund is shown as it is
+(SN-BR-611), never clamped to zero. Notices are in-app only, with the email copy left open as P11-2's Q4 and
+P11-4's Q2 left it.
+
+### 4.7 What is never done here
+
+No payout initiated through a provider API, no transfer reversal, no refund, no reconciliation snapshot, no
+change to `orders`, no `paid_at` rewrite, no browser role granted the functions or the tables, and no
+migration applied to the hosted database without the Product Owner's instruction.
+
+---
+
+## 5. Slices
+
+| Slice | What lands | Verified by |
+|---|---|---|
+| **A** (this document) | The plan, the roadmap row and the resume state | Nothing — documentation only |
+| B | `20261206090000_withdrawal_requests.sql`: `ledger.withdrawal_state`, `ledger.withdrawals` (§8.4's columns), `ledger.request_withdrawal(bigint, uuid)`, its audit write, the setting read and the profile guard; `supabase/tests/withdrawal_requests.sql` as the fourteenth suite | `SN_PGDATA=… python supabase/tests/verify_local.py` exit 0 over 48 migrations and fourteen suites; the suite proves the minimum (S3), the verified-account rule (S5), the refusal above `available` and two concurrent requests (S2/S3), the owner-only grant (S1) and that a request writes no ledger entry |
+| C | `20261206090001_withdrawal_decisions.sql`: `decide_withdrawal`, `record_payout`, `fail_payout`, the reason rule, the self-decision refusal, the debit entry with `withdrawal_id`, the `withdrawn` earnings and the failure's release | the fifteenth suite: approve/reject (S6), payout only after approval (S7), exactly one debit and the FIFO earnings (S8), a replay writing nothing (S10), failure releasing the reservation (S9) |
+| D | `20261206090002_withdrawal_reservation.sql`: `ledger.instructor_balance()`'s `reserved` term and `available = posted − pending − reserved`, plus `ledger.finance_withdrawals()` for the queue | the sixteenth suite: `reserved` falls when a request is made and disappears on payout or failure, and `available` before and after a payout are equal (S8/S9/S12) |
+| E | `modules/withdrawals` (domain, ports, adapters, the six use cases) and the routes SN-API-061/062/063/064, 107/108, with the bank-account add path (encrypted, unverified) | `npx tsc --noEmit` **0**, `npm run lint` **0**, `npx vitest run` with the new unit cases (the amount refusal, the shortfall, the minimum, an unverified account, a self-decision, a payout before approval) |
+| F | `/instructor/withdrawals` and `/admin/withdrawals`, the instructor sidebar's **Withdrawals** entry and the admin nav's **Withdrawals** entry | `npm run build` **0** with both routes in the table; no browser, so nothing is claimed as observed |
+| G | The closure: this plan to v1.0 `Delivered`, the roadmap row `DONE`, the resume state and an `EXECUTION-LOG` entry | Nothing — documentation only |
+
+Each slice is its own commit. A migration is applied to the hosted database only on the Product Owner's
+instruction; a later application is a migration and a read-back.
+
+---
+
+## 6. Decisions
+
+| Ref | Decision | Reason |
+|---|---|---|
+| D1 | The reservation is a `ledger.withdrawals` row in `requested`/`approved`, not a column or a negative entry | One row per request is its own history, and a request must not be a ledger entry that P11-3's statement would show as money already paid |
+| D2 | `available` subtracts `reserved`, and the read keeps its signature | P11-3's F23 names the third term and left it at zero for this step; a changed signature would break its two routes |
+| D3 | The server re-derives the amount's ceiling inside the request's transaction | SN-BR-602 rejects a client-supplied amount, and a re-read without a lock lets two requests pass the same check |
+| D4 | The request is one guarded function, owner-only, not an insert from code | `ledger.withdrawals` is forced-RLS and closed to browser roles by SN-DBD-001 §12; the owner connection through one function is the only path a migration does not need |
+| D5 | The minimum is `min_withdrawal_minor` from `admin.settings`, never a constant | D3's approved figure is the console's policy; a constant would drift from the setting the admin screen edits |
+| D6 | A refusal is the spec's code: `409 insufficient_balance` with the shortfall, `422 amount_below_minimum` with the minimum, `403 bank_account_unverified` | SN-FS-PAY-001 §12 names exactly these answers, and an instructor needs the number that blocked them |
+| D7 | SN-BR-608's legal-name match is **not enforceable**: no stored legal name exists | Recorded as a gap, not hidden; the finance officer's check in the console stands in for it, and Q1 asks whether that is acceptable or the profile must capture a name first |
+| D8 | A second decision on a decided row is refused (`409`), never overwritten | A financial decision is history; a mistake is corrected by a new request, not by rewriting the decision record |
+| D9 | Bank accounts are encrypted with `pgp_sym_encrypt` under a server-only key, or refused (`503`) | `account_number_enc` is `not null`; storing a number in plaintext would put it in every backup, and a missing key must be visible rather than a silent fallback |
+| D10 | A payout is **recorded**, not initiated: finance enters the provider reference and method | Paystack's transfers API needs onboarding that is not complete; the state model must not depend on it, and the record is what the provider's own statement will later be reconciled against (P11-7) |
+| D11 | A payout writes one debit entry with `withdrawal_id` and marks `available` earnings `withdrawn` oldest-first | The debit is what ends the reservation in the ledger (P11-3's `withdrawal_id` column), and the statement has to show which sale was withdrawn; FIFO is the only order two runs agree on |
+| D12 | A failed payout releases the reservation and writes no entry | F35: the money never left, so `available` must return to its earlier figure and nothing may claim it was paid |
+| D13 | Every state change writes one audit row and one in-app notice | §14 wants actor, instant, correlation and before/after; the notice is in-app because the email copy is Q2 |
+| D14 | A self-decision is refused | P10-1 refused a self-review for the same reason: a finance officer cannot approve their own request |
+
+---
+
+## 7. Security cases (for the suites)
+
+| Ref | Case |
+|---|---|
+| S1 | No browser role can execute `request_withdrawal`, `decide_withdrawal`, `record_payout` or `fail_payout` (`42501`), and `anon` cannot read `ledger.withdrawals` |
+| S2 | Two concurrent requests for the whole balance leave one `requested` row and one `409`, never two |
+| S3 | A request below the minimum is refused with the minimum stated, and nothing is reserved |
+| S4 | A request above `available` is refused with the exact shortfall, and `reserved` does not change |
+| S5 | A request for another instructor's bank account, or an unverified one, is refused as `bank_account_unverified` |
+| S6 | An instructor cannot decide their own request; finance can, a rejection without a reason is refused, and a second decision is refused |
+| S7 | `record_payout` on a `requested` (unapproved) withdrawal is refused as `approval_required`, and nothing is written |
+| S8 | After a payout `available` equals its pre-request figure, `reserved` is zero, one debit entry carries the `withdrawal_id`, and only `available` earnings became `withdrawn` |
+| S9 | A failed payout writes no entry, restores `available` and leaves the money `available` |
+| S10 | A replayed payout or failure changes nothing and writes no second audit row |
+| S11 | An instructor reads only their own withdrawals; finance reads all through the guarded read; the bank account number never appears in a response |
+| S12 | Nothing else moves: `gross = commission + net` still holds, `posted` is untouched by a request, and an earning's money columns still raise on update |
+
+---
+
+## 8. Questions for the Product Owner
+
+| Ref | Question | Plan's recommendation |
+|---|---|---|
+| Q1 | SN-BR-608 wants the bank account's name to match the instructor's legal name, but no legal name is stored anywhere. Is a finance officer's check in the queue enough, or must the profile capture a verified legal name before withdrawals open? | The officer's check (D7): it is the same evidence a manual payout process uses, it needs no schema change, and the money is approved by a person either way. A verified legal name on the profile is the stronger answer when onboarding asks for it |
+| Q2 | Does the decision, payout and failure notice reach the instructor by email as well as in-app? | In-app only (D13), the same answer P11-2's D15 and P11-4's Q2 recorded; the notice is status, not the receipt of money |
+| Q3 | Which earnings become `withdrawn` when the money is paid: the oldest `available` sale first, or none — with only the debit entry recording the payout? | Oldest first (D11): the statement has to show which sale left the platform, and FIFO is the only order two runs agree on. Leaving every earning `available` would make the list unreadable after three payouts |
+| Q4 | Is a payout ever initiated by the platform (Paystack's transfers API) rather than recorded by finance? | Not in this step (D10): onboarding is unfinished, and the state model is the same either way. When the API arrives it replaces the recording, not the states |
+
+---
+
+## 9. What this step does not settle
+
+- **Refunds and reversals.** F25, the `reversed` state and the negative balance they produce are P11-6's;
+  this step reads a negative `available` as it is and never writes one.
+- **Reconciliation.** F27's period totals and variance are P11-7's; they read the payouts this step records.
+- **Financial hardening.** The replay and tamper evidence of SN-QG-001 §3.3 is P11-8's, including the Finance
+  Controller's signature; this step contributes its audit rows but does not close the gate.
+- **A provider.** No live transfer, no transfers API and no payout webhook exist, so every payout here is a
+  record a finance officer makes.
+- **A legal name.** No stored legal name exists to compare a bank account against (D7, Q1).
+- **A browser.** Slices F's two surfaces are in the repository and in the build's route table, but no surface
+  here is claimed as observed.

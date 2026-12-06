@@ -4331,6 +4331,40 @@ instructor profiles and zero probe rows.
   schema, migration or test changed, so tsc, lint and the unit suite were not re-run.
 - Notes: slice C's `582/582 in 39 files` remains the last verified result, and the migration
   is still not applied to the hosted database (45). Slice E — the closure — remains.
+### 2026-12-06 — P11-5 opened: withdrawals with reservation and approval (plan only)
+- Commit: `<sha>` — this commit; naming it here would change it, so it keeps the template
+  placeholder like the earlier steps (pushed to main)
+- Change: the Product Owner asked for P11-5 to be opened, so
+  [SN-WDR-001](P11-5-WITHDRAWALS-PLAN.md) v0.1 records the plan — and the roadmap's
+  P11-5 row moves `DEFERRED-R3` → `IN PROGRESS` (plan only) with the phase row, this
+  file's header and §2 taking it. The plan maps SN-FS-PAY-001 §6 F30–F37, §7
+  SN-BR-602/607/608/609/611 and §11's `min_withdrawal_minor` (500,000, D3) onto: a
+  reservation as a `ledger.withdrawals` row in `requested`/`approved`, so `available` falls
+  the instant a request is made; the `reserved` term of `ledger.instructor_balance()` that
+  P11-3 left hard-coded at `0`; one owner-only `ledger.request_withdrawal(bigint, uuid)`
+  that re-derives the ceiling inside its own transaction with a row lock, because a client
+  amount is never trusted (SN-BR-602) and two requests must not both pass; the minimum read
+  from `admin.settings`; the spec's three refusals (`409` with the shortfall, `422` with the
+  minimum, `403` for an unverified account); finance-only decisions with a mandatory
+  rejection reason, a self-decision refused and a second decision on a decided row refused; a
+  payout **recorded rather than initiated**, because Paystack's transfers API needs onboarding
+  that is not complete; that payout's one debit entry carrying `withdrawal_id` with the oldest
+  `available` earnings becoming `withdrawn`; and a failed payout releasing the reservation
+  with no entry.
+- Notes: **two gaps recorded rather than assumed.** SN-BR-608 wants the account's name to
+  match the instructor's legal name, and no column in `identity.accounts`,
+  `instructor.instructor_profiles` or `instructor.applications.payload` holds one — so the check
+  is a finance officer's in the console (D7, Q1). `instructor.bank_accounts` exists with its
+  policies but **nothing writes it**, and `account_number_enc` is `not null`, so adding an account
+  needs an encryption decision before any instructor can request (`pgp_sym_encrypt` under a
+  server-only key, `503` when it is unset, never a plaintext write — D9). **Four questions for
+  the Product Owner:** Q1 the legal-name check, Q2 the notice's email copy (in-app only is the
+  recommendation, as P11-2's D15 and P11-4's Q2), Q3 which earnings become `withdrawn` (oldest
+  first), Q4 whether the platform ever initiates a transfer. The entry condition stays recorded
+  as unmet — R2 is not *stable* and Paystack onboarding is unfinished — and unlike P11-4 the last
+  leg does need the provider, which is why it is designed behind D10 as a record. Nothing was
+  read as verified: no code, schema, migration or test changed, so no command was run, and the
+  hosted database stays at 47 with P11-4's application.
 ### 2026-12-06 — P11-4 slice E: the closure, and both migrations applied to the hosted database
 - Commit: `<sha>` — this commit; naming it here would change it, so it keeps the template
   placeholder like the earlier slices (pushed to main)
