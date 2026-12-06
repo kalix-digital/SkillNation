@@ -4417,3 +4417,42 @@ instructor profiles and zero probe rows.
   step: R3's entry condition is unmet on both halves (R2 is not *stable*, Paystack onboarding is
   unfinished), so the last leg — a real transfer — waits on the provider, and P11-6…P11-8 need
   the Product Owner's go-ahead.
+### 2026-12-06 — P11-5 slice B: the withdrawal requests and their fourteenth suite
+- Commit: `<sha>` — this commit; naming it here would change it, so it keeps the template
+  placeholder like the earlier slices (pushed to main)
+- Change: `supabase/migrations/20261206090000_withdrawal_requests.sql` adds the reservation
+  P11-3 left at zero. `ledger.withdrawal_state` carries the five states, `ledger.withdrawals`
+  §8.4's columns with the amount and currency checks, an index for the instructor's history and a
+  partial one over the two states that still claim money, and the `entries_withdrawal_fk`
+  constraint that makes `ledger.entries.withdrawal_id` real. `ledger.request_withdrawal(bigint,
+  uuid, char)` is one transaction: the caller's approved profile, the console's
+  `min_withdrawal_minor` (500000, never a constant), the caller's own **verified** bank account,
+  and `available = posted − pending − reserved withdrawals` re-derived under a lock on the
+  payable account — refusing `409 insufficient_balance` with the exact shortfall (23514 + DETAIL),
+  `422 amount_below_minimum` with the minimum, `403 bank_account_unverified`, `422 invalid_amount`
+  and the currency rule. A request writes one audit row (`withdrawal.requested`, the account's
+  last four but never its number) and **no** ledger entry: `posted` and `pending` do not move and
+  no earning becomes `withdrawn`. The table is forced-RLS with no policy and no browser grant, so
+  §12's "select/insert own" is served by the function, not by a policy that would let a browser
+  choose the amount (D4). Two decisions the build added are recorded in SN-WDR-001 §6: **D15** the
+  currency comes from the payable account and is named only when there is more than one
+  (`422 currency_required` / `invalid_currency`), and **D16** the function is granted to
+  `authenticated` because its actor is `auth.uid()` — `anon` holds nothing and the table stays
+  closed — amending D4 and S1, which had said "owner-only".
+- Verified: `SN_PGDATA=/tmp/pgdata-wdr python supabase/tests/verify_local.py` **exit 0** over
+  **48 migrations and fourteen suites**, every file `ok` with `withdrawal_requests.sql` last. The
+  new suite proves the minimum and its DETAIL (S3), the unverified account and another
+  instructor's account (S5), the currency rule (D15), the refusal above `available` (S4), two
+  requests for the whole balance inside one transaction with the second refused and the pair
+  rolled back (S2), the grant pair — `anon` refused, the table closed to `authenticated` for
+  select and insert (S1), the profile guards (no profile, revoked, no payable account), and the
+  arithmetic: no ledger entry, `posted`/`pending` unchanged, `gross = commission + net` still
+  holding (F31/S12). The local Postgres venv had been lost with the last restore and was
+  reinstalled (`python3 -m venv /tmp/pgvenv && /tmp/pgvenv/bin/pip install pgserver`).
+- Notes: nothing is applied to the hosted database, which stays at **47** with
+  `20261205130000` last, and no route, module or surface exists yet, so nothing was opened in a
+  browser. **What slice B does not settle:** the decision, payout and failure functions and the
+  `reserved` term of `ledger.instructor_balance()` (slices C/D), the routes and pages (E/F), the
+  hosted application, and the transfer itself — Paystack onboarding is still unfinished, so the
+  payout remains a record (D10/Q4). The bank-account writer and its encryption key (D9) are slice
+  E's, and the suite writes its fixtures' `account_number_enc` directly because of that.

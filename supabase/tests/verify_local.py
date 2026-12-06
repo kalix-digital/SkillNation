@@ -56,6 +56,9 @@ files.append("supabase/tests/ledger_balances.sql")
 # The settlement suite promotes earnings the balances suite leaves pending or available, so it
 # runs after it; it adds its own orders, earnings and entries and moves no earlier figure.
 files.append("supabase/tests/settlement.sql")
+# The withdrawal requests suite reserves the balance the settlement suite leaves available, so it
+# runs after it; it adds its own orders, earnings, entries and bank accounts and moves no earlier row.
+files.append("supabase/tests/withdrawal_requests.sql")
 
 failures = []
 for rel in files:

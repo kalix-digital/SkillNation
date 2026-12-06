@@ -5,7 +5,7 @@
 | Document ID | SN-WDR-001 |
 | Title | P11-5 Withdrawals with Reservation and Approval — Implementation Plan |
 | Version | 0.2 |
-| Status | In progress — **plan only, 6 December 2026.** Slices A–G follow, each its own commit. The four Product Owner questions are answered the same day, each the plan's recommendation (§8), so no question is open when slice B starts |
+| Status | In progress — **slice B delivered and verified locally, 6 December 2026.** `20261206090000_withdrawal_requests.sql` adds the states, the table and the guarded request, with `supabase/tests/withdrawal_requests.sql` as the fourteenth suite (`verify_local.py` exit 0 over 48 migrations and fourteen suites); slices C–G follow, each its own commit. The four Product Owner questions are answered the same day, each the plan's recommendation (§8) |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 6 December 2026 |
@@ -75,7 +75,8 @@ decision (D10) so the state model does not depend on it.
 | The role guard | `identity.is_staff(array[...])` over `moderator`, `course_manager`, `admin`, `finance`, `super_admin` | `20261116090001_foundation.sql` |
 | The audit and notice stores | `admin.audit_log` (actor, action, target, before, after, correlation) and `notify.notifications` (in-app) | `20261116090006_admin.sql`, `20261116180000_notifications.sql` |
 | The earnings | `state` = `pending`/`available`/`withdrawn`/`reversed`, `available_at`, money columns frozen | `20261204180000_ledger_core.sql`, `20261205120000_ledger_balances.sql` |
-| No withdrawal anything | No `ledger.withdrawals` table, enum, function, route, module or page; `ledger.entries.withdrawal_id` is never written | repository, read 6 December 2026 |
+| No withdrawal anything | **Before slice B:** no `ledger.withdrawals` table, enum, function, route, module or page, and `ledger.entries.withdrawal_id` was never written | repository, read 6 December 2026 |
+| Slice B's additions | `ledger.withdrawal_state`, `ledger.withdrawals` (§8.4), the `entries_withdrawal_fk` constraint, and `ledger.request_withdrawal(bigint, uuid, char)` — the table still has no policy and no browser read | `20261206090000_withdrawal_requests.sql` |
 | No name to match | Neither `identity.accounts` nor `instructor.instructor_profiles` stores a legal name — only `bank_accounts.account_name` | `20261116090001_foundation.sql`, `20261116090003_instructor.sql` |
 | Hosted database | 47 migrations, latest `20261205130000`, applied 6 December 2026 (read back) | deployed project |
 
@@ -103,8 +104,9 @@ it (§4.2), and `available` may be negative only after a refund (SN-BR-611), whi
 
 ### 4.2 One guarded function requests, and the server owns the amount
 
-`ledger.request_withdrawal(p_amount_minor bigint, p_bank_account_id uuid) returns uuid` is `SECURITY DEFINER`,
-server-only (no grant to any browser role), and in one transaction:
+`ledger.request_withdrawal(p_amount_minor bigint, p_bank_account_id uuid, p_currency char(3) default null)`
+is `SECURITY DEFINER`, granted to `authenticated` and no other browser role — its actor is `auth.uid()`, which
+is how every guarded write in this repository resolves the caller (D16) — and in one transaction:
 
 - resolves the actor's approved instructor profile, then their `instructor_payable` account(s);
 - reads `min_withdrawal_minor` from `admin.settings` (via `orders.setting_int`, D5) and refuses
@@ -195,7 +197,7 @@ migration applied to the hosted database without the Product Owner's instruction
 | Slice | What lands | Verified by |
 |---|---|---|
 | **A** (this document) | The plan, the roadmap row and the resume state | Nothing — documentation only |
-| B | `20261206090000_withdrawal_requests.sql`: `ledger.withdrawal_state`, `ledger.withdrawals` (§8.4's columns), `ledger.request_withdrawal(bigint, uuid)`, its audit write, the setting read and the profile guard; `supabase/tests/withdrawal_requests.sql` as the fourteenth suite | `SN_PGDATA=… python supabase/tests/verify_local.py` exit 0 over 48 migrations and fourteen suites; the suite proves the minimum (S3), the verified-account rule (S5), the refusal above `available` and two concurrent requests (S2/S3), the owner-only grant (S1) and that a request writes no ledger entry |
+| B | **Delivered 6 December 2026.** `20261206090000_withdrawal_requests.sql`: `ledger.withdrawal_state`, `ledger.withdrawals` (§8.4's columns), the `entries_withdrawal_fk` constraint, `ledger.request_withdrawal(bigint, uuid, char)` with its audit write, the setting read, the profile guard, the verified-account rule and the currency rule (D15); `supabase/tests/withdrawal_requests.sql` as the fourteenth suite | `SN_PGDATA=/tmp/pgdata-wdr python supabase/tests/verify_local.py` **exit 0** over **48 migrations and fourteen suites**, every file `ok`: the minimum with its DETAIL (S3), the unverified and foreign account (S5), the refusal above `available` (S4), two requests for the whole balance with one refused (S2), the grant pair — `anon` refused and the table closed (S1), the profile guards, and that a request writes no ledger entry, moves neither `posted` nor `pending` and marks no earning `withdrawn` (F31/S12) |
 | C | `20261206090001_withdrawal_decisions.sql`: `decide_withdrawal`, `record_payout`, `fail_payout`, the reason rule, the self-decision refusal, the debit entry with `withdrawal_id`, the `withdrawn` earnings and the failure's release | the fifteenth suite: approve/reject (S6), payout only after approval (S7), exactly one debit and the FIFO earnings (S8), a replay writing nothing (S10), failure releasing the reservation (S9) |
 | D | `20261206090002_withdrawal_reservation.sql`: `ledger.instructor_balance()`'s `reserved` term and `available = posted − pending − reserved`, plus `ledger.finance_withdrawals()` for the queue | the sixteenth suite: `reserved` falls when a request is made and disappears on payout or failure, and `available` before and after a payout are equal (S8/S9/S12) |
 | E | `modules/withdrawals` (domain, ports, adapters, the six use cases) and the routes SN-API-061/062/063/064, 107/108, with the bank-account add path (encrypted, unverified) | `npx tsc --noEmit` **0**, `npm run lint` **0**, `npx vitest run` with the new unit cases (the amount refusal, the shortfall, the minimum, an unverified account, a self-decision, a payout before approval) |
@@ -214,7 +216,7 @@ instruction; a later application is a migration and a read-back.
 | D1 | The reservation is a `ledger.withdrawals` row in `requested`/`approved`, not a column or a negative entry | One row per request is its own history, and a request must not be a ledger entry that P11-3's statement would show as money already paid |
 | D2 | `available` subtracts `reserved`, and the read keeps its signature | P11-3's F23 names the third term and left it at zero for this step; a changed signature would break its two routes |
 | D3 | The server re-derives the amount's ceiling inside the request's transaction | SN-BR-602 rejects a client-supplied amount, and a re-read without a lock lets two requests pass the same check |
-| D4 | The request is one guarded function, owner-only, not an insert from code | `ledger.withdrawals` is forced-RLS and closed to browser roles by SN-DBD-001 §12; the owner connection through one function is the only path a migration does not need |
+| D4 | The request is one guarded function, not an insert from code | `ledger.withdrawals` is forced-RLS with no policy, and an own-insert policy would let a browser choose the amount, which SN-BR-602 forbids. SN-DBD-001 §12's "select/insert own" is therefore served by functions, exactly as P11-3 served the ledger's reads |
 | D5 | The minimum is `min_withdrawal_minor` from `admin.settings`, never a constant | D3's approved figure is the console's policy; a constant would drift from the setting the admin screen edits |
 | D6 | A refusal is the spec's code: `409 insufficient_balance` with the shortfall, `422 amount_below_minimum` with the minimum, `403 bank_account_unverified` | SN-FS-PAY-001 §12 names exactly these answers, and an instructor needs the number that blocked them |
 | D7 | SN-BR-608's legal-name match is **not enforceable**: no stored legal name exists | Recorded as a gap, not hidden; the finance officer's check in the console stands in for it. **Q1 is answered this way** (6 December 2026), so the check is the step's control and no name column is added |
@@ -225,6 +227,8 @@ instruction; a later application is a migration and a read-back.
 | D12 | A failed payout releases the reservation and writes no entry | F35: the money never left, so `available` must return to its earlier figure and nothing may claim it was paid |
 | D13 | Every state change writes one audit row and one in-app notice | §14 wants actor, instant, correlation and before/after; the notice is in-app, which **Q2 answered** (6 December 2026): no email copy, the same answer P11-2's D15 and P11-4's Q2 gave |
 | D14 | A self-decision is refused | P10-1 refused a self-review for the same reason: a finance officer cannot approve their own request |
+| D15 | A request names a currency only when the instructor holds more than one payable balance; the function derives it otherwise and refuses `422 currency_required` / `422 invalid_currency` rather than guessing | The balance is only meaningful in one currency (P11-3's read is one row per account), and §8.4's `currency` column has to come from somewhere the server chose. The optional third parameter keeps §4.2's two-argument call working for the single-currency case |
+| D16 | `request_withdrawal` is granted to `authenticated`, not withheld from every browser role | It resolves the caller from `auth.uid()`, so it has to run where that claim is set — `readAs('authenticated', …)` is how every guarded write here reaches the database. The function re-derives the profile, the account and the ceiling, so the grant lets a caller act only as themselves; `anon` holds no grant, and the table stays closed to both |
 
 ---
 
@@ -232,7 +236,7 @@ instruction; a later application is a migration and a read-back.
 
 | Ref | Case |
 |---|---|
-| S1 | No browser role can execute `request_withdrawal`, `decide_withdrawal`, `record_payout` or `fail_payout` (`42501`), and `anon` cannot read `ledger.withdrawals` |
+| S1 | `anon` holds no grant on any of the four functions or on `ledger.withdrawals` (`42501`), and no browser role reads or writes the table directly. `authenticated` may call a function, but each one derives its actor from `auth.uid()`, so a caller can only act as themselves (D16) — proven for the request in slice B |
 | S2 | Two concurrent requests for the whole balance leave one `requested` row and one `409`, never two |
 | S3 | A request below the minimum is refused with the minimum stated, and nothing is reserved |
 | S4 | A request above `available` is refused with the exact shortfall, and `reserved` does not change |
