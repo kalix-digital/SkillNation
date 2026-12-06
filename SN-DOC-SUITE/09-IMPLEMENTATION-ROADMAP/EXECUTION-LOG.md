@@ -4311,3 +4311,23 @@ instructor profiles and zero probe rows.
   so its `503`/`401`/`422`/`200` are the code's contract, not an observed response. No surface
   changed, and the migration is still not applied to the hosted database (45). Slices D–E remain:
   the hourly workflow and the closure.
+### 2026-12-05 — P11-4 slice D: the hourly settlement workflow
+- Commit: `<sha>` — this commit; naming it here would change it, so it keeps the template
+  placeholder like the earlier slices (pushed to main)
+- Change: [SN-SET-001](P11-4-SETTLEMENT-PLAN.md) §4.5 and §5 slice D.
+  `.github/workflows/settlement-worker.yml` is the schedule the plan names: hourly
+  (`cron: '0 * * * *'`, because Vercel's Hobby cron is daily-only) plus `workflow_dispatch`,
+  and it mirrors `.github/workflows/email-worker.yml` exactly — `set -euo pipefail`,
+  `GET /api/internal/jobs/settlement?limit=100` (`APP_URL` from `vars.APP_URL`, defaulting to
+  `https://skillnation-v1.vercel.app`) with `Authorization: Bearer ${JOBS_SECRET}` from the
+  repository secrets, the response body printed, and `test "$status" = "200"` so any non-200
+  fails the run rather than settling nothing quietly. `timeout-minutes: 2`. Hourly is F26's
+  cadence and the promotion is idempotent (`state = 'pending'` is the guard), so a missed hour
+  settles on the next run and needs no catch-up path.
+- Verified: nothing, and none could be — a workflow is not a local command, this shell has no
+  GitHub runner and no `JOBS_SECRET`, and calling the deployed endpoint needs both a secret
+  and a browser. The file was read back against the email worker it deliberately copies
+  (same trigger shape, same guard, same failure test) rather than claimed as run. No code,
+  schema, migration or test changed, so tsc, lint and the unit suite were not re-run.
+- Notes: slice C's `582/582 in 39 files` remains the last verified result, and the migration
+  is still not applied to the hosted database (45). Slice E — the closure — remains.

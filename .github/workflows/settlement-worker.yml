@@ -1,0 +1,30 @@
+name: Settlement worker
+
+# Scheduled invocation of the SkillNation settlement job (SN-FS-PAY-F26, P11-4 §4.5, D9).
+# The job promotes due earnings from `pending` to `available`. Runs hourly.
+# Requires the repository secret JOBS_SECRET to match the value configured on Vercel.
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Invoke settlement worker
+        env:
+          JOBS_SECRET: ${{ secrets.JOBS_SECRET }}
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          set -euo pipefail
+          url="${APP_URL:-https://skillnation-v1.vercel.app}/api/internal/jobs/settlement?limit=100"
+          status=$(curl -sS -o /tmp/worker.json -w '%{http_code}' \
+            -H "Authorization: Bearer ${JOBS_SECRET}" \
+            "$url")
+          echo "HTTP $status"
+          cat /tmp/worker.json
+          echo
+          test "$status" = "200"
