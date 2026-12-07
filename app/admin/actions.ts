@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import {
   canAuthor,
   canDecide,
+  canFinanceRefunds,
   canFinanceWithdrawals,
   canModerate,
   canPublish,
@@ -27,6 +28,12 @@ import {
   recordWithdrawalPayout as recordPayout,
   type WithdrawalFailure,
 } from '@/modules/withdrawals';
+import {
+  decideRefund as decideOrderRefundUseCase,
+  failRefund as failOrderRefundUseCase,
+  processRefund as processOrderRefundUseCase,
+  type RefundFailure,
+} from '@/modules/refunds';
 import {
   addChapter,
   addLesson,
@@ -550,5 +557,90 @@ export async function failWithdrawalPayout(formData: FormData): Promise<void> {
     outcome.ok
       ? '/admin/withdrawals?ok=Failure%20recorded'
       : `/admin/withdrawals?error=${encodeURIComponent(withdrawalError(outcome))}`,
+  );
+}
+
+/**
+ * P11-6's three console writes (SN-REF-001 §4.6, D12): the same use cases the API calls, so the
+ * reason rules, the self-decision refusal and the approval gate cannot drift between the console
+ * and the routes. The refund's own page is the order's, which is where the UI specification puts
+ * the refund action, so each redirect returns there with the outcome.
+ */
+function refundError(failure: RefundFailure): string {
+  if (failure.fields) {
+    const [first] = Object.values(failure.fields);
+    if (first) return first;
+  }
+  return failure.message;
+}
+
+function orderHref(reference: string, params: Record<string, string>): string {
+  const base = reference === '' ? '/admin/orders' : `/admin/orders/${encodeURIComponent(reference)}`;
+  return `${base}?${new URLSearchParams(params).toString()}`;
+}
+
+export async function decideRefundRequest(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  const reference = String(formData.get('reference') ?? '').trim();
+  if (!canFinanceRefunds(actor)) redirect(orderHref(reference, { error: 'forbidden' }));
+
+  const approve = formData.get('approve') === 'true';
+  const outcome = await decideOrderRefundUseCase(actor.id, String(formData.get('refundId') ?? ''), {
+    approve,
+    reason: formData.get('reason'),
+  });
+
+  revalidatePath('/admin/orders');
+  if (reference !== '') {
+    revalidatePath(`/admin/orders/${reference}`);
+    revalidatePath(`/dashboard/purchases/${reference}`);
+  }
+
+  redirect(
+    outcome.ok
+      ? orderHref(reference, { ok: approve ? 'Refund approved' : 'Refund rejected' })
+      : orderHref(reference, { error: refundError(outcome) }),
+  );
+}
+
+export async function processRefundRequest(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  const reference = String(formData.get('reference') ?? '').trim();
+  if (!canFinanceRefunds(actor)) redirect(orderHref(reference, { error: 'forbidden' }));
+
+  const outcome = await processOrderRefundUseCase(actor.id, String(formData.get('refundId') ?? ''), {
+    providerReference: formData.get('providerReference'),
+  });
+
+  revalidatePath('/admin/orders');
+  if (reference !== '') {
+    revalidatePath(`/admin/orders/${reference}`);
+    revalidatePath(`/dashboard/purchases/${reference}`);
+    revalidatePath('/instructor/earnings');
+  }
+
+  redirect(
+    outcome.ok
+      ? orderHref(reference, { ok: 'Refund processed' })
+      : orderHref(reference, { error: refundError(outcome) }),
+  );
+}
+
+export async function failRefundRequest(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  const reference = String(formData.get('reference') ?? '').trim();
+  if (!canFinanceRefunds(actor)) redirect(orderHref(reference, { error: 'forbidden' }));
+
+  const outcome = await failOrderRefundUseCase(actor.id, String(formData.get('refundId') ?? ''), {
+    reason: formData.get('reason'),
+  });
+
+  revalidatePath('/admin/orders');
+  if (reference !== '') revalidatePath(`/admin/orders/${reference}`);
+
+  redirect(
+    outcome.ok
+      ? orderHref(reference, { ok: 'Failed attempt recorded' })
+      : orderHref(reference, { error: refundError(outcome) }),
   );
 }

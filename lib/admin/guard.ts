@@ -8,7 +8,8 @@ export type AdminArea =
   | 'instructors'
   | 'pages'
   | 'orders'
-  | 'withdrawals';
+  | 'withdrawals'
+  | 'refunds';
 
 /**
  * Which staff role may do what, per the SN-FS-ADM role table. Kept beside the routes rather than
@@ -32,6 +33,9 @@ const AREA_ROLES: Record<AdminArea, StaffRole[]> = {
   // P11-5 §4.3: the three roles `ledger.decide_withdrawal`, `record_payout` and `fail_payout` admit
   // through `identity.is_staff`. A course manager decides courses, never money, so it is not one.
   withdrawals: ['admin', 'finance', 'super_admin'],
+  // P11-6 §4.6: the three roles `payments.decide_refund`, `process_refund` and `fail_refund` admit
+  // through `identity.is_staff`. A course manager reads orders but never moves a refund.
+  refunds: ['admin', 'finance', 'super_admin'],
 };
 
 export function canAccess(actor: Actor | null, area: AdminArea): actor is Actor {
@@ -82,6 +86,14 @@ export function canPublish(actor: Actor | null): actor is Actor {
  */
 export function canFinanceWithdrawals(actor: Actor | null): actor is Actor {
   return canAccess(actor, 'withdrawals');
+}
+
+/**
+ * The refund queue and its three decisions (SN-REF-001 §4.6, F10): finance, Administrator and
+ * Super Administrator, exactly the roles the guarded functions check.
+ */
+export function canFinanceRefunds(actor: Actor | null): actor is Actor {
+  return canAccess(actor, 'refunds');
 }
 
 /**

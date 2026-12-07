@@ -4865,3 +4865,34 @@ instructor profiles and zero probe rows.
   nothing was deployed and no surface was opened. Slices E–G remain: `modules/refunds` with
   SN-API-036 and the console actions, the two surfaces and the closure. **P11-7 and P11-8 stay
   `DEFERRED-R3`.**
+
+### 2026-12-07 — P11-6 slice E: the refunds module, SN-API-036 and the console actions
+- Commit: (this commit, pushed to main)
+- Change: `modules/refunds` sits in the house shape — domain declarations for the four states, §12's
+  policy reasons, the eligibility read and the finance queue row; the `RefundRepository` port; a
+  Postgres adapter over `payments.refund_eligibility`, `request_refund`, `finance_refunds`,
+  `decide_refund`, `process_refund` and `fail_refund`; and the six use cases (eligibility, request,
+  queue, decide, process, fail) answering one failure shape. `POST
+  /api/v1/orders/{reference}/refund-request` (SN-API-036) answers `401`, `404` for a reference the
+  caller may not read, `409` carrying §12's policy reason and `201` with the refund's state and the
+  policy facts, behind the payments rate limit and the same-origin check, and reads no amount from
+  the body — the refund is the order's own paid figure. `lib/http/refund-failure.ts` maps each
+  refusal to its status, `lib/admin/guard.ts` gains the finance-only `refunds` area, and
+  `app/admin/actions.ts` gains `decideRefundRequest`, `processRefundRequest` and
+  `failRefundRequest` over the same use cases, each returning to `/admin/orders/{reference}` with
+  its outcome.
+- Verified: `npx tsc --noEmit` **0**; `npm run lint` **0** (0 errors, the seven existing warnings);
+  `npx vitest run --coverage` **exit 0** at **679/679 in 41 files** with the 80% thresholds met, and
+  `tests/unit/refunds/refunds.test.ts` covers the eligibility read (the policy facts, an empty
+  reference, `not_found`), the request's reason rules refused before any query and each policy
+  reason in words (`outside_window`, `progress_exceeds_policy`, `already_refunded`,
+  `order_not_refundable`, `already_requested`), the queue's default page, state filter and 1–200
+  bound, the decision (approve, reject-with-reason, self-decision, second decision), the processing
+  (trimmed reference, approval gate, replay) and the failure (reason rule), plus every refusal's HTTP
+  status through `refundFailure`. `npm run build` **0** with
+  `/api/v1/orders/[reference]/refund-request` in the route table. **Not done:** no browser exists in
+  this shell, so the route and the three server actions were not exercised against the hosted
+  database and no surface renders a refund until slice F. Nothing is applied to the hosted database
+  (still **52 migrations**, latest `20261206090004`).
+- Notes: slices F–G remain — the receipt's refund block and request form, the order detail's refund
+  panel, and the closure. **P11-7 and P11-8 stay `DEFERRED-R3`.**

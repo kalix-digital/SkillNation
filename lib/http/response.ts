@@ -58,7 +58,12 @@ export type ApiErrorCode =
   | 'not_payable'
   | 'invalid_reference'
   | 'invalid_method'
-  | 'bank_encryption_unavailable';
+  | 'bank_encryption_unavailable'
+  // P11-6: a refund's refusals (SN-REF-001 §4.2/§4.6), each carrying §12's policy reason.
+  | 'order_not_refundable'
+  | 'already_requested'
+  | 'refund_not_eligible'
+  | 'already_processed';
 
 export function ok<T>(data: T, page?: PageInfo, init?: ResponseInit): Response {
   const body = page ? { data, page } : { data };
