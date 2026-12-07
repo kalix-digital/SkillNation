@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-REF-001 |
 | Title | P11-6 Refunds and Reversals — Implementation Plan |
-| Version | 0.1 |
-| Status | **In progress — plan only, 6 December 2026.** Slice A opens the step: this plan, the roadmap's P11-6 row `IN PROGRESS` and the resume state. No refund table, function, route or surface exists yet; slices B–G remain. Four questions are asked for the Product Owner (§8) and no slice's scope depends on an answer going the other way than the recommendation. |
+| Version | 0.2 |
+| Status | **In progress — plan only, 7 December 2026.** Slice A opens the step: this plan, the roadmap's P11-6 row `IN PROGRESS` and the resume state. No refund table, function, route or surface exists yet; slices B–G remain. The four Product Owner questions are answered on 7 December 2026, each the plan's recommendation (§8), so no question is open when slice B starts. |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 6 December 2026 |
@@ -160,8 +160,9 @@ the correction is the reversal, not an edit.
 
 §7.4's cumulative check (SN-BR-610) is a trigger over the order's refunds, and it stays — but this step only refunds
 the whole paid amount, because neither `ledger.entries` nor `ledger.earnings` has a partial state and §9.2 reverses
-the original set whole. One processed refund closes the order to further requests (D6). Partial refunds are a
-recorded gap and Q1.
+the original set whole. One processed refund closes the order to further requests (D6). **Answered (Q1, 7 December
+2026):** refunds are full only in this step — the trigger is still written and proven even though nothing can reach
+its ceiling yet, and a partial refund stays the later change that needs a ledger state this step does not define.
 
 ### 4.6 Decide, then process
 
@@ -177,16 +178,15 @@ recorded gap and Q1.
   leaves the row `approved`, writes the reason to the audit row and nothing to the ledger (D9), so the same
   approved request can be processed once the provider succeeds.
 
-No email is written here unless Q2 says otherwise; the notices are in-app, the same answer P11-2's D15, P11-4's Q2
-and P11-5's Q2 gave.
+No email is written here; the notices are in-app, the same answer P11-2's D15, P11-4's Q2 and P11-5's Q2 gave.
 
 ### 4.7 The entitlement, revoked and kept as history
 
 Processing sets `revoked_at = now()` and `revocation_reason = 'refund'` on the purchase entitlement, so paid access
 ends with the payment. The enrolment, the lesson progress and the completion record stay: they are the record of
 what was learned, and deleting them would lose history for a refund. A later purchase opens a new entitlement
-because the active-unique index only counts unrevoked rows. Q2 asks whether this is the policy the Product Owner
-wants.
+because the active-unique index only counts unrevoked rows. **Answered (Q2, 7 December 2026):** this is the policy —
+access ends with the payment, and the progress rows stay as history.
 
 ### 4.8 Routes and surfaces
 
@@ -240,19 +240,19 @@ instruction; a later application is a migration and a read-back.
 
 | Ref | Decision | Reason |
 |---|---|---|
-| D1 | One refund row per order and **full amount only** in this step | The ledger and `ledger.earnings` have no partial state, and §9.2 reverses the original set whole; BR-610's trigger still enforces the cumulative ceiling. Partial refunds are recorded as a gap and asked as Q1 |
+| D1 | One refund row per order and **full amount only** in this step | The ledger and `ledger.earnings` have no partial state, and §9.2 reverses the original set whole; BR-610's trigger still enforces the cumulative ceiling. Partial refunds are recorded as a gap. **Q1 is answered this way** (7 December 2026) |
 | D2 | The amount is the order's own `amount_minor`, never a parameter | SN-BR-602: a client-supplied amount is rejected, and the paid figure is the only ceiling SN-BR-610 recognises |
 | D3 | The reversal is **two** debits with `reverses_entry_id`; §9.2's "learner refund clearing" line is not written | Fulfilment wrote exactly two credits; the §9.1 clearing credit was never written and §8.1 has no clearing account kind. A debit without its credit would leave an account negative with nothing behind it. Recorded as a deviation rather than an invention |
 | D4 | `payments.refunds` gains `decided_by`, `decided_at`, `decision_reason` and `created_at`, which §7.4 does not list | F10's approval and §14's actor/instant/before-after need them, and folding them into `reason` would conflate the request with the decision |
 | D5 | `payment_id` is **omitted** from the row | §7.4's FK has no table to reference — P11-2 kept the provider facts on `orders.orders` — so the refund joins the order and the provider reference the order already carries |
 | D6 | One open refund per order (unique partial index on `requested`/`approved`), and a `processed` refund closes the order to further requests | Two open requests would each pass the policy check; one processed refund is the whole amount (D1), so nothing remains to refund |
 | D7 | The policy is read through `payments.refund_eligibility(text)`, not `admin.settings` or `orders.setting_int` | Neither is granted to a browser role, and both surfaces must state the answer before the caller tries (the same reason as P11-5's D21). The read also keeps the form and the function's refusal in agreement |
-| D8 | Processing is **recorded**, not initiated: finance enters the provider refund's reference | Paystack onboarding is unfinished, and the four states must not depend on the API arriving; P11-5's D10 recorded the same shape for payouts, and P11-7 reconciles against the reference |
+| D8 | Processing is **recorded**, not initiated: finance enters the provider refund's reference | Paystack onboarding is unfinished, and the four states must not depend on the API arriving; P11-5's D10 recorded the same shape for payouts, and P11-7 reconciles against the reference. **Q3 is answered this way** (7 December 2026): recorded, not initiated |
 | D9 | A provider-side failure writes an audit row and leaves the row `approved`; no fifth state is added | §7.4's enum is exactly `requested, approved, rejected, processed`; a failure is a fact about an attempt, not a decision, so the approval stands and the attempt can be repeated |
 | D10 | The earning becomes `reversed` from any state, including `withdrawn` | A refunded sale is not earned, and the enum has the state. The payout is not rewritten: the money left, the statement shows the payout, and the balance correction is the reversal debit (SN-BR-611) |
-| D11 | The purchase entitlement is revoked on processing; enrolment and progress stay | F10 says revoke the entitlement per policy, and paid access should end with the payment; the progress rows are the record of what was learned and deleting them would lose history. Q2 asks for the Product Owner's confirmation |
+| D11 | The purchase entitlement is revoked on processing; enrolment and progress stay | F10 says revoke the entitlement per policy, and paid access should end with the payment; the progress rows are the record of what was learned and deleting them would lose history. **Q2 is answered this way** (7 December 2026) |
 | D12 | The console uses server actions over the same use cases; only the learner's request is a route | SN-API-001 §3.9 defines no admin refund endpoint, and inventing an id would put a contract in the code the specification does not carry — P11-5's slice F made the same call for its three console actions |
-| D13 | The refusal is always `409 refund_not_eligible` with a machine-readable `reason` | SN-FS-PAY-001 §12 names that answer and requires the reason; a learner needs to know whether the window closed or their progress passed the limit |
+| D13 | The refusal is always `409 refund_not_eligible` with a machine-readable `reason` | SN-FS-PAY-001 §12 names that answer and requires the reason; a learner needs to know whether the window closed or their progress passed the limit. **Q4 is answered this way** (7 December 2026): the policy is the only gate, with no override and no chargeback intake |
 
 ---
 
@@ -275,21 +275,26 @@ instruction; a later application is a migration and a read-back.
 
 ---
 
-## 8. Questions for the Product Owner
+## 8. Questions for the Product Owner — all four answered, 7 December 2026
 
 | Ref | Question | Plan's recommendation | Answer |
 |---|---|---|---|
-| Q1 | May a refund be **partial**? BR-610's cumulative ceiling allows it, but §9.2 reverses the whole sale and the ledger has no partial earning state | Full refunds only in this step (D1). The trigger keeps BR-610 enforceable, and a partial refund is a later change that needs a state the ledger does not have | Open |
-| Q2 | Does processing a refund **revoke the learner's access** to the course, or do they keep it? | Revoke (D11). Paid access should end with the payment; the enrolment, progress and completion rows stay as history, and a new purchase opens a new entitlement | Open |
-| Q3 | Is the provider refund **initiated by the platform** (Paystack's refund API) or recorded by finance? | Recorded (D8), the same shape P11-5's D10 chose for payouts. The four states are unchanged when the API arrives — it would fill the reference itself | Open |
-| Q4 | May finance refund **outside the policy** — after the window or past the progress limit — with a reason, for goodwill or a chargeback? And should chargebacks be ingested in this step? | No override and no chargeback intake (D13, §4.10). The policy is the control; an override would need its own permission, its own audit trail and a statement of who may use it. Chargebacks have no route, webhook or event to read, so F25's chargeback half stays a recorded gap | Open |
+| Q1 | May a refund be **partial**? BR-610's cumulative ceiling allows it, but §9.2 reverses the whole sale and the ledger has no partial earning state | Full refunds only in this step (D1). The trigger keeps BR-610 enforceable, and a partial refund is a later change that needs a state the ledger does not have | **Answered — the plan's recommendation: full refunds only in this step.** It confirms D1, so `request_refund` takes the order and no amount parameter (D2), `process_refund` reverses the whole sale, and BR-610's cumulative trigger is still built and proven in slice B even though nothing can reach its ceiling yet. A partial refund stays a later change that needs a ledger state this step does not define, and §9 keeps it recorded as unsettled |
+| Q2 | Does processing a refund **revoke the learner's access** to the course, or do they keep it? | Revoke (D11). Paid access should end with the payment; the enrolment, progress and completion rows stay as history, and a new purchase opens a new entitlement | **Answered — the plan's recommendation: processing revokes access.** It confirms D11, so `process_refund` sets the purchase entitlement's `revoked_at` with `revocation_reason = 'refund'` in the same transaction, keeps `enrolment.enrolments`, the lesson progress and the completion record as history, and lets a later purchase open a new entitlement because the active-unique index counts only unrevoked rows. S11 proves the three facts together |
+| Q3 | Is the provider refund **initiated by the platform** (Paystack's refund API) or recorded by finance? | Recorded (D8), the same shape P11-5's D10 chose for payouts. The four states are unchanged when the API arrives — it would fill the reference itself | **Answered — the plan's recommendation: recorded, not initiated.** It confirms D8, so no Paystack refund client, webhook or key enters this step: finance enters the reference a real refund produced, and the four states are unchanged when the API arrives — it would fill `provider_reference` itself. P11-5's D10 recorded the same shape for payouts, and P11-7 reconciles against the reference |
+| Q4 | May finance refund **outside the policy** — after the window or past the progress limit — with a reason, for goodwill or a chargeback? And should chargebacks be ingested in this step? | No override and no chargeback intake (D13, §4.10). The policy is the control; an override would need its own permission, its own audit trail and a statement of who may use it. Chargebacks have no route, webhook or event to read, so F25's chargeback half stays a recorded gap | **Answered — the plan's recommendation: no out-of-policy override and no chargeback intake.** It confirms D13, whose refusal is the only gate, and §4.10's scope note: the window and the progress limit are the whole policy, a refusal is always `409 refund_not_eligible` with its reason (S3), and an override would need its own permission, its own audit trail and a statement of who may use it — none of which the suite defines. Chargebacks stay unread because no route, webhook or provider event carries one, so `entry_type = 'chargeback'` remains unused and F25's chargeback half stays the recorded gap §9 names |
+
+No question remains open for this step. Each answer confirms the decision the plan already carries, so no slice's scope
+changes and nothing in slices B–G needs re-planning; the answers are design input for the build rather than a
+correction of it. They are not another step's questions despite the shared labels — P11-5's Q2 was the notice's email
+copy and its Q4 the initiate-or-record question for payouts, answered on that step and recorded in SN-WDR-001 §8.
 
 ---
 
 ## 9. What this step does not settle
 
 - **Partial refunds.** A refund is the whole paid amount (D1); a partial one needs a ledger state this step does not
-  define. Asked as Q1.
+  define. Answered as full refunds only (Q1, 7 December 2026).
 - **Chargebacks.** F25 names them, but no route, webhook or provider event carries one, so nothing ingests one and
   `entry_type = 'chargeback'` stays unused.
 - **A real provider refund.** No refund is initiated through Paystack (D8): every processing is a record a finance

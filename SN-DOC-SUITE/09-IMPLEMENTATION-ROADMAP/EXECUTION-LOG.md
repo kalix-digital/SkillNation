@@ -4738,3 +4738,30 @@ instructor profiles and zero probe rows.
   no slice's scope depends on an answer going the other way. The hosted database is unchanged at
   **52 migrations**, latest `20261206090004`; nothing was deployed and no surface was opened.
   **P11-7 and P11-8 stay `DEFERRED-R3` and need the Product Owner's go-ahead.**
+
+---
+
+## P11-6's Q1–Q4 answered by the Product Owner
+
+- Date: 2026-12-07
+- Step: P11-6 (SN-REF-001 v0.2).
+- Commit: `<sha>` — this commit
+- Change: the four questions P11-6 carried are answered, each the plan's recommendation, so no decision is
+  reversed, no slice's scope moves and no code changes: **Q1** refunds are full only in this step, with
+  BR-610's cumulative ceiling enforced anyway (D1); **Q2** processing revokes the purchase entitlement and
+  keeps the enrolment and progress as history (D11); **Q3** the provider refund is recorded by finance
+  rather than initiated (D8); and **Q4** there is no out-of-policy override and no chargeback intake (D13).
+  [SN-REF-001](P11-6-REFUNDS-REVERSALS-PLAN.md) is v0.2: §8 gains an Answer column heading the section as
+  all four answered, §4.5, §4.6, §4.7 and §6's D1/D8/D11/D13 name the answer that rests on them, and §9 no
+  longer calls partial refunds open. The roadmap's phase and P11-6 rows take the answers, and this file's
+  header, R3 position and §3 record them. The notice's email copy is not Q2 here — P11-6 asks Q2 about
+  entitlement revocation, so §4.6 now cites P11-2's D15, P11-4's Q2 and P11-5's Q2 for the in-app answer
+  instead of pointing at a question with a different subject.
+- Verified: nothing was run, and nothing needed it — this commit changes documentation only, so no source,
+  schema, migration or test changed and no check was re-run. Slice A needed no command either, so the last
+  verified code results remain P11-5 slice F's (`tsc` 0, lint 0, `vitest` 633/633 in 40 files,
+  `verify_local.py` exit 0 over 52 migrations and seventeen suites, `npm run build` 0). The hosted database
+  is unchanged at **52 migrations**, latest `20261206090004`; nothing was deployed and no surface was
+  opened in a browser.
+- Notes: each answer confirms the decision the plan already carries, so slices B–G are unblocked and
+  nothing needs re-planning. **P11-7 and P11-8 stay `DEFERRED-R3` and need the Product Owner's go-ahead.**
