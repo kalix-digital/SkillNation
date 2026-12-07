@@ -4765,3 +4765,41 @@ instructor profiles and zero probe rows.
   opened in a browser.
 - Notes: each answer confirms the decision the plan already carries, so slices B–G are unblocked and
   nothing needs re-planning. **P11-7 and P11-8 stay `DEFERRED-R3` and need the Product Owner's go-ahead.**
+
+---
+
+## P11-6 slice B — the refund table, its policy and the guarded request
+
+- Date: 2026-12-07
+- Step: P11-6 (SN-REF-001 v0.2).
+- Commit: `<sha>` — this commit
+- Change: `20261206100000_refund_requests.sql` adds `payments.refund_state` (`requested`, `approved`,
+  `rejected`, `processed`), `payments.refunds` with §7.4's columns and D4's four (the decision's actor,
+  instant and reason, and `created_at`), `uq_refunds_open` (one open refund per order, D6) with its
+  order and queue indexes, the SN-BR-610 cumulative ceiling trigger — which also refuses a part refund
+  (D1) — `payments.refund_eligibility(text)` and `payments.request_refund(text, text)`. Both are
+  `SECURITY DEFINER`, granted to `authenticated` only, with the table closed to `authenticated` and
+  `anon`. The request locks the order, resolves it for the caller (staff may act on any order, a
+  learner only on their own), refuses an unsettled or non-refundable order, a second request, the
+  closed window and a progress figure above the limit, then inserts the row with the order's own
+  amount and currency, the caller as `requested_by` and one `refund.requested` audit row. It writes no
+  ledger entry and moves neither the order nor its earning. `supabase/tests/refund_requests.sql` is
+  the eighteenth suite. **D14 is recorded rather than invented:** a request writes no notification,
+  because `notify.notifications` is addressed to one account and a finance-queue notice would fan out
+  to every finance account per request; the audit row is §14's record and the console reads the queue
+  through its guarded read, with the notices staying the decision's and the processing's (slice C).
+- Verified: `rm -rf /tmp/pgdata-ref && SN_PGDATA=/tmp/pgdata-ref python3 supabase/tests/verify_local.py`
+  **exit 0** over **53 migrations and eighteen suites**, every file `ok` and `refund_requests.sql`
+  last. It proves the policy read (eligible at 10% inside the 7-day window with the figures returned,
+  `outside_window` at 10 days, `progress_exceeds_policy` at 100%, `order_not_refundable` on a refunded
+  order, `not_found` for a learner's foreign reference and a readable answer for finance), the write's
+  refusals with their reasons in the DETAIL (`outside_window`, `progress_exceeds_policy`,
+  `order_not_refundable`, `reason_required`, `not_found`, then `refund_already_requested`), the amount
+  taken from the order (1250000, with no caller parameter), the audit row's actor, correlation and
+  before/after, the closed table and the grant pair, the ceiling and D1, and that a request writes no
+  entry and moves neither the order nor its earning. The suite deletes its own ceiling fixtures before
+  it ends. **Not run:** `tsc`, lint, vitest and the build — no TypeScript changed.
+- Notes: **not applied to the hosted database** (still **52 migrations**, latest `20261206090004`), and
+  nothing was deployed or opened in a browser. Slices C–G remain: the decision, processing and failure;
+  the reversal; the module, route and console actions; the two surfaces; the closure. **P11-7 and
+  P11-8 stay `DEFERRED-R3` and need the Product Owner's go-ahead.**

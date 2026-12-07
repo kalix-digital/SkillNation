@@ -5,7 +5,7 @@
 | Document ID | SN-REF-001 |
 | Title | P11-6 Refunds and Reversals — Implementation Plan |
 | Version | 0.2 |
-| Status | **In progress — plan only, 7 December 2026.** Slice A opens the step: this plan, the roadmap's P11-6 row `IN PROGRESS` and the resume state. No refund table, function, route or surface exists yet; slices B–G remain. The four Product Owner questions are answered on 7 December 2026, each the plan's recommendation (§8), so no question is open when slice B starts. |
+| Status | **In progress — slice B, 7 December 2026.** Slice A opened the step with this plan, the roadmap's P11-6 row `IN PROGRESS` and the resume state, and the four Product Owner questions are answered (§8). Slice B adds the refund states and table, SN-BR-610's ceiling, `payments.refund_eligibility(text)`, `payments.request_refund(text, text)` and `supabase/tests/refund_requests.sql` as the eighteenth suite. No decision, processing, reversal, route or surface exists yet; slices C–G remain. |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 6 December 2026 |
@@ -117,8 +117,8 @@ actor `auth.uid()`, and in one transaction it:
 - reads `course_progress.percent` and refuses `409 refund_not_eligible` with `reason = 'progress_exceeds_policy'`
   above `refund_max_progress_percent`;
 - refuses `409 refund_already_requested` when an open or processed refund exists (D6);
-- inserts the `requested` row with the **order's own amount** (SN-BR-602: no amount is accepted from the caller), one
-  `refund.requested` audit row and one in-app notice to the finance roles' queue — never a ledger entry.
+- inserts the `requested` row with the **order's own amount** (SN-BR-602: no amount is accepted from the caller) and
+  one `refund.requested` audit row — no notice and never a ledger entry (D14).
 
 Every refusal is the specification's `409 refund_not_eligible` and carries the reason SN-FS-PAY-001 §12 asks for.
 
@@ -253,6 +253,7 @@ instruction; a later application is a migration and a read-back.
 | D11 | The purchase entitlement is revoked on processing; enrolment and progress stay | F10 says revoke the entitlement per policy, and paid access should end with the payment; the progress rows are the record of what was learned and deleting them would lose history. **Q2 is answered this way** (7 December 2026) |
 | D12 | The console uses server actions over the same use cases; only the learner's request is a route | SN-API-001 §3.9 defines no admin refund endpoint, and inventing an id would put a contract in the code the specification does not carry — P11-5's slice F made the same call for its three console actions |
 | D13 | The refusal is always `409 refund_not_eligible` with a machine-readable `reason` | SN-FS-PAY-001 §12 names that answer and requires the reason; a learner needs to know whether the window closed or their progress passed the limit. **Q4 is answered this way** (7 December 2026): the policy is the only gate, with no override and no chargeback intake |
+| D14 | A request writes no notification; notices are the decision's and the processing's (slice C) | `notify.notifications` is addressed to one account, so a "finance queue" notice would fan out to every finance account for every request — a broadcast the suite does not define. §14's audit row is the record, and the console reads the queue through its guarded read |
 
 ---
 
@@ -312,7 +313,8 @@ copy and its Q4 the initiate-or-record question for payouts, answered on that st
 
 | Slice | Commit | What it left behind |
 |---|---|---|
-| A | this commit | This plan, the roadmap row `IN PROGRESS` and the resume state. |
+| A | `c81cd9a` | This plan, the roadmap row `IN PROGRESS` and the resume state. |
+| B | `<sha>` — this commit | `20261206100000_refund_requests.sql`: `payments.refund_state`, `payments.refunds` with §7.4's columns and D4's four, `uq_refunds_open`, the SN-BR-610 ceiling trigger (which also refuses a part refund, D1), `payments.refund_eligibility(text)` and `payments.request_refund(text, text)`, both `SECURITY DEFINER` and granted to `authenticated` only; `supabase/tests/refund_requests.sql` is the eighteenth suite and `verify_local.py` exits 0 over **53 migrations and eighteen suites**. **What it proves:** the window and progress refusals with their reasons in the DETAIL, a foreign reference answering `not_found` to a learner and reading to finance, a duplicate refused, the amount taken from the order, the closed table and the grant pair, the ceiling and D1, and a request writing no entry and moving neither the order nor its earning. **What it does not prove:** any decision, processing, reversal, route or surface, and nothing is hosted — the database stays at **52** |
 
 Filled as the slices land. The step's done-when — **a refund reverses the ledger and corrects the balance** — will be
 proven by the suites (S8's two reversal debits referencing their originals, S9's balance falling and going negative

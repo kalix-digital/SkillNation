@@ -68,6 +68,9 @@ files.append("supabase/tests/withdrawal_reservation.sql")
 # The reads suite pages over the rows every earlier withdrawal suite leaves on account 2, including
 # the failed request the reservation suite writes last.
 files.append("supabase/tests/withdrawal_reads.sql")
+# The refund requests suite writes only inside `payments`, `orders` and its own fixtures, so it runs
+# after every withdrawal row and moves no earlier figure.
+files.append("supabase/tests/refund_requests.sql")
 
 failures = []
 for rel in files:
