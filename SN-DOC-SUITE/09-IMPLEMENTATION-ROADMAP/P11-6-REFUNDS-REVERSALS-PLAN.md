@@ -1,0 +1,314 @@
+# Refunds and Reversals — P11-6 Implementation Plan
+
+| Field | Value |
+|---|---|
+| Document ID | SN-REF-001 |
+| Title | P11-6 Refunds and Reversals — Implementation Plan |
+| Version | 0.1 |
+| Status | **In progress — plan only, 6 December 2026.** Slice A opens the step: this plan, the roadmap's P11-6 row `IN PROGRESS` and the resume state. No refund table, function, route or surface exists yet; slices B–G remain. Four questions are asked for the Product Owner (§8) and no slice's scope depends on an answer going the other way than the recommendation. |
+| Owner | Technical Lead |
+| Classification | Internal — Confidential |
+| Date | 6 December 2026 |
+| Authority | [SN-FS-PAY-001](../05-FUNCTIONAL-SPECIFICATIONS/PAYMENT-SYSTEM.md) §4 F10, §5 F25, §7 SN-BR-602/604/610/611/612, §9.1–§9.2, §10, §11 (`refund_window_days` 7, `refund_max_progress_percent` 30, D5), §12, §14, §15 criterion 4; [SN-DBD-001](../03-SOFTWARE-ENGINEERING/DATABASE-DESIGN.md) §7.4, §8.1–§8.3, §12; [SN-API-001](../03-SOFTWARE-ENGINEERING/API-SPECIFICATION.md) §3.4 (SN-API-036); [SN-UIS-001](../04-UI-UX-DESIGN/UI-SPECIFICATION.md) §7 (`/dashboard/purchases/{reference}`), §8 (`/admin/orders`); SN-QG-001 §3.3 |
+| Related | [SN-WDR-001](P11-5-WITHDRAWALS-PLAN.md) (`DONE` — the money a refund can leave negative), [SN-LED-001](P11-3-LEDGER-BALANCES-PLAN.md) (`DONE` — the balance this corrects), [SN-ORD-002](P11-2-WEBHOOK-FULFILMENT-PLAN.md) (`DONE` — the entries this reverses) |
+| Predecessor | [SN-WDR-001](P11-5-WITHDRAWALS-PLAN.md) (P11-5, `DONE`) |
+
+---
+
+## 1. Purpose and entry condition
+
+P11-6 turns a paid order back into nothing owed: the learner asks for a refund inside the policy, finance decides,
+and the decision's fulfilment reverses the ledger, corrects the instructor's balance and ends the paid access. The
+step's done-when is the roadmap's own line — **a refund reverses the ledger and corrects the balance** — and
+SN-FS-PAY-001 §15 criterion 4 states the same thing in the acceptance sheet.
+
+Today the platform can take money and pay it out but cannot give it back. `orders.orders.state` names `refunded`
+and `ledger.earnings.state` names `reversed`; both are unreachable, because no function writes either. `ledger.entries`
+carries `reverses_entry_id` and an `entry_type` of `reversal`, `refund` and `chargeback`, and nothing has ever written
+one. P11-2 recorded refund events as `refund_not_handled` on purpose, so the events exist and the money does not
+move (SN-ORD-002 D12).
+
+**Entry condition, recorded as unmet rather than restated.** The roadmap's R3 entry reads "R2 stable; provider
+onboarding complete". R2's acceptance sheet is a complete run but does not claim R2 *stable*, and Paystack
+onboarding is unfinished — the same pair every P11 step has opened under. This step does need the provider for its
+last physical act (a real refund is a Paystack API call), so that act is designed behind a recorded decision (D8) and
+the state model does not depend on it.
+
+---
+
+## 2. Authority map
+
+| Authority | What it requires here | Where it lands |
+|---|---|---|
+| SN-FS-PAY-F10 | Validate policy (window, progress), approve, call the provider refund, append reversal entries, revoke the entitlement | §4.2, §4.6, §4.7; slices B–D |
+| SN-FS-PAY-F25 | A refund or chargeback creates reversal entries referencing the original | §4.3, slice D — the chargeback half is recorded as out of scope (§9) |
+| SN-BR-602 | Amounts are computed server-side; a client-supplied amount is rejected | §4.2 — the amount is the order's own |
+| SN-BR-604 | Entitlement only inside the transaction that writes the ledger | §4.7 — the revocation and the reversal share one transaction |
+| SN-BR-610 | A refund cannot exceed the paid amount for the order | §4.5 — a trigger over the cumulative refunds |
+| SN-BR-611 | A refund after a withdrawal may produce a negative balance, offset by future earnings | §4.4 — shown as it is, never clamped |
+| SN-BR-612 | Ledger and audit entries are never edited or deleted | §4.3 — the reversal is new rows; nothing is rewritten |
+| SN-FS-PAY-001 §9.2 | The refund's entry set with `reverses_entry_id` on each reversal | §4.3 — two debits, and the third line recorded as a deviation (D3) |
+| SN-FS-PAY-001 §10 | `order → refunded`, `earning → reversed` | §4.4, §4.6 |
+| SN-FS-PAY-001 §11 | `refund_window_days` 7 and `refund_max_progress_percent` 30 (D5) | §4.2 — read from `admin.settings`, never hard-coded |
+| SN-FS-PAY-001 §12 | `409 refund_not_eligible` with its reason | §4.2 |
+| SN-FS-PAY-001 §14 | Every financial state change records actor, instant, correlation and before/after | §4.6, §4.9 |
+| SN-DBD-001 §7.4 | `payments.refunds` with its four states and the cumulative check | slice B |
+| SN-DBD-001 §8.2 | `reverses_entry_id`, the `reversal` and `refund` entry types | §4.3, slice D |
+| SN-DBD-001 §12 | The refund row is finance-only; a learner reads only their own | §4.2, §4.6 — forced RLS, so guarded functions are the only read |
+| SN-API-036 | `POST /api/v1/orders/{reference}/refund-request` | slice E |
+| SN-UIS-001 §7/§8 | The receipt page and `/admin/orders`' refund action | §4.8, slices E–F |
+| SN-QG-001 §3.3 | The finance gate this step contributes audit rows to, not closes | §9 |
+
+---
+
+## 3. What already exists (read from the repository on 6 December 2026)
+
+| Present | Detail | Where |
+|---|---|---|
+| The order states | `orders.order_state` includes `refunded`; nothing writes it | `20261204120000_orders_orders.sql` |
+| The order facts a policy read needs | `amount_minor`, `currency`, `commission_bps`, `state`, `paid_at`, `provider_status`, `method`, and `guard_orders()` refusing browser DML | `20261204120000_orders_orders.sql`, `20261204150000_orders_receipt.sql` |
+| The settings | `refund_window_days` = `'7'`, `refund_max_progress_percent` = `'30'`, read through `orders.setting_int(key, default)` | `20261116090008_seed.sql`, `20261204120000_orders_orders.sql` |
+| The ledger's reversal columns | `entry_type` `reversal`/`refund`/`chargeback`; `reverses_entry_id uuid` with an FK to `ledger.entries`; append-only trigger on update and delete | `20261204180000_ledger_core.sql` |
+| The entry set a sale actually wrote | **Two credits**: `commission` to `platform_revenue` and `earning` to the instructor's `instructor_payable` with `earning_id` set. §9.1's "learner receivable → cleared" sale credit was **not** written by fulfilment | `20261204180000_ledger_core.sql` |
+| The earning state | `ledger.earning_state` includes `reversed`; `pending`, `available`, `withdrawn` are the reachable ones; money columns frozen, `gross = commission + net` | `20261204180000_ledger_core.sql`, `20261205120000_ledger_balances.sql` |
+| The balance | `ledger.instructor_balance()` sums credits minus debits per payable account, so a reversal debit lowers `posted` and `available` without any clamp; a negative figure is returned as it is | `20261206090002_withdrawal_reservation.sql` |
+| The entitlement | `enrolment.entitlements` with `revoked_at` and `revocation_reason`; the active-unique index ignores revoked rows | `20261116090005_enrolment.sql` |
+| The progress the policy reads | `enrolment.course_progress.percent`, maintained by `enrolment.refresh_course_progress` | `20261116090005_enrolment.sql` |
+| The audit, notice and role guards | `admin.audit_log`, `notify.notifications`, `identity.is_staff([...])` | `20261116090006_admin.sql`, `20261116180000_notifications.sql`, `20261116090001_foundation.sql` |
+| The provider events | `payments.provider_events` records every delivery; a refund event is marked `refund_not_handled` | `20261204170000_payments_provider_events.sql`, `modules/payments` |
+| The refund surfaces' hosts | `/dashboard/purchases/{reference}` (the receipt, with a `refunded` label and no action) and `/admin/orders/{reference}` (the timeline and the ledger set, nothing writable) | `app/(learner)/dashboard/purchases/[reference]/page.tsx`, `app/admin/orders/[reference]/page.tsx` |
+| **No refund anything** | No `payments.refunds` table, no `payments.refund_state` enum, no function, no route, no module and no surface action; SN-API-036 exists only in the specification | repository, read 6 December 2026 |
+| **No `payments.payments` table** | §7.2's payment row was never built: P11-2 kept `provider_status`, `method` and `paid_at` on the order instead. §7.4's `payment_id` therefore has nothing to reference | `20261204120000_orders_orders.sql`, `20261204150000_orders_receipt.sql` |
+| Hosted database | **52 migrations, latest `20261206090004`**, read back after P11-5's five were applied on 6 December 2026 | deployed project |
+
+---
+
+## 4. Design
+
+### 4.1 A refund is a row with four states, and processing is the only write
+
+`payments.refunds` (§7.4) holds one row per refund: `requested` when the learner asks, `approved` or `rejected` when
+finance decides, `processed` when the money has gone back and the reversal is written. Nothing else moves on
+request or decision — no ledger entry, no earning state, no order state — because a request is not a refund, and
+the ledger's job is to describe money that moved.
+
+Processing is a second, separately recorded act. The provider refund happens outside the platform (D8), and only
+finance's record of its reference turns the row `processed` and writes the reversal. A refund that the provider
+reports as failed leaves the row `approved` and writes an audit row, because §7.4's enum has no failed state and
+this step does not invent one (D9).
+
+### 4.2 The policy is derived on the server, and the refusal carries its reason
+
+`payments.refund_eligibility(p_reference text)` is the guarded read the two surfaces use, granted to
+`authenticated`. It resolves the caller — the order's owner, or staff holding `finance`, `admin` or `super_admin` —
+and returns the order's paid amount, its window, `course_progress.percent`, the open or processed refund's state,
+and `eligible` with a reason, refusing `not_found` for a learner's foreign reference rather than confirming it
+exists. It is a read because `admin.settings` and `orders.setting_int` are not granted to any browser role, and the
+receipt page must say why before the learner tries (the same shape as P11-5's D21).
+
+`payments.request_refund(p_reference text, p_reason text)` is `SECURITY DEFINER`, granted to `authenticated`, its
+actor `auth.uid()`, and in one transaction it:
+
+- resolves the order by reference **for the caller** — staff may act on any order, a learner only on their own;
+- requires the order to be `paid` or `fulfilled` (SN-BR-610's ceiling is the paid amount), refusing
+  `409 order_not_refundable` otherwise;
+- computes the window from `paid_at + refund_window_days` and refuses `409 refund_not_eligible` with
+  `reason = 'outside_window'` once it has passed;
+- reads `course_progress.percent` and refuses `409 refund_not_eligible` with `reason = 'progress_exceeds_policy'`
+  above `refund_max_progress_percent`;
+- refuses `409 refund_already_requested` when an open or processed refund exists (D6);
+- inserts the `requested` row with the **order's own amount** (SN-BR-602: no amount is accepted from the caller), one
+  `refund.requested` audit row and one in-app notice to the finance roles' queue — never a ledger entry.
+
+Every refusal is the specification's `409 refund_not_eligible` and carries the reason SN-FS-PAY-001 §12 asks for.
+
+### 4.3 The reversal reverses what fulfilment wrote
+
+§9.2's table names three debits: platform revenue, instructor payable, and "learner refund clearing". The ledger as
+built wrote only the first two credits (the §9.1 sale credit to a learner-receivable account was never written by
+fulfilment, and §8.1's `account_kind` has no clearing kind). So the reversal writes **two debits, each with
+`reverses_entry_id` pointing at the credit it cancels**:
+
+```
+platform_revenue   reversal debit  commission_minor   reverses the sale's commission credit
+instructor_payable reversal debit  net_minor          reverses the sale's earning credit
+```
+
+Writing a third debit against `learner_receivable` would leave that account negative with no credit behind it, and
+inventing a clearing account would add a kind §8.1 does not list. The deviation from §9.2's third line is therefore
+recorded (D3) rather than papered over; P11-7 reconciles per order, which does not need that line.
+
+The entries are new rows: SN-BR-612 still holds, and the append-only trigger still raises on any update. A replay
+finds the refund `processed` and writes nothing.
+
+### 4.4 The earning, the order and the balance
+
+In the same transaction as the reversal:
+
+- the order's `ledger.earnings` row becomes `reversed` whatever state it was in (D10) — a refunded sale is no longer
+  earned, and the enum has exactly that state;
+- `orders.orders.state` becomes `refunded`;
+- the purchase entitlement is revoked (§4.7).
+
+The instructor's balance needs no special handling: the net debit lowers `posted` on the payable account, so
+`available = posted − pending − reserved` falls by the net. When the money had already been paid out, `available`
+goes negative and SN-BR-611 says it is shown as it is, offset by future earnings — P11-3's read already does exactly
+that and never clamps. The payout row and its debit are **not** rewritten: the money did leave, and history says so;
+the correction is the reversal, not an edit.
+
+### 4.5 Full refunds only, with the ceiling enforced anyway
+
+§7.4's cumulative check (SN-BR-610) is a trigger over the order's refunds, and it stays — but this step only refunds
+the whole paid amount, because neither `ledger.entries` nor `ledger.earnings` has a partial state and §9.2 reverses
+the original set whole. One processed refund closes the order to further requests (D6). Partial refunds are a
+recorded gap and Q1.
+
+### 4.6 Decide, then process
+
+- `payments.decide_refund(p_id uuid, p_approve boolean, p_reason text)`: finance only (`admin`, `finance`,
+  `super_admin`), a rejection requires a reason (`422 reason_required`), a self-decision is refused, and a second
+  decision on a decided row is refused (`409 already_decided`) rather than overwriting history — the rules P11-5's
+  `decide_withdrawal` already applies. One audit row and one in-app notice to the learner.
+- `payments.process_refund(p_id uuid, p_provider_reference text)`: `approved` only, refusing
+  `403 approval_required` otherwise; writes `processed`, the reference and the instant, the two reversal debits, the
+  earning state, the order state, the entitlement revocation, one audit row and one in-app notice. A replay is a
+  no-op.
+- A provider-side failure is recorded by a third function, `payments.fail_refund(p_id uuid, p_reason text)`: it
+  leaves the row `approved`, writes the reason to the audit row and nothing to the ledger (D9), so the same
+  approved request can be processed once the provider succeeds.
+
+No email is written here unless Q2 says otherwise; the notices are in-app, the same answer P11-2's D15, P11-4's Q2
+and P11-5's Q2 gave.
+
+### 4.7 The entitlement, revoked and kept as history
+
+Processing sets `revoked_at = now()` and `revocation_reason = 'refund'` on the purchase entitlement, so paid access
+ends with the payment. The enrolment, the lesson progress and the completion record stay: they are the record of
+what was learned, and deleting them would lose history for a refund. A later purchase opens a new entitlement
+because the active-unique index only counts unrevoked rows. Q2 asks whether this is the policy the Product Owner
+wants.
+
+### 4.8 Routes and surfaces
+
+- `POST /api/v1/orders/{reference}/refund-request` (SN-API-036): the learner's request, `401` without a session,
+  `404` for a foreign reference, `409` with the policy's reason, `201` with the refund's state and the policy facts.
+- `GET` on the same reference is served by the receipt page's guarded read rather than a second route, because
+  SN-API-001 defines no refund-status endpoint.
+- **The console has no API id for a refund decision**: §3.9's admin list (SN-API-100…114) contains none, so the
+  decision, processing and failure are server actions over the module's use cases, exactly as P11-5's slice F did
+  for its three (D12). Inventing SN-API ids would put a contract in the code that the specification does not define.
+- `/dashboard/purchases/{reference}` gains the refund block: the policy's answer when the order is eligible, a
+  request form with the reason, and the refund's state and decision reason once one exists.
+- `/admin/orders/{reference}` gains the refund panel: the request with its reason and the policy's answer,
+  approve/reject with a reason, the provider reference to record, and a failure with its reason. The orders list
+  keeps its state filter and links into the detail page, which is where the UI spec's "refund action" lives.
+
+### 4.9 Audit, correlation and notices
+
+Every transition writes one `admin.audit_log` row with the actor, the instant, a correlation id (the refund's own id)
+and before/after state — §14's four facts. The learner is told of the decision and of the processing in
+`notify.notifications`; finance sees the open queue through the same guarded read the console uses.
+
+### 4.10 What is never done here
+
+No refund is initiated through the provider API (D8), no chargeback is ingested — F25's second half names one but
+no route, webhook or provider event carries it, and `entry_type = 'chargeback'` stays unused (§9) — no partial
+refund, no client-supplied amount, no edit to an entry, an earning's money columns or a payout, no reconciliation
+(P11-7), no gated surface weakened, and no migration applied to the hosted database without the Product Owner's
+instruction.
+
+---
+
+## 5. Slices
+
+| Slice | What lands | Verified by |
+|---|---|---|
+| **A** (this document) | The plan, the roadmap row `IN PROGRESS` and the resume state | Nothing — documentation only |
+| B | `20261206100000_refund_requests.sql`: `payments.refund_state`, `payments.refunds` with §7.4's columns and D4's four, the unique partial index of D6, the cumulative ceiling of SN-BR-610, `payments.refund_eligibility(text)` and `payments.request_refund(text, text)`; `supabase/tests/refund_requests.sql` as the eighteenth suite | `SN_PGDATA=/tmp/pgdata-ref python supabase/tests/verify_local.py` exit 0: the window and progress refusals with their reasons, a foreign reference answering `not_found`, a duplicate refused, the amount taken from the order, the closed table and the grant pair (`anon` refused), a request writing no entry and moving no state |
+| C | `20261206110000_refund_decisions.sql`: `decide_refund`, `process_refund`, `fail_refund` and the refund queue read the console needs; `supabase/tests/refund_decisions.sql` as the nineteenth suite | exit 0: approve and reject with actor and reason, a rejection without a reason refused, a self-decision refused, a second decision refused, a refund only on an approved row, a failure writing no entry and leaving the row approved, and the queue's scoping |
+| D | The reversal: in slice C's migration or its own, the two debits with `reverses_entry_id`, the earning state, the order state and the entitlement revocation, all in `process_refund`'s transaction; the suite's §4.3/§4.4 cases | exit 0: exactly two reversal debits each referencing its original, `posted` and `available` falling by the net, a `withdrawn` sale producing a negative `available` that is not clamped (SN-BR-611), the earning `reversed`, the order `refunded`, the entitlement revoked with its reason, one audit row, and a replay writing nothing |
+| E | `modules/refunds` (domain, port, a Postgres adapter over the guarded functions, the use cases: eligibility, request, queue, decide, process, fail) and `POST /api/v1/orders/{reference}/refund-request` (SN-API-036) with the shared refusal envelope; the three console server actions | `npx tsc --noEmit` 0; `npm run lint` 0 (the existing warnings); `npx vitest run --coverage` green with `tests/unit/refunds/refunds.test.ts` covering each refusal and its status |
+| F | The receipt page's refund block and request form, and `/admin/orders/{reference}`'s refund panel | `npm run build` 0 with the route in the manifest; the unit suite still green; **no browser**, so neither surface is claimed as observed |
+| G | The closure: this plan to v1.0 `Delivered` with §10's slice record, the roadmap row `DONE`, the resume state and an `EXECUTION-LOG` entry | Documentation only, plus whatever the Product Owner instructs about applying migrations |
+
+Each slice is its own commit. A migration is applied to the hosted database only on the Product Owner's
+instruction; a later application is a migration and a read-back.
+
+---
+
+## 6. Decisions
+
+| Ref | Decision | Reason |
+|---|---|---|
+| D1 | One refund row per order and **full amount only** in this step | The ledger and `ledger.earnings` have no partial state, and §9.2 reverses the original set whole; BR-610's trigger still enforces the cumulative ceiling. Partial refunds are recorded as a gap and asked as Q1 |
+| D2 | The amount is the order's own `amount_minor`, never a parameter | SN-BR-602: a client-supplied amount is rejected, and the paid figure is the only ceiling SN-BR-610 recognises |
+| D3 | The reversal is **two** debits with `reverses_entry_id`; §9.2's "learner refund clearing" line is not written | Fulfilment wrote exactly two credits; the §9.1 clearing credit was never written and §8.1 has no clearing account kind. A debit without its credit would leave an account negative with nothing behind it. Recorded as a deviation rather than an invention |
+| D4 | `payments.refunds` gains `decided_by`, `decided_at`, `decision_reason` and `created_at`, which §7.4 does not list | F10's approval and §14's actor/instant/before-after need them, and folding them into `reason` would conflate the request with the decision |
+| D5 | `payment_id` is **omitted** from the row | §7.4's FK has no table to reference — P11-2 kept the provider facts on `orders.orders` — so the refund joins the order and the provider reference the order already carries |
+| D6 | One open refund per order (unique partial index on `requested`/`approved`), and a `processed` refund closes the order to further requests | Two open requests would each pass the policy check; one processed refund is the whole amount (D1), so nothing remains to refund |
+| D7 | The policy is read through `payments.refund_eligibility(text)`, not `admin.settings` or `orders.setting_int` | Neither is granted to a browser role, and both surfaces must state the answer before the caller tries (the same reason as P11-5's D21). The read also keeps the form and the function's refusal in agreement |
+| D8 | Processing is **recorded**, not initiated: finance enters the provider refund's reference | Paystack onboarding is unfinished, and the four states must not depend on the API arriving; P11-5's D10 recorded the same shape for payouts, and P11-7 reconciles against the reference |
+| D9 | A provider-side failure writes an audit row and leaves the row `approved`; no fifth state is added | §7.4's enum is exactly `requested, approved, rejected, processed`; a failure is a fact about an attempt, not a decision, so the approval stands and the attempt can be repeated |
+| D10 | The earning becomes `reversed` from any state, including `withdrawn` | A refunded sale is not earned, and the enum has the state. The payout is not rewritten: the money left, the statement shows the payout, and the balance correction is the reversal debit (SN-BR-611) |
+| D11 | The purchase entitlement is revoked on processing; enrolment and progress stay | F10 says revoke the entitlement per policy, and paid access should end with the payment; the progress rows are the record of what was learned and deleting them would lose history. Q2 asks for the Product Owner's confirmation |
+| D12 | The console uses server actions over the same use cases; only the learner's request is a route | SN-API-001 §3.9 defines no admin refund endpoint, and inventing an id would put a contract in the code the specification does not carry — P11-5's slice F made the same call for its three console actions |
+| D13 | The refusal is always `409 refund_not_eligible` with a machine-readable `reason` | SN-FS-PAY-001 §12 names that answer and requires the reason; a learner needs to know whether the window closed or their progress passed the limit |
+
+---
+
+## 7. Security cases (for the suites)
+
+| Ref | Case | 
+|---|---|
+| S1 | `anon` holds no grant on any refund function or the table (`42501`); no browser role reads or writes `payments.refunds` directly; `authenticated` calls a function whose actor is `auth.uid()`, so a caller acts only as themselves |
+| S2 | A learner requests a refund of another learner's order and is refused `not_found`, never that the order exists |
+| S3 | A request outside the window, or above the progress limit, is refused `409 refund_not_eligible` with its reason, and nothing is written |
+| S4 | A second request on an order with an open or processed refund is refused, and the first row is untouched |
+| S5 | Only finance decides; a learner cannot decide their own request; a rejection without a reason is refused |
+| S6 | A second decision on a decided row is refused (`409 already_decided`) and the first decision's actor, instant and reason survive |
+| S7 | `process_refund` on a `requested` or `rejected` row is refused `403 approval_required`, and nothing is written |
+| S8 | Processing writes exactly two reversal debits, each with `reverses_entry_id` pointing at its original; no third entry and no edit to an existing one |
+| S9 | After processing, `available` falls by the net; a `withdrawn` sale makes it negative and the figure is returned as it is (SN-BR-611); the payout row and its debit are unchanged |
+| S10 | A replayed processing changes nothing: no second entry, no second audit row, the same state and reference |
+| S11 | The order reads `refunded`, the earning `reversed`, and the purchase entitlement is revoked with `revocation_reason = 'refund'` while the enrolment and progress rows survive |
+| S12 | Nothing else moves: `gross = commission + net` still holds, `ledger.finance_balances` and the entries' sum agree with the reversal, and a failure writes no entry and leaves the row `approved` |
+
+---
+
+## 8. Questions for the Product Owner
+
+| Ref | Question | Plan's recommendation | Answer |
+|---|---|---|---|
+| Q1 | May a refund be **partial**? BR-610's cumulative ceiling allows it, but §9.2 reverses the whole sale and the ledger has no partial earning state | Full refunds only in this step (D1). The trigger keeps BR-610 enforceable, and a partial refund is a later change that needs a state the ledger does not have | Open |
+| Q2 | Does processing a refund **revoke the learner's access** to the course, or do they keep it? | Revoke (D11). Paid access should end with the payment; the enrolment, progress and completion rows stay as history, and a new purchase opens a new entitlement | Open |
+| Q3 | Is the provider refund **initiated by the platform** (Paystack's refund API) or recorded by finance? | Recorded (D8), the same shape P11-5's D10 chose for payouts. The four states are unchanged when the API arrives — it would fill the reference itself | Open |
+| Q4 | May finance refund **outside the policy** — after the window or past the progress limit — with a reason, for goodwill or a chargeback? And should chargebacks be ingested in this step? | No override and no chargeback intake (D13, §4.10). The policy is the control; an override would need its own permission, its own audit trail and a statement of who may use it. Chargebacks have no route, webhook or event to read, so F25's chargeback half stays a recorded gap | Open |
+
+---
+
+## 9. What this step does not settle
+
+- **Partial refunds.** A refund is the whole paid amount (D1); a partial one needs a ledger state this step does not
+  define. Asked as Q1.
+- **Chargebacks.** F25 names them, but no route, webhook or provider event carries one, so nothing ingests one and
+  `entry_type = 'chargeback'` stays unused.
+- **A real provider refund.** No refund is initiated through Paystack (D8): every processing is a record a finance
+  officer makes, and the provider's own statement is reconciled in P11-7.
+- **Reconciliation and the finance gate.** P11-7 reads the refund total in its period report, and P11-8 collects the
+  replay and tamper evidence and the Finance Controller's signature; this step only writes its audit rows.
+- **A learner-facing policy editor.** `refund_window_days` and `refund_max_progress_percent` stay the console's
+  settings; this step reads them and attributes them to no surface that edits them.
+- **A browser.** Slices E and F are verified by `tsc`, lint, the unit suite and the build's route table, not by a
+  person: no surface here is claimed as observed.
+
+---
+
+## 10. The slice record
+
+| Slice | Commit | What it left behind |
+|---|---|---|
+| A | this commit | This plan, the roadmap row `IN PROGRESS` and the resume state. |
+
+Filled as the slices land. The step's done-when — **a refund reverses the ledger and corrects the balance** — will be
+proven by the suites (S8's two reversal debits referencing their originals, S9's balance falling and going negative
+without a clamp, S11's order, earning and entitlement together), never by assertion.

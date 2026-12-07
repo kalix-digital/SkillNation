@@ -4701,3 +4701,40 @@ instructor profiles and zero probe rows.
   hosted database and the repository now agree at **52**. Nothing was deployed — the surfaces exist in
   the repository and are on no deployment — and no surface was opened in a browser. P11-5 is closed;
   **P11-6…P11-8 stay `DEFERRED-R3` and need the Product Owner's go-ahead.**
+
+---
+
+## P11-6 slice A — the plan opens refunds and reversals
+
+- Date: 2026-12-06
+- Step: P11-6 (SN-REF-001 v0.1), opened at the Product Owner's instruction.
+- Commit: `<sha>` — this commit
+- Change: a new plan, [SN-REF-001](P11-6-REFUNDS-REVERSALS-PLAN.md), and the position it opens:
+  the roadmap's P11-6 row `DEFERRED-R3` → **`IN PROGRESS`** with the plan's summary and the gaps it
+  records, the P11 phase row, and `RESUME-STATE.md`'s header and §2. The plan maps SN-FS-PAY-001 §4
+  F10, §5 F25, §7 SN-BR-602/604/610/611/612, §9.2, §10, §11's two refund settings, §12 and §14 onto
+  a `payments.refunds` row with §7.4's four states, a policy derived server-side from the order's own
+  paid amount, its `paid_at` window and `enrolment.course_progress.percent`, `payments.refund_eligibility`
+  and `payments.request_refund` as the guarded read and write, finance's `decide_refund` with its reason,
+  and a `process_refund` that appends two reversal debits each carrying `reverses_entry_id`, marks the
+  earning `reversed`, moves the order `refunded` and revokes the purchase entitlement in one transaction.
+  Six slices remain, each its own commit.
+- Verified: documentation only — no command was run and no source, schema, migration or test file
+  changed. What the plan says about the repository was read from the files it names: the order states
+  and `guard_orders()` in `20261204120000_orders_orders.sql`, the two credits fulfilment actually wrote
+  in `20261204180000_ledger_core.sql`, the balance derivation in `20261206090002_withdrawal_reservation.sql`,
+  the entitlement's `revoked_at`/`revocation_reason` in `20261116090005_enrolment.sql`, the two seeded
+  refund settings in `20261116090008_seed.sql`, and the absence of any `payments.refunds` table or
+  `payments.payments` table across `supabase/migrations/`.
+- Notes: **six gaps are recorded rather than hidden.** §7.4's table and its enum do not exist; §9.2's
+  third line, "learner refund clearing", has no account kind in §8.1 and its §9.1 counter-credit was
+  never written by P11-2, so the reversal is two debits and the deviation is D3; §7.2's
+  `payments.payments` table was never built, so §7.4's `payment_id` is omitted (D5); SN-API-001 §3.9
+  defines no admin refund endpoint, so the console uses server actions (D12); the UI specification
+  names a refund action on `/admin/orders` but no learner refund surface beyond the receipt, where the
+  plan puts the request form; and F25's chargebacks have no route, webhook or event to read, so they
+  stay out of scope. **Four questions are with the Product Owner** (§8: partial refunds, entitlement
+  revocation, initiate vs record, an out-of-policy override), each with the plan's recommendation, and
+  no slice's scope depends on an answer going the other way. The hosted database is unchanged at
+  **52 migrations**, latest `20261206090004`; nothing was deployed and no surface was opened.
+  **P11-7 and P11-8 stay `DEFERRED-R3` and need the Product Owner's go-ahead.**
