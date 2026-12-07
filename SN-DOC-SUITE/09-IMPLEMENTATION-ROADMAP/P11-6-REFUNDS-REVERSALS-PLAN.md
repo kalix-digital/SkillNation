@@ -5,7 +5,7 @@
 | Document ID | SN-REF-001 |
 | Title | P11-6 Refunds and Reversals — Implementation Plan |
 | Version | 0.2 |
-| Status | **In progress — slice B, 7 December 2026.** Slice A opened the step with this plan, the roadmap's P11-6 row `IN PROGRESS` and the resume state, and the four Product Owner questions are answered (§8). Slice B adds the refund states and table, SN-BR-610's ceiling, `payments.refund_eligibility(text)`, `payments.request_refund(text, text)` and `supabase/tests/refund_requests.sql` as the eighteenth suite. No decision, processing, reversal, route or surface exists yet; slices C–G remain. |
+| Status | **In progress — slice C, 7 December 2026.** Slice A opened the step with this plan, the roadmap's P11-6 row `IN PROGRESS` and the resume state, and the four Product Owner questions are answered (§8). Slice B adds the refund states and table, SN-BR-610's ceiling, `payments.refund_eligibility(text)`, `payments.request_refund(text, text)` and `supabase/tests/refund_requests.sql` as the eighteenth suite. Slice C adds `payments.decide_refund(uuid, boolean, text)`, `payments.process_refund(uuid, text)`, `payments.fail_refund(uuid, text)` and the finance queue read `payments.finance_refunds(state, limit)`, with `supabase/tests/refund_decisions.sql` as the nineteenth suite. The reversal, the order and earning states and the entitlement revocation are slice D's, written inside `process_refund`'s transaction; no route or surface exists yet, and slices D–G remain. |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 6 December 2026 |
@@ -176,9 +176,12 @@ its ceiling yet, and a partial refund stays the later change that needs a ledger
   no-op.
 - A provider-side failure is recorded by a third function, `payments.fail_refund(p_id uuid, p_reason text)`: it
   leaves the row `approved`, writes the reason to the audit row and nothing to the ledger (D9), so the same
-  approved request can be processed once the provider succeeds.
+  approved request can be processed once the provider succeeds. **Answered (D15, 7 December 2026):** a failure
+  writes no notice — the refund will be retried, so telling the learner it failed would report something that is
+  not final; the audit row is finance's record and the learner hears the decision and the processing.
 
-No email is written here; the notices are in-app, the same answer P11-2's D15, P11-4's Q2 and P11-5's Q2 gave.
+The decision and the processing each write one in-app notice to the learner; the failure writes none (D15). No
+email is written here, the same answer P11-2's D15, P11-4's Q2 and P11-5's Q2 gave.
 
 ### 4.7 The entitlement, revoked and kept as history
 
@@ -207,7 +210,8 @@ access ends with the payment, and the progress rows stay as history.
 
 Every transition writes one `admin.audit_log` row with the actor, the instant, a correlation id (the refund's own id)
 and before/after state — §14's four facts. The learner is told of the decision and of the processing in
-`notify.notifications`; finance sees the open queue through the same guarded read the console uses.
+`notify.notifications`, and a failed attempt writes no notice at all (D15) because the approval stands; finance
+sees the queue through `payments.finance_refunds(state, limit)`, a guarded read like P11-5's.
 
 ### 4.10 What is never done here
 
@@ -254,6 +258,7 @@ instruction; a later application is a migration and a read-back.
 | D12 | The console uses server actions over the same use cases; only the learner's request is a route | SN-API-001 §3.9 defines no admin refund endpoint, and inventing an id would put a contract in the code the specification does not carry — P11-5's slice F made the same call for its three console actions |
 | D13 | The refusal is always `409 refund_not_eligible` with a machine-readable `reason` | SN-FS-PAY-001 §12 names that answer and requires the reason; a learner needs to know whether the window closed or their progress passed the limit. **Q4 is answered this way** (7 December 2026): the policy is the only gate, with no override and no chargeback intake |
 | D14 | A request writes no notification; notices are the decision's and the processing's (slice C) | `notify.notifications` is addressed to one account, so a "finance queue" notice would fan out to every finance account for every request — a broadcast the suite does not define. §14's audit row is the record, and the console reads the queue through its guarded read |
+| D15 | A failed attempt writes no notification, and moves no state (slice C) | D9 leaves the row `approved` so the refund can be retried; a learner told "failed" would be told something that is not final. The audit row carries the reason for finance, and the learner hears the decision and the processing |
 
 ---
 
@@ -314,7 +319,8 @@ copy and its Q4 the initiate-or-record question for payouts, answered on that st
 | Slice | Commit | What it left behind |
 |---|---|---|
 | A | `c81cd9a` | This plan, the roadmap row `IN PROGRESS` and the resume state. |
-| B | `<sha>` — this commit | `20261206100000_refund_requests.sql`: `payments.refund_state`, `payments.refunds` with §7.4's columns and D4's four, `uq_refunds_open`, the SN-BR-610 ceiling trigger (which also refuses a part refund, D1), `payments.refund_eligibility(text)` and `payments.request_refund(text, text)`, both `SECURITY DEFINER` and granted to `authenticated` only; `supabase/tests/refund_requests.sql` is the eighteenth suite and `verify_local.py` exits 0 over **53 migrations and eighteen suites**. **What it proves:** the window and progress refusals with their reasons in the DETAIL, a foreign reference answering `not_found` to a learner and reading to finance, a duplicate refused, the amount taken from the order, the closed table and the grant pair, the ceiling and D1, and a request writing no entry and moving neither the order nor its earning. **What it does not prove:** any decision, processing, reversal, route or surface, and nothing is hosted — the database stays at **52** |
+| B | `2cefdb5` | `20261206100000_refund_requests.sql`: `payments.refund_state`, `payments.refunds` with §7.4's columns and D4's four, `uq_refunds_open`, the SN-BR-610 ceiling trigger (which also refuses a part refund, D1), `payments.refund_eligibility(text)` and `payments.request_refund(text, text)`, both `SECURITY DEFINER` and granted to `authenticated` only; `supabase/tests/refund_requests.sql` is the eighteenth suite and `verify_local.py` exits 0 over **53 migrations and eighteen suites**. **What it proves:** the window and progress refusals with their reasons in the DETAIL, a foreign reference answering `not_found` to a learner and reading to finance, a duplicate refused, the amount taken from the order, the closed table and the grant pair, the ceiling and D1, and a request writing no entry and moving neither the order nor its earning. **What it does not prove:** any decision, processing, reversal, route or surface, and nothing is hosted — the database stays at **52** |
+| C | this commit | `20261206110000_refund_decisions.sql`: `payments.decide_refund(uuid, boolean, text)` (finance only, never the requester, a rejection needs a reason, a second decision is `409 already_decided`), `payments.process_refund(uuid, text)` (approved only, `403 approval_required` otherwise, a replay a no-op), `payments.fail_refund(uuid, text)` (leaves the row `approved`, D9, and writes no notice, D15) and `payments.finance_refunds(state, limit)` — the finance queue, guarded by the finance roles and bounded at 1–200. Each act writes one audit row and, for the decision and the processing, one in-app notice to the learner. `supabase/tests/refund_decisions.sql` is the nineteenth suite and `verify_local.py` exits 0 over **54 migrations and nineteen suites**. **What it proves:** approve and reject with the actor, instant and reason, a rejection without a reason refused, a self-decision refused to a finance officer on their own request, a second decision refused with the first intact, processing only on an approved row (`requested` and `rejected` both `approval_required`), a replayed processing writing no second audit row and keeping the first reference, a failure leaving the row `approved` and writing no entry and no notice, an unknown id answering `not_found` from all three, the queue's finance-only scoping, state filter and bounds, and no refund left open. **What it does not prove:** the reversal, the balance, the order and earning states, the entitlement revocation (slice D), any route or surface, and nothing is hosted — the database stays at **52** |
 
 Filled as the slices land. The step's done-when — **a refund reverses the ledger and corrects the balance** — will be
 proven by the suites (S8's two reversal debits referencing their originals, S9's balance falling and going negative

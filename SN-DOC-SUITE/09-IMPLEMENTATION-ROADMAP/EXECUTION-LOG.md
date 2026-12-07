@@ -4803,3 +4803,33 @@ instructor profiles and zero probe rows.
   nothing was deployed or opened in a browser. Slices C–G remain: the decision, processing and failure;
   the reversal; the module, route and console actions; the two surfaces; the closure. **P11-7 and
   P11-8 stay `DEFERRED-R3` and need the Product Owner's go-ahead.**
+
+### 2026-12-07 — P11-6 slice C: finance's decisions, the failure and the refund queue
+- Commit: `this commit` (pushed to main)
+- Change: `20261206110000_refund_decisions.sql` adds `payments.decide_refund(uuid, boolean, text)`,
+  `payments.process_refund(uuid, text)`, `payments.fail_refund(uuid, text)` and
+  `payments.finance_refunds(state, limit)`. Only finance, admin or super_admin may act, and never on
+  their own request; a rejection carries a reason; a second decision answers `409 already_decided`
+  without overwriting the first. Processing is `approved` only (`403 approval_required` otherwise),
+  records the provider reference and instant, and a replay changes nothing — not even the reference.
+  A failed attempt leaves the row `approved`, puts the reason on one `refund.failed` audit row and
+  writes nothing to the ledger and no notice (D9/D15), so the same row can be processed when the
+  provider succeeds. The queue is the console's guarded read: finance roles only, newest first,
+  optional state filter, bounded at 1–200, with the order, course, learner, progress and the request's
+  and decision's facts. The reversal, the order and earning states and the entitlement revocation
+  remain slice D's, inside `process_refund`'s transaction.
+- Verified: `rm -rf /tmp/pgdata-ref && SN_PGDATA=/tmp/pgdata-ref python3 supabase/tests/verify_local.py`
+  **exit 0** over **54 migrations and nineteen suites**, every file `ok` with `refund_decisions.sql`
+  last. The suite proves the role gates (learner and `course_manager` refused every act, `anon`
+  refused execute on all four), the self-decision refusal on a finance officer's own request, approve
+  and reject with actor/instant/reason and their audit rows and learner notices, a rejection without a
+  reason refused, a second decision refused with the first intact, processing `approved` only with
+  `requested` and `rejected` both `approval_required`, a replayed processing keeping the first
+  reference and writing no second audit row, a failure leaving the row `approved` with no entry and no
+  notice, the same row processed after the failure, `not_found` from decide/process/fail on an unknown
+  id, the queue's finance-only scoping, state filter, learner/course/reference/progress facts and
+  1–200 bound, and no refund left open. `tsc`, lint, vitest and build were **not run** — no TypeScript
+  changed.
+- Notes: **not applied to the hosted database** (still **52 migrations**, latest `20261206090004`);
+  nothing was deployed and no surface was opened. Slices D–G remain: the reversal, the module/route/
+  console actions, the two surfaces and the closure. **P11-7 and P11-8 stay `DEFERRED-R3`.**

@@ -71,6 +71,9 @@ files.append("supabase/tests/withdrawal_reads.sql")
 # The refund requests suite writes only inside `payments`, `orders` and its own fixtures, so it runs
 # after every withdrawal row and moves no earlier figure.
 files.append("supabase/tests/refund_requests.sql")
+# The decisions suite decides and processes the requests suite's own requested refund, so it runs
+# after it; it adds two orders and their courses and leaves no refund open.
+files.append("supabase/tests/refund_decisions.sql")
 
 failures = []
 for rel in files:
