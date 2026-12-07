@@ -74,6 +74,9 @@ files.append("supabase/tests/refund_requests.sql")
 # The decisions suite decides and processes the requests suite's own requested refund, so it runs
 # after it; it adds two orders and their courses and leaves no refund open.
 files.append("supabase/tests/refund_decisions.sql")
+# The reversal suite builds its own complete sale for two instructors and processes both refunds, so
+# it runs last; it adds nothing an earlier suite reads and leaves no refund open.
+files.append("supabase/tests/refund_reversal.sql")
 
 failures = []
 for rel in files:

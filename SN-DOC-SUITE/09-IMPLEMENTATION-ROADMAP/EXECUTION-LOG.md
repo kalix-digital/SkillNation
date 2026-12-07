@@ -4833,3 +4833,35 @@ instructor profiles and zero probe rows.
 - Notes: **not applied to the hosted database** (still **52 migrations**, latest `20261206090004`);
   nothing was deployed and no surface was opened. Slices D–G remain: the reversal, the module/route/
   console actions, the two surfaces and the closure. **P11-7 and P11-8 stay `DEFERRED-R3`.**
+
+### 2026-12-07 — P11-6 slice D: the reversal, the balance, the order, earning and entitlement
+- Commit: (this commit, pushed to main)
+- Change: `20261206120000_refund_reversal.sql` re-creates `payments.process_refund` so the act that
+  records the provider's refund is also the act that fulfils it, in one transaction. It appends one
+  `reversal` debit per credit the sale wrote — the commission on `platform_revenue` and the
+  instructor's `earning` on `instructor_payable` — each with `reverses_entry_id` pointing at the row
+  it cancels and a `not exists` guard that makes a second reversal impossible; marks the order's
+  earning `reversed` whatever state it was in, including `withdrawn` (D10); moves the order
+  `refunded`; revokes the purchase entitlement with `revocation_reason = 'refund'` while the
+  enrolment, progress and payout stay as history (D11); and extends the processing audit row with the
+  order and earning states, the reversal entry ids and the revoked-entitlement count. §9.2's third
+  debit, "learner refund clearing", is still not written (D3): the reversal reverses exactly what
+  fulfilment wrote.
+- Verified: `rm -rf /tmp/pgdata-ref && SN_PGDATA=/tmp/pgdata-ref python3 supabase/tests/verify_local.py`
+  **exit 0** over **55 migrations and twenty suites**, every file `ok` with `refund_reversal.sql`
+  last. The suite builds a complete sale for two fresh instructors so the balance arithmetic is
+  independent of every earlier suite, then processes both refunds through the guarded functions: per
+  order, exactly two reversal debits, each naming a credit on the same account and for the same
+  amount and currency and summing to the paid amount (S8); an edit of a reversal refused `42501` by
+  the append-only trigger; an available sale's `available` falling by the net, and a `withdrawn`
+  sale's leaving `posted` at **−1,000,000** and `available` at **−1,000,000**, unclamped (SN-BR-611,
+  S9), with its payout row and debit unchanged; the earning `reversed`, the order `refunded`, the
+  entitlement revoked with `refund` while the enrolment and progress rows survive (S11); the
+  processing audit row carrying `orderState`, `earningState`, two reversal ids and one revoked
+  entitlement; `ledger.finance_balances` agreeing with the entries' own sum (S12); a replay writing no
+  second entry, audit row or revocation (S10); and no refund left open. `npx tsc --noEmit`, lint,
+  vitest and build were **not run** — no TypeScript changed.
+- Notes: **not applied to the hosted database** (still **52 migrations**, latest `20261206090004`);
+  nothing was deployed and no surface was opened. Slices E–G remain: `modules/refunds` with
+  SN-API-036 and the console actions, the two surfaces and the closure. **P11-7 and P11-8 stay
+  `DEFERRED-R3`.**
