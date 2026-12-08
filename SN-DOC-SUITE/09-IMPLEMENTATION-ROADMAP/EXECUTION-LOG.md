@@ -5113,3 +5113,19 @@ instructor profiles and zero probe rows.
   that never repairs); a different answer is a recorded correction rather than a rebuilt slice. **Nothing is applied to the hosted
   database** — still **55**, latest `20261206120000` — and the two new migrations wait for the Product Owner's instruction.
   **P11-8 stays `DEFERRED-R3`**; with P11-7 delivered, P11-8 is the only build row left in R3.
+
+### 2026-12-08 — P11-7's four questions answered by the Product Owner
+- Commit: (this commit)
+- Change: [SN-REC-001](../09-IMPLEMENTATION-ROADMAP/P11-7-RECONCILIATION-PLAN.md) §8 gains an Answer column, each answer the
+  plan's recommendation: **Q1** one snapshot row per day and currency, with the month an aggregation over a period rather than
+  a second record (D1); **Q2** the report reconciles our own record — the orders the provider itself confirmed paid and the
+  refunds finance recorded as processed — against the ledger now, with the provider's own statement recorded as unsettled
+  (D2); **Q3** `finance` and `super_admin` are the only readers of the summary, the detail and the screen (D3); and **Q4** a
+  variance is reported and alerted, never repaired and never used to hold money (D7).
+- Verified: documentation only — no command was run and none was needed. No code, migration, route, test or surface changed,
+  so the last verified results stand: `verify_local.py` exit 0 over 56 migrations and twenty-one suites, `tsc` 0, lint 0 (the
+  seven existing warnings), `vitest` 698/698 in 43 files and `npm run build` 0 with both routes in the table.
+- Notes: every answer confirms a decision the delivered slices already implement, so **no slice's scope changed and nothing was
+  rebuilt**; the four questions are closed rather than carried forward. Nothing was applied to the hosted database in this
+  commit — still **55**, latest `20261206120000` — and the plan's §9 keeps the provider-statement gap, repair, chargebacks and
+  the finance gate recorded as unsettled.
