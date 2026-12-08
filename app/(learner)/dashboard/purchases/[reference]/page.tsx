@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { RefundBlock } from '@/components/learning/refund-block';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { formatMoney } from '@/lib/money';
 import { getOrderView, type OrderState } from '@/modules/orders';
+import { getRefundEligibility } from '@/modules/refunds';
 
 /**
  * `/dashboard/purchases/{reference}` — the receipt (SN-FS-PAY-001 F08, SN-ORD-001 §4.7).
@@ -10,8 +12,14 @@ import { getOrderView, type OrderState } from '@/modules/orders';
  * `orders.read_order` scopes the read to `auth.uid()`, so another learner's reference answers
  * `not_found` rather than the row: the receipt is reachable only by its owner (S6). It is a page
  * rather than a PDF asset (D8).
+ *
+ * The refund block (SN-REF-001 §4.8) is read through `payments.refund_eligibility`, the guarded
+ * read that also answers a staff member holding finance, so the same facts the console sees are
+ * the ones the learner is shown.
  */
 export const dynamic = 'force-dynamic';
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 const STATE_LABEL: Record<OrderState, string> = {
   created: 'Not started',
@@ -35,10 +43,15 @@ function stamp(instant: string): string {
 
 export default async function ReceiptPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ reference: string }>;
+  searchParams: SearchParams;
 }) {
   const { reference } = await params;
+  const query = await searchParams;
+  const ok = Array.isArray(query.ok) ? query.ok[0] : query.ok;
+  const error = Array.isArray(query.error) ? query.error[0] : query.error;
 
   const actor = await getPageActor();
   if (!actor) {
@@ -59,6 +72,8 @@ export default async function ReceiptPage({
   }
 
   const { order, courseTitle } = outcome.view;
+  const refundable = order.state === 'paid' || order.state === 'fulfilled' || order.state === 'refunded';
+  const refund = refundable ? await getRefundEligibility(actor.id, order.reference) : null;
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
@@ -105,6 +120,16 @@ export default async function ReceiptPage({
         <p className="mt-4 text-xs text-ink-muted">
           The payment method and the paid time appear here once the provider confirms the payment.
         </p>
+      )}
+
+      {refundable && (
+        <RefundBlock
+          reference={order.reference}
+          eligibility={refund && refund.ok ? refund.value : null}
+          unavailable={refund !== null && !refund.ok}
+          ok={ok}
+          error={error}
+        />
       )}
 
       <p className="mt-6 text-sm text-ink-secondary">

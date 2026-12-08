@@ -4896,3 +4896,32 @@ instructor profiles and zero probe rows.
   (still **52 migrations**, latest `20261206090004`).
 - Notes: slices F–G remain — the receipt's refund block and request form, the order detail's refund
   panel, and the closure. **P11-7 and P11-8 stay `DEFERRED-R3`.**
+
+### 2026-12-08 — P11-6 slice F: the receipt's refund block and the order detail's refund panel
+- Commit: (this commit)
+- Change: `components/learning/refund-block.tsx` is the receipt's refund section: the policy's
+  answer from `payments.refund_eligibility` (the full amount, the window and its last day, the
+  progress limit and the learner's own percent), the refund's state, decision reason, processed
+  instant and provider reference when a row exists, and — only where the read answers `eligible` —
+  a request form whose single field is the reason, because the amount is the order's own
+  (SN-BR-602, D2). `app/(learner)/dashboard/purchases/[reference]/actions.ts` posts that form
+  through the same `requestRefund` use case SN-API-036's route calls, revalidates the receipt, the
+  purchases list and the admin order, and returns to the receipt with the outcome; the receipt page
+  reads the block's facts and its `ok`/`error` notice. `components/admin/refund-panel.tsx` is the
+  order detail's refund panel: the request with the learner's own reason and requester, the
+  policy's answer and the learner's progress, and the three console writes — approve, reject with a
+  reason, record the provider's reference, and record a failed attempt — as server actions over the
+  module's use cases (D12), with the page's notice. The page renders the panel only for finance,
+  admin and super_admin (`canFinanceRefunds`), the roles `payments.refund_eligibility` admits. The
+  request's reason comes from `payments.finance_refunds` because the eligibility read carries the
+  state and the decision but not the requester's words; when the queue window does not hold the row
+  the panel renders from the eligibility read alone.
+- Verified: `npx tsc --noEmit` **0**; `npm run lint` **0** (0 errors, the seven existing warnings);
+  `npx vitest run` **679/679 in 41 files**; `npm run build` **0** with
+  `/dashboard/purchases/[reference]` and `/admin/orders/[reference]` in the route table. **No
+  browser exists in this shell**, so neither surface was rendered, clicked or observed, and no
+  refusal was exercised against the hosted database.
+- Notes: no migration was written, nothing is applied to the hosted database (still **52**, latest
+  `20261206090004`), and nothing was deployed. Slice G, the closure, remains: the plan to v1.0
+  `Delivered`, the roadmap row `DONE`, the resume state and this log. **P11-7 and P11-8 stay
+  `DEFERRED-R3`.**

@@ -1,10 +1,12 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { canAccess } from '@/lib/admin/guard';
+import { AdminRefundPanel } from '@/components/admin/refund-panel';
+import { canAccess, canFinanceRefunds } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { formatMoney } from '@/lib/money';
 import { getAnyOrderView } from '@/modules/orders';
 import { getOrderTimeline } from '@/modules/payments';
+import { getRefundEligibility, listFinanceRefunds } from '@/modules/refunds';
 
 /**
  * `/admin/orders/{reference}` (SN-FS-ADM-F41, P11-2 slice D): one order, its provider event timeline
@@ -12,8 +14,13 @@ import { getOrderTimeline } from '@/modules/payments';
  *
  * All three reads are staff-guarded SQL functions rather than table reads, because the tables are closed
  * to every browser role. Nothing here writes: the events and the entries are append-only.
+ *
+ * The refund panel (SN-REF-001 §4.8) is finance's: a course manager reads orders but never moves a
+ * refund, and `payments.refund_eligibility` refuses every role but finance, admin and super_admin.
  */
 export const dynamic = 'force-dynamic';
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 function stamp(instant: string): string {
   return new Intl.DateTimeFormat('en-GB', {
@@ -27,10 +34,14 @@ function stamp(instant: string): string {
 
 export default async function AdminOrderPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ reference: string }>;
+  searchParams: SearchParams;
 }) {
-  const { reference } = await params;
+  const [{ reference }, query] = await Promise.all([params, searchParams]);
+  const ok = Array.isArray(query.ok) ? query.ok[0] : query.ok;
+  const error = Array.isArray(query.error) ? query.error[0] : query.error;
 
   const actor = await getPageActor();
   if (!actor) redirect(`/login?next=/admin/orders/${reference}`);
@@ -44,6 +55,23 @@ export default async function AdminOrderPage({
 
   const { order, courseTitle } = outcome.view;
   const timeline = await getOrderTimeline(actor.id, reference);
+
+  // Finance's refund read beside the order it belongs to. The eligibility read carries the policy,
+  // the state and the decision; the queue is the only guarded read that carries the learner's own
+  // reason, so the row is matched by order id and the panel still renders from the first read when
+  // the queue window does not hold it.
+  const finance = canFinanceRefunds(actor);
+  const [eligibility, queue] = finance
+    ? await Promise.all([
+        getRefundEligibility(actor.id, reference),
+        listFinanceRefunds(actor.id, { state: null, limit: 200 }),
+      ])
+    : [null, null];
+  const refundEligibility = eligibility && eligibility.ok ? eligibility.value : null;
+  const refunds = queue && queue.ok ? queue.value : [];
+  const refundRequest = refundEligibility
+    ? (refunds.find((row) => row.orderId === refundEligibility.orderId) ?? null)
+    : null;
 
   return (
     <>
@@ -79,6 +107,17 @@ export default async function AdminOrderPage({
           <dd>{order.paidAt ? stamp(order.paidAt) : '—'}</dd>
         </div>
       </dl>
+
+      {finance && (
+        <AdminRefundPanel
+          reference={order.reference}
+          eligibility={refundEligibility}
+          request={refundRequest}
+          unavailable={eligibility !== null && !eligibility.ok}
+          ok={ok}
+          error={error ?? (eligibility && !eligibility.ok ? eligibility.message : undefined)}
+        />
+      )}
 
       <h2 className="mt-8 text-lg font-semibold tracking-tight">Provider events</h2>
       <p className="mt-1 text-sm text-ink-secondary">
