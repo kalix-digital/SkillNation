@@ -5075,3 +5075,22 @@ instructor profiles and zero probe rows.
 - Notes: the route is a contract SN-API-001 §3.9 names, unlike P11-5's and P11-6's console writes, so no id was
   invented. It was not called against a running server — no request was made and no response observed — and the
   hosted database is untouched (still **55**). `/admin/ledger` is slice E.
+
+### 2026-12-08 — P11-7 slice E: the ledger report screen
+- Commit: (this commit)
+- Change: `/admin/ledger` is SN-UIS-001 §8's financial screen. `components/admin/ledger.tsx` shows the period
+  selector (this month in UTC by default, any range the selector sends), a totals table per currency — provider
+  paid and refunded, ledger sales, commission, instructor share, reversals, payouts and their debits, adjustments
+  and the variance — with the variance coloured by whether it is zero, a verdict strip that says whether the
+  period reconciles, the variance detail with each reference's kind, expected, found and difference figures, the
+  snapshots the job recorded, and an empty period that says nothing settled rather than showing zeros.
+  `app/admin/ledger/page.tsx` guards the finance pair, defaults the period, and reads through `getLedgerSummary` —
+  the same use case SN-API-109 serves — so the screen and the API cannot drift. The console sidebar gains
+  **Ledger** with its own icon.
+- Verified: `npx tsc --noEmit` 0; `npm run lint` 0 (0 errors, the seven pre-existing warnings); `npm run build` 0
+  with `/admin/ledger` and `/api/v1/admin/ledger/summary` in the route table. The SQL and unit evidence is
+  unchanged from slices C–D (`verify_local.py` exit 0 over 56 migrations and twenty-one suites; `vitest` 698/698
+  in 43 files).
+- Notes: **no surface was opened in a browser** — this shell has none — so the screen is not claimed to render as
+  intended; what is proven is that it compiles, typechecks, lints and enters the route table. Nothing is applied
+  to the hosted database (still **55**, latest `20261206120000`). Slice F closes the step.
