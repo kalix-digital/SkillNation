@@ -5307,3 +5307,35 @@ instructor profiles and zero probe rows.
   *running*, trained finance or §3.6's missing backup — each is named beside the signature rather than
   conditioned into it. No browser exists in this shell, so no surface is claimed as observed, and
   **P11-8 is the last build row in R3: P11-1…P11-8 are all `DONE`.**
+
+### 2026-12-08 — R4 opens: P12-1's referral plan, and R4's step rows
+- Commit: (this commit, pushed to main)
+- Change: `SN-DOC-SUITE/09-IMPLEMENTATION-ROADMAP/P12-1-REFERRALS-PLAN.md` is new (SN-RFL-001 v0.1,
+  `IN PROGRESS`): the referral engine mapped from SN-FS-REF-001 (SN-MOD-008) F01–F14, §6's eight
+  conditions, SN-BR-501…510, §9's ten fraud controls, §10's five notices and §11's five endpoints onto
+  a plan — the five SN-DBD-001 §9 tables in a forced-RLS `referral` schema read only through guarded
+  functions, a lazily issued 8-character code, a public click stored with HMAC-hashed identifiers, a
+  registration claim that never fails the registration, qualification on the verification transition
+  **and** on a daily job, a threshold-derived permanent unlock, preview access proven against the
+  existing lesson policy, fraud signals as observations only, the five admin controls with reasons and
+  audit, four notice templates, three guarded reads, `modules/referrals` with SN-API-070…073 and
+  SN-API-114, and the two UI-SPEC §5.3 surfaces. The plan also **defines R4's step rows**, which the
+  phase never had (P12-1…P12-7), and **corrects the phase's authority citation** — referrals are
+  SN-MOD-008, not the SN-MOD-011…014 the blurb named. The roadmap's P12 section carries the seven rows,
+  its phase row reads `IN PROGRESS`, and the resume state leads with P12-1.
+- Verified: nothing — documentation only. No code, schema, migration, test, route or surface changed, so
+  no check was re-run; the last verified results stand (`verify_local.py` exit 0 over 58 migrations and
+  twenty-two suites plus the concurrency harness's 20 cases, `tsc` 0, lint 0 with the seven existing
+  warnings, `vitest` 698/698 in 43 files, `npm run build` 0 — all P11-7/P11-8's).
+- Notes: **ten gaps recorded rather than assumed** (§3): no `referral` schema at all, nothing attributes
+  a registration, nothing evaluates qualification, `free_referral` has no authoring path or requirement
+  card (`enrolment.enrol_free` already refuses it and the lesson policy already honours `is_preview`, so
+  the database is right and the authoring and surface are what is missing), `feature_referrals` is
+  unread, there is no hash secret for click identifiers, no fraud computation or review surface, the
+  four notice templates are absent, and settings are read only through `orders.*`. **Six questions go
+  to the Product Owner** (§8): the hash secret and its `503`, whether a course-less referral counts
+  toward a threshold, whether `/admin/referrals` is built despite the UI spec's page list, whether the
+  optional conditons stay off at launch, the default threshold and override bounds, and whether a
+  suspended referrer keeps an unlock already granted. None blocks slices B–F. **R4's predecessor is not
+  accepted** — the financial gate is signed but `feature_payments` is `false`, no live charge exists and
+  no R3 acceptance walkthrough has been run — and no browser, `JOBS_SECRET` or email send exists here.
