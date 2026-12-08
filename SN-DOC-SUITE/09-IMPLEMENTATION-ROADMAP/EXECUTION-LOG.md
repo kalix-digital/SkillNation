@@ -5152,3 +5152,40 @@ instructor profiles and zero probe rows.
   here, `/admin/ledger` has never been opened in a browser, and the variance is still reconciled against our own record of
   the provider's confirmations rather than a provider statement (D2). **P11-8 stays `DEFERRED-R3`**, the only build row
   left in R3.
+
+### 2026-12-08 — P11-8 opened with its plan: the financial hardening evidence and the Finance Controller's sign-off
+- Commit: (this commit)
+- Change: [SN-FIN-001](P11-8-FINANCIAL-HARDENING-PLAN.md) v0.1 opens the last build row in R3, at the Product Owner's
+  instruction. The step's done-when is SN-QG-001 §3.3's financial gate signed by the Finance Controller, so the plan's
+  subject is evidence rather than behaviour: it maps each of the seven §3.3 rows to what the repository already proves
+  and names where that is thinner than the row's wording. **Four gaps are recorded rather than assumed:** G1
+  concurrency is never actually exercised — `orders.sql`'s "concurrent second delivery … writes nothing twice" is a
+  second call in the same session, which proves the idempotency key and the state check but not the row lock, so
+  "replay and concurrency" is half evidenced; G2 the commission is proven at one exact-division point (2500 bps of
+  100000) and no case covers 0 bps, 10000 bps, a one-minor-unit gross, either rounding direction or a large amount;
+  G3 tamper evidence is scattered across `ledger_core.sql`, `ledger_balances.sql` and `rls_smoke.sql` and never run as
+  the table owner the jobs use, and insert-of-a-forged-entry sits outside what append-only can stop — which the plan
+  records as the design's limit instead of "fixing" it with a trigger that cannot know better; G4 the audit trail is
+  asserted per act and never as §14's contract in one place. Two paperwork gaps follow: §3.3 has no per-row R3
+  assessment (SN-QG-001's only assessment is §3.8 for R1), and §8's Financial row is unsigned with no evidence sheet
+  behind it. One production gap no repository change can close: §4's R3+ low-value live transaction, because
+  `feature_payments` is `false` and no charge has ever been taken.
+- Slices: **A** (this document) the plan, the roadmap row `IN PROGRESS` and the resume state; **B**
+  `supabase/tests/financial_hardening.sql` as the twenty-second suite (the eight-point boundary matrix through
+  `payments.fulfil_order`, the tamper matrix as owner and as browser roles, the audit contract, and one dataset that
+  re-derives F4/F5/F6 together); **C** `supabase/tests/concurrent_fulfilment.py`, a three-connection harness whose
+  deterministic blocker-released race proves one ledger set for fulfilment, the reservation and the refund; **D**
+  SN-FHE-001, the evidence sheet with one row per §3.3 line and its unproven half, plus SN-QG-001 **§3.9**, the R3
+  financial assessment in §3.8's vocabulary; **E** the signature in §8 and §9 with the Finance Controller's name, role,
+  date and any condition — recorded, never written by an agent (D8). Each slice is its own commit, pushed before the
+  next begins; no hosted migration is planned (D10), and a defect a suite finds is fixed in the slice that found it
+  (D1) and named.
+- Verified: nothing — documentation only. No code, schema, migration, test, route or surface changed, so no check was
+  re-run; the last verified results stand (`verify_local.py` exit 0 over 56 migrations and twenty-one suites, `tsc` 0,
+  lint 0 with the seven existing warnings, `vitest` 698/698 in 43 files, `npm run build` 0).
+- Notes: four questions go to the Product Owner (§8) — who holds the Finance Controller role, whether the signature
+  covers repository evidence with §4 recorded `OPEN` beside it, whether the eight boundary points are the right set,
+  and whether a row that cannot be evidenced stops the step or tolerates a conditional signature. None of them changes
+  slices B–D; all four change what slice E records. **The gate is not signed and nothing is claimed as observed:** no
+  browser exists in this shell, no `JOBS_SECRET` exists, and no live charge has been taken, so F1–F6 will be signed
+  against the repository and a local database rather than against money that moved.
