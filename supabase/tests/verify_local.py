@@ -100,5 +100,20 @@ for rel in files:
         break
     print(f"ok   {rel}")
 
+# The concurrency harness needs more than one connection, so it cannot be a suite: it runs after every
+# suite, against the same database, and a failure fails the run (P11-8 slice C).
+if not failures:
+    harness = subprocess.run(
+        [sys.executable, "supabase/tests/concurrent_fulfilment.py", uri, PSQL],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    print(harness.stdout, end="")
+    if harness.returncode != 0:
+        failures.append(("supabase/tests/concurrent_fulfilment.py", harness.stderr[-1200:] or harness.stdout[-1200:]))
+        print("FAIL supabase/tests/concurrent_fulfilment.py")
+        print((harness.stderr or harness.stdout)[-1200:])
+
 server.cleanup()
 sys.exit(1 if failures else 0)

@@ -5227,3 +5227,31 @@ instructor profiles and zero probe rows.
   D the evidence sheet SN-FHE-001 with SN-QG-001 §3.9, E the Finance Controller's signature. **The gate
   is still unsigned**, no browser was opened, and no live charge exists, so F1–F6 remain repository
   evidence rather than money that moved.
+
+### 2026-12-08 — P11-8 slice C: the three-connection concurrency harness
+- Commit: (this commit, pushed to main)
+- Change: `supabase/tests/concurrent_fulfilment.py` is the harness SN-FIN-001 §4.4 and D3 called for,
+  because `verify_local.py` drives every suite through one `psql` and a second sequential call is a
+  replay, not a race. It opens four interactive `psql` sessions (`stdbuf` line-buffers the output so a
+  reader cannot deadlock), builds its own fixtures — two learners, one instructor with a verified bank
+  account and a 1000000 opening balance, two orders with their deliveries, one approved refund — and
+  makes each race deterministic: a blocker takes the row lock in an open transaction, two callers issue
+  the act in their own transactions, the harness waits until `pg_stat_activity` shows both blocked on
+  `Lock`, then commits the blocker and reads the database back. Three acts are raced: fulfilment (two
+  deliveries of one order: one earning, two entries, one purchase entitlement, one `order.fulfilled`
+  audit row, one caller answering `fulfilled` and one `settled`, neither erroring); the reservation (two
+  simultaneous `request_withdrawal` calls: exactly one request is refused `insufficient_balance`, one
+  row exists, the reservation is 800000 of 1000000 and available money never goes negative); and the
+  refund (two `process_refund` calls on one approved row: both answer `processed`, two reversal debits
+  and not four, one `refund.processed` audit row, the order `refunded`).
+  `verify_local.py` runs it after the suites and fails the run on any failed case.
+- Verified: `rm -rf /tmp/pgdata-fin && SN_PGDATA=/tmp/pgdata-fin python supabase/tests/verify_local.py`
+  **exit 0** over **58 migrations and twenty-two suites**, followed by the harness's own **20 cases all
+  `ok`** and its summary line (fulfilment one earning / two entries / one entitlement / one audit row;
+  reservation one row at 800000 of 1000000; refund two reversal debits). `tsc`, lint, vitest and build
+  were **not run** — no TypeScript changed.
+- Notes: what is claimed is one outcome and no more — the order in which the callers proceed is the
+  scheduler's and is not asserted, and nothing measures contention, latency or lock waits. A race that
+  ever produced two sets would fail the run and be fixed under D1, not retried. No migration, no hosted
+  change (still 57), no surface. Slice D is the evidence sheet SN-FHE-001 with SN-QG-001 §3.9, E the
+  Finance Controller's signature; **the gate is still unsigned**.
