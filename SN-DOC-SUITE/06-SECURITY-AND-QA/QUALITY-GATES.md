@@ -5,7 +5,7 @@
 | Document ID | SN-QG-001 |
 | Title | Quality Gates |
 | Version | 1.24 |
-| Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows; the 500-concurrency target in §3.4 was approved on 23 November 2026 (SN-DEC-018). Measured 3 December 2026: §3.2's client-bundle inspection is `PASS`, the migration rehearsal is `CONDITIONAL`, and **the hosted project has no recorded backup at all** — that row is a blocker |
+| Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows; the 500-concurrency target in §3.4 was approved on 23 November 2026 (SN-DEC-018). Measured 3 December 2026: §3.2's client-bundle inspection is `PASS`, the migration rehearsal is `CONDITIONAL`, and **the hosted project has no recorded backup at all** — that row is a blocker. **The R3 financial gate (§3.3) was signed on 8 December 2026 — see §3.9.** |
 | Owner | QA Lead / Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 3 December 2026 |
@@ -616,20 +616,19 @@ the result does not prove. The wording of §3.3 above is unchanged (SN-FIN-001 D
 | §3.3 Financial | Reconciliation report produces zero variance on a controlled dataset | **PASS** | SN-FHE-001 §3 F4: `reconciliation.sql`'s clean day zero with each planted fault moving the variance by its own amount, plus `financial_hardening.sql` applying the same formula to its own dataset. **Gap named:** no provider statement is read, so a fee or an unseen transaction stays invisible (P11-7 D2) |
 | §3.3 Financial | Withdrawal reservation prevents double spend | **PASS** | SN-FHE-001 §3 F5: `withdrawal_reservation.sql`, plus the harness's two simultaneous requests against one 1 000 000 balance — one row, 800000 reserved, the second refused `insufficient_balance`, available never negative |
 | §3.3 Financial | Refund reversal corrects balances | **PASS** | SN-FHE-001 §3 F6: `refund_reversal.sql`, the harness's double `process_refund` (two debits, not four), and a ten-million refund re-derived in the hardening suite. **Gap named:** §9.2's clearing line is not written (P11-6 D3) and no provider refund or chargeback exists |
-| §3.3 Financial | Finance Controller sign-off recorded | **OPEN** | The evidence this row signs is complete (F1–F6 above, SN-FHE-001). The signature itself is SN-FIN-001 slice E and is recorded in §8–§9; until it is, the row is `OPEN` and P11-8 stays `IN PROGRESS` |
+| §3.3 Financial | Finance Controller sign-off recorded | **PASS** | Recorded in §8–§9: **Isiaq Mudathir Bolakale, Finance Controller in the Product Owner capacity, Kalix Digital Solution, 8 December 2026** — the Product Owner's answers to SN-FIN-001 Q1–Q4 on the same day, each the plan's recommendation. The signature covers F1–F6 on the evidence in SN-FHE-001 and names what it does not cover |
 | §3.2 Security | Webhook tamper/replay tests green (R3 onward) | **CONDITIONAL** | SN-FHE-001 §4: signature verification and the payload-hash replay defence are `PASS` (`tests/unit/lib/paystack.test.ts`, 698/698; `orders.sql`). **The live half is `OPEN`** — no Paystack key, no registered endpoint and no signed delivery, and Paystack sends no signed timestamp (P11-2 D6) |
 | §4 Production | One sandbox-free real low-value transaction verified end to end | **OPEN** | No charge has ever been taken (`feature_payments` is `false`, onboarding unfinished). No repository change can produce it; it is outside the signed scope so the signature cannot imply money moved (SN-FIN-001 D7) |
 | §5.1 Payments | The four prerequisites to enable payments | **OPEN — one of four closed** | This gate (once signed) and the documented refund procedure are available; the reconciliation job *running* and trained finance are not evidenced here. §5.1's list is unchanged |
 | §3.6 Data and operations | Backup verified within the last 24 hours | **FAIL — risk named** | Recorded in §3.8 and unchanged: the hosted project has no completed backup and PITR is not purchased. A signed financial gate beside an unrestorable database is a risk the signature must name, not a condition this step can meet |
 
-**Assessment: the financial behaviour passes; the gate is not yet signed.** Six of §3.3's seven rows are `PASS` on
+**Assessment: the financial gate is signed — all seven §3.3 rows are `PASS`.** Signed by the Finance Controller on 8 December 2026 on the evidence in SN-FHE-001; six of the seven rows are `PASS` on
 reproducible repository evidence produced from an empty cluster on 8 December 2026 — 58 migrations, twenty-two SQL
 suites and the three-connection concurrency harness, 20 of 20 cases — and two of them were only reached because that
 evidence found real defects (a zero commission could not be written, and a reconciliation snapshot could be edited by
 the owner); both were fixed in the slice that found them rather than described. What stays `OPEN` is what the
-repository cannot produce: the Finance Controller's signature (F7), a validly signed live delivery, the §4 low-value
-transaction, the reconciliation job *running* and trained finance. §3.6's missing backup is recorded beside them as a
-risk the signature names. **This assessment does not enable payments** — §5.1 has four prerequisites and this closes
+repository cannot produce: a validly signed live delivery, the §4 low-value transaction, the reconciliation job
+*running* and trained finance — every one named beside the signature rather than conditioned into it. §3.6's missing backup is recorded beside them as a risk the signature names. **This assessment does not enable payments** — §5.1 has four prerequisites and this closes
 at most two.
 
 ---
@@ -698,13 +697,13 @@ restricted to owner.
 
 ## 8. SIGN-OFF TABLE (PER RELEASE)
 
-Sign-offs are per release. R1's assessment is in §3.8; every row below is unsigned, so no R1 gate is signed off.
+Sign-offs are per release. R1's assessment is in §3.8 and its rows are unsigned, so no R1 gate is signed off. R3's financial assessment is §3.9, and the **Financial** row below records its signature.
 
 | Gate area | Evidence | Signed by | Date |
 |---|---|---|---|
 | Functional | Test summary | QA Lead | |
 | Security | Matrix results | Technical Lead | |
-| Financial | Reconciliation and ledger tests | Finance Controller | |
+| Financial | Reconciliation and ledger tests (SN-FHE-001; §3.3 F1–F6) | Isiaq Mudathir Bolakale — Finance Controller, Product Owner capacity, Kalix Digital Solution | 2026-12-08 |
 | Performance | Load test report | QA Lead | |
 | Accessibility | Scan and manual pass | QA Lead | |
 | Operations | Runbook and rollback plan | Technical Lead | |
@@ -720,3 +719,4 @@ Sign-offs are per release. R1's assessment is in §3.8; every row below is unsig
 | | QA Lead | | |
 | | Technical Lead | | |
 | Isiaq Mudathir Bolakale | Product Owner, Kalix Digital Solution | Approved the documentation suite and the R1 recommendation in writing | 2026-11-20 |
+| Isiaq Mudathir Bolakale | Finance Controller (Product Owner capacity, Kalix Digital Solution) | Signed SN-QG-001 §3.3 F1–F6 on the repository evidence in SN-FHE-001. Does not cover §4's live low-value transaction, the provider's statement or its fee, or §5.1's remaining prerequisites — those stay `OPEN` beside it | 2026-12-08 |

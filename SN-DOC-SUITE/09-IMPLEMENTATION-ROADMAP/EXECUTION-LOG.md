@@ -5276,3 +5276,34 @@ instructor profiles and zero probe rows.
   a human act and this slice does not write one (D8). §3.2 is `CONDITIONAL`, §4 and §5.1's other
   prerequisites are `OPEN`, and §3.6's missing backup is `FAIL` with the risk named beside the gate.
   No hosted change (still 57) and no surface. Slice E is the signature in §8–§9.
+
+### 2026-12-08 — P11-8 slice E: the Product Owner's answers, the Finance Controller's signature, and both migrations hosted
+- Commit: (this commit, pushed to main)
+- Change: **The Product Owner answered all four §8 questions on 8 December 2026, each the plan's
+  recommendation:** Q1 the Product Owner signs as Finance Controller and the record says so; Q2 the
+  signature covers the repository evidence (F1–F6) now, with §4's live transaction recorded `OPEN`
+  beside it; Q3 the eight boundary points stand; Q4 no row is signed conditionally — an unevidenced row
+  stays `OPEN`. **The signature is recorded, not performed by an agent (D8):** SN-QG-001 §8's Financial
+  row and §9 now carry **Isiaq Mudathir Bolakale — Finance Controller, Product Owner capacity, Kalix
+  Digital Solution — 8 December 2026**, covering §3.3 F1–F6 on the evidence in SN-FHE-001 and naming
+  what it does not cover. SN-QG-001 §3.9 moves F7 to `PASS`, so all seven §3.3 rows read `PASS`, with
+  §3.2 `CONDITIONAL`, §4 and §5.1's other prerequisites `OPEN` and §3.6's backup `FAIL` beside the
+  signature. SN-FIN-001 is v1.0 `Delivered` with its §8 answers and §10's slice record; the roadmap row
+  is `DONE`; the resume state carries the position.
+- Hosted: at the Product Owner's instruction, this step's **two defect migrations were applied to the
+  hosted database** through the Management API (`artifacts/apply-p118-migrations.mjs`, gitignored):
+  ledger **57 → 59**, latest `20261208120100`. The read-back confirms `payments.fulfil_order` is
+  `SECURITY DEFINER` with `search_path` pinned, carries the zero-commission guard and is executable by
+  neither browser role; `trg_reconciliation_snapshots_append_only` exists on
+  `ledger.reconciliation_snapshots`; and the project still holds **0 entries, 0 earnings, 0
+  provider-confirmed orders and 0 snapshots** — `feature_payments` is `false` and no money has moved.
+- Verified: no code, SQL, test or migration changed in this slice, so no check was re-run; the last
+  results stand — `verify_local.py` exit 0 over 58 migrations and twenty-two suites plus the harness's
+  20 cases (8 December 2026), and P11-7's `tsc` 0, lint 0 (seven existing warnings), vitest 698/698 in
+  43 files and build 0, unchanged because this step touches no TypeScript. The hosted read-back above
+  is the only command run for it.
+- Notes: **the gate is signed on repository evidence and the signature says so.** It does not cover
+  §4's live low-value transaction, the provider's statement or its fee, the reconciliation job
+  *running*, trained finance or §3.6's missing backup — each is named beside the signature rather than
+  conditioned into it. No browser exists in this shell, so no surface is claimed as observed, and
+  **P11-8 is the last build row in R3: P11-1…P11-8 are all `DONE`.**
