@@ -5094,3 +5094,22 @@ instructor profiles and zero probe rows.
 - Notes: **no surface was opened in a browser** — this shell has none — so the screen is not claimed to render as
   intended; what is proven is that it compiles, typechecks, lints and enters the route table. Nothing is applied
   to the hosted database (still **55**, latest `20261206120000`). Slice F closes the step.
+
+### 2026-12-08 — P11-7 slice F: the closure, and reconciliation delivered
+- Commit: (this commit)
+- Change: [SN-REC-001](../09-IMPLEMENTATION-ROADMAP/P11-7-RECONCILIATION-PLAN.md) is v1.0 `Delivered` with §10's six-row slice
+  record (`9408716` the plan, `59f7e98` the snapshot table and its reads, `16450f9` the alert and the job, `8ec8c8f` the module
+  and SN-API-109, `974b856` the screen, this closure), the roadmap's P11-7 row is `DONE` with the evidence, and the resume state
+  carries the position, the last code commit and a `LAST VERIFIED` row. The step's done-when — **zero variance on a controlled
+  dataset** — is proven by `supabase/tests/reconciliation.sql`, the twenty-first suite.
+- Verified: documentation only, so no command was run and none was needed; the last verified results stand as slice E's `tsc` 0,
+  lint 0 (the seven existing warnings) and `npm run build` 0 with `/admin/ledger` and `/api/v1/admin/ledger/summary` in the route
+  table, over slice D's `vitest` **698/698 in 43 files** and slices B–C's SQL, `verify_local.py` exit 0 over **56 migrations and
+  twenty-one suites**.
+- Notes: **not verified, and said so in the plan and the roadmap** — no screen was opened in a browser (this shell has none), the
+  daily workflow never ran (no `JOBS_SECRET` here), and the report is not reconciled against the provider's own settlement
+  statement, because nothing reads one (§4.2, D2). The **four Product Owner questions in §8 are unanswered**, so the step rests on
+  the plan's own recommendations (daily snapshots, our own record against the ledger, the finance pair as readers, and a report
+  that never repairs); a different answer is a recorded correction rather than a rebuilt slice. **Nothing is applied to the hosted
+  database** — still **55**, latest `20261206120000` — and the two new migrations wait for the Product Owner's instruction.
+  **P11-8 stays `DEFERRED-R3`**; with P11-7 delivered, P11-8 is the only build row left in R3.
