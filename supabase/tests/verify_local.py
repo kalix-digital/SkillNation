@@ -77,6 +77,9 @@ files.append("supabase/tests/refund_decisions.sql")
 # The reversal suite builds its own complete sale for two instructors and processes both refunds, so
 # it runs last; it adds nothing an earlier suite reads and leaves no refund open.
 files.append("supabase/tests/refund_reversal.sql")
+# The reconciliation suite reads periods in March 2025 that no earlier suite writes to, so every figure
+# it asserts is its own; it runs last and writes only snapshots and its own fixtures.
+files.append("supabase/tests/reconciliation.sql")
 
 failures = []
 for rel in files:

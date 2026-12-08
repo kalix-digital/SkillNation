@@ -4998,3 +4998,34 @@ instructor profiles and zero probe rows.
   Four questions for the Product Owner are recorded in §8, each with the plan's recommendation, and none blocks the
   build. Nothing is applied to the hosted database — the ledger stays at **55**, latest `20261206120000` — and no
   screen is claimed as observed, because this shell has no browser.
+
+### 2026-12-08 — P11-7 slice B: the reconciliation snapshot, its totals and its variance detail
+- Commit: (this commit)
+- Change: `20261208100000_reconciliation_snapshots.sql` adds the financial report P11-7 is named for.
+  `ledger.reconciliation_snapshots` holds one row per day and currency (the unique key is the replay guard),
+  closed to every browser role. The arithmetic lives once, in the internal
+  `ledger.reconciliation_totals(date, date, char(3))` — provider paid, provider refunded, the ledger's sale
+  credits, its commission and earning split, its reversal debits, the paid withdrawals, their payout debits,
+  any adjustment, and the variance `(provider paid − provider refunded) − (ledger sale − ledger reversal)`.
+  `ledger.reconciliation_findings` is the detail: one row per failing reference (a sale whose credits do not
+  sum to the order, a processed refund with no reversal debits, a paid withdrawal with no payout debit, a
+  payout debit with no paid withdrawal, an order entry naming no order), each with its expected and actual
+  figure. Three reads are guarded to `finance` and `super_admin` — `ledger.finance_summary`,
+  `ledger.reconciliation_detail` and `ledger.reconciliation_history` — and `ledger.run_reconciliation(date,
+  char(3))` writes the day's snapshot as the system, with no browser grant at all.
+- Verified: `SN_PGDATA=/tmp/pgdata-rec /tmp/pgvenv/bin/python supabase/tests/verify_local.py` → **exit 0 over
+  56 migrations and twenty-one suites** (the new one is `supabase/tests/reconciliation.sql`). It builds a
+  controlled week of March 2025 — no earlier suite writes `now()`-relative rows into it — and proves: the
+  complete sale, its refund and its payout reconcile to **zero variance with no reference** (§15 criterion 6);
+  a missing earning credit raises the variance by exactly its own amount and names the order; a processed
+  refund with no reversal debits makes it negative by the refund and names the refund; a paid withdrawal with
+  no payout debit is named while the order-flow variance stays zero; an order entry naming no order is named;
+  one snapshot per day and currency, and a replay returns the first row and writes no second; the four `22023`
+  refusals (reversed or over-365-day period, malformed currency, future day) write nothing; `finance` reads and
+  a learner, a course manager and `anon` are refused `42501`; the table and the job function are closed to
+  every browser role; and the report writes no correcting entry, with `gross = commission + net` still holding.
+- Notes: two suite bugs were found and fixed by the harness itself — the S11 assertions read `ledger.entries`
+  under `authenticated` (the table is closed to it, so the reads moved to the owner), and the closing assertion
+  counted every processed refund in the database instead of this suite's two. **Nothing is applied to the hosted
+  database** (still **55**, latest `20261206120000`), and no surface exists yet: the alert, the job route and the
+  workflow are slice C, the module and SN-API-109 slice D, `/admin/ledger` slice E.
