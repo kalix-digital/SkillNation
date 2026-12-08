@@ -4972,3 +4972,29 @@ instructor profiles and zero probe rows.
   catching up with P11-6's code, exactly as P11-3's, P11-4's, P11-5's and P11-1's migrations did
   when their steps closed. The two refund surfaces remain unrendered (no browser in this shell), no
   refund has been processed against a live provider, and **P11-7 and P11-8 stay `DEFERRED-R3`**.
+
+### 2026-12-08 — P11-7 slice A: the reconciliation and finance reporting plan
+- Commit: (this commit)
+- Change: [SN-REC-001](../09-IMPLEMENTATION-ROADMAP/P11-7-RECONCILIATION-PLAN.md) v0.1 opens P11-7 at the Product
+  Owner's instruction, and the roadmap's P11-7 row moves to `IN PROGRESS` with the P11 phase row and the resume
+  state carrying the position. The plan maps SN-FS-PAY-001 §5 F27, §13 and §15 criterion 6, SN-FS-ADM-F44 and §6's
+  "Email + in-app to finance" alert, SN-API-109 and SN-UIS-001's `/admin/ledger` onto five slices: a
+  `ledger.reconciliation_snapshots` row per day and currency, three guarded finance reads (the period summary, the
+  variance detail and the stored snapshots), the system-only `ledger.run_reconciliation(date, char(3))` behind a
+  `JOBS_SECRET` route and a daily GitHub Actions workflow, a `reconciliation_variance@1` template with one notice and
+  one email delivery per finance account, `GET /api/v1/admin/ledger/summary` and the console screen with its period
+  selector and variance table.
+- Verified: documentation only — nothing to build or run. No code, migration, route, test or surface changed, so no
+  command was executed and the last verified results stand as P11-6 slice F's (`tsc` 0, lint 0 with the seven existing
+  warnings, `vitest` 679/679 in 41 files, `npm run build` 0) and slice D's SQL (`verify_local.py` exit 0 over 55
+  migrations and twenty suites).
+- Notes: **six gaps recorded in §3** rather than hidden — there is no snapshot table (SN-DBD-001 defines none, and
+  `analytics.daily_metrics` was never built), there is no provider settlement statement to reconcile against (no
+  `payments.payments`, no statement client, Paystack onboarding unfinished, so D2 reconciles the provider's own
+  confirmed orders and finance's recorded refunds against the ledger and records the statement half as unsettled),
+  `/admin/ledger` and SN-API-109 exist only in the specification, and no alert template exists. The variance is
+  `(provider paid − provider refunded) − (ledger sale − ledger reversal)`, checked per order, per payout and per
+  period, with the detail naming the failing references; a variance is reported and alerted, **never repaired** (D7).
+  Four questions for the Product Owner are recorded in §8, each with the plan's recommendation, and none blocks the
+  build. Nothing is applied to the hosted database — the ledger stays at **55**, latest `20261206120000` — and no
+  screen is claimed as observed, because this shell has no browser.
