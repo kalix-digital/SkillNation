@@ -5,7 +5,7 @@
 | Document ID | SN-FIN-001 |
 | Title | P11-8 Financial Hardening: Replay, Tamper and Finance Sign-off — Implementation Plan |
 | Version | 0.1 |
-| Status | **`IN PROGRESS` — plan only, 8 December 2026.** Slice A (this document) is the plan; slices B–E follow, each its own commit. |
+| Status | **`IN PROGRESS` — slices A and B delivered, 8 December 2026.** Slice C is the concurrency harness, D the evidence sheet and §3.9, E the signature. |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 8 December 2026 |
@@ -299,7 +299,7 @@ No answer changes slices B–D; they change only what slice E records.
 | Slice | Commit | What it left behind |
 |---|---|---|
 | A | this commit | This plan (SN-FIN-001 v0.1), the roadmap's P11-8 row `IN PROGRESS` and the resume state. **What it proves:** nothing — documentation only. |
-| B | | |
+| B | this commit | `supabase/tests/financial_hardening.sql` as the twenty-second suite (the eight-point boundary matrix through `payments.fulfil_order`, the tamper matrix as the owner and as the browser roles, the audit contract, the variance formula and one refund re-derived in the same dataset) and its registration in `verify_local.py`, plus the two fixes it found (D1): `20261208120000_fulfilment_zero_commission.sql` and `20261208120100_reconciliation_snapshot_guard.sql`. **What it proves:** `SN_PGDATA=/tmp/pgdata-fin python supabase/tests/verify_local.py` exit 0 over **58 migrations and twenty-two suites**; F1 at eight boundaries including 0 and 10000 bps, F2 as the owning role, and F4/F6 on this suite's own dataset. **Defects found and fixed here:** a commission that rounds to zero could not be written at all (0 bps or a one-minor-unit sale failed the fulfilment with `23514`), and a reconciliation snapshot could be rewritten or deleted by the owning role. |
 | C | | |
 | D | | |
 | E | | |

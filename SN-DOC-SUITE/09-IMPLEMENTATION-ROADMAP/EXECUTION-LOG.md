@@ -5189,3 +5189,41 @@ instructor profiles and zero probe rows.
   slices B–D; all four change what slice E records. **The gate is not signed and nothing is claimed as observed:** no
   browser exists in this shell, no `JOBS_SECRET` exists, and no live charge has been taken, so F1–F6 will be signed
   against the repository and a local database rather than against money that moved.
+
+### 2026-12-08 — P11-8 slice B: the boundary matrix, the tamper matrix and two defects it found
+- Commit: (this commit, pushed to main)
+- Change: `supabase/tests/financial_hardening.sql` is the twenty-second suite. Four parts:
+  **§4.2's boundary matrix** — eight real orders fulfilled through `payments.fulfil_order`
+  (2500 bps of 100000 as the control, 0 bps, 10000 bps, a one-minor-unit gross, 2 for the half-up
+  direction, 199 and 201 to pin both sides of the rounding, and 10 000 000 where a float would drift),
+  each asserting the split against `round(gross * rate / 10000)` evaluated independently in the test,
+  `commission + net = gross`, the entries' sum, and an entry only for a positive share; **§4.3's tamper
+  matrix** — entry rewrite and delete, an earning's split and an account's identity, a snapshot rewrite
+  and delete, and a forged entry inserted inside a rolled-back transaction (recorded as append-only's
+  limit, D5), all as the owning role, then the browser-role refusals; **§4.5's audit contract** — one
+  case set reading the `order.fulfilled`, `refund.processed`, `withdrawal.approved`, `withdrawal.paid`
+  and `reconciliation.variance` rows for their actor, instant, correlation id and before/after;
+  **F4/F6 on the suite's own dataset** — P11-7's variance formula applied to these orders and their one
+  refunded sale, and that refund re-derived from its two reversal debits.
+  `verify_local.py` registers it after `reconciliation.sql`.
+- Defects found by the suite, fixed in this slice (D1):
+  **`20261208120000_fulfilment_zero_commission.sql`** — a commission that rounds to zero could not be
+  written at all, because the fulfilment appended the commission credit unconditionally and
+  `ledger.entries.amount_minor` is `check (amount_minor > 0)`. A 0 bps rate or a one-minor-unit gross
+  raised `23514` inside the fulfilment instead of recording the sale. The fix writes an entry only when
+  it carries money, following the rule the earning credit already had; the body is the current
+  definition (the one carrying P11-2's receipt and sale notice), so nothing else was lost.
+  **`20261208120100_reconciliation_snapshot_guard.sql`** — `ledger.reconciliation_snapshots` was
+  writable and deletable by the owning role, so the record of what a run saw could be rewritten after
+  finance had read it; a raising trigger refuses both, as `ledger.entries` already does.
+- Verified: `rm -rf /tmp/pgdata-fin && SN_PGDATA=/tmp/pgdata-fin python supabase/tests/verify_local.py`
+  **exit 0** over **58 migrations and twenty-two suites**, every file `ok` with
+  `financial_hardening.sql` last. The first run of the suite failed at the receipt-notice assertion in
+  `orders.sql`, which is how the clobbered `fulfil_order` body was caught; the second failed on a count
+  in this suite's own F6 case, which was a mistake in the test, not the schema. `tsc`, lint, vitest and
+  build were **not run** — no TypeScript changed.
+- Notes: **neither migration is applied to the hosted database** (still 57, latest `20261208110000`);
+  D10 holds until the Product Owner's instruction. Slice C is the three-connection concurrency harness,
+  D the evidence sheet SN-FHE-001 with SN-QG-001 §3.9, E the Finance Controller's signature. **The gate
+  is still unsigned**, no browser was opened, and no live charge exists, so F1–F6 remain repository
+  evidence rather than money that moved.
