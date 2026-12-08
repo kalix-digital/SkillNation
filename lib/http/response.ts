@@ -58,6 +58,8 @@ export type ApiErrorCode =
   | 'not_payable'
   | 'invalid_reference'
   | 'invalid_method'
+  // P11-7 D4: the reconciliation report's period rules.
+  | 'invalid_period'
   | 'bank_encryption_unavailable'
   // P11-6: a refund's refusals (SN-REF-001 §4.2/§4.6), each carrying §12's policy reason.
   | 'order_not_refundable'

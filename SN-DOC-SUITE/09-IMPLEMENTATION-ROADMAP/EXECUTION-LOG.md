@@ -5052,3 +5052,26 @@ instructor profiles and zero probe rows.
   is no `JOBS_SECRET` in this shell. The alert goes to the accounts that hold the role at run time, so adding a
   finance officer later needs no change here. Nothing is applied to the hosted database (still **55**, latest
   `20261206120000`) and no surface exists yet: the module and SN-API-109 are slice D, `/admin/ledger` slice E.
+
+### 2026-12-08 — P11-7 slice D: the reconciliation module and SN-API-109
+- Commit: (this commit)
+- Change: `modules/reconciliation` is the module behind the report — the domain declarations (one currency's
+  totals, the four reference kinds, a stored snapshot and the period window), the `ReconciliationRepository`
+  port, a Postgres adapter over `ledger.finance_summary`, `ledger.reconciliation_detail` and
+  `ledger.reconciliation_history` that translates the database's `42501` and `22023` into the module's
+  refusals, and `readReconciliationWindow`/`getLedgerSummary`, which enforce D4's rules — a real calendar day,
+  no reversed period, at most 366 days, three upper-case letters — before any query is sent. `GET
+  /api/v1/admin/ledger/summary` (SN-API-109) answers `401` without a session, `403` for a staff account outside
+  the finance pair, `422` for a window or currency the report cannot read and `200` with the totals, the failing
+  references, the stored snapshots and a `balanced` verdict. `lib/admin/guard.ts` gains the finance-only `ledger`
+  area and `canFinanceLedger`, matching the guarded reads, and `invalid_period` joins the response envelope's
+  codes.
+- Verified: `npx tsc --noEmit` 0; `npm run lint` 0 (0 errors, the seven pre-existing warnings); `npx vitest run`
+  **698/698 in 43 files**, with `tests/unit/reconciliation/reconciliation.test.ts` covering the eight window
+  rules (including `2025-02-30`, a reversed period and the 366-day boundary) and the summary's four paths — a
+  balanced period, a period with variance, the finance guard's refusal and a bad window that never reaches the
+  repository; `npm run build` 0 with `/api/v1/admin/ledger/summary` in the route table. The SQL evidence is
+  unchanged from slice C: `verify_local.py` exit 0 over 56 migrations and twenty-one suites.
+- Notes: the route is a contract SN-API-001 §3.9 names, unlike P11-5's and P11-6's console writes, so no id was
+  invented. It was not called against a running server — no request was made and no response observed — and the
+  hosted database is untouched (still **55**). `/admin/ledger` is slice E.

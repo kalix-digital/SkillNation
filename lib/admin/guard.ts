@@ -9,7 +9,8 @@ export type AdminArea =
   | 'pages'
   | 'orders'
   | 'withdrawals'
-  | 'refunds';
+  | 'refunds'
+  | 'ledger';
 
 /**
  * Which staff role may do what, per the SN-FS-ADM role table. Kept beside the routes rather than
@@ -36,6 +37,10 @@ const AREA_ROLES: Record<AdminArea, StaffRole[]> = {
   // P11-6 §4.6: the three roles `payments.decide_refund`, `process_refund` and `fail_refund` admit
   // through `identity.is_staff`. A course manager reads orders but never moves a refund.
   refunds: ['admin', 'finance', 'super_admin'],
+  // P11-7 D3: the three reconciliation reads are guarded to `finance` and `super_admin`, the pair
+  // `ledger.finance_balances` uses. An Administrator without the finance role reads the console
+  // without the money, and a course manager never reads a financial summary.
+  ledger: ['finance', 'super_admin'],
 };
 
 export function canAccess(actor: Actor | null, area: AdminArea): actor is Actor {
@@ -94,6 +99,14 @@ export function canFinanceWithdrawals(actor: Actor | null): actor is Actor {
  */
 export function canFinanceRefunds(actor: Actor | null): actor is Actor {
   return canAccess(actor, 'refunds');
+}
+
+/**
+ * The reconciliation report and its variance detail (SN-REC-001 D3, F27, SN-FS-ADM-F44): finance and
+ * Super Administrator, exactly the roles the guarded reads check.
+ */
+export function canFinanceLedger(actor: Actor | null): actor is Actor {
+  return canAccess(actor, 'ledger');
 }
 
 /**
