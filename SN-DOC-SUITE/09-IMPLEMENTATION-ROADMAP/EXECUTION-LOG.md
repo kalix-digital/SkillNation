@@ -4925,3 +4925,24 @@ instructor profiles and zero probe rows.
   `20261206090004`), and nothing was deployed. Slice G, the closure, remains: the plan to v1.0
   `Delivered`, the roadmap row `DONE`, the resume state and this log. **P11-7 and P11-8 stay
   `DEFERRED-R3`.**
+
+### 2026-12-08 — P11-6 slice G: the step is closed
+- Commit: (this commit)
+- Change: [SN-REF-001](P11-6-REFUNDS-REVERSALS-PLAN.md) is v1.0 `Delivered` — the status names all
+  seven slices, what the step built and the two things it did not do (nothing hosted, no surface
+  observed); §5's slice table marks B–F delivered with their dates; and §10 records every slice with
+  its commit (`c81cd9a`, `2cefdb5`, `45617f8`, `27343da`, `1e6fe19`, `157482f` and this closure).
+  The roadmap's P11-6 row reads `DONE` with the per-slice evidence, the R3 summary row names the
+  delivered step, the resume state carries the position (last code commit `157482f`, the hosted
+  ledger at **52**, P11-7 and P11-8 the only R3 rows left) and this entry closes the handoff.
+- Verified: nothing to run — documentation only, and no code, schema, migration or test changed, so
+  slice F's results stand (`npx tsc --noEmit` **0**, `npm run lint` **0** with the seven existing
+  warnings, `npx vitest run` **679/679 in 41 files**, `npm run build` **0** with both surfaces in the
+  route table) along with slice D's SQL evidence (`verify_local.py` exit 0 over **55 migrations and
+  twenty suites**).
+- Notes: **no migration was applied to the hosted database.** The three refund migrations
+  (`20261206100000_refund_requests.sql`, `20261206110000_refund_decisions.sql`,
+  `20261206120000_refund_reversal.sql`) stay in the repository and the hosted ledger stays at **52**,
+  latest `20261206090004`, until the Product Owner instructs an application — which is a migration and
+  a read-back of its own. No surface was opened in a browser, no refund was processed against a live
+  provider, and **P11-7 and P11-8 stay `DEFERRED-R3`** pending the Product Owner's go-ahead.
