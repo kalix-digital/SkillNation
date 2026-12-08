@@ -21,7 +21,10 @@ export type EmailTemplate =
   | 'course_submitted'
   | 'course_approved'
   | 'course_rejected'
-  | 'course_changes_requested';
+  | 'course_changes_requested'
+  // Finance alert (SN-FS-ADM-001 §6, P11-7 D5). `ledger.run_reconciliation` queues this key directly,
+  // so the name here and in that function have to stay in step.
+  | 'reconciliation_variance';
 
 export type DeliveryStatus = 'queued' | 'sent' | 'delivered' | 'bounced' | 'failed' | 'dead_letter';
 

@@ -1,3 +1,4 @@
+import { formatMoney } from '@/lib/money';
 import type { EmailTemplate, TemplateVariables } from '../domain/notification';
 
 /**
@@ -25,6 +26,7 @@ const VERSION: Record<EmailTemplate, number> = {
   course_approved: 1,
   course_rejected: 1,
   course_changes_requested: 1,
+  reconciliation_variance: 1,
 };
 
 function escapeHtml(value: string): string {
@@ -338,6 +340,39 @@ export function renderEmail(template: string, payload: TemplateVariables): Rende
           'It stays a draft, and you can edit it and submit it again when you are ready.',
         ],
         cta: { label: 'Open your course', path: coursePath(payload) },
+      });
+    }
+
+    case 'reconciliation_variance': {
+      const missing = missingFields(payload, ['day', 'currency', 'varianceMinor']);
+      if (missing.length > 0) {
+        return { ok: false, error: `missing variables: ${missing.join(', ')}`, permanent: true };
+      }
+
+      const day = field(payload, 'day') ?? '';
+      const currency = field(payload, 'currency') ?? '';
+      const minor = Number(field(payload, 'varianceMinor') ?? '0');
+      const references = field(payload, 'references') ?? 'none recorded';
+      const count = field(payload, 'referenceCount') ?? '0';
+
+      // `Intl` refuses a currency code it does not know, and a mail that cannot render is a permanent
+      // delivery failure, so an unknown code falls back to the raw figure rather than throwing.
+      let figure: string;
+      try {
+        figure = formatMoney({ amount: minor, currency });
+      } catch {
+        figure = `${field(payload, 'varianceMinor')} ${currency} minor units`;
+      }
+
+      return layout({
+        subject: `Reconciliation variance on ${day} (${currency})`,
+        heading: 'Reconciliation variance detected',
+        paragraphs: [
+          `The ${day} ${currency} reconciliation does not balance: the variance is ${figure} across ${count} reference(s).`,
+          `Affected references: ${references}`,
+          'The snapshot and the affected rows are on the ledger screen. Nothing was corrected automatically: the report names what disagrees and leaves the ledger as it is.',
+        ],
+        cta: { label: 'Open the ledger report', path: '/admin/ledger' },
       });
     }
 

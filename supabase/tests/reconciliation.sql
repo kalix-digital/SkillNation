@@ -332,6 +332,74 @@ select public.assert_true(
     where day = '2025-03-11' and currency = 'NGN'),
   'a day the job was not run for has no snapshot');
 
+-- ------------------------------------------------------------ S8: the variance alerts finance
+select public.assert_true(
+  (select count(*) = 1 from ledger.run_reconciliation('2025-03-11', 'NGN')),
+  'the job snapshots the variance day');
+
+select count(distinct ra.account_id) as finance_count
+from identity.role_assignments ra
+join identity.accounts a on a.id = ra.account_id
+where ra.role in ('finance', 'super_admin') and a.deleted_at is null
+\gset
+
+select public.assert_true(
+  (select count(*) = 1 from admin.audit_log
+    where action = 'reconciliation.variance'
+      and target_id = '2025-03-11:NGN'),
+  'the variance writes one audit row naming the day and currency');
+
+select public.assert_true(
+  (select after ->> 'references' like '%ord_reconciliationmissing0001%'
+     from admin.audit_log
+    where action = 'reconciliation.variance' and target_id = '2025-03-11:NGN'),
+  'the audit row carries the affected reference');
+
+select public.assert_true(
+  (select count(*) = :'finance_count'::int
+     from notify.notifications
+    where kind = 'reconciliation_variance'),
+  'one in-app notice per finance account');
+
+select public.assert_true(
+  (select count(*) = :'finance_count'::int
+     from notify.email_deliveries
+    where template = 'reconciliation_variance@1'),
+  'one queued email per finance account');
+
+select public.assert_true(
+  (select bool_and(link_path = '/admin/ledger') and bool_and(body like '%reference(s)%')
+     from notify.notifications
+    where kind = 'reconciliation_variance'),
+  'the notice names the affected references and links to the ledger screen');
+
+select public.assert_true(
+  (select count(*) = 0 from notify.notifications
+    where kind = 'reconciliation_variance'
+      and account_id = '00000000-0000-0000-0000-000000000006'),
+  'a course manager is not alerted');
+
+select public.assert_true(
+  (select count(*) = 0 from admin.audit_log
+    where action = 'reconciliation.variance' and target_id = '2025-03-10:NGN'),
+  'a clean day alerts nobody');
+
+-- S7 again: a replay of the variance day re-alerts nobody.
+select public.assert_true(
+  (select count(*) = 1 from ledger.run_reconciliation('2025-03-11', 'NGN')),
+  'a replay of the variance day returns the same snapshot');
+
+select public.assert_true(
+  (select count(*) = 1 from admin.audit_log
+    where action = 'reconciliation.variance' and target_id = '2025-03-11:NGN'),
+  'a replay writes no second audit row');
+
+select public.assert_true(
+  (select count(*) = :'finance_count'::int
+     from notify.notifications
+    where kind = 'reconciliation_variance'),
+  'a replay sends no second notice');
+
 -- ------------------------------------------------------------ S9: the refusals
 select public.assert_true(
   (select variance_minor = 0 and reference_count = 0
@@ -365,7 +433,7 @@ select public.assert_raises(
 
 -- S9 writes nothing: the refusals above left the snapshots exactly as they were.
 select public.assert_true(
-  (select count(*) = 1 from ledger.reconciliation_snapshots),
+  (select count(*) = 2 from ledger.reconciliation_snapshots),
   'the refused calls wrote no snapshot');
 
 -- ------------------------------------------------------------ S1/S2: the grants

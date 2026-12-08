@@ -5029,3 +5029,26 @@ instructor profiles and zero probe rows.
   counted every processed refund in the database instead of this suite's two. **Nothing is applied to the hosted
   database** (still **55**, latest `20261206120000`), and no surface exists yet: the alert, the job route and the
   workflow are slice C, the module and SN-API-109 slice D, `/admin/ledger` slice E.
+
+### 2026-12-08 — P11-7 slice C: the variance alert, the job route and its daily schedule
+- Commit: (this commit)
+- Change: `20261208110000_reconciliation_alert.sql` re-creates `ledger.run_reconciliation` so the snapshot it
+  writes is the record and the alert is the message. A non-zero variance writes one `admin.audit_log` row
+  (`reconciliation.variance`, naming the day, the currency, every total and up to ten affected references) and,
+  for every account holding `finance` or `super_admin`, one in-app notice and one queued
+  `reconciliation_variance@1` email — SN-FS-ADM-001 §6's "email + in-app to finance". A day that reconciles
+  writes its snapshot and no message, and a replay writes neither (slice B's D1). The template joins the
+  versioned renderer, `lib/jobs/reconciliation-query.ts` parses `day`/`currency` and refuses rather than
+  defaults, `lib/jobs/reconciliation.ts` calls the function as the owner, and
+  `GET /api/internal/jobs/reconciliation` sits behind `JOBS_SECRET` with `.github/workflows/reconciliation-worker.yml`
+  running it daily at 01:15 UTC.
+- Verified: `SN_PGDATA=/tmp/pgdata-rec /tmp/pgvenv/bin/python supabase/tests/verify_local.py` → **exit 0 over 56
+  migrations and twenty-one suites**, with the new alert cases: the variance day writes exactly one audit row
+  naming the missing order reference, exactly one notice and one email per finance account, none for a course
+  manager, and none at all for the clean day; a replay of the variance day adds no audit row and no notice.
+  `npx tsc --noEmit` 0; `npm run lint` 0 (0 errors, the seven pre-existing warnings); `npx vitest run` **686/686 in
+  42 files**, with `tests/unit/lib/reconciliation-query.test.ts` covering the day and currency refusals.
+- Notes: the workflow is a schedule, not a local command, so it was not run and is not claimed to have run; there
+  is no `JOBS_SECRET` in this shell. The alert goes to the accounts that hold the role at run time, so adding a
+  finance officer later needs no change here. Nothing is applied to the hosted database (still **55**, latest
+  `20261206120000`) and no surface exists yet: the module and SN-API-109 are slice D, `/admin/ledger` slice E.

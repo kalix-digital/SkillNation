@@ -1,0 +1,31 @@
+name: Reconciliation worker
+
+# Scheduled invocation of the SkillNation reconciliation job (SN-FS-PAY-001 §13, P11-7 §4.4, D6).
+# The job writes the previous UTC day's snapshot and, when the variance is not zero, alerts finance.
+# Runs daily, after the day it reconciles has ended.
+# Requires the repository secret JOBS_SECRET to match the value configured on Vercel.
+
+on:
+  schedule:
+    - cron: '15 1 * * *'
+  workflow_dispatch:
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Invoke reconciliation worker
+        env:
+          JOBS_SECRET: ${{ secrets.JOBS_SECRET }}
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          set -euo pipefail
+          url="${APP_URL:-https://skillnation-v1.vercel.app}/api/internal/jobs/reconciliation"
+          status=$(curl -sS -o /tmp/worker.json -w '%{http_code}' \
+            -H "Authorization: Bearer ${JOBS_SECRET}" \
+            "$url")
+          echo "HTTP $status"
+          cat /tmp/worker.json
+          echo
+          test "$status" = "200"
