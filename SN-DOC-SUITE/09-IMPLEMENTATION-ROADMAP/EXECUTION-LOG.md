@@ -5129,3 +5129,26 @@ instructor profiles and zero probe rows.
   rebuilt**; the four questions are closed rather than carried forward. Nothing was applied to the hosted database in this
   commit — still **55**, latest `20261206120000` — and the plan's §9 keeps the provider-statement gap, repair, chargebacks and
   the finance gate recorded as unsettled.
+
+### 2026-12-08 — P11-7's two reconciliation migrations applied to the hosted database and read back
+- Commit: (this commit)
+- Applied: `node --env-file=.env.local artifacts/apply-p117-migrations.mjs check` read the hosted ledger at **55**, latest
+  `20261206120000`, with `20261208100000` and `20261208110000` absent. `apply` then sent each file through the Management
+  API's query endpoint as one `begin; … insert into supabase_migrations.schema_migrations …; commit;` batch, in version
+  order — `20261208100000_reconciliation_snapshots.sql` (21 476 bytes) and `20261208110000_reconciliation_alert.sql`
+  (6 215) — because this shell has no `DATABASE_URL`. The helper is `artifacts/apply-p117-migrations.mjs`, gitignored like
+  its predecessors, and it takes the token from `.env.local` through `--env-file`, never printing it.
+- Verified: read back through the same endpoint. The ledger is **55 → 57** (57 files on disk too), latest
+  `20261208110000`, both versions present with their rows. `ledger.reconciliation_snapshots` holds **16 columns** with RLS
+  on and **0 policies**, no select or insert grant to `anon` or `authenticated`, and its `(day, currency)` unique index.
+  All six functions — `finance_summary`, `reconciliation_detail`, `reconciliation_history`, `run_reconciliation`,
+  `reconciliation_totals` and `reconciliation_findings` — are `SECURITY DEFINER` with `search_path=public, pg_temp`; the
+  three reads are executable by `authenticated` and not `anon`, and the job and its two internal helpers by no browser role
+  at all. Rows: **0 snapshots, 0 variance audit rows, 0 variance notices**, so applying the schema refunded, paid and
+  alerted nothing.
+- Notes: no code, test, route or surface changed, and nothing was deployed — this is the schema catching up with P11-7's
+  code, exactly as P11-1's, P11-3's, P11-4's, P11-5's and P11-6's migrations did when their steps closed. The report's
+  first real snapshot is taken by the daily job once `JOBS_SECRET` is set on the deployment; the workflow has never run
+  here, `/admin/ledger` has never been opened in a browser, and the variance is still reconciled against our own record of
+  the provider's confirmations rather than a provider statement (D2). **P11-8 stays `DEFERRED-R3`**, the only build row
+  left in R3.
