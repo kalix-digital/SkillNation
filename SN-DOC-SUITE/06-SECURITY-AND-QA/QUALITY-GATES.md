@@ -601,6 +601,37 @@ project records `backups: []`, `physical_backup_data: {}` and `pitr_enabled: fal
 and rollback rehearsal still open. The Product Owner signature is recorded in §8–§9; a signature is an approval decision, not evidence, so it
 does not change any row above.
 
+### 3.9 R3 financial assessment (8 December 2026)
+
+Status vocabulary as §3.8: `PASS` (evidence recorded), `OPEN` (no evidence yet — treated as failing),
+`CONDITIONAL` (part met, the gap is named), `N/A` (out of scope). Evidence is **linked, not restated**:
+[SN-FHE-001](FINANCIAL-HARDENING-EVIDENCE.md) carries the command, the result, the date and — for every row — what
+the result does not prove. The wording of §3.3 above is unchanged (SN-FIN-001 D6).
+
+| Gate | Item | Status | Evidence or gap |
+|---|---|---|---|
+| §3.3 Financial | Commission arithmetic verified at boundaries | **PASS** | SN-FHE-001 §3 F1: eight boundary splits through `payments.fulfil_order` — 0 and 10000 bps, a one-minor-unit gross, 2 (half up), 199/201 (both sides of the rounding) and 10 000 000 — each checked against an independent recomputation and against `commission + net = gross`. **Found and fixed a defect in the slice that found it:** a commission that rounds to zero could not be written at all (`23514`), fixed by `20261208120000_fulfilment_zero_commission.sql` |
+| §3.3 Financial | Ledger immutability enforced and tested | **PASS** | SN-FHE-001 §3 F2: entry rewrite and delete, an earning's split, an account's identity and a reconciliation snapshot all refused `42501` **as the owning role**, then the browser-role refusals. **Found and fixed a second defect:** snapshots were writable and deletable by the owner, fixed by `20261208120100_reconciliation_snapshot_guard.sql`. The row's limit is recorded: an inserted forged entry is accepted by design (append-only stops rewriting history, not appending to it) |
+| §3.3 Financial | Idempotent fulfilment verified (replay and concurrency) | **PASS** | SN-FHE-001 §3 F3: `orders.sql` S4/S5 for the replay, and `concurrent_fulfilment.py` for the race — a blocker holds the order row, two deliveries call the function in their own transactions, released together: one `fulfilled`, one `settled`, one earning, two entries, one entitlement, one audit row. The earlier suite's "concurrent second delivery" was a second sequential call and is recorded as such |
+| §3.3 Financial | Reconciliation report produces zero variance on a controlled dataset | **PASS** | SN-FHE-001 §3 F4: `reconciliation.sql`'s clean day zero with each planted fault moving the variance by its own amount, plus `financial_hardening.sql` applying the same formula to its own dataset. **Gap named:** no provider statement is read, so a fee or an unseen transaction stays invisible (P11-7 D2) |
+| §3.3 Financial | Withdrawal reservation prevents double spend | **PASS** | SN-FHE-001 §3 F5: `withdrawal_reservation.sql`, plus the harness's two simultaneous requests against one 1 000 000 balance — one row, 800000 reserved, the second refused `insufficient_balance`, available never negative |
+| §3.3 Financial | Refund reversal corrects balances | **PASS** | SN-FHE-001 §3 F6: `refund_reversal.sql`, the harness's double `process_refund` (two debits, not four), and a ten-million refund re-derived in the hardening suite. **Gap named:** §9.2's clearing line is not written (P11-6 D3) and no provider refund or chargeback exists |
+| §3.3 Financial | Finance Controller sign-off recorded | **OPEN** | The evidence this row signs is complete (F1–F6 above, SN-FHE-001). The signature itself is SN-FIN-001 slice E and is recorded in §8–§9; until it is, the row is `OPEN` and P11-8 stays `IN PROGRESS` |
+| §3.2 Security | Webhook tamper/replay tests green (R3 onward) | **CONDITIONAL** | SN-FHE-001 §4: signature verification and the payload-hash replay defence are `PASS` (`tests/unit/lib/paystack.test.ts`, 698/698; `orders.sql`). **The live half is `OPEN`** — no Paystack key, no registered endpoint and no signed delivery, and Paystack sends no signed timestamp (P11-2 D6) |
+| §4 Production | One sandbox-free real low-value transaction verified end to end | **OPEN** | No charge has ever been taken (`feature_payments` is `false`, onboarding unfinished). No repository change can produce it; it is outside the signed scope so the signature cannot imply money moved (SN-FIN-001 D7) |
+| §5.1 Payments | The four prerequisites to enable payments | **OPEN — one of four closed** | This gate (once signed) and the documented refund procedure are available; the reconciliation job *running* and trained finance are not evidenced here. §5.1's list is unchanged |
+| §3.6 Data and operations | Backup verified within the last 24 hours | **FAIL — risk named** | Recorded in §3.8 and unchanged: the hosted project has no completed backup and PITR is not purchased. A signed financial gate beside an unrestorable database is a risk the signature must name, not a condition this step can meet |
+
+**Assessment: the financial behaviour passes; the gate is not yet signed.** Six of §3.3's seven rows are `PASS` on
+reproducible repository evidence produced from an empty cluster on 8 December 2026 — 58 migrations, twenty-two SQL
+suites and the three-connection concurrency harness, 20 of 20 cases — and two of them were only reached because that
+evidence found real defects (a zero commission could not be written, and a reconciliation snapshot could be edited by
+the owner); both were fixed in the slice that found them rather than described. What stays `OPEN` is what the
+repository cannot produce: the Finance Controller's signature (F7), a validly signed live delivery, the §4 low-value
+transaction, the reconciliation job *running* and trained finance. §3.6's missing backup is recorded beside them as a
+risk the signature names. **This assessment does not enable payments** — §5.1 has four prerequisites and this closes
+at most two.
+
 ---
 
 ## 4. PRODUCTION DEPLOYMENT GATE

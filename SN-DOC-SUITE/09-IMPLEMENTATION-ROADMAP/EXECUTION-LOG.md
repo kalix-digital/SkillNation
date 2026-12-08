@@ -5255,3 +5255,24 @@ instructor profiles and zero probe rows.
   ever produced two sets would fail the run and be fixed under D1, not retried. No migration, no hosted
   change (still 57), no surface. Slice D is the evidence sheet SN-FHE-001 with SN-QG-001 §3.9, E the
   Finance Controller's signature; **the gate is still unsigned**.
+
+### 2026-12-08 — P11-8 slice D: the evidence sheet and the R3 financial assessment
+- Commit: (this commit, pushed to main)
+- Change: `SN-DOC-SUITE/06-SECURITY-AND-QA/FINANCIAL-HARDENING-EVIDENCE.md` is new (SN-FHE-001 v1.0): the
+  §3.3 gate as seven entries, each with the exact command, the result, the date and — the part a
+  signature depends on — **what the result does not prove**; the §3.2 webhook rows this step can cite
+  (signature verification and the payload-hash replay defence `PASS`, the validly signed live delivery
+  `OPEN`); §4's production row `OPEN`; and a section listing what is evidenced nowhere (the provider's
+  statement and fee, a rendered screen, a scheduled run, backups, enabling payments). SN-QG-001 gains
+  **§3.9**, the R3 financial assessment, in §3.8's vocabulary and placement and without touching
+  §3.3's wording (D6).
+- Verified: the commands it cites were run in this step — `SN_PGDATA=/tmp/pgdata-fin python
+  supabase/tests/verify_local.py` **exit 0** over **58 migrations and twenty-two suites** plus the
+  concurrency harness's **20 cases**, on 8 December 2026; the TypeScript figures it quotes (tsc 0, lint 0
+  with seven existing warnings, vitest 698/698 in 43 files, build 0) are P11-7's last run and are marked
+  as such, because this step changes no TypeScript. `tsc`, lint, vitest and build were **not re-run**
+  for slice D.
+- Notes: **F7 is `OPEN` in §3.9 and in SN-FHE-001 until slice E records the signature** — a signature is
+  a human act and this slice does not write one (D8). §3.2 is `CONDITIONAL`, §4 and §5.1's other
+  prerequisites are `OPEN`, and §3.6's missing backup is `FAIL` with the risk named beside the gate.
+  No hosted change (still 57) and no surface. Slice E is the signature in §8–§9.
