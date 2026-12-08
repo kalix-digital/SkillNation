@@ -4946,3 +4946,29 @@ instructor profiles and zero probe rows.
   latest `20261206090004`, until the Product Owner instructs an application — which is a migration and
   a read-back of its own. No surface was opened in a browser, no refund was processed against a live
   provider, and **P11-7 and P11-8 stay `DEFERRED-R3`** pending the Product Owner's go-ahead.
+
+### 2026-12-08 — P11-6's three refund migrations applied to the hosted database and read back
+- Commit: (this commit)
+- Applied: `node --env-file=.env.local artifacts/apply-p116-migrations.mjs check` read the hosted
+  ledger at **52**, latest `20261206090004`, with `20261206100000`, `20261206110000` and
+  `20261206120000` all absent. `apply` then sent each file through the Management API's query
+  endpoint as one `begin; … insert into supabase_migrations.schema_migrations …; commit;` batch, in
+  version order — `20261206100000_refund_requests.sql` (14 402 bytes),
+  `20261206110000_refund_decisions.sql` (12 561) and `20261206120000_refund_reversal.sql` (6 571) —
+  because this shell has no `DATABASE_URL`. The helper is `artifacts/apply-p116-migrations.mjs`,
+  gitignored like its predecessors, and it takes the token from `.env.local` through
+  `--env-file`, never printing it.
+- Verified: read back through the same endpoint. The ledger is **52 → 55** (55 files on disk too),
+  latest `20261206120000`, all three versions present with their rows. `payments.refunds` holds
+  **14 columns** with RLS on and **0 policies**, and no select or insert grant to `anon` or
+  `authenticated`, so the table is closed to both browser roles. `payments.refund_state` is
+  **requested, approved, rejected, processed**. All six functions — `refund_eligibility`,
+  `request_refund`, `decide_refund`, `process_refund`, `fail_refund` and `finance_refunds` — are
+  `SECURITY DEFINER` with `search_path=public, pg_temp`, executable by `authenticated` and not by
+  `anon`. `ledger.entries.reverses_entry_id` is present and `ledger.earnings.state` carries
+  **pending, available, withdrawn, reversed**. `payments.refunds` and the reversal entries hold **0
+  rows**, so nothing was refunded by applying the schema.
+- Notes: no code, test, route or surface changed, and nothing was deployed — this is the schema
+  catching up with P11-6's code, exactly as P11-3's, P11-4's, P11-5's and P11-1's migrations did
+  when their steps closed. The two refund surfaces remain unrendered (no browser in this shell), no
+  refund has been processed against a live provider, and **P11-7 and P11-8 stay `DEFERRED-R3`**.
