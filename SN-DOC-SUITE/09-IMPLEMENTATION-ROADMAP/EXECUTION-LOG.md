@@ -5397,3 +5397,31 @@ instructor profiles and zero probe rows.
   the route — so no real signup has carried a code. Nothing unlocks: `referral.grant_unlocks` is
   slice D. The job route and the workflow are written and typechecked, but no scheduled run is
   observed here (no `JOBS_SECRET`), and no email or surface exists. R3 is still not accepted.
+### 2026-12-09 — P12-1 slice D: the unlock, the preview writer and the course page's card
+- Commit: (this commit, pushed to main)
+- Change: `supabase/migrations/20261209120000_referral_unlocks.sql` is new: `referral.grant_unlocks`
+  compares the derived qualified count with `referral.effective_threshold` and, at or above it, writes
+  one entitlement (`source = 'referral'`, `granted_by` null, no expiry) and one `referral.unlocks` row
+  with the threshold snapshotted; `referral.qualify` calls it after the transition, so the unlock is
+  in the qualification's transaction; `instructor.set_chapter_preview` authors the flag for a
+  `free_referral` course (admins and the owning instructor, audited through
+  `admin.record_course_audit`) and refuses any other access type, because the lesson policy honours
+  `is_preview` for every course; `referral.course_requirement` is the public threshold plus the
+  caller's own count and unlock state. Application side: `modules/catalogue` gains
+  `getReferralRequirement`, and the course page renders a requirement card for `free_referral`
+  instead of an enrol button that `enrol_free` would refuse. The referral suite gained a slice-D
+  section (S9–S11).
+- Verified: `verify_local.py` exit 0 over 60 applied migrations and twenty-three suites plus the
+  concurrency harness's 20 cases; `npm run typecheck` 0; `npx vitest run` 698/698 in 43 files;
+  `npm run build` 0. The suite shows four qualified referrals unlocking nothing, the fifth writing
+  exactly one entitlement and one unlock row at threshold 5, a sixth writing nothing, a rise to 10
+  leaving both intact while a repeat grant call returns 0, the requirement read showing the new
+  threshold to the referrer and its own zeroes to another learner, a preview chapter opening to a
+  learner with no entitlement while the gated chapter does not, `enrol_free` refusing the course and
+  `enrol_entitled` admitting the unlocked learner, the admin and the owning instructor each setting a
+  preview (with an audit row) while a learner and a paid course's chapter are refused, and a browser
+  role unable to call `grant_unlocks`.
+- Notes: **the course page's card is not observed** — this shell has no browser, so its markup is
+  the contract. No admin can revoke an unlock or disqualify an attribution yet (slice E), no route
+  wires `referral.claim` and no `/referrals` or `/unlocks` surface exists (slice F), the four notice
+  templates are unqueued, and this migration is not on the hosted database. R3 is still not accepted.

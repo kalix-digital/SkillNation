@@ -8,6 +8,7 @@ import type {
   CourseSummary,
   AccessType,
   LessonType,
+  ReferralRequirement,
 } from '../domain/course';
 import type {
   CatalogueRepository,
@@ -256,6 +257,34 @@ export const postgresCatalogueRepository: CatalogueRepository = {
         chapters: [...chapters.values()],
       };
     });
+  },
+
+  async referralRequirement(
+    courseId: string,
+    accountId: string | null,
+  ): Promise<ReferralRequirement | null> {
+    return readAs(
+      accountId ? 'authenticated' : 'anon',
+      async (client) => {
+        const result = await client.query<{
+          threshold: number;
+          qualified_count: number;
+          remaining: number;
+          unlocked: boolean;
+        }>('select * from referral.course_requirement($1)', [courseId]);
+
+        const row = result.rows[0];
+        if (!row) return null;
+
+        return {
+          threshold: row.threshold,
+          qualifiedCount: row.qualified_count,
+          remaining: row.remaining,
+          unlocked: row.unlocked,
+        };
+      },
+      accountId ?? undefined,
+    );
   },
 
   async listCategories(): Promise<Category[]> {

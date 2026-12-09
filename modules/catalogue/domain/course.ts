@@ -47,6 +47,14 @@ export type CurriculumChapter = {
   lessons: CurriculumLesson[];
 };
 
+/** SN-FS-REF-001 F08 / SN-API-073: how far the caller is from unlocking a `free_referral` course. */
+export type ReferralRequirement = {
+  threshold: number;
+  qualifiedCount: number;
+  remaining: number;
+  unlocked: boolean;
+};
+
 export type CourseDetail = CourseSummary & {
   description: string | null;
   outcomes: string[];

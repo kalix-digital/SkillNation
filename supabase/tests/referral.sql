@@ -440,3 +440,309 @@ reset role;
 select public.assert_true(
   (select count(*) = 0 from referral.unlocks),
   'S9 no unlock exists before slice D');
+
+-- ============================================================ slice D: unlocks and preview
+--
+-- Accounts 60–65 are the five referrals that cross the default threshold of five on e2, and account
+-- 58 is the admin who authors the preview. Account 2 (from rls_smoke) is the owning instructor of
+-- e3, so both authorship paths — staff and owner — are exercised.
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-000000000058', 'referral-admin@example.test'),
+  ('00000000-0000-0000-0000-000000000060', 'referral-five-one@example.test'),
+  ('00000000-0000-0000-0000-000000000061', 'referral-five-two@example.test'),
+  ('00000000-0000-0000-0000-000000000062', 'referral-five-three@example.test'),
+  ('00000000-0000-0000-0000-000000000063', 'referral-five-four@example.test'),
+  ('00000000-0000-0000-0000-000000000064', 'referral-five-five@example.test'),
+  ('00000000-0000-0000-0000-000000000065', 'referral-five-six@example.test');
+
+insert into identity.role_assignments (account_id, role)
+values ('00000000-0000-0000-0000-000000000058', 'admin');
+
+-- e3 is the owning instructor's own `free_referral` course, for the authoring path.
+insert into catalogue.courses
+  (id, slug, title, category_id, owner_type, owner_account_id, instructor_profile_id,
+   access_type, price_minor, referral_threshold, lifecycle_state, moderation_state, published_at)
+select '00000000-0000-0000-0000-00000000ee03', 'referral-instructor-course',
+       'Referral Instructor Course', c.id, 'instructor',
+       '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-0000000000a2',
+       'free_referral', 0, 2, 'published', 'approved', now()
+from catalogue.categories c where c.slug = 'web-development';
+
+-- ------------------------------------------------------------ S9: four short, then the fifth
+set role authenticated;
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000060';
+select referral.claim(:'code', '00000000-0000-0000-0000-00000000ee02');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000061';
+select referral.claim(:'code', '00000000-0000-0000-0000-00000000ee02');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000062';
+select referral.claim(:'code', '00000000-0000-0000-0000-00000000ee02');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000063';
+select referral.claim(:'code', '00000000-0000-0000-0000-00000000ee02');
+
+reset role;
+
+update identity.accounts set email_verified_at = now()
+where id in (
+  '00000000-0000-0000-0000-000000000060',
+  '00000000-0000-0000-0000-000000000061',
+  '00000000-0000-0000-0000-000000000062',
+  '00000000-0000-0000-0000-000000000063'
+);
+
+select public.assert_true(
+  (select count(*) = 4 from referral.attributions
+    where referrer_account_id = '00000000-0000-0000-0000-000000000051'
+      and course_id = '00000000-0000-0000-0000-00000000ee02'
+      and state = 'qualified'),
+  'S9 four of five qualified referrals are counted');
+
+select public.assert_true(
+  (select count(*) = 0 from referral.unlocks),
+  'S9 four below the threshold of five unlocks nothing');
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000064';
+select referral.claim(:'code', '00000000-0000-0000-0000-00000000ee02');
+reset role;
+
+update identity.accounts set email_verified_at = now()
+where id = '00000000-0000-0000-0000-000000000064';
+
+select public.assert_true(
+  (select count(*) = 1 from referral.unlocks
+    where referrer_account_id = '00000000-0000-0000-0000-000000000051'
+      and course_id = '00000000-0000-0000-0000-00000000ee02'),
+  'S9 the fifth qualified referral writes exactly one unlock row');
+
+select public.assert_true(
+  (select u.threshold = 5 and u.qualified_count = 5 and u.revoked_at is null
+     from referral.unlocks u
+    where u.referrer_account_id = '00000000-0000-0000-0000-000000000051'
+      and u.course_id = '00000000-0000-0000-0000-00000000ee02'),
+  'S9 the unlock snapshots the threshold it was earned at');
+
+select public.assert_true(
+  (select en.source = 'referral' and en.granted_by is null and en.expires_at is null
+     from enrolment.entitlements en
+    where en.account_id = '00000000-0000-0000-0000-000000000051'
+      and en.course_id = '00000000-0000-0000-0000-00000000ee02'
+      and en.revoked_at is null),
+  'S9 the entitlement is a referral grant with no grantor and no expiry');
+
+select public.assert_true(
+  (select count(*) = 1 from enrolment.entitlements
+    where account_id = '00000000-0000-0000-0000-000000000051'
+      and course_id = '00000000-0000-0000-0000-00000000ee02'),
+  'S9 exactly one entitlement is written for the crossing');
+
+-- A sixth qualified referral is past the threshold and writes nothing (SN-BR-503).
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000065';
+select referral.claim(:'code', '00000000-0000-0000-0000-00000000ee02');
+reset role;
+
+update identity.accounts set email_verified_at = now()
+where id = '00000000-0000-0000-0000-000000000065';
+
+select public.assert_true(
+  (select count(*) = 1 from referral.unlocks
+    where referrer_account_id = '00000000-0000-0000-0000-000000000051')
+  and (select count(*) = 1 from enrolment.entitlements
+        where account_id = '00000000-0000-0000-0000-000000000051'
+          and source = 'referral'),
+  'S9 a sixth qualified referral grants nothing a second time');
+
+select public.assert_true(
+  (select count(*) = 0 from referral.unlocks
+    where course_id = '00000000-0000-0000-0000-00000000ee01'),
+  'S9 the two referrals on the override-3 course are still short of three');
+
+-- ------------------------------------------------------------ S10: a rise cannot revoke
+update catalogue.courses set referral_threshold = 10
+where id = '00000000-0000-0000-0000-00000000ee02';
+
+select public.assert_true(
+  (select u.threshold = 5 and u.revoked_at is null
+     from referral.unlocks u
+    where u.referrer_account_id = '00000000-0000-0000-0000-000000000051'
+      and u.course_id = '00000000-0000-0000-0000-00000000ee02'),
+  'S10 raising the course threshold leaves the unlock snapshot and the row intact (SN-BR-504)');
+
+select public.assert_true(
+  (select count(*) = 1 from enrolment.entitlements
+    where account_id = '00000000-0000-0000-0000-000000000051'
+      and course_id = '00000000-0000-0000-0000-00000000ee02'
+      and revoked_at is null),
+  'S10 the entitlement survives the threshold rise');
+
+select public.assert_true(
+  (referral.grant_unlocks('00000000-0000-0000-0000-000000000051') = 0),
+  'S10 a repeat grant call at the new threshold writes nothing');
+
+select public.assert_true(
+  (select count(*) = 1 from referral.unlocks),
+  'S10 the repeat call writes no second unlock row');
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000051';
+
+select public.assert_true(
+  (select cr.threshold = 10 and cr.qualified_count = 6
+          and cr.remaining = 4 and cr.unlocked
+     from referral.course_requirement('00000000-0000-0000-0000-00000000ee02') cr),
+  'S10 the requirement read shows the new threshold and keeps the unlock');
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000052';
+
+select public.assert_true(
+  (select cr.threshold = 10 and cr.qualified_count = 0
+          and cr.remaining = 10 and cr.unlocked is false
+     from referral.course_requirement('00000000-0000-0000-0000-00000000ee02') cr),
+  'S10 another learner reads their own figures, not the referrer''s');
+
+reset role;
+
+-- ------------------------------------------------------------ S11: preview and the gate
+-- e1 gets two chapters: one becomes preview, the other stays gated. Lessons are published and the
+-- course is published and approved, so the only variable is the chapter flag.
+insert into catalogue.chapters (id, course_id, title, position) values
+  ('00000000-0000-0000-0000-00000000dd01', '00000000-0000-0000-0000-00000000ee01',
+   'Preview Chapter', 1),
+  ('00000000-0000-0000-0000-00000000dd02', '00000000-0000-0000-0000-00000000ee01',
+   'Members Chapter', 2),
+  ('00000000-0000-0000-0000-00000000dd03', '00000000-0000-0000-0000-00000000ee03',
+   'Instructor Chapter', 1);
+
+insert into catalogue.lessons
+  (id, chapter_id, course_id, title, lesson_type, position, body_markdown, is_published)
+values
+  ('00000000-0000-0000-0000-00000000dd11', '00000000-0000-0000-0000-00000000dd01',
+   '00000000-0000-0000-0000-00000000ee01', 'Welcome', 'text', 1, 'Preview body.', true),
+  ('00000000-0000-0000-0000-00000000dd12', '00000000-0000-0000-0000-00000000dd02',
+   '00000000-0000-0000-0000-00000000ee01', 'Deep dive', 'text', 1, 'Members body.', true),
+  ('00000000-0000-0000-0000-00000000dd13', '00000000-0000-0000-0000-00000000dd03',
+   '00000000-0000-0000-0000-00000000ee03', 'Instructor welcome', 'text', 1, 'Body.', true);
+
+-- A learner who does not author the course is refused the writer.
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000052';
+
+do $$
+begin
+  begin
+    perform instructor.set_chapter_preview('00000000-0000-0000-0000-00000000dd01', true);
+    raise exception 'ASSERT FAILED: a learner set a chapter preview';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+
+-- The admin authors it, and the change is audited.
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000058';
+
+select public.assert_true(
+  (instructor.set_chapter_preview('00000000-0000-0000-0000-00000000dd01', true)),
+  'S11 an admin sets a preview chapter');
+
+reset role;
+
+select public.assert_true(
+  (select ch.is_preview from catalogue.chapters ch
+    where ch.id = '00000000-0000-0000-0000-00000000dd01'),
+  'S11 the flag is written on the chapter');
+
+select public.assert_true(
+  (exists (
+     select 1 from admin.audit_log a
+      where a.action = 'chapter.preview_set'
+        and a.target_id = '00000000-0000-0000-0000-00000000dd01'
+        and a.actor_account_id = '00000000-0000-0000-0000-000000000058')),
+  'S11 the authoring change leaves an audit row (SN-BR-701)');
+
+-- The owning instructor reaches their own course's chapter.
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+
+select public.assert_true(
+  (instructor.set_chapter_preview('00000000-0000-0000-0000-00000000dd03', true)),
+  'S11 the owning instructor sets a preview on their own course');
+
+reset role;
+
+-- A paid course's chapter cannot be made preview: `is_preview` opens the chapter to everyone.
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000058';
+
+do $$
+begin
+  begin
+    perform instructor.set_chapter_preview('00000000-0000-0000-0000-0000000000d1', true);
+    raise exception 'ASSERT FAILED: a paid course chapter was made preview';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+
+-- A learner without the entitlement reads the preview chapter and is refused the gated one.
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000052';
+
+select public.assert_true(
+  (select g.is_preview and g.entitled is false and g.course_published
+     from catalogue.lesson_gate('00000000-0000-0000-0000-00000000ee01',
+                                '00000000-0000-0000-0000-00000000dd11') g),
+  'S11 the preview chapter opens to a learner with no entitlement');
+
+select public.assert_true(
+  (select g.is_preview is false and g.entitled is false
+     from catalogue.lesson_gate('00000000-0000-0000-0000-00000000ee01',
+                                '00000000-0000-0000-0000-00000000dd12') g),
+  'S11 a non-preview chapter is gated for the same learner');
+
+do $$
+begin
+  begin
+    perform * from enrolment.enrol_free('00000000-0000-0000-0000-00000000ee01');
+    raise exception 'ASSERT FAILED: a free_referral course was enrolled on the free path';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+
+-- The referrer who crossed the threshold holds the entitlement the gate reads, so the paid path
+-- (`enrol_entitled`) now admits them to the course a referral unlocked.
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000051';
+
+select public.assert_true(
+  (identity.has_entitlement('00000000-0000-0000-0000-00000000ee02')),
+  'S11 the unlock entitlement is what the access checks read');
+
+select public.assert_true(
+  ((select source from enrolment.enrol_entitled('00000000-0000-0000-0000-00000000ee02')) = 'referral'),
+  'S11 an unlocked learner is enrolled on the entitlement, not the free path');
+
+-- A browser role cannot call the internal grant directly.
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000052';
+
+do $$
+begin
+  begin
+    perform referral.grant_unlocks('00000000-0000-0000-0000-000000000052');
+    raise exception 'ASSERT FAILED: a learner called grant_unlocks';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+
+reset role;
+
+-- The summary's unlock count agrees with the one unlock row.
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000051';
+
+select public.assert_true(
+  (select s.code = :'code' and s.qualified_count = 8 and s.unlock_count = 1
+     from referral.my_summary() s),
+  'S9 the summary reports all eight qualified referrals and the one unlock');
+
+reset role;

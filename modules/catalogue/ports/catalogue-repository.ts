@@ -1,4 +1,4 @@
-import type { Category, CourseDetail, CourseSummary } from '../domain/course';
+import type { Category, CourseDetail, CourseSummary, ReferralRequirement } from '../domain/course';
 
 export type CourseSort = 'newest' | 'popular' | 'price_asc' | 'price_desc';
 export type PriceFilter = 'all' | 'free' | 'paid';
@@ -21,5 +21,6 @@ export type ListCoursesResult = {
 export interface CatalogueRepository {
   listCourses(query: ListCoursesQuery): Promise<ListCoursesResult>;
   findCourseBySlug(slug: string): Promise<CourseDetail | null>;
+  referralRequirement(courseId: string, accountId: string | null): Promise<ReferralRequirement | null>;
   listCategories(): Promise<Category[]>;
 }

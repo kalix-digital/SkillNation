@@ -4,7 +4,12 @@ import { notFound } from 'next/navigation';
 import { EnrolButton } from '@/components/catalogue/enrol-button';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { getSiteUrl } from '@/lib/site-url';
-import { getCourseBySlug, type CourseDetail, type CurriculumChapter } from '@/modules/catalogue';
+import {
+  getCourseBySlug,
+  getReferralRequirement,
+  type CourseDetail,
+  type CurriculumChapter,
+} from '@/modules/catalogue';
 import { getMyEnrolment, hasEntitlement } from '@/modules/enrolment';
 import { formatDuration, formatMoney } from '@/lib/money';
 import { orderMessage } from '@/lib/orders/messages';
@@ -127,6 +132,12 @@ export default async function CourseDetailPage({
   // SN-ORD-001 §4.7/D7: the Buy control is rendered only while the payments flag is on, and the
   // paid price stays a read-only figure with it off.
   const canBuy = isPaid && !enrolment && !entitled && (await paymentsEnabled());
+  // SN-FS-REF-001 F08: a `free_referral` course is not free to enrol on. The card shows the
+  // threshold and the caller's own progress; the counts are theirs, never another learner's.
+  const referral =
+    course.accessType === 'free_referral'
+      ? await getReferralRequirement(course.id, actor?.id ?? null)
+      : null;
   const paymentError = orderMessage(query.error);
 
   return (
@@ -171,12 +182,14 @@ export default async function CourseDetailPage({
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-card border border-surface-line bg-surface-raised p-6">
             <p className="text-2xl font-semibold">
-              {isPaid ? formatMoney(course.price) : 'Free'}
+              {isPaid ? formatMoney(course.price) : referral ? 'Free with referrals' : 'Free'}
             </p>
             <p className="mt-1 text-sm text-ink-muted">
               {course.accessType === 'paid'
                 ? 'One-time payment · lifetime access'
-                : 'Free course · lifetime access'}
+                : referral
+                  ? `Free after ${referral.threshold} qualified referrals`
+                  : 'Free course · lifetime access'}
             </p>
 
             {canBuy ? (
@@ -187,6 +200,28 @@ export default async function CourseDetailPage({
                   Buy for {formatMoney(course.price)}
                 </button>
               </form>
+            ) : referral && !entitled ? (
+              <div className="mt-5 rounded-card border border-surface-line bg-surface p-4">
+                <p className="text-sm font-semibold text-ink-primary">Unlock this course</p>
+                <p className="mt-1 text-sm text-ink-secondary">
+                  Share your referral code. When {referral.threshold} friends join and confirm their
+                  address, this course unlocks for you at no cost.
+                </p>
+                {actor ? (
+                  <p className="mt-2 text-sm text-ink-secondary">
+                    {referral.unlocked
+                      ? 'Unlocked. Enrol from your unlocks page.'
+                      : `${referral.qualifiedCount} of ${referral.threshold} qualified · ${referral.remaining} to go`}
+                  </p>
+                ) : (
+                  <p className="mt-2 text-sm text-ink-secondary">
+                    Sign in to see your own progress toward this course.
+                  </p>
+                )}
+                <p className="mt-2 text-sm text-ink-secondary">
+                  The chapters marked Preview are open to read now.
+                </p>
+              </div>
             ) : (
               <EnrolButton
                 slug={course.slug}
