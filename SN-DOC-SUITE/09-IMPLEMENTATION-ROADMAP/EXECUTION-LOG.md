@@ -5339,3 +5339,32 @@ instructor profiles and zero probe rows.
   suspended referrer keeps an unlock already granted. None blocks slices B–F. **R4's predecessor is not
   accepted** — the financial gate is signed but `feature_payments` is `false`, no live charge exists and
   no R3 acceptance walkthrough has been run — and no browser, `JOBS_SECRET` or email send exists here.
+
+### 2026-12-09 — P12-1 slice B: the referral floor, and six answers
+- Commit: (this commit, pushed to main)
+- Change: `supabase/migrations/20261209100000_referral_core.sql` is new: the `referral` schema,
+  `referral.attribution_state`, the five SN-DBD-001 §9 tables (`codes`, `clicks`, `attributions`,
+  `unlocks`, `fraud_signals`) all forced-RLS with no policy and no grant to `anon` or `authenticated`;
+  `referral.setting_int` and `referral.effective_threshold` (the override → setting → 5 precedence, in
+  one place, not `orders.*`); `referral.normalise_code`, `referral.new_code`, `referral.my_code`
+  (issued on first use, immutable, retried on either unique index); `referral.record_click` (granted
+  to `anon`, writes hashed identifiers only, and writes nothing for an unknown code, a malformed code,
+  a paid course, a missing course or a suspended owner); and the three guarded reads `my_summary`,
+  `my_referrals`, `my_unlocks` (SN-API-070/072/073). `supabase/tests/referral.sql` is the twenty-third
+  suite. `verify_local.py` registers it after the financial suites. The plan is v0.2 and §8's six
+  questions are answered on 9 December 2026, each with the recommendation it already carried.
+- Verified: `verify_local.py` exit 0 over 58 applied migrations and twenty-four SQL files (the shim, 22
+  earlier suites, `referral.sql`) plus the concurrency harness's 20 cases. The new suite asserts the
+  code's shape, length, stability and uniqueness; that `authenticated` cannot read or write any of the
+  five tables; that `anon` reaches the click and none of the reads; that the accepted clicks store only
+  hashes; that an unknown code, a malformed code, a paid course and a missing course each write
+  nothing; and that the three reads report the rows the tables hold, with the course override 3 and the
+  platform default 5 both resolving.
+- Notes: **the suite found a defect and it is fixed here:** `new_code()` assumed a 32-character
+  alphabet, but the stored alphabet has thirty (eight digits without `0`/`1`, twenty-two letters
+  without `I`/`L`/`O`/`U`), so roughly one code in sixteen came out seven characters long and the
+  table's check refused it. It now draws against `length()`. **Still inert:** no attribution, claim,
+  qualification, unlock, fraud scan, notice, route, module or surface exists — C–G carry those. The
+  `feature_referrals` flag is read by the routes in slice F, not by the database, so the suites run
+  while the flag stays `false`. No browser, `JOBS_SECRET`, email send or live charge exists here, and
+  R3 is still not accepted.

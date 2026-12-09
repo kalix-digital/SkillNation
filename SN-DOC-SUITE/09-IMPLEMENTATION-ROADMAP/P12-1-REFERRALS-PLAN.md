@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-RFL-001 |
 | Title | P12-1 Referral Engine: codes, clicks, attribution, qualification and unlocks — Implementation Plan |
-| Version | 0.1 |
-| Status | **`IN PROGRESS` — plan only, 8 December 2026.** Slice A (this document) is the plan; slices B–G follow, each its own commit. |
+| Version | 0.2 |
+| Status | **`IN PROGRESS` — slices A–B landed, 9 December 2026.** Slice A: the plan (SN-RFL-001 v0.1). Slice B: the referral schema, its five tables, the code, the click and the three reads, with the twenty-third suite. Slices C–G follow, each its own commit. The six questions in §8 are answered; the answers are the recommendations. |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 8 December 2026 |
+| Date | 9 December 2026 |
 | Authority | [SN-FS-REF-001](../05-FUNCTIONAL-SPECIFICATIONS/REFERRAL-SYSTEM.md) (SN-MOD-008) F01–F14, §6 qualification, §7 SN-BR-501…510, §8 state machine, §9 fraud controls, §10 notices, §11 endpoints, §12 acceptance; [PRD](../02-PRODUCT-AND-BUSINESS/PRD.md) SN-FR-100…108; [SN-DBD-001](../03-SOFTWARE-ENGINEERING/DATABASE-DESIGN.md) §9.1–§9.5, §12; [SN-API-001](../03-SOFTWARE-ENGINEERING/API-SPECIFICATION.md) §3.7 (SN-API-070…073), §4.8, §5's 60/hour click limit, SN-API-114; [SN-UIS-001](../04-UI-UX-DESIGN/UI-SPECIFICATION.md) §2.3's sidebar, §5.3 (`/referrals`, `/unlocks`); [SN-QG-001](../06-SECURITY-AND-QA/QUALITY-GATES.md) §5.2 (the referral capability gate) |
 | Related | [SN-RDM-001](../02-PRODUCT-AND-BUSINESS/PRODUCT-ROADMAP.md) §5 (R4's scope and exit criteria), [SN-DEC-REG-001](../01-PROJECT-FOUNDATION/PL.md) v2.0's B1–B5 (approved 15 November 2026), [SN-FIN-001](P11-8-FINANCIAL-HARDENING-PLAN.md) (`DONE`) |
 | Predecessor | [SN-FIN-001](P11-8-FINANCIAL-HARDENING-PLAN.md) (P11-8, `DONE`, 8 December 2026) |
@@ -314,14 +314,17 @@ observed, because this shell has no browser.
 
 ## 8. Questions for the Product Owner
 
+All six were answered on 9 December 2026, each with the recommendation above. D1–D13 already carried the
+reasoning, so an answer adds a date and a decision, not a new argument. None of them changed the design.
+
 | Ref | Question | Plan's recommendation | Answer |
 |---|---|---|---|
-| Q1 | Should the click route require a new server-only `REFERRAL_HASH_SECRET`, answering `503` without it, or store clicks with null hashes? | Require it. A null hash makes SN-BR-509's clustering control impossible while the endpoint still reports success | |
-| Q2 | Does a referral made through a course-less link (`/?ref=CODE`) count toward any course's threshold? | No. Counting is per (referrer, course) and a course-less attribution has no course; it still records the registration and appears in the dashboard | |
-| Q3 | Should `/admin/referrals` be built, given UI-SPEC's admin page list omits it but §9 requires a one-click review? | Build it. F13 and §9 describe an interface, and a fraud control with no review surface is not a control | |
-| Q4 | Are the optional qualification conditions (lesson activity, different network) off at launch? | Off, as §6 and the 15 November approval record; the settings exist so they can be switched on without a migration | |
-| Q5 | Is five qualified referrals still the default threshold, and is the per-course override 1–1000? | Yes to 5 (seeded and approved); the override is admin-only and bounded so a typo cannot make a course unreachable | |
-| Q6 | Does a suspended referrer keep an unlock already granted? | Yes. SN-BR-508 and SN-BR-504 make an unlock permanent until an admin revokes it; suspension stops accumulation, not what was earned | |
+| Q1 | Should the click route require a new server-only `REFERRAL_HASH_SECRET`, answering `503` without it, or store clicks with null hashes? | Require it. A null hash makes SN-BR-509's clustering control impossible while the endpoint still reports success | | **Answered 9 December 2026 — the recommendation.** The click route requires `REFERRAL_HASH_SECRET` and answers `503 referral_hashing_unavailable` without it. A null hash would make §9's cluster control impossible while the endpoint still reported success. The database takes the digests as arguments, so the secret stays in the route and never in a migration. |
+| Q2 | Does a referral made through a course-less link (`/?ref=CODE`) count toward any course's threshold? | No. Counting is per (referrer, course) and a course-less attribution has no course; it still records the registration and appears in the dashboard | | **Answered 9 December 2026 — the recommendation.** A course-less attribution counts toward no course's threshold. Counting is per (referrer, course); the registration is still recorded and appears on the dashboard, and `my_unlocks()` leaves it out of every course's progress. |
+| Q3 | Should `/admin/referrals` be built, given UI-SPEC's admin page list omits it but §9 requires a one-click review? | Build it. F13 and §9 describe an interface, and a fraud control with no review surface is not a control | | **Answered 9 December 2026 — the recommendation.** `/admin/referrals` is built in slice E, while the UI specification's admin page list stays as it is. The discrepancy is recorded in §9 rather than quietly resolved either way. |
+| Q4 | Are the optional qualification conditions (lesson activity, different network) off at launch? | Off, as §6 and the 15 November approval record; the settings exist so they can be switched on without a migration | | **Answered 9 December 2026 — the recommendation.** Conditions 7 and 8 are off at launch. The settings exist so they can be switched on without a migration, and slice C reads them. |
+| Q5 | Is five qualified referrals still the default threshold, and is the per-course override 1–1000? | Yes to 5 (seeded and approved); the override is admin-only and bounded so a typo cannot make a course unreachable | | **Answered 9 December 2026 — the recommendation.** Five qualified referrals stays the default, and the per-course override is admin-only and bounded to 1–1000. A stored value outside the bounds falls back to the default rather than making a course unreachable, which is what `referral.effective_threshold` does in slice B. |
+| Q6 | Does a suspended referrer keep an unlock already granted? | Yes. SN-BR-508 and SN-BR-504 make an unlock permanent until an admin revokes it; suspension stops accumulation, not what was earned | | **Answered 9 December 2026 — the recommendation.** A suspended referrer keeps an unlock already granted. SN-BR-504 and SN-BR-508 make an unlock permanent until an admin revokes it; suspension stops accumulation, not what was earned. |
 
 ---
 
@@ -346,7 +349,7 @@ observed, because this shell has no browser.
 | Slice | Commit | What it left behind |
 |---|---|---|
 | A | this commit | This plan (SN-RFL-001 v0.1), the roadmap's P12 step rows with P12-1 `IN PROGRESS`, and the resume state. **What it proves:** nothing — documentation only. |
-| B | | |
+| B | 9 December 2026 (pushed to main) | `20261209100000_referral_core.sql` (the `referral` schema, `referral.attribution_state`, the five §9 tables forced-RLS and closed to browser roles, `setting_int`/`effective_threshold`, `normalise_code`/`new_code`/`my_code`, `record_click`, `my_summary`/`my_referrals`/`my_unlocks`) and `supabase/tests/referral.sql` (the twenty-third suite, S1–S4 and S15's read half). **What it proves:** `verify_local.py` exit 0 over 59 migrations and twenty-three suites — the code's shape, length, stability and uniqueness; the tables' closure to `authenticated` and `anon`; that a click stores only hashed identifiers and that an unknown code, a malformed code, a paid course and a missing course all write nothing; and that the three reads report the figures the tables hold, with the override 3 and the default 5 both resolving. **What it found:** a generated code could lose a character — the alphabet has thirty characters, not the thirty-two the generator assumed — so `new_code()` now draws against `length()`, and the suite's shape assertion is what caught it. |
 | C | | |
 | D | | |
 | E | | |

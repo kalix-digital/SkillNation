@@ -83,6 +83,9 @@ files.append("supabase/tests/reconciliation.sql")
 # The financial hardening suite reads the ledger set every earlier suite wrote and builds its own
 # orders and one refund on top of it, so it runs last; it moves no earlier figure.
 files.append("supabase/tests/financial_hardening.sql")
+# The referral suite creates its own courses and accounts and writes only inside the `referral` schema,
+# so it runs after every financial suite and moves no earlier figure.
+files.append("supabase/tests/referral.sql")
 
 failures = []
 for rel in files:
