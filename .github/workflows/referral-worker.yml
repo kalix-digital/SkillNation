@@ -1,0 +1,32 @@
+name: Referral qualification worker
+
+# Scheduled invocation of the SkillNation referral qualification job (SN-FS-REF-001 F05, SN-BR-502,
+# P12-1 §4.5, D6). The trigger on the verification transition catches the common case; this run catches
+# what it could not — a condition switched on later, or a referrer whose suspension was lifted.
+# Runs daily, early in the morning UTC.
+# Requires the repository secret JOBS_SECRET to match the value configured on Vercel.
+
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Invoke referral worker
+        env:
+          JOBS_SECRET: ${{ secrets.JOBS_SECRET }}
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          set -euo pipefail
+          url="${APP_URL:-https://skillnation-v1.vercel.app}/api/internal/jobs/referrals?limit=200"
+          status=$(curl -sS -o /tmp/worker.json -w '%{http_code}' \
+            -H "Authorization: Bearer ${JOBS_SECRET}" \
+            "$url")
+          echo "HTTP $status"
+          cat /tmp/worker.json
+          echo
+          test "$status" = "200"

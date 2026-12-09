@@ -263,3 +263,180 @@ select public.assert_true(
 select public.assert_true(
   (select count(*) = 0 from referral.attributions),
   'S1 no attribution exists before slice C');
+
+-- ============================================================ slice C: claim and qualification
+--
+-- Accounts 55–57 are this section's own and are created unverified, which is the state a registration
+-- is in when `referral.claim` runs. The verification transition is the update below, so the trigger is
+-- exercised by the same statement a real confirmation makes.
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-000000000055', 'referral-unverified-one@example.test'),
+  ('00000000-0000-0000-0000-000000000056', 'referral-unverified-two@example.test'),
+  ('00000000-0000-0000-0000-000000000057', 'referral-unverified-three@example.test');
+
+-- ------------------------------------------------------------ S5: one pending attribution
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000055';
+
+select referral.claim(:'code', '00000000-0000-0000-0000-00000000ee01') as attribution \gset
+
+select public.assert_true(
+  (:'attribution' <> ''),
+  'S5 a registration with a valid code writes one attribution');
+
+select public.assert_true(
+  (referral.claim(:'code', null) = :'attribution'::uuid),
+  'S5 a second claim by the same account answers its own row and writes nothing');
+
+-- ------------------------------------------------------------ S6: the refusals
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000056';
+
+do $$
+begin
+  begin
+    perform referral.claim('ZZZZZZZZ', null);
+    raise exception 'ASSERT FAILED: an unknown code was accepted';
+  exception when no_data_found then
+    null;
+  end;
+end $$;
+
+-- The referrer claiming with their own code is refused, not attributed to itself.
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000051';
+
+do $$
+declare
+  v_code text := referral.my_code();
+begin
+  begin
+    perform referral.claim(v_code, null);
+    raise exception 'ASSERT FAILED: a self-referral was accepted';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+
+-- ------------------------------------------------------------ Q2 / SN-BR-506: no course stays no course
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000056';
+
+select referral.claim(:'code', '00000000-0000-0000-0000-0000000000c1') as course_less \gset
+
+select public.assert_true(
+  (:'course_less' <> ''),
+  'S5 a claim against a paid course still attributes the registration');
+
+-- ------------------------------------------------------------ S7: the verification transition
+reset role;
+
+update identity.accounts
+set email_verified_at = now()
+where id = '00000000-0000-0000-0000-000000000055';
+
+select public.assert_true(
+  (select a.state = 'qualified' and a.qualified_at is not null
+     from referral.attributions a
+    where a.referred_account_id = '00000000-0000-0000-0000-000000000055'),
+  'S7 verifying the referred account qualifies its attribution in the same transaction');
+
+select public.assert_true(
+  (select a.state = 'pending' and a.qualified_at is null
+     from referral.attributions a
+    where a.referred_account_id = '00000000-0000-0000-0000-000000000056'),
+  'S7 an unverified referral stays pending');
+
+select public.assert_true(
+  (select a.course_id is null from referral.attributions a
+    where a.referred_account_id = '00000000-0000-0000-0000-000000000056'),
+  'Q2 a paid course is never attached to a referral (SN-BR-506)');
+
+-- ------------------------------------------------------------ S8 / SN-BR-510: a suspended referrer
+update identity.accounts
+set status = 'suspended'
+where id = '00000000-0000-0000-0000-000000000051';
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000057';
+
+select referral.claim(:'code', '00000000-0000-0000-0000-00000000ee01') as suspended_claim \gset
+
+select public.assert_true(
+  (:'suspended_claim' <> ''),
+  'S8 a suspended referrer still collects the pending row');
+
+reset role;
+
+update identity.accounts
+set email_verified_at = now()
+where id = '00000000-0000-0000-0000-000000000057';
+
+select public.assert_true(
+  (select a.state = 'pending'
+     from referral.attributions a
+    where a.referred_account_id = '00000000-0000-0000-0000-000000000057'),
+  'S8 the verified referral of a suspended referrer stays pending (SN-BR-510)');
+
+-- D6: the job's half. Lifting the suspension is exactly what the daily run exists for; the trigger has
+-- already fired and cannot fire again.
+update identity.accounts
+set status = 'active'
+where id = '00000000-0000-0000-0000-000000000051';
+
+select referral.qualify_pending(10) as swept \gset
+
+select public.assert_true(
+  (:'swept'::int = 1),
+  'D6 the daily sweep qualifies what the trigger could not');
+
+select public.assert_true(
+  (select a.state = 'qualified'
+     from referral.attributions a
+    where a.referred_account_id = '00000000-0000-0000-0000-000000000057'),
+  'S8 the referral qualifies once the referrer is active again');
+
+do $$
+begin
+  begin
+    perform referral.qualify_pending(0);
+    raise exception 'ASSERT FAILED: qualify_pending accepted a zero limit';
+  exception when invalid_parameter_value then
+    null;
+  end;
+end $$;
+
+-- ------------------------------------------------------------ the counts the reads report
+select public.assert_true(
+  (select count(*) = 3 from referral.attributions),
+  'S5 exactly three attributions exist: two on the course, one course-less');
+
+select public.assert_true(
+  (select count(*) = 2 from referral.attributions where state = 'qualified'),
+  'S7 two referrals are qualified and the unverified one is not');
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000051';
+
+select code as summary_code, click_count, registration_count, qualified_count, unlock_count
+from referral.my_summary() \gset
+
+select public.assert_true(
+  (:'summary_code' = :'code'
+     and :'click_count'::bigint = 2
+     and :'registration_count'::bigint = 3
+     and :'qualified_count'::bigint = 2
+     and :'unlock_count'::bigint = 0),
+  'F06 the summary counts the clicks, the registrations and the qualified referrals');
+
+select course_id, threshold, qualified_count, remaining, unlocked
+from referral.my_unlocks()
+where course_id = '00000000-0000-0000-0000-00000000ee01' \gset
+
+select public.assert_true(
+  (:'threshold'::int = 3 and :'qualified_count'::int = 2
+     and :'remaining'::int = 1 and :'unlocked'::boolean is false),
+  'F06 one referral short of the override 3 is one remaining, and nothing unlocks yet');
+
+reset role;
+
+select public.assert_true(
+  (select count(*) = 0 from referral.unlocks),
+  'S9 no unlock exists before slice D');

@@ -306,7 +306,7 @@ The step rows were defined when P12-1 opened (SN-RFL-001 §1.1), because the pha
 
 | Step | Scope | Done when | Authority | State |
 |---|---|---|---|---|
-| [P12-1](#p12-1--referral-engine) | Referral codes, clicks, attribution, qualification, thresholds, unlocks, preview access, fraud signals, admin controls | A referral link converts a verified new account and unlocks the configured lessons | SN-FS-REF-001, SN-FR-100…108 | IN PROGRESS — slices A–B landed, 9 December 2026 ([SN-RFL-001](P12-1-REFERRALS-PLAN.md) v0.2) |
+| [P12-1](#p12-1--referral-engine) | Referral codes, clicks, attribution, qualification, thresholds, unlocks, preview access, fraud signals, admin controls | A referral link converts a verified new account and unlocks the configured lessons | SN-FS-REF-001, SN-FR-100…108 | IN PROGRESS — slices A–C landed, 9 December 2026 ([SN-RFL-001](P12-1-REFERRALS-PLAN.md) v0.3) |
 | P12-2 | Reviews and ratings | Only an entitled learner reviews; the aggregate appears on the course page | SN-MOD-016, SN-FR-110…113 | DEFERRED-R4 |
 | P12-3 | Certificates with public verification | Completion issues one certificate that verifies publicly and shows a revoked state | SN-MOD-014, SN-FR-120…124 | DEFERRED-R4 |
 | P12-4 | Quizzes with pass marks | A required quiz blocks completion until passed, graded server-side | SN-MOD-013, SN-FR-038 | DEFERRED-R4 |
@@ -316,13 +316,13 @@ The step rows were defined when P12-1 opened (SN-RFL-001 §1.1), because the pha
 
 #### P12-1 — Referral engine
 
-**The plan:** [SN-RFL-001](P12-1-REFERRALS-PLAN.md) v0.2. Slice A opened the step on 8 December 2026 with its plan
+**The plan:** [SN-RFL-001](P12-1-REFERRALS-PLAN.md) v0.3. Slice A opened the step on 8 December 2026 with its plan
 only; its §1.1 is the step sequence above, §3 records ten gaps, §4 the design, §6 the decisions and §7 the security
 cases. §8's six questions were answered on 9 December 2026, each with the recommendation, and none changed the
 design. **Slice B** then built the floor: the `referral` schema with the five §9 tables forced-RLS and closed to
 browser roles, the code (`my_code()`), the click (`record_click()`), the three reads SN-API-070/072/073, and
 `supabase/tests/referral.sql` as the twenty-third suite — `verify_local.py` exit 0 over 59 migrations and
-twenty-three suites. Nothing is attributed, qualified or unlocked yet: that is slice C.
+twenty-three suites. **Slice C** added attribution and qualification: `referral.claim`, `referral.qualify` against §6's conditions, `referral.qualify_pending` with `/api/internal/jobs/referrals` and its daily workflow, and the trigger that qualifies in the verification transaction; the suite now carries S5–S8. **Nothing is unlocked yet**, no route wires the claim, and no learner surface exists — D–F carry those. Both migrations are applied to the hosted database (61, latest `20261209110000`).
 
 ### P13 — Release 5 Growth
 

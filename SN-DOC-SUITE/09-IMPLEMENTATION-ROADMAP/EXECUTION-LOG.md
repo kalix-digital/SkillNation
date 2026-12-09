@@ -5368,3 +5368,32 @@ instructor profiles and zero probe rows.
   `feature_referrals` flag is read by the routes in slice F, not by the database, so the suites run
   while the flag stays `false`. No browser, `JOBS_SECRET`, email send or live charge exists here, and
   R3 is still not accepted.
+
+### 2026-12-09 — P12-1 slice C: attribution, qualification and the hosted apply
+- Commit: (this commit, pushed to main)
+- Change: `supabase/migrations/20261209110000_referral_qualification.sql` is new: `setting_bool`,
+  `referral.claim` (one `pending` row per referred account, a second claim answering its own row,
+  `P0002` for an unknown code, `42501` for a self-referral, a non-`free_referral` course dropped to
+  a course-less attribution), `referral.qualify` (§6's five mandatory conditions, with the two
+  optional ones read from `admin.settings` and off at launch), `referral.qualify_pending` (the
+  bounded daily sweep), and `trg_referral_on_account_verified` on `identity.accounts`, which
+  qualifies in the verification transaction and warns — never fails — when it cannot. Application
+  side: `lib/jobs/referrals.ts`, `app/api/internal/jobs/referrals/route.ts` (secret-gated, `503`
+  without `JOBS_SECRET`, `422` outside 1–1000) and `.github/workflows/referral-worker.yml`
+  (`0 4 * * *`). The referral suite gained a slice-C section (S5–S8).
+- Verified: `verify_local.py` exit 0 over 59 applied migrations and twenty-three suites plus the
+  concurrency harness's 20 cases; `npm run typecheck` 0. The suite shows one attribution per
+  registration, a retried claim writing nothing, the unknown-code and self-referral refusals leaving
+  no row, verification qualifying exactly one referral while the unverified one stays `pending`, a
+  suspended referrer's verified referral staying `pending` until the referrer is active again and
+  `qualify_pending` runs, and the summary and `my_unlocks` reporting two qualified of three with one
+  remaining. **Hosted (Product Owner's instruction):** both P12-1 migrations applied through the
+  Management API — ledger 59 → 61, latest `20261209110000` — and read back: the five tables
+  (`attributions`, `clicks`, `codes`, `fraud_signals`, `unlocks`) all RLS-forced, fourteen functions
+  with the grants asserted (`record_click` anon-only, `qualify`/`qualify_pending`/the setters closed
+  to both browser roles), the verification trigger present, and 0 codes, clicks, attributions or
+  unlocks.
+- Notes: **the registration action does not call `referral.claim` yet** — slice F owns the module and
+  the route — so no real signup has carried a code. Nothing unlocks: `referral.grant_unlocks` is
+  slice D. The job route and the workflow are written and typechecked, but no scheduled run is
+  observed here (no `JOBS_SECRET`), and no email or surface exists. R3 is still not accepted.
