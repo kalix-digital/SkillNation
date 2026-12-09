@@ -5,7 +5,7 @@
 | Document ID | SN-ACC-003 |
 | Title | R3 Acceptance Walkthrough Run Sheet |
 | Version | 1.0 |
-| Status | **Run sheet issued 9 December 2026 — partial run.** The sheet is complete and executable. §11 records the steps this shell could run against the live site and the hosted database on 9 December 2026; every step that needs a paid course, a provider key, money or a `finance` account is `BLOCKED`, with its reason named in §12. **No §4 criterion is `PASS`.** |
+| Status | **Run sheet issued 9 December 2026 — partial run.** The sheet is complete and executable. §11.1 records the HTTP and database probes, §11.2 a browser pass over every surface that needs no account, all against the live site and the hosted database on 9 December 2026. Every step that needs a paid course, a provider key, money, a signed-in account or a `finance` account is `BLOCKED`, with its reason named in §12. **No §4 criterion is `PASS`.** |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 9 December 2026 |
@@ -64,10 +64,11 @@ hosted ledger read back on 9 December 2026 holds **64 migrations, latest `202612
 present. Settings read back the same day: commission 2500 bps, settlement 7 days, minimum withdrawal 500000 minor
 units, refund window 7 days, refund progress ceiling 30%.
 
-**What this shell can and cannot do.** It has no browser, no Paystack key, no `finance` account and no session for
-any staff role. It can and did: probe the live routes anonymously, read the hosted database back through the
-Management API, and read privilege grants. It cannot take a charge, sign a delivery, approve a payout or look at a
-rendered page. Steps marked `BLOCKED` in §11 need a machine with a browser and the credentials above.
+**What this shell can and cannot do.** It has a headless browser but no account credentials, no Paystack key and no
+`finance` account. It can and did: open every surface signed out and capture it (§11.2), call every route from the
+page origin (§11.2), probe the live routes with `curl` (§11.1), read the hosted database back through the Management
+API, and read privilege grants. It cannot sign in, take a charge, sign a delivery or approve a payout. Steps marked
+`BLOCKED` in §11 need an account and the credentials in §2.1.
 
 ---
 
@@ -228,7 +229,24 @@ browser steps.
 | — | 2026-12-09 | Hosted settings: `feature_payments` **false**, `commission_rate_bps` 2500, `settlement_days` 7, `min_withdrawal_minor` 500000, `refund_window_days` 7, `refund_max_progress_percent` 30 | `admin.settings` read-back | Record |
 | — | 2026-12-09 | Hosted staff: **2** `admin`, **1** `course_manager`, **1** `moderator`, **no** `finance` and no `super_admin` | `identity.role_assignments` read-back | Record — Flow E/F/G lack their actor |
 
-### 11.2 Not run
+### 11.2 Browser run — 9 December 2026, 12:58–13:10 UTC
+
+One signed-out headless Chromium session at `https://skillnation-v1.vercel.app`. Screenshots are written to
+`artifacts/screens/` and the fetched chunks to `artifacts/bundle/`; `artifacts/` is git-ignored, so the capture files
+stay local and only their names are recorded here.
+
+| Step | Clock (UTC) | URL | Observed | Evidence | Result |
+|---|---|---|---|---|---|
+| A.1 (signed out) | 13:00 | `/courses/practical-project-management` | The page renders `Free`, `Free course · lifetime access`, `No payment required.` and a **Sign in to enrol** button. **No Buy control, no price and no checkout link** appear anywhere on the page or in the rendered tree. | `A1-course-page-free.png` | `BLOCKED` — this is the free branch, not A.1's paid branch. With `feature_payments` false and no paid course, the Buy control has nothing to render, so its price against the course row cannot be checked |
+| A.2, A.6, D.1, E.1–E.9, G.1 (signed out) | 13:02–13:04 | `/checkout/SN-R3-TEST-0001`, `/dashboard/purchases`, `/instructor/earnings`, `/instructor/withdrawals`, `/admin/orders`, `/admin/withdrawals`, `/admin/ledger`, `/referrals` | Each answers `200` on `/login?next=…` and the sign-in form renders (Email, Password, **Sign in**, Forgot your password?, Create an account). The redirect keeps the full `next` path except for the three `/admin` pages, which collapse it to `next=/admin`. | `A2-checkout-anon.png`, `A6-purchases-anon.png`, `D1-instructor-earnings-anon.png`, `E-instructor-withdrawals-anon.png`, `E-admin-withdrawals-anon.png`, `H-admin-orders-anon.png`, `G1-admin-ledger-anon.png`, `H-login-redirect.png` | `PASS` for the signed-out guard on each surface; the signed-in step under each is still `BLOCKED` |
+| H.1 (in-browser) | 13:06 | 13 routes called with `fetch(…, {credentials:'include'})` from the page origin | `POST /api/v1/orders` (forged `amountMinor` and `priceMinor` of 1), `GET /api/v1/me/orders`, `GET /api/v1/orders/{ref}`, `POST …/pay`, `POST …/refund-request`, `GET /api/v1/instructor/balance`, `/earnings`, `/withdrawals`, `POST /api/v1/instructor/withdrawals`, `GET /api/v1/admin/withdrawals`, `GET /api/v1/admin/ledger/summary`, `POST /api/v1/admin/withdrawals/{id}/decision` — every one answers **`401 unauthenticated`**, `"Sign in to continue."`, with its own correlation id. `POST /api/v1/webhooks/payments` answers **`503 {"error":"webhook secret not configured"}`**. | response bodies (13 of 13 recorded) | `PASS` for the anonymous refusal, including the forged-amount call being refused before the amount is read; the authenticated half of H.1 stays `BLOCKED` |
+| H.6 | 13:08 | `/`, `/login`, `/courses`, `/signup` and their 12 `/_next/static/*.js` chunks | No match for `sk_test_…`, `sk_live_…`, `PAYSTACK_SECRET*`, `JOBS_SECRET`, `SUPABASE_SERVICE_ROLE*` or `sb_secret_…` in the HTML or any chunk. | `artifacts/bundle/` (`page-*.html`, `all-*.js`) | `PASS` for these four pages; routes behind a session serve their own chunks, which were not fetched |
+
+**What the browser run did not reach.** No account was signed in, so no step that needs a session ran: the Buy
+control's paid branch, checkout, the receipt, purchases, earnings, withdrawals, `/admin/ledger` and every finance
+decision stay `BLOCKED`. The credentials in §2.1 are held by the Product Owner; this shell has none of them.
+
+### 11.3 Not run
 
 | Steps | Result | Why |
 |---|---|---|
@@ -238,7 +256,7 @@ browser steps.
 | E.1–E.10 | `BLOCKED` | No earnings, no withdrawal, no `finance` account and no instructor session |
 | F.1–F.8 | `BLOCKED` | No purchase and no refund to decide |
 | G.1, G.3, G.5 | `BLOCKED` | No order, no snapshot and no admin session; G.2/G.4/G.6 need the job secret, which this shell does not hold |
-| H.2, H.5, H.6 | `BLOCKED` | No staff session, no purchased course, and no bundle inspection was run in this pass |
+| H.2, H.5 | `BLOCKED` | No staff session and no purchased course; H.6 ran in the browser pass (§11.2) |
 
 ---
 
@@ -261,8 +279,10 @@ browser steps.
   fixed here.
 - **B6 — the hosted project has no backup and no PITR** (SN-QG-001 §3.6, `FAIL`). A walkthrough that moves real money
   on an unrestorable database is a risk the Finance Controller must accept in writing before A.4 runs.
-- **B7 — this shell has no browser.** All of §11.1 rests on HTTP bodies and database read-backs; the screenshots this
-  sheet asks for were not taken, and no rendered surface was seen.
+- **B7 — no account credentials in this shell.** A headless browser ran the signed-out pass (§11.2) and captured the
+  nine surfaces it reached. Every step that needs a buyer, an instructor, a moderator, an admin or a finance officer
+  still needs a password this shell does not hold. The accounts exist; the credentials are the Product Owner's. Until
+  they are supplied, no signed-in screenshot in this sheet can be taken.
 
 ---
 
@@ -276,9 +296,12 @@ browser steps.
 | 4. Withdrawal needs a verified account and finance approval; payout recorded | E.1–E.10 | §3.3 financial | **NOT RUN** | No earnings, no `finance` account |
 | 5. Refund reverses the ledger and corrects the instructor balance | F.1–F.8 | §3.3 financial | **NOT RUN** | No purchase to refund |
 | 6. Reconciliation shows zero variance on the controlled dataset | G.1–G.6 | §3.3 financial | **NOT RUN** | No snapshot; the job has never run live |
-| 7. Non-finance staff cannot refund or approve payouts | H.1–H.4, E.10, F.7 | §3.2 security, §3.3 financial | **NOT RUN** | Anonymous half observed (§11.1); no finance or moderator session |
+| 7. Non-finance staff cannot refund or approve payouts | H.1–H.4, E.10, F.7 | §3.2 security, §3.3 financial | **NOT RUN** | Anonymous half observed in the browser (§11.1, §11.2); no finance or moderator session |
 
-**What this run did settle.** That the R3 routes refuse an anonymous caller, that the job endpoints are behind the
+**What this run did settle.** That the R3 routes refuse an anonymous caller in the browser as well as over `curl`,
+that every protected surface redirects a signed-out visitor to `/login`, that the paid branch of the course page is not
+rendered while `feature_payments` is false, that the public client bundle carries no provider key or job secret, that
+the job endpoints are behind the
 job secret, that the ledger and refund tables are closed to both browser roles, that the four finance writers are
 owner-only, and that the hosted book is empty and the flags are off. It settles none of the seven criteria.
 
