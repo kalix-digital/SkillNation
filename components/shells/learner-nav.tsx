@@ -6,13 +6,14 @@ import { usePathname } from 'next/navigation';
 type NavItem = {
   href: string;
   label: string;
-  icon: 'dashboard' | 'learning' | 'explore' | 'earnings' | 'withdrawals' | 'profile';
+  icon: 'dashboard' | 'learning' | 'explore' | 'earnings' | 'withdrawals' | 'referrals' | 'profile';
 };
 
 const NAV: NavItem[] = [
   { href: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
   { href: '/dashboard', label: 'My Learning', icon: 'learning' },
   { href: '/courses', label: 'Explore', icon: 'explore' },
+  { href: '/referrals', label: 'Referrals', icon: 'referrals' },
   { href: '/profile', label: 'Profile', icon: 'profile' },
 ];
 
@@ -71,6 +72,13 @@ function Icon({ name }: { name: NavItem['icon'] }) {
       <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
         <path strokeLinecap="round" strokeLinejoin="round" d="M3.5 8.5h13a1 1 0 0 1 1 1v2.2M3.5 8.5V16a1 1 0 0 0 1 1h7.5" />
         <path strokeLinecap="round" strokeLinejoin="round" d="M13 11.5h6a1 1 0 0 1 1 1v3.5a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-3.5a1 1 0 0 1 1-1Zm3 1.75v2" />
+      </svg>
+    );
+  }
+  if (name === 'referrals') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.5 8.5v-1a3.5 3.5 0 0 0-3.5-3.5H5.5A3.5 3.5 0 0 0 2 18.5v1M18 8.5v6m-3-3h6" />
       </svg>
     );
   }

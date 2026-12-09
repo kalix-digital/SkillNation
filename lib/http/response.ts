@@ -65,7 +65,10 @@ export type ApiErrorCode =
   | 'order_not_refundable'
   | 'already_requested'
   | 'refund_not_eligible'
-  | 'already_processed';
+  | 'already_processed'
+  // P12-1: the referral engine's refusals (SN-RFL-001 D4/D13).
+  | 'feature_disabled'
+  | 'hashing_unavailable';
 
 export function ok<T>(data: T, page?: PageInfo, init?: ResponseInit): Response {
   const body = page ? { data, page } : { data };

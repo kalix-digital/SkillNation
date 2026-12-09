@@ -30,3 +30,11 @@ export async function readSettingFlag(key: string, fallback = false): Promise<bo
 export function paymentsEnabled(): Promise<boolean> {
   return readSettingFlag('feature_payments');
 }
+
+/**
+ * P12-1 D13: the referral routes answer 404 (click) or 403 `feature_disabled` (session routes)
+ * while the flag is off, rather than quietly working behind a flag that says otherwise.
+ */
+export function referralsEnabled(): Promise<boolean> {
+  return readSettingFlag('feature_referrals');
+}

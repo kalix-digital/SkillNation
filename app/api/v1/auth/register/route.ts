@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { signUp } from '@/lib/auth/supabase';
 import { fail, serverError, type ApiErrorCode } from '@/lib/http/response';
 import { AUTH_RULE, clientAddress, enforceRateLimit } from '@/lib/rate-limit';
+import { attributeRegistration } from '@/modules/referrals';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +17,7 @@ export async function POST(request: Request): Promise<Response> {
     return fail(400, 'invalid_json', 'The request body is not valid JSON.');
   }
 
-  const { email, password, displayName } = (body ?? {}) as Record<string, unknown>;
+  const { email, password, displayName, ref, courseId } = (body ?? {}) as Record<string, unknown>;
   const fields: Record<string, string> = {};
 
   if (typeof displayName !== 'string' || displayName.trim().length < 2 || displayName.trim().length > 80) {
@@ -56,6 +57,16 @@ export async function POST(request: Request): Promise<Response> {
         : 'internal_error';
       return fail(result.error.status, code, result.error.message, { email: 'This email cannot be registered.' });
     }
+    // F04/D5: attribution is a second call and never fails the registration. The account exists
+    // already, so a code that cannot be written must not cost the learner their account.
+    if (result.value.userId) {
+      await attributeRegistration(
+        result.value.userId,
+        typeof ref === 'string' ? ref : null,
+        typeof courseId === 'string' ? courseId : null,
+      );
+    }
+
     return NextResponse.json(
       { data: { status: result.value.needsVerification ? 'verification_sent' : 'registered' } },
       { status: 201 },

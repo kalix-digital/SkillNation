@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { EnrolButton } from '@/components/catalogue/enrol-button';
+import { ReferralCapture } from '@/components/learner/referral-capture';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { getSiteUrl } from '@/lib/site-url';
 import {
@@ -139,9 +140,17 @@ export default async function CourseDetailPage({
       ? await getReferralRequirement(course.id, actor?.id ?? null)
       : null;
   const paymentError = orderMessage(query.error);
+  // F02/F03: a referral link records its click once and keeps the code for registration. Only a
+  // well-shaped code reaches the capture; the server validates it again.
+  const rawRef = typeof query.ref === 'string' ? query.ref.trim().toUpperCase() : null;
+  const referralCode =
+    rawRef && /^[2-9A-HJKMNP-TV-Z]{8}$/.test(rawRef) && course.accessType === 'free_referral'
+      ? rawRef
+      : null;
 
   return (
     <main className="mx-auto max-w-6xl px-6 py-10">
+      {referralCode && <ReferralCapture code={referralCode} courseId={course.id} />}
       <div className="grid gap-10 lg:grid-cols-[1fr_360px]">
         <div>
           <p className="text-sm text-ink-secondary">
@@ -214,9 +223,15 @@ export default async function CourseDetailPage({
                       : `${referral.qualifiedCount} of ${referral.threshold} qualified · ${referral.remaining} to go`}
                   </p>
                 ) : (
-                  <p className="mt-2 text-sm text-ink-secondary">
-                    Sign in to see your own progress toward this course.
-                  </p>
+                  <div className="mt-2 text-sm text-ink-secondary">
+                    <p>Sign in to see your own progress toward this course.</p>
+                    <Link
+                      className="mt-2 inline-block text-ember-from"
+                      href={`/register${referralCode ? `?ref=${referralCode}&course=${course.id}` : ''}`}
+                    >
+                      Create a free account
+                    </Link>
+                  </div>
                 )}
                 <p className="mt-2 text-sm text-ink-secondary">
                   The chapters marked Preview are open to read now.

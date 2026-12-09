@@ -1139,3 +1139,67 @@ select public.assert_true(
   'S13 the admin reads the signal list');
 
 reset role;
+
+-- ============================================================ slice F: attribution at registration
+--
+-- The register action has the new account's id but no session, so `referral.attribute` takes the
+-- account explicitly and is owner-only. Account 69 is this section's own.
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-000000000069', 'referral-attribute@example.test');
+
+select referral.attribute(
+  '00000000-0000-0000-0000-000000000069',
+  :'code',
+  '00000000-0000-0000-0000-00000000ee01'
+) as attributed_id \gset
+
+select public.assert_true(
+  (:'attributed_id' <> ''),
+  'F04 the registration route attributes the new account to the code');
+
+select public.assert_true(
+  (select a.state = 'pending'
+          and a.course_id = '00000000-0000-0000-0000-00000000ee01'
+     from referral.attributions a
+    where a.referred_account_id = '00000000-0000-0000-0000-000000000069'),
+  'F04 one pending attribution is written with its course');
+
+select public.assert_true(
+  (referral.attribute(
+     '00000000-0000-0000-0000-000000000069',
+     :'code',
+     '00000000-0000-0000-0000-00000000ee01'
+   ) = :'attributed_id'::uuid),
+  'SN-BR-501 a second call answers the row it wrote');
+
+select public.assert_true(
+  (referral.attribute(
+     '00000000-0000-0000-0000-000000000069',
+     'ZZZZZZZZ',
+     null
+   ) is null),
+  'F04 an unknown code writes nothing and does not fail the caller');
+
+select public.assert_true(
+  (referral.attribute(
+     '00000000-0000-0000-0000-000000000051',
+     :'code',
+     null
+   ) is null),
+  'SN-BR-501 a self-referral is refused silently');
+
+set role authenticated;
+do $$
+begin
+  begin
+    perform referral.attribute(
+      '00000000-0000-0000-0000-000000000069',
+      'ZZZZZZZZ',
+      null
+    );
+    raise exception 'ASSERT FAILED: a browser role attributed an account';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+reset role;

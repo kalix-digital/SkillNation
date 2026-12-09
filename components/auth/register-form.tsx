@@ -25,6 +25,16 @@ export function RegisterForm() {
     setFields({});
 
     const form = new FormData(event.currentTarget);
+    // F02: the code and course come from the link or the cookie the course page set. The server
+    // validates the code again; nothing here is trusted.
+    const params = new URLSearchParams(window.location.search);
+    const cookie = (name: string): string | null => {
+      const hit = document.cookie.split('; ').find((entry) => entry.startsWith(`${name}=`));
+      return hit ? decodeURIComponent(hit.slice(name.length + 1)) : null;
+    };
+    const ref = params.get('ref') ?? cookie('sn_ref');
+    const courseId = params.get('course') ?? cookie('sn_ref_course');
+
     const response = await fetch('/api/v1/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -32,6 +42,8 @@ export function RegisterForm() {
         displayName: form.get('displayName'),
         email: form.get('email'),
         password: form.get('password'),
+        ref,
+        courseId,
       }),
     });
 
