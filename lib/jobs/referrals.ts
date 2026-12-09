@@ -1,21 +1,22 @@
 import { getPool } from '@/lib/db';
 
 /**
- * The referral qualification job (SN-FS-REF-001 F05, SN-BR-502, P12-1 §4.5, D6).
+ * The referral job (SN-FS-REF-001 F05/F12, SN-BR-502, P12-1 §4.5, §4.10, D6, D11).
  *
- * The granular work is `referral.qualify_pending`, which walks the pending attributions whose referred
- * account is verified and lets `referral.qualify` decide each one against §6's conditions. This module
- * only validates the page bound the function enforces (1–1000) before the query runs, so a mistyped
- * `limit` is a `422` from the route rather than a database error reported as a fault.
+ * Two steps, in this order: `referral.qualify_pending`, which walks the pending attributions whose
+ * referred account is verified and lets `referral.qualify` decide each one against §6; then
+ * `referral.scan_signals`, which records §9's four observations. A signal is never a punishment —
+ * disqualification is an admin act — so the scan runs after the sweep and changes no state by
+ * itself.
  *
- * Like the reconciliation job, the `referral` tables are forced-RLS and the function has no browser
- * grant, so this connects as the owner through `getPool` rather than through `readAs`.
+ * Like the reconciliation job, the `referral` tables are forced-RLS and the functions have no
+ * browser grant, so this connects as the owner through `getPool` rather than through `readAs`.
  */
 
 const MAX_LIMIT = 1000;
 
 export type ReferralSweep =
-  | { ok: true; qualified: number }
+  | { ok: true; qualified: number; signals: number }
   | { ok: false; code: 'invalid_limit'; message: string };
 
 export async function qualifyPendingReferrals(limit: number): Promise<ReferralSweep> {
@@ -28,12 +29,22 @@ export async function qualifyPendingReferrals(limit: number): Promise<ReferralSw
   }
 
   try {
-    const result = await getPool().query<{ qualified: number }>(
+    const qualified = await getPool().query<{ qualified: number }>(
       'select referral.qualify_pending($1) as qualified',
       [limit],
     );
 
-    return { ok: true, qualified: Number(result.rows[0]?.qualified ?? 0) };
+    // The scan is a second statement rather than part of the sweep: if it fails, the
+    // qualifications already committed stay, and the job reports the failure on the next run.
+    const signals = await getPool().query<{ signals: number }>(
+      'select referral.scan_signals() as signals',
+    );
+
+    return {
+      ok: true,
+      qualified: Number(qualified.rows[0]?.qualified ?? 0),
+      signals: Number(signals.rows[0]?.signals ?? 0),
+    };
   } catch (error) {
     const code = (error as { code?: string }).code;
     if (code === '22023') {

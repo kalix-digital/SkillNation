@@ -13,6 +13,7 @@ const NAV = [
   { href: '/admin/orders', label: 'Orders', icon: 'orders' },
   { href: '/admin/withdrawals', label: 'Withdrawals', icon: 'withdrawals' },
   { href: '/admin/ledger', label: 'Ledger', icon: 'ledger' },
+  { href: '/admin/referrals', label: 'Referrals', icon: 'referrals' },
   { href: '/admin/instructors', label: 'Instructors', icon: 'instructors' },
   { href: '/admin/categories', label: 'Categories', icon: 'categories' },
   { href: '/admin/pages', label: 'Pages', icon: 'pages' },
@@ -70,6 +71,13 @@ function Icon({ name }: { name: IconName }) {
     return (
       <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
         <path strokeLinecap="round" strokeLinejoin="round" d="M5.5 4.5h13v15h-13v-15Zm3 4h7m-7 3h7m-7 3h4" />
+      </svg>
+    );
+  }
+  if (name === 'referrals') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.5 8.5v-1a3.5 3.5 0 0 0-3.5-3.5H5.5A3.5 3.5 0 0 0 2 18.5v1M18 8.5v6m-3-3h6" />
       </svg>
     );
   }

@@ -5425,3 +5425,9 @@ instructor profiles and zero probe rows.
   the contract. No admin can revoke an unlock or disqualify an attribution yet (slice E), no route
   wires `referral.claim` and no `/referrals` or `/unlocks` surface exists (slice F), the four notice
   templates are unqueued, and this migration is not on the hosted database. R3 is still not accepted.
+
+### 2026-12-09 — P12-1 slice E: the referral console, the admin writes and the fraud scan
+- Commit: this commit (pushed to main)
+- Change: administrators can set a `free_referral` course's threshold (1–1000), convert a course to plain free while entitling the learners its referral loop knows, disqualify an attribution with a reason, revoke an unlock (SN-API-114's act) and grant access manually; `/admin/referrals` is the review surface for the fraud list, the thresholds and the unlocks. The daily job now records §9's four signals after its qualification sweep.
+- Verified: `verify_local.py` exit 0 over 61 applied migrations, 23 suites and the 20-case concurrency harness (suite cases S12–S14 and the scan); `npm run typecheck` 0. No lint command exists in this repository.
+- Notes: the console was not opened in a browser. Two decisions are recorded in the migration: D14 defines a "previewer" as an account the course's referral loop knows, because nothing stores a preview view; D15 keeps the notices in-app only until the four §10 templates exist. The admin functions refuse an instructor in the database itself (SN-BR-507), not only on the page.

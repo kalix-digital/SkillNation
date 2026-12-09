@@ -46,7 +46,7 @@ async function run(request: Request): Promise<Response> {
         { status: 422 },
       );
     }
-    return Response.json({ ok: true, qualified: outcome.qualified });
+    return Response.json({ ok: true, qualified: outcome.qualified, signals: outcome.signals });
   } catch (error) {
     console.error(
       '[jobs/referrals] qualification failed:',

@@ -10,7 +10,8 @@ export type AdminArea =
   | 'orders'
   | 'withdrawals'
   | 'refunds'
-  | 'ledger';
+  | 'ledger'
+  | 'referrals';
 
 /**
  * Which staff role may do what, per the SN-FS-ADM role table. Kept beside the routes rather than
@@ -41,6 +42,9 @@ const AREA_ROLES: Record<AdminArea, StaffRole[]> = {
   // `ledger.finance_balances` uses. An Administrator without the finance role reads the console
   // without the money, and a course manager never reads a financial summary.
   ledger: ['finance', 'super_admin'],
+  // P12-1 D10: F10/F13/F14 and SN-BR-507 give referral configuration to the two administrator
+  // roles, matching `referral.require_admin()` in the database. An instructor is never one of them.
+  referrals: ['admin', 'super_admin'],
 };
 
 export function canAccess(actor: Actor | null, area: AdminArea): actor is Actor {
@@ -107,6 +111,14 @@ export function canFinanceRefunds(actor: Actor | null): actor is Actor {
  */
 export function canFinanceLedger(actor: Actor | null): actor is Actor {
   return canAccess(actor, 'ledger');
+}
+
+/**
+ * The referral console (P12-1 D10, F10/F13/F14, SN-BR-507): admin and super_admin, exactly the roles
+ * `referral.require_admin()` admits.
+ */
+export function canConfigureReferrals(actor: Actor | null): actor is Actor {
+  return canAccess(actor, 'referrals');
 }
 
 /**

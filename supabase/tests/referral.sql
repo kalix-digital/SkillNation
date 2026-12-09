@@ -746,3 +746,396 @@ select public.assert_true(
   'S9 the summary reports all eight qualified referrals and the one unlock');
 
 reset role;
+
+-- ============================================================ slice E: admin controls
+--
+-- Accounts 66–68 are this section's own. 58 is the admin from slice D, and account 2 is an approved
+-- instructor, so both the permitted and the refused caller are exercised against the same functions.
+
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-000000000066', 'referral-previewer-one@example.test'),
+  ('00000000-0000-0000-0000-000000000067', 'referral-previewer-two@example.test'),
+  ('00000000-0000-0000-0000-000000000068', 'referral-grantee@example.test');
+
+-- e4 is the course gating is disabled on. Its own threshold is 2, so one qualified referral leaves it
+-- short and nothing unlocks before the conversion.
+insert into catalogue.courses
+  (id, slug, title, category_id, owner_type, access_type, price_minor, referral_threshold,
+   lifecycle_state, moderation_state, published_at)
+select '00000000-0000-0000-0000-00000000ee04', 'referral-gating-course', 'Referral Gating Course',
+       c.id, 'platform', 'free_referral', 0, 2, 'published', 'approved', now()
+from catalogue.categories c where c.slug = 'web-development';
+
+-- ------------------------------------------------------------ S12: disabling gating
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000066';
+select referral.claim(:'code', '00000000-0000-0000-0000-00000000ee04');
+reset role;
+
+update identity.accounts set email_verified_at = now()
+where id = '00000000-0000-0000-0000-000000000066';
+
+select public.assert_true(
+  (select count(*) = 1 from referral.attributions
+    where referrer_account_id = '00000000-0000-0000-0000-000000000051'
+      and course_id = '00000000-0000-0000-0000-00000000ee04'
+      and state = 'qualified'),
+  'S12 the previewer''s referral is qualified and the course is one short of two');
+
+select public.assert_true(
+  (select count(*) = 0 from referral.unlocks
+    where course_id = '00000000-0000-0000-0000-00000000ee04'),
+  'S12 nothing unlocks before gating is disabled');
+
+-- An instructor cannot disable gating (SN-BR-507).
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+do $$
+begin
+  begin
+    perform referral.set_gating('00000000-0000-0000-0000-00000000ee04', false);
+    raise exception 'ASSERT FAILED: an instructor disabled gating';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+
+-- The admin disables it: the known previewer is entitled in the same transaction.
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000058';
+
+select referral.set_gating('00000000-0000-0000-0000-00000000ee04', false) as gating_granted \gset
+
+select public.assert_true(
+  (:'gating_granted'::int = 1),
+  'S12 one known previewer is converted to a full entitlement');
+
+select public.assert_true(
+  (select c.access_type = 'free' from catalogue.courses c
+    where c.id = '00000000-0000-0000-0000-00000000ee04'),
+  'S12 the course is plain free afterwards');
+
+select public.assert_true(
+  (select en.source = 'referral' and en.granted_by = '00000000-0000-0000-0000-000000000058'
+     from enrolment.entitlements en
+    where en.account_id = '00000000-0000-0000-0000-000000000066'
+      and en.course_id = '00000000-0000-0000-0000-00000000ee04'
+      and en.revoked_at is null),
+  'S12 the converted learner holds a live entitlement naming the admin who granted it');
+
+reset role;
+
+select public.assert_true(
+  (select count(*) = 0 from referral.course_requirement('00000000-0000-0000-0000-00000000ee04')),
+  'S12 the requirement card has no source once the course is free');
+
+select public.assert_true(
+  (select count(*) = 0 from referral.unlocks
+    where course_id = '00000000-0000-0000-0000-00000000ee04'),
+  'S12 disabling gating unlocks nothing');
+
+-- Any learner can now enrol on the ordinary free path.
+reset role;
+update identity.accounts set email_verified_at = now()
+where id = '00000000-0000-0000-0000-000000000067';
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000067';
+select * from enrolment.enrol_free('00000000-0000-0000-0000-00000000ee04');
+reset role;
+
+select public.assert_true(
+  (select count(*) = 1 from enrolment.enrolments
+    where account_id = '00000000-0000-0000-0000-000000000067'
+      and course_id = '00000000-0000-0000-0000-00000000ee04'),
+  'S12 a plain free course enrols on the free path again');
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000058';
+
+do $$
+begin
+  begin
+    perform referral.set_gating('00000000-0000-0000-0000-00000000ee01', true);
+    raise exception 'ASSERT FAILED: gating was re-enabled';
+  exception when invalid_parameter_value then
+    null;
+  end;
+end $$;
+
+select public.assert_true(
+  (select count(*) = 1 from admin.audit_log a
+    where a.action = 'course.gating_disabled'
+      and a.target_id = '00000000-0000-0000-0000-00000000ee04'
+      and a.actor_account_id = '00000000-0000-0000-0000-000000000058'),
+  'S12 the conversion leaves one audit row');
+
+reset role;
+
+-- ------------------------------------------------------------ S13: disqualify and revoke
+-- The previewer's attribution is disqualified: the derived count falls by one and the admin's reason
+-- is on the row, in the audit entry and in the referrer's notice (SN-BR-508).
+select set_config(
+  'sn.test_attribution',
+  (select a.id::text from referral.attributions a
+    where a.referred_account_id = '00000000-0000-0000-0000-000000000066'),
+  false
+);
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000058';
+
+select referral.disqualify(
+  current_setting('sn.test_attribution')::uuid,
+  'Verified address belongs to the referrer''s household'
+) as disqualified_state \gset
+
+reset role;
+
+select public.assert_true(
+  (:'disqualified_state' = 'disqualified'),
+  'S13 disqualify answers the new state');
+
+select public.assert_true(
+  (select a.state = 'disqualified'
+          and a.disqualification_reason = 'Verified address belongs to the referrer''s household'
+     from referral.attributions a
+    where a.referred_account_id = '00000000-0000-0000-0000-000000000066'),
+  'S13 the attribution is disqualified with the reason stored');
+
+select public.assert_true(
+  (select count(*) = 0 from referral.attributions
+    where referrer_account_id = '00000000-0000-0000-0000-000000000051'
+      and course_id = '00000000-0000-0000-0000-00000000ee04'
+      and state = 'qualified'),
+  'S13 the qualified count falls without a stored counter being edited (SN-BR-508)');
+
+select public.assert_true(
+  (select count(*) = 1 from notify.notifications n
+    where n.account_id = '00000000-0000-0000-0000-000000000051'
+      and n.title = 'Referral not counted'),
+  'S13 the referrer receives the disqualification notice with its reason');
+
+select public.assert_true(
+  (select count(*) = 1 from admin.audit_log a
+    where a.action = 'referral.attribution_disqualified'
+      and a.actor_account_id = '00000000-0000-0000-0000-000000000058'),
+  'S13 the disqualification is audited');
+
+-- A second call on a decided attribution is refused, and an instructor cannot call it at all. The id
+-- reaches the DO block through a session setting, because a browser role cannot read the table itself.
+select set_config(
+  'sn.test_attribution',
+  (select a.id::text from referral.attributions a
+    where a.referred_account_id = '00000000-0000-0000-0000-000000000066'),
+  false
+);
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000058';
+do $$
+begin
+  begin
+    perform referral.disqualify(current_setting('sn.test_attribution')::uuid, 'A second reason');
+    raise exception 'ASSERT FAILED: a decided attribution was disqualified again';
+  exception when invalid_parameter_value then
+    null;
+  end;
+end $$;
+
+reset role;
+
+select set_config(
+  'sn.test_attribution',
+  (select a.id::text from referral.attributions a
+    where a.referred_account_id = '00000000-0000-0000-0000-000000000055'),
+  false
+);
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+do $$
+begin
+  begin
+    perform referral.disqualify(current_setting('sn.test_attribution')::uuid, 'An instructor should not reach this');
+    raise exception 'ASSERT FAILED: an instructor disqualified an attribution';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+
+-- The admin revokes the unlock slice D granted. The entitlement is revoked with the fixed reason and
+-- the learner's access checks stop admitting the course (SN-API-114).
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000058';
+
+select unlock_id as unlock_to_revoke
+from referral.admin_unlocks(100)
+where course_id = '00000000-0000-0000-0000-00000000ee02'
+  and revoked_at is null \gset
+
+select referral.revoke_unlock(:'unlock_to_revoke'::uuid, 'Referrals were from a single device farm')
+  as revoked_unlock \gset
+
+reset role;
+
+select public.assert_true(
+  (:'revoked_unlock'::uuid = :'unlock_to_revoke'::uuid),
+  'S13 revoke_unlock answers the unlock it revoked');
+
+select public.assert_true(
+  (select en.revoked_at is not null and en.revocation_reason = 'referral_revoked'
+     from enrolment.entitlements en
+    where en.account_id = '00000000-0000-0000-0000-000000000051'
+      and en.course_id = '00000000-0000-0000-0000-00000000ee02'
+      and en.source = 'referral'),
+  'S13 the entitlement is revoked with the referral reason (SN-API-114)');
+
+select public.assert_true(
+  (select u.revoked_at is not null
+          and u.revocation_reason = 'Referrals were from a single device farm'
+     from referral.unlocks u
+    where u.id = :'unlock_to_revoke'::uuid),
+  'S13 the unlock row records the admin''s reason');
+
+select public.assert_true(
+  (select count(*) = 1 from admin.audit_log a
+    where a.action = 'referral.unlock_revoked'
+      and a.target_id = :'unlock_to_revoke'),
+  'S13 the revocation is audited');
+
+select public.assert_true(
+  (select count(*) = 1 from notify.notifications n
+    where n.account_id = '00000000-0000-0000-0000-000000000051'
+      and n.title = 'Course access removed'),
+  'S13 the learner is told the access was removed');
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000051';
+
+select public.assert_true(
+  (select cr.unlocked is false and cr.remaining = 4
+     from referral.course_requirement('00000000-0000-0000-0000-00000000ee02') cr),
+  'S13 the revoked unlock no longer reads as unlocked');
+
+do $$
+begin
+  begin
+    perform * from referral.admin_unlocks(100);
+    raise exception 'ASSERT FAILED: a learner read the admin unlock list';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+
+-- ------------------------------------------------------------ S14: a manual grant
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000058';
+
+select referral.grant(
+  '00000000-0000-0000-0000-000000000068',
+  '00000000-0000-0000-0000-00000000ee01',
+  'Support goodwill after a failed payment'
+) as granted_entitlement \gset
+
+reset role;
+
+select public.assert_true(
+  (select en.source = 'admin_grant'
+          and en.granted_by = '00000000-0000-0000-0000-000000000058'
+          and en.revoked_at is null
+     from enrolment.entitlements en
+    where en.id = :'granted_entitlement'::uuid),
+  'S14 a manual grant writes an admin_grant entitlement naming the admin');
+
+select public.assert_true(
+  (select count(*) = 0 from referral.unlocks
+    where referrer_account_id = '00000000-0000-0000-0000-000000000068'),
+  'S14 a manual grant writes no unlock row');
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000058';
+
+select public.assert_true(
+  (referral.grant(
+     '00000000-0000-0000-0000-000000000068',
+     '00000000-0000-0000-0000-00000000ee01',
+     'A second grant writes nothing'
+   ) = :'granted_entitlement'::uuid),
+  'S14 a second grant answers the existing entitlement');
+
+reset role;
+
+select public.assert_true(
+  (select count(*) = 1 from enrolment.entitlements
+    where account_id = '00000000-0000-0000-0000-000000000068'
+      and course_id = '00000000-0000-0000-0000-00000000ee01'),
+  'S14 only one entitlement exists after two grants');
+
+select public.assert_true(
+  (select count(*) = 1 from admin.audit_log a
+    where a.action = 'entitlement.admin_grant'
+      and a.target_id = :'granted_entitlement'),
+  'S14 the grant leaves one audit row');
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000067';
+do $$
+begin
+  begin
+    perform referral.grant(
+      '00000000-0000-0000-0000-000000000067',
+      '00000000-0000-0000-0000-00000000ee02',
+      'A learner should not reach this');
+    raise exception 'ASSERT FAILED: a learner granted themselves an entitlement';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+
+-- ------------------------------------------------------------ F12: the scan
+-- Three clicks of one code from one hashed address, then the scan. The attributions of that code
+-- created after the first click are flagged; the flag is an observation, and nothing is disqualified.
+set role anon;
+select referral.record_click(:'code', null, 'course_page', repeat('7', 64), repeat('6', 64));
+select referral.record_click(:'code', null, 'course_page', repeat('7', 64), repeat('6', 64));
+select referral.record_click(:'code', null, 'course_page', repeat('7', 64), repeat('6', 64));
+reset role;
+
+select public.assert_true(
+  (referral.scan_signals() >= 1),
+  'F12 the scan writes the signals it observes');
+
+select public.assert_true(
+  (select count(*) >= 1 from referral.fraud_signals s
+    where s.signal = 'same_network_cluster'
+      and s.attribution_id in (
+        select a.id from referral.attributions a
+        where a.referrer_account_id = '00000000-0000-0000-0000-000000000051'
+      )),
+  'F12 three clicks from one hashed address flag the referrals that followed');
+
+select public.assert_true(
+  (select count(*) = 0 from referral.attributions where state = 'disqualified'
+    and disqualification_reason is null),
+  'F12 the scan disqualifies nobody (D11)');
+
+select public.assert_true(
+  (referral.scan_signals() = 0),
+  'F12 a second run writes nothing new');
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000058';
+
+do $$
+begin
+  begin
+    perform referral.scan_signals();
+    raise exception 'ASSERT FAILED: a browser role ran the scan';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+
+select public.assert_true(
+  (select count(*) >= 1 from referral.admin_signals(100)),
+  'S13 the admin reads the signal list');
+
+reset role;
