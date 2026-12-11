@@ -92,7 +92,8 @@ export default async function NewInstructorCoursePage({ searchParams }: { search
 
           <div className="sm:col-span-2">
             <p className="text-xs text-ink-muted">
-              Instructor courses are free at launch. Pricing arrives with the payments release.
+              Instructor courses are free for now. A course manager can set a price later, when paid
+              access opens.
             </p>
             <button type="submit" className="btn-primary mt-3">
               Create draft

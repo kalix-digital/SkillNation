@@ -161,7 +161,14 @@ export default async function CourseDetailPage({
 
           <p className="mt-4 text-sm text-ink-secondary">
             {totalLessons} lessons · {formatDuration(course.durationMinutes)}
-            {course.instructor ? ` · ${course.instructor.displayName}` : ''}
+            {course.instructor && (
+              <>
+                {' · '}
+                <Link className="hover:text-ink-primary" href={`/instructors/${course.instructor.slug}`}>
+                  {course.instructor.displayName}
+                </Link>
+              </>
+            )}
           </p>
 
           {course.description && (
@@ -237,6 +244,12 @@ export default async function CourseDetailPage({
                   The chapters marked Preview are open to read now.
                 </p>
               </div>
+            ) : isPaid && !entitled ? (
+              // D7: with payments off, a paid course is a read-only price — it must never offer
+              // the free enrol control as if the course were free.
+              <p className="mt-5 rounded-card border border-surface-line bg-surface p-4 text-sm text-ink-secondary">
+                Paid enrolment is not open yet. This course is not on sale.
+              </p>
             ) : (
               <EnrolButton
                 slug={course.slug}
@@ -263,8 +276,9 @@ export default async function CourseDetailPage({
             <ul className="mt-5 space-y-2 text-sm text-ink-secondary">
               {[
                 `${totalLessons} lessons`,
+                formatDuration(course.durationMinutes),
                 'Downloadable resources',
-                'Certificate on completion (R4)',
+                'Certificate on completion',
                 'Lifetime access',
               ].map((item) => (
                 <li key={item}>

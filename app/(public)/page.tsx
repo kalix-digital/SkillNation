@@ -60,8 +60,10 @@ export default async function HomePage() {
           <Link className="btn-primary w-full sm:w-auto" href="/courses">
             Start Learning
           </Link>
-          <Link className="btn-ghost w-full sm:w-auto" href="/courses">
-            Browse courses
+          {/* SN-UIS-001 §3.1: the secondary action invites people to teach, not a second link
+              to the catalogue. */}
+          <Link className="btn-ghost w-full sm:w-auto" href="/teach">
+            Teach on SkillNation
           </Link>
         </div>
       </section>

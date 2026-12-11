@@ -1,7 +1,9 @@
 'use client';
 
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
+import { FormShell } from '@/components/auth/form-shell';
 
 function ResetForm() {
   const params = useSearchParams();
@@ -27,11 +29,26 @@ function ResetForm() {
     setState('error');
   }
 
+  // Opening the page without a token is not a form to fill in; say what is wrong and offer the
+  // way to get a fresh link.
+  if (!tokenHash && state !== 'done') {
+    return (
+      <div className="space-y-4">
+        <p role="alert" className="text-sm text-ink-secondary">
+          This reset link is missing its token. Request a new one.
+        </p>
+        <Link className="btn-primary" href="/forgot-password">
+          Request a new link
+        </Link>
+      </div>
+    );
+  }
+
   if (state === 'done') {
     return (
       <div
         role="status"
-        className="mt-6 rounded-card border border-surface-line bg-surface-raised p-6 text-sm text-ink-secondary"
+        className="rounded-card border border-surface-line bg-surface-raised p-6 text-sm text-ink-secondary"
       >
         Your password has been updated and you are signed in.
       </div>
@@ -39,7 +56,7 @@ function ResetForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="mt-6 space-y-4">
+    <form onSubmit={onSubmit} className="space-y-4">
       <input name="password" type="password" required minLength={8} placeholder="New password" aria-label="New password"
         className="w-full rounded-xl border border-line-strong bg-surface-raised px-4 py-2.5 text-sm" />
       <p className="text-xs text-ink-muted">At least 8 characters, including a letter and a number.</p>
@@ -57,11 +74,17 @@ function ResetForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="mx-auto w-full max-w-md px-6 py-16">
-      <h1 className="text-2xl font-semibold tracking-tight">Set a new password</h1>
-      <Suspense fallback={<p className="mt-6 text-sm text-ink-muted">Loading…</p>}>
+    <FormShell
+      title="Set a new password"
+      footer={
+        <Link className="text-ember-from" href="/login">
+          Back to sign in
+        </Link>
+      }
+    >
+      <Suspense fallback={<p className="text-sm text-ink-muted">Loading…</p>}>
         <ResetForm />
       </Suspense>
-    </div>
+    </FormShell>
   );
 }

@@ -1,9 +1,26 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CourseCard } from '@/components/catalogue/course-card';
+import { getSiteUrl } from '@/lib/site-url';
 import { listCategories, listCourses } from '@/modules/catalogue';
 
 /** Catalogue (SN-UIS-001 s3.2, SN-WF-001 s3). Filters live in the URL so they are shareable. */
 export const dynamic = 'force-dynamic';
+
+// Without this the catalogue inherited the site's default title, so every filtered view shared
+// one undifferentiated result in search and in the browser tab (P12 audit).
+export const metadata: Metadata = {
+  title: 'All courses',
+  description:
+    'Browse every published SkillNation course. Filter by category, price and sort order, and search by course or instructor.',
+  alternates: { canonical: `${getSiteUrl()}/courses` },
+  openGraph: {
+    title: 'All courses · SkillNation',
+    description: 'Browse every published SkillNation course by category, price and sort order.',
+    url: `${getSiteUrl()}/courses`,
+    type: 'website',
+  },
+};
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 

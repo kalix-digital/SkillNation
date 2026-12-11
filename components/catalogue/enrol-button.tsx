@@ -38,7 +38,10 @@ export function EnrolButton({
 
   if (!eligible) {
     return (
-      <a className="btn-primary mt-5 w-full" href="/login">
+      <a
+        className="btn-primary mt-5 w-full"
+        href={`/login?next=${encodeURIComponent(`/courses/${slug}`)}`}
+      >
         Sign in to enrol
       </a>
     );

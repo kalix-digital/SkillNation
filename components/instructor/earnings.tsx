@@ -185,8 +185,7 @@ export function InstructorEarnings({
       )}
 
       <p className="mt-10 text-xs text-ink-muted">
-        Reconciliation and period reporting are the rest of the finance work (R3). Every figure here
-        is derived from the ledger and cannot be edited.
+        Every figure here is derived from the ledger and cannot be edited.
       </p>
     </div>
   );

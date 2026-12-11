@@ -13,9 +13,12 @@ import { useEffect } from 'react';
 export function ReferralCapture({
   code,
   courseId = null,
+  context = 'course_page',
 }: {
   code: string;
   courseId?: string | null;
+  /** Where the click was seen: a course page or a shared link on another public page. */
+  context?: string;
 }) {
   useEffect(() => {
     const value = code.trim().toUpperCase();
@@ -29,11 +32,11 @@ export function ReferralCapture({
     fetch('/api/v1/referrals/click', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code: value, courseId, context: 'course_page' }),
+      body: JSON.stringify({ code: value, courseId, context }),
       // A click is best-effort; a failure must not surface to the visitor.
       keepalive: true,
     }).catch(() => undefined);
-  }, [code, courseId]);
+  }, [code, courseId, context]);
 
   return null;
 }

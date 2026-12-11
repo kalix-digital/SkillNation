@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ReferralCode } from '@/components/learner/referral-code';
 import { getPageActor } from '@/lib/auth/page-actor';
+import { getSiteUrl } from '@/lib/site-url';
 import { referralsEnabled } from '@/lib/settings';
 import { getMyReferralSummary, listMyReferrals, listMyUnlocks } from '@/modules/referrals';
 
@@ -64,7 +65,8 @@ export default async function ReferralsPage() {
           <section className="mt-6 rounded-card border border-surface-line bg-surface-raised p-6">
             <ReferralCode
               code={summary.value.code}
-              link={`${process.env.NEXT_PUBLIC_SITE_URL ?? ''}/?ref=${summary.value.code}`}
+              // F02 builds `/?ref=CODE`; the public layout records the click from that link.
+              link={`${getSiteUrl()}/?ref=${summary.value.code}`}
             />
             <dl className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
               {[

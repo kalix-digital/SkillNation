@@ -61,8 +61,9 @@ export default function TeachPage() {
           the rate that applies to it — a later rate change never rewrites an earlier sale.
         </p>
         <p className="mt-3 text-sm text-ink-secondary">
-          Earnings, balances and withdrawals arrive with the marketplace increment. Until then an
-          approved instructor can author and publish courses; nothing here promises a payout date.
+          Your earnings and balance appear in your instructor area, and you can request a withdrawal
+          to a saved bank account once your available balance reaches the platform minimum. The
+          finance team reviews each request before it is paid, so no payout date is promised here.
         </p>
       </section>
 

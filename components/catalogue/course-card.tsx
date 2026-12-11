@@ -4,8 +4,14 @@ import { formatDuration, formatMoney } from '@/lib/money';
 
 /** Course card (SN-UIS-001 s9.1): one link, price or Free pill, category, title, meta, instructor. */
 export function CourseCard({ course }: { course: CourseSummary }) {
+  // A referral-gated course is not free to enrol on, so it must not wear the Free pill
+  // (SN-FS-REF-001 F08).
   const priceLabel =
-    course.accessType === 'paid' ? formatMoney(course.price) : 'Free';
+    course.accessType === 'paid'
+      ? formatMoney(course.price)
+      : course.accessType === 'free_referral'
+        ? 'Referrals'
+        : 'Free';
 
   return (
     <article className="group relative rounded-card border border-surface-line bg-surface-raised transition-transform duration-200 hover:-translate-y-0.5 hover:border-ink-muted">

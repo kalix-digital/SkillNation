@@ -27,7 +27,10 @@ export function LoginForm() {
     });
 
     if (response.ok) {
-      router.push('/');
+      // Pages that need a session send the visitor here with `?next=`; only a local path is
+      // followed, so a crafted link cannot bounce the browser to another site.
+      const next = new URLSearchParams(window.location.search).get('next');
+      router.push(next && next.startsWith('/') && !next.startsWith('//') ? next : '/');
       router.refresh();
       return;
     }

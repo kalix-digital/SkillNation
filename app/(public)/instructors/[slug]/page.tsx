@@ -1,5 +1,7 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { getSiteUrl } from '@/lib/site-url';
 import { getPublicProfile } from '@/modules/instructor';
 
 /**
@@ -9,6 +11,29 @@ import { getPublicProfile } from '@/modules/instructor';
 export const dynamic = 'force-dynamic';
 
 type Params = Promise<{ slug: string }>;
+
+// The profile had the site's default title, so every instructor shared one search result (P12 audit).
+// A profile that does not exist is not indexed, matching the 404 the page itself answers.
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { slug } = await params;
+  try {
+    const result = await getPublicProfile(slug);
+    if (!result.ok) return { title: 'Instructor not found', robots: { index: false, follow: false } };
+    const profile = result.profile;
+    const description =
+      profile.headline?.trim() ||
+      `Courses by ${profile.displayName} on SkillNation.`;
+    const url = `${getSiteUrl()}/instructors/${slug}`;
+    return {
+      title: profile.displayName,
+      description,
+      alternates: { canonical: url },
+      openGraph: { title: profile.displayName, description, url, type: 'profile' },
+    };
+  } catch {
+    return { title: 'Instructor', robots: { index: false, follow: false } };
+  }
+}
 
 export default async function InstructorProfilePage({ params }: { params: Params }) {
   const { slug } = await params;

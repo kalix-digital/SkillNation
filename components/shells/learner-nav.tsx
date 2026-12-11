@@ -11,7 +11,9 @@ type NavItem = {
 
 const NAV: NavItem[] = [
   { href: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
-  { href: '/dashboard', label: 'My Learning', icon: 'learning' },
+  // A distinct destination: the dashboard carries "My courses" under this anchor, so the two
+  // sidebar entries no longer land on the same place (P12 audit).
+  { href: '/dashboard#my-courses', label: 'My Learning', icon: 'learning' },
   { href: '/courses', label: 'Explore', icon: 'explore' },
   { href: '/referrals', label: 'Referrals', icon: 'referrals' },
   { href: '/profile', label: 'Profile', icon: 'profile' },
@@ -29,7 +31,7 @@ const INSTRUCTOR_NAV: NavItem[] = [
 
 const BOTTOM_NAV: NavItem[] = [
   { href: '/dashboard', label: 'Home', icon: 'dashboard' },
-  { href: '/dashboard', label: 'My Learning', icon: 'learning' },
+  { href: '/dashboard#my-courses', label: 'My Learning', icon: 'learning' },
   { href: '/courses', label: 'Explore', icon: 'explore' },
   { href: '/profile', label: 'Profile', icon: 'profile' },
 ];
@@ -97,6 +99,7 @@ function activeFor(pathname: string, item: NavItem): boolean {
   if (item.href === '/dashboard' && item.label === 'Dashboard') {
     return pathname === '/dashboard' || pathname.startsWith('/dashboard/');
   }
+  if (item.label === 'Dashboard' || item.label === 'Home') return pathname === '/dashboard';
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 

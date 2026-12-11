@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { canAccess } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { listAudit } from '@/modules/admin';
 
@@ -17,6 +18,8 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: S
   const targetType = first(params.targetType);
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/admin/audit');
+  // The layout admits every staff role; the audit log names its own readers.
+  if (!canAccess(actor, 'audit')) redirect('/admin?error=forbidden');
 
   const entries = await listAudit(actor.id, { action, targetType, limit: '100' });
 

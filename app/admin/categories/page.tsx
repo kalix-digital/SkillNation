@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { addCategory, toggleCategory } from '../actions';
+import { canAccess } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { listCategories } from '@/modules/admin';
 
@@ -15,6 +16,8 @@ export default async function AdminCategoriesPage({ searchParams }: { searchPara
 
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/admin/categories');
+  // Taxonomy is Administrator and Course Manager work; the layout admits every staff role.
+  if (!canAccess(actor, 'categories')) redirect('/admin?error=forbidden');
 
   const categories = await listCategories(actor.id);
 

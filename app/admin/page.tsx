@@ -48,7 +48,8 @@ export default async function AdminOverviewPage() {
       <section className="mt-12">
         <h2 className="text-lg font-semibold">Operational reporting</h2>
         <p className="mt-1 text-sm text-ink-secondary">
-          Registrations, enrolments and course completions from source records. Revenue and payouts arrive with payments in R3.
+          Registrations, enrolments and course completions from source records. Money figures live in
+          Orders and the Ledger, which read their own source rows.
         </p>
         <div
           role="region"

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
+import { FormShell } from '@/components/auth/form-shell';
 
 function VerifyRunner() {
   const params = useSearchParams();
@@ -38,12 +39,12 @@ function VerifyRunner() {
   }, [tokenHash]);
 
   if (state === 'pending') {
-    return <p className="mt-6 text-sm text-ink-secondary">Verifying your email…</p>;
+    return <p className="text-sm text-ink-secondary">Verifying your email…</p>;
   }
 
   if (state === 'done') {
     return (
-      <div className="mt-6 space-y-4">
+      <div className="space-y-4">
         <div
           role="status"
           className="rounded-card border border-surface-line bg-surface-raised p-6 text-sm text-ink-secondary"
@@ -56,7 +57,7 @@ function VerifyRunner() {
   }
 
   return (
-    <div className="mt-6 space-y-4">
+    <div className="space-y-4">
       <p role="alert" className="text-sm text-red-400">
         {message}
       </p>
@@ -67,11 +68,10 @@ function VerifyRunner() {
 
 export default function VerifyPage() {
   return (
-    <div className="mx-auto w-full max-w-md px-6 py-16">
-      <h1 className="text-2xl font-semibold tracking-tight">Email verification</h1>
-      <Suspense fallback={<p className="mt-6 text-sm text-ink-muted">Loading…</p>}>
+    <FormShell title="Email verification">
+      <Suspense fallback={<p className="text-sm text-ink-muted">Loading…</p>}>
         <VerifyRunner />
       </Suspense>
-    </div>
+    </FormShell>
   );
 }
