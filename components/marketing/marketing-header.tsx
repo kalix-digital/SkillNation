@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { Brand } from '@/components/marketing/brand';
 import { NotificationBell } from '@/components/notifications/bell';
 import { AvatarMenu } from '@/components/shells/avatar-menu';
 import { DialogLayer } from '@/components/shells/dialog-layer';
@@ -13,16 +14,19 @@ type MarketingActor = {
   email: string;
 } | null;
 
+/**
+ * Marketing navigation (home redesign, 12 December 2026).
+ *
+ * Two links point at home-page sections because the pages behind them do not exist yet: there is no
+ * instructors index (only `/instructors/[slug]`) and no blog. Linking them to a section keeps every
+ * menu item working; a new page would have to be built to change that.
+ */
 const LINKS = [
   { href: '/', label: 'Home' },
-  { href: '/#categories', label: 'Categories' },
   { href: '/courses', label: 'Courses' },
-  // Not in UI-SPEC s4's four-link nav; it shows from `lg`, where the bar has room for it (RWD-11).
-  { href: '/courses?price=free', label: 'Free courses', wideOnly: true },
-  { href: '/help', label: 'Help' },
-  // SN-UIS-001 s4's secondary nav entry. Shown from `lg` with the other wide-only link so the
-  // 768 px bar cannot overflow again (RWD-11).
-  { href: '/teach', label: 'Teach on SkillNation', wideOnly: true },
+  { href: '/#instructors', label: 'Instructors' },
+  { href: '/about', label: 'About Us' },
+  { href: '/contact', label: 'Contact' },
 ] as const;
 
 export function MarketingHeader({ actor }: { actor: MarketingActor }) {
@@ -59,32 +63,57 @@ export function MarketingHeader({ actor }: { actor: MarketingActor }) {
     return () => wide.removeEventListener('change', onChange);
   }, []);
 
-  return (
-    <header className="border-b border-surface-line/60">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-6 py-5">
-        <Link href="/" className="text-xl font-extrabold tracking-tight">
-          SkillNation<span className="text-ember-from">.</span>
-        </Link>
+  const isHome = pathname === '/';
 
-        <nav aria-label="Primary" className="hidden items-center gap-4 text-sm text-ink-secondary md:flex lg:gap-8">
-          {LINKS.map((link) => (
-            <Link
-              key={link.href}
-              className={`transition-colors hover:text-ink-primary ${
-                'wideOnly' in link && link.wideOnly ? 'hidden lg:inline' : ''
-              }`}
-              href={link.href}
-            >
-              {link.label}
-            </Link>
-          ))}
+  return (
+    <header className="border-b border-white/5 bg-surface-base/95 backdrop-blur">
+      <div className="mx-auto flex max-w-page items-center gap-4 px-5 py-4 sm:px-8">
+        <Brand />
+
+        <nav aria-label="Primary" className="ml-4 hidden items-center gap-1 lg:flex">
+          {LINKS.map((link) => {
+            const active = link.href === '/' ? isHome : false;
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={active ? 'page' : undefined}
+                className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                  active
+                    ? 'bg-violet-accent/20 text-violet-accent'
+                    : 'text-ink-secondary hover:text-ink-primary'
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <form role="search" action="/courses" method="get" className="ml-auto hidden xl:block">
+          <label htmlFor="header-course-search" className="sr-only">
+            Search courses
+          </label>
+          <div className="flex items-center gap-2 rounded-full border border-white/10 bg-surface-overlay px-4 py-2">
+            <svg viewBox="0 0 24 24" className="h-4 w-4 text-ink-muted" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="11" cy="11" r="7" />
+              <path strokeLinecap="round" d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              id="header-course-search"
+              type="search"
+              name="search"
+              placeholder="Search courses..."
+              className="w-44 bg-transparent text-sm text-ink-primary placeholder:text-ink-muted focus:outline-none"
+            />
+          </div>
+        </form>
+
+        <div className="ml-auto flex items-center gap-2 xl:ml-0">
           {actor ? (
             <>
               <NotificationBell />
-              <Link href="/dashboard" className="btn-primary hidden !px-5 !py-2.5 sm:inline-flex">
+              <Link href="/dashboard" className="hidden rounded-full bg-ember-gradient px-5 py-2.5 text-sm font-semibold text-surface-base sm:inline-flex">
                 Dashboard
               </Link>
               <div className="hidden sm:block">
@@ -93,10 +122,16 @@ export function MarketingHeader({ actor }: { actor: MarketingActor }) {
             </>
           ) : (
             <>
-              <Link href="/login" className="hidden text-sm font-medium text-ink-secondary hover:text-ink-primary sm:inline-flex">
-                Log in
+              <Link
+                href="/login"
+                className="hidden rounded-full border border-white/15 px-5 py-2.5 text-sm font-medium text-ink-primary transition-colors hover:border-white/40 sm:inline-flex"
+              >
+                Login
               </Link>
-              <Link href="/register" className="btn-primary hidden !px-5 !py-2.5 sm:inline-flex">
+              <Link
+                href="/register"
+                className="hidden rounded-full bg-ember-gradient px-5 py-2.5 text-sm font-semibold text-surface-base sm:inline-flex"
+              >
                 Sign up
               </Link>
             </>
@@ -104,7 +139,7 @@ export function MarketingHeader({ actor }: { actor: MarketingActor }) {
 
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-surface-line text-ink-secondary hover:text-ink-primary md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-ink-secondary hover:text-ink-primary lg:hidden"
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             aria-controls="marketing-mobile-menu"
@@ -123,7 +158,7 @@ export function MarketingHeader({ actor }: { actor: MarketingActor }) {
 
       <DialogLayer>
         {open && (
-          <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+          <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
             <button
               type="button"
               className="absolute inset-0 bg-black/60"
@@ -135,15 +170,13 @@ export function MarketingHeader({ actor }: { actor: MarketingActor }) {
               ref={panelRef}
               id="marketing-mobile-menu"
               tabIndex={-1}
-              className="absolute inset-y-0 right-0 flex h-full w-full max-w-sm flex-col overflow-y-auto border-l border-surface-line bg-surface-base p-6 shadow-2xl"
+              className="absolute inset-y-0 right-0 flex h-full w-full max-w-sm flex-col overflow-y-auto border-l border-white/10 bg-surface-base p-6 shadow-2xl"
             >
               <div className="flex items-center justify-between">
-                <span className="text-lg font-extrabold tracking-tight">
-                  SkillNation<span className="text-ember-from">.</span>
-                </span>
+                <Brand />
                 <button
                   type="button"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-surface-line text-ink-secondary"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-ink-secondary"
                   aria-label="Close menu"
                   onClick={() => setOpen(false)}
                 >
@@ -153,7 +186,20 @@ export function MarketingHeader({ actor }: { actor: MarketingActor }) {
                 </button>
               </div>
 
-              <nav aria-label="Mobile" className="mt-8 flex flex-1 flex-col gap-2">
+              <form role="search" action="/courses" method="get" className="mt-6">
+                <label htmlFor="mobile-course-search" className="sr-only">
+                  Search courses
+                </label>
+                <input
+                  id="mobile-course-search"
+                  type="search"
+                  name="search"
+                  placeholder="Search courses..."
+                  className="w-full rounded-full border border-white/10 bg-surface-overlay px-4 py-2.5 text-sm text-ink-primary placeholder:text-ink-muted"
+                />
+              </form>
+
+              <nav aria-label="Mobile" className="mt-4 flex flex-1 flex-col gap-1">
                 {LINKS.map((link) => (
                   <Link
                     key={link.href}
@@ -166,7 +212,7 @@ export function MarketingHeader({ actor }: { actor: MarketingActor }) {
                 ))}
               </nav>
 
-              <div className="mt-6 border-t border-surface-line pt-6">
+              <div className="mt-6 border-t border-white/10 pt-6">
                 {actor ? (
                   <div className="space-y-3">
                     <Link href="/dashboard" className="btn-primary w-full" onClick={() => setOpen(false)}>
@@ -182,7 +228,7 @@ export function MarketingHeader({ actor }: { actor: MarketingActor }) {
                       Sign up
                     </Link>
                     <Link href="/login" className="btn-ghost w-full" onClick={() => setOpen(false)}>
-                      Log in
+                      Login
                     </Link>
                   </div>
                 )}

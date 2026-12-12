@@ -49,9 +49,22 @@ const config: Config = {
         'category-practical': 'linear-gradient(160deg, #8B5CF6 0%, #5B21B6 100%)',
         'surface-glow':
           'radial-gradient(60% 50% at 50% 0%, rgba(255,90,31,0.16) 0%, rgba(10,10,15,0) 70%)',
+        // Home page category tiles (SN-UIS-001 §3.1 revamp requested by the Product Owner,
+        // 12 December 2026): six saturated tiles with a white icon and label.
+        'tile-pink': 'linear-gradient(135deg, #FF6AC1 0%, #C31B74 100%)',
+        'tile-orange': 'linear-gradient(135deg, #FFA53D 0%, #F05A0B 100%)',
+        'tile-blue': 'linear-gradient(135deg, #38C6F4 0%, #0E7CC4 100%)',
+        'tile-violet': 'linear-gradient(135deg, #A855F7 0%, #6D28D9 100%)',
+        'tile-green': 'linear-gradient(135deg, #34D399 0%, #0E9F5B 100%)',
+        'tile-yellow': 'linear-gradient(135deg, #F7C948 0%, #D98C08 100%)',
+        'headline-accent': 'linear-gradient(95deg, #C084FC 0%, #FF8A3D 55%, #F5B920 100%)',
+        'newsletter': 'linear-gradient(95deg, #6D28D9 0%, #B01E8F 45%, #FF7A18 100%)',
       },
       borderRadius: {
         card: '1.25rem',
+      },
+      maxWidth: {
+        page: '80rem',
       },
     },
   },

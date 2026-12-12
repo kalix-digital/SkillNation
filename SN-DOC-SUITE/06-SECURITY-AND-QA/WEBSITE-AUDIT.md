@@ -140,7 +140,7 @@ on the live site cannot confirm these fixes until the branch is pushed and deplo
 | O2 | Seeded course content is thin: "Practical Project Management" lists one outcome ("Become a professional") and its lessons show no duration ("—") | Content authoring, not a code defect |
 | O3 | The admin sidebar has no Settings or Reports page, though SN-UIS-001 §2.4 names both; feature flags are changed in the database | A new console area is a feature, not a fix |
 | O4 | The marketing navigation carries Help and Teach on SkillNation instead of the spec's Blog, because no blog exists | Already recorded under RWD-11; needs a scope decision |
-| O5 | The home hero is a centred one-column block, not the 55/45 split with the stat and chart cards in SN-UIS-001 §3.1 | Design build, not a defect |
+| O5 | ~~The home hero is a centred one-column block, not the 55/45 split with the stat and chart cards in SN-UIS-001 §3.1~~ | **Closed 12 December.** The Product Owner supplied a full home design, which supersedes §3.1, and the page was rebuilt to it (P8-11). The hero is now a two-column block with the image panel and a three-figure strip |
 | O6 | A lesson page has no link back to its course page; the curriculum sidebar is the only way out | Small usability gap, waits for a decision on the player layout |
 | O7 | ~~The signed-in surfaces were not audited in a browser~~ | **Closed 12 December.** The Product Owner supplied three accounts and the 22 signed-in routes were walked; F17–F21 came from that pass |
 | O8 | `feature_payments` is off and no course is paid, so the paid branches (F09, the Buy control, checkout and receipt pages) are exercised by no live page | No paid order exists to open |

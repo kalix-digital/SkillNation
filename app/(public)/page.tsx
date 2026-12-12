@@ -1,10 +1,23 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { CourseCard } from '@/components/catalogue/course-card';
 import { getSiteUrl } from '@/lib/site-url';
 import { listCategories, listCourses, type Category, type CourseSummary } from '@/modules/catalogue';
+import { HomeHero } from '@/components/marketing/home/hero';
+import { HomeCategories } from '@/components/marketing/home/categories';
+import { HomeFeaturedCourses } from '@/components/marketing/home/featured-courses';
+import { HomeWhyChoose } from '@/components/marketing/home/why-choose';
+import { HomeInstructors, type HomeInstructor } from '@/components/marketing/home/instructors';
+import { HomeTestimonials } from '@/components/marketing/home/testimonials-blog';
+import { HomeNewsletter } from '@/components/marketing/home/newsletter';
+import { HomeFaq } from '@/components/marketing/home/faq';
 
-/** Home (SN-UIS-001 s3.1): hero, category entry, featured courses. */
+/**
+ * Home (SN-UIS-001 s3.1).
+ *
+ * Rebuilt to the Product Owner's mock on 12 December 2026: hero, category tiles, featured courses,
+ * the "why choose" panel, instructors, testimonial and insights strip, newsletter banner and FAQ.
+ * The catalogue keeps ownership of the categories, the courses and the instructors; the marketing
+ * copy around them is in the section components.
+ */
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
@@ -21,90 +34,54 @@ export const metadata: Metadata = {
   },
 };
 
-const CATEGORY_GRADIENTS: Record<string, string> = {
-  'ui-ux-design': 'bg-category-design',
-  'web-development': 'bg-category-code',
-  'digital-marketing': 'bg-category-growth',
-  'practical-learning': 'bg-category-practical',
-};
-
-async function loadHomeData(): Promise<{ categories: Category[]; featured: CourseSummary[] }> {
+async function loadHomeData(): Promise<{
+  categories: Category[];
+  featured: CourseSummary[];
+  courseCount: number;
+}> {
   // Dropping the sections silently made a broken deployment look like a quiet homepage. A failed
   // read is logged and rethrown so the public error boundary answers with a server error instead.
   try {
     const [categories, courses] = await Promise.all([
       listCategories(),
-      listCourses({ limit: '6', sort: 'newest' }),
+      // One read serves the featured row and the course count in the hero; 50 is the endpoint's cap.
+      listCourses({ limit: '50', sort: 'newest' }),
     ]);
-    return { categories, featured: courses.result.items };
+    const items = courses.result.items;
+    return { categories, featured: items.slice(0, 4), courseCount: items.length };
   } catch (error) {
     console.error('[catalogue] home read failed:', error instanceof Error ? error.message : 'unknown error');
     throw error;
   }
 }
 
+function instructorsOf(featured: CourseSummary[]): HomeInstructor[] {
+  const seen = new Map<string, HomeInstructor>();
+  for (const course of featured) {
+    if (!course.instructor) continue;
+    if (seen.has(course.instructor.slug)) continue;
+    seen.set(course.instructor.slug, {
+      slug: course.instructor.slug,
+      displayName: course.instructor.displayName,
+      categoryName: course.category.name,
+    });
+  }
+  return [...seen.values()].slice(0, 4);
+}
+
 export default async function HomePage() {
-  const { categories, featured } = await loadHomeData();
+  const { categories, featured, courseCount } = await loadHomeData();
 
   return (
     <main>
-      <section className="mx-auto max-w-4xl px-6 pb-14 pt-16 text-center sm:pt-24">
-        <h1 className="text-4xl font-semibold leading-[1.1] tracking-tight sm:text-6xl">
-          Investing in knowledge
-          <span className="block text-violet-accent">and your future.</span>
-        </h1>
-        <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-ink-secondary sm:text-lg">
-          Learn practical skills from Nigerian instructors, or turn your expertise into a course.
-        </p>
-        <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link className="btn-primary w-full sm:w-auto" href="/courses">
-            Start Learning
-          </Link>
-          {/* SN-UIS-001 §3.1: the secondary action invites people to teach, not a second link
-              to the catalogue. */}
-          <Link className="btn-ghost w-full sm:w-auto" href="/teach">
-            Teach on SkillNation
-          </Link>
-        </div>
-      </section>
-
-      {categories.length > 0 && (
-        <section id="categories" className="mx-auto max-w-6xl scroll-mt-24 px-6 py-8">
-          <div className="mb-5 flex items-end justify-between gap-4">
-            <h2 className="max-w-md text-2xl font-semibold tracking-tight sm:text-3xl">
-              Browse top essential career courses
-            </h2>
-            <Link className="text-sm text-ink-secondary hover:text-ink-primary" href="/courses">
-              Browse all
-            </Link>
-          </div>
-          <div className="grid gap-4 min-[480px]:grid-cols-2 lg:grid-cols-4">
-            {categories.map((category) => (
-              <Link
-                key={category.id}
-                href={`/courses?category=${category.slug}`}
-                className={`${CATEGORY_GRADIENTS[category.slug] ?? 'bg-category-practical'} flex min-h-[180px] flex-col justify-end rounded-card p-5 transition-transform duration-200 hover:-translate-y-1`}
-              >
-                <h3 className="text-lg font-semibold text-white">{category.name}</h3>
-                {category.description && (
-                  <p className="mt-1 text-sm leading-snug text-white">{category.description}</p>
-                )}
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {featured.length > 0 && (
-        <section className="mx-auto max-w-6xl px-6 py-10">
-          <h2 className="mb-5 text-2xl font-semibold tracking-tight sm:text-3xl">Featured courses</h2>
-          <div className="grid gap-4 min-[480px]:grid-cols-2 lg:grid-cols-4">
-            {featured.map((course) => (
-              <CourseCard key={course.id} course={course} />
-            ))}
-          </div>
-        </section>
-      )}
+      <HomeHero courseCount={courseCount} categoryCount={categories.length} />
+      <HomeCategories categories={categories} />
+      <HomeFeaturedCourses courses={featured} />
+      <HomeWhyChoose />
+      <HomeInstructors instructors={instructorsOf(featured)} />
+      <HomeTestimonials />
+      <HomeNewsletter />
+      <HomeFaq />
     </main>
   );
 }
