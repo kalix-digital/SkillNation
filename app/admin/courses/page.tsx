@@ -7,6 +7,8 @@ import { getPageActor } from '@/lib/auth/page-actor';
 import { listCourses } from '@/modules/admin';
 import { listCourseReviewQueue } from '@/modules/moderation';
 
+export const metadata = { title: 'Courses · Admin' };
+
 /**
  * Course operations (SN-FS-ADM-F30…F32, SN-CMS-001 §5.6). The `submitted` filter is the review queue:
  * courses waiting on a decision are listed with the reviewer's action, and the ones already decided

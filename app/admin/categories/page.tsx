@@ -4,6 +4,8 @@ import { canAccess } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { listCategories } from '@/modules/admin';
 
+export const metadata = { title: 'Categories · Admin' };
+
 /** Taxonomy (SN-FS-ADM-F33). Deactivation is refused by the catalogue UI, not by deleting rows. */
 export const dynamic = 'force-dynamic';
 

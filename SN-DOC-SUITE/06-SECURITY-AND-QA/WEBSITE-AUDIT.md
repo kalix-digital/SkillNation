@@ -2,12 +2,12 @@
 
 | Field | Value |
 |---|---|
-| Document | SN-WEB-001 v1.0 |
-| Date | 11 December 2026 |
+| Document | SN-WEB-001 v1.1 |
+| Date | 11 December 2026 (public half); 12 December 2026 (signed-in half) |
 | Scope | Every public route, every learner, instructor and admin surface, the navigation of all three shells, every internal link, page titles, and learner-facing copy |
-| Authority | [SN-UIS-001](../04-UI-UX-DESIGN/UI-SPECIFICATION.md) §2–§7, [SN-A11Y-001](ACCESSIBILITY-EVIDENCE.md), [SN-MOD-001](../02-PRODUCT-AND-BUSINESS/PRD.md), [SN-FS-REF-001](../05-FUNCTIONAL-SPECIFICATIONS/REFERRAL-SYSTEM.md) F02/F03/F08, [SN-ORD-001](../09-IMPLEMENTATION-ROADMAP/P11-1-ORDERS-CHECKOUT-PLAN.md) §4.7 D7 |
-| Roadmap step | P8-9 |
-| Result | 16 defects found and fixed; 8 items left open for the Product Owner |
+| Authority | [SN-UIS-001](../04-UI-UX-DESIGN/UI-SPECIFICATION.md) §2–§7, [SN-A11Y-001](ACCESSIBILITY-EVIDENCE.md), [SN-MOD-001](../02-PRODUCT-AND-BUSINESS/PRD.md), [SN-FS-REF-001](../05-FUNCTIONAL-SPECIFICATIONS/REFERRAL-SYSTEM.md) F02/F03/F08, [SN-ORD-001](../09-IMPLEMENTATION-ROADMAP/P11-1-ORDERS-CHECKOUT-PLAN.md) §4.7 D7, [SN-FS-ADM-001](../05-FUNCTIONAL-SPECIFICATIONS/ADMIN-CONSOLE.md) §2 and the role table in `lib/admin/guard.ts` |
+| Roadmap step | P8-9, P8-10 |
+| Result | 21 defects found and fixed (F01–F21); O1–O6 and O8–O9 open for the Product Owner, O7 closed by the signed-in pass |
 
 ---
 
@@ -31,9 +31,12 @@ against the source tree.
 page without its own title, copy that contradicts the shipped build, a developer label in
 learner-facing text, and a guard that does not match the console's role table.
 
-**Not in scope of the browser half.** No account credentials were supplied, so the signed-in
-surfaces (`/dashboard`, `/profile`, `/referrals`, `/unlocks`, `/instructor/*`, `/admin/*`) were read
-in source only. The production database was not written to. Nothing was deployed.
+**Signed-in half (12 December, v1.1).** The Product Owner supplied three accounts — an Administrator,
+an approved instructor who is also a learner, and a learner with a rejected instructor application —
+and the same browser walked the pages behind them on the deployment: 22 learner, instructor and
+admin routes, every link those pages offer, the page title and `main` landmark count of each, a
+360 px viewport pass, and the browser console. The production database was not written to. Nothing
+was deployed.
 
 ---
 
@@ -49,6 +52,19 @@ in source only. The production database was not written to. Nothing was deployed
 | Copy that contradicted the build | `/teach` still said earnings and withdrawals "arrive with the marketplace increment"; the admin overview said revenue "arrives with payments in R3"; the earnings footnote cited "(R3)" |
 
 The catalogue at the time held 9 courses, all free, one of them a test record (§5 O1).
+
+### 2.1 What the signed-in half measured (12 December)
+
+| Check | Result |
+|---|---|
+| Signed-in routes reachable | 22 of 22 answer `200` across the learner, instructor and admin shells |
+| Internal links | every destination the pages offer resolves; the one exception is `/admin/ledger`, which answers `200` only because it redirects to `/admin?error=forbidden` for an Administrator without the finance role |
+| Browser console | no console error and no uncaught page error on any of the 22 pages |
+| Mobile 360 px overflow | no overflow on 21 of 22; `/instructor/students` ran 59 px wide (F20) |
+| Page titles | all 22 carried the site-wide default title; not one named its page (F17) |
+| `main` landmarks | exactly one everywhere except `/referrals` and `/unlocks`, which had two (F18) |
+| Empty and gate states | `/dashboard/purchases` and `/instructor/earnings` give a written empty state; the rejected application on `/instructor` shows the reviewer note; `/instructor/apply` sends an approved instructor to `/instructor`, as designed |
+| Deployment age | the live earnings page still prints "…the rest of the finance work (R3).", which local `components/instructor/earnings.tsx` no longer contains, so the running build predates the 11 December commit |
 
 ---
 
@@ -72,6 +88,11 @@ The catalogue at the time held 9 courses, all free, one of them a test record (�
 | F14 | Four auth screens | `/login`, `/register` and the three reset/verify pages had no `main` landmark; the reset and verify pages had no wordmark either | `FormShell` renders `<main>`; the reset-request, new-password and verification pages now use it, so all six auth screens share one shell |
 | F15 | `/reset-password` | Opening it without a token showed a form that could only fail on submit | Shows "This reset link is missing its token" with a link to request a new one |
 | F16 | `/admin/categories`, `/admin/audit` | The layout admits every staff role, but these two pages did not check their own area, so a moderator could open the taxonomy console | Both now redirect to `/admin?error=forbidden` when the area's roles do not include the caller |
+| F17 | 33 signed-in pages | Not one of them exported `metadata`, so the browser tab, the history list and every bookmark read the same site-wide default title | Each page now names itself, e.g. "Dashboard · SkillNation" and "Audit log · Admin · SkillNation" through the root template |
+| F18 | `/referrals`, `/unlocks` | Both pages rendered their own `<main>` inside the shell's `<main id="main-content">`, so the page had two content landmarks and a skip link that ends in a nested region | Both render a plain container; the shell supplies the only `main` |
+| F19 | Admin sidebar, `/admin/ledger` | The console offered "Ledger" to every staff role, but the area is finance and Super Administrator only, so an Administrator got a silent bounce back to the overview | The link renders only for the roles `canFinanceLedger` admits; the page keeps its own guard |
+| F20 | `/instructor/students` | The course filter's select was as wide as its longest course title, which pushed the page 59 px past a 360 px screen | The filter is full width below `sm` and the select may shrink, so 360 px fits |
+| F21 | `/admin` | Six area guards redirect here with `?error=forbidden`, but the overview ignored the parameter: a refused staff member landed on a page that looked normal and never said why | The overview shows a `role="alert"` notice that the area is not open to the caller's role |
 
 Files touched: `components/auth/login-form.tsx`, `components/auth/form-shell.tsx`,
 `components/catalogue/enrol-button.tsx`, `components/catalogue/course-card.tsx`,
@@ -84,6 +105,11 @@ and their three new `layout.tsx`, `app/(public)/layout.tsx`, `app/(public)/page.
 `app/(learner)/instructor/courses/new/page.tsx`, `components/instructor/earnings.tsx`,
 `app/admin/page.tsx`, `app/admin/categories/page.tsx`, `app/admin/audit/page.tsx`.
 
+Added by the signed-in pass: `export const metadata` in 33 page files under `app/(learner)/**` and
+`app/admin/**`; `app/(learner)/referrals/page.tsx` and `app/(learner)/unlocks/page.tsx` (F18);
+`components/admin/admin-nav.tsx`, `components/admin/admin-shell.tsx` and `app/admin/layout.tsx` (F19);
+`app/(learner)/instructor/students/page.tsx` (F20); `app/admin/page.tsx` (F21).
+
 ---
 
 ## 4. Checks run
@@ -94,13 +120,15 @@ and their three new `layout.tsx`, `app/(public)/layout.tsx`, `app/(public)/page.
 | `npm run build` | exit 0; all routes compile, `/courses` and `/instructors/[slug]` stay dynamic |
 | `npx vitest run` | 43 files, 698 tests, all pass |
 | Local render, auth screens | `/login`, `/forgot-password`, `/reset-password`, `/verify` answer `200` with their own titles and exactly one `main` |
+| `npm run typecheck` and `npm run build` after F17–F21 (12 December) | both exit 0; every route compiles |
 | Live crawl after the fixes | not run — the fixes are local and were not deployed |
 
-**Not verified.** The learner, instructor and admin shells were not rendered: this shell has no
-`DATABASE_URL`, so every data-backed page answers `500` locally (the log names the missing variable),
-and no account credentials exist to sign in on the deployment. The five navigation and content
-changes in those shells are therefore checked by typecheck, build and source reading only. No
-screenshot of a fixed page was taken. ESLint was not run and is not claimed.
+**Not verified.** No fixed signed-in page was rendered. This shell has no `DATABASE_URL`, so every
+data-backed route answers `500` locally, and the changed pages need a session. The titles, the single
+`main`, the hidden Ledger link, the 360 px filter and the forbidden notice are therefore checked by
+typecheck, build and source reading only. No screenshot of a fixed page was taken. ESLint was not run
+and is not claimed. The deployed build predates the 11 December commit (see §2.1), so a browser pass
+on the live site cannot confirm these fixes until the branch is pushed and deployed.
 
 ---
 
@@ -114,8 +142,9 @@ screenshot of a fixed page was taken. ESLint was not run and is not claimed.
 | O4 | The marketing navigation carries Help and Teach on SkillNation instead of the spec's Blog, because no blog exists | Already recorded under RWD-11; needs a scope decision |
 | O5 | The home hero is a centred one-column block, not the 55/45 split with the stat and chart cards in SN-UIS-001 §3.1 | Design build, not a defect |
 | O6 | A lesson page has no link back to its course page; the curriculum sidebar is the only way out | Small usability gap, waits for a decision on the player layout |
-| O7 | The signed-in surfaces were not audited in a browser (no credentials, no local database) | Needs the R3 walkthrough's account set |
-| O8 | `feature_payments` is off and no course is paid, so the paid branches (F09, the Buy control, checkout copy) are exercised by no live page | Same R3 blocker |
+| O7 | ~~The signed-in surfaces were not audited in a browser~~ | **Closed 12 December.** The Product Owner supplied three accounts and the 22 signed-in routes were walked; F17–F21 came from that pass |
+| O8 | `feature_payments` is off and no course is paid, so the paid branches (F09, the Buy control, checkout and receipt pages) are exercised by no live page | No paid order exists to open |
+| O9 | The deployed site is older than the local branch: its earnings page still shows the roadmap label that F10 removed | Push and deploy are the owner's call; nothing was pushed |
 
 ---
 
@@ -125,4 +154,8 @@ The public site's links, headings, titles, mobile layout and menu behaviour are 
 The defects that mattered were not broken links: they were a login that dropped its return path, two
 sidebar items that went to one place, a referral link that could not record a click, a free "Enrol"
 button on a paid course, and learner-facing text that quoted the roadmap instead of the product.
-The signed-in half of the site still needs the audit that only the R3 account set can give it.
+The signed-in half is now audited too: 22 pages answer, no page throws, and the defects it showed were
+a shell that never named its page, two pages nested inside their own landmark, a console link to money
+the caller may not read, one filter that broke 360 px, and a refusal that arrived without a word. All
+five are fixed in source. The deployment is still the old build, so a user on the live site sees none
+of them yet.

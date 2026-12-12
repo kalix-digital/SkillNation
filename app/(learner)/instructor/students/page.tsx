@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { getOwnedCourses, listOwnStudents } from '@/modules/instructor';
 
+export const metadata = { title: 'Students' };
+
 /** Student list (SN-FS-IM-F10, SN-UIS-001 §7): progress only, no contact details. */
 export const dynamic = 'force-dynamic';
 
@@ -42,12 +44,13 @@ export default async function InstructorStudentsPage({ searchParams }: { searchP
       </div>
 
       <form method="get" className="mt-5 flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-sm">
+        {/* A long course title in the select used to push the row 59 px past a 360 px screen. */}
+        <label className="flex w-full min-w-0 flex-col gap-1 text-sm sm:w-auto">
           <span className="text-xs text-ink-muted">Course</span>
           <select
             name="course"
             defaultValue={selected ?? ''}
-            className="rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm"
+            className="w-full max-w-full rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm sm:w-auto"
           >
             <option value="">All your courses</option>
             {courses.map((course) => (

@@ -5,6 +5,8 @@ import { ResendVerification } from '@/components/auth/resend-verification';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { getMyApplication } from '@/modules/instructor';
 
+export const metadata = { title: 'Apply to teach' };
+
 /** Instructor application (SN-UIS-001 §7, SN-FS-IM-F01/F02/F13). */
 export const dynamic = 'force-dynamic';
 

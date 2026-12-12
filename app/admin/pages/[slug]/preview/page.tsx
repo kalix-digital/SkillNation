@@ -5,6 +5,8 @@ import { canAccess } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { getPage } from '@/modules/cms';
 
+export const metadata = { title: 'Preview · Admin' };
+
 /**
  * The saved draft, drawn by the same `StaticPage` component the public pages use (SN-SPC-001 §5.7,
  * G6), so the preview cannot drift from the live page. It shows what is stored, not what is typed

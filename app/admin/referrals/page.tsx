@@ -8,6 +8,8 @@ import {
   listReferralSignals,
 } from '@/modules/referrals';
 
+export const metadata = { title: 'Referrals · Admin' };
+
 /**
  * `/admin/referrals` (P12-1 §4.9, D10, F10/F13/F14, SN-API-114).
  *

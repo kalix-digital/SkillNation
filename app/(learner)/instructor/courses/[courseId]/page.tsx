@@ -19,6 +19,8 @@ import {
   submitOwnedCourse,
 } from '../actions';
 
+export const metadata = { title: 'Edit course' };
+
 /**
  * The instructor course editor (SN-FS-CM-F01–F04, F11, F12).
  *

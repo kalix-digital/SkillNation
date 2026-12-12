@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { getMyEnrolment } from '@/modules/enrolment';
 
+export const metadata = { title: 'Course' };
+
 /**
  * Course entry point. Resolves to the next incomplete lesson so "Continue learning" and a bare
  * course link always land somewhere useful (SN-UIS-001 s5.1 acceptance: next lesson always

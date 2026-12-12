@@ -4,6 +4,8 @@ import { canAccess } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { listAudit } from '@/modules/admin';
 
+export const metadata = { title: 'Audit log · Admin' };
+
 /** Audit log (SN-FS-ADM-F70, SN-BR-701). Append-only: there is no edit or delete affordance. */
 export const dynamic = 'force-dynamic';
 

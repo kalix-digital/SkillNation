@@ -4,6 +4,8 @@ import { canFinanceLedger } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { getLedgerSummary, type LedgerSummary } from '@/modules/reconciliation';
 
+export const metadata = { title: 'Ledger · Admin' };
+
 /**
  * `/admin/ledger` (SN-UIS-001 §8, SN-FS-PAY-001 F27/§13, SN-FS-ADM-F44).
  *

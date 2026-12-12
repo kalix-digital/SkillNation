@@ -6,6 +6,8 @@ import { formatMoney } from '@/lib/money';
 import { getOrderView, type OrderState } from '@/modules/orders';
 import { getRefundEligibility } from '@/modules/refunds';
 
+export const metadata = { title: 'Receipt' };
+
 /**
  * `/dashboard/purchases/{reference}` — the receipt (SN-FS-PAY-001 F08, SN-ORD-001 §4.7).
  *

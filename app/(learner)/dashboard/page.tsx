@@ -8,6 +8,8 @@ import { getPageActor } from '@/lib/auth/page-actor';
 import { listCourses } from '@/modules/catalogue';
 import { listMyEnrolments, type EnrolmentSummary } from '@/modules/enrolment';
 
+export const metadata = { title: 'Dashboard' };
+
 /** Dashboard (SN-UIS-001 s5.1, SN-FS-SM-F01). All figures come from the server projection. */
 export const dynamic = 'force-dynamic';
 

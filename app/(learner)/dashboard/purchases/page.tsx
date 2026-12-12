@@ -4,6 +4,8 @@ import { getPageActor } from '@/lib/auth/page-actor';
 import { formatMoney } from '@/lib/money';
 import { listMyOrderViews, type OrderState } from '@/modules/orders';
 
+export const metadata = { title: 'Purchases' };
+
 /**
  * `/dashboard/purchases` (SN-ORD-001 §4.7, SN-FS-PAY-001 F11 / SN-API-033).
  *

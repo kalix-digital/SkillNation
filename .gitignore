@@ -20,3 +20,6 @@ next-env.d.ts
 
 # Agent-generated screenshots and reports
 /artifacts/
+
+# Local credential notes (never commit)
+/sample_user

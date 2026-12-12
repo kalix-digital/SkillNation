@@ -5,6 +5,8 @@ import { getPageActor } from '@/lib/auth/page-actor';
 import { formatMoney } from '@/lib/money';
 import { listAllOrderViews, type OrderState } from '@/modules/orders';
 
+export const metadata = { title: 'Orders · Admin' };
+
 /**
  * `/admin/orders` (SN-ORD-001 §4.7): orders by state, with their references, for staff.
  *

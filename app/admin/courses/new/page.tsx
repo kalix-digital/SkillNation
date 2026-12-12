@@ -5,6 +5,8 @@ import { canAuthor } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { listCategories } from '@/modules/admin';
 
+export const metadata = { title: 'New course · Admin' };
+
 /** Create a platform course (SN-FS-CM-F01, SN-FS-ADM-F34). Chapters and lessons follow. */
 export const dynamic = 'force-dynamic';
 

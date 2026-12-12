@@ -3,6 +3,8 @@ import { InstructorEarnings } from '@/components/instructor/earnings';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { getMyBalance, listMyEarnings } from '@/modules/ledger';
 
+export const metadata = { title: 'Earnings' };
+
 /**
  * Instructor earnings (SN-UIS-001 §7, SN-FS-PAY-001 F23/F24).
  *

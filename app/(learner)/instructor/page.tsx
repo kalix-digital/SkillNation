@@ -10,6 +10,8 @@ import {
 } from '@/modules/instructor';
 import { getMyBalance } from '@/modules/ledger';
 
+export const metadata = { title: 'Teaching on SkillNation' };
+
 /**
  * Application status (SN-FS-IM-F03) for an applicant, and the instructor overview (SN-FS-IM-F09,
  * P10-2) for an approved account. The status page stays as it was, so an applicant or a revoked

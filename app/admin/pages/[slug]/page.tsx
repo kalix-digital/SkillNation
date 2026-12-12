@@ -6,6 +6,8 @@ import { canAccess } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { getPage, pageHistory } from '@/modules/cms';
 
+export const metadata = { title: 'Edit page · Admin' };
+
 /**
  * One static page's editor (SN-SPC-001 §5.7). The form is the whole body — title, description,
  * intro, sections and FAQ groups — and the versions panel below it is the page's history, newest

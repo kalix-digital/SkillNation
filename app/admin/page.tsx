@@ -3,10 +3,19 @@ import { redirect } from 'next/navigation';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { dashboardCounts, listAudit, operationalMetrics } from '@/modules/admin';
 
+export const metadata = { title: 'Admin overview' };
+
 /** Overview and basic operational reporting (SN-FS-ADM-F01…F03, SN-FR-148, SN-FR-151 R1). */
 export const dynamic = 'force-dynamic';
 
-export default async function AdminOverviewPage() {
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+export default async function AdminOverviewPage({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams;
+  // Every area guard redirects here with `?error=forbidden`; without a notice the staff member was
+  // returned to a page that looked normal and never said why.
+  const error = Array.isArray(params.error) ? params.error[0] : params.error;
+
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/admin');
 
@@ -33,6 +42,15 @@ export default async function AdminOverviewPage() {
   return (
     <>
       <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
+
+      {error === 'forbidden' && (
+        <p
+          role="alert"
+          className="mt-4 rounded-card border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-amber-200"
+        >
+          That area is not open to your role. Ask a Super Administrator if you need it.
+        </p>
+      )}
 
       <ul className="mt-6 grid gap-4 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {tiles.map((tile) => (

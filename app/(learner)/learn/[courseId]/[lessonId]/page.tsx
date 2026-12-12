@@ -7,6 +7,8 @@ import { consumeRateLimit, LESSON_RULE, limitBucket } from '@/lib/rate-limit';
 import { getMyEnrolment } from '@/modules/enrolment';
 import { getLesson } from '@/modules/learning';
 
+export const metadata = { title: 'Lesson' };
+
 /** Player (SN-UIS-001 s5.2, SN-API-023). Lesson bodies are gated by the server, never the client. */
 export const dynamic = 'force-dynamic';
 

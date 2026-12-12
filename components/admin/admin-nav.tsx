@@ -12,7 +12,9 @@ const NAV = [
   { href: '/admin/courses', label: 'Courses', icon: 'courses' },
   { href: '/admin/orders', label: 'Orders', icon: 'orders' },
   { href: '/admin/withdrawals', label: 'Withdrawals', icon: 'withdrawals' },
-  { href: '/admin/ledger', label: 'Ledger', icon: 'ledger' },
+  // Finance and Super Administrator only (SN-FS-ADM-F44, P11-7 D3); the link is hidden for staff the
+  // ledger guard would send back to the overview.
+  { href: '/admin/ledger', label: 'Ledger', icon: 'ledger', finance: true },
   { href: '/admin/referrals', label: 'Referrals', icon: 'referrals' },
   { href: '/admin/instructors', label: 'Instructors', icon: 'instructors' },
   { href: '/admin/categories', label: 'Categories', icon: 'categories' },
@@ -114,14 +116,17 @@ function isActive(pathname: string, href: string): boolean {
 export function AdminSidebarNav({
   onNavigate,
   compact = false,
+  canFinance = false,
 }: {
   onNavigate?: () => void;
   compact?: boolean;
+  canFinance?: boolean;
 }) {
   const pathname = usePathname() || '';
+  const items = NAV.filter((item) => !('finance' in item) || canFinance);
   return (
     <nav aria-label="Admin" className="mt-2 flex flex-1 flex-col gap-1 px-2">
-      {NAV.map((item) => {
+      {items.map((item) => {
         const active = isActive(pathname, item.href);
         return (
           <Link
@@ -148,9 +153,11 @@ export function AdminSidebarNav({
 export function AdminMobileDrawer({
   actorLabel,
   environmentBadge,
+  canFinance = false,
 }: {
   actorLabel: string;
   environmentBadge?: string | null;
+  canFinance?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const panelRef = useDialogFocus(open);
@@ -242,7 +249,7 @@ export function AdminMobileDrawer({
                   </svg>
                 </button>
               </div>
-              <AdminSidebarNav onNavigate={() => setOpen(false)} />
+              <AdminSidebarNav onNavigate={() => setOpen(false)} canFinance={canFinance} />
               <div className="border-t border-surface-line/60 px-4 py-4 text-xs text-ink-muted">
                 <p className="truncate">{actorLabel}</p>
                 <Link href="/dashboard" className="mt-2 inline-block text-ink-secondary hover:text-ink-primary">

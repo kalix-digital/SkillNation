@@ -4,6 +4,8 @@ import { canAccess } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { listPages } from '@/modules/cms';
 
+export const metadata = { title: 'Pages · Admin' };
+
 /**
  * Static page CMS index (SN-SPC-001 §5.7, SN-FR-150). The six pages the application serves, with
  * the status the public read depends on, the current version and the record's own last-updated date

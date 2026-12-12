@@ -6,6 +6,8 @@ import { getSiteUrl } from '@/lib/site-url';
 import { referralsEnabled } from '@/lib/settings';
 import { getMyReferralSummary, listMyReferrals, listMyUnlocks } from '@/modules/referrals';
 
+export const metadata = { title: 'Referrals' };
+
 /**
  * `/referrals` (SN-UIS-001 §5.3, SN-FS-REF-001 F09, SN-API-070/072/073).
  *
@@ -33,10 +35,10 @@ export default async function ReferralsPage() {
 
   if (!(await referralsEnabled())) {
     return (
-      <main className="mx-auto max-w-4xl px-4 py-10">
+      <div className="mx-auto max-w-4xl px-4 py-10">
         <h1 className="text-2xl font-semibold tracking-tight">Referrals</h1>
         <p className="mt-2 text-sm text-ink-secondary">Referrals are not available yet.</p>
-      </main>
+      </div>
     );
   }
 
@@ -49,7 +51,7 @@ export default async function ReferralsPage() {
   const unavailable = !summary.ok || !unlocks.ok || !referrals.ok;
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
+    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
       <h1 className="text-3xl font-semibold tracking-tight">Referrals</h1>
       <p className="mt-1 text-sm text-ink-secondary">
         Share your code. When a friend creates an account through it and confirms their address, the
@@ -162,6 +164,6 @@ export default async function ReferralsPage() {
           </section>
         </>
       )}
-    </main>
+    </div>
   );
 }

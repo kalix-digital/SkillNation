@@ -4,6 +4,8 @@ import { getPageActor } from '@/lib/auth/page-actor';
 import { referralsEnabled } from '@/lib/settings';
 import { listMyUnlocks } from '@/modules/referrals';
 
+export const metadata = { title: 'Unlocked courses' };
+
 /**
  * `/unlocks` (SN-UIS-001 §5.3, SN-FS-REF-001 F09, SN-API-073): the courses a referral unlocked, and
  * what is left on the ones it has not. `unlocked` is the unlock row, so an unlock earned at a
@@ -17,10 +19,10 @@ export default async function UnlocksPage() {
 
   if (!(await referralsEnabled())) {
     return (
-      <main className="mx-auto max-w-4xl px-4 py-10">
+      <div className="mx-auto max-w-4xl px-4 py-10">
         <h1 className="text-2xl font-semibold tracking-tight">Unlocked courses</h1>
         <p className="mt-2 text-sm text-ink-secondary">Referrals are not available yet.</p>
-      </main>
+      </div>
     );
   }
 
@@ -30,7 +32,7 @@ export default async function UnlocksPage() {
   const inProgress = courses.filter((course) => !course.unlocked);
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
+    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
       <h1 className="text-3xl font-semibold tracking-tight">Unlocked courses</h1>
       <p className="mt-1 text-sm text-ink-secondary">
         A course unlocks for good once your qualified referrals reach its threshold.
@@ -93,6 +95,6 @@ export default async function UnlocksPage() {
           </ul>
         </section>
       )}
-    </main>
+    </div>
   );
 }

@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { AdminShell } from '@/components/admin/admin-shell';
+import { canFinanceLedger } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 
 /** Staff shell (SN-UIS-001 s2.4). Every admin page sits behind this guard. */
@@ -14,5 +15,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   const actorLabel = `${actor.displayName || actor.email} · ${actor.roles.join(', ') || 'no role'}`;
 
-  return <AdminShell actorLabel={actorLabel}>{children}</AdminShell>;
+  return (
+    <AdminShell actorLabel={actorLabel} canFinance={canFinanceLedger(actor)}>
+      {children}
+    </AdminShell>
+  );
 }

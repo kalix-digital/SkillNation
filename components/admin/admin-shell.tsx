@@ -13,9 +13,12 @@ function environmentBadge(): string | null {
 
 export function AdminShell({
   actorLabel,
+  canFinance = false,
   children,
 }: {
   actorLabel: string;
+  /** The actor may read the finance ledger, so the console shows that destination. */
+  canFinance?: boolean;
   children: ReactNode;
 }) {
   // Rendered once, in the header, from `md`; the aside carried a second copy of the same badge (RWD-07).
@@ -47,10 +50,10 @@ export function AdminShell({
           </Link>
         </div>
         <div className="hidden flex-1 lg:flex lg:flex-col">
-          <AdminSidebarNav />
+          <AdminSidebarNav canFinance={canFinance} />
         </div>
         <div className="flex flex-1 flex-col lg:hidden">
-          <AdminSidebarNav compact />
+          <AdminSidebarNav compact canFinance={canFinance} />
         </div>
         <div className="hidden border-t border-surface-line/60 px-4 py-4 text-xs text-ink-muted lg:block">
           <p className="truncate" title={actorLabel}>
@@ -75,7 +78,7 @@ export function AdminShell({
       <div className="flex min-h-screen flex-col md:pl-16 lg:pl-[260px]">
         <header className="sticky top-0 z-10 border-b border-surface-line/60 bg-surface-base/95 backdrop-blur">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
-            <AdminMobileDrawer actorLabel={actorLabel} environmentBadge={badge} />
+            <AdminMobileDrawer actorLabel={actorLabel} environmentBadge={badge} canFinance={canFinance} />
             <Link href="/admin" className="text-lg font-extrabold tracking-tight md:hidden">
               SkillNation<span className="text-ember-from">.</span> admin
             </Link>

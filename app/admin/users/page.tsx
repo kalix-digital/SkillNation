@@ -3,6 +3,8 @@ import { changeUserStatus } from '../actions';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { listUsers } from '@/modules/admin';
 
+export const metadata = { title: 'Users · Admin' };
+
 /** User management (SN-FS-ADM-F10…F12). Role assignment stays super-admin only in the schema. */
 export const dynamic = 'force-dynamic';
 

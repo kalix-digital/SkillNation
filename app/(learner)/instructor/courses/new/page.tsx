@@ -5,6 +5,8 @@ import { canAuthorCourses } from '@/lib/instructor/guard';
 import { listCategories } from '@/modules/admin';
 import { createOwnedCourse } from '../actions';
 
+export const metadata = { title: 'New course' };
+
 /** SN-FS-CM-F01's R2 half: create an instructor-owned draft (SN-API-043). */
 export const dynamic = 'force-dynamic';
 

@@ -5,6 +5,8 @@ import { canDecide, canRevokeInstructor } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { listReviewQueue } from '@/modules/instructor';
 
+export const metadata = { title: 'Instructors · Admin' };
+
 /** Instructor applications (SN-FS-IM-F04/F05/F12, SN-UIS-001 §7, wireframes §8). */
 export const dynamic = 'force-dynamic';
 

@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { getOwnedCourses } from '@/modules/instructor';
 
+export const metadata = { title: 'Your courses' };
+
 /** Owned course list (SN-UIS-001 §7, SN-API-042). Each row opens the P10-3 editor. */
 export const dynamic = 'force-dynamic';
 

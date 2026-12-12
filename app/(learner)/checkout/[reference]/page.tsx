@@ -6,6 +6,8 @@ import { orderMessage } from '@/lib/orders/messages';
 import { getOrderView, type ProviderStatus } from '@/modules/orders';
 import { payOrder, startNewOrder, verifyOrder } from './actions';
 
+export const metadata = { title: 'Checkout' };
+
 /**
  * `/checkout/{reference}` (SN-ORD-001 §4.7): the handoff and status page.
  *

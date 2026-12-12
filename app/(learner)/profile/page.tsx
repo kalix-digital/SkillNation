@@ -6,6 +6,8 @@ import { PasswordForm } from '@/components/profile/password-form';
 import { ProfileForm } from '@/components/profile/profile-form';
 import { getPageActor } from '@/lib/auth/page-actor';
 
+export const metadata = { title: 'Profile and settings' };
+
 /** Profile and settings (SN-UIS-001 s5: display name, bio, avatar, password change). */
 export const dynamic = 'force-dynamic';
 

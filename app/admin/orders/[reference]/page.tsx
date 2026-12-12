@@ -8,6 +8,8 @@ import { getAnyOrderView } from '@/modules/orders';
 import { getOrderTimeline } from '@/modules/payments';
 import { getRefundEligibility, listFinanceRefunds } from '@/modules/refunds';
 
+export const metadata = { title: 'Order · Admin' };
+
 /**
  * `/admin/orders/{reference}` (SN-FS-ADM-F41, P11-2 slice D): one order, its provider event timeline
  * and the ledger set the fulfilment appended.

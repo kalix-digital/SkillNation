@@ -17,6 +17,8 @@ import { listCategories } from '@/modules/admin';
 import { getAuthoringCourse } from '@/modules/authoring';
 import { isUuid } from '@/modules/learning';
 
+export const metadata = { title: 'Edit course · Admin' };
+
 /** Platform course editor (SN-FS-CM-F02…F05, SN-FS-ADM-F34). */
 export const dynamic = 'force-dynamic';
 

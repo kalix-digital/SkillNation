@@ -4,6 +4,8 @@ import { canFinanceWithdrawals } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { listFinanceWithdrawals, type WithdrawalState } from '@/modules/withdrawals';
 
+export const metadata = { title: 'Withdrawals · Admin' };
+
 /**
  * `/admin/withdrawals` (SN-UIS-001 §8, SN-API-107). Finance only, matching the guarded read and the
  * decision function's own role check. The queue is the database's read, so the bank numbers never
