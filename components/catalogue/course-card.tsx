@@ -1,40 +1,129 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import type { CourseSummary } from '@/modules/catalogue';
+import { courseImage } from '@/lib/catalogue/course-image';
 import { formatDuration, formatMoney } from '@/lib/money';
+import type { CourseSummary } from '@/modules/catalogue';
 
-/** Course card (SN-UIS-001 s9.1): one link, price or Free pill, category, title, meta, instructor. */
-export function CourseCard({ course }: { course: CourseSummary }) {
-  // A referral-gated course is not free to enrol on, so it must not wear the Free pill
-  // (SN-FS-REF-001 F08).
-  const priceLabel =
-    course.accessType === 'paid'
-      ? formatMoney(course.price)
-      : course.accessType === 'free_referral'
-        ? 'Referrals'
-        : 'Free';
+/**
+ * Course card (SN-UIS-001 s9.1), drawn to the Product Owner's catalogue mock of 12 December 2026.
+ *
+ * The mock shows a star rating with a review count, a struck-through compare-at price and a
+ * wishlist heart. Reviews arrive in R4, no compare-at price exists and there is no wishlist, so the
+ * card carries only what the catalogue can answer: the price pill, the lesson meta, the price, the
+ * instructor and the enrol link.
+ */
+function initials(name: string): string {
+  return name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('');
+}
+
+function badgeOf(course: CourseSummary): { label: string; tone: string } {
+  if (course.accessType === 'free_referral') {
+    return { label: 'Referrals', tone: 'bg-tile-orange' };
+  }
+  if (course.accessType === 'free') {
+    return { label: 'Free', tone: 'bg-tile-green' };
+  }
+  // A course is "New" for its first month. Nothing else on the mock's badge list can be derived
+  // from the catalogue today (no reviews, no curated "bestseller" flag), so a plain paid course
+  // wears its category instead of an invented label.
+  const published = course.publishedAt ? new Date(course.publishedAt).getTime() : 0;
+  const month = 30 * 24 * 60 * 60 * 1000;
+  if (published && Date.now() - published < month) {
+    return { label: 'New', tone: 'bg-tile-blue' };
+  }
+  return { label: course.category.name, tone: 'bg-tile-violet' };
+}
+
+export function CourseCard({ course, layout = 'grid' }: { course: CourseSummary; layout?: 'grid' | 'list' }) {
+  const { src, remote } = courseImage(course);
+  const badge = badgeOf(course);
+  const free = course.accessType !== 'paid';
+  const instructor = course.instructor ? course.instructor.displayName : 'SkillNation';
+  const priceLabel = free
+    ? course.accessType === 'free_referral'
+      ? 'Referrals'
+      : 'Free'
+    : formatMoney(course.price);
+
+  const image = (
+    <div
+      className={`relative overflow-hidden rounded-xl bg-category-practical/25 ${
+        layout === 'list' ? 'aspect-video sm:w-64 sm:shrink-0' : 'aspect-video'
+      }`}
+    >
+      <Image
+        src={src}
+        alt=""
+        width={remote ? 640 : 1392}
+        height={remote ? 360 : 752}
+        sizes={layout === 'list' ? '(min-width: 640px) 16rem, 92vw' : '(min-width: 1280px) 22rem, (min-width: 480px) 45vw, 92vw'}
+        className="h-full w-full object-cover"
+        unoptimized={remote}
+      />
+      <span
+        className={`absolute left-3 top-3 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold text-white shadow ${badge.tone}`}
+      >
+        {badge.label}
+      </span>
+    </div>
+  );
+
+  const body = (
+    <div className="flex min-w-0 flex-1 flex-col">
+      <h3 className="line-clamp-2 text-lg font-bold leading-snug tracking-tight text-ink-primary">
+        <Link href={`/courses/${course.slug}`} className="hover:underline">
+          {course.title}
+        </Link>
+      </h3>
+
+      <p className="mt-2 text-xs text-ink-secondary">
+        {course.lessonCount} {course.lessonCount === 1 ? 'lesson' : 'lessons'} ·{' '}
+        {formatDuration(course.durationMinutes)} · {course.category.name}
+      </p>
+
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <span className={`text-lg font-extrabold ${free ? 'text-[#34D399]' : 'text-[#F5B920]'}`}>
+          {priceLabel}
+        </span>
+        <span className="text-[11px] uppercase tracking-wide text-ink-muted">{course.level}</span>
+      </div>
+
+      <div className="mt-auto flex items-center justify-between gap-2 border-t border-white/5 pt-3">
+        <span className="flex min-w-0 items-center gap-2">
+          <span
+            aria-hidden="true"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-accent/25 text-[10px] font-bold text-violet-accent"
+          >
+            {initials(instructor)}
+          </span>
+          <span className="truncate text-[11px] text-ink-secondary">{instructor}</span>
+        </span>
+        <Link
+          href={`/courses/${course.slug}`}
+          className="inline-flex shrink-0 items-center gap-1 rounded-full bg-violet-accent px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-violet-accent/85"
+        >
+          Enroll Now
+          <svg viewBox="0 0 24 24" className="h-3 w-3" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+          </svg>
+        </Link>
+      </div>
+    </div>
+  );
 
   return (
-    <article className="group relative rounded-card border border-surface-line bg-surface-raised transition-transform duration-200 hover:-translate-y-0.5 hover:border-ink-muted">
-      <Link href={`/courses/${course.slug}`} className="block p-4">
-        <div className="relative mb-4 aspect-video rounded-xl bg-category-practical/25">
-          <span className="absolute left-3 top-3 rounded-full bg-surface-base/85 px-3 py-1 text-xs font-semibold text-ink-primary">
-            {priceLabel}
-          </span>
-        </div>
-
-        <p className="text-xs uppercase tracking-wide text-ink-muted">{course.category.name}</p>
-        <h3 className="mt-1 line-clamp-2 text-base font-semibold leading-snug text-ink-primary">
-          {course.title}
-        </h3>
-
-        <p className="mt-2 text-sm text-ink-secondary">
-          {course.lessonCount} lessons · {formatDuration(course.durationMinutes)}
-        </p>
-
-        <p className="mt-3 text-sm text-ink-muted">
-          {course.instructor ? course.instructor.displayName : 'SkillNation'}
-        </p>
-      </Link>
+    <article
+      className={`group flex h-full overflow-hidden rounded-2xl border border-white/10 bg-surface-raised/80 p-3 transition-transform duration-200 hover:-translate-y-0.5 hover:border-white/25 ${
+        layout === 'list' ? 'flex-col gap-3 sm:flex-row' : 'flex-col gap-3'
+      }`}
+    >
+      {image}
+      <div className="flex flex-1 flex-col px-1 pb-1">{body}</div>
     </article>
   );
 }

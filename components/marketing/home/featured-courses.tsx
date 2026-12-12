@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { courseImage } from '@/lib/catalogue/course-image';
 import { formatDuration, formatMoney } from '@/lib/money';
 import type { CourseSummary } from '@/modules/catalogue';
 
@@ -11,13 +12,6 @@ import type { CourseSummary } from '@/modules/catalogue';
  * shows star ratings and strike-through prices; reviews arrive in R4 and no compare-at price exists,
  * so neither is drawn.
  */
-const FALLBACK_IMAGES: Record<string, string> = {
-  'ui-ux-design': '/images/course-ui-ux.jpg',
-  'web-development': '/images/course-web-development.jpg',
-  'digital-marketing': '/images/course-digital-marketing.jpg',
-  'practical-learning': '/images/course-data-science.jpg',
-};
-
 function initials(name: string): string {
   return name
     .split(' ')
@@ -62,8 +56,7 @@ export function HomeFeaturedCourses({ courses }: { courses: CourseSummary[] }) {
       <h3 className="sr-only">Featured course list</h3>
       <ul className="mt-7 grid gap-5 min-[480px]:grid-cols-2 xl:grid-cols-4">
         {courses.slice(0, 4).map((course) => {
-          const image = course.thumbnailUrl ?? FALLBACK_IMAGES[course.category.slug] ?? '/images/course-data-science.jpg';
-          const remote = image.startsWith('http');
+          const { src: image, remote } = courseImage(course);
           const instructor = course.instructor ? course.instructor.displayName : 'SkillNation';
           return (
             <li key={course.id}>

@@ -76,6 +76,7 @@ function toSummary(row: CourseRow): CourseSummary {
     rating: null,
     lessonCount: row.lesson_count,
     durationMinutes: Math.round(row.duration_seconds / 60),
+    publishedAt: row.published_at ? row.published_at.toISOString() : null,
   };
 }
 
@@ -253,7 +254,6 @@ export const postgresCatalogueRepository: CatalogueRepository = {
         outcomes: Array.isArray(course.outcomes) ? (course.outcomes as string[]) : [],
         requirements: Array.isArray(course.requirements) ? (course.requirements as string[]) : [],
         previewChapterCount: course.preview_chapter_count,
-        publishedAt: course.published_at ? course.published_at.toISOString() : null,
         chapters: [...chapters.values()],
       };
     });

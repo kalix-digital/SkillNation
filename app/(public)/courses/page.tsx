@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
+import { CatalogueSort } from '@/components/catalogue/catalogue-sort';
 import { CourseCard } from '@/components/catalogue/course-card';
 import { getSiteUrl } from '@/lib/site-url';
-import { listCategories, listCourses } from '@/modules/catalogue';
+import { listCategories, listCourses, type CourseSummary } from '@/modules/catalogue';
 
 /** Catalogue (SN-UIS-001 s3.2, SN-WF-001 s3). Filters live in the URL so they are shareable. */
 export const dynamic = 'force-dynamic';
@@ -52,135 +54,457 @@ function buildHref(base: Record<string, string | undefined>, overrides: Record<s
   return query ? `/courses?${query}` : '/courses';
 }
 
+/** One glyph per category, so the filter rows read at a glance (Product Owner mock, 12 December 2026). */
+const CATEGORY_TILE: Record<string, string> = {
+  'ui-ux-design': 'bg-tile-pink',
+  'web-development': 'bg-tile-blue',
+  'digital-marketing': 'bg-tile-orange',
+  'practical-learning': 'bg-tile-violet',
+};
+
+function CategoryGlyph({ slug }: { slug: string }) {
+  const common = {
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 2,
+    'aria-hidden': true,
+  } as const;
+  if (slug === 'web-development') {
+    return (
+      <svg {...common} className="h-4 w-4">
+        <path strokeLinecap="round" strokeLinejoin="round" d="m8 8-4 4 4 4M16 8l4 4-4 4" />
+      </svg>
+    );
+  }
+  if (slug === 'ui-ux-design') {
+    return (
+      <svg {...common} className="h-4 w-4">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v18M3 12h18M5.5 5.5l13 13M18.5 5.5l-13 13" />
+      </svg>
+    );
+  }
+  if (slug === 'digital-marketing') {
+    return (
+      <svg {...common} className="h-4 w-4">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4 9v6h4l6 4V5L8 9H4Z" />
+        <path strokeLinecap="round" d="M18 9a4 4 0 0 1 0 6" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common} className="h-4 w-4">
+      <path strokeLinecap="round" strokeLinejoin="round" d="m12 3 2.5 5.5L20 9l-4 4 1 6-5-2.8L7 19l1-6-4-4 5.5-.5Z" />
+    </svg>
+  );
+}
+
+function HeroStatIcon({ name }: { name: 'book' | 'grid' | 'people' }) {
+  const common = {
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.8,
+    'aria-hidden': true,
+  } as const;
+  if (name === 'grid') {
+    return (
+      <svg {...common} className="h-7 w-7">
+        <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+        <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+        <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+        <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+      </svg>
+    );
+  }
+  if (name === 'people') {
+    return (
+      <svg {...common} className="h-7 w-7">
+        <circle cx="9" cy="8.5" r="3" />
+        <path strokeLinecap="round" d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.8a3 3 0 0 1 0 5.4M17.5 19a5 5 0 0 0-3-4.6" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common} className="h-7 w-7">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 0 4 23Z" />
+      <path strokeLinecap="round" d="M4 5.5v15" />
+    </svg>
+  );
+}
+
+/**
+ * Counts for the hero strip. Every figure is a real catalogue read; when the read fails the tile
+ * prints "—" rather than a number that was guessed.
+ */
+async function loadCounts(): Promise<{
+  courses: number | null;
+  categories: number | null;
+  instructors: number | null;
+}> {
+  try {
+    const [categories, courses] = await Promise.all([listCategories(), listCourses({ limit: '50' })]);
+    const items: CourseSummary[] = courses.result.items;
+    const instructors = new Set(
+      items.map((course) => course.instructor?.slug).filter((slug): slug is string => Boolean(slug)),
+    );
+    return { courses: items.length, categories: categories.length, instructors: instructors.size };
+  } catch (error) {
+    console.error(
+      '[catalogue] courses hero read failed:',
+      error instanceof Error ? error.message : 'unknown error',
+    );
+    return { courses: null, categories: null, instructors: null };
+  }
+}
+
 export default async function CoursesPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const search = first(params.search)?.trim() ?? '';
   const category = first(params.category) ?? '';
   const price = first(params.price) ?? 'all';
-  const sort = first(params.sort) ?? 'newest';
+  const sort = first(params.sort) ?? 'popular';
+  const view = first(params.view) === 'list' ? 'list' : 'grid';
   const cursor = first(params.cursor);
 
-  const [categories, courses] = await Promise.all([
+  const [categories, courses, counts] = await Promise.all([
     // The filter chips are the only thing lost when categories fail, so the page still renders and
     // says so in place; a failed course read is fatal and throws.
     read(listCategories).catch(() => null),
     read(() => listCourses({ search, category, price, sort, cursor, limit: '20' })),
+    loadCounts(),
   ]);
 
-  const current = { search, category, price, sort };
+  const current = { search, category, price, sort, view };
+  // Filters the forms must carry so a search or a sort never drops them.
+  const keep = { search: search || undefined, category: category || undefined, price: price !== 'all' ? price : undefined, sort, view };
   const hasFilters = Boolean(search || category || (price && price !== 'all'));
+  const items = courses.result.items;
+
+  const stat = (value: number | null) => (value === null ? '—' : `${value}`);
+  const stats = [
+    { value: stat(counts.courses), label: 'Courses', icon: 'book' as const },
+    { value: stat(counts.categories), label: 'Categories', icon: 'grid' as const },
+    { value: stat(counts.instructors), label: 'Instructors', icon: 'people' as const },
+  ];
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-10">
-      <h1 className="text-3xl font-semibold tracking-tight">All courses</h1>
+    <main>
+      {/* Hero */}
+      <section className="relative overflow-hidden border-b border-white/5 bg-[radial-gradient(120%_120%_at_85%_0%,rgba(124,58,237,0.22)_0%,rgba(10,10,15,0)_55%)]">
+        <div className="relative mx-auto grid max-w-page items-center gap-8 px-5 pb-10 pt-8 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:pb-12">
+          <div className="relative z-10">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-ink-secondary">
+              <Link href="/" className="hover:text-ink-primary">
+                Home
+              </Link>
+              <span aria-hidden="true" className="text-ink-muted">
+                ›
+              </span>
+              <span className="text-ink-primary">All Courses</span>
+            </nav>
 
-      <form className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center" action="/courses" method="get">
-        <input
-          type="search"
-          name="search"
-          defaultValue={search}
-          placeholder="Search courses…"
-          aria-label="Search courses"
-          className="w-full rounded-full border border-line-strong bg-surface-raised px-4 py-2.5 text-sm text-ink-primary placeholder:text-ink-muted"
-        />
-        <select
-          name="price"
-          defaultValue={price}
-          aria-label="Price"
-          className="w-full rounded-full border border-line-strong bg-surface-raised px-4 py-2.5 text-sm sm:w-auto"
-        >
-          <option value="all">All prices</option>
-          <option value="free">Free</option>
-          <option value="paid">Paid</option>
-        </select>
-        <select
-          name="sort"
-          defaultValue={sort}
-          aria-label="Sort"
-          className="w-full rounded-full border border-line-strong bg-surface-raised px-4 py-2.5 text-sm sm:w-auto"
-        >
-          <option value="newest">Newest</option>
-          <option value="popular">Popular</option>
-          <option value="price_asc">Price low–high</option>
-          <option value="price_desc">Price high–low</option>
-        </select>
-        {category && <input type="hidden" name="category" value={category} />}
-        <button type="submit" className="btn-primary !py-2.5 w-full sm:w-auto">
-          Apply
-        </button>
-      </form>
+            <h1 className="mt-4 text-[2.7rem] font-extrabold leading-[1.02] tracking-[-0.03em] sm:text-6xl lg:text-[4.1rem]">
+              All <span className="bg-headline-accent bg-clip-text text-transparent">Courses</span>
+            </h1>
+            <p className="mt-4 max-w-lg text-base leading-relaxed text-ink-secondary sm:text-lg">
+              Discover world-class courses to build new skills, advance your career and achieve your
+              goals.
+            </p>
 
-      {categories === null && (
-        <p role="status" className="mt-5 text-sm text-ink-muted">
-          Categories are unavailable right now.
-        </p>
-      )}
-
-      {categories && categories.length > 0 && (
-        <nav aria-label="Categories" className="mt-5 flex gap-2 overflow-x-auto pb-1">
-          <Link
-            href={buildHref(current, { category: undefined, cursor: undefined })}
-            aria-current={category ? undefined : 'page'}
-            className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-sm ${
-              category
-                ? 'border-surface-line text-ink-secondary'
-                : 'border-ember-from font-semibold text-ink-primary underline underline-offset-4'
-            }`}
-          >
-            All
-          </Link>
-          {categories.map((item) => (
-            <Link
-              key={item.id}
-              href={buildHref(current, { category: item.slug, cursor: undefined })}
-              aria-current={category === item.slug ? 'page' : undefined}
-              className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-sm ${
-                category === item.slug
-                  ? 'border-ember-from font-semibold text-ink-primary underline underline-offset-4'
-                  : 'border-surface-line text-ink-secondary'
-              }`}
+            <form
+              role="search"
+              action="/courses"
+              method="get"
+              className="mt-7 flex items-center gap-2 rounded-full border border-white/10 bg-surface-overlay/90 p-1.5 pl-5 sm:max-w-xl"
             >
-              {item.name}
-            </Link>
-          ))}
-        </nav>
-      )}
+              <label htmlFor="courses-hero-search" className="sr-only">
+                Search for courses
+              </label>
+              <svg
+                viewBox="0 0 24 24"
+                className="h-5 w-5 shrink-0 text-ink-muted"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path strokeLinecap="round" d="m20 20-3.5-3.5" />
+              </svg>
+              <input
+                id="courses-hero-search"
+                type="search"
+                name="search"
+                defaultValue={search}
+                placeholder="Search for courses..."
+                className="min-w-0 flex-1 bg-transparent py-2 text-sm text-ink-primary placeholder:text-ink-muted focus:outline-none"
+              />
+              {category && <input type="hidden" name="category" value={category} />}
+              {price !== 'all' && <input type="hidden" name="price" value={price} />}
+              <input type="hidden" name="sort" value={sort} />
+              {view !== 'grid' && <input type="hidden" name="view" value={view} />}
+              <button
+                type="submit"
+                className="shrink-0 rounded-full bg-ember-gradient px-6 py-2.5 text-sm font-bold text-surface-base"
+              >
+                Search
+              </button>
+            </form>
 
-      {/* Keeps the card headings one level below the page title (SN-A11Y-001 A11Y-09). */}
-      <h2 className="sr-only">Course results</h2>
+            <dl className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+              {stats.map((item, index) => (
+                <div
+                  key={item.label}
+                  className={`flex items-center gap-3 ${index > 0 ? 'sm:border-l sm:border-white/10 sm:pl-6' : ''}`}
+                >
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-tile-violet text-white">
+                    <HeroStatIcon name={item.icon} />
+                  </span>
+                  <div>
+                    <dt className="sr-only">{item.label}</dt>
+                    <dd>
+                      <span className="block text-xl font-extrabold leading-none tracking-tight text-ink-primary">
+                        {item.value}
+                      </span>
+                      <span className="mt-1 block text-xs text-ink-secondary">{item.label}</span>
+                    </dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
+          </div>
 
-      {/*
-        Two columns from 480 px per UI-SPEC s11. The theme's `sm` is Tailwind's 640 px (RWD-12), so the 480 px step
-        is an explicit variant here instead of a change to the shared breakpoint.
-      */}
-      {courses.result.items.length === 0 ? (
-        <div className="mt-12 rounded-card border border-surface-line bg-surface-raised p-10 text-center">
-          <p className="text-lg font-semibold">No courses found</p>
-          <p className="mt-2 text-sm text-ink-secondary">
-            {hasFilters ? 'Try removing a filter or searching for something else.' : 'Courses appear here once they are published.'}
-          </p>
-          {hasFilters && (
-            <Link className="btn-ghost mt-5" href="/courses">Clear filters</Link>
+          <div className="relative">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1/2 top-1/2 h-[85%] w-[85%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,122,24,0.42)_0%,rgba(10,10,15,0)_70%)]"
+            />
+            {/* In the flow on a phone, where an overlay would run off the frame; over the photo from `sm`. */}
+            <p
+              aria-hidden="true"
+              className="relative z-10 mb-1 -rotate-6 text-right font-script text-[1.5rem] font-bold leading-[0.95] text-ink-primary drop-shadow-[0_2px_10px_rgba(10,10,15,0.8)] sm:absolute sm:right-10 sm:top-4 sm:mb-0 sm:text-[1.8rem] lg:text-[2.1rem]"
+            >
+              Learn
+              <br />
+              Grow
+              <br />
+              <span className="bg-headline-accent bg-clip-text text-transparent">Succeed</span>
+            </p>
+            <div className="relative overflow-hidden rounded-[2rem] border border-white/10">
+              <Image
+                src="/images/courses-hero.png"
+                alt="A learner writing notes beside a laptop"
+                width={1184}
+                height={880}
+                priority
+                sizes="(min-width: 1024px) 46vw, 96vw"
+                className="h-auto w-full"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto grid max-w-page gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[19rem_1fr] lg:gap-8">
+        {/* Filters */}
+        <aside aria-labelledby="filter-courses" className="lg:sticky lg:top-6 lg:self-start">
+          <h2 id="filter-courses" className="flex items-center gap-2 text-lg font-bold text-ink-primary">
+            <svg viewBox="0 0 24 24" className="h-5 w-5 text-ember-from" aria-hidden="true" fill="currentColor">
+              <path d="M3 5h18l-7 8v6l-4 2v-8Z" />
+            </svg>
+            Filter Courses
+          </h2>
+
+          <div className="mt-4 rounded-2xl border border-white/10 bg-surface-raised/70 p-5">
+            <h3 className="text-sm font-bold text-ink-primary">Categories</h3>
+            {categories === null ? (
+              <p role="status" className="mt-2 text-sm text-ink-muted">
+                Categories are unavailable right now.
+              </p>
+            ) : (
+              <ul className="mt-3 space-y-1">
+                <li>
+                  <Link
+                    href={buildHref(current, { category: undefined, cursor: undefined })}
+                    aria-current={category ? undefined : 'page'}
+                    className={`flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm ${
+                      category
+                        ? 'text-ink-secondary hover:bg-surface-overlay hover:text-ink-primary'
+                        : 'bg-violet-accent/15 font-semibold text-ink-primary'
+                    }`}
+                  >
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-violet-accent text-white">
+                      <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="m8 8-4 4 4 4M16 8l4 4-4 4" />
+                      </svg>
+                    </span>
+                    All Categories
+                  </Link>
+                </li>
+                {categories.map((item) => (
+                  <li key={item.id}>
+                    <Link
+                      href={buildHref(current, { category: item.slug, cursor: undefined })}
+                      aria-current={category === item.slug ? 'page' : undefined}
+                      className={`flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm ${
+                        category === item.slug
+                          ? 'bg-violet-accent/15 font-semibold text-ink-primary'
+                          : 'text-ink-secondary hover:bg-surface-overlay hover:text-ink-primary'
+                      }`}
+                    >
+                      <span
+                        className={`inline-flex h-7 w-7 items-center justify-center rounded-lg text-white ${
+                          CATEGORY_TILE[item.slug] ?? 'bg-surface-overlay'
+                        }`}
+                      >
+                        <CategoryGlyph slug={item.slug} />
+                      </span>
+                      {item.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <form action="/courses" method="get" className="mt-5 border-t border-white/10 pt-5">
+              {search && <input type="hidden" name="search" value={search} />}
+              {category && <input type="hidden" name="category" value={category} />}
+              <input type="hidden" name="sort" value={sort} />
+              {view !== 'grid' && <input type="hidden" name="view" value={view} />}
+
+              <fieldset>
+                <legend className="text-sm font-bold text-ink-primary">Course Type</legend>
+                <div className="mt-3 space-y-2">
+                  {[
+                    { value: 'all', label: 'All Courses' },
+                    { value: 'free', label: 'Free Courses' },
+                    { value: 'paid', label: 'Paid Courses' },
+                  ].map((option) => (
+                    <label key={option.value} className="flex cursor-pointer items-center gap-2.5 text-sm text-ink-secondary">
+                      <input
+                        type="radio"
+                        name="price"
+                        value={option.value}
+                        defaultChecked={price === option.value || (option.value === 'all' && !['free', 'paid'].includes(price))}
+                        className="h-4 w-4 accent-violet-accent"
+                      />
+                      {option.label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <button
+                type="submit"
+                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ember-gradient px-6 py-3 text-sm font-bold text-surface-base"
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true" fill="currentColor">
+                  <path d="M3 5h18l-7 8v6l-4 2v-8Z" />
+                </svg>
+                Apply Filters
+              </button>
+              {hasFilters && (
+                <Link href="/courses" className="mt-3 block text-center text-xs text-ink-muted hover:text-ink-primary">
+                  Clear all filters
+                </Link>
+              )}
+            </form>
+          </div>
+        </aside>
+
+        {/* Results */}
+        <section aria-labelledby="course-results">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-ink-secondary">
+              Showing <span className="font-semibold text-ink-primary">{items.length}</span>
+              {courses.result.nextCursor ? ' of the first page of ' : ' '}
+              {items.length === 1 ? 'course' : 'courses'}
+              {search ? ` for “${search}”` : ''}
+            </p>
+
+            <div className="flex items-center gap-3">
+              <label htmlFor="courses-sort" className="hidden text-sm text-ink-secondary sm:block">
+                Sort by:
+              </label>
+              <CatalogueSort value={sort} params={keep} />
+
+              <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-surface-raised/70 p-1">
+                <Link
+                  href={buildHref(current, { view: undefined, cursor: undefined })}
+                  aria-label="Grid view"
+                  aria-current={view === 'grid' ? 'true' : undefined}
+                  className={`inline-flex h-8 w-8 items-center justify-center rounded-lg ${
+                    view === 'grid' ? 'bg-violet-accent/25 text-violet-accent' : 'text-ink-muted hover:text-ink-primary'
+                  }`}
+                >
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true" fill="currentColor">
+                    <rect x="3" y="3" width="8" height="8" rx="1.5" />
+                    <rect x="13" y="3" width="8" height="8" rx="1.5" />
+                    <rect x="3" y="13" width="8" height="8" rx="1.5" />
+                    <rect x="13" y="13" width="8" height="8" rx="1.5" />
+                  </svg>
+                </Link>
+                <Link
+                  href={buildHref(current, { view: 'list', cursor: undefined })}
+                  aria-label="List view"
+                  aria-current={view === 'list' ? 'true' : undefined}
+                  className={`inline-flex h-8 w-8 items-center justify-center rounded-lg ${
+                    view === 'list' ? 'bg-violet-accent/25 text-violet-accent' : 'text-ink-muted hover:text-ink-primary'
+                  }`}
+                >
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path strokeLinecap="round" d="M4 6h16M4 12h16M4 18h16" />
+                  </svg>
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          <h2 id="course-results" className="sr-only">
+            Course results
+          </h2>
+
+          {items.length === 0 ? (
+            <div className="mt-6 rounded-2xl border border-white/10 bg-surface-raised p-10 text-center">
+              <p className="text-lg font-semibold">No courses found</p>
+              <p className="mt-2 text-sm text-ink-secondary">
+                {hasFilters ? 'Try removing a filter or searching for something else.' : 'Courses appear here once they are published.'}
+              </p>
+              {hasFilters && (
+                <Link className="btn-ghost mt-5" href="/courses">
+                  Clear filters
+                </Link>
+              )}
+            </div>
+          ) : (
+            <ul
+              className={
+                view === 'list'
+                  ? 'mt-6 space-y-4'
+                  : 'mt-6 grid gap-5 min-[480px]:grid-cols-2 xl:grid-cols-3'
+              }
+            >
+              {items.map((course) => (
+                <li key={course.id}>
+                  <CourseCard course={course} layout={view} />
+                </li>
+              ))}
+            </ul>
           )}
-        </div>
-      ) : (
-        <div className="mt-8 grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {courses.result.items.map((course) => (
-            <CourseCard key={course.id} course={course} />
-          ))}
-        </div>
-      )}
 
-      {courses.result.nextCursor && (
-        <div className="mt-10 text-center">
-          <Link
-            className="btn-ghost"
-            href={buildHref(current, { cursor: courses.result.nextCursor ?? undefined })}
-          >
-            Load more
-          </Link>
-        </div>
-      )}
+          {courses.result.nextCursor && (
+            <div className="mt-10 text-center">
+              <Link
+                className="btn-ghost"
+                href={buildHref(current, { cursor: courses.result.nextCursor ?? undefined })}
+              >
+                Load more
+              </Link>
+            </div>
+          )}
+        </section>
+      </div>
     </main>
   );
 }

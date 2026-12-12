@@ -28,6 +28,8 @@ export type CourseSummary = {
   rating: null;
   lessonCount: number;
   durationMinutes: number;
+  /** Drives the "New" badge on the catalogue card; null for a course that is not published. */
+  publishedAt: string | null;
 };
 
 export type CurriculumLesson = {
