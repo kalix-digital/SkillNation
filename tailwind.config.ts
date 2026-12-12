@@ -40,6 +40,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        script: ['var(--font-script)', 'cursive'],
       },
       backgroundImage: {
         'ember-gradient': 'linear-gradient(135deg, #FF8A3D 0%, #FF5A1F 100%)',

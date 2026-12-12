@@ -73,8 +73,8 @@ function FeatureIcon({ name }: { name: string }) {
 
 export function HomeWhyChoose() {
   return (
-    <section className="mx-auto max-w-page px-5 py-10 sm:px-8">
-      <div className="grid gap-8 rounded-3xl border border-white/10 bg-surface-raised/70 p-6 sm:p-8 lg:grid-cols-[0.9fr_1.3fr] lg:items-center">
+    <section className="mx-auto max-w-page px-5 py-14 sm:px-8">
+      <div className="grid gap-10 rounded-3xl border border-white/10 bg-surface-raised/70 p-7 sm:p-10 lg:grid-cols-[0.9fr_1.3fr] lg:items-center">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-ember-from">Why Choose SkillNation?</p>
           <h2 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Learn Without Limits</h2>

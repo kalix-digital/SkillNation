@@ -25,6 +25,7 @@ const LINKS = [
   { href: '/', label: 'Home' },
   { href: '/courses', label: 'Courses' },
   { href: '/#instructors', label: 'Instructors' },
+  { href: '/#insights', label: 'Blog' },
   { href: '/about', label: 'About Us' },
   { href: '/contact', label: 'Contact' },
 ] as const;

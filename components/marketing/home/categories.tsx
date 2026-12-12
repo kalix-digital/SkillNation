@@ -70,7 +70,7 @@ export function HomeCategories({ categories }: { categories: Category[] }) {
   const tiles = categories.slice(0, 6);
 
   return (
-    <section id="categories" className="mx-auto max-w-page scroll-mt-24 px-5 py-10 sm:px-8">
+    <section id="categories" className="mx-auto max-w-page scroll-mt-24 px-5 py-14 sm:px-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ember-from">
@@ -97,10 +97,10 @@ export function HomeCategories({ categories }: { categories: Category[] }) {
             <Link
               key={category.id}
               href={`/courses?category=${category.slug}`}
-              className={`${style.bg} group flex min-h-[150px] flex-col justify-between rounded-2xl p-4 text-white shadow-lg shadow-black/20 transition-transform duration-200 hover:-translate-y-1`}
+              className={`${style.bg} group flex min-h-[176px] flex-col justify-between rounded-2xl p-5 text-white shadow-lg shadow-black/25 transition-transform duration-200 hover:-translate-y-1`}
             >
               <TileIcon name={style.icon} />
-              <span className="text-sm font-semibold leading-snug">{category.name}</span>
+              <span className="text-base font-bold leading-snug">{category.name}</span>
             </Link>
           );
         })}

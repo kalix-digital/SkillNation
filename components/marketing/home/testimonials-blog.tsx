@@ -31,22 +31,23 @@ const POSTS = [
   },
 ] as const;
 
-export function HomeTestimonials({ learnerImage = '/images/home-learner-thumbs-up.jpg' }: { learnerImage?: string }) {
+export function HomeTestimonials({ learnerImage = '/images/home-learner-thumbs-up.png' }: { learnerImage?: string }) {
   return (
-    <section className="mx-auto max-w-page px-5 py-10 sm:px-8">
+    <section className="mx-auto max-w-page px-5 py-14 sm:px-8">
       <div className="grid gap-10 lg:grid-cols-[0.85fr_1fr] lg:items-start">
-        <div className="relative">
+        <div className="relative flex items-end justify-center">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -left-10 top-10 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(124,58,237,0.45)_0%,rgba(10,10,15,0)_70%)]"
+            className="pointer-events-none absolute left-0 top-8 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(124,58,237,0.40)_0%,rgba(10,10,15,0)_70%)]"
           />
+          {/* Transparent PNG: the page surface is the background, so no card edge shows. */}
           <Image
             src={learnerImage}
             alt="A learner giving a thumbs up"
             width={880}
             height={1184}
             sizes="(min-width: 1024px) 32vw, 80vw"
-            className="relative mx-auto h-auto w-full max-w-sm rounded-3xl object-cover"
+            className="relative h-auto w-full max-w-md"
           />
         </div>
 
@@ -77,11 +78,16 @@ export function HomeTestimonials({ learnerImage = '/images/home-learner-thumbs-u
                 <span className="block text-xs text-ink-muted">Quote awaiting the learner&rsquo;s permission</span>
               </span>
             </figcaption>
+            <div aria-hidden="true" className="mt-5 flex items-center justify-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-ember-from" />
+              <span className="h-2 w-2 rounded-full bg-white/20" />
+              <span className="h-2 w-2 rounded-full bg-white/20" />
+            </div>
           </figure>
         </div>
       </div>
 
-      <div className="mt-14">
+      <div id="insights" className="mt-16 scroll-mt-24">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ember-from">
@@ -101,7 +107,7 @@ export function HomeTestimonials({ learnerImage = '/images/home-learner-thumbs-u
                 width={1392}
                 height={752}
                 sizes="(min-width: 640px) 30vw, 92vw"
-                className="h-36 w-full object-cover"
+                className="h-44 w-full object-cover"
               />
               <div className="p-4">
                 <p className="text-sm font-semibold leading-snug text-ink-primary">{post.title}</p>

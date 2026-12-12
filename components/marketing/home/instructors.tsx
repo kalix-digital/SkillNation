@@ -26,7 +26,7 @@ export function HomeInstructors({ instructors }: { instructors: HomeInstructor[]
   if (instructors.length === 0) return null;
 
   return (
-    <section id="instructors" className="mx-auto max-w-page scroll-mt-24 px-5 py-10 sm:px-8">
+    <section id="instructors" className="mx-auto max-w-page scroll-mt-24 px-5 py-14 sm:px-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ember-from">

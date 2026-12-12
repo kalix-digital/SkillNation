@@ -37,7 +37,7 @@ export function HomeFeaturedCourses({ courses }: { courses: CourseSummary[] }) {
   if (courses.length === 0) return null;
 
   return (
-    <section id="featured" className="mx-auto max-w-page scroll-mt-24 px-5 py-10 sm:px-8">
+    <section id="featured" className="mx-auto max-w-page scroll-mt-24 px-5 py-14 sm:px-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ember-from">
@@ -75,10 +75,10 @@ export function HomeFeaturedCourses({ courses }: { courses: CourseSummary[] }) {
                     width={remote ? 640 : 1392}
                     height={remote ? 360 : 752}
                     sizes="(min-width: 1280px) 20rem, (min-width: 480px) 46vw, 92vw"
-                    className="h-40 w-full object-cover"
+                    className="h-44 w-full object-cover"
                     unoptimized={remote}
                   />
-                  <span className="absolute left-3 top-3 rounded-md bg-violet-accent px-2.5 py-1 text-[11px] font-semibold text-white shadow">
+                  <span className="absolute left-3 top-3 whitespace-nowrap rounded-md bg-violet-accent px-2.5 py-1 text-[11px] font-semibold text-white shadow">
                     {course.accessType === 'paid' ? 'Paid' : priceLabel(course)}
                   </span>
                   <span
@@ -93,7 +93,7 @@ export function HomeFeaturedCourses({ courses }: { courses: CourseSummary[] }) {
 
                 <div className="flex flex-1 flex-col p-4">
                   <p className="text-[11px] uppercase tracking-wide text-ink-muted">{course.category.name}</p>
-                  <h3 className="mt-1 line-clamp-2 text-base font-semibold leading-snug text-ink-primary">
+                  <h3 className="mt-1 line-clamp-2 text-lg font-bold leading-snug tracking-tight text-ink-primary">
                     <Link href={`/courses/${course.slug}`} className="hover:underline">
                       {course.title}
                     </Link>

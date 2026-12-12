@@ -32,7 +32,7 @@ const QUESTIONS = [
 
 export function HomeFaq() {
   return (
-    <section id="faq" className="mx-auto max-w-page scroll-mt-24 px-5 py-12 sm:px-8">
+    <section id="faq" className="mx-auto max-w-page scroll-mt-24 px-5 py-14 sm:px-8">
       <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
         <div>
           <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ember-from">
