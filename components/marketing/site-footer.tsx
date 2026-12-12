@@ -16,6 +16,7 @@ const QUICK_LINKS = [
 ] as const;
 
 const RESOURCES = [
+  { href: '/blog', label: 'Blog' },
   { href: '/help', label: 'FAQ' },
   { href: '/help', label: 'Help Centre' },
   { href: '/teach', label: 'Teach on SkillNation' },

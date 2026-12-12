@@ -1,37 +1,17 @@
 import Image from 'next/image';
+import Link from 'next/link';
+import { formatPostDate, listPosts } from '@/lib/content/posts';
 
 /**
  * Testimonial and blog strip (Product Owner redesign, 12 December 2026).
  *
- * Both halves are placeholders, and they are marked as such here so nobody mistakes them for
- * evidence:
- * - the quote is the mock's copy; no learner has written a testimonial yet, so it is not attributed
- *   to a real account;
- * - the site has no blog (`SN-WEB-001` O4), so the three cards are static copy and are not links.
- * Replace both halves when the Product Owner supplies a real quote and the posts exist.
+ * The three cards come from `lib/content/posts.ts` and open the real posts under `/blog`. The quote
+ * is still placeholder copy: no learner has written a testimonial yet, so it is not attributed to a
+ * real account.
  */
-const POSTS = [
-  {
-    title: '5 AI Tools Every Student Should Know',
-    date: 'Dec 10, 2026',
-    image: '/images/blog-ai-tools.jpg',
-    alt: 'Students working on laptops together in a classroom',
-  },
-  {
-    title: 'How to Build a Successful Career in Tech',
-    date: 'Dec 8, 2026',
-    image: '/images/blog-career-tech.jpg',
-    alt: 'Two professionals reviewing code at a desk',
-  },
-  {
-    title: 'The Future of Online Learning in 2027',
-    date: 'Dec 5, 2026',
-    image: '/images/blog-future-learning.jpg',
-    alt: 'A learner studying online with a laptop and notebook',
-  },
-] as const;
-
 export function HomeTestimonials({ learnerImage = '/images/home-learner-thumbs-up.png' }: { learnerImage?: string }) {
+  const posts = listPosts().slice(0, 3);
+
   return (
     <section className="mx-auto max-w-page px-5 py-14 sm:px-8">
       <div className="grid gap-10 lg:grid-cols-[0.85fr_1fr] lg:items-start">
@@ -96,23 +76,32 @@ export function HomeTestimonials({ learnerImage = '/images/home-learner-thumbs-u
             </p>
             <h2 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Educational Insights</h2>
           </div>
+          <Link href="/blog" className="text-sm font-semibold text-ember-from hover:underline">
+            View all posts
+          </Link>
         </div>
 
         <ul className="mt-6 grid gap-5 sm:grid-cols-3">
-          {POSTS.map((post) => (
-            <li key={post.title} className="overflow-hidden rounded-2xl border border-white/10 bg-surface-raised">
-              <Image
-                src={post.image}
-                alt={post.alt}
-                width={1392}
-                height={752}
-                sizes="(min-width: 640px) 30vw, 92vw"
-                className="h-44 w-full object-cover"
-              />
-              <div className="p-4">
-                <p className="text-sm font-semibold leading-snug text-ink-primary">{post.title}</p>
-                <p className="mt-2 text-xs text-ink-muted">{post.date}</p>
-              </div>
+          {posts.map((post) => (
+            <li key={post.slug} className="overflow-hidden rounded-2xl border border-white/10 bg-surface-raised">
+              <Link href={`/blog/${post.slug}`} className="group block">
+                <Image
+                  src={post.image}
+                  alt={post.imageAlt}
+                  width={1392}
+                  height={752}
+                  sizes="(min-width: 640px) 30vw, 92vw"
+                  className="h-44 w-full object-cover"
+                />
+                <div className="p-4">
+                  <p className="text-sm font-semibold leading-snug text-ink-primary group-hover:text-ember-from">
+                    {post.title}
+                  </p>
+                  <p className="mt-2 text-xs text-ink-muted">
+                    <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+                  </p>
+                </div>
+              </Link>
             </li>
           ))}
         </ul>

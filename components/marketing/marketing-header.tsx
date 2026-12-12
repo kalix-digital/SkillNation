@@ -17,15 +17,14 @@ type MarketingActor = {
 /**
  * Marketing navigation (home redesign, 12 December 2026).
  *
- * Two links point at home-page sections because the pages behind them do not exist yet: there is no
- * instructors index (only `/instructors/[slug]`) and no blog. Linking them to a section keeps every
- * menu item working; a new page would have to be built to change that.
+ * Blog now opens `/blog`. Instructors still points at the home-page section, because there is no
+ * instructors index yet (only `/instructors/[slug]`).
  */
 const LINKS = [
   { href: '/', label: 'Home' },
   { href: '/courses', label: 'Courses' },
   { href: '/#instructors', label: 'Instructors' },
-  { href: '/#insights', label: 'Blog' },
+  { href: '/blog', label: 'Blog' },
   { href: '/about', label: 'About Us' },
   { href: '/contact', label: 'Contact' },
 ] as const;
@@ -73,7 +72,10 @@ export function MarketingHeader({ actor }: { actor: MarketingActor }) {
 
         <nav aria-label="Primary" className="ml-4 hidden items-center gap-1 lg:flex">
           {LINKS.map((link) => {
-            const active = link.href === '/' ? isHome : false;
+            const active =
+              link.href === '/'
+                ? isHome
+                : pathname === link.href || pathname.startsWith(`${link.href}/`);
             return (
               <Link
                 key={link.href}

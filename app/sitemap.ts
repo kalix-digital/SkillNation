@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { getSiteUrl } from '@/lib/site-url';
 import { listCourses } from '@/modules/catalogue';
 import { getPublicPage, type PageSlug } from '@/modules/cms';
+import { listPosts } from '@/lib/content/posts';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,7 +26,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${siteUrl}/`, lastModified: now, changeFrequency: 'weekly', priority: 1 },
     { url: `${siteUrl}/courses`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${siteUrl}/blog`, lastModified: now, changeFrequency: 'weekly', priority: 0.6 },
   ];
+
+  // Blog posts are fixed content, so this list is complete without a database read.
+  const postRoutes: MetadataRoute.Sitemap = listPosts().map((post) => ({
+    url: `${siteUrl}/blog/${post.slug}`,
+    lastModified: new Date(post.date),
+    changeFrequency: 'yearly',
+    priority: 0.5,
+  }));
 
   // A page that is a draft, scheduled for later or absent answers `null` and is left out, because
   // the same read is a 404 for a visitor (S2, S3). One failed read does not drop the others.
@@ -66,5 +76,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error('[sitemap] course listing failed:', error instanceof Error ? error.message : 'unknown error');
   }
 
-  return [...staticRoutes, ...pageRoutes, ...courseRoutes];
+  return [...staticRoutes, ...postRoutes, ...pageRoutes, ...courseRoutes];
 }
