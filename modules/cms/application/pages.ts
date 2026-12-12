@@ -1,3 +1,5 @@
+import { readAs } from '@/lib/db';
+import { readSettingFlag } from '@/lib/settings';
 import { postgresCmsRepository } from '../adapters/postgres-cms-repository';
 import type {
   CmsPage,
@@ -176,4 +178,78 @@ export async function pageHistory(actorId: string, slug: string): Promise<CmsRes
  */
 export async function getPublicPage(slug: string): Promise<PublicPage | null> {
   return postgresCmsRepository.publicPage(slug);
+}
+
+/**
+ * Which About page the public sees (P8-13 follow-up, 12 December 2026).
+ *
+ * `/about` has two shapes: the designed marketing page the Product Owner supplied, and the written
+ * record this CMS already holds. The choice is one platform setting, `about_page_written`, so an
+ * editor can switch between them without a deployment and without a second page row.
+ *
+ * `false` — the design — is the fallback: a missing row, a database read that fails and a fresh
+ * deployment all keep the page the public already knows. `orders.setting_bool` is the reader
+ * `feature_payments` and `feature_referrals` use, and `anon` may execute it because `/about` is
+ * public.
+ */
+export const ABOUT_SOURCE_KEY = 'about_page_written';
+
+export function aboutSourceIsWritten(): Promise<boolean> {
+  return readSettingFlag(ABOUT_SOURCE_KEY, false);
+}
+
+export type AboutSourceResult = { ok: true; written: boolean } | { ok: false; message: string };
+
+/**
+ * Flips the setting from the Pages console.
+ *
+ * The write is one transaction: the row and its audit entry, so a change of what the public sees is
+ * never recorded without the value it replaced. The database owns the permission — `settings_admin_write`
+ * admits the Administrator role only — and `admin.record_audit` records who made the change.
+ */
+export async function setAboutSource(actorId: string, written: boolean): Promise<AboutSourceResult> {
+  try {
+    await readAs(
+      'authenticated',
+      async (client) => {
+        const before = await client.query<{ value: boolean }>(
+          'select orders.setting_bool($1, false) as value',
+          [ABOUT_SOURCE_KEY],
+        );
+        const previous = before.rows[0]?.value ?? false;
+
+        await client.query(
+          `insert into admin.settings (key, value, updated_by)
+           values ($1, $2::jsonb, $3)
+           on conflict (key) do update
+             set value = excluded.value, updated_by = excluded.updated_by, updated_at = now()`,
+          [ABOUT_SOURCE_KEY, JSON.stringify(written), actorId],
+        );
+
+        await client.query(
+          'select admin.record_audit($1, $2, $3, $4::jsonb, $5::jsonb, $6)',
+          [
+            'content.about_source_change',
+            'setting',
+            ABOUT_SOURCE_KEY,
+            JSON.stringify({ written: previous }),
+            JSON.stringify({ written }),
+            null,
+          ],
+        );
+      },
+      actorId,
+    );
+    return { ok: true, written };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '';
+    if (message.includes('unauthenticated')) {
+      return { ok: false, message: 'Sign in to continue.' };
+    }
+    if (message.includes('forbidden') || (error as { code?: string })?.code === '42501') {
+      return { ok: false, message: 'Only an Administrator can change which About page shows.' };
+    }
+    console.error('[cms] about source write failed:', message || 'unknown error');
+    return { ok: false, message: 'The About page setting could not be saved. Try again.' };
+  }
 }

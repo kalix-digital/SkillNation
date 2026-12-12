@@ -4,7 +4,7 @@ import { PageEditor } from '@/components/admin/page-editor';
 import { PageVersions } from '@/components/admin/page-versions';
 import { canAccess } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
-import { getPage, pageHistory } from '@/modules/cms';
+import { aboutSourceIsWritten, getPage, pageHistory } from '@/modules/cms';
 
 export const metadata = { title: 'Edit page · Admin' };
 
@@ -51,6 +51,9 @@ export default async function PageEditorRoute({
 
   const page = result.value;
   const history = await pageHistory(actor.id, page.slug);
+  // P8-13: `/about` shows the design unless the switch on /admin/pages says otherwise, so the
+  // editor says which one the public is looking at before a save surprises anyone.
+  const aboutWritten = page.slug === 'about' ? await aboutSourceIsWritten() : false;
 
   return (
     <>
@@ -82,6 +85,29 @@ export default async function PageEditorRoute({
         <p className="mt-3 rounded-card border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-amber-200">
           This page is a draft: the public does not see it, and its last-updated date stays at the
           text that was last published.
+        </p>
+      )}
+
+      {page.slug === 'about' && (
+        <p className="mt-3 rounded-card border border-surface-line bg-surface-raised p-3 text-sm text-ink-secondary">
+          {aboutWritten ? (
+            <>
+              <code>/about</code> shows this text. Switch it to the standard design on{' '}
+              <Link href="/admin/pages" className="text-ember-from hover:underline">
+                Pages
+              </Link>
+              .
+            </>
+          ) : (
+            <>
+              <code>/about</code> shows the standard design, so this text is not on the site. An
+              Administrator can switch it to the written page on{' '}
+              <Link href="/admin/pages" className="text-ember-from hover:underline">
+                Pages
+              </Link>
+              .
+            </>
+          )}
         </p>
       )}
 

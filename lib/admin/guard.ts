@@ -122,6 +122,16 @@ export function canConfigureReferrals(actor: Actor | null): actor is Actor {
 }
 
 /**
+ * Which About page the public sees (P8-13 follow-up): the platform setting `about_page_written` lives
+ * in `admin.settings`, whose write policy `settings_admin_write` admits the Administrator role alone.
+ * A Course Manager edits page text but cannot change which page is drawn, so this is narrower than
+ * `canAccess(actor, 'pages')` on purpose — it mirrors the database rather than widening it here.
+ */
+export function canSwitchAboutSource(actor: Actor | null): actor is Actor {
+  return actor !== null && actor.roles.includes('admin');
+}
+
+/**
  * `instructor.revoke` belongs to `admin` alone (SN-SEC-003 s4), which is also the guard in
  * `revoke_instructor`. Kept narrower than `canDecide` on purpose.
  */

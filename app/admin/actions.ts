@@ -10,6 +10,7 @@ import {
   canModerate,
   canPublish,
   canRevokeInstructor,
+  canSwitchAboutSource,
   canWrite,
 } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
@@ -21,7 +22,7 @@ import {
 } from '@/modules/admin';
 import { decideApplication, revokeInstructor } from '@/modules/instructor';
 import { decideCourse } from '@/modules/moderation';
-import { revertPage, savePage } from '@/modules/cms';
+import { revertPage, savePage, setAboutSource } from '@/modules/cms';
 import {
   decideWithdrawal,
   failWithdrawalPayout as failPayout,
@@ -467,6 +468,27 @@ export async function saveStaticPage(formData: FormData): Promise<void> {
     result.ok
       ? `/admin/pages/${slug}?ok=${encodeURIComponent(publish ? 'Published' : 'Draft saved')}`
       : `/admin/pages/${slug}?error=${encodeURIComponent(result.message)}`,
+  );
+}
+
+/**
+ * Which About page the public sees (P8-13 follow-up). The setting is one row in `admin.settings`, so
+ * the switch needs no second page row and no deployment; the Administrator guard mirrors the table's
+ * own write policy.
+ */
+export async function setAboutPageSource(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canSwitchAboutSource(actor)) redirect('/admin/pages?error=forbidden');
+
+  const result = await setAboutSource(actor.id, formData.get('source') === 'written');
+
+  revalidatePath('/admin/pages');
+  revalidatePath('/about');
+
+  redirect(
+    result.ok
+      ? `/admin/pages?ok=${encodeURIComponent(result.written ? 'About page shows the written page' : 'About page shows the design')}`
+      : `/admin/pages?error=${encodeURIComponent(result.message)}`,
   );
 }
 

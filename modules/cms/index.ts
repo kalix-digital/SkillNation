@@ -1,4 +1,6 @@
 export {
+  ABOUT_SOURCE_KEY,
+  aboutSourceIsWritten,
   getPage,
   getPublicPage,
   isPageSlug,
@@ -7,7 +9,9 @@ export {
   publishPage,
   revertPage,
   savePage,
+  setAboutSource,
 } from './application/pages';
+export type { AboutSourceResult } from './application/pages';
 export type {
   CmsFailureCode,
   CmsPage,

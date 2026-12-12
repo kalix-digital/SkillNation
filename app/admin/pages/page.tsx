@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { canAccess } from '@/lib/admin/guard';
+import { setAboutPageSource } from '@/app/admin/actions';
+import { canAccess, canSwitchAboutSource } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
-import { listPages } from '@/modules/cms';
+import { aboutSourceIsWritten, listPages } from '@/modules/cms';
 
 export const metadata = { title: 'Pages · Admin' };
 
@@ -36,6 +37,8 @@ export default async function AdminPagesPage({ searchParams }: { searchParams: S
 
   const result = await listPages(actor.id);
   const pages = result.ok ? result.value : [];
+  const aboutWritten = await aboutSourceIsWritten();
+  const canSwitchAbout = canSwitchAboutSource(actor);
 
   return (
     <>
@@ -56,6 +59,70 @@ export default async function AdminPagesPage({ searchParams }: { searchParams: S
           The pages could not be read. Try again.
         </p>
       )}
+
+      {/* P8-13 follow-up: `/about` has two shapes, and this is the switch between them. */}
+      <section
+        aria-labelledby="about-source"
+        className="mt-6 rounded-card border border-surface-line bg-surface-raised p-5"
+      >
+        <h2 id="about-source" className="text-lg font-semibold">
+          The About page
+        </h2>
+        <p className="mt-1 text-sm text-ink-secondary">
+          Choose what a visitor sees at <Link href="/about" className="hover:text-ink-primary">/about</Link>.
+        </p>
+
+        {canSwitchAbout ? (
+          <form action={setAboutPageSource} className="mt-4 space-y-4">
+            <fieldset className="space-y-3">
+              <legend className="sr-only">About page source</legend>
+              <label className="flex items-start gap-3 text-sm">
+                <input
+                  type="radio"
+                  name="source"
+                  value="design"
+                  defaultChecked={!aboutWritten}
+                  className="mt-1"
+                />
+                <span>
+                  <span className="font-medium text-ink-primary">The standard design</span>
+                  <span className="block text-ink-secondary">
+                    The page with the hero photo, the mission, vision and values cards, the story panel
+                    and the closing call to action.
+                  </span>
+                </span>
+              </label>
+              <label className="flex items-start gap-3 text-sm">
+                <input
+                  type="radio"
+                  name="source"
+                  value="written"
+                  defaultChecked={aboutWritten}
+                  className="mt-1"
+                />
+                <span>
+                  <span className="font-medium text-ink-primary">The written page</span>
+                  <span className="block text-ink-secondary">
+                    The About text from the editor, with its &quot;last updated&quot; date. It must be
+                    published, or <code>/about</code> answers not found.
+                  </span>
+                </span>
+              </label>
+            </fieldset>
+            <button type="submit" className="btn-primary">
+              Save choice
+            </button>
+            <p className="text-xs text-ink-muted">
+              Currently showing: {aboutWritten ? 'the written page' : 'the standard design'}.
+            </p>
+          </form>
+        ) : (
+          <p className="mt-3 text-sm text-ink-secondary">
+            Currently showing: {aboutWritten ? 'the written page' : 'the standard design'}. Only an
+            Administrator can change this.
+          </p>
+        )}
+      </section>
 
       <div
         role="region"
