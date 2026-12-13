@@ -23,4 +23,6 @@ export interface CatalogueRepository {
   findCourseBySlug(slug: string): Promise<CourseDetail | null>;
   referralRequirement(courseId: string, accountId: string | null): Promise<ReferralRequirement | null>;
   listCategories(): Promise<Category[]>;
+  /** Published, approved courses per category slug. A category with no course is present with 0. */
+  listCategoryCounts(): Promise<Record<string, number>>;
 }

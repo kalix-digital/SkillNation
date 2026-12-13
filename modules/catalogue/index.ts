@@ -2,6 +2,8 @@ export { listCourses } from './application/list-courses';
 export { getCourseBySlug } from './application/get-course';
 export { getReferralRequirement } from './application/get-referral-requirement';
 export { listCategories } from './application/list-categories';
+export { listCategorySummaries } from './application/list-category-summaries';
+export type { CategorySummary } from './application/list-category-summaries';
 export type {
   Category,
   CourseDetail,

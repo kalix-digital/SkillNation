@@ -154,31 +154,34 @@ export async function AboutDesign() {
           </div>
 
           <div className="relative">
-            <div className="relative overflow-hidden rounded-[2.2rem] border border-white/10">
-              <Image
-                src="/images/about-hero.png"
-                alt="A learner in headphones writing notes beside a laptop"
-                width={1392}
-                height={752}
-                priority
-                sizes="(min-width: 1024px) 48vw, 96vw"
-                className="h-auto w-full"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-surface-base/70 to-transparent"
-              />
-              <p
-                aria-hidden="true"
-                className="pointer-events-none absolute left-6 top-5 -rotate-6 font-script text-[1.9rem] font-bold leading-[0.95] text-[#FF9A3D] drop-shadow-[0_2px_10px_rgba(10,10,15,0.85)] lg:text-[2.2rem]"
-              >
-                Learn
-                <br />
-                Grow
-                <br />
-                Achieve
-              </p>
-            </div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1/2 top-1/2 h-[80%] w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,122,24,0.4)_0%,rgba(10,10,15,0)_70%)]"
+            />
+            <p
+              aria-hidden="true"
+              className="relative z-10 mb-1 -rotate-6 text-right font-script text-[1.6rem] font-bold leading-[0.95] text-ink-primary drop-shadow-[0_2px_10px_rgba(10,10,15,0.8)] sm:absolute sm:right-8 sm:top-4 sm:mb-0 sm:text-[1.9rem] lg:text-[2.2rem]"
+            >
+              Learn
+              <br />
+              Grow
+              <br />
+              <span className="bg-headline-accent bg-clip-text text-transparent">Achieve</span>
+            </p>
+            {/* A cut-out PNG, so the page surface shows behind the learner. */}
+            <Image
+              src="/images/about-hero.png"
+              alt="A learner writing in a notebook beside an open laptop"
+              width={854}
+              height={840}
+              priority
+              sizes="(min-width: 1024px) 44vw, 92vw"
+              className="relative h-auto w-full"
+              style={{
+                maskImage: 'linear-gradient(to bottom, #000 88%, transparent 100%)',
+                WebkitMaskImage: 'linear-gradient(to bottom, #000 88%, transparent 100%)',
+              }}
+            />
           </div>
         </div>
       </section>
@@ -230,18 +233,23 @@ export async function AboutDesign() {
       {/* Story */}
       <section aria-labelledby="our-story" className="mx-auto max-w-page px-5 py-12 sm:px-8">
         <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr_0.62fr] lg:items-center lg:gap-7">
-          <div className="relative overflow-hidden rounded-[2rem] border border-white/10">
+          <div className="relative">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-[radial-gradient(circle,rgba(255,138,61,0.5)_0%,rgba(10,10,15,0)_70%)]"
+              className="pointer-events-none absolute -left-10 -top-10 h-48 w-48 rounded-full bg-[radial-gradient(circle,rgba(255,138,61,0.5)_0%,rgba(10,10,15,0)_70%)]"
             />
+            {/* A cut-out PNG, so the page surface shows behind the group. */}
             <Image
               src="/images/about-story.png"
-              alt="Four students studying together around a laptop in a library"
-              width={1184}
-              height={880}
+              alt="Four students looking at a laptop together"
+              width={1063}
+              height={776}
               sizes="(min-width: 1024px) 52vw, 96vw"
-              className="h-auto w-full"
+              className="relative h-auto w-full"
+              style={{
+                maskImage: 'linear-gradient(to bottom, #000 90%, transparent 100%)',
+                WebkitMaskImage: 'linear-gradient(to bottom, #000 90%, transparent 100%)',
+              }}
             />
           </div>
 

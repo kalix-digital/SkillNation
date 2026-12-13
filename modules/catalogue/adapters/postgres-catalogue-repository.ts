@@ -287,6 +287,24 @@ export const postgresCatalogueRepository: CatalogueRepository = {
     );
   },
 
+  async listCategoryCounts(): Promise<Record<string, number>> {
+    return readAs('anon', async (client) => {
+      const result = await client.query<{ slug: string; course_count: number }>(
+        `select cat.slug, count(c.id)::int as course_count
+         from catalogue.categories cat
+         left join catalogue.courses c on c.category_id = cat.id
+           and c.lifecycle_state = 'published'
+           and c.moderation_state = 'approved'
+           and c.deleted_at is null
+         where cat.is_active
+         group by cat.slug`,
+      );
+      const counts: Record<string, number> = {};
+      for (const row of result.rows) counts[row.slug] = row.course_count;
+      return counts;
+    });
+  },
+
   async listCategories(): Promise<Category[]> {
     return readAs('anon', async (client) => {
       const result = await client.query<{

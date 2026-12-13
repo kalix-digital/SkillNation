@@ -80,7 +80,7 @@ export function HomeCategories({ categories }: { categories: Category[] }) {
           <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Explore Top Categories</h2>
         </div>
         <Link
-          href="/courses"
+          href="/categories"
           className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2 text-sm font-medium text-ink-primary transition-colors hover:border-white/40"
         >
           View All Categories
