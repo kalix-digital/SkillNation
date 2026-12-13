@@ -53,6 +53,7 @@ function repository(overrides: Partial<InstructorRepository> = {}): InstructorRe
     decide: vi.fn(),
     revoke: vi.fn(),
     publicProfile: vi.fn(),
+    publicProfiles: vi.fn(),
     ...overrides,
   };
 }

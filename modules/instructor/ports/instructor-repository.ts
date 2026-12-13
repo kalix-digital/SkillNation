@@ -53,6 +53,11 @@ export interface InstructorRepository {
   ): Promise<DecideResult>;
   /** GET /api/v1/instructors/{slug} (SN-API-015, F07): the public projection, or null. */
   publicProfile(slug: string): Promise<PublicInstructorProfile | null>;
+  /**
+   * Every approved profile, for the public directory. Each row is the same projection the profile
+   * page reads, so an instructor with no published course is still listed.
+   */
+  publicProfiles(): Promise<PublicInstructorProfile[]>;
   /** POST /api/v1/admin/instructors/{accountId}/revoke (F12). Returns the unlisted course count. */
   revoke(
     actorId: string,

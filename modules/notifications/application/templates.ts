@@ -1,4 +1,5 @@
 import { formatMoney } from '@/lib/money';
+import { getSiteUrl } from '@/lib/site-url';
 import type { EmailTemplate, TemplateVariables } from '../domain/notification';
 
 /**
@@ -38,9 +39,16 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
+/**
+ * The origin every email link is built on.
+ *
+ * It reads the same helper as the canonical links and the sitemap, so a deployment that sets no
+ * `APP_URL` still links to its own address: on Vercel the production URL is already in the
+ * environment, and before this the links fell back to `http://localhost:3000` and opened nothing
+ * for the recipient.
+ */
 function appUrl(): string {
-  const url = process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-  return url.replace(/\/$/, '');
+  return getSiteUrl();
 }
 
 function required(payload: TemplateVariables, keys: string[]): string[] {

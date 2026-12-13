@@ -69,6 +69,7 @@ describe('applicant status (SN-API-041, SN-FS-IM-F03)', () => {
       decide: vi.fn(),
       revoke: vi.fn(),
       publicProfile: vi.fn(),
+      publicProfiles: vi.fn(),
     };
     await getMyApplication(ACCOUNT, injected);
     expect(injected.status).toHaveBeenCalledWith(ACCOUNT);

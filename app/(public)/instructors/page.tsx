@@ -407,7 +407,7 @@ export default async function InstructorsPage({ searchParams }: { searchParams: 
               </p>
               <p className="mt-2 text-sm text-ink-secondary">
                 {all.length === 0
-                  ? 'An approved instructor appears here once they publish a course.'
+                  ? 'Approved instructors appear here once an application is approved.'
                   : 'Try another word or clear the filters.'}
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-3">

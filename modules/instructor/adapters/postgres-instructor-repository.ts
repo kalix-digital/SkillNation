@@ -337,6 +337,23 @@ export const postgresInstructorRepository: InstructorRepository = {
     });
   },
 
+  async publicProfiles(): Promise<PublicInstructorProfile[]> {
+    // The directory is the approved set, whether or not the instructor has published a course, so
+    // it reads the profiles table (granted to `anon`, policy `instructor_profiles_public_read`) and
+    // takes each row's public projection for the learner and course counts.
+    return readAs('anon', async (client) => {
+      const result = await client.query<{ profile: PublicInstructorProfile | null }>(
+        `select instructor.public_profile(ip.slug) as profile
+           from instructor.instructor_profiles ip
+          where ip.status = 'approved'
+          order by ip.slug`,
+      );
+      return result.rows
+        .map((row) => row.profile)
+        .filter((profile): profile is PublicInstructorProfile => profile !== null);
+    });
+  },
+
   async decide(
     actorId: string,
     applicationId: string,

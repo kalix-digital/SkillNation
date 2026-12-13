@@ -154,6 +154,24 @@ describe('instructor application templates (SN-MOD-006 s9, SN-IAP-001 s8)', () =
     }
   });
 
+  it('builds its links from the deployment address when no APP_URL is set', () => {
+    // A deployment that configures no APP_URL still knows its own address through Vercel, so an
+    // approval email must not point the new instructor at localhost.
+    delete process.env.APP_URL;
+    delete process.env.NEXT_PUBLIC_APP_URL;
+    process.env.VERCEL_PROJECT_PRODUCTION_URL = 'skillnation-v1.vercel.app';
+
+    const result = renderEmail(
+      'instructor_approved@1',
+      payload({ displayName: 'Ada', revision: 1, profileUrl: '/instructors/ada-lovelace' }),
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.text).toContain('https://skillnation-v1.vercel.app/instructors/ada-lovelace');
+      expect(result.text).not.toContain('localhost');
+    }
+  });
+
   it('states the reason and the reapply policy on rejection', () => {
     const result = renderEmail(
       'instructor_rejected@1',
