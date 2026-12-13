@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { CatalogueSort } from '@/components/catalogue/catalogue-sort';
+import { FilterDisclosure } from '@/components/catalogue/filter-disclosure';
 import { CourseCard } from '@/components/catalogue/course-card';
 import { getSiteUrl } from '@/lib/site-url';
 import { listCategories, listCourses, type CourseSummary } from '@/modules/catalogue';
@@ -291,17 +292,22 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
               <br />
               <span className="bg-headline-accent bg-clip-text text-transparent">Succeed</span>
             </p>
-            <div className="relative overflow-hidden rounded-[2rem] border border-white/10">
-              <Image
-                src="/images/courses-hero.png"
-                alt="A learner writing notes beside a laptop"
-                width={1184}
-                height={880}
-                priority
-                sizes="(min-width: 1024px) 46vw, 96vw"
-                className="h-auto w-full"
-              />
-            </div>
+            {/* A cut-out PNG, so the page surface shows behind the learner like the home hero. */}
+            <Image
+              src="/images/courses-hero.png"
+              alt="A learner writing in a notebook beside an open laptop"
+              width={857}
+              height={820}
+              priority
+              sizes="(min-width: 1024px) 44vw, 92vw"
+              className="relative h-auto w-full"
+              style={{
+                // The cut-out ends at the waist; the last band fades into the surface, so no hard
+                // edge sits across the page.
+                maskImage: 'linear-gradient(to bottom, #000 88%, transparent 100%)',
+                WebkitMaskImage: 'linear-gradient(to bottom, #000 88%, transparent 100%)',
+              }}
+            />
           </div>
         </div>
       </section>
@@ -309,14 +315,8 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
       <div className="mx-auto grid max-w-page gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[19rem_1fr] lg:gap-8">
         {/* Filters */}
         <aside aria-labelledby="filter-courses" className="lg:sticky lg:top-6 lg:self-start">
-          <h2 id="filter-courses" className="flex items-center gap-2 text-lg font-bold text-ink-primary">
-            <svg viewBox="0 0 24 24" className="h-5 w-5 text-ember-from" aria-hidden="true" fill="currentColor">
-              <path d="M3 5h18l-7 8v6l-4 2v-8Z" />
-            </svg>
-            Filter Courses
-          </h2>
-
-          <div className="mt-4 rounded-2xl border border-white/10 bg-surface-raised/70 p-5">
+          <FilterDisclosure>
+            <div className="rounded-2xl border border-white/10 bg-surface-raised/70 p-5">
             <h3 className="text-sm font-bold text-ink-primary">Categories</h3>
             {categories === null ? (
               <p role="status" className="mt-2 text-sm text-ink-muted">
@@ -410,7 +410,8 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
                 </Link>
               )}
             </form>
-          </div>
+            </div>
+          </FilterDisclosure>
         </aside>
 
         {/* Results */}
