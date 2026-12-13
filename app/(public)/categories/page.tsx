@@ -268,7 +268,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: S
           >
             {categories.map((category: CategorySummary) => (
               <li key={category.id}>
-                <Link href={`/courses?category=${category.slug}`} className={cardClass}>
+                <Link href={`/categories/${category.slug}`} className={cardClass}>
                   <span
                     className={`inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-white shadow-lg shadow-black/25 ${categoryTileClass(category.slug)}`}
                   >

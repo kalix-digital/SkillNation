@@ -18,22 +18,28 @@ const OPTIONS = [
 export function CatalogueSort({
   value,
   params,
+  action = '/courses',
+  label = 'courses-sort',
 }: {
   value: string;
   params: Record<string, string | undefined>;
+  /** Where the form submits; the category page keeps its own sort on its own path. */
+  action?: string;
+  /** Id of this control's select, so a page that draws it twice keeps unique ids. */
+  label?: string;
 }) {
   const router = useRouter();
 
   return (
-    <form action="/courses" method="get" className="flex items-center">
+    <form action={action} method="get" className="flex items-center">
       {Object.entries(params).map(([key, entry]) =>
         key === 'sort' || !entry ? null : <input key={key} type="hidden" name={key} value={entry} />,
       )}
-      <label htmlFor="courses-sort" className="sr-only">
+      <label htmlFor={label} className="sr-only">
         Sort courses
       </label>
       <select
-        id="courses-sort"
+        id={label}
         name="sort"
         defaultValue={value}
         onChange={(event) => {
@@ -42,7 +48,7 @@ export function CatalogueSort({
             if (entry && key !== 'sort') query.set(key, entry);
           }
           query.set('sort', event.target.value);
-          router.push(`/courses?${query.toString()}`);
+          router.push(`${action}?${query.toString()}`);
         }}
         className="rounded-xl border border-white/10 bg-surface-raised/70 px-3 py-2 text-sm text-ink-primary focus:outline-none"
       >

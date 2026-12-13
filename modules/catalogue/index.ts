@@ -7,6 +7,7 @@ export type { CategorySummary } from './application/list-category-summaries';
 export type {
   Category,
   CourseDetail,
+  CourseLevel,
   CourseSummary,
   CurriculumChapter,
   CurriculumLesson,

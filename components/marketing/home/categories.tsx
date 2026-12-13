@@ -96,7 +96,7 @@ export function HomeCategories({ categories }: { categories: Category[] }) {
           return (
             <Link
               key={category.id}
-              href={`/courses?category=${category.slug}`}
+              href={`/categories/${category.slug}`}
               className={`${style.bg} group flex min-h-[176px] flex-col justify-between rounded-2xl p-5 text-white shadow-lg shadow-black/25 transition-transform duration-200 hover:-translate-y-1`}
             >
               <TileIcon name={style.icon} />
