@@ -345,7 +345,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
                 {categories.map((item) => (
                   <li key={item.id}>
                     <Link
-                      href={buildHref(current, { category: item.slug, cursor: undefined })}
+                      href={`/categories/${item.slug}`}
                       aria-current={category === item.slug ? 'page' : undefined}
                       className={`flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm ${
                         category === item.slug
