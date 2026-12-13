@@ -17,13 +17,13 @@ type MarketingActor = {
 /**
  * Marketing navigation (home redesign, 12 December 2026).
  *
- * Blog now opens `/blog`. Instructors still points at the home-page section, because there is no
- * instructors index yet (only `/instructors/[slug]`).
+ * Blog opens `/blog` and Instructors opens the `/instructors` directory; each profile is at
+ * `/instructors/[slug]`.
  */
 const LINKS = [
   { href: '/', label: 'Home' },
   { href: '/courses', label: 'Courses' },
-  { href: '/#instructors', label: 'Instructors' },
+  { href: '/instructors', label: 'Instructors' },
   { href: '/blog', label: 'Blog' },
   { href: '/about', label: 'About Us' },
   { href: '/contact', label: 'Contact' },

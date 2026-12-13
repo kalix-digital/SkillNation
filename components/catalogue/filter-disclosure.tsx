@@ -9,17 +9,27 @@ import { useId, useState } from 'react';
  * from `lg` the button disappears and the panel is simply there. The section heading stays in the
  * document on every width, so the aside keeps an accessible name.
  */
-export function FilterDisclosure({ children }: { children: React.ReactNode }) {
+export function FilterDisclosure({
+  children,
+  title = 'Filter Courses',
+  headingId = 'filter-courses',
+}: {
+  children: React.ReactNode;
+  /** Button and heading text; the course list and the instructor directory each name their own. */
+  title?: string;
+  /** The aside's accessible name comes from this id, so two panels never share one. */
+  headingId?: string;
+}) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
 
   return (
     <>
-      <h2 id="filter-courses" className="hidden items-center gap-2 text-lg font-bold text-ink-primary lg:flex">
+      <h2 id={headingId} className="hidden items-center gap-2 text-lg font-bold text-ink-primary lg:flex">
         <svg viewBox="0 0 24 24" className="h-5 w-5 text-ember-from" aria-hidden="true" fill="currentColor">
           <path d="M3 5h18l-7 8v6l-4 2v-8Z" />
         </svg>
-        Filter Courses
+        {title}
       </h2>
 
       <button
@@ -33,7 +43,7 @@ export function FilterDisclosure({ children }: { children: React.ReactNode }) {
           <svg viewBox="0 0 24 24" className="h-5 w-5 text-ember-from" aria-hidden="true" fill="currentColor">
             <path d="M3 5h18l-7 8v6l-4 2v-8Z" />
           </svg>
-          Filter Courses
+          {title}
         </span>
         <svg
           viewBox="0 0 24 24"

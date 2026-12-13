@@ -10,7 +10,7 @@ import { Brand } from '@/components/marketing/brand';
 const QUICK_LINKS = [
   { href: '/', label: 'Home' },
   { href: '/courses', label: 'Courses' },
-  { href: '/#instructors', label: 'Instructors' },
+  { href: '/instructors', label: 'Instructors' },
   { href: '/about', label: 'About Us' },
   { href: '/contact', label: 'Contact' },
 ] as const;

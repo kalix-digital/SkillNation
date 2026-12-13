@@ -10,6 +10,8 @@ export { revokeInstructor } from './application/revoke';
 export type { RevokeOutcome } from './application/revoke';
 export { getPublicProfile } from './application/public-profile';
 export type { PublicProfileOutcome } from './application/public-profile';
+export { listPublicInstructors } from './application/list-instructors';
+export type { InstructorSummary } from './application/list-instructors';
 export { getOwnedCourses, getMyAnalytics, listOwnStudents } from './application/dashboard';
 export type { DashboardOutcome, StudentQuery } from './application/dashboard';
 export { readApplicationPayload, APPLICATION_LIMITS } from './application/validate-application';
