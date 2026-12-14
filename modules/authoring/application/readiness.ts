@@ -45,6 +45,8 @@ function lessonHasContent(lesson: AuthoringLesson): boolean {
       return lesson.body !== null && lesson.body.trim() !== '';
     case 'image':
       return lesson.imageUrl !== null && lesson.imageUrl.trim() !== '';
+    case 'audio':
+      return lesson.mediaAssetId !== null && lesson.mediaAssetId.trim() !== '';
     case 'resource':
       return (
         lesson.resourceUrl !== null &&

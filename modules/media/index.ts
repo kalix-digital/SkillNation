@@ -1,5 +1,10 @@
 export { confirmMediaAsset, createUploadIntent, signedDownload } from './application/media';
-export { DOWNLOAD_TTL_SECONDS, IMAGE_TTL_SECONDS, isHttpsUrl } from './application/rules';
+export {
+  DOWNLOAD_TTL_SECONDS,
+  IMAGE_TTL_SECONDS,
+  PLAYBACK_TTL_SECONDS,
+  isHttpsUrl,
+} from './application/rules';
 export type {
   MediaAsset,
   MediaFailureCode,

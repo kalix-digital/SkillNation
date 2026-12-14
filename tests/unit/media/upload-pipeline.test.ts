@@ -90,7 +90,7 @@ describe('upload intent (SN-API-050, SN-FS-CM-F05/F06)', () => {
   });
 
   it.each([
-    [{ ...imageBody, kind: 'video' }, 'Choose an image or a resource.'],
+    [{ ...imageBody, kind: 'video' }, 'Choose an image, a resource or an audio file.'],
     [{ ...imageBody, name: '' }, 'File name must be 1–120 characters.'],
     [{ ...imageBody, name: 'a'.repeat(121) }, 'File name must be 1–120 characters.'],
     [{ ...imageBody, name: '../escape.png' }, 'Use the plain file name, without a path.'],
@@ -110,7 +110,15 @@ describe('upload intent (SN-API-050, SN-FS-CM-F05/F06)', () => {
       { kind: 'resource', name: 'huge.zip', contentType: 'application/zip', sizeBytes: 201 * 1024 * 1024 },
       'Resources are limited to 50 MB.',
     ],
-    [{ ...imageBody, contentType: 'png' }, 'The file type could not be read.'],
+        [{ ...imageBody, contentType: 'png' }, 'The file type could not be read.'],
+    [
+      { kind: 'audio', name: 'lesson.html', contentType: 'text/html', sizeBytes: 1024 },
+      'Audio files must be MP3, M4A, AAC, Ogg or WAV.',
+    ],
+    [
+      { kind: 'audio', name: 'huge.mp3', contentType: 'audio/mpeg', sizeBytes: 50 * 1024 * 1024 + 1 },
+      'Audio files are limited to 50 MB.',
+    ],
   ])('refuses %j before any write', async (body, message) => {
     const result = await createUploadIntent(ACTOR, body);
 
@@ -118,6 +126,24 @@ describe('upload intent (SN-API-050, SN-FS-CM-F05/F06)', () => {
     if (!result.ok) expect(result.message).toBe(message);
     expect(requestAsset).not.toHaveBeenCalled();
     expect(uploadUrl).not.toHaveBeenCalled();
+  });
+
+  it('accepts an MP3 audio file at the storage plan\'s 50 MB ceiling', async () => {
+    requestAsset.mockResolvedValue({
+      ...assetRow,
+      kind: 'audio',
+      path: `${ACTOR}/${ASSET}.mp3`,
+      contentType: 'audio/mpeg',
+    });
+
+    const result = await createUploadIntent(ACTOR, {
+      kind: 'audio',
+      name: 'lesson.mp3',
+      contentType: 'audio/mpeg',
+      sizeBytes: 50 * 1024 * 1024,
+    });
+
+    expect(result.ok).toBe(true);
   });
 
   it('reports storage as unavailable instead of a broken upload URL', async () => {
@@ -219,6 +245,17 @@ describe('confirmation at attach (SN-UPL-001 §4.3)', () => {
       code: 'validation_failed',
       message: 'That upload is not an image.',
     });
+  });
+
+  it('refuses an image upload offered as an audio file', async () => {
+    asset.mockResolvedValue({ ...assetRow, kind: 'image' });
+
+    await expect(confirmMediaAsset(ACTOR, ASSET, 'audio')).resolves.toEqual({
+      ok: false,
+      code: 'validation_failed',
+      message: 'That upload is not an audio file.',
+    });
+    expect(stat).not.toHaveBeenCalled();
   });
 });
 

@@ -305,4 +305,53 @@ select public.assert_raises(
 
 reset role;
 
+-- ---------------------------------------------------------------- audio intents (P8-45)
+-- Placed last so the account-2 count above stays as it was.
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+
+insert into asset_probe (label, body)
+values ('audio', media.request_asset('audio', 'lesson.mp3', 'audio/mpeg', 52428800));
+
+select public.assert_true(
+  (select body ->> 'status' from asset_probe where label = 'audio') = 'pending'
+  and (select body ->> 'kind' from asset_probe where label = 'audio') = 'audio'
+  and (select body ->> 'path' from asset_probe where label = 'audio') like '%.mp3',
+  'an audio intent at the 50 MB ceiling is pending with an mp3 path');
+
+select public.assert_raises(
+  $sql$select media.request_asset('audio', 'huge.mp3', 'audio/mpeg', 52428801)$sql$,
+  '22023',
+  'an audio file over 50 MB is refused');
+
+select public.assert_raises(
+  $sql$select media.request_asset('audio', 'page.html', 'text/html', 1024)$sql$,
+  '22023',
+  'a non-audio file type is refused as audio');
+
+insert into asset_probe (label, body)
+select 'audio_html', media.confirm_asset(
+  ((select body ->> 'id' from asset_probe where label = 'audio'))::uuid, 2048, 'text/html');
+
+select public.assert_true(
+  (select body ->> 'status' from asset_probe where label = 'audio_html') = 'rejected'
+  and (select body ->> 'reason' from asset_probe where label = 'audio_html')
+    = 'Audio files must be MP3, M4A, AAC, Ogg or WAV.',
+  'an audio object that arrived as HTML is rejected with the audio reason');
+
+insert into asset_probe (label, body)
+values ('audio_good', media.request_asset('audio', 'narration.m4a', 'audio/mp4', 4096));
+
+insert into asset_probe (label, body)
+select 'audio_good_confirmed', media.confirm_asset(
+  ((select body ->> 'id' from asset_probe where label = 'audio_good'))::uuid, 4096, 'audio/mp4');
+
+select public.assert_true(
+  (select body ->> 'status' from asset_probe where label = 'audio_good_confirmed') = 'ready'
+  and media.ready_asset_path(((select body ->> 'id' from asset_probe where label = 'audio_good'))::uuid)
+    = (select body ->> 'path' from asset_probe where label = 'audio_good'),
+  'a confirmed audio file becomes ready and hands its path to its owner');
+
+reset role;
+
 select 'Media upload pipeline test passed' as result;

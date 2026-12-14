@@ -2,6 +2,9 @@ import { postgresMediaRepository } from '../adapters/postgres-media-repository';
 import { supabaseMediaStorage } from '../adapters/supabase-storage';
 import type { MediaKind, MediaResult, UploadIntent } from '../domain/media';
 import {
+  AUDIO_LIMIT_BYTES,
+  AUDIO_LIMIT_MB,
+  AUDIO_TYPES,
   BLOCKED_RESOURCE_TYPES,
   DOWNLOAD_TTL_SECONDS,
   IMAGE_LIMIT_BYTES,
@@ -48,8 +51,8 @@ export async function createUploadIntent(
   const input = (body ?? {}) as Record<string, unknown>;
 
   const kind = trimmed(input.kind) as MediaKind;
-  if (kind !== 'image' && kind !== 'resource') {
-    return failed('Choose an image or a resource.', 'validation_failed');
+  if (kind !== 'image' && kind !== 'resource' && kind !== 'audio') {
+    return failed('Choose an image, a resource or an audio file.', 'validation_failed');
   }
 
   const name = trimmed(input.name);
@@ -76,6 +79,13 @@ export async function createUploadIntent(
     }
     if (sizeBytes > IMAGE_LIMIT_BYTES) {
       return failed('Images are limited to 5 MB.', 'validation_failed');
+    }
+  } else if (kind === 'audio') {
+    if (!AUDIO_TYPES.includes(contentType)) {
+      return failed('Audio files must be MP3, M4A, AAC, Ogg or WAV.', 'validation_failed');
+    }
+    if (sizeBytes > AUDIO_LIMIT_BYTES) {
+      return failed(`Audio files are limited to ${AUDIO_LIMIT_MB} MB.`, 'validation_failed');
     }
   } else {
     if (BLOCKED_RESOURCE_TYPES.includes(contentType)) {
@@ -121,7 +131,11 @@ export async function confirmMediaAsset(
   if (!asset) return failed('That upload does not exist.', 'not_found');
   if (asset.kind !== expectedKind) {
     return failed(
-      expectedKind === 'image' ? 'That upload is not an image.' : 'That upload is not a resource.',
+      expectedKind === 'image'
+        ? 'That upload is not an image.'
+        : expectedKind === 'audio'
+          ? 'That upload is not an audio file.'
+          : 'That upload is not a resource.',
       'validation_failed',
     );
   }

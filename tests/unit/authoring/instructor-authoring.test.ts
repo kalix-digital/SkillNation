@@ -95,6 +95,7 @@ const VIDEO: AuthoringLesson = {
   resourceAssetId: null,
   resourceName: null,
   resourceSizeBytes: null,
+  audioAssetId: null,
   durationSeconds: 90,
   isPublished: true,
 };
@@ -190,6 +191,7 @@ describe('F12 readiness checklist (SN-BR-303, SN-FS-CM §7)', () => {
     ['video', { ...VIDEO, mediaAssetId: null }],
     ['image', { ...VIDEO, type: 'image', mediaAssetId: null, imageUrl: '' }],
     ['resource', { ...VIDEO, type: 'resource', mediaAssetId: null, resourceName: 'Guide' }],
+    ['audio', { ...VIDEO, type: 'audio', mediaAssetId: null }],
   ])('requires content for a %s lesson', (_type, lesson) => {
     const readiness = courseReadiness(
       course({ chapters: [{ id: 'a', title: 'Week one', position: 1, lessons: [lesson] }] }),

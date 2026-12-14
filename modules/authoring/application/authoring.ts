@@ -6,12 +6,14 @@ import type { CoursePatch, LessonInput, WriteOutcome } from '../ports/authoring-
 /** Content rules from SN-FS-CM s7. Values the schema also enforces are still checked here so the
  *  console can name the field instead of surfacing a database error. */
 const LEVELS: CourseLevel[] = ['beginner', 'intermediate', 'advanced'];
-const KINDS: LessonKind[] = ['video', 'text', 'image', 'resource'];
+const KINDS: LessonKind[] = ['video', 'text', 'image', 'resource', 'audio'];
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LANGUAGE = /^[a-z]{2}(?:-[A-Z]{2})?$/;
 const HTTPS = /^https:\/\/\S+$/i;
 const IMAGE = /\.(jpe?g|png|webp)(\?.*)?$/i;
+/** P8-45: an https link to an audio file is accepted beside an upload, like image and resource. */
+const AUDIO = /\.(mp3|m4a|aac|ogg|opus|wav)(\?.*)?$/i;
 
 const MAX_OUTCOMES = 12;
 const MAX_OUTCOME_CHARS = 120;
@@ -48,6 +50,18 @@ function youtubeId(value: string): string | null {
   if (/^[A-Za-z0-9_-]{11}$/.test(value)) return value;
   const match = value.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})/);
   return match?.[1] ?? null;
+}
+
+/** The optional length of a video or audio lesson. `value` is null when the field is blank. */
+function readDurationSeconds(input: Record<string, unknown>):
+  | { ok: true; value: number | null }
+  | { ok: false; message: string } {
+  const raw = input.durationSeconds;
+  if (raw === undefined || raw === null || raw === '') return { ok: true, value: null };
+  const seconds = Number(raw);
+  return Number.isInteger(seconds) && seconds >= 1 && seconds <= MAX_VIDEO_SECONDS
+    ? { ok: true, value: seconds }
+    : { ok: false, message: 'Duration must be whole seconds, up to 3 hours.' };
 }
 
 function map<T>(
@@ -284,7 +298,7 @@ async function readLesson(
   if (title.length < 2 || title.length > 120) return { ok: false, message: 'Lesson title must be 2–120 characters.' };
 
   const type = KINDS.find((value) => value === input.type);
-  if (!type) return { ok: false, message: 'Choose video, text, image or resource.' };
+  if (!type) return { ok: false, message: 'Choose video, text, image, resource or audio.' };
 
   const lesson: LessonInput = {
     title,
@@ -298,21 +312,43 @@ async function readLesson(
     resourceAssetId: null,
     resourceSizeBytes: null,
     durationSeconds: null,
+    audioAssetId: null,
   };
 
   if (type === 'video') {
     const video = youtubeId(trimmed(input.mediaUrl));
     if (!video) return { ok: false, message: 'Paste a YouTube link or the 11-character video id.' };
 
-    const raw = input.durationSeconds;
-    if (raw !== undefined && raw !== null && raw !== '') {
-      const seconds = Number(raw);
-      if (!Number.isInteger(seconds) || seconds < 1 || seconds > MAX_VIDEO_SECONDS) {
-        return { ok: false, message: 'Duration must be whole seconds, up to 3 hours.' };
-      }
-      lesson.durationSeconds = seconds;
-    }
+    const duration = readDurationSeconds(input);
+    if (!duration.ok) return { ok: false, message: duration.message };
+    lesson.durationSeconds = duration.value;
     lesson.youtubeId = video;
+    return { ok: true, value: lesson };
+  }
+
+  if (type === 'audio') {
+    const audioAssetId = id(input.audioAssetId);
+    if (audioAssetId) {
+      const confirmed = await confirmMediaAsset(actorId, audioAssetId, 'audio');
+      if (!confirmed.ok) return { ok: false, message: confirmed.message };
+      const duration = readDurationSeconds(input);
+      if (!duration.ok) return { ok: false, message: duration.message };
+      lesson.durationSeconds = duration.value;
+      // The stored object path rides in the same field a YouTube id does; the repository files it
+      // under media_source 'protected' for an audio lesson (P8-45).
+      lesson.youtubeId = confirmed.value.path;
+      lesson.audioAssetId = audioAssetId;
+      return { ok: true, value: lesson };
+    }
+
+    const url = trimmed(input.audioUrl);
+    if (!HTTPS.test(url) || url.length > MAX_PATH || !AUDIO.test(url)) {
+      return { ok: false, message: 'Upload an audio file, or use an https link to an MP3, M4A, AAC, Ogg or WAV file.' };
+    }
+    const duration = readDurationSeconds(input);
+    if (!duration.ok) return { ok: false, message: duration.message };
+    lesson.durationSeconds = duration.value;
+    lesson.youtubeId = url;
     return { ok: true, value: lesson };
   }
 

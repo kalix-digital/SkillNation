@@ -378,7 +378,7 @@ describe('lesson media rules (SN-FS-CM-F04, F05)', () => {
   it('refuses an unknown lesson type', async () => {
     const result = await authoring.addLesson(ACTOR, COURSE, CHAPTER, { title: 'Live', type: 'webinar' });
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.message).toBe('Choose video, text, image or resource.');
+    if (!result.ok) expect(result.message).toBe('Choose video, text, image, resource or audio.');
   });
 
   it('refuses a lesson title outside 2–120 characters', async () => {
@@ -528,5 +528,94 @@ describe('uploaded lesson media (SN-FS-CM-F05/F06, SN-UPL-001 §4.3)', () => {
     });
 
     expect(confirmUpload).not.toHaveBeenCalled();
+  });
+
+  it('confirms an audio upload and stores its protected path', async () => {
+    confirmUpload.mockResolvedValue({ ok: true, value: { path: `${ACTOR}/${ASSET}.mp3`, sizeBytes: 4096 } });
+
+    const result = await authoring.addLesson(ACTOR, COURSE, CHAPTER, {
+      title: 'Listen first',
+      type: 'audio',
+      audioAssetId: ASSET,
+    });
+
+    expect(result.ok).toBe(true);
+    expect(confirmUpload).toHaveBeenCalledWith(ACTOR, ASSET, 'audio');
+    expect(addLesson).toHaveBeenCalledWith(
+      ACTOR,
+      COURSE,
+      CHAPTER,
+      expect.objectContaining({
+        type: 'audio',
+        youtubeId: `${ACTOR}/${ASSET}.mp3`,
+        audioAssetId: ASSET,
+      }),
+    );
+  });
+
+  it.each([
+    'http://cdn.test/lesson.mp3',
+    'https://cdn.test/lesson.mp4',
+    'https://cdn.test/lesson.html',
+    '',
+  ])('refuses an audio link that is not a playable https file: %s', async (audioUrl) => {
+    const result = await authoring.addLesson(ACTOR, COURSE, CHAPTER, {
+      title: 'Listen first',
+      type: 'audio',
+      audioUrl,
+    });
+    expect(result.ok).toBe(false);
+    if (!result.ok)
+      expect(result.message).toBe(
+        'Upload an audio file, or use an https link to an MP3, M4A, AAC, Ogg or WAV file.',
+      );
+    expect(confirmUpload).not.toHaveBeenCalled();
+    expect(addLesson).not.toHaveBeenCalled();
+  });
+
+  it('accepts an https audio link and never confirms an upload for it', async () => {
+    await authoring.addLesson(ACTOR, COURSE, CHAPTER, {
+      title: 'Listen first',
+      type: 'audio',
+      audioUrl: 'https://cdn.test/lesson.mp3',
+    });
+
+    expect(confirmUpload).not.toHaveBeenCalled();
+    expect(addLesson).toHaveBeenCalledWith(
+      ACTOR,
+      COURSE,
+      CHAPTER,
+      expect.objectContaining({ type: 'audio', youtubeId: 'https://cdn.test/lesson.mp3' }),
+    );
+  });
+
+  it.each([0, 10_801, 1.5])('refuses audio duration %j', async (durationSeconds) => {
+    const result = await authoring.addLesson(ACTOR, COURSE, CHAPTER, {
+      title: 'Listen first',
+      type: 'audio',
+      audioUrl: 'https://cdn.test/lesson.mp3',
+      durationSeconds,
+    });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.message).toBe('Duration must be whole seconds, up to 3 hours.');
+    expect(addLesson).not.toHaveBeenCalled();
+  });
+
+  it('refuses the audio attach when the upload is rejected', async () => {
+    confirmUpload.mockResolvedValue({
+      ok: false,
+      code: 'rejected',
+      message: 'The upload did not arrive. Try again.',
+    });
+
+    const result = await authoring.addLesson(ACTOR, COURSE, CHAPTER, {
+      title: 'Listen first',
+      type: 'audio',
+      audioAssetId: ASSET,
+    });
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.message).toBe('The upload did not arrive. Try again.');
+    expect(addLesson).not.toHaveBeenCalled();
   });
 });

@@ -11,9 +11,10 @@ export type CourseLevel = 'beginner' | 'intermediate' | 'advanced';
  *  the instructor-owned variant, whose account is always the caller (`auth.uid()`). */
 export type CourseOwner = 'platform' | 'instructor';
 
-/** SN-FS-CM-F04 names four lesson types. `mixed` and `quiz` exist in the schema but are not
- *  authorable in R1, so they are not accepted by the use cases. */
-export type LessonKind = 'video' | 'text' | 'image' | 'resource';
+/** SN-FS-CM-F04 names four lesson types, and P8-45 (16 December 2026, at the owner's request)
+ *  adds `audio`: a protected media file the learner plays in the audio view. `mixed` and `quiz`
+ *  exist in the schema but are not authorable in R1, so they are not accepted by the use cases. */
+export type LessonKind = 'video' | 'text' | 'image' | 'resource' | 'audio';
 
 export type AuthoringLesson = {
   id: string;
@@ -26,6 +27,8 @@ export type AuthoringLesson = {
   /** F05/F06: the upload a lesson's image or resource came from, so the editor can resend it. */
   imageAssetId: string | null;
   resourceAssetId: string | null;
+  /** P8-45: the upload an audio lesson's protected file came from, resent on every save. */
+  audioAssetId: string | null;
   resourceUrl: string | null;
   resourceName: string | null;
   /** F06: the size the provider reported for an uploaded resource; null for an https link. */

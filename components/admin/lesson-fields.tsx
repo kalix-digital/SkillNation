@@ -7,13 +7,14 @@ import type { LessonKind } from '@/modules/authoring/domain/authoring';
 const FIELD = 'mt-1 w-full rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm';
 const LABEL = 'text-xs font-medium text-ink-secondary';
 
-const TYPES: LessonKind[] = ['video', 'text', 'image', 'resource'];
+const TYPES: LessonKind[] = ['video', 'text', 'image', 'resource', 'audio'];
 
 const TYPE_LABELS: Record<LessonKind, string> = {
   video: 'Video (YouTube)',
   text: 'Text',
   image: 'Image',
   resource: 'Resource (download link)',
+  audio: 'Audio (uploaded file)',
 };
 
 export type LessonDefaults = {
@@ -27,6 +28,9 @@ export type LessonDefaults = {
   resourceUrl?: string | null;
   resourceName?: string | null;
   resourceAssetId?: string | null;
+  /** P8-45: the stored upload or https link an audio lesson plays. */
+  audioUrl?: string | null;
+  audioAssetId?: string | null;
 };
 
 /**
@@ -41,18 +45,24 @@ export function LessonFields({
   defaults?: LessonDefaults;
   lockedType?: boolean;
   /** The instructor editor can upload; the admin console keeps the link-only form. */
-  upload?: { imageAssetId?: (assetId: string) => void; resourceAssetId?: (assetId: string) => void };
+  upload?: {
+    imageAssetId?: (assetId: string) => void;
+    resourceAssetId?: (assetId: string) => void;
+    audioAssetId?: (assetId: string) => void;
+  };
 }) {
   const [type, setType] = useState<LessonKind>(defaults.type ?? 'video');
   // A confirmed upload is resent by id on every later autosave: the storage path itself is the
   // server's to write, and this is the only value a client may name (SN-UPL-001 D3/D4).
   const [imageAssetId, setImageAssetId] = useState(defaults.imageAssetId ?? '');
   const [resourceAssetId, setResourceAssetId] = useState(defaults.resourceAssetId ?? '');
+  const [audioAssetId, setAudioAssetId] = useState(defaults.audioAssetId ?? '');
 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <input type="hidden" name="imageAssetId" value={imageAssetId} />
       <input type="hidden" name="resourceAssetId" value={resourceAssetId} />
+      <input type="hidden" name="audioAssetId" value={audioAssetId} />
       <label className="sm:col-span-2">
         <span className={LABEL}>Title</span>
         <input
@@ -152,6 +162,47 @@ export function LessonFields({
           />
           <span className="mt-1 block text-xs text-ink-muted">Direct https link to a JPEG, PNG or WebP file.</span>
         </label>
+      )}
+
+      {type === 'audio' && upload?.audioAssetId && (
+        <div className="sm:col-span-2">
+          <AssetUpload
+            kind="audio"
+            onUploaded={(assetId) => {
+              setAudioAssetId(assetId);
+              upload.audioAssetId?.(assetId);
+            }}
+          />
+        </div>
+      )}
+
+      {type === 'audio' && (
+        <>
+          <label className="sm:col-span-2">
+            <span className={LABEL}>{upload?.audioAssetId ? 'Or paste an audio link' : 'Audio link'}</span>
+            <input
+              name="audioUrl"
+              required={!upload?.audioAssetId}
+              placeholder="https://cdn.example.com/lesson.mp3"
+              defaultValue={defaults.audioUrl ?? ''}
+              className={FIELD}
+            />
+            <span className="mt-1 block text-xs text-ink-muted">
+              Direct https link to an MP3, M4A, AAC, Ogg or WAV file.
+            </span>
+          </label>
+          <label>
+            <span className={LABEL}>Duration (seconds)</span>
+            <input
+              name="durationSeconds"
+              type="number"
+              min={1}
+              max={10800}
+              defaultValue={defaults.durationSeconds ?? ''}
+              className={FIELD}
+            />
+          </label>
+        </>
       )}
 
       {type === 'resource' && (

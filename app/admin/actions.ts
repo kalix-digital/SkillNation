@@ -283,6 +283,7 @@ export async function addCourseLesson(formData: FormData): Promise<void> {
       imageUrl: formData.get('imageUrl'),
       resourceUrl: formData.get('resourceUrl'),
       resourceName: formData.get('resourceName'),
+      audioUrl: formData.get('audioUrl'),
     },
   );
 
@@ -312,6 +313,7 @@ export async function saveCourseLesson(formData: FormData): Promise<void> {
       imageUrl: formData.get('imageUrl'),
       resourceUrl: formData.get('resourceUrl'),
       resourceName: formData.get('resourceName'),
+      audioUrl: formData.get('audioUrl'),
     },
   );
 

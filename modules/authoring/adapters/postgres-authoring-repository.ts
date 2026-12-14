@@ -115,6 +115,14 @@ async function record(
  * and positions are computed first, inside the same transaction, so nothing needs returning.
  */
 
+/** AN-FS-CM-F04 lesson write: an audio lesson's file is a protected media file, so it is stored
+ *  in media_asset_id with media_source 'protected' and the upload's reference in audio_asset_id.
+ *  A video files its YouTube id the same way, under 'youtube'. */
+function mediaFields(input: LessonInput): { media: string | null; source: string | null } {
+  if (input.type === 'audio') return { media: input.youtubeId, source: 'protected' };
+  return { media: input.youtubeId, source: input.youtubeId ? 'youtube' : null };
+}
+
 /** Readable, unique slugs from a title (SN-FS-CM s7: "unique slug generated"). */
 function slugBase(title: string): string {
   const base = title
@@ -157,7 +165,7 @@ const AUDIT_COLUMNS = `title, subtitle, description, outcomes, requirements, cat
 
 const LESSON_COLUMNS = `l.id, l.title, l.lesson_type::text as type, l.position, l.body_markdown,
   l.media_asset_id, l.image_path, l.image_asset_id, l.resource_path, l.resource_name,
-  l.resource_size_bytes, l.resource_asset_id, l.duration_seconds, l.is_published`;
+  l.resource_size_bytes, l.resource_asset_id, l.audio_asset_id, l.duration_seconds, l.is_published`;
 
 function toLesson(row: {
   id: string;
@@ -172,6 +180,7 @@ function toLesson(row: {
   resource_name: string | null;
   resource_size_bytes: number | null;
   resource_asset_id: string | null;
+  audio_asset_id: string | null;
   duration_seconds: number | null;
   is_published: boolean;
 }): AuthoringLesson {
@@ -188,6 +197,7 @@ function toLesson(row: {
     resourceName: row.resource_name,
     resourceSizeBytes: row.resource_size_bytes,
     resourceAssetId: row.resource_asset_id,
+    audioAssetId: row.audio_asset_id,
     durationSeconds: row.duration_seconds,
     isPublished: row.is_published,
   };
@@ -251,6 +261,7 @@ export const postgresAuthoringRepository: AuthoringRepository = {
           resource_name: string | null;
           resource_size_bytes: number | null;
           resource_asset_id: string | null;
+          audio_asset_id: string | null;
           duration_seconds: number | null;
           is_published: boolean | null;
         }>(
@@ -258,7 +269,7 @@ export const postgresAuthoringRepository: AuthoringRepository = {
                   l.id as lesson_id, l.title as lesson_title, l.lesson_type::text as type,
                   l.position, l.body_markdown, l.media_asset_id, l.image_path, l.image_asset_id,
                   l.resource_path, l.resource_name, l.resource_size_bytes, l.resource_asset_id,
-                  l.duration_seconds, l.is_published
+                  l.audio_asset_id, l.duration_seconds, l.is_published
            from catalogue.chapters ch
            left join catalogue.lessons l on l.chapter_id = ch.id
            where ch.course_id = $1
@@ -293,6 +304,7 @@ export const postgresAuthoringRepository: AuthoringRepository = {
                 resource_name: line.resource_name,
                 resource_size_bytes: line.resource_size_bytes,
                 resource_asset_id: line.resource_asset_id,
+                audio_asset_id: line.audio_asset_id,
                 duration_seconds: line.duration_seconds,
                 is_published: line.is_published ?? false,
               }),
@@ -615,13 +627,14 @@ export const postgresAuthoringRepository: AuthoringRepository = {
         );
         const position = next.rows[0]?.position ?? 1;
 
+        const media = mediaFields(input);
         await client.query(
           `insert into catalogue.lessons
              (id, chapter_id, course_id, title, lesson_type, position, body_markdown, media_asset_id,
               media_source, image_path, resource_path, resource_name, resource_size_bytes,
-              image_asset_id, resource_asset_id, duration_seconds)
+              image_asset_id, resource_asset_id, audio_asset_id, duration_seconds)
            values ($1, $2, $3, $4, $5::catalogue.lesson_type, $6, $7, $8, $9, $10, $11, $12, $13,
-                   $14, $15, $16)`,
+                   $14, $15, $16, $17)`,
           [
             id,
             chapterId,
@@ -630,14 +643,15 @@ export const postgresAuthoringRepository: AuthoringRepository = {
             input.type,
             position,
             input.body,
-            input.youtubeId,
-            input.youtubeId ? 'youtube' : null,
+            media.media,
+            media.source,
             input.imageUrl,
             input.resourceUrl,
             input.resourceName,
             input.resourceSizeBytes,
             input.imageAssetId,
             input.resourceAssetId,
+            input.audioAssetId,
             input.durationSeconds,
           ],
         );
@@ -677,6 +691,7 @@ export const postgresAuthoringRepository: AuthoringRepository = {
 
         // Fields for the other lesson types are cleared, so a lesson never carries a stale payload
         // after its type changes.
+        const media = mediaFields(input);
         await client.query(
           `update catalogue.lessons
            set title = $3,
@@ -690,7 +705,8 @@ export const postgresAuthoringRepository: AuthoringRepository = {
                resource_size_bytes = $11,
                image_asset_id = $12,
                resource_asset_id = $13,
-               duration_seconds = $14
+               audio_asset_id = $14,
+               duration_seconds = $15
            where id = $1 and course_id = $2`,
           [
             lessonId,
@@ -698,14 +714,15 @@ export const postgresAuthoringRepository: AuthoringRepository = {
             input.title,
             input.type,
             input.body,
-            input.youtubeId,
-            input.youtubeId ? 'youtube' : null,
+            media.media,
+            media.source,
             input.imageUrl,
             input.resourceUrl,
             input.resourceName,
             input.resourceSizeBytes,
             input.imageAssetId,
             input.resourceAssetId,
+            input.audioAssetId,
             input.durationSeconds,
           ],
         );

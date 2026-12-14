@@ -27,11 +27,13 @@ export type LessonInput = {
   title: string;
   type: LessonKind;
   body: string | null;
-  /** YouTube video id; stored as media_asset_id with media_source = 'youtube'. */
+  /** YouTube video id (video), or the stored object path of an uploaded audio file (audio). */
   youtubeId: string | null;
   imageUrl: string | null;
   /** The confirmed upload this media came from, when it was an upload rather than a link. */
   imageAssetId: string | null;
+  /** P8-45: set only for an audio lesson whose protected file came from an upload. */
+  audioAssetId: string | null;
   resourceUrl: string | null;
   resourceName: string | null;
   resourceAssetId: string | null;

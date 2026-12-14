@@ -252,6 +252,8 @@ export default async function CourseEditorPage({
                           imageUrl: lesson.imageUrl,
                           resourceUrl: lesson.resourceUrl,
                           resourceName: lesson.resourceName,
+                          audioUrl: lesson.mediaAssetId,
+                          audioAssetId: lesson.audioAssetId,
                         }}
                       />
                       {canEditCurriculum && (

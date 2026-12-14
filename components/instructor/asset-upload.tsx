@@ -14,6 +14,7 @@ import { useRef, useState } from 'react';
 type Phase = 'idle' | 'requesting' | 'uploading' | 'saving' | 'done' | 'error';
 
 const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp';
+const AUDIO_ACCEPT = '.mp3,.m4a,.aac,.ogg,.opus,.wav,audio/mpeg,audio/mp4,audio/ogg,audio/opus,audio/wav';
 const RESOURCE_ACCEPT = '.pdf,.zip,.fig,.sketch,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.txt,.csv,.rar,.7z';
 
 export function AssetUpload({
@@ -21,7 +22,7 @@ export function AssetUpload({
   onUploaded,
   label,
 }: {
-  kind: 'image' | 'resource';
+  kind: 'image' | 'resource' | 'audio';
   onUploaded: (assetId: string) => void;
   label?: string;
 }): React.JSX.Element {
@@ -97,12 +98,19 @@ export function AssetUpload({
     <div className="rounded border border-dashed border-line-strong p-3">
       <label className="block">
         <span className="text-xs font-medium text-ink-secondary">
-          {label ?? (kind === 'image' ? 'Upload an image (JPEG, PNG or WebP, max 5 MB)' : 'Upload a resource file (max 50 MB)')}
+          {label ??
+            (kind === 'image'
+              ? 'Upload an image (JPEG, PNG or WebP, max 5 MB)'
+              : kind === 'audio'
+                ? 'Upload an audio file (MP3, M4A, AAC, Ogg or WAV, max 50 MB)'
+                : 'Upload a resource file (max 50 MB)')}
         </span>
         <input
           ref={input}
           type="file"
-          accept={kind === 'image' ? IMAGE_ACCEPT : RESOURCE_ACCEPT}
+          accept={
+            kind === 'image' ? IMAGE_ACCEPT : kind === 'audio' ? AUDIO_ACCEPT : RESOURCE_ACCEPT
+          }
           disabled={phase === 'requesting' || phase === 'uploading'}
           onChange={(event) => {
             const file = event.target.files?.[0];

@@ -32,6 +32,13 @@ export function youtubeUrl(assetId: string): string {
   return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(assetId)}?${params.toString()}`;
 }
 
+/** P8-45: the audio file name the lesson page tests for its audio view (see `isAudioUrl`). */
+const AUDIO_FILE = /\.(mp3|m4a|aac|ogg|opus|wav)$/i;
+
+export function isAudioFile(value: string): boolean {
+  return AUDIO_FILE.test(value);
+}
+
 export function toLessonPayload(
   row: LessonRow,
   navigation: LessonNavigation,
@@ -44,7 +51,16 @@ export function toLessonPayload(
           playbackUrl: youtubeUrl(row.media_asset_id),
           expiresAt: null,
         }
-      : null;
+      : row.media_asset_id && row.media_source === 'protected'
+        ? {
+            // P8-45: a stored object path reaches the page unsigned here, and only here. The gated
+            // read signs it before anything is drawn (see `getLesson`), so the path itself is never
+            // a playable link and an expired link cannot be reused.
+            provider: 'protected' as const,
+            playbackUrl: row.media_asset_id,
+            expiresAt: null,
+          }
+        : null;
 
   return {
     lesson: {

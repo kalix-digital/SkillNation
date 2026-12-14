@@ -7,7 +7,7 @@ import type { AuthoringLesson } from '@/modules/authoring';
 import { SaveIndicator, useAutosave } from './autosave';
 
 /** SN-API-050/048: the uploaded file becomes the lesson's media at the next autosave. */
-type UploadedAsset = { field: 'imageAssetId' | 'resourceAssetId'; id: string };
+type UploadedAsset = { field: 'imageAssetId' | 'resourceAssetId' | 'audioAssetId'; id: string };
 
 /** A stored upload is a bucket path, not a link, so it must never be put into the link box. */
 function linkOnly(value: string | null): string | null {
@@ -47,6 +47,13 @@ export function LessonEditor({
     if (type === 'video') {
       payload.mediaUrl = data.get('mediaUrl') ?? '';
       payload.durationSeconds = data.get('durationSeconds') ?? '';
+    } else if (type === 'audio') {
+      const link = String(data.get('audioUrl') ?? '').trim();
+      payload.audioUrl = link;
+      // A typed link replaces the stored upload; otherwise the stored upload is resent by id.
+      const assetId = asset?.field === 'audioAssetId' ? asset.id : data.get('audioAssetId');
+      if (!link && assetId) payload.audioAssetId = assetId;
+      payload.durationSeconds = data.get('durationSeconds') ?? '';
     } else if (type === 'text') {
       payload.body = data.get('body') ?? '';
     } else if (type === 'image') {
@@ -83,6 +90,7 @@ export function LessonEditor({
               ? {
                   imageAssetId: (assetId) => send({ field: 'imageAssetId', id: assetId }),
                   resourceAssetId: (assetId) => send({ field: 'resourceAssetId', id: assetId }),
+                  audioAssetId: (assetId) => send({ field: 'audioAssetId', id: assetId }),
                 }
               : undefined
           }
@@ -97,6 +105,8 @@ export function LessonEditor({
             resourceUrl: linkOnly(lesson.resourceUrl),
             resourceName: lesson.resourceName,
             resourceAssetId: lesson.resourceAssetId,
+            audioUrl: linkOnly(lesson.mediaAssetId),
+            audioAssetId: lesson.audioAssetId,
           }}
         />
       </fieldset>
@@ -106,6 +116,7 @@ export function LessonEditor({
           {lesson.type === 'resource' && lesson.resourceSizeBytes
             ? ` Resource file: ${formatBytes(lesson.resourceSizeBytes)}.`
             : null}
+          {lesson.type === 'audio' && lesson.audioAssetId ? ' Audio file uploaded to this lesson.' : null}
         </p>
         <SaveIndicator state={state} message={message} />
       </div>

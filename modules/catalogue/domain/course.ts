@@ -1,6 +1,6 @@
 export type AccessType = 'free' | 'free_referral' | 'paid';
 export type CourseLevel = 'beginner' | 'intermediate' | 'advanced';
-export type LessonType = 'video' | 'text' | 'mixed' | 'quiz' | 'resource';
+export type LessonType = 'video' | 'text' | 'mixed' | 'quiz' | 'resource' | 'audio';
 
 export type Money = { amount: number; currency: string };
 

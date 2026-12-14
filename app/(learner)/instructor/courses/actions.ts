@@ -161,6 +161,7 @@ export async function addOwnedLesson(formData: FormData): Promise<void> {
     imageUrl: formData.get('imageUrl'),
     resourceUrl: formData.get('resourceUrl'),
     resourceName: formData.get('resourceName'),
+    audioUrl: formData.get('audioUrl'),
   });
 
   revalidatePath(`/instructor/courses/${courseId}`);

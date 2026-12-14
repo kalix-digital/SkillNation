@@ -2,6 +2,7 @@ import type { LessonAccessCode, LessonResult, LessonResourceFile, ProgressUpdate
 import type { LearningRepository } from '../ports/learning-repository';
 import { postgresLearningRepository } from '../adapters/postgres-learning-repository';
 import { signedImageUrl } from '../adapters/signed-image';
+import { signedProtectedMedia } from '../adapters/signed-media';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_POSITION_SECONDS = 24 * 60 * 60;
@@ -29,7 +30,14 @@ export async function getLesson(
   // a signed URL. An https link (the R1 form) is passed through unchanged.
   return {
     ok: true,
-    payload: { ...payload, lesson: { ...payload.lesson, imageUrl: await signedImageUrl(payload.lesson.imageUrl) } },
+    payload: {
+      ...payload,
+      lesson: {
+        ...payload.lesson,
+        imageUrl: await signedImageUrl(payload.lesson.imageUrl),
+        media: await signedProtectedMedia(payload.lesson.media),
+      },
+    },
   };
 }
 

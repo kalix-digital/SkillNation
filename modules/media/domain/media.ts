@@ -9,7 +9,7 @@
  * checked to carry no runtime code (tests/unit/domain/domain-is-declarative.test.ts).
  */
 
-export type MediaKind = 'image' | 'resource';
+export type MediaKind = 'image' | 'resource' | 'audio';
 
 /** SN-UPL-001 §4.2. A rejected asset is terminal for that intent. */
 export type MediaStatus = 'pending' | 'ready' | 'rejected';
