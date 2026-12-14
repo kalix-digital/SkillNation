@@ -227,7 +227,7 @@ export function PreferencesForm({
                     : 'border-white/10 bg-surface-overlay/40 text-ink-secondary hover:border-white/25 hover:text-ink-primary'
                 }`}
               >
-                {topic.name}
+                <span className="pr-6">{topic.name}</span>
                 {active && (
                   <span
                     aria-hidden="true"
