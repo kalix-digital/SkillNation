@@ -5618,3 +5618,4 @@ transparent PNGs (573x1000 and 694x1000).
 `npm run typecheck` 0, `npm run lint` 0 errors (the same 7 warnings), `npm run build` 0. `/register`, `/login` and `/verify` rendered with one `main`, one `h1`,
 no horizontal overflow and no console error at 1440 px and 390 px; screenshots viewed at both widths. The verified screen was rendered by answering the verify
 call with a stub in the test browser. **Not verified:** no account was created and no sign-in was submitted against the live API.
+- Pushed to `main` as `e6ee49d` and deployed. The live pages were read after the deploy: `/register`, `/login` and `/verify` answer `200` with the new markup. They were viewed in a browser at 1440 px and 390 px with one `main`, one `h1`, no horizontal overflow and no broken image. The live verified screen was not reached, because that needs a real token; no account was created and no sign-in was submitted.
