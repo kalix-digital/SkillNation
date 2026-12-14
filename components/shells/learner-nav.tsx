@@ -40,14 +40,7 @@ const NAV: Omit<NavItem, 'badge'>[] = [
   { href: '/account-security', label: 'Account Security', icon: 'security' },
 ];
 
-const BOTTOM_NAV: { href: string; label: string; icon: IconName | 'explore' }[] = [
-  { href: '/dashboard', label: 'Home', icon: 'dashboard' },
-  { href: '/my-courses', label: 'My Courses', icon: 'courses' },
-  { href: '/courses', label: 'Explore', icon: 'explore' },
-  { href: '/profile', label: 'Profile', icon: 'profile' },
-];
-
-function Icon({ name, className = 'h-5 w-5' }: { name: IconName | 'explore'; className?: string }) {
+function Icon({ name, className = 'h-5 w-5' }: { name: IconName; className?: string }) {
   const common = `${className} shrink-0`;
   const props = {
     viewBox: '0 0 24 24',
@@ -164,7 +157,7 @@ function Icon({ name, className = 'h-5 w-5' }: { name: IconName | 'explore'; cla
 
 function activeFor(pathname: string, item: { href: string }): boolean {
   if (item.href === '/dashboard') return pathname === '/dashboard';
-  if (item.href === '/notifications') return pathname === '/notifications';
+  if (item.href === '/my-courses') return pathname === '/my-courses';
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
@@ -201,10 +194,15 @@ export function LearnerSidebarNav({
     : NAV;
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full min-h-0 flex-col bg-surface-raised">
       {compact ? (
         <div className="flex justify-center pt-2">
-          <Link href="/dashboard" aria-label="Dashboard" title={displayName} className="flex h-9 w-9 items-center justify-center rounded-full bg-[linear-gradient(140deg,#A855F7_0%,#6D28D9_100%)] text-xs font-bold text-white">
+          <Link
+            href="/dashboard"
+            aria-label="Dashboard"
+            title={displayName}
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-[linear-gradient(140deg,#A855F7_0%,#6D28D9_100%)] text-xs font-bold text-white"
+          >
             {initialsFor(displayName, email)}
           </Link>
         </div>
@@ -220,7 +218,7 @@ export function LearnerSidebarNav({
             <span className="flex items-center gap-1 text-sm font-semibold text-ink-primary">
               <span className="truncate">{displayName || 'Learner'}</span>
               <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[#38BDF8]" fill="currentColor">
-                <path d="M12 2.5 14.3 4l2.7-.2.9 2.6 2.3 1.5-.9 2.6.9 2.6-2.3 1.5-.9 2.6-2.7-.2L12 19.5 9.7 18l-2.7.2-.9-2.6L3.8 14l.9-2.6-.9-2.6 2.3-1.5.9-2.6L9.7 4 12 2.5Z" />
+                <path d="M12 2.5 14.3 4l2.7-.2.9 2.6 2.3 1.5-.9 2.6.9 2.6-2.3 1.5-.9 2.6-2.7-.2L12 19.5 9.7 18l-2.7.2-.9-2.6L3.8 14l.9-2.6L9.7 4 12 2.5Z" />
               </svg>
             </span>
             <span className="block text-xs text-ink-secondary">Student</span>
@@ -231,7 +229,7 @@ export function LearnerSidebarNav({
         </Link>
       )}
 
-      <nav aria-label={instructor ? 'Instructor' : 'Learner'} className="mt-3 flex flex-1 flex-col gap-1 overflow-y-auto px-2 pb-2">
+      <nav aria-label={instructor ? 'Instructor' : 'Learner'} className="mt-3 min-h-0 flex-1 overflow-y-auto px-2 pb-2">
         {items.map((item) => {
           const active = activeFor(pathname, item);
           const badge = item.label === 'Notifications' ? unreadCount : 0;
@@ -241,18 +239,18 @@ export function LearnerSidebarNav({
               href={item.href}
               aria-current={active ? 'page' : undefined}
               title={compact ? item.label : undefined}
-              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+              className={`relative flex items-center rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                 active
                   ? 'bg-[linear-gradient(100deg,#A855F7_0%,#7C3AED_60%,#6D28D9_100%)] text-white shadow-lg shadow-violet-accent/20'
                   : 'text-ink-secondary hover:bg-surface-overlay/70 hover:text-ink-primary'
-              } ${compact ? 'justify-center' : ''}`}
+              } ${compact ? 'justify-center' : 'gap-3'} mb-0.5`}
             >
               <Icon name={item.icon} />
               <span className={compact ? 'sr-only' : 'flex-1'}>{item.label}</span>
               {badge > 0 && (
                 <span
                   className={`inline-flex min-w-[1.15rem] items-center justify-center rounded-full bg-[#EF4444] px-1 text-[10px] font-bold leading-4 text-white ${
-                    compact ? 'absolute right-1 top-1' : ''
+                    compact ? 'absolute right-1 top-1' : 'relative'
                   }`}
                 >
                   {badge > 9 ? '9+' : badge}
@@ -264,7 +262,7 @@ export function LearnerSidebarNav({
       </nav>
 
       {!compact && (
-        <div className="mx-3 mb-3 rounded-2xl border border-violet-accent/30 bg-[linear-gradient(160deg,#3B0764_0%,#1B1035_100%)] p-4 text-center">
+        <div className="mx-3 mb-3 shrink-0 rounded-2xl border border-violet-accent/30 bg-[linear-gradient(160deg,#3B0764_0%,#1B1035_100%)] p-4 text-center">
           <span aria-hidden="true" className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#FBBF24]/15 text-[#FBBF24]">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
               <path strokeLinecap="round" strokeLinejoin="round" d="m3 8 4 2.5L12 4l5 6.5L21 8l-1.8 10.5H4.8L3 8Z" />
@@ -283,7 +281,9 @@ export function LearnerSidebarNav({
         </div>
       )}
 
-      <LogoutLink compact={compact} />
+      <div className="shrink-0 border-t border-surface-line/60">
+        <LogoutLink compact={compact} />
+      </div>
     </div>
   );
 }
@@ -308,39 +308,12 @@ function LogoutLink({ compact }: { compact: boolean }) {
       onClick={() => void signOut()}
       disabled={busy}
       title={compact ? 'Logout' : undefined}
-      className={`mx-2 mb-3 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-overlay/70 hover:text-ink-primary disabled:opacity-60 ${
-        compact ? 'justify-center' : ''
+      className={`m-2 flex w-[calc(100%-1rem)] items-center rounded-xl px-3 py-2.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-overlay/70 hover:text-ink-primary disabled:opacity-60 ${
+        compact ? 'justify-center' : 'gap-3'
       }`}
     >
       <Icon name="logout" />
       <span className={compact ? 'sr-only' : ''}>{busy ? 'Logging out…' : 'Logout'}</span>
     </button>
-  );
-}
-
-export function LearnerBottomTabs() {
-  const pathname = usePathname() || '';
-  return (
-    <nav
-      aria-label="Learner tabs"
-      className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-surface-line/60 bg-surface-raised/95 backdrop-blur md:hidden"
-    >
-      {BOTTOM_NAV.map((item) => {
-        const active = activeFor(pathname, item);
-        return (
-          <Link
-            key={`${item.label}-tab`}
-            href={item.href}
-            aria-current={active ? 'page' : undefined}
-            className={`flex flex-col items-center gap-1 px-2 py-2 text-[11px] font-medium ${
-              active ? 'text-ember-from' : 'text-ink-secondary'
-            }`}
-          >
-            <Icon name={item.icon} />
-            <span>{item.label}</span>
-          </Link>
-        );
-      })}
-    </nav>
   );
 }

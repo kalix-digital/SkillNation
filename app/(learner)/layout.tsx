@@ -6,7 +6,9 @@ export const dynamic = 'force-dynamic';
 
 /**
  * Learner app shell (SN-UIS-001 s2.2, WIREFRAMES s5). The unread count is read once here, so the
- * bell and the sidebar badge show the same number (Product Owner's learner mock, P8-31).
+ * bell and the sidebar badge show the same number (Product Owner's learner mock, P8-31). The
+ * saved sidebar fold (P8-33) is applied by the script below before the shell paints; the shell
+ * reads the same key so the two agree.
  */
 export default async function LearnerLayout({ children }: { children: React.ReactNode }) {
   const actor = await getPageActor();
@@ -20,8 +22,16 @@ export default async function LearnerLayout({ children }: { children: React.Reac
     .catch(() => 0);
 
   return (
-    <LearnerShell actor={actor} unreadCount={unreadCount}>
-      {children}
-    </LearnerShell>
+    <>
+      <script
+        dangerouslySetInnerHTML={{
+          __html:
+            "try{var v=localStorage.getItem('skillnation-sidebar-collapsed');if(v==='1'){var a=document.querySelectorAll('aside');for(var i=0;i<a.length;i++){a[i].classList.add('sn-sidebar-collapsed');}}}catch(e){}",
+        }}
+      />
+      <LearnerShell actor={actor} unreadCount={unreadCount}>
+        {children}
+      </LearnerShell>
+    </>
   );
 }

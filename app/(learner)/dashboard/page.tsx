@@ -23,6 +23,9 @@ export const metadata = { title: 'Dashboard' };
  * empty panel, because there is no bookmark store for it to list; it fills when that feature is
  * built. The recommended courses and the notifications list that P8-29 added below are not in this
  * sample, so they leave the page; notices still reach the learner through the bell and its panel.
+ * The layout is checked at computer, pad and phone widths (P8-33): the summary cards fold under
+ * the hero below the wide breakpoint, the progress ring sits inside the card header instead of
+ * crossing the body, and the three middle panels stack one per row on a pad.
  */
 export const dynamic = 'force-dynamic';
 
@@ -112,7 +115,7 @@ export default async function DashboardPage() {
         </div>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_264px]">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_264px]">
         <DashboardHero
           displayName={actor.displayName}
           firstName={firstName}
@@ -123,7 +126,7 @@ export default async function DashboardPage() {
           totalLessons={current?.progress.totalLessons ?? 0}
         />
 
-        <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
+        <div className="grid gap-4 sm:grid-cols-3 xl:grid-cols-1">
           <StatCard
             label="Enrolled Courses"
             value={String(enrolments.length)}
@@ -210,12 +213,12 @@ export default async function DashboardPage() {
                     <span className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold ${badge.className}`}>
                       {badge.text}
                     </span>
-                    <span className="absolute -bottom-6 right-3">
+                    <span className="absolute bottom-2 right-3">
                       <ProgressRing percent={enrolment.progress.percent} tone={tone} />
                     </span>
                   </div>
 
-                  <div className="flex flex-1 flex-col p-4 pt-5">
+                  <div className="flex flex-1 flex-col p-4">
                     <h2 className="line-clamp-2 text-sm font-bold leading-snug">
                       <Link href={`/courses/${enrolment.slug}`} className="hover:underline">
                         {enrolment.title}
@@ -253,7 +256,7 @@ export default async function DashboardPage() {
         )}
       </section>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-3">
+      <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <section className="rounded-2xl border border-white/10 bg-surface-raised/80 p-5">
           <h2 className="text-base font-bold">My Learning Progress</h2>
           {enrolments.length === 0 ? (
@@ -360,9 +363,9 @@ export default async function DashboardPage() {
                       <span className="mt-1 h-full w-px flex-1 bg-surface-line" />
                     </span>
                     <span className="min-w-0 pb-1">
-                      <span className="block text-xs text-ink-secondary">
+                    <span className="block text-xs text-ink-secondary">
                         {what}{' '}
-                        <Link href={`/courses/${enrolment.slug}`} className="font-semibold text-ink-primary hover:underline">
+                        <Link href={`/courses/${enrolment.slug}`} className="break-words font-semibold text-ink-primary hover:underline">
                           {enrolment.title}
                         </Link>
                       </span>

@@ -1,12 +1,27 @@
+'use client';
+
 import Link from 'next/link';
-import { ReactNode, Suspense } from 'react';
+import { usePathname } from 'next/navigation';
+import { ReactNode, Suspense, useEffect, useState } from 'react';
 import { NotificationBell } from '@/components/notifications/bell';
 import { AvatarMenu } from '@/components/shells/avatar-menu';
 import { CourseSearch } from '@/components/shells/course-search';
 import { Logo } from '@/components/shells/logo';
-import { LearnerBottomTabs, LearnerSidebarNav } from '@/components/shells/learner-nav';
+import { LearnerSidebarNav } from '@/components/shells/learner-nav';
 import type { Actor } from '@/lib/auth/actor';
 
+const SIDEBAR_KEY = 'skillnation-sidebar-collapsed';
+
+/**
+ * Learner shell for every screen size, like the sample (15 December 2026).
+ *
+ * One fixed left sidebar serves computer, pad and mobile. On a wide screen it is open (260px)
+ * with the full labels. A button in it — or the menu button in the top bar — folds it to the
+ * 64px icon rail, and on a narrow screen it starts folded, so the reader always has the
+ * content width. The choice is kept in this browser only: the server renders the open
+ * desktop sidebar and the folded rail, and the stored choice is applied before first paint
+ * on the next visit. No bottom bar exists at any size; the menu lives on the left.
+ */
 export function LearnerShell({
   actor,
   unreadCount = 0,
@@ -16,12 +31,49 @@ export function LearnerShell({
   unreadCount?: number;
   children: ReactNode;
 }) {
-  const learner = {
-    displayName: actor.displayName,
-    email: actor.email,
-    unreadCount,
-    instructor: actor.instructorStatus === 'approved',
+  const pathname = usePathname() || '';
+  const [collapsed, setCollapsed] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [saved, setSaved] = useState<boolean | null>(null);
+
+  // The stored choice arrives after the first paint, so read it once here instead of
+  // guessing on the server. The inline script in the layout applies it before paint.
+  useEffect(() => {
+    try {
+      const value = window.localStorage.getItem(SIDEBAR_KEY);
+      setSaved(value === '1' ? true : value === '0' ? false : null);
+    } catch {
+      setSaved(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setDrawerOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [drawerOpen]);
+
+  const toggleCollapsed = () => {
+    setCollapsed((current) => {
+      const next = !current;
+      try {
+        window.localStorage.setItem(SIDEBAR_KEY, next ? '1' : '0');
+      } catch {
+        /* the rail still works for this visit */
+      }
+      setSaved(next);
+      return next;
+    });
   };
+
+  const isCollapsed = saved === null ? collapsed : saved;
 
   return (
     <div className="min-h-screen bg-surface-base">
@@ -32,39 +84,96 @@ export function LearnerShell({
         Skip to content
       </a>
 
-      {/* Fixed sidebar: icon rail at md, full 260px at lg+ (Product Owner's learner mock, 14 December
-          2026; SN-UIS-001 s2.2 / WIREFRAMES s5). */}
-      <aside className="fixed inset-y-0 left-0 z-20 hidden border-r border-surface-line/60 bg-surface-raised md:flex md:w-16 md:flex-col lg:w-[260px]">
-        <div className="flex h-16 items-center border-b border-surface-line/60 px-3 lg:px-5">
-          <Link href="/dashboard" aria-label="SkillNation dashboard">
-            <span className="lg:hidden">
+      <aside
+        aria-label="Learner"
+        className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-surface-line/60 bg-surface-raised transition-[width] duration-200 ${
+          drawerOpen ? 'w-[260px] shadow-2xl shadow-black/60' : 'w-16'
+        } lg:w-[260px] ${isCollapsed && !drawerOpen ? 'sn-sidebar-collapsed lg:w-16' : ''}`}
+      >
+        <div
+          className={`flex h-16 shrink-0 items-center border-b border-surface-line/60 ${
+            drawerOpen || !isCollapsed ? 'justify-between px-4 lg:px-5' : 'justify-center px-2'
+          }`}
+        >
+          <Link
+            href="/dashboard"
+            aria-label="SkillNation dashboard"
+            className={drawerOpen || !isCollapsed ? '' : 'sn-logo-full'}
+          >
+            <span className={drawerOpen || !isCollapsed ? 'lg:hidden' : 'hidden'}>
               <Logo compact />
             </span>
-            <span className="hidden lg:inline">
+            <span className={drawerOpen || !isCollapsed ? 'hidden lg:inline' : 'sn-logo-full'}>
               <Logo />
             </span>
           </Link>
+          {drawerOpen || !isCollapsed ? (
+            <button
+              type="button"
+              onClick={drawerOpen ? () => setDrawerOpen(false) : toggleCollapsed}
+              aria-label={drawerOpen ? 'Close menu' : 'Fold sidebar'}
+              aria-expanded={drawerOpen ? true : !isCollapsed}
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-surface-overlay hover:text-ink-primary max-lg:hidden"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <path strokeLinecap="round" strokeLinejoin="round" d="m14.5 6-6 6 6 6" />
+              </svg>
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(false)}
+            aria-label="Close menu"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-surface-overlay hover:text-ink-primary lg:hidden"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path strokeLinecap="round" d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
         </div>
-        <div className="hidden flex-1 flex-col overflow-hidden pt-3 lg:flex">
-          <LearnerSidebarNav {...learner} />
-        </div>
-        <div className="flex flex-1 flex-col overflow-hidden pt-3 lg:hidden">
-          <LearnerSidebarNav {...learner} compact />
+        <div className="min-h-0 flex-1 overflow-hidden pt-3">
+          <LearnerSidebarNav
+            compact={!drawerOpen && isCollapsed}
+            instructor={actor.instructorStatus === 'approved'}
+            displayName={actor.displayName}
+            email={actor.email}
+            unreadCount={unreadCount}
+          />
         </div>
       </aside>
 
-      <div className="flex min-h-screen flex-col md:pl-16 lg:pl-[260px]">
+      {drawerOpen && (
+        <button
+          type="button"
+          aria-label="Close menu"
+          onClick={() => setDrawerOpen(false)}
+          className="fixed inset-0 z-30 cursor-default bg-black/60 lg:hidden"
+        />
+      )}
+
+      <div className="flex min-h-screen flex-col pl-16 lg:pl-[260px]">
         <header className="sticky top-0 z-10 border-b border-surface-line/60 bg-surface-base/95 backdrop-blur">
           <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
-            <Link href="/dashboard" aria-label="SkillNation dashboard" className="md:hidden">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={drawerOpen}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-surface-overlay hover:text-ink-primary lg:hidden"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            </button>
+            <Link href="/dashboard" aria-label="SkillNation dashboard" className="shrink-0 lg:hidden">
               <Logo />
             </Link>
-            <div className="hidden flex-1 sm:block sm:max-w-md">
+            <div className="hidden min-w-0 flex-1 sm:block sm:max-w-md">
               <Suspense fallback={<div className="h-9 w-full rounded-full border border-surface-line bg-surface-base" />}>
                 <CourseSearch />
               </Suspense>
             </div>
-            <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
               <Link
                 href="/courses"
                 className="inline-flex h-9 items-center rounded-full border border-surface-line px-3 text-xs text-ink-secondary hover:text-ink-primary sm:hidden"
@@ -77,12 +186,12 @@ export function LearnerShell({
           </div>
         </header>
 
-        <main id="main-content" className="flex-1 pb-24 md:pb-0">
+        <main id="main-content" className="flex-1">
           {children}
         </main>
       </div>
 
-      <LearnerBottomTabs />
+      <style>{`@media (max-width:1023.5px){.sn-sidebar-collapsed{width:4rem!important}.sn-logo-full{display:none!important}}`}</style>
     </div>
   );
 }

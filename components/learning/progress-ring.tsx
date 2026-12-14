@@ -24,7 +24,7 @@ export function ProgressRing({
 
   return (
     <span
-      className="relative inline-flex shrink-0 items-center justify-center"
+      className="relative inline-flex shrink-0 items-center justify-center rounded-full shadow-lg shadow-black/40 ring-2 ring-surface-raised"
       style={{ width: size, height: size }}
     >
       <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} aria-hidden="true" className="-rotate-90">
