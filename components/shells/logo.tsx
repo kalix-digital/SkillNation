@@ -1,32 +1,27 @@
+import { BrandMark } from "@/components/marketing/brand";
+
 /**
- * The brand mark from the Product Owner's learner mock (14 December 2026): an "S" drawn as two
- * gradient strokes, then the wordmark. It is inline SVG so it scales with the sidebar and keeps the
- * ember and violet brand colours without an image request.
+ * The learner sidebar mark (P8-40, 15 December 2026).
+ *
+ * The student pages use the same logo and name as the public pages: the
+ * gradient "S" mark and the SkillNation wordmark from
+ * `components/marketing/brand.tsx`. Only one instance is on the page at a
+ * time (the full sidebar or the icon rail), so the shared gradient id in
+ * `BrandMark` resolves. The compact form keeps the name for screen readers
+ * only, because the 64px rail has no room for the wordmark.
  */
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <span className="flex items-center gap-2">
-      {/* Solid strokes, not gradients: two Logo instances share the page (the icon rail and the full
-          sidebar), and a gradient that one instance defines is not resolvable from the other. */}
-      <svg viewBox="0 0 40 40" aria-hidden="true" className="h-9 w-9 shrink-0">
-        <path
-          d="M31 12.5C28.6 8.9 24.5 6.8 19.9 7.2c-5.4.4-9.4 4-9.4 8.6 0 4.3 3.3 6.6 8.6 7.9"
-          fill="none"
-          stroke="#FF8A3D"
-          strokeWidth="5.5"
-          strokeLinecap="round"
-        />
-        <path
-          d="M18.9 23.7c5.3 1.3 8.6 3.6 8.6 7.9 0 4.6-4 8.2-9.4 8.6-4.6.4-8.7-1.7-11.1-5.3"
-          fill="none"
-          stroke="#A855F7"
-          strokeWidth="5.5"
-          strokeLinecap="round"
-          transform="translate(0 -3.5)"
-        />
-      </svg>
-      <span className={compact ? 'sr-only' : 'text-lg font-extrabold tracking-tight text-ink-primary'}>
-        SkillNation<span className="text-ember-from">.</span>
+    <span className="flex items-center gap-2.5">
+      <BrandMark />
+      <span
+        className={
+          compact
+            ? "sr-only"
+            : "text-xl font-extrabold tracking-tight text-ink-primary"
+        }
+      >
+        Skill<span className="text-[#FF8A1E]">Nation</span>
       </span>
     </span>
   );

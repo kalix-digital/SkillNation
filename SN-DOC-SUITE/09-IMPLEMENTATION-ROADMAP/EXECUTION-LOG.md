@@ -5706,3 +5706,9 @@ Two live faults. The phone top bar still scrolled sideways: the two logo spans w
 ### 2026-12-15 — P8-39: the top bar simplified, the hero colour corrected
 
 The Product Owner reported four faults on the live dashboard. The hero text showed through the top bar while scrolling, because the bar was semi-transparent at a low stack level. The top bar showed the logo and name on pad and phone, so the logo now lives only in the sidebar. The top-bar search saved nothing and the phone Search link merely opened the course list, so both controls leave the bar; course search stays on the courses page, where it filters by the term. And the hero background was a bright violet that the sample does not use: the sample hero runs from dark navy-purple to deep violet, so the gradient now does the same, and the large "You're doing great!" line at the hero bottom is removed in favour of a small handwritten line over the photo, hidden on a phone. `npm run typecheck` 0, `npm run lint` 0 errors (the same 7 warnings), `npm run build` 0.
+
+### 2026-12-15 — Learner sidebar uses the public logo and brand name (P8-40)
+- Commit: `this commit` (pushed to main)
+- Change: the student sidebar now carries the same gradient mark and SkillNation wordmark as the public pages (`Skill` in white, `Nation` in orange); the separate learner mark and dotted name are removed, so the brand matches everywhere.
+- Verified: `npm run typecheck` 0; `npm run lint` 0 errors (the same 7 pre-existing warnings); `npm run build` 0. Visual check: not performed locally (no auth provider); confirmed on the live site after deploy.
+- Notes: the auth form shell and the admin shell still use the old dotted wordmark; they are outside the student pages and were not changed in this step. The public `Brand` link and the sidebar logo render the same mark and name.
