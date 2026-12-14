@@ -147,9 +147,7 @@ export function LearnerShell({
               type="button"
               onClick={() => setDrawerOpen(false)}
               aria-label="Close menu"
-              className={`h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-surface-overlay hover:text-ink-primary lg:hidden ${
-                drawerOpen ? 'inline-flex' : 'hidden'
-              }`}
+              className={`h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-surface-overlay hover:text-ink-primary lg:hidden ${drawerOpen ? 'inline-flex' : 'hidden'}`}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <path strokeLinecap="round" d="M6 6l12 12M18 6 6 18" />
