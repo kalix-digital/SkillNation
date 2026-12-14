@@ -5659,3 +5659,13 @@ The mock also shows certificates, bookmarks, quiz results, a wallet and a premiu
 
 `npm run typecheck` 0, `npm run lint` 0 errors (the same 7 warnings), `npm run build` 0. **Not verified locally:** the local environment has no auth provider, so the page is first seen on the live site.
 - Pushed to `main` as `f335fb5` and deployed. On the live site the dashboard showed the hero, the three counters, two course cards with a 0% ring, the 0% donut and the two activity lines, all matching the two enrolments the test account holds. The page was checked at 1440 px and 390 px with no sideways scroll. A card with progress above zero and a completed course were not seen, because the test account has neither.
+
+### 2026-12-14 — P8-30: the My Courses page
+
+The Product Owner supplied a My Courses mock on 14 December 2026. The learner now has a page of their own for the course list, instead of an anchor on the dashboard.
+
+`/my-courses` opens with the Keep Learning banner and a section head, then the list. The list reads the learner's enrolments once: the search box narrows the titles, the filter panel sets the order and the three tabs split the list by state with their counts. Each card carries the state pill, the lesson count, the course length, a progress bar with its percent, the enrolment date and one action that matches the state, plus a menu for the course page and the lessons.
+
+The mock's Wishlist tab and its certificate banner are not drawn: the platform has no wishlist store and no certificate issuer, so both would open nothing. The sidebar entry "My Learning" and the bottom tab now open the page, and the dashboard's View All Courses button follows.
+
+`npm run typecheck` 0, `npm run lint` 0 errors (the same 7 warnings), `npm run build` 0. **Not verified locally:** the local environment has no auth provider, so the page is first seen on the live site.

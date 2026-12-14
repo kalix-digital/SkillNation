@@ -11,9 +11,9 @@ type NavItem = {
 
 const NAV: NavItem[] = [
   { href: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
-  // A distinct destination: the dashboard carries "My courses" under this anchor, so the two
-  // sidebar entries no longer land on the same place (P12 audit).
-  { href: '/dashboard#my-courses', label: 'My Learning', icon: 'learning' },
+  // The full course list has its own page (P8-30), so the sidebar no longer lands on a dashboard
+  // anchor.
+  { href: '/my-courses', label: 'My Learning', icon: 'learning' },
   { href: '/courses', label: 'Explore', icon: 'explore' },
   { href: '/referrals', label: 'Referrals', icon: 'referrals' },
   { href: '/profile', label: 'Profile', icon: 'profile' },
@@ -31,7 +31,7 @@ const INSTRUCTOR_NAV: NavItem[] = [
 
 const BOTTOM_NAV: NavItem[] = [
   { href: '/dashboard', label: 'Home', icon: 'dashboard' },
-  { href: '/dashboard#my-courses', label: 'My Learning', icon: 'learning' },
+  { href: '/my-courses', label: 'My Learning', icon: 'learning' },
   { href: '/courses', label: 'Explore', icon: 'explore' },
   { href: '/profile', label: 'Profile', icon: 'profile' },
 ];
@@ -94,7 +94,7 @@ function Icon({ name }: { name: NavItem['icon'] }) {
 function activeFor(pathname: string, item: NavItem): boolean {
   // The overview must not stay lit on /instructor/courses and /instructor/students.
   if (item.href === '/instructor') return pathname === '/instructor';
-  if (item.label === 'My Learning') return pathname.startsWith('/learn');
+  if (item.label === 'My Learning') return pathname.startsWith('/learn') || pathname.startsWith('/my-courses');
   if (item.label === 'Explore') return pathname.startsWith('/courses');
   if (item.href === '/dashboard' && item.label === 'Dashboard') {
     return pathname === '/dashboard' || pathname.startsWith('/dashboard/');

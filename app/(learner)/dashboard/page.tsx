@@ -182,7 +182,7 @@ export default async function DashboardPage() {
             My Courses
           </h1>
           <Link
-            href="/courses"
+            href="/my-courses"
             className="rounded-full border border-ember-from/60 px-4 py-2 text-xs font-semibold text-ember-from transition-colors hover:bg-ember-from/10"
           >
             View All Courses →
