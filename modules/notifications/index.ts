@@ -3,6 +3,7 @@ export { emailProvider } from './adapters/resend-email-provider';
 export type { EmailProvider, OutboundEmail, SendResult } from './ports/email-provider';
 export { dispatchDue } from './application/dispatch';
 export {
+  getMyNotification,
   listMyNotifications,
   markNotificationsRead,
   recordProviderEvent,

@@ -107,6 +107,26 @@ export async function listMyNotifications(accountId: string, limit = 20): Promis
   );
 }
 
+/** One notification of the signed-in learner (P8-31). Another account's row is not found. */
+export async function getMyNotification(
+  accountId: string,
+  id: string,
+): Promise<InAppNotification | null> {
+  return readAs(
+    'authenticated',
+    async (client) => {
+      const rows = await client.query<NotificationRow>(
+        `select id, kind, title, body, link_path, read_at, created_at
+         from notify.notifications
+         where account_id = $1 and id = $2`,
+        [accountId, id],
+      );
+      return rows.rows[0] ? toNotification(rows.rows[0]) : null;
+    },
+    accountId,
+  );
+}
+
 export async function markNotificationsRead(accountId: string, ids: string[] | null): Promise<number> {
   return readAs(
     'authenticated',

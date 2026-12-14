@@ -5670,3 +5670,15 @@ The mock's Wishlist tab and its certificate banner are not drawn: the platform h
 
 `npm run typecheck` 0, `npm run lint` 0 errors (the same 7 warnings), `npm run build` 0. **Not verified locally:** the local environment has no auth provider, so the page is first seen on the live site.
 - Pushed to `main` as `ed76e82` and `4e81578` and deployed. The live page listed the two enrolments of the test account with the tab counts, the search box, the filter panel and the card menu all working, and no sideways scroll at 390 px. The first mobile view showed the banner art under the title, so `4e81578` hides it below 640 px and drops the extra ring beside the progress bar. A card with progress, a completed card and the Wishlist tab were not seen, because the test account has neither.
+
+### 2026-12-14 — P8-31: the learner sidebar and the notification panel
+
+The sidebar was five entries and a text wordmark. The Product Owner's learner mock of 14 December 2026 shows the brand mark, a profile card, thirteen entries, a Go Premium card and Logout, and the bell opens a panel rather than jumping to the dashboard.
+
+The sidebar now has all of that: the SVG mark and wordmark, the profile card with the learner's initials and the Student label, the menu in the mock's order with the active item on a violet gradient, the unread badge on Notifications, the Go Premium card and a Logout button that calls the logout route. The shell reads the unread count once in the layout, so the bell and the badge cannot disagree.
+
+The bell now opens a panel of the newest six notices. A row opens `/notifications/{id}` and the footer opens `/notifications`. The list page shows fifty notices with a mark-all-read button, and the detail page marks its notice read in the browser and shows the stored target link as an Open button. `getMyNotification` returns only the signed-in learner's row; a malformed or foreign id is a 404.
+
+Seven entries point at routes that are not built yet — My Progress, My Certificates, My Bookmarks, My Reviews, My Quiz Results, My Wallet and Account Security. They are in the menu because the mock shows them, and the coming steps fill them in.
+
+`npm run typecheck` 0, `npm run lint` 0 errors (the same 7 warnings), `npm run build` 0. **Not verified locally:** the local environment has no auth provider, so the sidebar, the panel and the pages are first seen on the live site.
