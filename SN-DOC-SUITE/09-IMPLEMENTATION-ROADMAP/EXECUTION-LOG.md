@@ -5725,6 +5725,49 @@ The Product Owner reported four faults on the live dashboard. The hero text show
 - Verified: `npm run typecheck` 0; `npm run lint` 0 errors (the same 7 pre-existing warnings); `npm run build` 0. Visual check: not performed locally (no auth provider); confirmed on the live site after deploy.
 - Notes: the sample's rating stars, share icons, Discussion and Notes tabs and its Key Takeaway box are not drawn — no rating, share, discussion or notes store exists, and the takeaway text is sample copy, not lesson data. Protected MP4 lessons keep native controls with `nodownload`; their added bar is display-only. The prior `components/learning/lesson-player.tsx` is now a re-export of `lesson-player-core.tsx` so existing imports keep working.
 
+### 2026-12-16 — Banner removed; reading and audio lesson views added (P8-44) — DONE
+
+The learner asked for the banner at the top of the lesson details page gone — photo,
+status pill, subtitle, teacher and the Course Progress figure — and for the page to
+serve lessons with no video: a read-only page for text/image blog-style lessons, and
+an audio page for courses with audio, both consistent with the existing design.
+
+**Banner removed.** The `aria-label="Course summary"` section is deleted from
+`components/learner/lesson-layout.tsx`; the breadcrumb already names the course, and
+the percent a complete returns now only feeds the player's own "Course progress %"
+line. No course figure is shown on this page any more.
+
+**Reading view (new `components/learner/lesson-article.tsx`).** A lesson with no
+media (`text`, `image`, or a mixed record whose content is writing plus a picture)
+opens here instead of the video frame: the stored picture first when the record has
+one, then the stored `body_markdown` set as readable paragraphs, `#` headings, lists
+and quotes in the same card colours as the Lesson Overview panel. The small mapper
+renders only bold, inline code and https links, and shows anything else as plain
+text; it adds no dependency. The green Mark as Complete card in the right column
+completes the lesson through the same complete endpoint, and its note changes to
+"When you finish reading…" for this kind. Resources still download from a card
+below the article (the overview tab is not drawn twice).
+
+**Audio view (new `components/learning/lesson-audio.tsx`).** Honest limit first:
+there is no audio lesson type and no audio upload in the authoring screens today, and
+protected playback (P4-5, DEFERRED-R3) is not built, so no stored lesson can be audio
+yet — the page keys on a protected playback file with an audio extension
+(.mp3/.m4a/.aac/.ogg/.wav), which is the shape a protected audio file will take when
+it ships. The view matches the video player (dark card, violet play button, time
+readout and seek bar, centre play button before playback), saves position on the same
+15-second clock and completes at 95% heard through the same endpoints. When
+protected media ships, an audio file placed there plays here with no page change;
+until then it is built and type-checked but cannot be exercised live, and no course
+on the platform has an audio lesson today.
+
+Checks: `tsc --noEmit` exit 0; `next lint` 0 errors, 7 warnings (baseline);
+`npm run build` exit 0. Signed-in pages cannot be viewed locally (no local auth
+provider), so this was verified on the deployed site with the signed-in browser
+session. Only the banner removal is visible on the sample learner's video lesson
+live; there is no text, image or audio lesson in the seeded data to open.
+Cloud browser is 384 px wide, so tablet and computer views were not seen here — the
+layout keeps the earlier two-column split, which the learner checks.
+
 ### 2026-12-16 — Lesson details matched to the lesson details sample (P8-43)
 - Commit: `this commit` (pushed to main)
 - Change: the lesson page gains the details sample's additions over P8-42 — the breadcrumb now ends with the lesson number (`My Courses › course › Lesson N`, counted in the learner's own curriculum); the course banner shows the stored subtitle; over the player sits the `Lesson N: title` header with the real length and the course level beside it; before playback a large centre play button covers the frame and starts the video on click; the overview tab is headed `About This Lesson` and the tabs carry the sample's icons; and the right column opens with the green Mark as Complete card, wired to the same completion write as the button under the player.

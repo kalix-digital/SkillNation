@@ -1,10 +1,11 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { LessonTabs } from '@/components/learner/lesson-tabs';
 import { LessonPlayer, ResourceDownload } from '@/components/learning/lesson-player-core';
+import { LessonAudio, isAudioUrl } from '@/components/learning/lesson-audio';
+import { LessonArticle } from '@/components/learner/lesson-article';
 import { formatDuration } from '@/lib/money';
 import type { LessonPayload } from '@/modules/learning';
 
@@ -61,6 +62,14 @@ const CHAPTER_OPEN_KEY = 'skillnation-learn-open-chapters';
  * sample's takeaway text is sample copy, not stored lesson data.
  * Chapter open state is kept in this browser only, so the panel the learner left open is
  * open again next visit; the chapter holding the current lesson is always open.
+ *
+ * P8-44 (16 December 2026): at the learner's request the course banner at the top —
+ * photo, status pill, subtitle, teacher and the Course Progress figure — is removed
+ * from this page; the breadcrumb already names the course. A lesson with no video
+ * media opens in the reading view (`LessonArticle`: its picture, then its stored
+ * text set like an article), and a protected lesson file with an audio extension
+ * opens in the audio view (`LessonAudio`). Both use this page's cards, colours and
+ * right column, and the green Mark as Complete card works for all three kinds.
  */
 export function LessonLayout({
   courseId,
@@ -82,11 +91,7 @@ export function LessonLayout({
   currentLessonId: string;
 }) {
   const [localPercent, setLocalPercent] = useState<number | null>(null);
-  const displayPercent = localPercent ?? course.percent;
-  const displayCompletedLessons =
-    localPercent !== null && course.totalLessons > 0
-      ? Math.min(course.totalLessons, Math.round((localPercent / 100) * course.totalLessons))
-      : course.completedLessons;
+  void localPercent;
 
   const currentChapterId = useMemo(
     () => course.chapters.find((chapter) => chapter.lessons.some((item) => item.id === currentLessonId))?.id ?? null,
@@ -136,12 +141,24 @@ export function LessonLayout({
 
   const completeRef = useMemo(() => ({ current: null as null | (() => void) }), []);
 
-  const badge =
-    course.status === 'completed'
-      ? { text: 'Completed', className: 'bg-[#34D399] text-[#06281C]' }
-      : displayPercent > 0
-        ? { text: 'In Progress', className: 'bg-violet-accent text-white' }
-        : { text: 'Not Started', className: 'bg-[#4B5563] text-white' };
+
+  const isAudio =
+    lesson.media?.provider === 'protected' && isAudioUrl(lesson.media.playbackUrl);
+  const isArticle = !lesson.media;
+
+  const [articleDone, setArticleDone] = useState(initialCompleted);
+  async function markArticleComplete() {
+    if (!entitled || articleDone) return;
+    setArticleDone(true);
+    try {
+      const response = await fetch(`/api/v1/learn/${courseId}/lessons/${lesson.id}/complete`, {
+        method: 'POST',
+      });
+      if (!response.ok) setArticleDone(false);
+    } catch {
+      setArticleDone(false);
+    }
+  }
 
   return (
     <div className="mx-auto max-w-[1180px] px-4 py-6 sm:px-6 sm:py-8">
@@ -165,85 +182,6 @@ export function LessonLayout({
           </>
         )}
       </nav>
-
-      <section
-        aria-label="Course summary"
-        className="overflow-hidden rounded-3xl border border-white/10 bg-surface-raised/80"
-      >
-        <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
-          <div className="relative h-28 w-full shrink-0 overflow-hidden rounded-2xl sm:h-24 sm:w-40">
-            <Image
-              src={course.image.src}
-              alt=""
-              fill
-              sizes="(min-width: 640px) 10rem, 92vw"
-              className="object-cover"
-              unoptimized={course.image.remote}
-            />
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold ${badge.className}`}>
-              {badge.text}
-            </span>
-            <h1 className="mt-2 text-xl font-extrabold tracking-tight sm:text-2xl">{course.title}</h1>
-            {course.subtitle && (
-              <p className="mt-1 max-w-xl text-sm leading-relaxed text-ink-secondary">{course.subtitle}</p>
-            )}
-            {course.instructorName && (
-              <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-sm text-ink-secondary">
-                <span
-                  aria-hidden="true"
-                  className="flex h-5 w-5 items-center justify-center rounded-full bg-violet-accent/25 text-[9px] font-bold text-violet-accent"
-                >
-                  {course.instructorName
-                    .split(/\s+/)
-                    .filter(Boolean)
-                    .slice(0, 2)
-                    .map((part) => part[0]?.toUpperCase())
-                    .join('')}
-                </span>
-                <span className="break-words">{course.instructorName}</span>
-              </p>
-            )}
-          </div>
-
-          <div className="w-full shrink-0 sm:w-56">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Course Progress</p>
-            <p className="mt-1 text-3xl font-extrabold tracking-tight">{displayPercent}%</p>
-            <div
-              className="mt-2 h-2 overflow-hidden rounded-full bg-surface-line"
-              role="progressbar"
-              aria-valuenow={displayPercent}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label="Course progress"
-            >
-              <div
-                className="h-full rounded-full transition-[width] duration-500"
-                style={{
-                  width: `${displayPercent}%`,
-                  background: course.status === 'completed' ? '#34D399' : '#A855F7',
-                }}
-              />
-            </div>
-            <p className="mt-1.5 text-xs text-ink-secondary">
-              {course.totalLessons > 0
-                ? `${displayCompletedLessons} of ${course.totalLessons} Lessons`
-                : 'No lessons yet'}
-            </p>
-            {entitled && (
-              <a
-                href="#lesson-player"
-                className="mt-3 inline-flex items-center gap-2 rounded-full bg-[linear-gradient(120deg,#A855F7_0%,#6D28D9_100%)] px-4 py-2 text-xs font-bold text-white transition-opacity hover:opacity-90"
-              >
-                Continue Learning
-                <span aria-hidden="true">→</span>
-              </a>
-            )}
-          </div>
-        </div>
-      </section>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
@@ -271,29 +209,79 @@ export function LessonLayout({
             </p>
           </div>
           <div id="lesson-player">
-            <LessonPlayer
-              courseId={courseId}
-              lesson={lesson}
-              initialCompleted={initialCompleted}
-              initialPositionSeconds={resumeAt}
-              entitled={entitled}
-              resumeAt={resumeAt}
-              onLocalProgress={setLocalPercent}
-              onCompleteReady={(fn) => {
-                completeRef.current = fn;
-              }}
-            />
+            {isAudio && lesson.media ? (
+              <LessonAudio
+                courseId={courseId}
+                lessonId={lesson.id}
+                title={lesson.title}
+                src={lesson.media.playbackUrl}
+                imageUrl={lesson.imageUrl}
+                initialPositionSeconds={resumeAt}
+                entitled={entitled}
+                onLocalProgress={setLocalPercent}
+                onCompleteReady={(fn) => {
+                  completeRef.current = fn;
+                }}
+              />
+            ) : isArticle ? (
+              <LessonArticle title={lesson.title} body={lesson.body} imageUrl={lesson.imageUrl} />
+            ) : (
+              <LessonPlayer
+                courseId={courseId}
+                lesson={lesson}
+                initialCompleted={initialCompleted}
+                initialPositionSeconds={resumeAt}
+                entitled={entitled}
+                resumeAt={resumeAt}
+                onLocalProgress={setLocalPercent}
+                onCompleteReady={(fn) => {
+                  completeRef.current = fn;
+                }}
+              />
+            )}
           </div>
 
-          <LessonTabs
-            title={lesson.title}
-            body={lesson.body}
-            keyTakeaway={null}
-            resources={lesson.resources}
-            downloadSlot={(resourceId) => (
-              <ResourceDownload courseId={courseId} resourceId={resourceId} />
-            )}
-          />
+          {isArticle && entitled && (
+            <div className="mt-4">
+              <button
+                type="button"
+                onClick={() => void markArticleComplete()}
+                disabled={articleDone}
+                className="btn-primary !py-2.5"
+              >
+                {articleDone ? 'Completed' : 'Mark complete'}
+              </button>
+            </div>
+          )}
+
+          {!isArticle && (
+            <LessonTabs
+              title={lesson.title}
+              body={lesson.body}
+              keyTakeaway={null}
+              resources={lesson.resources}
+              downloadSlot={(resourceId) => (
+                <ResourceDownload courseId={courseId} resourceId={resourceId} />
+              )}
+            />
+          )}
+
+          {isArticle && lesson.resources.length > 0 && (
+            <section
+              aria-label="Lesson resources"
+              className="mt-5 rounded-card border border-surface-line bg-surface-raised/60 p-5"
+            >
+              <h2 className="text-sm font-bold">Lesson Resources</h2>
+              <ul className="mt-3 space-y-2.5">
+                {lesson.resources.map((resource) => (
+                  <li key={resource.id} className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="min-w-0 break-words text-sm text-ink-secondary">{resource.name}</span>
+                    <ResourceDownload courseId={courseId} resourceId={resource.id} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
             {navigation.previousLessonId ? (
@@ -328,10 +316,10 @@ export function LessonLayout({
             <div className="mb-4 rounded-card border border-surface-line bg-surface-raised p-5">
               <button
                 type="button"
-                onClick={() => completeRef.current?.()}
-                disabled={initialCompleted}
+                onClick={() => (isArticle ? void markArticleComplete() : completeRef.current?.())}
+                disabled={isArticle ? articleDone : initialCompleted}
                 className={`inline-flex w-full items-center justify-center gap-2 rounded-full border-2 px-4 py-2.5 text-sm font-bold transition-colors ${
-                  initialCompleted
+                  (isArticle ? articleDone : initialCompleted)
                     ? 'border-[#34D399]/50 text-[#34D399]'
                     : 'border-[#34D399] text-[#34D399] hover:bg-[#34D399]/10'
                 } disabled:cursor-default`}
@@ -339,10 +327,14 @@ export function LessonLayout({
                 <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4">
                   <path strokeLinecap="round" strokeLinejoin="round" d="m5 12.5 4.5 4.5L19 7" />
                 </svg>
-                {initialCompleted ? 'Lesson Completed' : 'Mark as Complete'}
+                {(isArticle ? articleDone : initialCompleted) ? 'Lesson Completed' : 'Mark as Complete'}
               </button>
               <p className="mt-2.5 text-center text-[11px] leading-relaxed text-ink-muted">
-                Finishing the video also marks this lesson complete.
+                {isArticle
+                  ? 'When you finish reading, tap the button above.'
+                  : isAudio
+                    ? 'Finishing the audio also marks this lesson complete.'
+                  : 'Finishing the video also marks this lesson complete.'}
               </p>
             </div>
           )}
