@@ -5580,3 +5580,21 @@ instructor profiles and zero probe rows.
 - Verified: `npm run typecheck` exit 0, `npm run lint` exit 0 with the same 7 warnings, `npm run build` exit 0. Served locally: `/teach` answers `200` at 1440 px and 390 px with one `main`, one `h1`, no horizontal overflow, no broken image and no console error; screenshots viewed at both widths.
 - Notes: the mock's phone field, its "Watch How It Works" video, its learner and course totals, its trophy-and-icons closing artwork and the photographed laptop screen are not drawn — the public form cannot submit, no video or figures exist, and the artwork is not in the repository. The instructor photograph was generated here and chroma-keyed to a transparent PNG with `artifacts/cut-bg.mjs` (magenta key, 734 × 1096 px); it shows a person, so it is a placeholder for a real photograph, not a course instructor.
 - Pushed to `main` as `70b7482` and deployed. The live page was read after the deploy: `/teach` answers `200` and carries the new markup. The live page was then viewed in a browser at 1440 px and 390 px: one `main`, no horizontal overflow, no broken image, and the layout of the rebuild. No application was submitted.
+
+### 2026-12-14 — P8-25: the FAQ page and the help centre
+
+The Product Owner sent mocks for a FAQ page and a help centre. `/faq` is a new route: breadcrumb, badge, gradient headline, a cut-out figure on the page
+surface, and a browser with a search field, a category list and eight accordion groups of 25 answers. On a phone the category list is a disclosure, as the
+design rule for filters requires. `/help` was a CMS text page; it now draws the mock and keeps the record's title, description and publish gate, as `/contact` does.
+
+The answers live in `components/marketing/help/faq-content.ts`. They restate the help record the CMS seeded and the terms the suite sets: a 75% instructor
+share, a five-day application review, a two-business-day support reply, and no certificate today. Every count on both pages is the length of its real list, and
+every card and article opens a page or an answer that exists. The footer's FAQ link now opens `/faq`, and the sitemap lists it.
+
+The two hero figures were generated, keyed out of a green screen by a new `artifacts/cut-green.mjs` and saved as transparent PNGs (536x1000 and 587x1000).
+The first key left a faint rectangle because the backdrop had a shade gradient; the script now keys on how far green runs ahead of red and blue, which holds
+across the gradient. Next's image cache kept serving the first result until `.next/cache/images` was removed.
+
+`npm run typecheck` 0, `npm run lint` 0 errors (the same 7 warnings), `npm run build` 0. `/faq` and `/help` were rendered locally: one `main`, one `h1`, no
+horizontal overflow, no broken image, no console error, screenshots viewed at 1440 px and 390 px. **Not verified:** the search was not typed into and no answer
+was opened in a browser; nothing was submitted.

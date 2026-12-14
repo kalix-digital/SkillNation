@@ -17,7 +17,7 @@ const QUICK_LINKS = [
 
 const RESOURCES = [
   { href: '/blog', label: 'Blog' },
-  { href: '/help', label: 'FAQ' },
+  { href: '/faq', label: 'FAQ' },
   { href: '/help', label: 'Help Centre' },
   { href: '/teach', label: 'Teach on SkillNation' },
   { href: '/terms', label: 'Terms & Conditions' },
