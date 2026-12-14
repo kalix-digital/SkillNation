@@ -15,6 +15,8 @@ export type EnrolmentSummary = {
   slug: string;
   title: string;
   thumbnailUrl: string | null;
+  /** The course category, so a card can reuse the catalogue stand-in photo (P8-32). */
+  category: { slug: string; name: string };
   status: EnrolmentStatus;
   source: EnrolmentSource;
   enrolledAt: string;
@@ -23,6 +25,8 @@ export type EnrolmentSummary = {
   progress: Progress;
   /** The published lessons' running time, so a card can show the course length (P8-29). */
   durationMinutes: number | null;
+  /** Seconds learned: a finished lesson counts its full length, a started one its saved position (P8-32). */
+  learnedSeconds: number;
   /** Resolved server-side so "Continue learning" never has to guess (SN-UIS-001 s5.1). */
   nextLesson: NextLesson | null;
 };

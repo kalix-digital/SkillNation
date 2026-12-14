@@ -5684,3 +5684,11 @@ Seven entries point at routes that are not built yet — My Progress, My Certifi
 `npm run typecheck` 0, `npm run lint` 0 errors (the same 7 warnings), `npm run build` 0. **Not verified locally:** the local environment has no auth provider, so the sidebar, the panel and the pages are first seen on the live site.
 
 - Pushed to `main` as `a530738` and `8dfb84d`. `8dfb84d` uses solid strokes for the logo mark, because the visible sidebar copied the gradient id from the hidden icon-rail copy. On the live site, the logo mark measured 36x36 px with orange and violet strokes. The bell panel opened and showed the four notices and View all notifications. The notifications page showed the four notices. One notice opened its detail page at `/notifications/361a0212-b37b-484e-8bea-39b65aec8bdd`, and the unread count then read 0. The seven menu entries for routes not yet built were not opened.
+
+### 2026-12-15 — P8-32: the learner dashboard to the uploaded sample
+
+The Product Owner uploaded a full set of learner page samples on 15 December 2026 and asked for the dashboard first, checked page by page with a go-ahead before the next. The dashboard is redrawn in the sample's order: the welcome hero beside three counters, My Courses, then My Learning Progress, My Bookmarks and Recent Activity in three columns, then the premium banner at the bottom.
+
+The sample's second counter is Certificates Earned. The platform has no certificate issuer before P12-3 (DEFERRED-R4), so that card shows Total Learning Time instead, summed in the same enrolment read: a finished lesson counts its full length and a started one counts its saved position. My Bookmarks is drawn with its empty state and its View All opening `/my-bookmarks`, because there is no bookmark store to list yet. Course cards carry the per-category catalogue photograph in place of the gradient tile, show at most four like the sample, and keep the pill buttons. The recommended free courses row and the notifications list P8-29 added below are removed to match the sample; notices still reach the learner through the bell panel.
+
+`npm run typecheck` 0, `npm run lint` 0 errors (the same 7 warnings), `npm run build` 0. **Not verified locally:** the local environment has no auth provider, so the page is first seen on the live site.

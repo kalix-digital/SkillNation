@@ -1,5 +1,3 @@
-import type { CourseSummary } from '@/modules/catalogue';
-
 /**
  * Catalogue thumbnails (SN-UIS-001 s9.1).
  *
@@ -15,7 +13,10 @@ const FALLBACK_BY_CATEGORY: Record<string, string> = {
 
 const DEFAULT_IMAGE = '/images/course-data-science.jpg';
 
-export function courseImage(course: Pick<CourseSummary, 'thumbnailUrl' | 'category'>): {
+export function courseImage(course: {
+  thumbnailUrl: string | null;
+  category: { slug: string };
+}): {
   src: string;
   remote: boolean;
 } {
