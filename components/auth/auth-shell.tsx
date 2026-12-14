@@ -46,9 +46,10 @@ export function AuthShell({
         </header>
 
         <div className="mt-2 grid gap-10 lg:min-h-[calc(100vh-7rem)] lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-12">
-          <div className="relative">{hero}</div>
+          {/* On a phone the story is hidden, so the form sits at the top and needs no scrolling. */}
+          <div className="relative hidden lg:block">{hero}</div>
 
-          <div className="relative rounded-[26px] border border-violet-accent/25 bg-[linear-gradient(160deg,rgba(42,29,74,0.92)_0%,rgba(18,14,32,0.97)_55%,rgba(14,11,26,0.98)_100%)] p-6 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] sm:p-8">
+          <div className="relative mt-2 rounded-[26px] border border-violet-accent/25 bg-[linear-gradient(160deg,rgba(42,29,74,0.92)_0%,rgba(18,14,32,0.97)_55%,rgba(14,11,26,0.98)_100%)] p-6 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] sm:p-8">
             <div className="text-center">
               {mark && <BrandMark className="mx-auto h-14 w-14" />}
               <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink-primary sm:text-4xl">{title}</h1>
