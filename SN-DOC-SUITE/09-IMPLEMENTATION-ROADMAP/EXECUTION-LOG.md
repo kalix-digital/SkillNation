@@ -5682,3 +5682,5 @@ The bell now opens a panel of the newest six notices. A row opens `/notification
 Seven entries point at routes that are not built yet — My Progress, My Certificates, My Bookmarks, My Reviews, My Quiz Results, My Wallet and Account Security. They are in the menu because the mock shows them, and the coming steps fill them in.
 
 `npm run typecheck` 0, `npm run lint` 0 errors (the same 7 warnings), `npm run build` 0. **Not verified locally:** the local environment has no auth provider, so the sidebar, the panel and the pages are first seen on the live site.
+
+- Pushed to `main` as `a530738` and `8dfb84d`. `8dfb84d` uses solid strokes for the logo mark, because the visible sidebar copied the gradient id from the hidden icon-rail copy. On the live site, the logo mark measured 36x36 px with orange and violet strokes. The bell panel opened and showed the four notices and View all notifications. The notifications page showed the four notices. One notice opened its detail page at `/notifications/361a0212-b37b-484e-8bea-39b65aec8bdd`, and the unread count then read 0. The seven menu entries for routes not yet built were not opened.
