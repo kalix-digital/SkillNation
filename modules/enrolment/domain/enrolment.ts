@@ -21,6 +21,8 @@ export type EnrolmentSummary = {
   lastActivityAt: string | null;
   completedAt: string | null;
   progress: Progress;
+  /** The published lessons' running time, so a card can show the course length (P8-29). */
+  durationMinutes: number | null;
   /** Resolved server-side so "Continue learning" never has to guess (SN-UIS-001 s5.1). */
   nextLesson: NextLesson | null;
 };

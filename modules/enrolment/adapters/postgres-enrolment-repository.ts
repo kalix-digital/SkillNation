@@ -30,6 +30,7 @@ type EnrolmentRow = {
   percent: number | null;
   next_lesson_id: string | null;
   next_lesson_title: string | null;
+  duration_seconds: number | null;
   sort_key: Date;
 };
 
@@ -55,6 +56,8 @@ function toSummary(row: EnrolmentRow): EnrolmentSummary {
     lastActivityAt: row.last_activity_at ? row.last_activity_at.toISOString() : null,
     completedAt: row.completed_at ? row.completed_at.toISOString() : null,
     progress: toProgress(row),
+    durationMinutes:
+      row.duration_seconds === null ? null : Math.max(1, Math.round(row.duration_seconds / 60)),
     nextLesson:
       row.next_lesson_id && row.next_lesson_title
         ? { id: row.next_lesson_id, title: row.next_lesson_title }
@@ -189,6 +192,7 @@ export const postgresEnrolmentRepository: EnrolmentRepository = {
                   e.enrolled_at, e.last_activity_at, e.completed_at,
                   cp.completed_lessons, cp.total_lessons, cp.percent,
                   nl.id as next_lesson_id, nl.title as next_lesson_title,
+                  dl.seconds::int as duration_seconds,
                   coalesce(e.last_activity_at, e.enrolled_at) as sort_key
            from enrolment.enrolments e
            join catalogue.courses c on c.id = e.course_id
@@ -206,6 +210,12 @@ export const postgresEnrolmentRepository: EnrolmentRepository = {
              order by ch.position asc, l.position asc
              limit 1
            ) nl on true
+           left join lateral (
+             select sum(l.duration_seconds) as seconds
+             from catalogue.chapters ch
+             join catalogue.lessons l on l.chapter_id = ch.id
+             where ch.course_id = e.course_id and l.is_published
+           ) dl on true
            where ${where.join(' and ')}
            order by sort_key desc, e.course_id desc
            limit $${params.length}`,

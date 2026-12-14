@@ -5646,3 +5646,15 @@ The preferences screen had nothing to save beyond the profile fields, so the goa
 
 `npm run typecheck` 0, `npm run lint` 0 errors (the same 7 warnings), `npm run build` 0. **Not verified locally:** the local environment has no auth provider, so no save was made and no email was refused before the deploy.
 - Pushed to `main` as `a4fe570` and `fe5d8fd` and deployed. The live `/preferences` was opened with the signed-in test session: the card shows the goal chips, the ten live category tiles and the two switches. Choosing a goal and a topic and saving showed "Preferences saved.", and a reload read both back; turning email off saved and read back as off; the account was then set back to the defaults. The migration had been applied to the hosted project before the deploy. No email was sent or refused, because that needs a queued delivery; the worker reads the switch, but that path was not run.
+
+### 2026-12-14 — P8-29: the learner dashboard to the new mock
+
+The old dashboard was a stack of bordered panels. The Product Owner supplied a new learner dashboard mock on 14 December 2026, and this step rebuilds the page in its shape.
+
+The page now opens with a welcome hero that names the course Continue Learning opens, beside three counters: enrolled courses, lessons completed and courses completed. My Courses shows one card per enrolment with a state pill, a percentage ring, the lesson count, the course length and one action that matches the state. My Learning Progress draws the course states in a donut and the lesson total in a bar, and Recent Activity lists the last activity of each enrolment. The recommended free courses and the notifications list stay below.
+
+`EnrolmentSummary` gained `durationMinutes`, computed from the published lessons in the same query, so the card length costs no extra read.
+
+The mock also shows certificates, bookmarks, quiz results, a wallet and a premium upsell. The platform has no certificate issuer, no bookmark store, no quizzes and no premium plan, so those cards are not drawn; they return with the features behind them.
+
+`npm run typecheck` 0, `npm run lint` 0 errors (the same 7 warnings), `npm run build` 0. **Not verified locally:** the local environment has no auth provider, so the page is first seen on the live site.
