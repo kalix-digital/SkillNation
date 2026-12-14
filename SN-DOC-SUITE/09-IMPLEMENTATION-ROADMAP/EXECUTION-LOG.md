@@ -5658,3 +5658,4 @@ The page now opens with a welcome hero that names the course Continue Learning o
 The mock also shows certificates, bookmarks, quiz results, a wallet and a premium upsell. The platform has no certificate issuer, no bookmark store, no quizzes and no premium plan, so those cards are not drawn; they return with the features behind them.
 
 `npm run typecheck` 0, `npm run lint` 0 errors (the same 7 warnings), `npm run build` 0. **Not verified locally:** the local environment has no auth provider, so the page is first seen on the live site.
+- Pushed to `main` as `f335fb5` and deployed. On the live site the dashboard showed the hero, the three counters, two course cards with a 0% ring, the 0% donut and the two activity lines, all matching the two enrolments the test account holds. The page was checked at 1440 px and 390 px with no sideways scroll. A card with progress above zero and a completed course were not seen, because the test account has neither.
