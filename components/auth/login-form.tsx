@@ -46,6 +46,12 @@ export function LoginForm() {
     }
 
     const body = (await response.json().catch(() => ({}))) as ErrorBody;
+    // A suspended or deactivated account is refused with `account_inactive` (SN-FR-017), so the
+    // reader goes to the page that explains the state instead of reading a line under the form.
+    if (body.error?.code === 'account_inactive') {
+      router.push('/account-suspended');
+      return;
+    }
     setMessage(body.error?.message ?? 'Unable to sign in.');
     setFields(body.error?.fields ?? {});
     setPending(false);

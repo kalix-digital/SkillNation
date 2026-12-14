@@ -5621,3 +5621,16 @@ call with a stub in the test browser. **Not verified:** no account was created a
 - Pushed to `main` as `e6ee49d` and deployed. The live pages were read after the deploy: `/register`, `/login` and `/verify` answer `200` with the new markup. They were viewed in a browser at 1440 px and 390 px with one `main`, one `h1`, no horizontal overflow and no broken image. The live verified screen was not reached, because that needs a real token; no account was created and no sign-in was submitted.
 
 - The Product Owner asked that the auth screens show the form on a phone without scrolling. The story column (badge, headline, figure, benefit cards) is now `hidden lg:block`, so the card is the first content below the brand bar. Pushed as `48d71fa`. The live pages were viewed at 390x844: the heading sits at 190 px, the story is hidden, there is no horizontal overflow and `/register` fits the screen (page height 844). The desktop layout is unchanged.
+
+### 2026-12-14 — P8-27: the last auth screens
+
+The Product Owner sent four more mocks: forgot password, reset password, account suspended and account preferences. Forgot and reset are the two halves of the same flow, so `/forgot-password` asks for the address and
+`/reset-password` is the page the emailed link opens. `/account-suspended` is a new route and the place a refused sign-in now lands: the login endpoint already answers `403 account_inactive` for a suspended or deactivated
+account, so the sign-in form sends the reader there instead of printing the message under the form. `/preferences` is a new signed-in route with the mock's three-step rail and the preferences the platform actually stores.
+
+The preferences card saves display name, language and bio through `PATCH /api/v1/me`. The mock's learning goals, topic tiles and notification switches are not drawn: no column holds them and no delivery setting exists, and a
+switch that saves nothing would be a false control. They belong with the notification-preferences work; the roadmap says so.
+
+`npm run typecheck` 0, `npm run lint` 0 errors (the same 7 warnings), `npm run build` 0. The three public auth pages rendered with one `main`, one `h1`, no horizontal overflow, no broken image and no console error at 1440 px and
+390 px; screenshots viewed at both widths. `/preferences` redirects to sign-in as designed, and its layout was viewed through a temporary preview route that was removed before the commit, because the local environment has no auth
+provider. **Not verified:** no reset email was sent, no password was changed, the suspended page was not reached through a real refusal, and the preferences were not saved against a real account.
