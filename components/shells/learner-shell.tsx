@@ -196,10 +196,10 @@ export function LearnerShell({
               </svg>
             </button>
             <Link href="/dashboard" aria-label="SkillNation dashboard" className="shrink-0 lg:hidden">
-              <span className="max-[450px]:hidden">
+              <span className="min-[500px]:block hidden">
                 <Logo compact />
               </span>
-              <span className="min-[450px]:hidden">
+              <span className="min-[500px]:hidden">
                 <Logo />
               </span>
             </Link>
