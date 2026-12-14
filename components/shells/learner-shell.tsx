@@ -41,6 +41,16 @@ export function LearnerShell({
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [saved, setSaved] = useState<boolean | null>(null);
+  const [narrow, setNarrow] = useState(false);
+
+  // Below the wide breakpoint the sidebar is the icon rail; only the drawer opens it fully.
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 1023px)');
+    const update = () => setNarrow(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
 
   // The stored choice arrives after the first paint, so read it once here instead of
   // guessing on the server. The inline script in the layout applies it before paint.
@@ -80,7 +90,8 @@ export function LearnerShell({
   };
 
   const isCollapsed = saved === null ? collapsed : saved;
-  const full = drawerOpen || !isCollapsed;
+  const railOnly = !drawerOpen && (isCollapsed || narrow);
+  const full = !railOnly;
 
   return (
     <div className="min-h-screen bg-surface-base">
@@ -94,10 +105,8 @@ export function LearnerShell({
       <aside
         aria-label="Learner"
         className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-surface-line/60 bg-surface-raised transition-[width] duration-200 ${
-          full ? 'max-lg:hidden w-[260px]' : 'w-16'
-        } ${drawerOpen ? 'max-lg:flex max-lg:shadow-2xl max-lg:shadow-black/60' : ''} ${
-          isCollapsed && !drawerOpen ? 'sn-sidebar-collapsed' : ''
-        }`}
+          full ? 'w-[260px]' : 'w-16'
+        } ${drawerOpen ? 'shadow-2xl shadow-black/60' : ''} ${isCollapsed && !drawerOpen ? 'sn-sidebar-collapsed' : ''}`}
       >
         <div
           className={`flex h-16 shrink-0 items-center border-b border-surface-line/60 ${
@@ -105,18 +114,9 @@ export function LearnerShell({
           }`}
         >
           <Link href="/dashboard" aria-label="SkillNation dashboard" className={full ? 'min-w-0' : 'hidden'}>
-            <span className={full ? 'hidden lg:inline' : 'hidden'}>
-              <Logo />
-            </span>
-            <span className={full ? 'lg:hidden' : 'hidden'}>
-              <Logo compact />
-            </span>
+            {full ? <Logo /> : null}
           </Link>
-          {!full && (
-            <span className="lg:hidden">
-              <Logo compact />
-            </span>
-          )}
+          {!full && <Logo compact />}
           <div className="ml-auto flex shrink-0 items-center">
             {full ? (
               <button
@@ -159,7 +159,7 @@ export function LearnerShell({
         </div>
         <div className="min-h-0 flex-1 overflow-hidden pt-3">
           <LearnerSidebarNav
-            compact={!full}
+            compact={railOnly}
             instructor={actor.instructorStatus === 'approved'}
             displayName={actor.displayName}
             email={actor.email}
@@ -179,7 +179,7 @@ export function LearnerShell({
 
       <div
         className={`flex min-h-screen flex-col transition-[padding] duration-200 ${
-          isCollapsed ? 'pl-16' : 'pl-16 lg:pl-[260px]'
+          full ? 'pl-16 lg:pl-[260px]' : 'pl-16'
         }`}
       >
         <header className="sticky top-0 z-10 border-b border-surface-line/60 bg-surface-base/95 backdrop-blur">
@@ -196,10 +196,10 @@ export function LearnerShell({
               </svg>
             </button>
             <Link href="/dashboard" aria-label="SkillNation dashboard" className="shrink-0 lg:hidden">
-              <span className="min-[500px]:block hidden">
+              <span className="min-[500px]:hidden">
                 <Logo compact />
               </span>
-              <span className="min-[500px]:hidden">
+              <span className="hidden min-[500px]:block">
                 <Logo />
               </span>
             </Link>
