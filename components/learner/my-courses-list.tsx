@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { formatDuration } from '@/lib/money';
-import { ProgressRing } from '@/components/learning/progress-ring';
 
 export type MyCourseItem = {
   courseId: string;
@@ -199,7 +198,6 @@ export function MyCoursesList({ items }: { items: MyCourseItem[] }) {
         ) : (
           <ul className="grid gap-4 lg:grid-cols-2">
             {visible.map((item, index) => {
-              const tone = item.status === 'completed' ? 'complete' : item.percent > 0 ? 'active' : 'idle';
               const badge =
                 item.status === 'completed'
                   ? { text: 'Completed', className: 'bg-[#34D399] text-[#06281C]' }
@@ -279,9 +277,6 @@ export function MyCoursesList({ items }: { items: MyCourseItem[] }) {
                         <div className="h-full rounded-full" style={{ width: `${item.percent}%`, background: barColor }} />
                       </div>
                       <span className="w-10 text-right text-xs font-semibold">{item.percent}%</span>
-                      <span className="sm:hidden">
-                        <ProgressRing percent={item.percent} tone={tone} size={38} />
-                      </span>
                     </div>
 
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-3">

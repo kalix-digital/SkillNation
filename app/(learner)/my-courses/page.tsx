@@ -40,7 +40,7 @@ export default async function MyCoursesPage() {
   return (
     <div className="mx-auto max-w-[1180px] px-4 py-6 sm:px-6 sm:py-8">
       <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-[linear-gradient(115deg,#3B0764_0%,#5B21B6_50%,#7C3AED_100%)]">
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-52 opacity-90 sm:w-64">
+        <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-64 opacity-90 sm:block">
           <Image
             src="/images/dashboard-courses-art.jpg"
             alt=""
@@ -50,11 +50,11 @@ export default async function MyCoursesPage() {
             className="object-cover [mask-image:linear-gradient(to_right,black_55%,transparent_100%)]"
           />
         </div>
-        <div className="relative z-10 p-6 sm:py-7 sm:pl-64 sm:pr-48">
+        <div className="relative z-10 p-6 sm:py-7 sm:pr-48">
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
             Keep Learning, <span className="text-[#FBBF24]">{actor.displayName || 'learner'}</span>!
           </h1>
-          <p className="mt-2 max-w-md text-sm leading-relaxed text-white/80">
+          <p className="mt-2 max-w-md text-sm leading-relaxed text-white/80 sm:pl-4">
             You&apos;re on your way to achieving greatness. Continue learning and unlock new opportunities.
           </p>
         </div>
