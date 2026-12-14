@@ -16,15 +16,17 @@ const SIDEBAR_KEY = 'skillnation-sidebar-collapsed';
  * Learner shell for every screen size, like the sample (15 December 2026).
  *
  * One fixed left sidebar serves computer, pad and phone. On a wide screen it is open at 260px
- * with the full labels. A button in the sidebar folds it to the 64px icon rail; the same button
- * then opens it again. Below the wide breakpoint the sidebar starts as that icon rail, and the
+ * with the full labels; a button in it folds it to the 64px icon rail, and the same button
+ * opens it again. Below the wide breakpoint the sidebar is that icon rail by default, and the
  * menu button in the top bar opens it as a drawer over a dark backdrop. The folded choice is
- * kept in this browser and applied before first paint on the next visit (see the layout).
- * No bottom bar exists at any size; the menu lives on the left.
+ * kept in this browser and applied before first paint on the next visit (see the layout), so
+ * a learner who folds the sidebar on a computer finds it folded next time. The first visit
+ * uses the default for the screen size.
  *
  * The content column follows the rail: 64px on a narrow screen, and 260px or 64px on a wide
- * screen according to the fold. On a very narrow screen the top bar sizes its content to the
- * space it has, so nothing overflows.
+ * screen according to the fold. On the narrowest phones the top bar shows only the logo mark
+ * beside the menu button, so the bell and the avatar always fit and the page never scrolls
+ * sideways. No bottom bar exists at any size; the menu lives on the left.
  */
 export function LearnerShell({
   actor,
@@ -92,8 +94,10 @@ export function LearnerShell({
       <aside
         aria-label="Learner"
         className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-surface-line/60 bg-surface-raised transition-[width] duration-200 ${
-          full ? 'w-[260px]' : 'w-16'
-        } ${drawerOpen ? 'shadow-2xl shadow-black/60' : ''} ${isCollapsed && !drawerOpen ? 'sn-sidebar-collapsed' : ''}`}
+          full ? 'max-lg:hidden w-[260px]' : 'w-16'
+        } ${drawerOpen ? 'max-lg:flex max-lg:shadow-2xl max-lg:shadow-black/60' : ''} ${
+          isCollapsed && !drawerOpen ? 'sn-sidebar-collapsed' : ''
+        }`}
       >
         <div
           className={`flex h-16 shrink-0 items-center border-b border-surface-line/60 ${
@@ -222,7 +226,7 @@ export function LearnerShell({
         </main>
       </div>
 
-      <style>{`.sn-sidebar-collapsed{width:4rem!important}@media (max-width:1023.5px){.sn-content-collapsed{padding-left:4rem!important}}`}</style>
+      <style>{`.sn-sidebar-collapsed{width:4rem!important}`}</style>
     </div>
   );
 }
