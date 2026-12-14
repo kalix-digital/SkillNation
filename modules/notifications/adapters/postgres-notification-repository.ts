@@ -183,16 +183,23 @@ export async function resolveRecipient(accountId: string): Promise<RecipientReso
   const result = await getPool().query<{
     email: string;
     suppressed_at: Date | null;
+    email_notifications: boolean | null;
   }>(
-    `select a.email::text as email, s.suppressed_at
+    `select a.email::text as email, s.suppressed_at, p.email_notifications
      from identity.accounts a
      left join notify.email_suppressions s on s.account_id = a.id
+     left join identity.account_preferences p on p.account_id = a.id
      where a.id = $1 and a.deleted_at is null`,
     [accountId],
   );
   const row = result.rows[0];
   if (!row) return { ok: false, reason: 'recipient account is missing or deleted' };
   if (row.suppressed_at) return { ok: false, reason: 'recipient address is suppressed after bounce/complaint' };
+  // P8-28: the learner's own switch is honoured for every email. A learner with no saved row keeps
+  // the default, which is on.
+  if (row.email_notifications === false) {
+    return { ok: false, reason: 'learner turned off email notifications' };
+  }
   return { ok: true, email: row.email };
 }
 

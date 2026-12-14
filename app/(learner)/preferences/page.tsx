@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { PreferencesForm } from '@/components/preferences/preferences-form';
+import { readPreferences } from '@/lib/account/preferences';
 import { getPageActor } from '@/lib/auth/page-actor';
+import { listCategories } from '@/modules/catalogue';
 
 export const metadata = { title: 'Account preferences' };
 
@@ -11,9 +13,9 @@ export const dynamic = 'force-dynamic';
  * `/preferences`, drawn to the Product Owner's mock of 14 December 2026.
  *
  * The rail names the three steps the mock shows, and each step opens the page it belongs to. The
- * card holds the preferences the platform stores: display name, language and bio (SN-API-009).
- * Learning goals, topic choices and notification switches are not stored yet, so they are not
- * drawn; a switch that saves nothing would be a false control.
+ * card holds the preferences the platform stores (P8-28): the profile fields (SN-API-009) and the
+ * learning goal, topic slugs and email switches on `identity.account_preferences`. The topic tiles
+ * are the live categories, so a choice always names a category that exists.
  */
 const STEPS = [
   { number: 1, title: 'Account Setup', body: 'Your account exists and your email is verified.', href: '/dashboard', done: true },
@@ -24,6 +26,13 @@ const STEPS = [
 export default async function PreferencesPage() {
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/preferences');
+
+  // The topics are the live categories; the stored slugs that no longer match are dropped by the
+  // form, because a removed category has no tile to show and no page to open.
+  const categories = await listCategories().catch(() => []);
+  const preferences = await readPreferences(actor.id);
+  const liveSlugs = new Set(categories.map((category) => category.slug));
+  const topics = categories.map((category) => ({ slug: category.slug, name: category.name }));
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
@@ -87,8 +96,8 @@ export default async function PreferencesPage() {
             Select Account Preferences
           </h1>
           <p className="mt-1 text-sm text-ink-secondary">
-            Keep your name, language and profile text up to date. They appear on your profile and on
-            pages you take part in.
+            Keep your details and choices up to date. They shape the courses we suggest and the email
+            you receive.
           </p>
 
           <div className="mt-6">
@@ -96,6 +105,11 @@ export default async function PreferencesPage() {
               initialDisplayName={actor.displayName}
               initialBio={actor.bio ?? ''}
               initialLocale={actor.locale}
+              initialPreferences={{
+                ...preferences,
+                topicSlugs: preferences.topicSlugs.filter((slug) => liveSlugs.has(slug)),
+              }}
+              topics={topics}
             />
           </div>
         </section>

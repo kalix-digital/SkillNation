@@ -5635,3 +5635,13 @@ switch that saves nothing would be a false control. They belong with the notific
 390 px; screenshots viewed at both widths. `/preferences` redirects to sign-in as designed, and its layout was viewed through a temporary preview route that was removed before the commit, because the local environment has no auth
 provider. **Not verified:** no reset email was sent, no password was changed, the suspended page was not reached through a real refusal, and the preferences were not saved against a real account.
 - Pushed to `main` as `a64b59a` and deployed. The live pages were read after the deploy: `/forgot-password`, `/reset-password` and `/account-suspended` answer `200`, and the live `/preferences` rendered for the signed-in test session with the real display name. All four were viewed in a browser at 1440 px and 390 px with one `main`, one `h1`, no horizontal overflow and no broken image. No reset email was sent, no password was changed, no preferences were saved, and the suspended page was not reached through a real refused sign-in.
+
+### 2026-12-14 — P8-28: the account preferences store
+
+The preferences screen had nothing to save beyond the profile fields, so the goal, topic and notification parts of the Product Owner's mock were left out. This step gives them a home.
+
+`identity.account_preferences` holds one row per account: a learning goal from a fixed set, up to twelve category slugs, an email switch and a promotions switch. RLS is on and forced, the three policies are self-read, self-insert and self-update, and the only grant is to `authenticated`. The migration was applied to the hosted project through the Management API and read back: 65 migrations with `20261214100000` latest, the seven columns and the three policies present.
+
+`GET /api/v1/me` now returns the preferences and `PATCH /api/v1/me` writes them beside the profile fields, validating the goal, the array size and that every slug is a live category. The email worker reads `email_notifications` before a send, so turning email off has an effect; the promotions flag is stored and read back, and will gate promotional email when such a template exists. The push switch is not drawn: there is no device registration and no push worker.
+
+`npm run typecheck` 0, `npm run lint` 0 errors (the same 7 warnings), `npm run build` 0. **Not verified locally:** the local environment has no auth provider, so no save was made and no email was refused before the deploy.
