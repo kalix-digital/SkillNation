@@ -5598,3 +5598,4 @@ across the gradient. Next's image cache kept serving the first result until `.ne
 `npm run typecheck` 0, `npm run lint` 0 errors (the same 7 warnings), `npm run build` 0. `/faq` and `/help` were rendered locally: one `main`, one `h1`, no
 horizontal overflow, no broken image, no console error, screenshots viewed at 1440 px and 390 px. **Not verified:** the search was not typed into and no answer
 was opened in a browser; nothing was submitted.
+- Pushed to `main` as `0a300f2` and deployed. The live pages were read after the deploy: `/faq` and `/help` answer `200` with the new markup. Both live pages were then viewed in a browser at 1440 px and 390 px: one `main`, no horizontal overflow, no broken image, and the layout of the rebuild. On the first mobile load the figure had not been optimised yet, so it appeared after a reload. The search was not typed into and no answer was opened.
