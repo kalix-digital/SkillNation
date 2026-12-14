@@ -113,6 +113,7 @@ export function LessonPlayer({
   entitled,
   resumeAt,
   onLocalProgress,
+  onCompleteReady,
 }: {
   courseId: string;
   lesson: LessonPayload['lesson'];
@@ -122,6 +123,7 @@ export function LessonPlayer({
   entitled: boolean;
   resumeAt: number;
   onLocalProgress?: (percent: number | null) => void;
+  onCompleteReady?: (complete: () => void) => void;
 }) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<YtPlayer | null>(null);
@@ -197,6 +199,10 @@ export function LessonPlayer({
       completionSent.current = false;
     }
   }, [courseId, entitled, lesson.id, onLocalProgress]);
+
+  useEffect(() => {
+    onCompleteReady?.(() => void markComplete());
+  }, [markComplete, onCompleteReady]);
 
   const togglePlay = useCallback(async () => {
     if (playerRef.current) {
@@ -286,7 +292,7 @@ export function LessonPlayer({
   return (
     <div>
       <div className="overflow-hidden rounded-card border border-surface-line bg-black shadow-lg shadow-black/40">
-        <div className="aspect-video w-full">
+        <div className="relative aspect-video w-full">
           {lesson.media?.provider === 'youtube' ? (
             <div ref={mountRef} className="h-full w-full" />
           ) : lesson.media ? (
@@ -305,6 +311,20 @@ export function LessonPlayer({
             <div className="flex h-full items-center justify-center p-6 text-center text-sm text-ink-secondary">
               This lesson has no video. Read the lesson overview below.
             </div>
+          )}
+          {lesson.media && !playing && (
+            <button
+              type="button"
+              onClick={() => void togglePlay()}
+              aria-label={`Play video: ${lesson.title}`}
+              className="absolute inset-0 flex items-center justify-center bg-black/25 transition-colors hover:bg-black/35"
+            >
+              <span aria-hidden="true" className="flex h-16 w-16 items-center justify-center rounded-full bg-black/80 text-white shadow-2xl ring-1 ring-white/25 sm:h-20 sm:w-20">
+                <svg viewBox="0 0 24 24" className="h-8 w-8 translate-x-0.5" fill="currentColor">
+                  <path d="M8 5.5v13l11-6.5-11-6.5Z" />
+                </svg>
+              </span>
+            </button>
           )}
         </div>
 

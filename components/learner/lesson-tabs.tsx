@@ -49,7 +49,7 @@ export function LessonTabs({
           onClick={() => setTab('overview')}
           className={tabClass(tab === 'overview')}
         >
-          Lesson Overview
+          <span aria-hidden="true" className="mr-1.5">🗂</span>Lesson Overview
         </button>
         {hasResources && (
           <button
@@ -61,7 +61,7 @@ export function LessonTabs({
             onClick={() => setTab('resources')}
             className={tabClass(tab === 'resources')}
           >
-            Resources ({resources.length})
+            <span aria-hidden="true" className="mr-1.5">📁</span>Resources ({resources.length})
           </button>
         )}
       </div>
@@ -73,7 +73,8 @@ export function LessonTabs({
           aria-labelledby="tab-overview"
           className="rounded-b-card border border-t-0 border-surface-line bg-surface-raised/60 p-5"
         >
-          <h2 className="text-lg font-bold tracking-tight">{title}</h2>
+          <h2 className="text-lg font-bold tracking-tight">About This Lesson</h2>
+          <p className="sr-only">{title}</p>
           {body ? (
             <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink-secondary">{body}</p>
           ) : (
@@ -96,8 +97,17 @@ export function LessonTabs({
                 </svg>
               </span>
               <div className="min-w-0">
-                <p className="text-sm font-bold text-[#FBBF24]">Key Takeaway:</p>
-                <p className="mt-1 text-sm leading-relaxed text-white/85">{keyTakeaway}</p>
+                <p className="text-sm font-bold text-[#FBBF24]">Key Takeaways:</p>
+                <ul className="mt-2 space-y-1.5">
+                  {keyTakeaway.split('\n').filter(Boolean).map((line) => (
+                    <li key={line} className="flex gap-2 text-sm leading-relaxed text-white/85">
+                      <svg viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 shrink-0 text-[#34D399]" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="m5 12.5 4.5 4.5L19 7" />
+                      </svg>
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           )}

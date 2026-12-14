@@ -22,6 +22,8 @@ export type LearnChapter = {
 
 export type LearnCourse = {
   title: string;
+  subtitle: string | null;
+  level: string | null;
   slug: string;
   image: { src: string; remote: boolean };
   instructorName: string | null;
@@ -51,7 +53,12 @@ const CHAPTER_OPEN_KEY = 'skillnation-learn-open-chapters';
  * the collapsible course content on the right.
  *
  * The sample's rating stars, share icons, Discussion and Notes tabs are not drawn: there is
- * no rating, share or discussion store, so each would be a control that saves nothing.
+ * no rating, share or discussion store, so each would be a control that saves nothing. The
+ * lesson details sample (16 December 2026) adds the lesson number to the breadcrumb, the
+ * course subtitle in the banner, the `Lesson N:` header with length and level over the
+ * player, and the green Mark as Complete card over the curriculum; those are drawn here
+ * with the same real figures, and its Key Takeaways box stays off the page because the
+ * sample's takeaway text is sample copy, not stored lesson data.
  * Chapter open state is kept in this browser only, so the panel the learner left open is
  * open again next visit; the chapter holding the current lesson is always open.
  */
@@ -116,6 +123,19 @@ export function LessonLayout({
     return count;
   };
 
+  const lessonNumber = useMemo(() => {
+    let count = 0;
+    for (const chapter of course.chapters) {
+      for (const item of chapter.lessons) {
+        count += 1;
+        if (item.id === currentLessonId) return count;
+      }
+    }
+    return null;
+  }, [course.chapters, currentLessonId]);
+
+  const completeRef = useMemo(() => ({ current: null as null | (() => void) }), []);
+
   const badge =
     course.status === 'completed'
       ? { text: 'Completed', className: 'bg-[#34D399] text-[#06281C]' }
@@ -136,6 +156,14 @@ export function LessonLayout({
         <Link href={`/courses/${course.slug}`} className="max-w-[60vw] truncate font-semibold text-ink-primary hover:underline">
           {course.title}
         </Link>
+        {lessonNumber !== null && (
+          <>
+            <span aria-hidden="true" className="text-ink-muted">›</span>
+            <span aria-current="page" className="font-semibold text-ink-primary">
+              Lesson {lessonNumber}
+            </span>
+          </>
+        )}
       </nav>
 
       <section
@@ -159,6 +187,9 @@ export function LessonLayout({
               {badge.text}
             </span>
             <h1 className="mt-2 text-xl font-extrabold tracking-tight sm:text-2xl">{course.title}</h1>
+            {course.subtitle && (
+              <p className="mt-1 max-w-xl text-sm leading-relaxed text-ink-secondary">{course.subtitle}</p>
+            )}
             {course.instructorName && (
               <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-sm text-ink-secondary">
                 <span
@@ -216,6 +247,29 @@ export function LessonLayout({
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+            <h2 className="min-w-0 text-xl font-extrabold tracking-tight sm:text-2xl">
+              {lessonNumber !== null ? `Lesson ${lessonNumber}: ` : ''}
+              {lesson.title}
+            </h2>
+            <p className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-secondary">
+              {lesson.durationSeconds !== null && (
+                <span className="inline-flex items-center gap-1.5">
+                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+                    <circle cx="12" cy="12" r="8" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4.5l3 1.8" />
+                  </svg>
+                  {formatDuration(Math.max(1, Math.round(lesson.durationSeconds / 60)))}
+                </span>
+              )}
+              {course.level && (
+                <span className="inline-flex items-center gap-1.5">
+                  <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#34D399]" />
+                  {course.level.charAt(0).toUpperCase() + course.level.slice(1)}
+                </span>
+              )}
+            </p>
+          </div>
           <div id="lesson-player">
             <LessonPlayer
               courseId={courseId}
@@ -225,6 +279,9 @@ export function LessonLayout({
               entitled={entitled}
               resumeAt={resumeAt}
               onLocalProgress={setLocalPercent}
+              onCompleteReady={(fn) => {
+                completeRef.current = fn;
+              }}
             />
           </div>
 
@@ -267,9 +324,31 @@ export function LessonLayout({
         </div>
 
         <aside aria-label="Course content" className="min-w-0 xl:sticky xl:top-24 xl:self-start">
+          {entitled && (
+            <div className="mb-4 rounded-card border border-surface-line bg-surface-raised p-5">
+              <button
+                type="button"
+                onClick={() => completeRef.current?.()}
+                disabled={initialCompleted}
+                className={`inline-flex w-full items-center justify-center gap-2 rounded-full border-2 px-4 py-2.5 text-sm font-bold transition-colors ${
+                  initialCompleted
+                    ? 'border-[#34D399]/50 text-[#34D399]'
+                    : 'border-[#34D399] text-[#34D399] hover:bg-[#34D399]/10'
+                } disabled:cursor-default`}
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="m5 12.5 4.5 4.5L19 7" />
+                </svg>
+                {initialCompleted ? 'Lesson Completed' : 'Mark as Complete'}
+              </button>
+              <p className="mt-2.5 text-center text-[11px] leading-relaxed text-ink-muted">
+                Finishing the video also marks this lesson complete.
+              </p>
+            </div>
+          )}
           <div className="rounded-card border border-surface-line bg-surface-raised p-5">
             <div className="flex items-center justify-between gap-3">
-              <p className="text-sm font-bold">Course Content</p>
+              <p className="text-sm font-bold">📚 Course Curriculum</p>
               <p className="text-xs text-ink-muted">
                 {course.totalLessons} {course.totalLessons === 1 ? 'Lesson' : 'Lessons'}
               </p>

@@ -112,6 +112,8 @@ export default async function LessonPage({
   const courseData: LearnCourse = enrolment
     ? {
         title: enrolment.title,
+        subtitle: null,
+        level: null,
         slug: enrolment.slug,
         image: courseImage({
           thumbnailUrl: null,
@@ -136,6 +138,8 @@ export default async function LessonPage({
       }
     : {
         title: payload.lesson.title,
+        subtitle: null,
+        level: null,
         slug: '',
         image: courseImage({
           thumbnailUrl: null,
@@ -158,6 +162,8 @@ export default async function LessonPage({
     if (publicCourse) {
       bannerCourse = {
         ...courseData,
+        subtitle: publicCourse.subtitle,
+        level: publicCourse.level,
         image: courseImage(publicCourse),
         instructorName: publicCourse.instructor?.displayName ?? null,
       };
