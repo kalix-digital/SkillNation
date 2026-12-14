@@ -20,6 +20,8 @@ type EnrolmentRow = {
   slug: string;
   title: string;
   thumbnail_path: string | null;
+  category_slug: string;
+  category_name: string;
   status: EnrolmentStatus;
   source: EnrolmentSource;
   enrolled_at: Date;
@@ -31,6 +33,7 @@ type EnrolmentRow = {
   next_lesson_id: string | null;
   next_lesson_title: string | null;
   duration_seconds: number | null;
+  learned_seconds: number | null;
   sort_key: Date;
 };
 
@@ -50,6 +53,7 @@ function toSummary(row: EnrolmentRow): EnrolmentSummary {
     slug: row.slug,
     title: row.title,
     thumbnailUrl: null, // object storage signing arrives with uploads in R2
+    category: { slug: row.category_slug, name: row.category_name },
     status: row.status,
     source: row.source,
     enrolledAt: row.enrolled_at.toISOString(),
@@ -58,6 +62,7 @@ function toSummary(row: EnrolmentRow): EnrolmentSummary {
     progress: toProgress(row),
     durationMinutes:
       row.duration_seconds === null ? null : Math.max(1, Math.round(row.duration_seconds / 60)),
+    learnedSeconds: row.learned_seconds ?? 0,
     nextLesson:
       row.next_lesson_id && row.next_lesson_title
         ? { id: row.next_lesson_id, title: row.next_lesson_title }
@@ -188,14 +193,18 @@ export const postgresEnrolmentRepository: EnrolmentRepository = {
         params.push(limit + 1);
 
         const result = await client.query<EnrolmentRow>(
-          `select e.course_id, c.slug, c.title, c.thumbnail_path, e.status::text, e.source::text,
+          `select e.course_id, c.slug, c.title, c.thumbnail_path,
+                  cat.slug as category_slug, cat.name as category_name,
+                  e.status::text, e.source::text,
                   e.enrolled_at, e.last_activity_at, e.completed_at,
                   cp.completed_lessons, cp.total_lessons, cp.percent,
                   nl.id as next_lesson_id, nl.title as next_lesson_title,
                   dl.seconds::int as duration_seconds,
+                  lv.seconds::int as learned_seconds,
                   coalesce(e.last_activity_at, e.enrolled_at) as sort_key
            from enrolment.enrolments e
            join catalogue.courses c on c.id = e.course_id
+           join catalogue.categories cat on cat.id = c.category_id
            left join enrolment.course_progress cp
              on cp.account_id = e.account_id and cp.course_id = e.course_id
            left join lateral (
@@ -216,6 +225,15 @@ export const postgresEnrolmentRepository: EnrolmentRepository = {
              join catalogue.lessons l on l.chapter_id = ch.id
              where ch.course_id = e.course_id and l.is_published
            ) dl on true
+           left join lateral (
+             select sum(case when lp.completed_at is not null then coalesce(l.duration_seconds, 0)
+                             else coalesce(lp.position_seconds, 0) end) as seconds
+             from catalogue.chapters ch
+             join catalogue.lessons l on l.chapter_id = ch.id
+             left join enrolment.lesson_progress lp
+               on lp.account_id = e.account_id and lp.lesson_id = l.id
+             where ch.course_id = e.course_id and l.is_published and lp.lesson_id is not null
+           ) lv on true
            where ${where.join(' and ')}
            order by sort_key desc, e.course_id desc
            limit $${params.length}`,

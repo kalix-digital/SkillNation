@@ -17,3 +17,11 @@ export function formatDuration(totalMinutes: number): string {
   if (hours === 0) return `${minutes}m`;
   return minutes === 0 ? `${hours}h` : `${hours}h ${minutes}m`;
 }
+
+/** Seconds learned, drawn the mock's way: `24h 30m`, or `45m` under an hour (P8-32). */
+export function formatLearningTime(totalSeconds: number): string {
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  if (hours === 0) return `${minutes}m`;
+  return minutes === 0 ? `${hours}h` : `${hours}h ${minutes}m`;
+}

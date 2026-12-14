@@ -2,12 +2,13 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 /**
- * Welcome hero (Product Owner's learner dashboard mock, 14 December 2026). It greets the learner,
+ * Dashboard hero (Product Owner's learner dashboard mock, 14 December 2026, redrawn to the sample of 15 December 2026). It greets the learner,
  * names the course that Continue Learning opens, and carries the photo. When nothing is in progress
  * the same card invites a first enrolment, so the hero never sits empty.
  */
 export function DashboardHero({
   displayName,
+  firstName,
   courseTitle,
   href,
   percent,
@@ -15,6 +16,7 @@ export function DashboardHero({
   totalLessons,
 }: {
   displayName: string;
+  firstName: string;
   courseTitle: string | null;
   href: string;
   percent: number;
@@ -25,11 +27,11 @@ export function DashboardHero({
     <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-[linear-gradient(115deg,#3B0764_0%,#5B21B6_45%,#7C3AED_100%)]">
       <div className="relative z-10 max-w-xl p-6 sm:p-8">
         <p className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-          Welcome back, <span className="text-[#FBBF24]">{displayName || 'learner'}</span>! 👋
+          Welcome back, <span className="text-violet-accent">{firstName || displayName || 'learner'}</span>!
         </p>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-white/80">
           {courseTitle
-            ? 'Keep learning, keep growing. Pick up where you left off and finish the course you started.'
+            ? 'Keep learning, keep growing. Your future is brighter with SkillNation.'
             : 'Your future is brighter with SkillNation. Start a free course today and track every lesson.'}
         </p>
         {courseTitle && (
@@ -58,6 +60,9 @@ export function DashboardHero({
             {completedLessons} of {totalLessons} lessons done · {percent}% complete
           </p>
         )}
+        <p aria-hidden="true" className="pointer-events-none absolute -bottom-2 left-6 hidden select-none font-hand text-2xl text-white/70 lg:block">
+          You&apos;re doing great!
+        </p>
       </div>
 
       <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[46%] sm:block">

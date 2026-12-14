@@ -1,35 +1,30 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ResendVerification } from '@/components/auth/resend-verification';
-import { CourseCard } from '@/components/catalogue/course-card';
 import { DashboardHero } from '@/components/learner/dashboard-hero';
 import { ProgressDonut } from '@/components/learning/progress-donut';
 import { ProgressRing } from '@/components/learning/progress-ring';
-import { NotificationList } from '@/components/notifications/list';
 import { getPageActor } from '@/lib/auth/page-actor';
-import { formatDuration } from '@/lib/money';
-import { listCourses } from '@/modules/catalogue';
+import { courseImage } from '@/lib/catalogue/course-image';
+import { formatDuration, formatLearningTime } from '@/lib/money';
 import { listMyEnrolments, type EnrolmentSummary } from '@/modules/enrolment';
 
 export const metadata = { title: 'Dashboard' };
 
 /**
- * Learner dashboard (SN-UIS-001 s5.1, SN-FS-SM-F01), drawn to the Product Owner's mock of 14
- * December 2026. Every figure is a server projection of the enrolments: counters, rings, donut and
- * activity all come from the same read, so they cannot disagree.
+ * Learner dashboard (SN-UIS-001 s5.1, SN-FS-SM-F01), drawn to the sample the Product Owner uploaded
+ * on 15 December 2026. Every figure is a server projection of the enrolments: counters, rings,
+ * donut and activity all come from the same read, so they cannot disagree.
  *
- * The mock also shows certificates, bookmarks, quiz results and a premium upsell. The platform has
- * no certificate issuer, no bookmark store, no quizzes and no premium plan, so those cards are not
- * drawn: they would be controls that save nothing. They return when their features do.
+ * The sample's second counter is "Certificates Earned". The platform has no certificate issuer
+ * (P12-3 is DEFERRED-R4), so that card would count nothing that exists; the card shows the learner's
+ * total learning time instead, from the saved lesson positions. "My Bookmarks" is drawn as an
+ * empty panel, because there is no bookmark store for it to list; it fills when that feature is
+ * built. The recommended courses and the notifications list that P8-29 added below are not in this
+ * sample, so they leave the page; notices still reach the learner through the bell and its panel.
  */
 export const dynamic = 'force-dynamic';
-
-function read<T>(label: string, run: () => Promise<T>): Promise<T> {
-  return run().catch((error: unknown) => {
-    console.error(`[dashboard] ${label} read failed:`, error instanceof Error ? error.message : 'unknown error');
-    throw error;
-  });
-}
 
 function heroHref(enrolment: EnrolmentSummary): string {
   return enrolment.nextLesson
@@ -41,14 +36,6 @@ function actionLabel(enrolment: EnrolmentSummary): string {
   if (enrolment.status === 'completed') return 'Review Course';
   return enrolment.progress.percent === 0 ? 'Start Course' : 'Continue Learning';
 }
-
-/** The mock's card colours, used in turn so neighbouring cards do not look the same. */
-const CARD_TONES = [
-  'bg-[linear-gradient(150deg,#7C3AED_0%,#4C1D95_100%)]',
-  'bg-[linear-gradient(150deg,#0EA5E9_0%,#075985_100%)]',
-  'bg-[linear-gradient(150deg,#F59E0B_0%,#B45309_100%)]',
-  'bg-[linear-gradient(150deg,#EC4899_0%,#9D174D_100%)]',
-];
 
 function ago(iso: string | null): string {
   if (!iso) return '';
@@ -76,7 +63,7 @@ function StatCard({
 }) {
   return (
     <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-surface-raised/80 p-4">
-      <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white ${tone}`}>
+      <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white ${tone}`}>
         {icon}
       </span>
       <span className="min-w-0">
@@ -91,16 +78,11 @@ export default async function DashboardPage() {
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/dashboard');
 
-  const [{ result }, recent] = await Promise.all([
-    read('enrolments', () => listMyEnrolments(actor.id, { limit: '50' })),
-    read('recommendations', () => listCourses({ price: 'free', limit: '4', sort: 'newest' })),
-  ]);
+  const { result } = await listMyEnrolments(actor.id, { limit: '50' });
 
   const enrolments = result.items.filter((item) => item.status !== 'cancelled');
   const inProgress = enrolments.filter((item) => item.status === 'active');
   const current = inProgress[0] ?? enrolments[0] ?? null;
-  const enrolledIds = new Set(enrolments.map((item) => item.courseId));
-  const recommendations = recent.result.items.filter((course) => !enrolledIds.has(course.id));
 
   const lessonsDone = enrolments.reduce((sum, item) => sum + item.progress.completedLessons, 0);
   const lessonsTotal = enrolments.reduce((sum, item) => sum + item.progress.totalLessons, 0);
@@ -108,12 +90,12 @@ export default async function DashboardPage() {
   const completedCourses = enrolments.filter((item) => item.status === 'completed').length;
   const notStarted = enrolments.filter((item) => item.progress.percent === 0 && item.status === 'active').length;
   const started = inProgress.length - notStarted;
+  const learnedSeconds = enrolments.reduce((sum, item) => sum + item.learnedSeconds, 0);
   const activity = enrolments
     .slice()
-    .sort((a, b) =>
-      (b.lastActivityAt ?? b.enrolledAt).localeCompare(a.lastActivityAt ?? a.enrolledAt),
-    )
-    .slice(0, 4);
+    .sort((a, b) => (b.lastActivityAt ?? b.enrolledAt).localeCompare(a.lastActivityAt ?? a.enrolledAt))
+    .slice(0, 3);
+  const firstName = (actor.displayName || '').trim().split(/\s+/).filter(Boolean)[0] ?? '';
 
   return (
     <div className="mx-auto max-w-[1180px] px-4 py-6 sm:px-6 sm:py-8">
@@ -133,6 +115,7 @@ export default async function DashboardPage() {
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_264px]">
         <DashboardHero
           displayName={actor.displayName}
+          firstName={firstName}
           courseTitle={current?.title ?? null}
           href={current ? heroHref(current) : '/courses?price=free'}
           percent={current?.progress.percent ?? 0}
@@ -152,23 +135,23 @@ export default async function DashboardPage() {
             }
           />
           <StatCard
-            label="Lessons Completed"
-            value={String(lessonsDone)}
-            tone="bg-[linear-gradient(140deg,#34D399_0%,#0E9F5B_100%)]"
+            label="Total Learning Time"
+            value={formatLearningTime(learnedSeconds)}
+            tone="bg-[linear-gradient(140deg,#FB923C_0%,#EA580C_100%)]"
             icon={
-              <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
-                <path strokeLinecap="round" strokeLinejoin="round" d="m5 12.5 4.5 4.5L19 7" />
+              <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <circle cx="12" cy="12" r="8" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4.5l3 1.8" />
               </svg>
             }
           />
           <StatCard
             label="Courses Completed"
             value={String(completedCourses)}
-            tone="bg-[linear-gradient(140deg,#FB923C_0%,#EA580C_100%)]"
+            tone="bg-[linear-gradient(140deg,#34D399_0%,#0E9F5B_100%)]"
             icon={
-              <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
-                <circle cx="12" cy="12" r="8" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4.5l3 1.8" />
+              <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
+                <path strokeLinecap="round" strokeLinejoin="round" d="m5 12.5 4.5 4.5L19 7" />
               </svg>
             }
           />
@@ -201,7 +184,7 @@ export default async function DashboardPage() {
           </div>
         ) : (
           <ul className="mt-5 grid gap-4 min-[520px]:grid-cols-2 xl:grid-cols-4">
-            {enrolments.map((enrolment, index) => {
+            {enrolments.slice(0, 4).map((enrolment) => {
               const tone = enrolment.status === 'completed' ? 'complete' : enrolment.progress.percent > 0 ? 'active' : 'idle';
               const badge =
                 enrolment.status === 'completed'
@@ -209,15 +192,21 @@ export default async function DashboardPage() {
                   : enrolment.progress.percent > 0
                     ? { text: 'In Progress', className: 'bg-[#38C6F4] text-[#04222E]' }
                     : { text: 'Not Started', className: 'bg-[#4B5563] text-white' };
+              const { src, remote } = courseImage(enrolment);
               return (
                 <li
                   key={enrolment.courseId}
                   className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-surface-raised/80"
                 >
-                  <div className={`relative flex h-36 items-center justify-center ${CARD_TONES[index % CARD_TONES.length]}`}>
-                    <span aria-hidden="true" className="text-5xl font-black text-white/25">
-                      {enrolment.title.slice(0, 2).toUpperCase()}
-                    </span>
+                  <div className="relative h-36 overflow-hidden">
+                    <Image
+                      src={src}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1280px) 22rem, (min-width: 520px) 45vw, 92vw"
+                      className="object-cover"
+                      unoptimized={remote}
+                    />
                     <span className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold ${badge.className}`}>
                       {badge.text}
                     </span>
@@ -243,7 +232,7 @@ export default async function DashboardPage() {
                         <span className="inline-flex items-center gap-1">
                           <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
                             <circle cx="12" cy="12" r="8" />
-                            <path strokeLinecap="round" d="M12 8v4.5l3 1.8" />
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4.5l3 1.8" />
                           </svg>
                           {formatDuration(enrolment.durationMinutes)}
                         </span>
@@ -251,7 +240,7 @@ export default async function DashboardPage() {
                     </p>
                     <Link
                       href={heroHref(enrolment)}
-                      className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[linear-gradient(120deg,#8B5CF6_0%,#6D28D9_100%)] px-4 py-2.5 text-xs font-bold text-white transition-opacity hover:opacity-90"
+                      className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(120deg,#8B5CF6_0%,#6D28D9_100%)] px-4 py-2.5 text-xs font-bold text-white transition-opacity hover:opacity-90"
                     >
                       {actionLabel(enrolment)}
                       <span aria-hidden="true">→</span>
@@ -264,45 +253,82 @@ export default async function DashboardPage() {
         )}
       </section>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="mt-6 grid gap-4 lg:grid-cols-3">
         <section className="rounded-2xl border border-white/10 bg-surface-raised/80 p-5">
           <h2 className="text-base font-bold">My Learning Progress</h2>
           {enrolments.length === 0 ? (
             <p className="mt-4 text-sm text-ink-secondary">Your progress appears here after your first enrolment.</p>
           ) : (
-            <div className="mt-4 flex flex-wrap items-center gap-6">
-              <ProgressDonut
-                completed={completedCourses}
-                inProgress={started}
-                notStarted={notStarted}
-                percent={overallPercent}
-              />
-              <ul className="min-w-[140px] flex-1 space-y-2 text-xs">
+            <>
+              <p className="mt-1 text-[11px] text-ink-muted">Overall Progress</p>
+              <div className="mt-3 flex items-start gap-5">
+                <div className="min-w-0 flex-1">
+                  <p className="text-4xl font-extrabold tracking-tight">
+                    {overallPercent}
+                    <span className="text-xl text-ink-secondary">%</span>
+                  </p>
+                  <div
+                    className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-surface-line"
+                    role="progressbar"
+                    aria-valuenow={overallPercent}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label="Lessons completed"
+                  >
+                    <div
+                      className="h-full rounded-full bg-[linear-gradient(90deg,#A855F7_0%,#6D28D9_100%)]"
+                      style={{ width: `${overallPercent}%` }}
+                    />
+                  </div>
+                  <p className="mt-3 text-[11px] text-ink-muted">
+                    {lessonsDone} of {lessonsTotal} lessons across {enrolments.length}{' '}
+                    {enrolments.length === 1 ? 'course' : 'courses'}.
+                  </p>
+                </div>
+                <ProgressDonut
+                  completed={completedCourses}
+                  inProgress={started}
+                  notStarted={notStarted}
+                  percent={overallPercent}
+                  size={104}
+                  showPercent={false}
+                />
+              </div>
+              <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px]">
                 {[
                   { label: 'Completed', value: completedCourses, color: '#34D399' },
                   { label: 'In Progress', value: started, color: '#38C6F4' },
                   { label: 'Not Started', value: notStarted, color: '#6B7280' },
                 ].map((item) => (
-                  <li key={item.label} className="flex items-center gap-2">
+                  <li key={item.label} className="flex items-center gap-1.5">
                     <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: item.color }} />
                     <span className="text-ink-secondary">{item.label}</span>
-                    <span className="ml-auto font-semibold text-ink-primary">{item.value}</span>
+                    <span className="font-semibold text-ink-primary">{item.value}</span>
                   </li>
                 ))}
               </ul>
-            </div>
-          )}
-          {enrolments.length > 0 && (
-            <>
-              <div className="mt-5 h-2 w-full overflow-hidden rounded-full bg-surface-line" role="progressbar" aria-valuenow={overallPercent} aria-valuemin={0} aria-valuemax={100} aria-label="Lessons completed">
-                <div className="h-full rounded-full bg-[linear-gradient(90deg,#A855F7_0%,#38BDF8_100%)]" style={{ width: `${overallPercent}%` }} />
-              </div>
-              <p className="mt-2 text-[11px] text-ink-muted">
-                {lessonsDone} of {lessonsTotal} lessons across {enrolments.length}{' '}
-                {enrolments.length === 1 ? 'course' : 'courses'}.
-              </p>
             </>
           )}
+        </section>
+
+        <section className="rounded-2xl border border-white/10 bg-surface-raised/80 p-5">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-base font-bold">My Bookmarks</h2>
+            <Link href="/my-bookmarks" className="text-[11px] text-ink-secondary hover:text-ink-primary">
+              View All →
+            </Link>
+          </div>
+          <div className="mt-6 flex flex-col items-center gap-2 text-center">
+            <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full bg-white/5 text-ink-muted">
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6.5 4h11a1 1 0 0 1 1 1v15l-6.5-4-6.5 4V5a1 1 0 0 1 1-1Z" />
+              </svg>
+            </span>
+            <p className="text-sm font-semibold">No bookmarks yet</p>
+            <p className="max-w-[240px] text-xs leading-relaxed text-ink-secondary">
+              Courses you save will appear here, so you can find them again quickly.
+            </p>
+          </div>
         </section>
 
         <section className="rounded-2xl border border-white/10 bg-surface-raised/80 p-5">
@@ -325,7 +351,8 @@ export default async function DashboardPage() {
                     : enrolment.progress.percent > 0
                       ? 'You last studied'
                       : 'You enrolled in';
-                const color = enrolment.status === 'completed' ? '#34D399' : enrolment.progress.percent > 0 ? '#38C6F4' : '#A78BFA';
+                const color =
+                  enrolment.status === 'completed' ? '#34D399' : enrolment.progress.percent > 0 ? '#38C6F4' : '#A78BFA';
                 return (
                   <li key={enrolment.courseId} className="flex gap-3">
                     <span aria-hidden="true" className="mt-1.5 flex flex-col items-center">
@@ -351,18 +378,35 @@ export default async function DashboardPage() {
         </section>
       </div>
 
-      {recommendations.length > 0 && (
-        <section className="mt-8">
-          <h2 className="text-2xl font-extrabold tracking-tight">Recommended free courses</h2>
-          <div className="mt-5 grid gap-4 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {recommendations.map((course) => (
-              <CourseCard key={course.id} course={course} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      <NotificationList />
+      <section className="relative mt-8 overflow-hidden rounded-3xl border border-violet-accent/30 bg-[linear-gradient(115deg,#5B21B6_0%,#2A1A5E_55%,#0D0F1D_100%)] p-6 sm:p-8" aria-label="SkillNation Premium">
+        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[42%] sm:block">
+          <Image
+            src="/images/join-books.png"
+            alt=""
+            fill
+            sizes="40vw"
+            className="object-contain object-right opacity-90 [mask-image:linear-gradient(to_right,transparent_0%,black_35%)]"
+          />
+        </div>
+        <div className="relative max-w-xl">
+          <span aria-hidden="true" className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-violet-accent/25 text-[#FBBF24]">
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path strokeLinecap="round" strokeLinejoin="round" d="m3 8 4 2.5L12 4l5 6.5L21 8l-1.8 10.5H4.8L3 8Z" />
+            </svg>
+          </span>
+          <h2 className="mt-3 text-xl font-extrabold tracking-tight sm:text-2xl">Achieve More with SkillNation Premium</h2>
+          <p className="mt-2 max-w-md text-sm leading-relaxed text-white/75">
+            Get unlimited access to premium courses, no ads, and exclusive resources.
+          </p>
+          <Link
+            href="/courses"
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-[linear-gradient(120deg,#FFA53D_0%,#F05A0B_100%)] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-black/25 transition-transform duration-200 hover:-translate-y-0.5"
+          >
+            Upgrade to Premium
+            <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

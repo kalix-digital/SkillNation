@@ -8,15 +8,18 @@ export function ProgressDonut({
   inProgress,
   notStarted,
   percent,
+  size = 148,
+  showPercent = true,
 }: {
   completed: number;
   inProgress: number;
   notStarted: number;
   percent: number;
+  size?: number;
+  showPercent?: boolean;
 }) {
   const total = completed + inProgress + notStarted;
-  const size = 148;
-  const stroke = 16;
+  const stroke = size < 120 ? 11 : 16;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   const parts = [
@@ -53,10 +56,12 @@ export function ProgressDonut({
             return arc;
           })}
       </svg>
-      <span className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-3xl font-extrabold tracking-tight">{percent}%</span>
-        <span className="text-[11px] uppercase tracking-wide text-ink-muted">of lessons</span>
-      </span>
+      {showPercent && (
+        <span className="absolute inset-0 flex flex-col items-center justify-center">
+          <span className="text-3xl font-extrabold tracking-tight">{percent}%</span>
+          <span className="text-[11px] uppercase tracking-wide text-ink-muted">of lessons</span>
+        </span>
+      )}
     </div>
   );
 }
