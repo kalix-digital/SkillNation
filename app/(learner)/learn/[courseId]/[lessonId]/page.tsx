@@ -1,15 +1,27 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { ResendVerification } from '@/components/auth/resend-verification';
-import { LessonPlayer } from '@/components/learning/lesson-player';
+import { LessonLayout, type LearnCourse } from '@/components/learner/lesson-layout';
 import { getPageActor } from '@/lib/auth/page-actor';
+import { courseImage } from '@/lib/catalogue/course-image';
 import { consumeRateLimit, LESSON_RULE, limitBucket } from '@/lib/rate-limit';
+import { getCourseBySlug } from '@/modules/catalogue';
 import { getMyEnrolment } from '@/modules/enrolment';
 import { getLesson } from '@/modules/learning';
 
 export const metadata = { title: 'Lesson' };
 
-/** Player (SN-UIS-001 s5.2, SN-API-023). Lesson bodies are gated by the server, never the client. */
+/**
+ * Course learning page (SN-UIS-001 s5.2, SN-API-023), drawn to the Product Owner's sample
+ * `Course_learning_page.png` (16 December 2026). Lesson bodies are gated by the server, never
+ * the client: `getLesson` answers the same payload the page renders, and an unentitled learner
+ * sees only a free preview lesson. The banner, tabs, previous/next row and the collapsible
+ * course content follow the sample; the rating stars, share icons, Discussion and Notes tabs
+ * from the sample are not drawn, because there is no store behind them. The two-column split
+ * waits for xl: the learner sidebar is a 64 px rail up to lg and 260 px from lg, so splitting
+ * at lg in a 1024 px window would leave the player narrower than the same window one pixel
+ * below the breakpoint (RWD-08).
+ */
 export const dynamic = 'force-dynamic';
 
 export default async function LessonPage({
@@ -94,82 +106,74 @@ export default async function LessonPage({
   const enrolment = await getMyEnrolment(actor.id, courseId);
   const entitled = enrolment !== null;
 
+  // Banner and curriculum data. An enrolled learner reads them from the enrolment detail;
+  // a preview learner (no enrolment) gets the public course record, with no progress figures
+  // invented for them.
+  const courseData: LearnCourse = enrolment
+    ? {
+        title: enrolment.title,
+        slug: enrolment.slug,
+        image: courseImage({
+          thumbnailUrl: null,
+          category: { slug: 'practical-learning' },
+        }),
+        instructorName: null,
+        status: enrolment.status === 'completed' ? 'completed' : 'active',
+        percent: enrolment.progress.percent,
+        completedLessons: enrolment.progress.completedLessons,
+        totalLessons: enrolment.progress.totalLessons,
+        chapters: enrolment.chapters.map((chapter) => ({
+          id: chapter.id,
+          title: chapter.title,
+          position: chapter.position,
+          lessons: chapter.lessons.map((item) => ({
+            id: item.id,
+            title: item.title,
+            durationSeconds: item.durationSeconds,
+            completed: item.completed,
+          })),
+        })),
+      }
+    : {
+        title: payload.lesson.title,
+        slug: '',
+        image: courseImage({
+          thumbnailUrl: null,
+          category: { slug: 'practical-learning' },
+        }),
+        instructorName: null,
+        status: null,
+        percent: 0,
+        completedLessons: 0,
+        totalLessons: 0,
+        chapters: [],
+      };
+
+  // For an enrolled learner we also know the public slug, photo and teacher from the
+  // catalogue record. Fetch it by slug so the banner shows the real course photo and
+  // teacher name, as the sample draws them.
+  let bannerCourse = courseData;
+  if (enrolment) {
+    const publicCourse = await getCourseBySlug(enrolment.slug).catch(() => null);
+    if (publicCourse) {
+      bannerCourse = {
+        ...courseData,
+        image: courseImage(publicCourse),
+        instructorName: publicCourse.instructor?.displayName ?? null,
+      };
+    }
+  }
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-      {/*
-        The two-column split waits for xl: the learner sidebar is a 64 px rail up to lg and 260 px from lg,
-        so splitting at lg in a 1024 px window would leave the player 364 px wide — narrower than the same
-        window one pixel below the breakpoint (RWD-08).
-      */}
-      <div className="grid gap-8 xl:grid-cols-[1fr_320px]">
-        <div>
-          <p className="text-xs uppercase tracking-wide text-ink-muted">
-            {entitled && enrolment.progress.totalLessons > 0
-              ? `${enrolment.progress.completedLessons} of ${enrolment.progress.totalLessons} lessons · ${enrolment.progress.percent}%`
-              : 'Preview lesson'}
-          </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
-            {payload.lesson.title}
-          </h1>
-
-          <div className="mt-5">
-            <LessonPlayer
-              courseId={courseId}
-              lesson={payload.lesson}
-              navigation={payload.navigation}
-              initialCompleted={payload.progress.completed}
-              initialPositionSeconds={payload.progress.positionSeconds}
-              entitled={entitled}
-              resumeAt={payload.progress.positionSeconds}
-            />
-          </div>
-        </div>
-
-        <aside aria-label="Curriculum" className="xl:sticky xl:top-24 xl:self-start">
-          <div className="rounded-card border border-surface-line bg-surface-raised p-5">
-            <p className="text-sm font-semibold">Curriculum</p>
-            {enrolment ? (
-              <ol className="mt-3 space-y-4">
-                {enrolment.chapters.map((chapter) => (
-                  <li key={chapter.id}>
-                    <p className="text-xs uppercase tracking-wide text-ink-muted">
-                      Chapter {chapter.position}
-                    </p>
-                    <p className="text-sm font-medium">{chapter.title}</p>
-                    <ul className="mt-2 space-y-1">
-                      {chapter.lessons.map((lesson) => {
-                        const current = lesson.id === lessonId;
-                        return (
-                          <li key={lesson.id}>
-                            <Link
-                              href={`/learn/${courseId}/${lesson.id}`}
-                              aria-current={current ? 'page' : undefined}
-                              className={`flex items-start gap-2 rounded px-2 py-1.5 text-sm ${
-                                current
-                                  ? 'bg-surface-line/60 text-ink-primary'
-                                  : 'text-ink-secondary hover:text-ink-primary'
-                              }`}
-                            >
-                              <span aria-hidden="true" className="w-4 text-ember-from">
-                                {lesson.completed ? '✓' : '•'}
-                              </span>
-                              <span>{lesson.title}</span>
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="mt-3 text-sm text-ink-secondary">
-                Enrol to see the full curriculum and track your progress.
-              </p>
-            )}
-          </div>
-        </aside>
-      </div>
-    </div>
+    <LessonLayout
+      courseId={courseId}
+      lesson={payload.lesson}
+      navigation={payload.navigation}
+      initialCompleted={payload.progress.completed}
+      resumeAt={payload.progress.positionSeconds}
+      entitled={entitled}
+      course={bannerCourse}
+      currentLessonId={lessonId}
+    />
   );
 }
