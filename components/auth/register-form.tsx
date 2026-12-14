@@ -1,18 +1,30 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { FieldError, fieldA11y, focusFirstInvalid } from '../forms/field-error';
+import { focusFirstInvalid } from '../forms/field-error';
+import { AuthField, AuthSubmit } from './auth-field';
+import { VerifyEmailPanel } from './verify-email-panel';
 
 type ErrorBody = { error?: { message?: string; fields?: Record<string, string> } };
 
+/**
+ * The sign-up form (Product Owner mock, 14 December 2026).
+ *
+ * The fields are the ones the API takes: display name, email and password (SN-API-001). The mock
+ * also shows Google, Apple and a phone number; the platform has no social sign-in and does not
+ * collect a phone number, so neither is drawn. The confirm field is a client check only — the API
+ * knows one password — and it stops a typo before the account is made.
+ *
+ * On success the card shows the mock's "check your email" panel, because registration sends a
+ * verification link.
+ */
 export function RegisterForm() {
   const [pending, setPending] = useState(false);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});
   const doneRef = useRef<HTMLDivElement>(null);
 
-  // The form is replaced by the confirmation panel, so focus has to follow it.
   useEffect(() => {
     if (done) doneRef.current?.focus();
   }, [done]);
@@ -24,7 +36,19 @@ export function RegisterForm() {
     setMessage(null);
     setFields({});
 
-    const form = new FormData(event.currentTarget);
+    const form = new FormData(formElement);
+    const password = String(form.get('password') ?? '');
+    const confirm = String(form.get('confirmPassword') ?? '');
+
+    if (password !== confirm) {
+      const mismatch = { confirmPassword: 'The two passwords do not match.' };
+      setFields(mismatch);
+      setMessage('Please correct the highlighted field.');
+      setPending(false);
+      focusFirstInvalid(formElement, mismatch);
+      return;
+    }
+
     // F02: the code and course come from the link or the cookie the course page set. The server
     // validates the code again; nothing here is trusted.
     const params = new URLSearchParams(window.location.search);
@@ -34,22 +58,23 @@ export function RegisterForm() {
     };
     const ref = params.get('ref') ?? cookie('sn_ref');
     const courseId = params.get('course') ?? cookie('sn_ref_course');
+    const email = String(form.get('email') ?? '');
 
     const response = await fetch('/api/v1/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         displayName: form.get('displayName'),
-        email: form.get('email'),
-        password: form.get('password'),
+        email,
+        password,
         ref,
         courseId,
       }),
     });
 
     if (response.ok) {
-      setDone(true);
       setPending(false);
+      setDone(email);
       return;
     }
 
@@ -62,53 +87,68 @@ export function RegisterForm() {
 
   if (done) {
     return (
-      <div
-        ref={doneRef}
-        role="status"
-        tabIndex={-1}
-        className="rounded-card border border-surface-line bg-surface-raised p-6 text-sm text-ink-secondary"
-      >
-        Check your inbox. We sent a verification link to the address you entered — follow it to finish
-        setting up your account.
+      <div ref={doneRef} role="status" tabIndex={-1} className="focus:outline-none">
+        <VerifyEmailPanel email={done} />
       </div>
     );
   }
 
   return (
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
-      <div>
-        <label className="block text-sm text-ink-secondary" htmlFor="displayName">Full name</label>
-        <input id="displayName" name="displayName" autoComplete="name" required minLength={2} maxLength={80}
-          className="mt-1 w-full rounded-xl border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
-          {...fieldA11y('displayName', fields.displayName)} />
-        <FieldError field="displayName" message={fields.displayName} />
-      </div>
-      <div>
-        <label className="block text-sm text-ink-secondary" htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" autoComplete="email" required
-          className="mt-1 w-full rounded-xl border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
-          {...fieldA11y('email', fields.email)} />
-        <FieldError field="email" message={fields.email} />
-      </div>
-      <div>
-        <label className="block text-sm text-ink-secondary" htmlFor="password">Password</label>
-        <input id="password" name="password" type="password" autoComplete="new-password" required minLength={8}
-          className="mt-1 w-full rounded-xl border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
-          aria-invalid={fields.password ? true : undefined}
-          aria-describedby={fields.password ? 'password-hint password-error' : 'password-hint'} />
-        <p id="password-hint" className="mt-1 text-xs text-ink-muted">
-          At least 8 characters, including a letter and a number.
-        </p>
-        <FieldError field="password" message={fields.password} />
-      </div>
+      <AuthField
+        label="Full name"
+        name="displayName"
+        icon="user"
+        placeholder="Full Name"
+        autoComplete="name"
+        minLength={2}
+        maxLength={80}
+        error={fields.displayName}
+      />
+      <AuthField
+        label="Email address"
+        name="email"
+        type="email"
+        icon="mail"
+        placeholder="Email Address"
+        autoComplete="email"
+        error={fields.email}
+      />
+      <AuthField
+        label="Create password"
+        name="password"
+        type="password"
+        icon="lock"
+        placeholder="Create Password"
+        autoComplete="new-password"
+        minLength={8}
+        hint="At least 8 characters, including a letter and a number."
+        error={fields.password}
+      />
+      <AuthField
+        label="Confirm password"
+        name="confirmPassword"
+        type="password"
+        icon="lock"
+        placeholder="Confirm Password"
+        autoComplete="new-password"
+        minLength={8}
+        error={fields.confirmPassword}
+      />
+
       {message && (
         <p role="alert" className="text-sm text-red-400">
           {message}
         </p>
       )}
-      <button type="submit" className="btn-primary w-full" disabled={pending}>
-        {pending ? 'Creating account…' : 'Create account'}
-      </button>
+      <AuthSubmit pending={pending}>
+        {pending ? 'Creating account…' : 'Create Account'}
+        {!pending && (
+          <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+          </svg>
+        )}
+      </AuthSubmit>
     </form>
   );
 }

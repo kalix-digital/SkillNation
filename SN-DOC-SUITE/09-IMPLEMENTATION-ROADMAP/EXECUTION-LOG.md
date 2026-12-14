@@ -5599,3 +5599,22 @@ across the gradient. Next's image cache kept serving the first result until `.ne
 horizontal overflow, no broken image, no console error, screenshots viewed at 1440 px and 390 px. **Not verified:** the search was not typed into and no answer
 was opened in a browser; nothing was submitted.
 - Pushed to `main` as `0a300f2` and deployed. The live pages were read after the deploy: `/faq` and `/help` answer `200` with the new markup. Both live pages were then viewed in a browser at 1440 px and 390 px: one `main`, no horizontal overflow, no broken image, and the layout of the rebuild. On the first mobile load the figure had not been optimised yet, so it appeared after a reload. The search was not typed into and no answer was opened.
+
+### 2026-12-14 — P8-26: the auth screens
+
+The Product Owner sent four auth mocks: sign-up, sign-in, the "check your email" step and the "Account Verified!" screen. The first three are `/register`,
+`/login` and the panel the sign-up card shows once the account exists; the fourth is the verified state of `/verify`, which already owns the token call.
+
+A new `AuthShell` gives every auth screen the mock's frame: brand and a way out at the top, the story on the left with a cut-out figure, the form card on the
+right. The forms were rebuilt on it: `AuthField` draws the icon box and the reveal button, and the submit bar is the mock's orange-to-violet gradient. Register
+posts the API's fields (display name, email, password) and checks the confirmation in the browser; its success panel is the mock's "Email Verification" content
+with the existing resend endpoint and the one-minute countdown. Login keeps `?next=` and the forgot-password link; the verified screen keeps the mock's four
+tiles, with "Track Progress" in place of a certificate promise, and links to `/courses` and `/dashboard`.
+
+Not drawn, because the platform has them not: Google and Apple sign-in, a phone number, "Remember me" (the server owns the session lifetime), "1000+ courses",
+"2M+ learners", the 4.8/5 rating and certificates. The two figures were generated, keyed out of a green screen by `artifacts/cut-green.mjs` and saved as
+transparent PNGs (573x1000 and 694x1000).
+
+`npm run typecheck` 0, `npm run lint` 0 errors (the same 7 warnings), `npm run build` 0. `/register`, `/login` and `/verify` rendered with one `main`, one `h1`,
+no horizontal overflow and no console error at 1440 px and 390 px; screenshots viewed at both widths. The verified screen was rendered by answering the verify
+call with a stub in the test browser. **Not verified:** no account was created and no sign-in was submitted against the live API.
