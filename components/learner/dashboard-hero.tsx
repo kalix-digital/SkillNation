@@ -24,7 +24,7 @@ export function DashboardHero({
   totalLessons: number;
 }) {
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-[linear-gradient(115deg,#3B0764_0%,#5B21B6_45%,#7C3AED_100%)]">
+    <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-[linear-gradient(115deg,#0D0F1D_0%,#1C1038_52%,#2E1A5E_100%)]">
       <div className="relative z-10 max-w-xl p-6 sm:p-8">
         <p className="text-2xl font-extrabold tracking-tight sm:text-3xl">
           Welcome back, <span className="text-violet-accent">{firstName || displayName || 'learner'}</span>!
@@ -60,9 +60,6 @@ export function DashboardHero({
             {completedLessons} of {totalLessons} lessons done · {percent}% complete
           </p>
         )}
-        <p aria-hidden="true" className="pointer-events-none absolute -bottom-2 left-6 hidden select-none font-hand text-2xl text-white/70 lg:block">
-          You&apos;re doing great!
-        </p>
       </div>
 
       <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[46%] sm:block">
@@ -75,6 +72,9 @@ export function DashboardHero({
           className="object-cover object-[60%_20%] [mask-image:linear-gradient(to_right,transparent_0%,black_28%)]"
         />
       </div>
+      <p aria-hidden="true" className="pointer-events-none absolute right-5 top-5 z-20 hidden -rotate-3 select-none font-script text-[1.35rem] leading-none text-white/90 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] md:block">
+        You&apos;re doing great!
+      </p>
     </section>
   );
 }

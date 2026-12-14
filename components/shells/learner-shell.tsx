@@ -2,10 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ReactNode, Suspense, useEffect, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { NotificationBell } from '@/components/notifications/bell';
 import { AvatarMenu } from '@/components/shells/avatar-menu';
-import { CourseSearch } from '@/components/shells/course-search';
 import { Logo } from '@/components/shells/logo';
 import { LearnerSidebarNav } from '@/components/shells/learner-nav';
 import type { Actor } from '@/lib/auth/actor';
@@ -24,9 +23,12 @@ const SIDEBAR_KEY = 'skillnation-sidebar-collapsed';
  * uses the default for the screen size.
  *
  * The content column follows the rail: 64px on a narrow screen, and 260px or 64px on a wide
- * screen according to the fold. On the narrowest phones the top bar shows only the logo mark
- * beside the menu button, so the bell and the avatar always fit and the page never scrolls
- * sideways. No bottom bar exists at any size; the menu lives on the left.
+ * screen according to the fold. The sidebar alone carries the logo at every width, and the top
+ * bar never mixes its mark with the page below it: the bar is opaque, sits above all page
+ * content, and holds only the menu button below the wide breakpoint, the bell and the avatar,
+ * so it never scrolls sideways on a phone. Search has no control in this bar (P8-39): course
+ * search already lives on the courses page, and a dead control here would only mislead. No
+ * bottom bar exists at any size; the menu lives on the left.
  */
 export function LearnerShell({
   actor,
@@ -180,7 +182,7 @@ export function LearnerShell({
           full ? 'pl-16 lg:pl-[260px]' : 'pl-16'
         }`}
       >
-        <header className="sticky top-0 z-10 border-b border-surface-line/60 bg-surface-base/95 backdrop-blur">
+        <header className="sticky top-0 z-[35] isolate border-b border-surface-line/60 bg-surface-base shadow-[0_1px_0_0_rgba(0,0,0,0.35)]">
           <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
             <button
               type="button"
@@ -190,29 +192,11 @@ export function LearnerShell({
               className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-surface-overlay hover:text-ink-primary lg:hidden"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
-                <path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M4 12h16M4 17h16" />
               </svg>
             </button>
-            <Link href="/dashboard" aria-label="SkillNation dashboard" className="shrink-0 lg:hidden">
-              <span className="min-[500px]:hidden">
-                <Logo compact />
-              </span>
-              <span className="hidden min-[500px]:block">
-                <Logo />
-              </span>
-            </Link>
-            <div className="hidden min-w-0 flex-1 sm:block sm:max-w-md">
-              <Suspense fallback={<div className="h-9 w-full rounded-full border border-surface-line bg-surface-base" />}>
-                <CourseSearch />
-              </Suspense>
-            </div>
+            <span className="sr-only">Learner pages</span>
             <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
-              <Link
-                href="/courses"
-                className="inline-flex h-9 items-center rounded-full border border-surface-line px-3 text-xs text-ink-secondary hover:text-ink-primary sm:hidden"
-              >
-                Search
-              </Link>
               <NotificationBell />
               <AvatarMenu displayName={actor.displayName} email={actor.email} />
             </div>
