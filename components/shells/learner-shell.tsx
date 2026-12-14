@@ -15,12 +15,16 @@ const SIDEBAR_KEY = 'skillnation-sidebar-collapsed';
 /**
  * Learner shell for every screen size, like the sample (15 December 2026).
  *
- * One fixed left sidebar serves computer, pad and mobile. On a wide screen it is open (260px)
- * with the full labels. A button in it — or the menu button in the top bar — folds it to the
- * 64px icon rail, and on a narrow screen it starts folded, so the reader always has the
- * content width. The choice is kept in this browser only: the server renders the open
- * desktop sidebar and the folded rail, and the stored choice is applied before first paint
- * on the next visit. No bottom bar exists at any size; the menu lives on the left.
+ * One fixed left sidebar serves computer, pad and phone. On a wide screen it is open at 260px
+ * with the full labels. A button in the sidebar folds it to the 64px icon rail; the same button
+ * then opens it again. Below the wide breakpoint the sidebar starts as that icon rail, and the
+ * menu button in the top bar opens it as a drawer over a dark backdrop. The folded choice is
+ * kept in this browser and applied before first paint on the next visit (see the layout).
+ * No bottom bar exists at any size; the menu lives on the left.
+ *
+ * The content column follows the rail: 64px on a narrow screen, and 260px or 64px on a wide
+ * screen according to the fold. On a very narrow screen the top bar sizes its content to the
+ * space it has, so nothing overflows.
  */
 export function LearnerShell({
   actor,
@@ -74,6 +78,7 @@ export function LearnerShell({
   };
 
   const isCollapsed = saved === null ? collapsed : saved;
+  const full = drawerOpen || !isCollapsed;
 
   return (
     <div className="min-h-screen bg-surface-base">
@@ -87,53 +92,70 @@ export function LearnerShell({
       <aside
         aria-label="Learner"
         className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-surface-line/60 bg-surface-raised transition-[width] duration-200 ${
-          drawerOpen ? 'w-[260px] shadow-2xl shadow-black/60' : 'w-16'
-        } lg:w-[260px] ${isCollapsed && !drawerOpen ? 'sn-sidebar-collapsed lg:w-16' : ''}`}
+          full ? 'w-[260px]' : 'w-16'
+        } ${drawerOpen ? 'shadow-2xl shadow-black/60' : ''} ${isCollapsed && !drawerOpen ? 'sn-sidebar-collapsed' : ''}`}
       >
         <div
           className={`flex h-16 shrink-0 items-center border-b border-surface-line/60 ${
-            drawerOpen || !isCollapsed ? 'justify-between px-4 lg:px-5' : 'justify-center px-2'
+            full ? 'px-4 lg:px-5' : 'justify-center px-2'
           }`}
         >
-          <Link
-            href="/dashboard"
-            aria-label="SkillNation dashboard"
-            className={drawerOpen || !isCollapsed ? '' : 'sn-logo-full'}
-          >
-            <span className={drawerOpen || !isCollapsed ? 'lg:hidden' : 'hidden'}>
-              <Logo compact />
-            </span>
-            <span className={drawerOpen || !isCollapsed ? 'hidden lg:inline' : 'sn-logo-full'}>
+          <Link href="/dashboard" aria-label="SkillNation dashboard" className={full ? 'min-w-0' : 'hidden'}>
+            <span className={full ? 'hidden lg:inline' : 'hidden'}>
               <Logo />
             </span>
+            <span className={full ? 'lg:hidden' : 'hidden'}>
+              <Logo compact />
+            </span>
           </Link>
-          {drawerOpen || !isCollapsed ? (
+          {!full && (
+            <span className="lg:hidden">
+              <Logo compact />
+            </span>
+          )}
+          <div className="ml-auto flex shrink-0 items-center">
+            {full ? (
+              <button
+                type="button"
+                onClick={drawerOpen ? () => setDrawerOpen(false) : toggleCollapsed}
+                aria-label={drawerOpen ? 'Close menu' : 'Fold sidebar'}
+                aria-expanded={drawerOpen ? true : !isCollapsed}
+                className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-surface-overlay hover:text-ink-primary lg:inline-flex"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="m14.5 6-6 6 6 6" />
+                </svg>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={toggleCollapsed}
+                aria-label="Open sidebar"
+                aria-expanded={false}
+                className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-surface-overlay hover:text-ink-primary lg:inline-flex"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="m9.5 6 6 6-6 6" />
+                </svg>
+              </button>
+            )}
             <button
               type="button"
-              onClick={drawerOpen ? () => setDrawerOpen(false) : toggleCollapsed}
-              aria-label={drawerOpen ? 'Close menu' : 'Fold sidebar'}
-              aria-expanded={drawerOpen ? true : !isCollapsed}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-surface-overlay hover:text-ink-primary max-lg:hidden"
+              onClick={() => setDrawerOpen(false)}
+              aria-label="Close menu"
+              className={`h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-surface-overlay hover:text-ink-primary lg:hidden ${
+                drawerOpen ? 'inline-flex' : 'hidden'
+              }`}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
-                <path strokeLinecap="round" strokeLinejoin="round" d="m14.5 6-6 6 6 6" />
+                <path strokeLinecap="round" d="M6 6l12 12M18 6 6 18" />
               </svg>
             </button>
-          ) : null}
-          <button
-            type="button"
-            onClick={() => setDrawerOpen(false)}
-            aria-label="Close menu"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-surface-overlay hover:text-ink-primary lg:hidden"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <path strokeLinecap="round" d="M6 6l12 12M18 6 6 18" />
-            </svg>
-          </button>
+          </div>
         </div>
         <div className="min-h-0 flex-1 overflow-hidden pt-3">
           <LearnerSidebarNav
-            compact={!drawerOpen && isCollapsed}
+            compact={!full}
             instructor={actor.instructorStatus === 'approved'}
             displayName={actor.displayName}
             email={actor.email}
@@ -151,9 +173,13 @@ export function LearnerShell({
         />
       )}
 
-      <div className="flex min-h-screen flex-col pl-16 lg:pl-[260px]">
+      <div
+        className={`flex min-h-screen flex-col transition-[padding] duration-200 ${
+          isCollapsed ? 'pl-16' : 'pl-16 lg:pl-[260px]'
+        }`}
+      >
         <header className="sticky top-0 z-10 border-b border-surface-line/60 bg-surface-base/95 backdrop-blur">
-          <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
+          <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
@@ -166,7 +192,12 @@ export function LearnerShell({
               </svg>
             </button>
             <Link href="/dashboard" aria-label="SkillNation dashboard" className="shrink-0 lg:hidden">
-              <Logo />
+              <span className="max-[449px]:hidden">
+                <Logo compact />
+              </span>
+              <span className="min-[450px]:hidden">
+                <Logo />
+              </span>
             </Link>
             <div className="hidden min-w-0 flex-1 sm:block sm:max-w-md">
               <Suspense fallback={<div className="h-9 w-full rounded-full border border-surface-line bg-surface-base" />}>
@@ -191,7 +222,7 @@ export function LearnerShell({
         </main>
       </div>
 
-      <style>{`@media (max-width:1023.5px){.sn-sidebar-collapsed{width:4rem!important}.sn-logo-full{display:none!important}}`}</style>
+      <style>{`.sn-sidebar-collapsed{width:4rem!important}@media (max-width:1023.5px){.sn-content-collapsed{padding-left:4rem!important}}`}</style>
     </div>
   );
 }
