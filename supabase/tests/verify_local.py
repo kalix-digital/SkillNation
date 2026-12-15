@@ -56,6 +56,9 @@ files.append("supabase/tests/ledger_balances.sql")
 # The quiz and certificate suite builds its own accounts, courses and certificate rows, so it
 # runs before the financial suites and moves no figure they read.
 files.append("supabase/tests/quiz_certificates.sql")
+# The bookmarks and reviews suite builds its own accounts and courses, so it runs before the
+# financial suites and moves no figure they read.
+files.append("supabase/tests/bookmarks_reviews.sql")
 # The settlement suite promotes earnings the balances suite leaves pending or available, so it
 # runs after it; it adds its own orders, earnings and entries and moves no earlier figure.
 files.append("supabase/tests/settlement.sql")

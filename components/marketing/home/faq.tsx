@@ -4,8 +4,8 @@ import Link from 'next/link';
  * Home FAQ (Product Owner redesign, 12 December 2026).
  *
  * Every answer states what the product does today. Certificates are issued by courses that turn
- * them on (P8-47); reviews are not built. Native `<details>` keeps it working with no JavaScript
- * and no focus trap.
+ * them on (P8-47); enrolled learners can review a course and save bookmarks (P8-48). Native
+ * `<details>` keeps it working with no JavaScript and no focus trap.
  */
 const QUESTIONS = [
   {

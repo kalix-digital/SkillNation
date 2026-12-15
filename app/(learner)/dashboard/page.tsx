@@ -8,6 +8,7 @@ import { ProgressRing } from '@/components/learning/progress-ring';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { courseImage } from '@/lib/catalogue/course-image';
 import { formatDuration, formatLearningTime } from '@/lib/money';
+import { listMyBookmarks } from '@/modules/bookmarks';
 import { listMyEnrolments, type EnrolmentSummary } from '@/modules/enrolment';
 
 export const metadata = { title: 'Dashboard' };
@@ -19,10 +20,11 @@ export const metadata = { title: 'Dashboard' };
  *
  * The sample's second counter is "Certificates Earned". The platform has no certificate issuer
  * (P12-3 is DEFERRED-R4), so that card would count nothing that exists; the card shows the learner's
- * total learning time instead, from the saved lesson positions. "My Bookmarks" is drawn as an
- * empty panel, because there is no bookmark store for it to list; it fills when that feature is
- * built. The recommended courses and the notifications list that P8-29 added below are not in this
- * sample, so they leave the page; notices still reach the learner through the bell and its panel.
+ * total learning time instead, from the saved lesson positions. "My Bookmarks" lists the learner's
+ * saved courses, instructors and articles from `identity.bookmarks` (P8-48), newest first, with an
+ * empty panel and a Browse link when nothing is saved. The recommended courses and the
+ * notifications list that P8-29 added below are not in this sample, so they leave the page;
+ * notices still reach the learner through the bell and its panel.
  * The layout is checked at computer, pad and phone widths (P8-33): the summary cards fold under
  * the hero below the wide breakpoint, the progress ring sits inside the card header instead of
  * crossing the body, and the three middle panels stack one per row on a pad.
@@ -81,7 +83,10 @@ export default async function DashboardPage() {
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/dashboard');
 
-  const { result } = await listMyEnrolments(actor.id, { limit: '50' });
+  const [{ result }, bookmarks] = await Promise.all([
+    listMyEnrolments(actor.id, { limit: '50' }),
+    listMyBookmarks(actor.id),
+  ]);
 
   const enrolments = result.items.filter((item) => item.status !== 'cancelled');
   const inProgress = enrolments.filter((item) => item.status === 'active');
@@ -321,17 +326,59 @@ export default async function DashboardPage() {
               View All →
             </Link>
           </div>
-          <div className="mt-6 flex flex-col items-center gap-2 text-center">
-            <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full bg-white/5 text-ink-muted">
-              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6.5 4h11a1 1 0 0 1 1 1v15l-6.5-4-6.5 4V5a1 1 0 0 1 1-1Z" />
-              </svg>
-            </span>
-            <p className="text-sm font-semibold">No bookmarks yet</p>
-            <p className="max-w-[240px] text-xs leading-relaxed text-ink-secondary">
-              Courses you save will appear here, so you can find them again quickly.
-            </p>
-          </div>
+          {bookmarks.length === 0 ? (
+            <div className="mt-6 flex flex-col items-center gap-2 text-center">
+              <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full bg-white/5 text-ink-muted">
+                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6.5 4h11a1 1 0 0 1 1 1v15l-6.5-4-6.5 4V5a1 1 0 0 1 1-1Z" />
+                </svg>
+              </span>
+              <p className="text-sm font-semibold">No bookmarks yet</p>
+              <p className="max-w-[240px] text-xs leading-relaxed text-ink-secondary">
+                Save a course, an instructor or an article and it appears here.
+              </p>
+              <Link href="/courses" className="mt-1 text-[11px] font-semibold text-violet-accent hover:underline">
+                Browse Courses →
+              </Link>
+            </div>
+          ) : (
+            <ul className="mt-4 space-y-2.5">
+              {bookmarks.slice(0, 4).map((bookmark) => {
+                const href =
+                  bookmark.kind === 'course'
+                    ? `/courses/${bookmark.courseSlug}`
+                    : bookmark.kind === 'instructor'
+                      ? `/instructors/${bookmark.targetId}`
+                      : `/blog/${bookmark.targetId}`;
+                const kindLabel =
+                  bookmark.kind === 'course' ? 'Course' : bookmark.kind === 'instructor' ? 'Instructor' : 'Article';
+                return (
+                  <li key={bookmark.id}>
+                    <Link
+                      href={href}
+                      className="flex items-center gap-3 rounded-xl border border-white/10 bg-surface-overlay/40 p-2.5 transition-colors hover:border-white/25"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-accent/20 text-violet-accent"
+                      >
+                        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M6.5 4h11a1 1 0 0 1 1 1v15l-6.5-4-6.5 4V5a1 1 0 0 1 1-1Z" />
+                        </svg>
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-xs font-semibold text-ink-primary">{bookmark.title}</span>
+                        <span className="block text-[10px] uppercase tracking-wide text-ink-muted">{kindLabel}</span>
+                      </span>
+                      <span aria-hidden="true" className="text-ink-muted">
+                        →
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </section>
 
         <section className="rounded-2xl border border-white/10 bg-surface-raised/80 p-5">

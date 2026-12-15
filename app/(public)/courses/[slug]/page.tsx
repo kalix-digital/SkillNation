@@ -2,9 +2,11 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { BookmarkToggle } from '@/components/bookmarks/bookmark-toggle';
 import { EnrolButton } from '@/components/catalogue/enrol-button';
 import { CategoryIcon, categoryTileClass } from '@/components/catalogue/category-icon';
 import { ReferralCapture } from '@/components/learner/referral-capture';
+import { StarRating } from '@/components/reviews/star-rating';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { courseImage } from '@/lib/catalogue/course-image';
 import { getSiteUrl } from '@/lib/site-url';
@@ -17,6 +19,9 @@ import {
   type CurriculumChapter,
 } from '@/modules/catalogue';
 import { getMyEnrolment, hasEntitlement } from '@/modules/enrolment';
+import { hasBookmark } from '@/modules/bookmarks';
+import { getCourseReviews } from '@/modules/reviews';
+import { toggleHelpfulAction } from '@/app/(learner)/my-reviews/actions';
 import { formatDuration, formatMoney } from '@/lib/money';
 import { orderMessage } from '@/lib/orders/messages';
 import { paymentsEnabled } from '@/lib/settings';
@@ -26,10 +31,12 @@ import { startPurchase } from './actions';
  * Course detail (SN-UIS-001 s3.3, SN-WF-001 s4), drawn to the Product Owner's mock of 13 December
  * 2026. Lesson content is gated server-side.
  *
- * The mock's star rating, its review and student counts, the compare-at price with its "60% OFF"
- * pill and the countdown are not drawn: there are no reviews or enrolments to count, and the site
- * sells no course at a reduced price. The tabs are links to the sections this page really has, so
- * there is no Reviews or FAQs tab.
+ * The rating and review count come from `reviews.reviews` (P8-48), and the Reviews section shows
+ * the aggregate, the star distribution and the published reviews. The mock's student count, the
+ * compare-at price with its "60% OFF" pill and the countdown are not drawn: the public page has no
+ * student count to read, and the site sells no course at a reduced price. The tabs are links to
+ * the sections this page really has, so there is no FAQs tab. The bookmark button saves the
+ * course for the signed-in learner.
  */
 export const dynamic = 'force-dynamic';
 
@@ -248,6 +255,18 @@ export default async function CourseDetailPage({
   // SN-UIS-001 s3.3: free → enrol, entitled → "Continue learning". Both decisions are server-side.
   const actor = await getPageActor();
   const enrolment = actor ? await getMyEnrolment(actor.id, course.id) : null;
+  // Reviews and the learner's bookmark state. A failed read only drops these blocks.
+  const [reviewPage, bookmarkSaved] = await Promise.all([
+    getCourseReviews(course.id, actor?.id ?? null).catch(() => null),
+    actor ? hasBookmark(actor.id, 'course', course.id).catch(() => false) : Promise.resolve(false),
+  ]);
+  const reviews = reviewPage?.reviews ?? [];
+  const reviewSummary = reviewPage?.summary ?? {
+    average: 0,
+    reviewCount: 0,
+    stars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+  };
+  const myReview = reviews.find((review) => review.isMine) ?? null;
   const firstLesson = lessons[0] ?? null;
   // Slice E: a learner who already holds the purchase entitlement is not offered the Buy control.
   const entitled = actor && !enrolment ? await hasEntitlement(actor.id, course.id) : false;
@@ -294,6 +313,7 @@ export default async function CourseDetailPage({
     { href: '#overview', label: 'Course Overview' },
     { href: '#curriculum', label: 'Curriculum' },
     ...(instructor ? [{ href: '#instructor', label: 'Instructor' }] : []),
+    { href: '#reviews', label: `Reviews (${reviewSummary.reviewCount})` },
   ];
 
   const nextLessonHref = enrolment
@@ -378,6 +398,29 @@ export default async function CourseDetailPage({
               <p className="mt-2 text-sm leading-relaxed text-ink-secondary sm:text-base">
                 {course.subtitle?.trim() || course.description?.trim() || `Learn ${course.title} on SkillNation.`}
               </p>
+
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                {reviewSummary.reviewCount > 0 ? (
+                  <a
+                    href="#reviews"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-surface-raised/60 px-3 py-1.5 text-xs transition-colors hover:border-white/25"
+                  >
+                    <StarRating value={reviewSummary.average} size="h-3.5 w-3.5" />
+                    <span className="font-bold text-ink-primary">{reviewSummary.average.toFixed(1)}</span>
+                    <span className="text-ink-secondary">
+                      ({reviewSummary.reviewCount} {reviewSummary.reviewCount === 1 ? 'review' : 'reviews'})
+                    </span>
+                  </a>
+                ) : (
+                  <span className="text-xs text-ink-muted">No reviews yet</span>
+                )}
+                <BookmarkToggle
+                  kind="course"
+                  targetId={course.id}
+                  initialActive={bookmarkSaved}
+                  nextPath={`/courses/${course.slug}`}
+                />
+              </div>
 
               <dl className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-secondary">
                 <div className="flex items-center gap-2">
@@ -665,6 +708,158 @@ export default async function CourseDetailPage({
               </div>
             </section>
           )}
+
+          {/* Reviews */}
+          <section
+            id="reviews"
+            aria-labelledby="course-reviews"
+            className="mt-6 scroll-mt-24 rounded-2xl border border-white/10 bg-surface-raised/50 p-5 sm:p-6"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2
+                id="course-reviews"
+                className="flex items-center gap-3 text-xl font-extrabold tracking-tight text-ink-primary sm:text-2xl"
+              >
+                <span aria-hidden="true" className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-tile-yellow text-white">
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 5.5h16v11H9l-4 3.5V16.5" />
+                    <path strokeLinecap="round" d="M8.5 9.5h7m-7 3h4" />
+                  </svg>
+                </span>
+                Learner Reviews
+              </h2>
+              {actor && enrolment && !myReview && (
+                <Link
+                  href={`/my-reviews/write?course=${course.id}`}
+                  className="inline-flex items-center gap-2 rounded-full border border-violet-accent/70 bg-violet-accent/20 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-violet-accent/30"
+                >
+                  Write a review
+                </Link>
+              )}
+              {myReview && (
+                <Link
+                  href={`/my-reviews/write?course=${course.id}`}
+                  className="inline-flex items-center gap-2 rounded-full border border-violet-accent/70 bg-violet-accent/20 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-violet-accent/30"
+                >
+                  Edit your review
+                </Link>
+              )}
+            </div>
+
+            {reviewSummary.reviewCount === 0 ? (
+              <p className="mt-4 text-sm text-ink-secondary">
+                No reviews yet.{' '}
+                {actor && enrolment
+                  ? 'Share your experience so other learners know what to expect.'
+                  : 'Learners who are enrolled in this course can write a review.'}
+              </p>
+            ) : (
+              <div className="mt-5 grid gap-6 lg:grid-cols-[15rem_1fr]">
+                <div className="self-start rounded-xl border border-white/10 bg-surface-overlay/40 p-4 sm:text-center">
+                  <p className="text-4xl font-extrabold leading-none tracking-tight">{reviewSummary.average.toFixed(1)}</p>
+                  <div className="mt-2 flex sm:justify-center">
+                    <StarRating value={reviewSummary.average} size="h-4 w-4" />
+                  </div>
+                  <p className="mt-1 text-xs text-ink-secondary">
+                    Based on {reviewSummary.reviewCount} {reviewSummary.reviewCount === 1 ? 'review' : 'reviews'}
+                  </p>
+                  <ul className="mt-4 space-y-1.5">
+                    {[5, 4, 3, 2, 1].map((star) => {
+                      const count = reviewSummary.stars[star as 1 | 2 | 3 | 4 | 5];
+                      const percent =
+                        reviewSummary.reviewCount > 0
+                          ? Math.round((count / reviewSummary.reviewCount) * 100)
+                          : 0;
+                      return (
+                        <li key={star} className="flex items-center gap-2 text-[11px]">
+                          <span className="w-11 shrink-0 text-ink-secondary">{star} {star === 1 ? 'star' : 'stars'}</span>
+                          <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-surface-line">
+                            <span
+                              className="block h-full rounded-full bg-[#FBBF24]"
+                              style={{ width: `${percent}%` }}
+                            />
+                          </span>
+                          <span className="w-8 shrink-0 text-right text-ink-muted">{percent}%</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+
+                <ul className="space-y-4">
+                  {reviews.map((review) => {
+                    const reviewDate = new Date(review.createdAt).toLocaleDateString('en-GB', {
+                      day: 'numeric',
+                      month: 'short',
+                      year: 'numeric',
+                    });
+                    const authorInitials = review.authorName
+                      .trim()
+                      .split(/\s+/)
+                      .filter(Boolean)
+                      .slice(0, 2)
+                      .map((part) => part[0]?.toUpperCase() ?? '')
+                      .join('');
+                    return (
+                      <li key={review.id} className="rounded-xl border border-white/10 bg-surface-raised/60 p-4">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="flex items-center gap-2.5">
+                            <span
+                              aria-hidden="true"
+                              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-accent/25 text-xs font-bold text-violet-accent"
+                            >
+                              {authorInitials || 'L'}
+                            </span>
+                            <span>
+                              <span className="block text-sm font-semibold text-ink-primary">
+                                {review.authorName}
+                                {review.isMine && <span className="text-ink-muted"> (you)</span>}
+                              </span>
+                              <span className="mt-0.5 flex flex-wrap items-center gap-2">
+                                <StarRating value={review.rating} size="h-3.5 w-3.5" />
+                                <span className="text-[11px] text-ink-muted">{reviewDate}</span>
+                              </span>
+                            </span>
+                          </div>
+                          {actor && !review.isMine ? (
+                            <form action={toggleHelpfulAction}>
+                              <input type="hidden" name="reviewId" value={review.id} />
+                              <input type="hidden" name="next" value={`/courses/${course.slug}#reviews`} />
+                              <button
+                                type="submit"
+                                aria-pressed={review.helpfulByMe}
+                                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors ${
+                                  review.helpfulByMe
+                                    ? 'border-violet-accent/70 bg-violet-accent/20 text-white'
+                                    : 'border-white/20 text-ink-secondary hover:border-white/40 hover:text-ink-primary'
+                                }`}
+                              >
+                                <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8">
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="M7 11v9H4v-9h3Zm0 0 4-7.5a2 2 0 0 1 3.6 1.6L13.5 10H19a2 2 0 0 1 2 2.4l-1.4 6.1A2 2 0 0 1 17.6 20H7" />
+                                </svg>
+                                {review.helpfulByMe ? 'Helpful' : 'Mark helpful'} ({review.helpfulCount})
+                              </button>
+                            </form>
+                          ) : (
+                            review.helpfulCount > 0 && (
+                              <span className="text-[11px] text-ink-muted">
+                                {review.helpfulCount} found this helpful
+                              </span>
+                            )
+                          )}
+                        </div>
+                        {review.body && (
+                          <p className="mt-3 whitespace-pre-line break-words text-sm leading-relaxed text-ink-secondary">
+                            {review.body}
+                          </p>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+          </section>
         </div>
 
         {/* Rail */}

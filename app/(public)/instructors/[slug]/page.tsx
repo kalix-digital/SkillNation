@@ -2,7 +2,10 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { BookmarkToggle } from '@/components/bookmarks/bookmark-toggle';
+import { getPageActor } from '@/lib/auth/page-actor';
 import { getSiteUrl } from '@/lib/site-url';
+import { hasBookmark } from '@/modules/bookmarks';
 import { getPublicProfile } from '@/modules/instructor';
 
 /**
@@ -11,10 +14,12 @@ import { getPublicProfile } from '@/modules/instructor';
  *
  * The mock's rating and review count, its student total, its completion rate, the email address,
  * the location, the join date, the Follow, Message and Share buttons and the Reviews, Stats and
- * Achievements tabs are not drawn: the public projection carries no reviews, no contact details and
- * no profile history, and the product has no follow, message or share feature. The page shows what
- * the projection really answers — the name, headline, biography, expertise, published courses and
- * distinct learner count — and the courses link to their own pages.
+ * Achievements tabs are not drawn here: course reviews live on each course page, the public
+ * projection carries no contact details and no profile history, and the product has no follow,
+ * message or share feature. The page shows what the projection really answers — the name,
+ * headline, biography, expertise, published courses and distinct learner count — and the courses
+ * link to their own pages. The bookmark button (P8-48) saves the instructor for the signed-in
+ * learner.
  */
 export const dynamic = 'force-dynamic';
 
@@ -106,6 +111,9 @@ export default async function InstructorProfilePage({ params }: { params: Params
   const result = await getPublicProfile(slug);
   if (!result.ok) notFound();
 
+  const actor = await getPageActor();
+  const bookmarked = actor ? await hasBookmark(actor.id, 'instructor', slug).catch(() => false) : false;
+
   const profile = result.profile;
   const paragraphs = (profile.biography ?? '').split(/\n{2,}/).filter(Boolean);
   const firstName = profile.displayName.split(' ')[0] ?? profile.displayName;
@@ -196,6 +204,13 @@ export default async function InstructorProfilePage({ params }: { params: Params
                 >
                   All instructors
                 </Link>
+                <BookmarkToggle
+                  kind="instructor"
+                  targetId={slug}
+                  initialActive={bookmarked}
+                  nextPath={`/instructors/${slug}`}
+                  label="Save instructor"
+                />
               </div>
             </div>
 

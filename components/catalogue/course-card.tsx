@@ -8,9 +8,9 @@ import type { CourseSummary } from '@/modules/catalogue';
  * Course card (SN-UIS-001 s9.1), drawn to the Product Owner's catalogue mock of 12 December 2026.
  *
  * The mock shows a star rating with a review count, a struck-through compare-at price and a
- * wishlist heart. Reviews arrive in R4, no compare-at price exists and there is no wishlist, so the
- * card carries only what the catalogue can answer: the price pill, the lesson meta, the price, the
- * instructor and the enrol link.
+ * wishlist heart. Course reviews now exist (P8-48) and show on the course page; this card still
+ * carries only what the catalogue read answers — the price pill, the lesson meta, the price, the
+ * instructor and the enrol link — because the catalogue projection has no rating field.
  */
 function initials(name: string): string {
   return name

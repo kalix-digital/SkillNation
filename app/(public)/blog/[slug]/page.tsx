@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { BookmarkToggle } from '@/components/bookmarks/bookmark-toggle';
 import { getSiteUrl } from '@/lib/site-url';
 import { formatPostDate, getPost, listPosts, readingMinutes, POSTS } from '@/lib/content/posts';
 
@@ -59,11 +60,20 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
       <article className="mt-6">
         <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">{post.title}</h1>
-        <p className="mt-3 text-xs text-ink-muted">
-          <time dateTime={post.date}>{formatPostDate(post.date)}</time>
-          <span aria-hidden="true"> · </span>
-          {readingMinutes(post)} min read
-        </p>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-ink-muted">
+            <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+            <span aria-hidden="true"> · </span>
+            {readingMinutes(post)} min read
+          </p>
+          {/* The post is static, so the button reads the learner's saved state after mount. */}
+          <BookmarkToggle
+            kind="article"
+            targetId={post.slug}
+            nextPath={`/blog/${post.slug}`}
+            label="Save article"
+          />
+        </div>
 
         <Image
           src={post.image}
