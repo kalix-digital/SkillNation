@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-SAD-001 |
 | Title | Software Architecture Document |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
-| Related | SN-SRS-001, SN-SDD-001, SN-DDD-001, SN-ADR-REG-001, SN-ENV-001 |
+| Date | 18 December 2026 |
+| Related | SN-SRS-001, SN-SDD-001, SN-DDD-001, SN-ADR-REG-001, SN-ENV-001, SN-SIP-001 |
 
 ---
 
@@ -113,6 +113,14 @@ flowchart LR
 | `advertising` | Placements and configuration | ad_placements |
 | `admin` | Console services, moderation queues, settings, audit | settings, audit_log |
 | `analytics` | Reporting queries and exports | read models |
+
+**Approved expansion (SN-CR-011, 18 December 2026).** Releases 5–10 add the planned modules SN-MOD-021…030:
+Academies (extends `catalogue`), Free Tools, AI Platform, AI Credits, AI Design Studio, Knowledge Library,
+Community, Opportunities and Engagement (challenges, badges, portfolios, rewards). The architecture stays a modular
+monolith: the new modules keep the same schema-per-context and service-interface rules. One AI platform serves all
+assistant presets, AI credits use a separate non-cash credit ledger, and a separately deployed image worker for the
+Design Studio is added only after an approved ADR in P16-1. Detailed architecture, data and API changes are written
+in P14-1…P18-1.
 
 Each module exposes an **application service interface**; other modules call that interface and never query its
 tables directly. Shared read models may be projected explicitly (for example catalogue cards for search).

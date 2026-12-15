@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-PRD-001 |
 | Title | Product Requirements Document |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner (Kalix Digital Solutions) |
 | Classification | Internal — Confidential |
-| Date | 23 November 2026 |
-| Related | SN-BRD-001, SN-SRS-001, SN-UXDD-001, SN-RDM-001, SN-RTM-001 |
+| Date | 18 December 2026 |
+| Related | SN-BRD-001, SN-SRS-001, SN-UXDD-001, SN-RDM-001, SN-RTM-001, SN-SIP-001 |
 
 ---
 
@@ -368,8 +368,19 @@ Four surfaces make up the product:
 
 ## 8. OUT OF SCOPE FOR THIS PRD
 
-Native mobile apps, live classes, subscriptions, multi-currency, corporate accounts, white-labelling, social
-feeds and standalone digital-product sales. See [PRODUCT-SCOPE](../01-PROJECT-FOUNDATION/PRODUCT-SCOPE.md).
+This PRD's numbered requirements cover Releases 1–4. The Product Owner approved the Studio Vision expansion on
+18 December 2026 (SN-CR-011): Releases 5–10 add Free Tools, AI and prepaid AI credits, AI Design Studio, Knowledge
+Library, moderated Community and opt-in portfolios, Opportunities, Daily Challenges, a funded free-course reward
+pool and growth candidates. The full scope is in [PRODUCT-SCOPE](../01-PROJECT-FOUNDATION/PRODUCT-SCOPE.md) §3.4–3.9
+and the integration map in [SN-SIP-001](../09-IMPLEMENTATION-ROADMAP/SN-SIP-001-STUDIO-VISION-INTEGRATION-PLAN.md).
+Their module requirements and traceability rows are written in the specifications that open each phase
+(P14-1…P18-1); until then they are planned scope and not build authority. The new modules stay out of the R1–R4
+build.
+
+Still out of scope for the whole product: native mobile apps before R10, live classes, subscriptions and
+multi-currency before R10, corporate accounts before R10, white-labelling, an open unmoderated global social feed,
+paid standalone digital-product sales, cash wallet balances and crypto payments. See
+[PRODUCT-SCOPE](../01-PROJECT-FOUNDATION/PRODUCT-SCOPE.md).
 
 ---
 

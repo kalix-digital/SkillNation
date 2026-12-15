@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-CR-REG-001 |
 | Title | Change Request Register |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
+| Date | 18 December 2026 |
 | Related | SN-PLC-001, SN-DEC-REG-001, SN-DOC-REG-001, SN-TD-REG-001 |
 
 ---
@@ -72,7 +72,8 @@ relevant stakeholder decides.
 | SN-CR-007 | Enable subscriptions (A5) | Scope | If approved, extend entitlement model and pricing; significant re-plan | SN-PRD-001, SN-PSC-001, SN-DBD-001 | Deferred |
 | SN-CR-008 | Instructor-to-student messaging (G5) | Scope | If approved, add messaging module with moderation and abuse controls | SN-PRD-001, SN-FS-IM-001 | Deferred |
 | SN-CR-009 | Administrator impersonation (G6) | Requirement | High-risk capability; requires explicit approval and audit design | SN-SEC-001, SN-FS-ADM-001 | Rejected for launch |
-| SN-CR-010 | Multi-currency support (F5 follow-up) | Scope | Only after R4; requires provider, tax and display changes | SN-PRD-001, SN-BM-001, SN-FS-PAY-001 | Deferred |
+| SN-CR-010 | Multi-currency support (F5 follow-up) | Scope | Only after R4; requires provider, tax and display changes | SN-PRD-001, SN-BM-001, SN-FS-PAY-001 | Deferred (moved to R10 by SN-CR-011) |
+| SN-CR-011 | Studio Vision expansion: seven-pillar ecosystem (`SN_STUDIO_INSTRUCTION`) | Scope / Requirement / Architecture / Policy | Add Free Tools, AI and AI credits, AI Design Studio, Knowledge Library, Community, Opportunities, Challenges/Portfolios and deferred funded free-course rewards as Releases 5–9; move growth candidates to Release 10; revise exclusions, tagline, staff roles, age policy and delivery order | SN-PVS-001, SN-PSC-001, SN-RDM-001, SN-REL-001, SN-PRD-001, SN-SRS-001, SN-SAD-001, SN-BM-001, SN-DBD-001, SN-UIS-001, SN-ADR-REG-001, SN-SIP-001, SN-DEC-REG-001 | **Approved 18 December 2026** — Product Owner approved all twenty recommendations (SN-DEC-020…039). Foundation, scope, roadmap, release plan, business model and governance docs updated; module specifications and the remaining detailed doc updates follow in P14-1…P18-1 before build starts |
 
 ---
 
@@ -106,10 +107,10 @@ For production incidents:
 | Status | Count |
 |---|---|
 | Open | 1 |
-| Deferred | 3 |
+| Deferred | 4 |
 | Rejected | 1 |
-| Approved and applied | 2 |
-| Closed | 3 |
+| Approved — documentation wave applied, implementation pending | 1 |
+| Closed | 4 |
 
 Note: SN-CR-004 records the *execution* of decision D1 (selecting Paystack or Flutterwave). The policy itself —
 evaluate both, launch on one primary provider — is approved and closed.

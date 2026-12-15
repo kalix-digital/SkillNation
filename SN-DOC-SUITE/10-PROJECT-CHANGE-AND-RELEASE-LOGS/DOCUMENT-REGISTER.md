@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 1.4 |
+| Version | 1.5 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
+| Date | 18 December 2026 |
 | Related | SN-PLC-001, SN-RTM-001, SN-DEC-REG-001 |
 
 ---
@@ -29,8 +29,8 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-PDPR-001 | Project Discovery and Documentation Preparation Report | 1.0 | Draft | Kalix Digital Solutions |
 | SN-PCH-001 | Project Charter | 1.0 | Draft | Sponsor |
 | SN-PLC-001 | Project Lifecycle and Governance Plan | 1.0 | Draft | Sponsor |
-| SN-PVS-001 | Product Vision | 1.0 | Draft | Product Owner |
-| SN-PSC-001 | Product Scope | 1.2 | Draft | Product Owner |
+| SN-PVS-001 | Product Vision | 2.0 | Draft — Studio Vision pillars and tagline approved 18 Dec 2026 (SN-CR-011) | Product Owner |
+| SN-PSC-001 | Product Scope | 2.0 | Draft — Releases 5–10 approved 18 Dec 2026 (SN-CR-011) | Product Owner |
 | SN-STR-001 | Stakeholder Register | 1.0 | Draft | Product Owner |
 | SN-RSK-REG-001 | Risk Register | 1.1 | Draft | Product Owner |
 | SN-ASM-REG-001 | Assumptions Register | 1.2 | Draft | Product Owner |
@@ -40,17 +40,17 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
 | SN-BRD-001 | Business Requirements Document | 1.2 | Draft | Product Owner |
-| SN-PRD-001 | Product Requirements Document | 1.3 | Draft — SN-NFR-004 500-concurrency target approved 23 Nov 2026 | Product Owner |
+| SN-PRD-001 | Product Requirements Document | 1.4 | Draft — SN-NFR-004 500-concurrency target approved 23 Nov 2026; Studio Vision scope noted 18 Dec 2026 | Product Owner |
 | SN-MRD-001 | Market Requirements Document | 1.2 | Draft | Product Owner |
-| SN-BM-001 | Business Model | 1.2 | Draft | Finance Controller |
-| SN-RDM-001 | Product Roadmap | 1.0 | Draft | Product Owner |
+| SN-BM-001 | Business Model | 1.3 | Draft — Studio Vision revenue streams added 18 Dec 2026 | Finance Controller |
+| SN-RDM-001 | Product Roadmap | 1.1 | Draft — Releases 5–10 added 18 Dec 2026 | Product Owner |
 
 ### 2.3 Software engineering
 
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
-| SN-SRS-001 | Software Requirements Specification | 1.1 | Draft — SN-NFR-004 500-concurrency target approved 23 Nov 2026 | Technical Lead |
-| SN-SAD-001 | Software Architecture Document | 1.1 | Draft | Technical Lead |
+| SN-SRS-001 | Software Requirements Specification | 1.2 | Draft — SN-NFR-004 500-concurrency target approved 23 Nov 2026; Studio Vision expansion noted 18 Dec 2026 | Technical Lead |
+| SN-SAD-001 | Software Architecture Document | 1.2 | Draft — planned modules SN-MOD-021…030 noted 18 Dec 2026 | Technical Lead |
 | SN-SDD-001 | Software Design Description | 1.2 | Draft | Technical Lead |
 | SN-DDD-001 | Domain-Driven Design Model | 1.0 | Draft | Technical Lead |
 | SN-TDD-001 | Test Design Document | 1.1 | Draft | QA Lead |
@@ -124,7 +124,8 @@ and location. This register is the reference for the consistency audit (Gate G-1
 |---|---|---|---|---|
 | SN-CHK-001 | Setup Checklist (Human Tasks) | 1.0 | Draft | Product Owner |
 | SN-IMP-001 | Implementation Plan | 1.0 | Draft | Technical Lead |
-| SN-REL-001 | Release Plan | 1.0 | Draft | Product Owner |
+| SN-REL-001 | Release Plan | 1.1 | Draft — Releases 5–10 added 18 Dec 2026 | Product Owner |
+| SN-SIP-001 | Studio Vision Integration Plan | 1.1 | Approved 18 Dec 2026 (SN-CR-011) | Product Owner |
 | SN-RTM-001 | Requirements Traceability Matrix | 1.0 | Draft | Documentation Lead |
 | SN-EST-001 | Effort and Resource Model | 1.0 | Draft | Technical Lead |
 | SN-DOD-001 | Definition of Ready and Done | 1.0 | Draft | Technical Lead |
@@ -134,10 +135,10 @@ and location. This register is the reference for the consistency audit (Gate G-1
 
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
-| SN-DOC-REG-001 | Document Register | 1.3 | Draft | Documentation Lead |
-| SN-DEC-REG-001 | Project Decision Register | 3.3 | Approved — 16 Nov 2026; SN-DEC-018 added 23 Nov 2026; SN-DEC-019 approved 2 Dec 2026 | Product Owner |
+| SN-DOC-REG-001 | Document Register | 1.5 | Draft | Documentation Lead |
+| SN-DEC-REG-001 | Project Decision Register | 3.4 | Approved — 16 Nov 2026; SN-DEC-018 added 23 Nov 2026; SN-DEC-019 approved 2 Dec 2026; SN-DEC-020…039 approved 18 Dec 2026 (SN-CR-011) | Product Owner |
 | SN-DEC-019 | Waive R2's paid-course criterion to R3 | 0.2 | Approved by the Product Owner, 2 Dec 2026 — R2 criterion 2 is the free course; the paid course moves to R3; valid for R2 only | Product Owner |
-| SN-CR-REG-001 | Change Request Register | 1.3 | Draft | Product Owner |
+| SN-CR-REG-001 | Change Request Register | 1.4 | Draft — SN-CR-011 approved 18 Dec 2026 | Product Owner |
 | SN-REL-HIST-001 | Release History | 1.12 | Approved by the Product Owner, 20 Nov 2026 | Technical Lead |
 | SN-TD-REG-001 | Technical Debt Register | 1.1 | Draft | Technical Lead |
 | SN-GLS-001 | Glossary | 1.0 | Draft | Documentation Lead |

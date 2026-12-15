@@ -4,24 +4,27 @@
 |---|---|
 | Document ID | SN-RDM-001 |
 | Title | Product Roadmap |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner (Kalix Digital Solutions) |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
-| Related | SN-PRD-001, SN-REL-001, SN-IMP-001, SN-BM-001 |
+| Date | 18 December 2026 |
+| Related | SN-PRD-001, SN-REL-001, SN-IMP-001, SN-BM-001, SN-SIP-001 |
 
 ---
 
 ## 1. PURPOSE AND HORIZON MODEL
 
-This roadmap sequences product capability across five releases. It expresses **order and dependency**, not
+This roadmap sequences product capability across ten releases. It expresses **order and dependency**, not
 calendar promises: dates are set in the [Release Plan](../09-IMPLEMENTATION-ROADMAP/RELEASE-PLAN.md) after
-Gate G-11.
+Gate G-11. Releases 5–10 were added by change request SN-CR-011 (approved 18 December 2026); the former Release 5
+growth candidates moved to Release 10.
 
 ```
-R1 Core Learning ──► R2 Instructor Marketplace ──► R3 Payments & Finance
-      ──► R4 Engagement & Monetisation ──► R5 Growth & Expansion
+R1 Core Learning ──► R2 Instructor Marketplace ──► R3 Payments & Finance ──► R4 Engagement & Monetisation
+   ──► R5 Productivity (Tools, Library, academies) ──► R6 SkillNation AI (assistants, credits)
+   ──► R7 AI Design Studio ──► R8 Community & Opportunities ──► R9 Challenges, Portfolios & Rewards
+   ──► R10 Growth & Expansion
 ```
 
 Rule: a later release may not absorb a security, access-control or financial-integrity item from an earlier
@@ -130,21 +133,92 @@ placements.
 
 ---
 
-## 6. RELEASE 5 — GROWTH AND EXPANSION (CANDIDATES)
+## 6. RELEASES 5–10 — STUDIO VISION EXPANSION
 
-**Theme:** new markets, new buyers, new surfaces.
-**Status:** candidates only — each needs a change request and its own specification update.
+Approved 18 December 2026 by SN-CR-011. Scope authority: [PRODUCT-SCOPE](PRODUCT-SCOPE.md) §3.4–3.9. Requirement
+identifiers and acceptance criteria are written in each phase-opening specification (P14-1…P18-1); the full
+mapping is in [SN-SIP-001](../09-IMPLEMENTATION-ROADMAP/SN-SIP-001-STUDIO-VISION-INTEGRATION-PLAN.md).
 
-| Candidate | Value | Prerequisite |
+### Release 5 — Productivity
+
+**Theme:** free utility and trusted knowledge bring people in.
+**Primary users:** visitors, learners, teachers, administrators.
+
+| Capability | Modules | Notes |
 |---|---|---|
-| Corporate training accounts | Higher-value B2B revenue | Billing entity, seat management, invoicing |
-| Course subscriptions / memberships | Recurring revenue | Entitlement model extension |
-| Native mobile applications | Better mobile experience | API stabilisation |
-| Multi-currency and international providers | Diaspora and regional expansion | Currency and tax model |
-| Learning communities and discussion | Retention and engagement | Moderation capacity |
-| Instructor promotional services | Additional revenue | Marketplace scale |
-| Advanced analytics and cohort reporting | Content investment decisions | Data volume |
-| Manual assignment grading | Deeper learning outcomes | Instructor capacity |
+| Academy groups above categories | SN-MOD-021 (catalogue) | Seven academy groups; admin-managed; current categories mapped |
+| Free Tools hub and first 20 tools | SN-MOD-022 | Education, business, documents, career, technology, practical; no account needed |
+| Knowledge Library | SN-MOD-026 | Free licensed or authored resources with search, tags and downloads |
+| Downloadable lesson resources | SN-MOD-004 (extension) | Attach files to lessons with entitlement-gated access |
+| Admin-managed blog linked with Library | SN-MOD-018/026 | Posts move from code to admin content; shared categories and search |
+| Homepage and navigation hub | SN-MOD-001 | Sections show only real data; no fake counters, quotes or forms |
+
+**Exit criteria:** a visitor can use the first 20 tools and search the Library without an account; an admin manages
+academies, tools visibility, Library resources and blog posts; existing courses keep working under mapped academies.
+
+### Release 6 — SkillNation AI
+
+**Theme:** one trustworthy AI platform with prepaid credits.
+**Primary users:** learners, professionals, instructors, administrators.
+
+| Capability | Modules | Notes |
+|---|---|---|
+| AI platform and orchestrator | SN-MOD-023 | Provider adapter (chosen in P15-1), prompts, usage metering, limits, cost tracking |
+| AI Assistant and specialised presets | SN-MOD-023 | Writing, Study, Mathematics, Business, CV, Presentation, Document, Coding, Research, Translation, Image, Design routing |
+| Prepaid AI credits | SN-MOD-024 | Non-cash, non-withdrawable, non-transferable; 12-month expiry; separate credit ledger; NGN checkout |
+| Admin AI management | SN-MOD-017 extension | Models, presets, limits, credit packages, consumption and cost reports |
+
+**Exit criteria:** signed-in users chat within limits; every run records usage and cost; credits are checked before
+provider calls; a credit purchase and its consumption reconcile; no cash withdrawal path exists.
+
+### Release 7 — AI Design Studio
+
+**Theme:** the flagship — professional designs from words, with editable layers and precise edits.
+**Primary users:** learners, creators, businesses, organisations.
+
+| Capability | Modules | Notes |
+|---|---|---|
+| Studio shell, projects, versions, assets | SN-MOD-025 | `studio` schema; credits metering; version history |
+| Structured design renderer and editable canvas | SN-MOD-025 | Real text, shapes, images, layers, undo/redo, compare, Arabic/RTL, PNG/JPG/PDF |
+| Five modes | SN-MOD-025 | Text-only creation; analysis; precision editing; reference-based; consultation |
+| Protection and QA | SN-MOD-025 | Editable / Protected / Optional regions; diff flags; golden test corpus |
+
+**Exit criteria:** a user creates a design from text only and edits it as layers; a precision edit changes only
+authorised regions or flags that it cannot; analysis reports do not alter the image; exports are accurate.
+
+### Release 8 — Community and Opportunities
+
+**Theme:** moderated collaboration and verified opportunities.
+**Primary users:** learners, instructors, moderators, administrators.
+
+| Capability | Modules | Notes |
+|---|---|---|
+| Moderated interest communities | SN-MOD-027 | Groups, posts, comments, reactions, reports, guidelines, moderation queue; no open global feed |
+| Opt-in public portfolios | SN-MOD-029 (with profile) | Chosen achievements only; private by default |
+| Opportunities | SN-MOD-028 | Jobs, scholarships, internships, grants, competitions, fellowships, programmes; expiration, verification, reporting; admins first, partners later |
+
+**Exit criteria:** a learner posts inside a moderated group and a moderator can act on a report; public portfolios
+are opt-in; opportunities show verification and expiry, and expired listings leave the public list.
+
+### Release 9 — Challenges, Portfolios and Rewards
+
+**Theme:** daily habit and a funded reward system that pays only what was received.
+**Primary users:** learners, instructors, finance, administrators.
+
+| Capability | Modules | Notes |
+|---|---|---|
+| Daily challenges, points and badges | SN-MOD-029 | Validated participation, not clicks; notifications |
+| Full portfolio sharing | SN-MOD-029 | Courses, certificates, badges, designs, skills; opt-in |
+| Funded free-course reward pool | SN-MOD-030, SN-MOD-010 | Ring-fenced, ledger-backed; only money actually received; real eligibility and fraud checks; paid via existing withdrawals |
+
+**Exit criteria:** challenge participation is validated server-side; rewards pay from a funded pool only after
+finance approval; every distribution reconciles in the ledger.
+
+### Release 10 — Growth and Expansion (candidates)
+
+Each candidate requires its own change request, specification and gate. Candidates: corporate accounts,
+subscriptions, native mobile apps, multi-currency and international providers, instructor promotional services,
+cohort analytics, manual assignment grading. Flutterwave is added only if a clear need appears (SN-DEC-026).
 
 ---
 

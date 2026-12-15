@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-REL-001 |
 | Title | Release Plan |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
-| Related | SN-RDM-001, SN-IMP-001, SN-QG-001, SN-REL-HIST-001 |
+| Date | 18 December 2026 |
+| Related | SN-RDM-001, SN-IMP-001, SN-QG-001, SN-REL-HIST-001, SN-SIP-001 |
 
 ---
 
@@ -28,7 +28,12 @@ verified and recorded. Dates are deliberately excluded: they are set at implemen
 | R2 | Instructor Marketplace | Approved instructors can author, submit and publish courses | R1 stable in production |
 | R3 | Payments and Finance | Paid courses, ledger, earnings, withdrawals and refunds operate correctly | R2 stable; provider onboarding complete |
 | R4 | Engagement and Monetisation | Referrals, reviews, certificates, quizzes and ads add growth and credibility | R3 reconciliation clean for one month |
-| R5 | Growth and Expansion | Corporate, subscriptions, mobile, multi-currency candidates | R4 outcomes reviewed; new change requests approved |
+| R5 | Productivity | Free Tools, Knowledge Library, academies hierarchy, admin blog, homepage hub | R4 outcomes reviewed; SN-CR-011 approved; R5 specs written in P14-1 |
+| R6 | SkillNation AI | AI platform, Assistant presets, prepaid AI credits, admin controls | R5 stable; AI ADR and specs approved |
+| R7 | AI Design Studio | Editable designs from text, five modes, precision editing, exports | R6 AI platform and credits stable; Studio spec and worker ADR approved |
+| R8 | Community and Opportunities | Moderated interest groups, opt-in portfolios, verified opportunities | R5–R7 stable; community policy and legal review approved |
+| R9 | Challenges, Portfolios and Rewards | Daily challenges, badges, portfolio sharing, funded free-course reward pool | R8 stable; reward finance spec approved |
+| R10 | Growth and Expansion | Corporate, subscriptions, mobile, multi-currency candidates | R9 outcomes reviewed; new change requests approved |
 
 ---
 
@@ -116,11 +121,70 @@ areas; notification preferences; advanced analytics.
 
 ---
 
-## 7. RELEASE 5 — GROWTH AND EXPANSION (CANDIDATES)
+## 7. RELEASES 5–10 — STUDIO VISION EXPANSION
 
-Each candidate requires a change request, specification update and gate. Candidates: corporate accounts,
-subscriptions, native mobile apps, multi-currency and international providers, communities, instructor promotional
-services, advanced cohort analytics, manual assignment grading.
+Approved 18 December 2026 by SN-CR-011. Module specifications, data, API, UI, security and legal updates are written
+in each phase-opening slice (P14-1…P18-1) before its build starts. Scope summary: PRODUCT-SCOPE §3.4–3.9;
+integration map: SN-SIP-001.
+
+### Release 5 — Productivity
+**Included:** academies above categories; Free Tools hub and first 20 tools; Knowledge Library (free licensed or
+authored resources only); downloadable lesson resources; admin-managed blog linked with Library; homepage and
+navigation hub that shows real data only.
+**Acceptance criteria**
+1. Current categories map into academy groups and every existing course still opens.
+2. The first 20 tools work without an account, match their documented calculation rules and pass unit tests.
+3. Library resources are free and licensed/authored; search, tags and preview work; takedown path exists.
+4. Admins manage academies, tools visibility, Library resources and blog posts without code changes.
+5. Homepage sections disappear when they have no real data; no fake quotes, counters or forms.
+**Entry gate:** SN-CR-011 approved; P14-1 specs approved.
+
+### Release 6 — SkillNation AI
+**Included:** shared AI platform; general Assistant; specialised assistants as presets; usage metering, limits and
+cost tracking; prepaid AI credits (non-cash, 12-month expiry, separate ledger); admin AI management.
+**Acceptance criteria**
+1. Limits and credit balances are checked server-side before provider calls.
+2. Every run records model, usage, cost, status and user; admin sees cost reports.
+3. A credit purchase through checkout and its consumption reconcile; no withdrawal path exists.
+4. Assistants share one orchestrator with preset instructions and guardrails; Design requests route to Studio.
+5. Minor-account restrictions per SN-DEC-030 hold.
+**Entry gate:** R5 stable; AI ADR and specs approved.
+
+### Release 7 — AI Design Studio
+**Included:** studio shell and projects; structured editable design document; real-text renderer; editable canvas;
+five modes; Editable/Protected/Optional regions; comparison; exports; version history; admin Studio management.
+**Acceptance criteria**
+1. A text-only brief creates an editable design with real, accurate text; Arabic/RTL renders correctly.
+2. Layers can be selected and edited; PNG/JPG/PDF exports match the canvas.
+3. Precision edits change only authorised regions or explicitly flag that a flattened image prevents a guarantee.
+4. Analysis and consultation reports do not change the image.
+5. The QA corpus passes; credits and costs are recorded per run.
+**Entry gate:** R6 stable; Studio spec and worker ADR approved.
+
+### Release 8 — Community and Opportunities
+**Included:** moderated interest communities (no open global feed); opt-in public portfolios; opportunities with
+verification, expiry, reporting and external apply links; admins publish first.
+**Acceptance criteria**
+1. Posts, comments, reactions and reports work inside groups; moderators can act and every action is audited.
+2. Portfolios are private by default and share only what the learner chose.
+3. Opportunities show verification and expiry; expired unverified listings never appear publicly.
+4. Rate limits and abuse tests pass; community guidelines and legal review are approved.
+**Entry gate:** R7 stable; community policy, moderation model and legal review approved.
+
+### Release 9 — Challenges, Portfolios and Rewards
+**Included:** daily challenges with validated participation; points and badges; full opt-in portfolio sharing;
+funded free-course reward pool with finance rules.
+**Acceptance criteria**
+1. Challenge completion is validated server-side; clicks alone earn nothing.
+2. Portfolio sharing stays opt-in and privacy controls hold.
+3. Reward distributions come only from a funded ring-fenced pool, with ledger entries and finance approval.
+4. Every payout reconciles; no reward is promised on a page before money is received.
+**Entry gate:** R8 stable; reward finance spec approved and finance sign-off recorded.
+
+### Release 10 — Growth and Expansion (candidates)
+Each candidate requires a change request, specification update and gate: corporate accounts, subscriptions,
+native mobile apps, multi-currency and international providers, instructor promotional services, advanced cohort
+analytics, manual assignment grading. Flutterwave is added only if a clear need appears (SN-DEC-026).
 
 ---
 

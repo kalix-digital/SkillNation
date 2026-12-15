@@ -119,7 +119,13 @@ the handoff. An agent that stops mid-step must not leave the repo without it.
 | [P10](#p10--release-2-instructor-marketplace) | Instructor marketplace, uploads, CMS | R2 | DONE — every build row is closed: P10-1, P10-2, P10-3, P10-4, P10-5 and P10-6 `DONE`, P10-7 `CLOSED` as superseded. R2 is **not accepted**: [SN-ACC-002](../06-SECURITY-AND-QA/R2-ACCEPTANCE-WALKTHROUGH.md) is still a partial run (criteria 1, 2, 4 and 5 `PARTIAL`, with no moderator account for C.7/C.8/D.2), and its two `N/A` halves — paid publishing and earnings — are R3's by SN-DEC-019 |
 | [P11](#p11--release-3-payments-and-finance) | Payments, ledger, payouts | R3 | IN PROGRESS — **P11-9, the acceptance walkthrough, opened on 9 December 2026: [SN-ACC-003](../06-SECURITY-AND-QA/R3-ACCEPTANCE-WALKTHROUGH.md) v1.0 is issued and is a partial run — §11.1 records the anonymous route probes and hosted database read-backs, every money-moving step is `BLOCKED` on its own reason (§12), and no §5 criterion is `PASS`.** P11-1 opened on 3 December 2026 at the Product Owner's instruction with its plan only, while the release's own entry condition ("R2 stable; provider onboarding complete") is still unmet, and recorded as met on neither half: **R2's acceptance sheet is a complete run as of 4 December 2026** (all six criteria `PASS` or `N/A` with recorded reasons), but that run measures behaviour and does not claim R2 *stable*, and no Paystack key or webhook endpoint is confirmed on the deployment. P11-1 is `DONE` with its plan and all five slices; **P11-2 is `DONE`** with its plan ([SN-ORD-002](P11-2-WEBHOOK-FULFILMENT-PLAN.md) v1.0, 4 December 2026) and all five slices — `f37da7d` the plan, `4bfa37b` the intake with the signature verifier and the event store, `332eecd` the fulfilment with its ledger core, `4aaccc9` the admin order timeline with the notices, and the documentation closure (this row) — each verified locally and none against a live provider delivery, because onboarding is unfinished; **P11-3 is `DONE` — all five slices, 5 December 2026** ([SN-LED-001](P11-3-LEDGER-BALANCES-PLAN.md) v1.0 `Delivered`): the guards, the currency agreements and the three guarded reads with their twelfth suite (`41bb04f`), the module and the two routes (`9b14b8f`), the earnings page with the overview tile and the sidebar entry (`08940d5`) and the closure, each verified locally and none applied to the hosted database; **P11-4 opened on 5 December 2026 at the Product Owner's instruction with its plan only** ([SN-SET-001](P11-4-SETTLEMENT-PLAN.md) v0.1): the promotion, the job and the hourly schedule, with one recorded deviation (our window rather than the provider's settlement date) and three questions; **P11-5 is `DONE` — all seven slices, 6 December 2026** ([SN-WDR-001](P11-5-WITHDRAWALS-PLAN.md) v1.0 `Delivered`): its four questions were answered the day it opened, each the plan's recommendation (§8), five migrations went to the hosted database at the Product Owner's instruction (ledger 47 → 52), the two surfaces are verified locally and the step is closed; **P11-6 opened on 6 December 2026 at the Product Owner's instruction with its plan** ([SN-REF-001](P11-6-REFUNDS-REVERSALS-PLAN.md) v0.2) — the refund row, the policy, the reversal and the two surfaces, with six gaps recorded — and **its four questions were answered on 7 December 2026, each the plan's recommendation** (§8), and **P11-6 is `DONE` — all seven slices, 8 December 2026** ([SN-REF-001](P11-6-REFUNDS-REVERSALS-PLAN.md) v1.0 `Delivered`): the five migrations and their twenty suites prove the policy, the decision, the failure record and the reversal (`verify_local.py` exit 0 over 55 migrations and twenty suites), the module with SN-API-036's route and the three console actions is verified by `tsc`, lint and `vitest` 679/679, and the two surfaces are verified by `npm run build` 0 — **its three refund migrations are on the hosted database** (applied 8 December 2026: ledger 52 → 55, latest `20261206120000`, read back) and no surface was opened in a browser; **P11-7 opened on 8 December 2026 at the Product Owner's instruction with its plan** ([SN-REC-001](P11-7-RECONCILIATION-PLAN.md) v0.1) — the daily snapshot, the period totals, the variance and its detail, SN-API-109 and `/admin/ledger`, with six gaps recorded — and **P11-7 is `DONE` — all six slices, 8 December 2026** ([SN-REC-001](P11-7-RECONCILIATION-PLAN.md) v1.0 `Delivered`): the daily reconciliation job with its snapshot table, the finance-guarded period summary and variance detail, the variance alert, SN-API-109 and `/admin/ledger`, with zero variance proven on a controlled dataset by the twenty-first suite, and **its two migrations are on the hosted database** (applied 8 December 2026: ledger **55 → 57**, latest `20261208110000`, read back); **P11-8 opened on 8 December 2026 at the Product Owner's instruction with its plan only** ([SN-FIN-001](P11-8-FINANCIAL-HARDENING-PLAN.md) v0.1, `IN PROGRESS`): the §3.3 gate's seven rows mapped to the evidence the repository already carries, with four gaps recorded (concurrency never truly exercised, the commission proven at one point rather than at boundaries, tamper evidence scattered and never run as the owning role, the audit trail asserted per act), the gate's paperwork missing (§3.3 has no R3 assessment, §8's financial row is unsigned), and the live low-value transaction §4 requires, which no repository change can produce. Slice B is the boundary/tamper suite, C the three-connection concurrency harness, D the evidence sheet and §3.9, and E the Finance Controller's signature — recorded, never written by an agent. With P11-7 delivered, P11-8 is the only build row left in R3 |
 | [P12](#p12--release-4-engagement) | Referrals, reviews, certificates, quizzes, ads | R4 | IN PROGRESS — **P12-1 is `DONE` (9 December 2026); P12-2…P12-7 remain** — **P12-1 opened on 8 December 2026 at the Product Owner's instruction with its plan** ([SN-RFL-001](P12-1-REFERRALS-PLAN.md) v0.1, `IN PROGRESS`). R4 follows R3, and R3 is **not accepted**: the financial gate is signed (SN-QG-001 §3.9) but `feature_payments` is `false`, no live charge has ever been taken and the R3 acceptance walkthrough exists only as a partial run ([SN-ACC-003](../06-SECURITY-AND-QA/R3-ACCEPTANCE-WALKTHROUGH.md), 9 December 2026) — recorded, not restated. **Slice B is built and its suite is green; the engine is still inert** — no attribution, qualification, unlock, route or surface exists, so nothing here reads as a working feature. P12-1's plan maps SN-FS-REF-001 (SN-MOD-008) F01–F14 and SN-BR-501…510 onto a `referral` schema with five tables, guarded functions, a registration claim, qualification on the verification transition **and** a daily job, a threshold-derived permanent unlock, preview access, fraud signals and the admin controls, with **ten gaps recorded** (no `referral` schema at all, nothing attributes a registration, nothing evaluates qualification, `free_referral` has no authoring path or requirement card, `feature_referrals` unread, no hash secret for clicks, no fraud computation or review surface, four notice templates missing, settings read only through `orders.*`) and six questions. **It also gives R4 the step rows it never had** (P12-1…P12-7) and corrects the phase's authority citation: referrals are SN-MOD-008, not SN-MOD-011…014. Slices C–E landed on 9 December 2026: C attributes and qualifies (hosted with B), D grants the unlock with its entitlement, authors the preview chapter and renders the course page's requirement card, E adds the five admin writers, the fraud scan and `/admin/referrals`, F adds the four learner endpoints, the registration attribution, `?ref=` capture and the `/referrals` and `/unlocks` surfaces, and G closed the step and applied D–F’s three migrations to the hosted database (64, latest `20261209140000`). **What is not proven:** no browser has seen the three surfaces, no scheduled job has run, the four §10 templates do not exist, and `feature_referrals` is still `false` |
-| [P13](#p13--release-5-growth) | Corporate, subscriptions, mobile | R5 | DEFERRED-R5 |
+| [P13](#p13--former-release-5-growth-placeholder) | Former Release 5 growth placeholder | R10 | Renumbered to P19 by SN-CR-011 (18 Dec 2026); nothing built under P13 |
+| [P14](#p14--productivity-release-5) | Free Tools, Knowledge Library, academies hierarchy, admin blog, homepage hub | R5 | PLANNED — approved by SN-CR-011; opens with the P14-1 specification wave |
+| [P15](#p15--skillnation-ai-release-6) | AI platform, Assistant presets, prepaid AI credits | R6 | PLANNED |
+| [P16](#p16--ai-design-studio-release-7) | AI Design Studio: five modes, editable designs, precision editing | R7 | PLANNED |
+| [P17](#p17--community-and-opportunities-release-8) | Moderated communities, opt-in portfolios, opportunities | R8 | PLANNED |
+| [P18](#p18--challenges-portfolios-and-rewards-release-9) | Daily challenges, badges, funded free-course rewards | R9 | PLANNED |
+| [P19](#p19--growth-and-expansion-release-10) | Former R5 growth candidates: corporate, subscriptions, mobile, multi-currency | R10 | DEFERRED-R10 |
 
 ---
 
@@ -365,10 +371,86 @@ browser roles, the code (`my_code()`), the click (`record_click()`), the three r
 `supabase/tests/referral.sql` as the twenty-third suite — `verify_local.py` exit 0 over 59 migrations and
 twenty-three suites. **Slice C** added attribution and qualification: `referral.claim`, `referral.qualify` against §6's conditions, `referral.qualify_pending` with `/api/internal/jobs/referrals` and its daily workflow, and the trigger that qualifies in the verification transaction; the suite now carries S5–S8. **Slice D** added the unlock: `referral.grant_unlocks` writes one `referral` entitlement and one unlock row with the threshold snapshotted, called from `qualify` in the same transaction; `instructor.set_chapter_preview` authors the preview flag for a `free_referral` course (admins and the owning instructor, audited); `referral.course_requirement` reads the threshold and the caller's own count; and the course page renders the requirement card instead of an enrol button that would fail. The suite now carries S9–S11. **Slice E** added the administrator's half: five guarded writers (threshold, gating, disqualify, revoke, grant), `referral.scan_signals()` and its second step in the daily job, the three console reads and `/admin/referrals`; the suite now carries S12–S14. **No route wires the claim and no learner surface exists** — F carries those, and notices are in-app only until their templates exist (D15). B and C are applied to the hosted database (61, latest `20261209110000`); D's migration is not.
 
-### P13 — Release 5 Growth
+### P13 — Former Release 5 Growth placeholder
 
-Corporate accounts, subscriptions, mobile application, multi-currency and international providers, communities,
-cohort analytics, manual grading. All `DEFERRED-R5`; each requires a change request first (SN-PLC-001).
+P13 held the former Release 5 growth candidates. SN-CR-011 (18 December 2026) moved that work to Release 10 under
+P19; communities moved to Release 8 (P17) as moderated interest groups. Nothing was built under P13.
+
+### P14 — Productivity (Release 5)
+
+**Authority:** SN-CR-011, SN-SIP-001 §5–§6, PRODUCT-SCOPE §3.4. New specifications written in P14-1: Free Tools
+(SN-FS-TOOLS-001), Knowledge Library (SN-FS-LIB-001), and academy additions to the catalogue requirements.
+
+| Step | Scope | Done when | State |
+|---|---|---|---|
+| P14-1 | Documentation wave for R5: academies, Free Tools, Library, admin blog, lesson resources, homepage hub; SRS/DB/API/UI/security/test/traceability updates | Specs approved and traceability rows added | PLANNED |
+| P14-2 | Academy level above categories; admin management; public `/academies` and `/academies/[slug]`; RLS and suite | Current categories mapped; existing courses unchanged; tests pass | PLANNED |
+| P14-3 | Free-tools framework: tool catalogue, `/tools`, visibility setting/flag, shared layout, search, SEO metadata | A visitor can open tools without an account; calculation rules documented | PLANNED |
+| P14-4 | First 20 tools in four batches of five with deterministic unit tests | 20 tools live and tested | PLANNED |
+| P14-5 | Knowledge Library: schema/RLS, admin upload/approve, public list/detail/search/tags/preview/download, takedown path | Free licensed/authored resources only; tests pass | PLANNED |
+| P14-6 | Move blog into admin content; downloadable lesson resources; homepage and navigation hub | Admin publishes posts; lesson resources download under entitlement; sections show real data only | PLANNED |
+| P14-7 | Acceptance, privacy/legal review, release gate | Gate evidence complete; no fake content | PLANNED |
+
+### P15 — SkillNation AI (Release 6)
+
+**Authority:** SN-CR-011, SN-SIP-001 §6, PRODUCT-SCOPE §3.5; AI specs (SN-FS-AI-001, SN-FS-AIC-001) and provider
+ADR written in P15-1.
+
+| Step | Scope | Done when | State |
+|---|---|---|---|
+| P15-1 | AI architecture spec and ADR: provider, orchestration, prompts, safety, data processing, cost model, credit policy, age rules | Approved ADR and specs | PLANNED |
+| P15-2 | `ai` schema, credit ledger (prepaid, non-cash, 12-month expiry), usage metering, rate limits, jobs, flags, admin controls | RLS and credit tests pass; limits enforced before provider calls | PLANNED |
+| P15-3 | AI Assistant interface: conversations, history, status, quota display, feedback/report | Signed-in learner can chat within quota | PLANNED |
+| P15-4 | Specialised assistants as presets of the same orchestrator with guardrails and routing to Studio | Presets selectable; no duplicate AI systems | PLANNED |
+| P15-5 | AI credit packages in NGN through checkout; consumption, receipts, admin credit ledger view | Credit purchase and consumption reconcile; no cash withdrawal path | PLANNED |
+| P15-6 | Evaluations, abuse tests, cost dashboard, acceptance | Gate evidence complete | PLANNED |
+
+### P16 — AI Design Studio (Release 7)
+
+**Authority:** SN-CR-011, SN-SIP-001 §6, PRODUCT-SCOPE §3.6; technical specification SN-DSS-001 and ADRs (renderer,
+worker, licensing, retention) written in P16-1.
+
+| Step | Scope | Done when | State |
+|---|---|---|---|
+| P16-1 | Studio technical spec and ADRs: structured design document, renderer, worker, assets, fonts/licences, retention, protected regions, QA corpus | Approved spec and ADRs | PLANNED |
+| P16-2 | Studio shell and project management: `studio` schema, projects, versions, assets, credits metering | Projects save and load; versions kept | PLANNED |
+| P16-3 | Renderer and editable canvas: real text, shapes, images, layers, undo/redo, zoom, compare, PNG/JPG/PDF export, Arabic/RTL | Editable design renders accurately and exports | PLANNED |
+| P16-4 | Mode 1 text-only creation: brief → plan → assets → composition → quality check → editable delivery | Brief-to-design flow works from text only; clarifying questions only for missing critical facts | PLANNED |
+| P16-5 | Mode 2 analysis and Mode 5 consultation reports | Report produced without changing the image | PLANNED |
+| P16-6 | Mode 4 reference-based creation with role-tagged references | Layout, colour, type and photo roles respected | PLANNED |
+| P16-7 | Mode 3 precision editing: OCR, segmentation/masks, compositing, Editable/Protected/Optional regions, diff flags | Only authorised regions change; limits of flattened images flagged honestly | PLANNED |
+| P16-8 | Templates, admin Studio management, QA corpus, acceptance and cost review | Gate evidence complete | PLANNED |
+
+### P17 — Community and Opportunities (Release 8)
+
+**Authority:** SN-CR-011, SN-SIP-001 §6, PRODUCT-SCOPE §3.7; community and opportunity specs (SN-FS-COM-001,
+SN-FS-OPP-001) with guidelines and moderation policy written in P17-1.
+
+| Step | Scope | Done when | State |
+|---|---|---|---|
+| P17-1 | Specs, guidelines, moderation policy, legal/privacy review, Community Moderator role | Approved scope change applied (SN-DEC-021) | PLANNED |
+| P17-2 | `community` schema and RLS: groups, posts, comments, reactions, reports, moderation, notifications | Tests pass; no open global feed | PLANNED |
+| P17-3 | Public community pages, composer, report flow, moderator tools, admin console | Moderated group works end to end | PLANNED |
+| P17-4 | Opportunities: schema, verification, expiry job, external apply links, admin-first publishing, public pages, reporting | Expired or unverified listings are handled correctly | PLANNED |
+| P17-5 | Abuse tests, rate limits, audit, acceptance | Gate evidence complete | PLANNED |
+
+### P18 — Challenges, Portfolios and Rewards (Release 9)
+
+**Authority:** SN-CR-011, SN-SIP-001 §6, PRODUCT-SCOPE §3.8; challenge, portfolio and reward-pool specs written in
+P18-1, with the reward finance specification.
+
+| Step | Scope | Done when | State |
+|---|---|---|---|
+| P18-1 | Challenge, portfolio and reward-pool specs; age/privacy controls; reward finance rules | Specs approved | PLANNED |
+| P18-2 | Daily challenges: authoring/scheduling, validated attempts, points/badges, notifications, anti-abuse | Real participation earns badges; clicks alone earn nothing | PLANNED |
+| P18-3 | Opt-in public portfolio: chosen courses, certificates, badges, designs, skills | Private by default; learner controls sharing | PLANNED |
+| P18-4 | Funded free-course reward pool: ring-fenced, ledger-backed, eligibility snapshots, fraud checks, admin review, payout via withdrawals | No money paid unless actually received; audit trail complete | PLANNED |
+
+### P19 — Growth and Expansion (Release 10)
+
+Corporate accounts, subscriptions, native mobile apps, multi-currency and international providers, instructor
+promotional services, cohort analytics, manual assignment grading. All `DEFERRED-R10`; each requires its own change
+request first (SN-PLC-001).
 
 ---
 

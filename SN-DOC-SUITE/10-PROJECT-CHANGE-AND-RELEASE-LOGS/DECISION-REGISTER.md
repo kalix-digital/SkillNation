@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-DEC-REG-001 |
 | Title | Project Decision Register |
-| Version | 3.3 |
-| Status | Approved — 16 November 2026 |
+| Version | 3.4 |
+| Status | Approved — 16 November 2026; scope expansion approved 18 December 2026 (SN-CR-011) |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
-| Date | 2 December 2026 |
+| Date | 18 December 2026 |
 | Approval | Project Sponsor (Kalix Digital Solutions) |
 | Related | SN-PDPR-001, SN-ADR-REG-001, SN-ASM-REG-001, SN-CR-REG-001 |
 
@@ -211,13 +211,44 @@ These tasks are tracked in the [Change Request Register](CHANGE-REQUEST-REGISTER
 
 ---
 
-## 13. DECISION SUMMARY
+## 13. STUDIO VISION DECISIONS — APPROVED 18 DECEMBER 2026 (SN-CR-011)
+
+These twenty decisions approve the scope expansion requested in `SN_STUDIO_INSTRUCTION`. The full mapping and
+impact analysis are in [SN-SIP-001](../09-IMPLEMENTATION-ROADMAP/SN-SIP-001-STUDIO-VISION-INTEGRATION-PLAN.md).
+
+| ID | Decision | Status | Owner |
+|---|---|---|---|
+| SN-DEC-020 | Approve the Studio Vision expansion via SN-CR-011: add all pillars as Releases 5–10 (Free Tools, AI, AI Design Studio, Knowledge Library, Community/Opportunities, Challenges/Portfolios, funded rewards); update docs before building | Approved 18 Dec 2026 | Product Owner |
+| SN-DEC-021 | Community: moderated interest groups with reporting, guidelines and moderators; opt-in public portfolios (private by default); no open global feed; lift the social-feed exclusion for this only | Approved 18 Dec 2026 | Product Owner |
+| SN-DEC-022 | AI credits and wallet: prepaid, non-cash, non-withdrawable, non-transferable usage credits in a separate credit ledger; 12-month expiry with clear notice; refunds only where law requires; cash wallet balances stay excluded; My Wallet shows real receipts and credits only | Approved 18 Dec 2026 | Product Owner |
+| SN-DEC-023 | Commission default stays 25%; configurable per course or instructor; source 20% example not adopted | Approved 18 Dec 2026 | Product Owner |
+| SN-DEC-024 | Free-course reward pool: Release 9 only, ring-fenced funded pool from money actually received, ledger-backed, real eligibility and fraud checks, no promise before funding | Approved 18 Dec 2026 | Product Owner |
+| SN-DEC-025 | Knowledge Library: free licensed or SkillNation-authored resources only; no paid resource sales in R5 or later without a new change | Approved 18 Dec 2026 | Product Owner |
+| SN-DEC-026 | Payments: keep Paystack only for now; add Flutterwave later only if a clear need appears | Approved 18 Dec 2026 | Product Owner |
+| SN-DEC-027 | Technical approach: main Next.js modular monolith; one AI platform with preset assistants; separate Python worker only for Design Studio image work after an approved ADR | Approved 18 Dec 2026 | Product Owner |
+| SN-DEC-028 | Interface kit: keep the current design system and components; no shadcn/ui rewrite | Approved 18 Dec 2026 | Product Owner |
+| SN-DEC-029 | Brand tagline: adopt "Learn. Create. Calculate. Discover. Grow." as the ecosystem tagline; keep "Learn. Create. Teach. Earn." for instructors | Approved 18 Dec 2026 | Product Owner |
+| SN-DEC-030 | Age policy: public learning and tools open without accounts; accounts 13+; guardian consent under 18; legal and child-safety review before launch | Approved 18 Dec 2026 | Product Owner |
+| SN-DEC-031 | Homepage extras: real, consented testimonials only; newsletter form only with a real email provider and consent record | Approved 18 Dec 2026 | Product Owner |
+| SN-DEC-032 | Staff roles: add Finance Manager, Content Manager, Community Moderator and Support Agent with their phases | Approved 18 Dec 2026 | Product Owner |
+| SN-DEC-033 | Build order: finish current sample pages, then Tools + Library → AI → Design Studio → Community → Opportunities/Challenges → Growth; Design Studio spec discovery in parallel with R5 | Approved 18 Dec 2026 | Product Owner |
+| SN-DEC-034 | Academies: add an academy level above current categories; map current four categories; admin and public academy pages | Approved 18 Dec 2026 | Product Owner |
+| SN-DEC-035 | Course extras: downloadable lesson resources in R5; quiz taking in R4; assignments and manual grading stay deferred beyond R9 | Approved 18 Dec 2026 | Product Owner |
+| SN-DEC-036 | Blog and Library: move the blog into admin content in R5, linked with the Library; shared categories and search | Approved 18 Dec 2026 | Product Owner |
+| SN-DEC-037 | Opportunities: admins publish and verify first; verified partners later | Approved 18 Dec 2026 | Product Owner |
+| SN-DEC-038 | Design Studio output: editable designs with real text first; structured design file, layers, real renderer, AI assets, Arabic/RTL, PNG/JPG/PDF exports | Approved 18 Dec 2026 | Product Owner |
+| SN-DEC-039 | Revenue streams first: paid courses, commission, ads, AI credits and sponsorships/partnerships; no affiliate, corporate training or paid design services yet; sponsored rewards later with the funded pool | Approved 18 Dec 2026 | Product Owner |
+
+---
+
+## 14. DECISION SUMMARY
 
 | Status | Count |
 |---|---|
 | Approved (stakeholder Groups A–G) | 37 |
 | Approved (process decisions) | 8 |
 | Approved (release scope, not a baseline value) | 1 — SN-DEC-019 |
+| Approved (Studio Vision scope, SN-CR-011) | 20 — SN-DEC-020…039 |
 | Pending Approval (technical, non-stakeholder) | 0 |
 | Pending Approval (product scope, not a baseline value) | 0 |
 | Deferred (approved deferrals G3, G5, A5, E4) | 4 |
@@ -229,7 +260,7 @@ pending at stakeholder or architecture level.
 
 ---
 
-## 14. CHANGE CONTROL FOR APPROVED DECISIONS
+## 15. CHANGE CONTROL FOR APPROVED DECISIONS
 
 1. An approved value may only change through a change request in
    [SN-CR-REG-001](CHANGE-REQUEST-REGISTER.md).
@@ -241,7 +272,7 @@ pending at stakeholder or architecture level.
 
 ---
 
-## 15. APPROVAL RECORD
+## 16. APPROVAL RECORD
 
 | Date | Decision set | Approved values | Approver | Recorded by |
 |---|---|---|---|---|
@@ -255,6 +286,10 @@ pending at stakeholder or architecture level.
 | 16 Nov 2026 | Revision: commission 25%, Paystack selected, ADR-009 and ADR-010 accepted | Baseline items 4, 16; new items 36–37 | Project Sponsor | Product Owner |
 | 23 Nov 2026 | SN-DEC-018 — 500-concurrency latency target (SN-NFR-004, SN-QG-001 §3.4) | No errors; server p95 ≤ 2 000 ms, client p95 ≤ 3 000 ms at 500 lesson reads in flight; 300 ms stays single-read | Product Owner | Technical Lead |
 | 2 Dec 2026 | SN-DEC-019 — R2's paid-course criterion deferred to R3 (SN-REL-001 §4 AC2) | R2 criterion 2 = a free course published; the paid course moves to R3; SN-ICA-001 D2, the schema, commission and criteria 1 and 3–6 unchanged; R2 only | Product Owner | Technical Lead |
+
+| Date | Decision set | Approved values | Approver | Recorded by |
+|---|---|---|---|---|
+| 18 Dec 2026 | SN-CR-011 — Studio Vision expansion | SN-DEC-020…039 (20 decisions: scope, community, credits, commission, rewards, library, payments, architecture, UI kit, tagline, age policy, homepage, roles, order, academies, course extras, blog, opportunities, Studio output, revenue) | Product Owner | Technical Lead |
 
 | Name | Role | Signature | Date |
 |---|---|---|---|

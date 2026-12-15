@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-BM-001 |
 | Title | Business Model |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Finance Controller / Product Owner |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
-| Related | SN-BRD-001, SN-MRD-001, SN-PRD-001, SN-FS-PAY-001 |
+| Date | 18 December 2026 |
+| Related | SN-BRD-001, SN-MRD-001, SN-PRD-001, SN-FS-PAY-001, SN-SIP-001 |
 
 ---
 
@@ -84,8 +84,22 @@ surrounds. It is explicitly excluded from paid lesson players (SN-BR-016).
 
 ### 3.4 Future revenue (not launch)
 
-Corporate training accounts, subscriptions/memberships, bundles, instructor promotional services, sponsored
-content and enterprise licensing. Each requires a change request and its own business case.
+Corporate training accounts, subscriptions/memberships, bundles, affiliate income, paid design services,
+instructor promotional services and enterprise licensing. Each requires a change request and its own business
+case. SN-DEC-039 keeps these streams off until a later decision.
+
+### 3.5 Studio Vision revenue (approved 18 December 2026, SN-CR-011)
+
+| Stream | How it works | Control |
+|---|---|---|
+| AI credits | Prepaid usage credits bought in NGN packages through the existing checkout; consumed by AI runs and Design Studio work | Non-cash, non-withdrawable, non-transferable; separate credit ledger; valid 12 months with clear notice; refunds only where law requires (SN-DEC-022) |
+| Sponsorships and partnerships | Sponsor free learning areas, challenges or the free-course reward pool | Recorded in the ledger; funded-pool rule: distribute only money actually received (SN-DEC-024) |
+| Paid courses and commission | Unchanged: platform course sales and instructor commission at the 25% default | Keep 25% default, configurable per course/instructor (SN-DEC-023) |
+| Advertising | Free areas only, never in paid lesson players | Unchanged from §3.3 |
+
+The Knowledge Library does not sell resources (SN-DEC-025). Affiliate income, corporate training and paid design
+services stay off for now (SN-DEC-039). The free-course reward pool is funded only from recorded money received and
+is built in Release 9 after a finance specification.
 
 ---
 

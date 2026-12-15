@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-SIP-001 |
 | Title | Studio Vision Integration Plan |
-| Version | 1.0 |
-| Status | Proposed — awaiting Product Owner approval |
+| Version | 1.1 |
+| Status | Approved — Product Owner, 18 December 2026 (change request SN-CR-011) |
 | Owner | Kalix Digital Solutions |
 | Classification | Internal — Confidential |
 | Date | 18 December 2026 |
@@ -267,31 +267,53 @@ uses R5–R9 for the new pillars in the source's own priority order.
 
 ## 9. WHAT HAPPENS NEXT
 
-1. **Finish the current lane.** Complete the four remaining learner sample pages (My Quiz Results, Purchase
-   History, My Wallet, Account Security) and close the open R1/R3/R4 gate items. No new visual with an empty
-   promise; "My Wallet" will show real receipts/credits and never a cash balance.
-2. **Approve the change request.** On the Product Owner's go-ahead, open SN-CR-011, update the approved docs
-   (Section 7) in one documentation commit, and confirm the decisions in Section 10.
-3. **Start P14-1/P14-2.** Specs and academies hierarchy first, then the tools framework and first 20 tools,
+1. **Decisions are approved (18 December 2026).** The Product Owner approved all twenty recommendations; SN-CR-011
+   is recorded in the change request register and SN-DEC-020…039 in the decision register.
+2. **Documentation wave.** The foundation, scope, roadmap, release plan, PRD, SRS, SAD and business model carry
+   the approved expansion. Module specifications, data model, API, UI, security and legal updates are written as
+   the first slice of each phase (P14-1, P15-1, P16-1, P17-1, P18-1) before its build slices start.
+3. **Finish the current lane.** Complete the four remaining learner sample pages (My Quiz Results, Purchase
+   History, My Wallet, Account Security) and close the open R1/R3/R4 gate items. "My Wallet" shows real receipts
+   and AI credits, never a cash balance.
+4. **Start P14-1/P14-2.** Specs and academies hierarchy first, then the tools framework and first 20 tools,
    then the Knowledge Library and the homepage hub refresh.
-4. **Prepare P15/P16 groundwork.** While R5 builds, the AI architecture ADR, provider evaluation, credit policy
+5. **Prepare P15/P16 groundwork.** While R5 builds, the AI architecture ADR, provider evaluation, credit policy
    and Design Studio technical specification can be drafted for review so R6 and R7 start with approved designs.
 
 ---
 
-## 10. DECISIONS REQUESTED FROM THE PRODUCT OWNER
+## 10. DECISIONS APPROVED BY THE PRODUCT OWNER — 18 DECEMBER 2026
 
-| Ref | Decision | Recommendation |
+All twenty recommendations were approved. They are recorded as SN-DEC-020…039 in the
+[Decision Register](../10-PROJECT-CHANGE-AND-RELEASE-LOGS/DECISION-REGISTER.md) and SN-CR-011 in the
+[Change Request Register](../10-PROJECT-CHANGE-AND-RELEASE-LOGS/CHANGE-REQUEST-REGISTER.md).
+
+| Ref | Decision | Approved outcome |
 |---|---|---|
-| S1 | Approve the scope expansion and SN-CR-011 | Yes |
-| S2 | Community: lift the social-feed exclusion for moderated interest communities only | Yes (no open global feed) |
-| S3 | AI credits: prepaid non-cash, non-withdrawable, non-transferable usage credits in a separate ledger; publish expiry/refund rules | Yes; 12-month expiry, refunds only where law requires |
-| S4 | Paid-course commission default | Keep 25% (source's 20% is an example) |
-| S5 | Free-course reward pool | Defer to R9; ring-fenced from money actually received; no payout before funding |
-| S6 | Knowledge Library holds free licensed/authored resources only; no paid resource store in R5 | Yes |
-| S7 | Brand tagline | Adopt "Learn. Create. Calculate. Discover. Grow." as the ecosystem tagline; keep "Teach. Earn." messaging for instructors |
-| S8 | Age policy for pupils, especially accounts and community | Public learning/tools without accounts; accounts and community open by policy after legal review (recommended 13+, guardian consent under 18) |
-| S9 | Delivery order | R5 Tools + Library → R6 AI Assistant + credits → R7 Design Studio → R8 Community/Opportunities → R9 Challenges/Portfolios/Rewards → R10 Growth; start Design Studio spec discovery alongside R5 |
+| D-01 | Scope expansion | Approve the full plan (SN-CR-011); add all pillars as Releases 5–10; update docs before building |
+| D-02 | Community | Moderated interest groups with reporting, guidelines and moderators; opt-in public portfolios, private by default; no open global feed |
+| D-03 | AI credits and wallet | Prepaid usage credits only; non-cash, non-withdrawable, non-transferable; separate credit ledger; expire after 12 months with clear notice; refunds only where law requires; cash wallet balances stay excluded; My Wallet shows real receipts and credits |
+| D-04 | Commission default | Keep 25% (the source's 20% is an example) |
+| D-05 | Free-course rewards | Defer to Release 9; ring-fenced funded pool only; ledger-backed; real learning results and fraud checks; no promise before funding |
+| D-06 | Library content | Free licensed or authored resources only; no paid resource store |
+| D-07 | Payment providers | Keep Paystack only for now; Flutterwave later only if needed |
+| D-08 | Technical approach | Main Next.js app; one AI platform with preset assistants; separate Python worker only for Design Studio image work after an approved design |
+| D-09 | Interface kit | Keep the current design system; no shadcn/ui rewrite |
+| D-10 | Brand tagline | Adopt "Learn. Create. Calculate. Discover. Grow." as the ecosystem tagline; keep "Learn. Create. Teach. Earn." for instructors |
+| D-11 | Age policy | Public content and tools open without accounts; accounts 13+; guardian consent under 18; legal and child-safety review first |
+| D-12 | Homepage extras | Real consented testimonials only; newsletter only with a real email provider and consent record |
+| D-13 | Staff roles | Add Finance Manager, Content Manager, Community Moderator and Support Agent with their phases |
+| D-14 | Build order | Tools + Library → AI → Design Studio → Community → Opportunities/Challenges → Growth; Design Studio spec discovery in parallel with R5 |
+| D-15 | Academies | Add an academy level above current categories; map the current four categories; admin and public academy pages |
+| D-16 | Course extras | Downloadable resources in R5; quiz taking in R4; assignments and manual grading deferred |
+| D-17 | Blog and Library | Move the blog into admin content in R5, linked with the Library; shared categories and search |
+| D-18 | Opportunities | Admins publish and verify first; verified partners later |
+| D-19 | Design Studio output | Editable designs with real text first; structured design file, layers, real renderer, AI assets, Arabic/RTL, PNG/JPG/PDF export |
+| D-20 | Revenue streams | Initially paid courses, commission, ads, AI credits and sponsorships/partnerships; no affiliate, corporate training or paid design services yet |
+
+Other defaults recorded with this approval: Naira stays the first currency with multi-currency later; ads remain in free
+areas only and never in paid lesson players; pages show real data only; public tools work without an account and store
+no personal data; the AI provider and cost study start the AI phase; the AI architecture ADR is written in P15-1.
 
 ---
 
@@ -299,4 +321,4 @@ uses R5–R9 for the new pillars in the source's own priority order.
 
 | Name | Role | Decision | Date |
 |---|---|---|---|
-| Product Owner | SkillNation | Pending | — |
+| Product Owner | SkillNation | Approved all twenty recommendations (SN-CR-011) | 18 December 2026 |

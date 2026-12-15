@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-SRS-001 |
 | Title | Software Requirements Specification |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 23 November 2026 |
-| Related | SN-PRD-001, SN-SAD-001, SN-DBD-001, SN-API-001, SN-RTM-001 |
+| Date | 18 December 2026 |
+| Related | SN-PRD-001, SN-SAD-001, SN-DBD-001, SN-API-001, SN-RTM-001, SN-SIP-001 |
 
 ---
 
@@ -22,6 +22,12 @@ storage, a payment provider and a video streaming provider.
 It refines the [PRD](../02-PRODUCT-AND-BUSINESS/PRD.md) into implementation-level requirements. Functional
 requirements keep their PRD identifiers (SN-FR-nnn) to preserve traceability; this document adds system-level
 requirements, states, data rules and verification methods.
+
+**Approved expansion (SN-CR-011, 18 December 2026):** Releases 5–10 add new modules (SN-MOD-021…030: academies,
+Free Tools, AI platform, AI credits, AI Design Studio, Knowledge Library, Community, Opportunities, Challenges/
+portfolios and funded rewards). Their system requirements, states, data rules and verification cases are written in
+the phase-opening specs (P14-1…P18-1) before each module is built; this SRS keeps the R1–R4 requirements that
+existing tests trace to. Scope summary: [SN-SIP-001](../09-IMPLEMENTATION-ROADMAP/SN-SIP-001-STUDIO-VISION-INTEGRATION-PLAN.md).
 
 **Verification methods:** I = Inspection, A = Analysis, D = Demonstration, T = Test.
 

@@ -4,19 +4,19 @@
 |---|---|
 | Document ID | SN-PVS-001 |
 | Title | Product Vision |
-| Version | 1.0 |
+| Version | 2.0 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Kalix Digital Solutions |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
-| Related | SN-PDPR-001, SN-PCH-001, SN-PRD-001, SN-BM-001 |
+| Date | 18 December 2026 |
+| Related | SN-PDPR-001, SN-PCH-001, SN-PRD-001, SN-BM-001, SN-PSC-001, SN-SIP-001 |
 
 ---
 
 ## 1. VISION STATEMENT
 
-> To build an accessible digital learning ecosystem where anyone can acquire valuable skills, share knowledge,
-> create educational products and earn from their expertise.
+> To build an accessible digital ecosystem where anyone can learn a skill, solve a daily problem, create
+> something professional, discover opportunities and grow.
 
 ---
 
@@ -32,8 +32,8 @@ educators while creating opportunities for knowledge monetization.
 | Element | Definition |
 |---|---|
 | Name | SkillNation |
-| Tagline | Learn. Create. Teach. Earn. |
-| Positioning | A digital learning ecosystem that empowers people to acquire skills, share knowledge, create courses and turn expertise into opportunities |
+| Tagline | Learn. Create. Calculate. Discover. Grow. (ecosystem). Learn. Create. Teach. Earn. remains the instructor message |
+| Positioning | A seven-pillar digital ecosystem where people learn skills, use free tools, create with AI, find trusted knowledge and opportunities, and turn expertise into income |
 | Parent company | Kalix Digital Solutions |
 | Launch market | Nigeria |
 | Launch language | English |
@@ -78,14 +78,29 @@ where a person can start learning for free today and be earning from teaching ne
 
 ## 5. THE SOLUTION
 
-SkillNation combines four capabilities that are usually separate products:
+SkillNation starts with four core capabilities and grows into seven pillars (approved 18 December 2026, SN-CR-011):
 
 | Capability | What it means |
 |---|---|
 | Learn | Structured courses with chapters, lessons, progress, assessments and certificates |
-| Create | Authoring tools for platform and instructor courses with multimedia lessons and pricing |
+| Create | Authoring tools for platform and instructor courses, and an AI Design Studio for professional designs |
 | Teach | Instructor profiles, course publishing workflow, moderation and student management |
 | Earn | Course sales, configurable commission, instructor ledger, withdrawal requests and payouts |
+
+### 5.1 SkillNation Studio Vision pillars
+
+| Pillar | Purpose |
+|---|---|
+| SkillNation Academy | Free and structured learning, grouped by academies, with certificates |
+| SkillNation Tools | Free practical tools that solve everyday problems |
+| SkillNation AI | AI assistants for learning, writing, work and creativity, using prepaid usage credits |
+| SkillNation Design Studio | Professional AI graphic design and precision editing with editable layers and real text |
+| SkillNation Library | Free, licensed or authored educational and practical resources |
+| SkillNation Community | Moderated interest groups for discussion and knowledge sharing |
+| SkillNation Opportunities | Jobs, scholarships, competitions, grants and programmes with verification and expiry dates |
+
+All pillars share one account, profile, notification centre, payment and ledger foundation, and admin console. Daily
+challenges, opt-in portfolios and a funded free-course reward pool support engagement in Release 9.
 
 The platform is simultaneously:
 
@@ -106,6 +121,9 @@ The platform is simultaneously:
 | Students and learners | Acquire practical, employable skills affordably | Free entry courses, premium depth, structured progress, certificates |
 | Instructors | Teach online and earn without building infrastructure | Authoring, payments, delivery and payouts in one place |
 | Course creators | Package expertise into a saleable product | Course builder, pricing control, sales and student analytics |
+| Designers and creators | Make professional designs without a design team | AI Design Studio, design courses and templates |
+| Business owners and artisans | Solve daily business and trade problems | Free tools, practical courses and guides |
+| Pupils, teachers and job seekers | Study, teach and find opportunities | Free learning resources, opportunities, career tools and the Library |
 | Administrators | Operate a trustworthy marketplace | Central control of users, courses, money, content and settings |
 
 A single account can be both learner and instructor; identity, roles and instructor status are separate
@@ -128,6 +146,8 @@ concepts (see [Access Control Model](../06-SECURITY-AND-QA/ACCESS-CONTROL-MODEL.
 7. **Documented before built.** A behaviour that is not specified is not implemented.
 8. **Accessible and responsive.** The platform works on mid-range Android devices and slow networks, because that
    is what most Nigerian learners use.
+9. **One ecosystem, many doors.** Free tools, AI and opportunities bring people in; learning, credentials and
+   community keep them growing. Every pillar protects the same trust and data rules.
 
 ---
 
@@ -141,6 +161,9 @@ concepts (see [Access Control Model](../06-SECURITY-AND-QA/ACCESS-CONTROL-MODEL.
 | Referral-based unlocking of free courses | Low-cost, viral acquisition for selected courses |
 | Platform-owned flagship content | Brand quality anchor and full-margin revenue |
 | Integrated progress, assessments and certificates | Outcome credibility for learners, not just video watching |
+| Free tools and Knowledge Library | Useful everyday solutions that bring visitors before they enrol |
+| AI Design Studio with editable layers and real text | Professional designs from words alone, with precise edits and protected elements |
+| Opportunities and moderated community | A reason to return beyond course lessons |
 | Centralised administration | One console for users, courses, money and policy |
 
 ---
@@ -168,8 +191,8 @@ approved.
 | Horizon | Timeframe | Ambition |
 |---|---|---|
 | H1 — Prove the model | 0–12 months | Launch R1–R3, publish platform courses, onboard first instructors, prove paid conversions and clean payouts |
-| H2 — Compound supply and demand | 12–24 months | R4 engagement layer: referrals, reviews, certificates, quizzes; grow instructor catalogue materially |
-| H3 — Expand beyond Nigeria | 24–36 months | R5: multi-currency, additional payment providers, corporate training, subscriptions, mobile applications |
+| H2 — Compound supply and demand | 12–24 months | R4 engagement, then R5 Productivity (free tools, Library, academies), R6 AI platform and R7 AI Design Studio |
+| H3 — Expand the ecosystem | 24–36 months | R8 Community and Opportunities, R9 Challenges/portfolios/funded rewards, R10 multi-currency, corporate training, subscriptions and mobile applications |
 
 Each horizon requires its own approved documentation update before delivery; the vision does not authorise work.
 
@@ -179,12 +202,15 @@ Each horizon requires its own approved documentation update before delivery; the
 
 SkillNation is explicitly **not**:
 
-- A general social network or content feed.
+- An open, unmoderated global social network or content feed; Community is limited to moderated interest groups
+  and opt-in portfolios (SN-DEC-021).
 - A live-classroom or webinar product at launch.
-- A store for non-course digital goods (templates, e-books sold standalone).
+- A store for non-course digital goods; the Knowledge Library holds free licensed or authored resources only
+  (SN-DEC-025).
 - A white-label product sold to other academies.
 - A native mobile app in its first releases.
-- A crypto or wallet product; money moves through licensed payment providers.
+- A crypto product or cash wallet; money moves through licensed payment providers, and AI credits are non-cash
+  usage credits (SN-DEC-022).
 
 ---
 

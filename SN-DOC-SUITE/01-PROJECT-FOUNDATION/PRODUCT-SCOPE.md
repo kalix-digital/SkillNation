@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-PSC-001 |
 | Title | Product Scope |
-| Version | 1.2 |
+| Version | 2.0 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Kalix Digital Solutions |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
-| Related | SN-PVS-001, SN-PRD-001, SN-RDM-001, SN-REL-001, SN-CR-REG-001 |
+| Date | 18 December 2026 |
+| Related | SN-PVS-001, SN-PRD-001, SN-RDM-001, SN-REL-001, SN-CR-REG-001, SN-SIP-001 |
 
 ---
 
@@ -23,6 +23,11 @@ Scope is expressed in three rings:
 1. **Release 1 scope** — the first shippable platform.
 2. **Committed later scope** — documented and planned for Releases 2–5.
 3. **Excluded scope** — deliberately not built, with the reason recorded.
+
+**Change 18 December 2026 (SN-CR-011):** the Product Owner approved the Studio Vision expansion. Releases 5–9
+are added below as committed scope (each feature still needs its own specification and gate before build), the
+former Release 5 growth candidates move to Release 10, and the excluded list is revised per SN-DEC-020…039.
+The full mapping is in [SN-SIP-001](../09-IMPLEMENTATION-ROADMAP/SN-SIP-001-STUDIO-VISION-INTEGRATION-PLAN.md).
 
 ---
 
@@ -128,17 +133,69 @@ Scope is expressed in three rings:
 - Notification expansion: in-app centre, email templates, event-driven delivery.
 - Advanced analytics: funnel, cohort, revenue and content performance reporting.
 
-### 3.4 Release 5 — Growth and expansion (candidates, not committed features)
+### 3.4 Release 5 — Productivity (SN-MOD-021, SN-MOD-022, SN-MOD-026)
+
+- Academy groups above categories (Academic, Technology, Vocational, Business, Creative, Language, Islamic
+  Education), managed in admin, with mapped current categories and public academy pages.
+- Free Tools hub with an admin-controlled catalogue; first 20 tools across education, business, documents, career,
+  technology and practical work, with documented calculation rules and tests. Tools work without an account and
+  store no personal data by default.
+- Knowledge Library of free, licensed or SkillNation-authored resources with categories, tags, search, preview and
+  download; no paid resource sales (SN-DEC-025).
+- Downloadable lesson resources in courses (SN-DEC-035).
+- Admin-managed blog moved into content management and linked with the Library (SN-DEC-036).
+- Homepage and navigation refresh as a discovery hub; sections render only with real data.
+
+### 3.5 Release 6 — SkillNation AI (SN-MOD-023, SN-MOD-024)
+
+- Shared AI platform: provider adapter, model and preset configuration, prompt management, conversation history,
+  usage metering, rate limits, cost tracking, safety controls and feature flags.
+- General AI Assistant and specialised assistants delivered as presets of the same orchestrator (Writing, Study,
+  Mathematics, Business, CV, Presentation, Document, Coding, Research, Translation, Image, Design routing).
+- AI credits: prepaid, non-cash, non-withdrawable, non-transferable usage credits in a separate credit ledger; valid
+  12 months with clear notice; refunds only where law requires; purchased in NGN through the existing checkout.
+- Admin AI management: models, presets, limits, credit packages, consumption and cost reports.
+- Decision deferred to P15-1: the AI provider, cost model and data-processing terms, under an approved ADR.
+
+### 3.6 Release 7 — AI Design Studio (SN-MOD-025)
+
+- Five modes: text-only design creation, existing-design analysis, precision editing, reference-based creation and
+  design consultation.
+- Structured, editable design document (canvas, layers, text, images, shapes, fonts, colours, positions, effects,
+  locked elements); real-text hybrid renderer; exports to PNG, JPG and PDF; version history; templates.
+- Editable / Protected / Optional classifications for precise edits, before-and-after comparison, and honest limits
+  for flattened images. Arabic and right-to-left text support.
+- A separately deployed image/AI worker only after an approved ADR; preview QA corpus of test designs.
+
+### 3.7 Release 8 — Community and Opportunities (SN-MOD-027, SN-MOD-028)
+
+- Moderated interest communities: posts, comments, reactions, reporting, guidelines, community moderator role and
+  admin moderation queue. No open global feed (SN-DEC-021).
+- Opt-in public learner portfolio showing chosen achievements; private by default.
+- Opportunities: jobs, scholarships, internships, grants, competitions, fellowships and programmes with expiry
+  dates, verification status, reporting and external application links. Admins publish and verify first; verified
+  partners follow later (SN-DEC-037).
+
+### 3.8 Release 9 — Challenges, Portfolios and Rewards (SN-MOD-029, SN-MOD-030)
+
+- Daily learning and productivity challenges with real validation, points, badges, notifications and anti-abuse
+  rules.
+- Opt-in public portfolio sharing for courses, certificates, badges, designs and skills.
+- Free-course reward pool, only after a finance specification: ring-fenced pool funded solely from money actually
+  received (ads, sponsorships, grants); eligibility from real learning events and fraud checks; ledger-backed
+  distributions; no payout promise before funding (SN-DEC-024).
+
+### 3.9 Release 10 — Growth and expansion (former Release 5 candidates)
 
 - Corporate training accounts and seats.
 - Course subscriptions and membership plans.
 - Native mobile applications.
-- Multi-currency pricing and international payment providers.
-- Learning communities and discussion.
-- Advanced instructor tools and promotional services.
+- Multi-currency pricing and international payment providers (Flutterwave later only if a clear need appears;
+  Paystack remains the provider, SN-DEC-026).
+- Advanced instructor promotional services and cohort analytics; manual assignment grading.
 
-Release 5 items are **candidates**. Each requires a change request, a documented specification update and a gate
-before it enters delivery.
+Release 10 items remain **candidates**. Each requires its own specification, business case and gate before it
+enters delivery.
 
 ---
 
@@ -148,11 +205,11 @@ before it enters delivery.
 |---|---|
 | Live classes, webinars, scheduled video sessions | Different operational and infrastructure model |
 | White-label / multi-tenant platform sales | Changes the product into infrastructure for third parties |
-| Standalone digital product store (templates, e-books) | Not a course; different tax and delivery model |
-| Crypto payments or platform-held wallet balances | Regulatory and financial risk; provider settlement is used instead |
+| Paid standalone digital product store | Different tax and delivery model; the Knowledge Library holds free licensed or authored resources only (SN-DEC-025) |
+| Crypto payments or cash wallet balances | Regulatory and financial risk; provider settlement is used instead. AI credits are non-cash prepaid usage credits with a 12-month expiry (SN-DEC-022) |
 | Native desktop applications | No validated demand |
-| Native mobile apps before R5 | Web-first constraint |
-| Social feed / public posting | Not required for learning outcomes; moderation burden |
+| Native mobile apps before R10 | Web-first constraint |
+| Open unmoderated global social feed | Moderation and safety burden; Community is limited to moderated interest groups with opt-in portfolios (SN-DEC-021) |
 | In-platform voice/video calling with instructors | Support and safety burden; ticketing covers the need |
 | Automated content piracy DRM beyond signed streaming URLs | Cost disproportionate at launch; see risk SN-RSK-005 |
 | Multi-language interface at launch | English only for R1–R3 |
@@ -167,8 +224,11 @@ These are in the product's direction but are not committed to a specific release
 |---|---|---|
 | Subscription pricing | Deferred | Approved A5: subscriptions deferred to R5 |
 | Discount codes and coupons | Deferred | Approved A2/A5: not in R1–R3 |
-| Manual assignment grading | Deferred | Approved E4: assignments deferred beyond R4 |
-| Course discussion threads | Deferred | Approved G5: deferred beyond R4 |
+| Manual assignment grading | Deferred | Approved E4: assignments deferred beyond R4; SN-DEC-035 keeps assignments and manual grading deferred beyond R9 |
+| Course discussion threads | Superseded | Replaced by moderated interest communities in Release 8 (SN-DEC-021) |
+| Paid resource sales | Deferred | SN-DEC-025: Library holds free licensed or authored resources only |
+| Affiliate income, corporate training, paid design services | Deferred | SN-DEC-039: allowed first are courses, commission, ads, AI credits and sponsorships/partnerships |
+| Cash wallet balances | Excluded | SN-DEC-022: AI credits are non-cash usage credits; My Wallet shows real receipts and credits only |
 | Instructor-to-student messaging | Deferred | Approved G5: deferred beyond R4 |
 | Administrator impersonation | Deferred | Approved: not available at launch; high-risk feature requiring explicit approval |
 | Support ticketing system | Deferred | Approved G3: contact form at launch, ticketing revisited after R3 |
@@ -189,6 +249,16 @@ To prevent scope creep inside the codebase, module data ownership is fixed:
 | Ledger entries | Financial Ledger | Append only through ledger service |
 | Referral attribution and qualification | Referral Engine | Read qualification status |
 | Certificates | Certificate System | Read via service |
+| Academy groups | Catalogue (Academies) | Read via service |
+| Tool registry and usage | Free Tools | Read via service |
+| AI sessions, runs and usage | AI Platform | Read via service |
+| AI credit accounts and entries | AI Credits | Append only through credit service |
+| Design projects, versions, assets, exports | Design Studio | Read via service |
+| Library resources and categories | Knowledge Library | Read published projections |
+| Communities, posts, comments, reports | Community | Read via service |
+| Opportunities and verification | Opportunities | Read published listings |
+| Challenges, badges, portfolios | Engagement | Read via service |
+| Reward pools and distributions | Rewards / Financial Ledger | Append through service |
 | Audit records | Admin/Platform | Append only |
 
 Cross-module direct table writes are prohibited and are checked in the
