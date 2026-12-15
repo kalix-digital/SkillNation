@@ -3,6 +3,7 @@ import { readAs } from '@/lib/db';
 import { notifyEnrolment } from '@/modules/notifications';
 import { decodeCursor, encodeCursor } from '@/lib/pagination/cursor';
 import type {
+  DailyActivity,
   EnrolmentDetail,
   EnrolmentSource,
   EnrolmentStatus,
@@ -32,6 +33,7 @@ type EnrolmentRow = {
   percent: number | null;
   next_lesson_id: string | null;
   next_lesson_title: string | null;
+  instructor_name: string | null;
   duration_seconds: number | null;
   learned_seconds: number | null;
   sort_key: Date;
@@ -67,6 +69,7 @@ function toSummary(row: EnrolmentRow): EnrolmentSummary {
       row.next_lesson_id && row.next_lesson_title
         ? { id: row.next_lesson_id, title: row.next_lesson_title }
         : null,
+    instructorName: row.instructor_name,
   };
 }
 
@@ -195,6 +198,7 @@ export const postgresEnrolmentRepository: EnrolmentRepository = {
         const result = await client.query<EnrolmentRow>(
           `select e.course_id, c.slug, c.title, c.thumbnail_path,
                   cat.slug as category_slug, cat.name as category_name,
+                  ipn.display_name as instructor_name,
                   e.status::text, e.source::text,
                   e.enrolled_at, e.last_activity_at, e.completed_at,
                   cp.completed_lessons, cp.total_lessons, cp.percent,
@@ -205,6 +209,8 @@ export const postgresEnrolmentRepository: EnrolmentRepository = {
            from enrolment.enrolments e
            join catalogue.courses c on c.id = e.course_id
            join catalogue.categories cat on cat.id = c.category_id
+           left join instructor.instructor_profiles ip on ip.id = c.instructor_profile_id
+           left join identity.profiles ipn on ipn.account_id = ip.account_id
            left join enrolment.course_progress cp
              on cp.account_id = e.account_id and cp.course_id = e.course_id
            left join lateral (
@@ -366,6 +372,36 @@ export const postgresEnrolmentRepository: EnrolmentRepository = {
           [accountId, courseId],
         );
         return result.rowCount !== null && result.rowCount > 0;
+      },
+      accountId,
+    );
+  },
+
+  async dailyActivity(accountId: string, days: number): Promise<DailyActivity[]> {
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const result = await client.query<{ day: Date; completed_lessons: number }>(
+          `select gs.day::date as day, coalesce(da.completed_lessons, 0)::int as completed_lessons
+           from generate_series(
+             (current_date - (($2::int - 1) * interval '1 day'))::date,
+             current_date,
+             interval '1 day'
+           ) as gs(day)
+           left join (
+             select (completed_at at time zone 'UTC')::date as day, count(*)::int as completed_lessons
+             from enrolment.lesson_progress
+             where account_id = $1 and completed_at is not null
+               and completed_at >= (current_date - (($2::int - 1) * interval '1 day'))
+             group by 1
+           ) da on da.day = gs.day::date
+           order by gs.day asc`,
+          [accountId, days],
+        );
+        return result.rows.map((row) => ({
+          day: row.day.toISOString().slice(0, 10),
+          completedLessons: row.completed_lessons,
+        }));
       },
       accountId,
     );

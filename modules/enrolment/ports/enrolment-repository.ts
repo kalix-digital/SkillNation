@@ -1,4 +1,5 @@
 import type {
+  DailyActivity,
   EnrolmentDetail,
   EnrolmentSource,
   EnrolmentSummary,
@@ -42,4 +43,6 @@ export interface EnrolmentRepository {
   exists(accountId: string, courseId: string): Promise<boolean>;
   /** Whether a live entitlement unlocks the course (P11-1 slice E), so the page can offer it. */
   entitled(accountId: string, courseId: string): Promise<boolean>;
+  /** Lessons the learner finished on each day of the window, oldest first (P8-46). */
+  dailyActivity(accountId: string, days: number): Promise<DailyActivity[]>;
 }

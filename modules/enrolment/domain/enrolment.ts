@@ -29,6 +29,14 @@ export type EnrolmentSummary = {
   learnedSeconds: number;
   /** Resolved server-side so "Continue learning" never has to guess (SN-UIS-001 s5.1). */
   nextLesson: NextLesson | null;
+  /** The course instructor's display name, when the course has an approved profile (P8-46). */
+  instructorName: string | null;
+};
+
+/** One day of study: lessons finished that day, from the saved completion stamps (P8-46). */
+export type DailyActivity = {
+  day: string;
+  completedLessons: number;
 };
 
 export type EnrolmentLesson = {

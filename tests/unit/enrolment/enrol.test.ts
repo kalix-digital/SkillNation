@@ -6,7 +6,9 @@ vi.mock('@/modules/enrolment/adapters/postgres-enrolment-repository', () => ({
     progressFor: vi.fn(),
     list: vi.fn(),
     detail: vi.fn(),
+    exists: vi.fn(),
     entitled: vi.fn(),
+    dailyActivity: vi.fn(),
   },
 }));
 
@@ -14,7 +16,7 @@ const { postgresEnrolmentRepository } = await import(
   '@/modules/enrolment/adapters/postgres-enrolment-repository'
 );
 const { enrolInCourse } = await import('@/modules/enrolment/application/enrol');
-const { listMyEnrolments, getMyEnrolment, hasEntitlement } = await import(
+const { listMyEnrolments, getMyEnrolment, hasEntitlement, getDailyActivity } = await import(
   '@/modules/enrolment/application/list-enrolments'
 );
 
@@ -23,6 +25,7 @@ const progressFor = vi.mocked(postgresEnrolmentRepository.progressFor);
 const list = vi.mocked(postgresEnrolmentRepository.list);
 const detail = vi.mocked(postgresEnrolmentRepository.detail);
 const entitled = vi.mocked(postgresEnrolmentRepository.entitled);
+const dailyActivity = vi.mocked(postgresEnrolmentRepository.dailyActivity);
 
 const ACCOUNT = 'account-1';
 const COURSE = '33333333-3333-3333-3333-333333333333';
@@ -103,6 +106,7 @@ describe('successful enrolment (SN-FS-SM s7 idempotency)', () => {
       detail: vi.fn(),
       exists: vi.fn(),
       entitled: vi.fn(),
+      dailyActivity: vi.fn(),
     };
 
     await enrolInCourse(ACCOUNT, 'learning-typescript', injected);
@@ -169,5 +173,19 @@ describe('enrolment lists (SN-API-021, SN-API-022)', () => {
     detail.mockResolvedValue(null);
     await expect(getMyEnrolment(ACCOUNT, COURSE)).resolves.toBeNull();
     expect(detail).toHaveBeenCalledWith(ACCOUNT, COURSE);
+  });
+
+  it('clamps the daily activity window to 7..366 days (P8-46)', async () => {
+    dailyActivity.mockResolvedValue([{ day: '2026-12-16', completedLessons: 2 }]);
+    await expect(getDailyActivity(ACCOUNT, 30)).resolves.toEqual([
+      { day: '2026-12-16', completedLessons: 2 },
+    ]);
+    expect(dailyActivity).toHaveBeenCalledWith(ACCOUNT, 30);
+
+    await getDailyActivity(ACCOUNT, 1);
+    expect(dailyActivity).toHaveBeenLastCalledWith(ACCOUNT, 7);
+
+    await getDailyActivity(ACCOUNT, 9999);
+    expect(dailyActivity).toHaveBeenLastCalledWith(ACCOUNT, 366);
   });
 });

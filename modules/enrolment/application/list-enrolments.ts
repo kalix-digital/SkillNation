@@ -1,4 +1,4 @@
-import type { EnrolmentDetail } from '../domain/enrolment';
+import type { DailyActivity, EnrolmentDetail } from '../domain/enrolment';
 import type { ListEnrolmentsResult } from '../ports/enrolment-repository';
 import { postgresEnrolmentRepository } from '../adapters/postgres-enrolment-repository';
 
@@ -37,4 +37,14 @@ export async function getMyEnrolment(
   courseId: string,
 ): Promise<EnrolmentDetail | null> {
   return postgresEnrolmentRepository.detail(accountId, courseId);
+}
+
+/**
+ * Daily lesson completions for My Progress (P8-46). The window is clamped to 7..366 days; the
+ * page passes 7, 30 or 365 for its chart ranges. Callers draw a flat line and say so when the
+ * learner finished nothing in the window, rather than charting invented points.
+ */
+export async function getDailyActivity(accountId: string, days: number): Promise<DailyActivity[]> {
+  const windowDays = Math.min(366, Math.max(7, Math.floor(days) || 7));
+  return postgresEnrolmentRepository.dailyActivity(accountId, windowDays);
 }
