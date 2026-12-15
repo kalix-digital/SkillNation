@@ -40,8 +40,19 @@ export function CourseMetadataForm({
       onSubmit={(event) => event.preventDefault()}
       onChange={(event) => {
         // The change bubbles from the field to the form; only named controls carry a column.
-        const target = event.target as unknown as { name?: string; value?: unknown };
-        if (!target.name || typeof target.value !== 'string') return;
+        const target = event.target as unknown as {
+          name?: string;
+          type?: string;
+          value?: unknown;
+          checked?: boolean;
+        };
+        if (!target.name) return;
+        // P8-47: the quiz and certificate switches are checkboxes, saved as booleans.
+        if (target.type === 'checkbox') {
+          save({ [target.name]: Boolean(target.checked) });
+          return;
+        }
+        if (typeof target.value !== 'string') return;
         save(patchFor(target.name, target.value));
       }}
       className="mt-4 rounded-card border border-surface-line p-5"
@@ -139,6 +150,57 @@ export function CourseMetadataForm({
             defaultValue={course.requirements.join('\n')}
             className={FIELD}
           />
+        </label>
+      </fieldset>
+
+      <fieldset
+        disabled={!editable}
+        className="mt-5 grid gap-3 rounded-xl border border-surface-line/70 p-4"
+      >
+        <legend className="px-1 text-xs font-medium text-ink-secondary">
+          Assessment and certificate (optional)
+        </legend>
+        <label className="flex items-start gap-3 text-sm">
+          <input
+            type="checkbox"
+            name="quizEnabled"
+            defaultChecked={course.quizEnabled}
+            className="mt-0.5 h-4 w-4 accent-violet-accent"
+          />
+          <span>
+            <span className="block font-medium">Add a final quiz to this course</span>
+            <span className="block text-xs text-ink-muted">
+              A quiz is created for the course and linked to its subject.
+            </span>
+          </span>
+        </label>
+        <label className="flex items-start gap-3 text-sm">
+          <input
+            type="checkbox"
+            name="certificateEnabled"
+            defaultChecked={course.certificateEnabled}
+            className="mt-0.5 h-4 w-4 accent-violet-accent"
+          />
+          <span>
+            <span className="block font-medium">Issue a certificate when the course is completed</span>
+            <span className="block text-xs text-ink-muted">
+              The learner receives one certificate per course, listed under My Certificates.
+            </span>
+          </span>
+        </label>
+        <label className="flex items-start gap-3 text-sm">
+          <input
+            type="checkbox"
+            name="certificateRequiresQuiz"
+            defaultChecked={course.certificateRequiresQuiz}
+            className="mt-0.5 h-4 w-4 accent-violet-accent"
+          />
+          <span>
+            <span className="block font-medium">The certificate needs a passed quiz</span>
+            <span className="block text-xs text-ink-muted">
+              The certificate is issued when the learner passes the quiz. Needs the quiz and certificate on.
+            </span>
+          </span>
         </label>
       </fieldset>
 

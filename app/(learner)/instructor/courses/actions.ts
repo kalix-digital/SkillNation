@@ -51,6 +51,9 @@ export async function createOwnedCourse(formData: FormData): Promise<void> {
     categoryId: formData.get('categoryId'),
     level: formData.get('level'),
     language: formData.get('language'),
+    quizEnabled: formData.get('quizEnabled') === 'on',
+    certificateEnabled: formData.get('certificateEnabled') === 'on',
+    certificateRequiresQuiz: formData.get('certificateRequiresQuiz') === 'on',
   });
 
   if (!result.ok) {

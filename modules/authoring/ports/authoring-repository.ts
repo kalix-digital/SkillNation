@@ -7,6 +7,10 @@ export type CreateCourseInput = {
   language: string;
   /** F01: platform-owned from the console, instructor-owned (owner = caller) from P10-3. */
   owner: CourseOwner;
+  /** P8-47: optional quiz and certificate choice made while the course is registered. */
+  quizEnabled: boolean;
+  certificateEnabled: boolean;
+  certificateRequiresQuiz: boolean;
 };
 
 /** Only the keys that are present are written; an explicit null clears a nullable column. */
@@ -21,6 +25,9 @@ export type CoursePatch = Partial<{
   language: string;
   thumbnailUrl: string | null;
   promoMediaUrl: string | null;
+  quizEnabled: boolean;
+  certificateEnabled: boolean;
+  certificateRequiresQuiz: boolean;
 }>;
 
 export type LessonInput = {

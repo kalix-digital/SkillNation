@@ -77,6 +77,24 @@ export default async function NewCoursePage({ searchParams }: { searchParams: Se
             <input name="language" defaultValue="en" required pattern="[a-z]{2}(-[A-Z]{2})?" className={FIELD} />
             <span className="mt-1 block text-xs text-ink-muted">For example en or en-NG.</span>
           </label>
+
+          <fieldset className="grid gap-2 rounded border border-surface-line/70 p-3 sm:col-span-2">
+            <legend className="px-1 text-xs font-medium text-ink-secondary">
+              Assessment and certificate (optional)
+            </legend>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="quizEnabled" className="h-4 w-4 accent-violet-accent" />
+              Add a final quiz to this course
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="certificateEnabled" className="h-4 w-4 accent-violet-accent" />
+              Issue a certificate when the course is completed
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="certificateRequiresQuiz" className="h-4 w-4 accent-violet-accent" />
+              The certificate needs a passed quiz
+            </label>
+          </fieldset>
         </div>
 
         <button type="submit" className="btn-primary mt-5" disabled={categories.length === 0}>

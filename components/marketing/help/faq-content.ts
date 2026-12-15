@@ -143,13 +143,13 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     id: 'certificates',
     title: 'Certificates & Achievements',
     icon: 'award',
-    description: 'Completion records today.',
+    description: 'Course certificates and records.',
     items: [
       {
         id: 'certificates-available',
         question: 'Can I get a certificate?',
         answer:
-          'Not yet. Your lessons and progress are recorded on your account, and certificates are planned, but no course issues one today.',
+          'Some courses offer a certificate. When you complete one, the certificate appears under My Certificates in your dashboard, and anyone can verify it with its certificate ID.',
       },
       {
         id: 'certificates-finished',

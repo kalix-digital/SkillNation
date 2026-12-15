@@ -3,9 +3,9 @@ import Link from 'next/link';
 /**
  * Home FAQ (Product Owner redesign, 12 December 2026).
  *
- * Every answer states what the product does today. Certificates are R4 work and reviews are not
- * built, so the FAQ says so instead of promising them. Native `<details>` keeps it working with no
- * JavaScript and no focus trap.
+ * Every answer states what the product does today. Certificates are issued by courses that turn
+ * them on (P8-47); reviews are not built. Native `<details>` keeps it working with no JavaScript
+ * and no focus trap.
  */
 const QUESTIONS = [
   {
@@ -16,7 +16,7 @@ const QUESTIONS = [
   {
     question: 'Can I get a certificate?',
     answer:
-      'Not yet. Your lessons and progress are recorded, and certificates are on the roadmap; no course issues one today.',
+      'Some courses offer a certificate. When you complete one, it appears under My Certificates, with a certificate ID anyone can verify.',
   },
   {
     question: 'How do referrals work?',

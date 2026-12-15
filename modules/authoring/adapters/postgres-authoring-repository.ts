@@ -157,11 +157,15 @@ const PATCH_COLUMNS = {
   language: 'language',
   thumbnailUrl: 'thumbnail_path',
   promoMediaUrl: 'promo_media_path',
+  quizEnabled: 'quiz_enabled',
+  certificateEnabled: 'certificate_enabled',
+  certificateRequiresQuiz: 'certificate_requires_quiz',
 } as const;
 
 /** Columns read back for the audit diff, in the same order the patch builder writes them. */
 const AUDIT_COLUMNS = `title, subtitle, description, outcomes, requirements, category_id,
-  level::text as level, language, thumbnail_path, promo_media_path`;
+  level::text as level, language, thumbnail_path, promo_media_path, quiz_enabled,
+  certificate_enabled, certificate_requires_quiz`;
 
 const LESSON_COLUMNS = `l.id, l.title, l.lesson_type::text as type, l.position, l.body_markdown,
   l.media_asset_id, l.image_path, l.image_asset_id, l.resource_path, l.resource_name,
@@ -226,12 +230,15 @@ export const postgresAuthoringRepository: AuthoringRepository = {
           promo_media_path: string | null;
           access_type: string;
           price_minor: string;
+          quiz_enabled: boolean;
+          certificate_enabled: boolean;
+          certificate_requires_quiz: boolean;
         }>(
           `select c.id, c.slug, c.title, c.subtitle, c.description, c.outcomes, c.requirements,
                   c.category_id, cat.name as category_name, c.level::text as level, c.language,
                   c.lifecycle_state::text as lifecycle, c.moderation_state::text as moderation,
                   c.thumbnail_path, c.promo_media_path, c.access_type::text as access_type,
-                  c.price_minor
+                  c.price_minor, c.quiz_enabled, c.certificate_enabled, c.certificate_requires_quiz
            from catalogue.courses c
            join catalogue.categories cat on cat.id = c.category_id
            where c.id = $1 and c.deleted_at is null
@@ -330,6 +337,9 @@ export const postgresAuthoringRepository: AuthoringRepository = {
           promoMediaUrl: row.promo_media_path,
           accessType: row.access_type,
           priceMinor: Number(row.price_minor),
+          quizEnabled: row.quiz_enabled,
+          certificateEnabled: row.certificate_enabled,
+          certificateRequiresQuiz: row.certificate_requires_quiz,
           chapters,
         } satisfies AuthoringCourse;
       },
@@ -377,10 +387,11 @@ export const postgresAuthoringRepository: AuthoringRepository = {
         await client.query(
           `insert into catalogue.courses
              (id, slug, title, category_id, owner_type, owner_account_id, access_type, level, language,
-              lifecycle_state, moderation_state)
+              lifecycle_state, moderation_state, quiz_enabled, certificate_enabled,
+              certificate_requires_quiz)
            values ($1, $2, $3, $4, $5::catalogue.course_owner,
                    case when $5 = 'instructor' then auth.uid() else null end,
-                   'free', $6::catalogue.course_level, $7, 'draft', $8)`,
+                   'free', $6::catalogue.course_level, $7, 'draft', $8, $9, $10, $11)`,
           [
             id,
             slug,
@@ -390,6 +401,9 @@ export const postgresAuthoringRepository: AuthoringRepository = {
             input.level,
             input.language,
             input.owner === 'platform' ? 'approved' : 'none',
+            input.quizEnabled,
+            input.certificateEnabled,
+            input.certificateRequiresQuiz,
           ],
         );
 
@@ -399,6 +413,9 @@ export const postgresAuthoringRepository: AuthoringRepository = {
           categoryId: input.categoryId,
           level: input.level,
           owner: input.owner,
+          quizEnabled: input.quizEnabled,
+          certificateEnabled: input.certificateEnabled,
+          certificateRequiresQuiz: input.certificateRequiresQuiz,
         });
 
         return { id, slug };

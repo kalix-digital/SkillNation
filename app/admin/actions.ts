@@ -153,6 +153,9 @@ export async function addCourse(formData: FormData): Promise<void> {
     categoryId: formData.get('categoryId'),
     level: formData.get('level'),
     language: formData.get('language'),
+    quizEnabled: formData.get('quizEnabled') === 'on',
+    certificateEnabled: formData.get('certificateEnabled') === 'on',
+    certificateRequiresQuiz: formData.get('certificateRequiresQuiz') === 'on',
   });
 
   if (!result.ok) redirect(`/admin/courses/new?error=${encodeURIComponent(result.message)}`);
@@ -178,6 +181,9 @@ export async function saveCourseMetadata(formData: FormData): Promise<void> {
     language: formData.get('language'),
     thumbnailUrl: formData.get('thumbnailUrl'),
     promoMediaUrl: formData.get('promoMediaUrl'),
+    quizEnabled: formData.get('quizEnabled') === 'on',
+    certificateEnabled: formData.get('certificateEnabled') === 'on',
+    certificateRequiresQuiz: formData.get('certificateRequiresQuiz') === 'on',
   });
 
   revalidatePath('/admin/courses');

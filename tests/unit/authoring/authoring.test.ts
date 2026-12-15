@@ -59,6 +59,9 @@ describe('course creation (SN-FS-CM-F01)', () => {
       level: 'beginner',
       language: 'en',
       owner: 'platform',
+      quizEnabled: false,
+      certificateEnabled: false,
+      certificateRequiresQuiz: false,
     });
   });
 

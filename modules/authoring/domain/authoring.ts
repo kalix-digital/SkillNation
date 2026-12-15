@@ -63,6 +63,10 @@ export type AuthoringCourse = {
   /** Read for F12's price rule. Instructor courses are free until paid access is R3. */
   accessType: string;
   priceMinor: number;
+  /** P8-47: the optional final quiz, certificate, and whether the certificate needs a quiz pass. */
+  quizEnabled: boolean;
+  certificateEnabled: boolean;
+  certificateRequiresQuiz: boolean;
   chapters: AuthoringChapter[];
 };
 

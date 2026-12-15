@@ -127,6 +127,9 @@ async function createCourseFor(
   const language = trimmed(input.language) || 'en';
   if (!LANGUAGE.test(language)) return failed('Use a language code such as en or en-NG.');
 
+  const flags = readCourseFlags(input, { quizEnabled: false, certificateEnabled: false, certificateRequiresQuiz: false });
+  if (!flags.ok) return failed(flags.message);
+
   if (!(await postgresAuthoringRepository.categoryExists(actorId, categoryId))) {
     return failed('That category does not exist.', 'not_found');
   }
@@ -137,8 +140,41 @@ async function createCourseFor(
     level,
     language,
     owner,
+    ...flags.value,
   });
   return { ok: true, value: created };
+}
+
+/**
+ * P8-47: the optional quiz and certificate choice. A certificate cannot require a quiz that is off,
+ * so a missing prerequisite is turned off here instead of reaching the table's check constraint.
+ */
+function readCourseFlags(
+  input: Record<string, unknown>,
+  current: { quizEnabled: boolean; certificateEnabled: boolean; certificateRequiresQuiz: boolean },
+): { ok: true; value: { quizEnabled: boolean; certificateEnabled: boolean; certificateRequiresQuiz: boolean } }
+  | { ok: false; message: string } {
+  const boolean = (key: 'quizEnabled' | 'certificateEnabled' | 'certificateRequiresQuiz', fallback: boolean) => {
+    if (input[key] === undefined) return { ok: true as const, value: fallback };
+    if (typeof input[key] !== 'boolean') return { ok: false as const, message: 'Choose on or off for the quiz and certificate.' };
+    return { ok: true as const, value: input[key] as boolean };
+  };
+
+  const quiz = boolean('quizEnabled', current.quizEnabled);
+  if (!quiz.ok) return quiz;
+  const certificate = boolean('certificateEnabled', current.certificateEnabled);
+  if (!certificate.ok) return certificate;
+  const requires = boolean('certificateRequiresQuiz', current.certificateRequiresQuiz);
+  if (!requires.ok) return requires;
+
+  return {
+    ok: true,
+    value: {
+      quizEnabled: quiz.value,
+      certificateEnabled: certificate.value,
+      certificateRequiresQuiz: quiz.value && certificate.value ? requires.value : false,
+    },
+  };
 }
 
 /** PATCH /api/v1/admin/courses/{courseId} (SN-FS-CM-F02). */
@@ -215,6 +251,20 @@ export async function updateCourse(
       return failed('Use an https link, or leave the field empty.');
     }
     patch[key] = value;
+  }
+
+  if (
+    input.quizEnabled !== undefined ||
+    input.certificateEnabled !== undefined ||
+    input.certificateRequiresQuiz !== undefined
+  ) {
+    const current = await getAuthoringCourse(actorId, courseId);
+    if (!current) return failed('That course does not exist.', 'not_found');
+    const flags = readCourseFlags(input, current);
+    if (!flags.ok) return failed(flags.message);
+    patch.quizEnabled = flags.value.quizEnabled;
+    patch.certificateEnabled = flags.value.certificateEnabled;
+    patch.certificateRequiresQuiz = flags.value.certificateRequiresQuiz;
   }
 
   return map(

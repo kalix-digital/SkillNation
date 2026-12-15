@@ -156,6 +156,39 @@ export default async function CourseEditorPage({
               <span className={LABEL}>Requirements (one per line)</span>
               <textarea name="requirements" rows={4} defaultValue={course.requirements.join('\n')} className={FIELD} />
             </label>
+
+            <fieldset className="grid gap-2 rounded border border-surface-line/70 p-3 sm:col-span-2">
+              <legend className="px-1 text-xs font-medium text-ink-secondary">
+                Assessment and certificate (optional)
+              </legend>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  name="quizEnabled"
+                  defaultChecked={course.quizEnabled}
+                  className="h-4 w-4 accent-violet-accent"
+                />
+                Add a final quiz to this course
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  name="certificateEnabled"
+                  defaultChecked={course.certificateEnabled}
+                  className="h-4 w-4 accent-violet-accent"
+                />
+                Issue a certificate when the course is completed
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  name="certificateRequiresQuiz"
+                  defaultChecked={course.certificateRequiresQuiz}
+                  className="h-4 w-4 accent-violet-accent"
+                />
+                The certificate needs a passed quiz
+              </label>
+            </fieldset>
           </fieldset>
 
           {canEditMetadata && (

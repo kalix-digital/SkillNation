@@ -43,6 +43,9 @@ describe('instructor course creation (SN-API-043, SN-FS-CM-F01)', () => {
       level: 'beginner',
       language: 'en',
       owner: 'instructor',
+      quizEnabled: false,
+      certificateEnabled: false,
+      certificateRequiresQuiz: false,
     });
   });
 
@@ -119,6 +122,9 @@ function course(overrides: Partial<AuthoringCourse> = {}): AuthoringCourse {
     promoMediaUrl: null,
     accessType: 'free',
     priceMinor: 0,
+    quizEnabled: false,
+    certificateEnabled: false,
+    certificateRequiresQuiz: false,
     chapters: [
       {
         id: '44444444-4444-4444-4444-444444444444',
