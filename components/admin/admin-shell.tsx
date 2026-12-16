@@ -15,6 +15,7 @@ export function AdminShell({
   actorLabel,
   canFinance = false,
   canAcademies = false,
+  canTools = false,
   children,
 }: {
   actorLabel: string;
@@ -22,6 +23,8 @@ export function AdminShell({
   canFinance?: boolean;
   /** The actor may manage academies (P14-2, SN-FS-ACA-001 F10), so the console shows that destination. */
   canAcademies?: boolean;
+  /** The actor may read the tools admin list (P14-3, SN-FS-TOOLS-001 F09), so the console shows it. */
+  canTools?: boolean;
   children: ReactNode;
 }) {
   // Rendered once, in the header, from `md`; the aside carried a second copy of the same badge (RWD-07).
@@ -53,10 +56,10 @@ export function AdminShell({
           </Link>
         </div>
         <div className="hidden flex-1 lg:flex lg:flex-col">
-          <AdminSidebarNav canFinance={canFinance} canAcademies={canAcademies} />
+          <AdminSidebarNav canFinance={canFinance} canAcademies={canAcademies} canTools={canTools} />
         </div>
         <div className="flex flex-1 flex-col lg:hidden">
-          <AdminSidebarNav compact canFinance={canFinance} canAcademies={canAcademies} />
+          <AdminSidebarNav compact canFinance={canFinance} canAcademies={canAcademies} canTools={canTools} />
         </div>
         <div className="hidden border-t border-surface-line/60 px-4 py-4 text-xs text-ink-muted lg:block">
           <p className="truncate" title={actorLabel}>
@@ -86,6 +89,7 @@ export function AdminShell({
               environmentBadge={badge}
               canFinance={canFinance}
               canAcademies={canAcademies}
+              canTools={canTools}
             />
             <Link href="/admin" className="text-lg font-extrabold tracking-tight md:hidden">
               SkillNation<span className="text-ember-from">.</span> admin

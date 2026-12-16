@@ -63,6 +63,9 @@ files.append("supabase/tests/bookmarks_reviews.sql")
 # original category mappings behind, and restores feature_academies false, so it moves no figure
 # the financial suites read.
 files.append("supabase/tests/academies.sql")
+# The tools suite uses its own staff accounts (95–98), deletes its test tool and leaves the 20 seeded
+# tools inactive with feature_tools false, so it moves no figure the financial suites read.
+files.append("supabase/tests/tools.sql")
 # The settlement suite promotes earnings the balances suite leaves pending or available, so it
 # runs after it; it adds its own orders, earnings and entries and moves no earlier figure.
 files.append("supabase/tests/settlement.sql")

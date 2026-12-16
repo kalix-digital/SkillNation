@@ -1,7 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { getSiteUrl } from '@/lib/site-url';
-import { academiesEnabled } from '@/lib/settings';
+import { academiesEnabled, toolsEnabled } from '@/lib/settings';
 import { listAcademies, listCourses } from '@/modules/catalogue';
+import { listTools } from '@/modules/tools';
 import { getPublicPage, type PageSlug } from '@/modules/cms';
 import { listPosts } from '@/lib/content/posts';
 
@@ -84,6 +85,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error('[sitemap] academy listing failed:', error instanceof Error ? error.message : 'unknown error');
   }
 
+  // P14-3 / SN-FS-TOOLS-001 F10/F12: the hub and active tools only while `feature_tools` is on.
+  // Inactive tools and a hidden hub answer 404, so neither belongs in the sitemap.
+  const toolRoutes: MetadataRoute.Sitemap = [];
+  try {
+    if (await toolsEnabled()) {
+      staticRoutes.push({
+        url: `${siteUrl}/tools`,
+        lastModified: now,
+        changeFrequency: 'weekly',
+        priority: 0.7,
+      });
+      const { items } = await listTools({});
+      for (const tool of items) {
+        toolRoutes.push({
+          url: `${siteUrl}/tools/${tool.slug}`,
+          lastModified: now,
+          changeFrequency: 'monthly',
+          priority: 0.6,
+        });
+      }
+    }
+  } catch (error) {
+    console.error('[sitemap] tool listing failed:', error instanceof Error ? error.message : 'unknown error');
+  }
+
   const courseRoutes: MetadataRoute.Sitemap = [];
   let cursor: string | null = null;
 
@@ -105,5 +131,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error('[sitemap] course listing failed:', error instanceof Error ? error.message : 'unknown error');
   }
 
-  return [...staticRoutes, ...academyRoutes, ...postRoutes, ...pageRoutes, ...courseRoutes];
+  return [...staticRoutes, ...academyRoutes, ...toolRoutes, ...postRoutes, ...pageRoutes, ...courseRoutes];
 }

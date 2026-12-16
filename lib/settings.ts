@@ -47,3 +47,12 @@ export function referralsEnabled(): Promise<boolean> {
 export function academiesEnabled(): Promise<boolean> {
   return readSettingFlag('feature_academies');
 }
+
+/**
+ * P14-3 / SN-FS-TOOLS-001 F13, SN-BR-420: the public Free Tools hub returns 404 while
+ * `feature_tools` is off. The flag is seeded false in migration 20261218100200_tools.sql and opened
+ * by an Administrator from `/admin/tools` after verification. A failed read answers false.
+ */
+export function toolsEnabled(): Promise<boolean> {
+  return readSettingFlag('feature_tools');
+}

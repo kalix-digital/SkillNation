@@ -20,6 +20,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       actorLabel={actorLabel}
       canFinance={canFinanceLedger(actor)}
       canAcademies={canAccess(actor, 'academies')}
+      canTools={canAccess(actor, 'tools')}
     >
       {children}
     </AdminShell>

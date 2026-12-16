@@ -5,6 +5,7 @@ export type AdminArea =
   | 'courses'
   | 'categories'
   | 'academies'
+  | 'tools'
   | 'audit'
   | 'instructors'
   | 'pages'
@@ -25,6 +26,10 @@ const AREA_ROLES: Record<AdminArea, StaffRole[]> = {
   categories: ['admin', 'course_manager', 'content_manager'],
   // P14-2 / SN-FS-ACA-001 F01–F04, SN-SEC-003 §4.1: academy taxonomy is Content Manager work too.
   academies: ['admin', 'course_manager', 'content_manager'],
+  // P14-3 / SN-FS-TOOLS-001 F09/F10, SN-SEC-003 §4.1: Moderator and Course Manager read the tools
+  // admin list; writes are narrowed in canWrite (Moderator is read-only, Course Manager and Content
+  // Manager hold tool.manage per SN-SEC-003 §4.1).
+  tools: ['admin', 'course_manager', 'moderator', 'content_manager'],
   audit: ['admin', 'course_manager', 'moderator', 'finance', 'super_admin'],
   // The three roles that hold `instructor.decide` in SN-SEC-003 s4, matching the
   // `identity.is_staff(array['moderator','course_manager','admin'])` guard in decide_application.
@@ -57,7 +62,14 @@ export function canAccess(actor: Actor | null, area: AdminArea): actor is Actor 
 
 /** Roles that may mutate, as opposed to read. */
 export function canWrite(actor: Actor | null, area: Exclude<AdminArea, 'audit'>): actor is Actor {
-  return canAccess(actor, area);
+  if (!canAccess(actor, area)) return false;
+  // SN-SEC-003 §4.1: a Moderator has a read-only view of the Tools admin list.
+  if (area === 'tools') {
+    return actor.roles.some(
+      (role) => role === 'admin' || role === 'course_manager' || role === 'content_manager',
+    );
+  }
+  return true;
 }
 
 /**
@@ -142,6 +154,14 @@ export function canSwitchAboutSource(actor: Actor | null): actor is Actor {
  * Course Manager may edit academies but not open or close the public hub.
  */
 export function canSwitchAcademyVisibility(actor: Actor | null): actor is Actor {
+  return actor !== null && actor.roles.includes('admin');
+}
+
+/**
+ * P14-3 / SN-FS-TOOLS-001 F13, SN-BR-420: `feature_tools` is opened by an Administrator from
+ * `/admin/tools`. The database function `tools.set_tools_visibility` admits the same role alone.
+ */
+export function canSwitchToolsVisibility(actor: Actor | null): actor is Actor {
   return actor !== null && actor.roles.includes('admin');
 }
 

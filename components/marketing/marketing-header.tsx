@@ -32,10 +32,13 @@ const LINKS = [
 export function MarketingHeader({
   actor,
   showAcademies = false,
+  showTools = false,
 }: {
   actor: MarketingActor;
   /** SN-UIS-001 §2.1: show the Academies link only while `feature_academies` is on. */
   showAcademies?: boolean;
+  /** SN-UIS-001 §2.1: show the Tools link only while `feature_tools` is on. */
+  showTools?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const panelRef = useDialogFocus(open);
@@ -74,7 +77,9 @@ export function MarketingHeader({
   const links = [
     LINKS[0],
     ...(showAcademies ? [{ href: '/academies', label: 'Academies' } as const] : []),
-    ...LINKS.slice(1),
+    ...LINKS.slice(1, 2),
+    ...(showTools ? [{ href: '/tools', label: 'Tools' } as const] : []),
+    ...LINKS.slice(2),
   ];
 
   return (

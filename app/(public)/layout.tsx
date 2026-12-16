@@ -3,11 +3,15 @@ import { ReferralEntry } from '@/components/learner/referral-entry';
 import { MarketingHeader } from '@/components/marketing/marketing-header';
 import { SiteFooter } from '@/components/marketing/site-footer';
 import { getPageActor } from '@/lib/auth/page-actor';
-import { academiesEnabled } from '@/lib/settings';
+import { academiesEnabled, toolsEnabled } from '@/lib/settings';
 
 /** Marketing shell (SN-UIS-001 s2.1). */
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
-  const [actor, academiesOpen] = await Promise.all([getPageActor(), academiesEnabled()]);
+  const [actor, academiesOpen, toolsOpen] = await Promise.all([
+    getPageActor(),
+    academiesEnabled(),
+    toolsEnabled(),
+  ]);
   const marketingActor = actor ? { displayName: actor.displayName, email: actor.email } : null;
 
   return (
@@ -16,7 +20,7 @@ export default async function PublicLayout({ children }: { children: React.React
       <Suspense fallback={null}>
         <ReferralEntry />
       </Suspense>
-      <MarketingHeader actor={marketingActor} showAcademies={academiesOpen} />
+      <MarketingHeader actor={marketingActor} showAcademies={academiesOpen} showTools={toolsOpen} />
 
       {children}
 

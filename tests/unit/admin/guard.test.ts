@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canAccess, canModerate, canPublish, canSwitchAcademyVisibility, canWrite } from '@/lib/admin/guard';
+import { canAccess, canModerate, canPublish, canSwitchAcademyVisibility, canSwitchToolsVisibility, canWrite } from '@/lib/admin/guard';
 import type { Actor, StaffRole } from '@/lib/auth/actor';
 
 function actor(roles: StaffRole[]): Actor {
@@ -83,5 +83,35 @@ describe('academy visibility switch (SN-FS-ACA-001 §8, settings_admin_write)', 
     expect(canSwitchAcademyVisibility(actor(['moderator']))).toBe(false);
     expect(canSwitchAcademyVisibility(actor(['finance']))).toBe(false);
     expect(canSwitchAcademyVisibility(null)).toBe(false);
+  });
+});
+
+describe('Free Tools guard (SN-FS-TOOLS-001 F09–F13, SN-SEC-003 §4.1)', () => {
+  it('admits Administrator, Course Manager, Content Manager and Moderator to read the list', () => {
+    for (const role of ['admin', 'course_manager', 'content_manager', 'moderator'] as StaffRole[]) {
+      expect(canAccess(actor([role]), 'tools')).toBe(true);
+    }
+    expect(canAccess(actor(['finance']), 'tools')).toBe(false);
+    expect(canAccess(actor(['super_admin']), 'tools')).toBe(false);
+    expect(canAccess(null, 'tools')).toBe(false);
+  });
+
+  it('lets only tool managers write and keeps a Moderator read-only', () => {
+    for (const role of ['admin', 'course_manager', 'content_manager'] as StaffRole[]) {
+      expect(canWrite(actor([role]), 'tools')).toBe(true);
+    }
+    expect(canAccess(actor(['moderator']), 'tools')).toBe(true);
+    expect(canWrite(actor(['moderator']), 'tools')).toBe(false);
+    expect(canWrite(actor(['finance']), 'tools')).toBe(false);
+    expect(canWrite(null, 'tools')).toBe(false);
+  });
+
+  it('allows the Administrator alone to switch the public hub flag', () => {
+    expect(canSwitchToolsVisibility(actor(['admin']))).toBe(true);
+    expect(canSwitchToolsVisibility(actor(['super_admin']))).toBe(false);
+    expect(canSwitchToolsVisibility(actor(['course_manager']))).toBe(false);
+    expect(canSwitchToolsVisibility(actor(['content_manager']))).toBe(false);
+    expect(canSwitchToolsVisibility(actor(['moderator']))).toBe(false);
+    expect(canSwitchToolsVisibility(null)).toBe(false);
   });
 });

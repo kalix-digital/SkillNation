@@ -13,6 +13,7 @@ import {
   canRevokeInstructor,
   canSwitchAboutSource,
   canSwitchAcademyVisibility,
+  canSwitchToolsVisibility,
   canWrite,
 } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
@@ -29,6 +30,7 @@ import {
   updateAcademy,
   updateCategory,
 } from '@/modules/admin';
+import { setToolActive, setToolsVisibility, updateTool } from '@/modules/tools';
 import { decideApplication, revokeInstructor } from '@/modules/instructor';
 import { decideCourse } from '@/modules/moderation';
 import { revertPage, savePage, setAboutSource } from '@/modules/cms';
@@ -277,6 +279,62 @@ export async function setAcademiesFeature(formData: FormData): Promise<void> {
     result.ok
       ? `/admin/academies?ok=${encodeURIComponent(result.value.enabled ? 'Academy hub is now public' : 'Academy hub is now hidden')}`
       : `/admin/academies?error=${encodeURIComponent(result.message ?? result.code)}`,
+  );
+}
+
+/** P14-3 (SN-FS-TOOLS-001 F09–F13): Free Tools registry actions. */
+export async function editTool(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canWrite(actor, 'tools')) redirect('/admin/tools?error=forbidden');
+
+  const rawPosition = String(formData.get('position') ?? '').trim();
+  const result = await updateTool(actor.id, String(formData.get('toolId') ?? ''), {
+    description: formData.get('description'),
+    relatedCategorySlug: formData.get('relatedCategorySlug'),
+    position: rawPosition === '' ? Number.NaN : Number(rawPosition),
+  });
+
+  revalidatePath('/admin/tools');
+  revalidatePath('/tools');
+  redirect(
+    result.ok
+      ? '/admin/tools?ok=Tool%20updated'
+      : `/admin/tools?error=${encodeURIComponent(result.message ?? result.code)}`,
+  );
+}
+
+export async function toggleTool(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canWrite(actor, 'tools')) redirect('/admin/tools?error=forbidden');
+
+  const result = await setToolActive(actor.id, String(formData.get('toolId') ?? ''), {
+    isActive: formData.get('isActive') === 'true',
+  });
+
+  revalidatePath('/admin/tools');
+  revalidatePath('/tools');
+  redirect(
+    result.ok
+      ? `/admin/tools?ok=${encodeURIComponent(result.value.isActive ? 'Tool activated' : 'Tool deactivated')}`
+      : `/admin/tools?error=${encodeURIComponent(result.message ?? result.code)}`,
+  );
+}
+
+export async function setToolsFeature(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canSwitchToolsVisibility(actor)) redirect('/admin/tools?error=forbidden');
+
+  const result = await setToolsVisibility(actor.id, {
+    enabled: formData.get('enabled') === 'true',
+  });
+
+  revalidatePath('/admin/tools');
+  revalidatePath('/tools');
+  revalidatePath('/');
+  redirect(
+    result.ok
+      ? `/admin/tools?ok=${encodeURIComponent(result.value.enabled ? 'Free Tools hub is now public' : 'Free Tools hub is now hidden')}`
+      : `/admin/tools?error=${encodeURIComponent(result.message ?? result.code)}`,
   );
 }
 
