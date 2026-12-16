@@ -16,6 +16,8 @@
 -- The four existing categories map as approved in SN-FS-ACA-001 §5:
 --   ui-ux-design → creative, web-development → technology, digital-marketing → business,
 --   practical-learning → vocational. No course changes category and no URL changes.
+-- The hosted database also holds `product-design` (created through the console before this
+-- migration); it maps to `creative`, the design academy, so every category is assigned.
 
 -- ---------------------------------------------------------------- feature flag
 insert into admin.settings (key, value)
@@ -92,7 +94,8 @@ from catalogue.academies a
 where (cat.slug = 'ui-ux-design' and a.slug = 'creative')
    or (cat.slug = 'web-development' and a.slug = 'technology')
    or (cat.slug = 'digital-marketing' and a.slug = 'business')
-   or (cat.slug = 'practical-learning' and a.slug = 'vocational');
+   or (cat.slug = 'practical-learning' and a.slug = 'vocational')
+   or (cat.slug = 'product-design' and a.slug = 'creative');
 
 do $$
 begin
