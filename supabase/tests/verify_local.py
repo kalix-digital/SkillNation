@@ -59,6 +59,10 @@ files.append("supabase/tests/quiz_certificates.sql")
 # The bookmarks and reviews suite builds its own accounts and courses, so it runs before the
 # financial suites and moves no figure they read.
 files.append("supabase/tests/bookmarks_reviews.sql")
+# The academies suite uses its own staff accounts (91–94), leaves seven seeded academies and the
+# original category mappings behind, and restores feature_academies false, so it moves no figure
+# the financial suites read.
+files.append("supabase/tests/academies.sql")
 # The settlement suite promotes earnings the balances suite leaves pending or available, so it
 # runs after it; it adds its own orders, earnings and entries and moves no earlier figure.
 files.append("supabase/tests/settlement.sql")

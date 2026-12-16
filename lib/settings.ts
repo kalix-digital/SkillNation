@@ -38,3 +38,12 @@ export function paymentsEnabled(): Promise<boolean> {
 export function referralsEnabled(): Promise<boolean> {
   return readSettingFlag('feature_referrals');
 }
+
+/**
+ * P14-2 / SN-FS-ACA-001 F12: public academy pages return 404 while `feature_academies` is off.
+ * The flag is seeded false in migration 20261218100100_academies.sql and opened by an Administrator
+ * from `/admin/academies` after review. A failed read answers the safe value, false.
+ */
+export function academiesEnabled(): Promise<boolean> {
+  return readSettingFlag('feature_academies');
+}

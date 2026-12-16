@@ -4,6 +4,8 @@ export type LessonType = 'video' | 'text' | 'mixed' | 'quiz' | 'resource' | 'aud
 
 export type Money = { amount: number; currency: string };
 
+export type AcademyRef = { id: string; slug: string; name: string };
+
 export type Category = {
   id: string;
   slug: string;
@@ -11,7 +13,26 @@ export type Category = {
   description: string | null;
   accentColour: string | null;
   position: number;
+  /** The academy this category belongs to; null only if the academy is inactive or not public. */
+  academy: AcademyRef | null;
 };
+
+/** SN-FS-ACA-001: an academy groups categories; counts are real rows and never invented. */
+export type Academy = {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string | null;
+  description: string | null;
+  iconKey: string | null;
+  accentColour: string | null;
+  position: number;
+  categoryCount: number;
+  courseCount: number;
+};
+
+export type AcademyCategory = Category & { courseCount: number };
+export type AcademyDetail = Academy & { categories: AcademyCategory[] };
 
 export type CourseSummary = {
   id: string;

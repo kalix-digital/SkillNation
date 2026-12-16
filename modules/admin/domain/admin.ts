@@ -29,6 +29,22 @@ export type AdminCategory = {
   position: number;
   isActive: boolean;
   courseCount: number;
+  academyId: string;
+  academyName: string;
+};
+
+/** P14-2 (SN-FS-ACA-001 F10): admin view of an academy with real counts. */
+export type AdminAcademy = {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string | null;
+  description: string | null;
+  position: number;
+  isActive: boolean;
+  categoryCount: number;
+  courseCount: number;
+  publishedCourseCount: number;
 };
 
 export type AuditEntry = {

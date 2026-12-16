@@ -2,6 +2,9 @@ import type { PoolClient } from 'pg';
 import { readAs } from '@/lib/db';
 import { decodeCursor, encodeCursor } from '@/lib/pagination/cursor';
 import type {
+  Academy,
+  AcademyCategory,
+  AcademyDetail,
   Category,
   CourseDetail,
   CourseLevel,
@@ -129,6 +132,17 @@ export const postgresCatalogueRepository: CatalogueRepository = {
     if (query.categorySlug) {
       params.push(query.categorySlug);
       where.push(`cat.slug = $${params.length}`);
+    }
+
+    if (query.academySlug) {
+      params.push(query.academySlug);
+      where.push(
+        `exists (select 1 from catalogue.categories ac
+                   join catalogue.academies a on a.id = ac.academy_id
+                  where ac.id = c.category_id
+                    and a.slug = $${params.length}
+                    and a.is_active)`,
+      );
     }
 
     if (query.price === 'free') {
@@ -314,11 +328,16 @@ export const postgresCatalogueRepository: CatalogueRepository = {
         description: string | null;
         accent_colour: string | null;
         position: number;
+        academy_id: string | null;
+        academy_slug: string | null;
+        academy_name: string | null;
       }>(
-        `select id, slug, name, description, accent_colour, position
-         from catalogue.categories
-         where is_active
-         order by position asc`,
+        `select cat.id, cat.slug, cat.name, cat.description, cat.accent_colour, cat.position,
+                a.id as academy_id, a.slug as academy_slug, a.name as academy_name
+         from catalogue.categories cat
+         left join catalogue.academies a on a.id = cat.academy_id and a.is_active
+         where cat.is_active
+         order by cat.position asc`,
       );
       return result.rows.map((row) => ({
         id: row.id,
@@ -327,7 +346,118 @@ export const postgresCatalogueRepository: CatalogueRepository = {
         description: row.description,
         accentColour: row.accent_colour,
         position: row.position,
+        academy:
+          row.academy_id && row.academy_slug && row.academy_name
+            ? { id: row.academy_id, slug: row.academy_slug, name: row.academy_name }
+            : null,
       }));
     });
   },
+
+  async listAcademies(): Promise<Academy[]> {
+    return readAs('anon', async (client) => {
+      const result = await client.query<AcademyRow>(
+        `select a.id, a.slug, a.name, a.tagline, a.description, a.icon_key, a.accent_colour,
+                a.position,
+                (select count(*) from catalogue.categories cat
+                  where cat.academy_id = a.id and cat.is_active)::int as category_count,
+                (select count(*) from catalogue.courses c
+                   join catalogue.categories cat on cat.id = c.category_id
+                  where cat.academy_id = a.id
+                    and c.lifecycle_state = 'published'
+                    and c.moderation_state = 'approved'
+                    and c.deleted_at is null)::int as course_count
+         from catalogue.academies a
+         where a.is_active
+         order by a.position asc, a.name asc`,
+      );
+      return result.rows.map(toAcademy);
+    });
+  },
+
+  async findAcademyBySlug(slug: string): Promise<AcademyDetail | null> {
+    return readAs('anon', async (client) => {
+      const academyResult = await client.query<AcademyRow>(
+        `select a.id, a.slug, a.name, a.tagline, a.description, a.icon_key, a.accent_colour,
+                a.position,
+                (select count(*) from catalogue.categories cat
+                  where cat.academy_id = a.id and cat.is_active)::int as category_count,
+                (select count(*) from catalogue.courses c
+                   join catalogue.categories cat on cat.id = c.category_id
+                  where cat.academy_id = a.id
+                    and c.lifecycle_state = 'published'
+                    and c.moderation_state = 'approved'
+                    and c.deleted_at is null)::int as course_count
+         from catalogue.academies a
+         where a.slug = $1 and a.is_active`,
+        [slug],
+      );
+
+      const row = academyResult.rows[0];
+      if (!row) return null;
+
+      const categories = await client.query<{
+        id: string;
+        slug: string;
+        name: string;
+        description: string | null;
+        accent_colour: string | null;
+        position: number;
+        course_count: number;
+      }>(
+        `select cat.id, cat.slug, cat.name, cat.description, cat.accent_colour, cat.position,
+                (select count(*) from catalogue.courses c
+                  where c.category_id = cat.id
+                    and c.lifecycle_state = 'published'
+                    and c.moderation_state = 'approved'
+                    and c.deleted_at is null)::int as course_count
+         from catalogue.categories cat
+         where cat.academy_id = $1 and cat.is_active
+         order by cat.position asc, cat.name asc`,
+        [row.id],
+      );
+
+      const academyRef = { id: row.id, slug: row.slug, name: row.name };
+      const mapped: AcademyCategory[] = categories.rows.map((category) => ({
+        id: category.id,
+        slug: category.slug,
+        name: category.name,
+        description: category.description,
+        accentColour: category.accent_colour,
+        position: category.position,
+        academy: academyRef,
+        courseCount: category.course_count,
+      }));
+
+      return { ...toAcademy(row), categories: mapped };
+    });
+  },
 };
+
+type AcademyRow = {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string | null;
+  description: string | null;
+  icon_key: string | null;
+  accent_colour: string | null;
+  position: number;
+  category_count: number;
+  course_count: number;
+};
+
+function toAcademy(row: AcademyRow): Academy {
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    tagline: row.tagline,
+    description: row.description,
+    iconKey: row.icon_key,
+    accentColour: row.accent_colour,
+    position: row.position,
+    categoryCount: row.category_count,
+    courseCount: row.course_count,
+  };
+}

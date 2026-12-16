@@ -5,6 +5,8 @@ vi.mock('@/modules/catalogue/adapters/postgres-catalogue-repository', () => ({
     listCourses: vi.fn(),
     findCourseBySlug: vi.fn(),
     listCategories: vi.fn(),
+    listAcademies: vi.fn(),
+    findAcademyBySlug: vi.fn(),
   },
 }));
 
@@ -14,10 +16,14 @@ const { postgresCatalogueRepository: repo } = await import(
 const { listCourses } = await import('@/modules/catalogue/application/list-courses');
 const { getCourseBySlug } = await import('@/modules/catalogue/application/get-course');
 const { listCategories } = await import('@/modules/catalogue/application/list-categories');
+const { listAcademies } = await import('@/modules/catalogue/application/list-academies');
+const { getAcademyBySlug } = await import('@/modules/catalogue/application/get-academy');
 
 const listCoursesQuery = vi.mocked(repo.listCourses);
 const findCourseBySlug = vi.mocked(repo.findCourseBySlug);
 const listCategoryRows = vi.mocked(repo.listCategories);
+const listAcademyRows = vi.mocked(repo.listAcademies);
+const findAcademyBySlug = vi.mocked(repo.findAcademyBySlug);
 
 const empty = { items: [], nextCursor: null };
 
@@ -32,6 +38,7 @@ describe('course search filters (SN-API-011, SN-SDD-001 s7)', () => {
     expect(listCoursesQuery).toHaveBeenCalledWith({
       search: undefined,
       categorySlug: undefined,
+      academySlug: undefined,
       price: 'all',
       sort: 'newest',
       limit: 20,
@@ -97,6 +104,27 @@ describe('course search filters (SN-API-011, SN-SDD-001 s7)', () => {
       expect.objectContaining({ categorySlug: 'web-development', cursor: 'abc' }),
     );
   });
+
+  it('refuses an academy slug that is not lowercase words (SN-FS-ACA-001 F09)', async () => {
+    for (const academy of ['Creative', 'has space', 'a'.repeat(65), 'a_b']) {
+      await expect(listCourses({ academy })).resolves.toEqual({
+        result: empty,
+        error: { field: 'academy', message: 'Invalid academy.' },
+      });
+    }
+    expect(listCoursesQuery).not.toHaveBeenCalled();
+  });
+
+  it('passes a valid academy filter through and drops a blank one', async () => {
+    await listCourses({ academy: 'islamic-education' });
+    expect(listCoursesQuery).toHaveBeenCalledWith(
+      expect.objectContaining({ academySlug: 'islamic-education' }),
+    );
+    await listCourses({ academy: '   ' });
+    expect(listCoursesQuery).toHaveBeenLastCalledWith(
+      expect.objectContaining({ academySlug: undefined }),
+    );
+  });
 });
 
 describe('course detail by slug (SN-API-012)', () => {
@@ -127,8 +155,63 @@ describe('categories (SN-API-013)', () => {
         description: null,
         accentColour: '#c2410c',
         position: 0,
+        academy: { id: 'academy-1', slug: 'creative', name: 'Creative Academy' },
       },
     ]);
     await expect(listCategories()).resolves.toHaveLength(1);
+  });
+});
+
+describe('academies (SN-API-120/121, SN-FS-ACA-001 F05/F06/F12)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('delegates the active academy list unchanged', async () => {
+    listAcademyRows.mockResolvedValue([
+      {
+        id: 'academy-1',
+        slug: 'creative',
+        name: 'Creative Academy',
+        tagline: 'Design, create and tell stories.',
+        description: null,
+        iconKey: 'palette',
+        accentColour: 'category.pink',
+        position: 5,
+        categoryCount: 1,
+        courseCount: 2,
+      },
+    ]);
+    await expect(listAcademies()).resolves.toHaveLength(1);
+    expect(listAcademyRows).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not query for a malformed or too-long academy slug', async () => {
+    await expect(getAcademyBySlug('Not A Slug')).resolves.toBeNull();
+    await expect(getAcademyBySlug('a'.repeat(61))).resolves.toBeNull();
+    await expect(getAcademyBySlug('creative--')).resolves.toBeNull();
+    expect(findAcademyBySlug).not.toHaveBeenCalled();
+  });
+
+  it('returns the repository detail or null for hidden and unknown academies', async () => {
+    findAcademyBySlug.mockResolvedValueOnce(null);
+    await expect(getAcademyBySlug('language')).resolves.toBeNull();
+    expect(findAcademyBySlug).toHaveBeenCalledWith('language');
+
+    const detail = {
+      id: 'academy-1',
+      slug: 'creative',
+      name: 'Creative Academy',
+      tagline: null,
+      description: null,
+      iconKey: null,
+      accentColour: null,
+      position: 5,
+      categoryCount: 1,
+      courseCount: 0,
+      categories: [],
+    };
+    findAcademyBySlug.mockResolvedValueOnce(detail);
+    await expect(getAcademyBySlug('creative')).resolves.toEqual(detail);
   });
 });

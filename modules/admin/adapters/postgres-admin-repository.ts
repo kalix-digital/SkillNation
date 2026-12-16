@@ -2,6 +2,7 @@ import type { PoolClient } from 'pg';
 import { readAs } from '@/lib/db';
 import type {
   AccountStatus,
+  AdminAcademy,
   AdminCategory,
   AdminCourse,
   AdminUser,
@@ -207,10 +208,14 @@ export const postgresAdminRepository: AdminRepository = {
         position: number;
         is_active: boolean;
         course_count: number;
+        academy_id: string;
+        academy_name: string;
       }>(
         `select k.id, k.slug, k.name, k.description, k.position, k.is_active,
+                k.academy_id, a.name as academy_name,
                 (select count(*) from catalogue.courses c where c.category_id = k.id and c.deleted_at is null)::int as course_count
          from catalogue.categories k
+         join catalogue.academies a on a.id = k.academy_id
          order by k.position asc, k.name asc`,
       );
 
@@ -222,6 +227,8 @@ export const postgresAdminRepository: AdminRepository = {
         position: row.position,
         isActive: row.is_active,
         courseCount: row.course_count,
+        academyId: row.academy_id,
+        academyName: row.academy_name,
       }));
     }, actorId);
   },
@@ -230,11 +237,17 @@ export const postgresAdminRepository: AdminRepository = {
     return readAs(
       'authenticated',
       async (client) => {
+        const academy = await client.query<{ id: string }>(
+          'select id from catalogue.academies where id = $1',
+          [input.academyId],
+        );
+        if (!academy.rows[0]) return null;
+
         const inserted = await client.query<{ id: string; slug: string }>(
-          `insert into catalogue.categories (slug, name, description, position)
-           values ($1, $2, $3, coalesce((select max(position) + 1 from catalogue.categories), 1))
+          `insert into catalogue.categories (slug, name, description, academy_id, position)
+           values ($1, $2, $3, $4, coalesce((select max(position) + 1 from catalogue.categories), 1))
            returning id, slug`,
-          [input.slug, input.name, input.description ?? null],
+          [input.slug, input.name, input.description ?? null, input.academyId],
         );
 
         const row = inserted.rows[0];
@@ -242,7 +255,13 @@ export const postgresAdminRepository: AdminRepository = {
 
         await client.query(
           'select admin.record_audit($1, $2, $3, $4::jsonb, $5::jsonb)',
-          ['category.created', 'category', row.id, null, asJson({ slug: input.slug, name: input.name })],
+          [
+            'category.created',
+            'category',
+            row.id,
+            null,
+            asJson({ slug: input.slug, name: input.name, academyId: input.academyId }),
+          ],
         );
 
         return row;
@@ -255,21 +274,42 @@ export const postgresAdminRepository: AdminRepository = {
     return readAs(
       'authenticated',
       async (client) => {
-        const before = await client.query<{ name: string; is_active: boolean; position: number }>(
-          'select name, is_active, position from catalogue.categories where id = $1',
+        const before = await client.query<{
+          name: string;
+          is_active: boolean;
+          position: number;
+          academy_id: string;
+        }>(
+          'select name, is_active, position, academy_id from catalogue.categories where id = $1',
           [id],
         );
         if (!before.rows[0]) return null;
+
+        if (input.academyId) {
+          const academy = await client.query<{ id: string }>(
+            'select id from catalogue.academies where id = $1',
+            [input.academyId],
+          );
+          if (!academy.rows[0]) return null;
+        }
 
         const updated = await client.query<{ id: string }>(
           `update catalogue.categories
            set name = coalesce($2, name),
                description = coalesce($3, description),
                is_active = coalesce($4, is_active),
-               position = coalesce($5, position)
+               position = coalesce($5, position),
+               academy_id = coalesce($6, academy_id)
            where id = $1
            returning id`,
-          [id, input.name ?? null, input.description ?? null, input.isActive ?? null, input.position ?? null],
+          [
+            id,
+            input.name ?? null,
+            input.description ?? null,
+            input.isActive ?? null,
+            input.position ?? null,
+            input.academyId ?? null,
+          ],
         );
 
         await client.query(
@@ -278,6 +318,149 @@ export const postgresAdminRepository: AdminRepository = {
         );
 
         return updated.rows[0] ?? null;
+      },
+      actorId,
+    );
+  },
+
+  async listAcademies(actorId: string): Promise<AdminAcademy[]> {
+    return readAs('authenticated', async (client) => {
+      const result = await client.query<{
+        id: string;
+        slug: string;
+        name: string;
+        tagline: string | null;
+        description: string | null;
+        position: number;
+        is_active: boolean;
+        category_count: number;
+        course_count: number;
+        published_course_count: number;
+      }>(
+        `select a.id, a.slug, a.name, a.tagline, a.description, a.position, a.is_active,
+                (select count(*) from catalogue.categories k where k.academy_id = a.id)::int as category_count,
+                (select count(*) from catalogue.courses c
+                   join catalogue.categories k on k.id = c.category_id
+                  where k.academy_id = a.id and c.deleted_at is null)::int as course_count,
+                (select count(*) from catalogue.courses c
+                   join catalogue.categories k on k.id = c.category_id
+                  where k.academy_id = a.id
+                    and c.lifecycle_state = 'published'
+                    and c.moderation_state = 'approved'
+                    and c.deleted_at is null)::int as published_course_count
+         from catalogue.academies a
+         order by a.position asc, a.name asc`,
+      );
+
+      return result.rows.map((row) => ({
+        id: row.id,
+        slug: row.slug,
+        name: row.name,
+        tagline: row.tagline,
+        description: row.description,
+        position: row.position,
+        isActive: row.is_active,
+        categoryCount: row.category_count,
+        courseCount: row.course_count,
+        publishedCourseCount: row.published_course_count,
+      }));
+    }, actorId);
+  },
+
+  async createAcademy(actorId, input) {
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const inserted = await client.query<{ id: string }>(
+          'select catalogue.create_academy($1, $2, $3, $4) as id',
+          [input.slug, input.name, input.tagline ?? null, input.description ?? null],
+        );
+        const id = inserted.rows[0]?.id;
+        if (!id) return null;
+        return { id, slug: input.slug };
+      },
+      actorId,
+    );
+  },
+
+  async updateAcademy(actorId, id, input) {
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const exists = await client.query<{ id: string }>('select id from catalogue.academies where id = $1', [id]);
+        if (!exists.rows[0]) return null;
+        await client.query('select catalogue.update_academy($1, $2, $3, $4)', [
+          id,
+          input.name,
+          input.tagline ?? null,
+          input.description ?? null,
+        ]);
+        return { id };
+      },
+      actorId,
+    );
+  },
+
+  async setAcademyActive(actorId, id, isActive) {
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const exists = await client.query<{ id: string }>('select id from catalogue.academies where id = $1', [id]);
+        if (!exists.rows[0]) return null;
+        await client.query('select catalogue.set_academy_active($1, $2)', [id, isActive]);
+        return { id, isActive };
+      },
+      actorId,
+    );
+  },
+
+  async reorderAcademies(actorId, ids) {
+    try {
+      await readAs(
+        'authenticated',
+        async (client) => {
+          await client.query('select catalogue.reorder_academies($1::uuid[])', [ids]);
+        },
+        actorId,
+      );
+      return { ok: true as const };
+    } catch (error) {
+      const code = (error as { code?: string })?.code;
+      if (code === 'P0002' || (error instanceof Error && error.message.includes('not_found'))) {
+        return { ok: false as const, code: 'not_found' as const };
+      }
+      if (code === '22023') return { ok: false as const, code: 'validation_failed' as const };
+      throw error;
+    }
+  },
+
+  async assignCategoryAcademy(actorId, categoryId, academyId) {
+    try {
+      return await readAs(
+        'authenticated',
+        async (client) => {
+          const exists = await client.query<{ id: string }>(
+            'select id from catalogue.categories where id = $1',
+            [categoryId],
+          );
+          if (!exists.rows[0]) return null;
+          await client.query('select catalogue.assign_category_academy($1, $2)', [categoryId, academyId]);
+          return { id: categoryId };
+        },
+        actorId,
+      );
+    } catch (error) {
+      const code = (error as { code?: string })?.code;
+      if (code === 'P0002' || (error instanceof Error && error.message.includes('not_found'))) return null;
+      throw error;
+    }
+  },
+
+  async setAcademyVisibility(actorId, enabled) {
+    await readAs(
+      'authenticated',
+      async (client) => {
+        await client.query('select catalogue.set_academy_visibility($1)', [enabled]);
       },
       actorId,
     );

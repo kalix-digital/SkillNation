@@ -2,7 +2,13 @@ import { readAs } from '@/lib/db';
 import { getUser } from './supabase';
 import { resolveSession, type SessionIdentity } from './resolve-session';
 
-export type StaffRole = 'moderator' | 'course_manager' | 'admin' | 'finance' | 'super_admin';
+export type StaffRole =
+  | 'moderator'
+  | 'course_manager'
+  | 'admin'
+  | 'finance'
+  | 'super_admin'
+  | 'content_manager';
 export type Actor = {
   id: string;
   email: string;
@@ -29,6 +35,8 @@ const ROLE_CAPABILITIES: Record<StaffRole, string[]> = {
     'course.moderate',
     'course.publish',
     'category.manage',
+    'academy.manage',
+    'tool.manage',
     'instructor.decide',
     'settings.read',
   ],
@@ -40,6 +48,10 @@ const ROLE_CAPABILITIES: Record<StaffRole, string[]> = {
     'course.moderate',
     'course.publish',
     'category.manage',
+    'academy.manage',
+    'tool.manage',
+    'library.manage',
+    'blog.manage',
     'instructor.decide',
     'instructor.revoke',
     'order.read_all',
@@ -65,6 +77,16 @@ const ROLE_CAPABILITIES: Record<StaffRole, string[]> = {
     'report.export',
   ],
   super_admin: ['user.manage', 'settings.manage', 'audit.read'],
+  // SN-SEC-003 §4.1 (R5): content work only. No finance, settings-write, course publishing or user
+  // administration. Tool, Library and blog permissions take effect when those modules ship.
+  content_manager: [
+    'category.manage',
+    'academy.manage',
+    'tool.manage',
+    'library.manage',
+    'blog.manage',
+    'settings.read',
+  ],
 };
 
 export function capabilitiesFor(roles: StaffRole[], instructorStatus: Actor['instructorStatus']): string[] {

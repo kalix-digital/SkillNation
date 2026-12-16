@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import {
+  canAccess,
   canAuthor,
   canDecide,
   canFinanceRefunds,
@@ -11,13 +12,21 @@ import {
   canPublish,
   canRevokeInstructor,
   canSwitchAboutSource,
+  canSwitchAcademyVisibility,
   canWrite,
 } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import {
+  assignCategoryAcademy,
+  createAcademy,
   createCategory,
+  listAcademies,
+  reorderAcademies,
+  setAcademyActive,
+  setAcademyVisibility,
   setCourseLifecycle,
   setUserStatus,
+  updateAcademy,
   updateCategory,
 } from '@/modules/admin';
 import { decideApplication, revokeInstructor } from '@/modules/instructor';
@@ -134,13 +143,140 @@ export async function addCategory(formData: FormData): Promise<void> {
     slug: formData.get('slug'),
     name: formData.get('name'),
     description: formData.get('description'),
+    academyId: formData.get('academyId'),
   });
 
   revalidatePath('/admin/categories');
+  revalidatePath('/admin/academies');
   redirect(
     result.ok
       ? '/admin/categories?ok=Category%20created'
       : `/admin/categories?error=${encodeURIComponent(result.message ?? result.code)}`,
+  );
+}
+
+/** P14-2 (SN-FS-ACA-001 F01–F04): academy taxonomy console actions. */
+export async function addAcademy(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canAccess(actor, 'academies')) redirect('/admin/academies?error=forbidden');
+
+  const result = await createAcademy(actor.id, {
+    slug: formData.get('slug'),
+    name: formData.get('name'),
+    tagline: formData.get('tagline'),
+    description: formData.get('description'),
+  });
+
+  revalidatePath('/admin/academies');
+  revalidatePath('/academies');
+  revalidatePath('/');
+  redirect(
+    result.ok
+      ? '/admin/academies?ok=Academy%20created'
+      : `/admin/academies?error=${encodeURIComponent(result.message ?? result.code)}`,
+  );
+}
+
+export async function editAcademy(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canAccess(actor, 'academies')) redirect('/admin/academies?error=forbidden');
+
+  const academyId = String(formData.get('academyId') ?? '');
+  const result = await updateAcademy(actor.id, academyId, {
+    name: formData.get('name'),
+    tagline: formData.get('tagline'),
+    description: formData.get('description'),
+  });
+
+  revalidatePath('/admin/academies');
+  revalidatePath('/academies');
+  redirect(
+    result.ok
+      ? '/admin/academies?ok=Academy%20updated'
+      : `/admin/academies?error=${encodeURIComponent(result.message ?? result.code)}`,
+  );
+}
+
+export async function toggleAcademy(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canAccess(actor, 'academies')) redirect('/admin/academies?error=forbidden');
+
+  const result = await setAcademyActive(
+    actor.id,
+    String(formData.get('academyId') ?? ''),
+    { isActive: formData.get('isActive') === 'true' },
+  );
+
+  revalidatePath('/admin/academies');
+  revalidatePath('/academies');
+  redirect(
+    result.ok
+      ? `/admin/academies?ok=${encodeURIComponent(result.value.isActive ? 'Academy activated' : 'Academy deactivated')}`
+      : `/admin/academies?error=${encodeURIComponent(result.message ?? result.code)}`,
+  );
+}
+
+export async function moveAcademy(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canAccess(actor, 'academies')) redirect('/admin/academies?error=forbidden');
+
+  const academyId = String(formData.get('academyId') ?? '');
+  const direction = formData.get('direction') === 'up' ? -1 : 1;
+  const academies = await listAcademies(actor.id);
+  const index = academies.findIndex((academy) => academy.id === academyId);
+  const target = index + direction;
+
+  if (index < 0 || target < 0 || target >= academies.length) {
+    redirect('/admin/academies');
+  }
+
+  const ids = academies.map((academy) => academy.id);
+  [ids[index], ids[target]] = [ids[target]!, ids[index]!];
+  const result = await reorderAcademies(actor.id, { ids });
+
+  revalidatePath('/admin/academies');
+  revalidatePath('/academies');
+  redirect(
+    result.ok
+      ? '/admin/academies?ok=Order%20updated'
+      : `/admin/academies?error=${encodeURIComponent(result.message ?? result.code)}`,
+  );
+}
+
+export async function mapCategoryAcademy(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canAccess(actor, 'academies')) redirect('/admin/academies?error=forbidden');
+
+  const result = await assignCategoryAcademy(actor.id, {
+    categoryId: formData.get('categoryId'),
+    academyId: formData.get('academyId'),
+  });
+
+  revalidatePath('/admin/academies');
+  revalidatePath('/admin/categories');
+  revalidatePath('/academies');
+  redirect(
+    result.ok
+      ? '/admin/academies?ok=Category%20mapped'
+      : `/admin/academies?error=${encodeURIComponent(result.message ?? result.code)}`,
+  );
+}
+
+export async function setAcademiesFeature(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canSwitchAcademyVisibility(actor)) redirect('/admin/academies?error=forbidden');
+
+  const result = await setAcademyVisibility(actor.id, {
+    enabled: formData.get('enabled') === 'true',
+  });
+
+  revalidatePath('/admin/academies');
+  revalidatePath('/academies');
+  revalidatePath('/');
+  redirect(
+    result.ok
+      ? `/admin/academies?ok=${encodeURIComponent(result.value.enabled ? 'Academy hub is now public' : 'Academy hub is now hidden')}`
+      : `/admin/academies?error=${encodeURIComponent(result.message ?? result.code)}`,
   );
 }
 

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getSiteUrl } from '@/lib/site-url';
-import { listCourses } from '@/modules/catalogue';
+import { academiesEnabled } from '@/lib/settings';
+import { listAcademies, listCourses } from '@/modules/catalogue';
 import { getPublicPage, type PageSlug } from '@/modules/cms';
 import { listPosts } from '@/lib/content/posts';
 
@@ -58,6 +59,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
+  // P14-2 / SN-FS-ACA-001 F13: active academy pages only, and only while the hub flag is open.
+  // A closed hub answers 404, so its URLs do not belong in the sitemap.
+  const academyRoutes: MetadataRoute.Sitemap = [];
+  try {
+    if (await academiesEnabled()) {
+      staticRoutes.push({
+        url: `${siteUrl}/academies`,
+        lastModified: now,
+        changeFrequency: 'weekly',
+        priority: 0.7,
+      });
+      const academies = await listAcademies();
+      for (const academy of academies) {
+        academyRoutes.push({
+          url: `${siteUrl}/academies/${academy.slug}`,
+          lastModified: now,
+          changeFrequency: 'weekly',
+          priority: 0.6,
+        });
+      }
+    }
+  } catch (error) {
+    console.error('[sitemap] academy listing failed:', error instanceof Error ? error.message : 'unknown error');
+  }
+
   const courseRoutes: MetadataRoute.Sitemap = [];
   let cursor: string | null = null;
 
@@ -79,5 +105,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error('[sitemap] course listing failed:', error instanceof Error ? error.message : 'unknown error');
   }
 
-  return [...staticRoutes, ...postRoutes, ...pageRoutes, ...courseRoutes];
+  return [...staticRoutes, ...academyRoutes, ...postRoutes, ...pageRoutes, ...courseRoutes];
 }

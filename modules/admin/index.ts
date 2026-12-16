@@ -1,6 +1,13 @@
 export {
+  assignCategoryAcademy,
+  createAcademy,
   createCategory,
   dashboardCounts,
+  listAcademies,
+  reorderAcademies,
+  setAcademyActive,
+  setAcademyVisibility,
+  updateAcademy,
   listAudit,
   listCategories,
   listCourses,

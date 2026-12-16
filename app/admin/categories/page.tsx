@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { addCategory, toggleCategory } from '../actions';
 import { canAccess } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
-import { listCategories } from '@/modules/admin';
+import { listAcademies, listCategories } from '@/modules/admin';
 
 export const metadata = { title: 'Categories · Admin' };
 
@@ -21,7 +21,7 @@ export default async function AdminCategoriesPage({ searchParams }: { searchPara
   // Taxonomy is Administrator and Course Manager work; the layout admits every staff role.
   if (!canAccess(actor, 'categories')) redirect('/admin?error=forbidden');
 
-  const categories = await listCategories(actor.id);
+  const [categories, academies] = await Promise.all([listCategories(actor.id), listAcademies(actor.id)]);
 
   return (
     <>
@@ -64,6 +64,24 @@ export default async function AdminCategoriesPage({ searchParams }: { searchPara
             className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm sm:w-auto"
           />
         </label>
+        <label className="text-sm">
+          <span className="block text-xs uppercase tracking-wide text-ink-muted">Academy</span>
+          <select
+            name="academyId"
+            required
+            defaultValue=""
+            className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm sm:w-auto"
+          >
+            <option value="" disabled>
+              Choose an academy
+            </option>
+            {academies.map((academy) => (
+              <option key={academy.id} value={academy.id}>
+                {academy.name}
+              </option>
+            ))}
+          </select>
+        </label>
         <button type="submit" className="btn-primary !py-2.5 w-full sm:w-auto">
           Add category
         </button>
@@ -81,6 +99,7 @@ export default async function AdminCategoriesPage({ searchParams }: { searchPara
             <tr>
               <th scope="col" className="px-4 py-3">Name</th>
               <th scope="col" className="px-4 py-3">Slug</th>
+              <th scope="col" className="px-4 py-3">Academy</th>
               <th scope="col" className="px-4 py-3">Courses</th>
               <th scope="col" className="px-4 py-3">Active</th>
               <th scope="col" className="px-4 py-3">Action</th>
@@ -91,6 +110,7 @@ export default async function AdminCategoriesPage({ searchParams }: { searchPara
               <tr key={category.id}>
                 <td className="px-4 py-3 font-medium">{category.name}</td>
                 <td className="px-4 py-3 text-xs text-ink-muted">{category.slug}</td>
+                <td className="px-4 py-3">{category.academyName}</td>
                 <td className="px-4 py-3">{category.courseCount}</td>
                 <td className="px-4 py-3">{category.isActive ? 'Yes' : 'No'}</td>
                 <td className="px-4 py-3">

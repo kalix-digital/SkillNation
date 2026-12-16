@@ -7,6 +7,7 @@ const PRICES: PriceFilter[] = ['all', 'free', 'paid'];
 export type ListCoursesInput = {
   search?: string | null;
   category?: string | null;
+  academy?: string | null;
   price?: string | null;
   sort?: string | null;
   limit?: string | null;
@@ -51,9 +52,18 @@ export async function listCourses(input: ListCoursesInput): Promise<ListCoursesO
     };
   }
 
+  const academy = input.academy?.trim();
+  if (academy && !/^[a-z0-9-]{1,64}$/.test(academy)) {
+    return {
+      result: { items: [], nextCursor: null },
+      error: { field: 'academy', message: 'Invalid academy.' },
+    };
+  }
+
   const result = await postgresCatalogueRepository.listCourses({
     search: search || undefined,
     categorySlug: category || undefined,
+    academySlug: academy || undefined,
     price,
     sort,
     limit: limitRaw,

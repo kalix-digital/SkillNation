@@ -5,7 +5,7 @@ import { CatalogueSort } from '@/components/catalogue/catalogue-sort';
 import { FilterDisclosure } from '@/components/catalogue/filter-disclosure';
 import { CourseCard } from '@/components/catalogue/course-card';
 import { getSiteUrl } from '@/lib/site-url';
-import { listCategories, listCourses, type CourseSummary } from '@/modules/catalogue';
+import { listAcademies, listCategories, listCourses, type CourseSummary } from '@/modules/catalogue';
 
 /** Catalogue (SN-UIS-001 s3.2, SN-WF-001 s3). Filters live in the URL so they are shareable. */
 export const dynamic = 'force-dynamic';
@@ -163,23 +163,35 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
   const params = await searchParams;
   const search = first(params.search)?.trim() ?? '';
   const category = first(params.category) ?? '';
+  const academy = first(params.academy)?.trim() ?? '';
   const price = first(params.price) ?? 'all';
   const sort = first(params.sort) ?? 'popular';
   const view = first(params.view) === 'list' ? 'list' : 'grid';
   const cursor = first(params.cursor);
 
-  const [categories, courses, counts] = await Promise.all([
+  const [categories, courses, counts, academies] = await Promise.all([
     // The filter chips are the only thing lost when categories fail, so the page still renders and
     // says so in place; a failed course read is fatal and throws.
     read(listCategories).catch(() => null),
-    read(() => listCourses({ search, category, price, sort, cursor, limit: '20' })),
+    read(() => listCourses({ search, category, academy, price, sort, cursor, limit: '20' })),
     loadCounts(),
+    read(listAcademies).catch(() => null),
   ]);
 
-  const current = { search, category, price, sort, view };
+  // SN-FS-ACA-001 F09: `?academy=<slug>` resolves through category links inside listCourses.
+  const currentAcademy = academy ? (academies ?? []).find((item) => item.slug === academy) ?? null : null;
+  const invalidAcademy = courses.error?.field === 'academy';
+  const current = { search, category, academy: academy || undefined, price, sort, view };
   // Filters the forms must carry so a search or a sort never drops them.
-  const keep = { search: search || undefined, category: category || undefined, price: price !== 'all' ? price : undefined, sort, view };
-  const hasFilters = Boolean(search || category || (price && price !== 'all'));
+  const keep = {
+    search: search || undefined,
+    category: category || undefined,
+    academy: academy || undefined,
+    price: price !== 'all' ? price : undefined,
+    sort,
+    view,
+  };
+  const hasFilters = Boolean(search || category || academy || (price && price !== 'all'));
   const items = courses.result.items;
 
   const stat = (value: number | null) => (value === null ? '—' : `${value}`);
@@ -242,6 +254,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
                 className="min-w-0 flex-1 bg-transparent py-2 text-sm text-ink-primary placeholder:text-ink-muted focus:outline-none"
               />
               {category && <input type="hidden" name="category" value={category} />}
+              {academy && <input type="hidden" name="academy" value={academy} />}
               {price !== 'all' && <input type="hidden" name="price" value={price} />}
               <input type="hidden" name="sort" value={sort} />
               {view !== 'grid' && <input type="hidden" name="view" value={view} />}
@@ -370,6 +383,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
             <form action="/courses" method="get" className="mt-5 border-t border-white/10 pt-5">
               {search && <input type="hidden" name="search" value={search} />}
               {category && <input type="hidden" name="category" value={category} />}
+              {academy && <input type="hidden" name="academy" value={academy} />}
               <input type="hidden" name="sort" value={sort} />
               {view !== 'grid' && <input type="hidden" name="view" value={view} />}
 
@@ -417,12 +431,40 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
         {/* Results */}
         <section aria-labelledby="course-results">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-ink-secondary">
-              Showing <span className="font-semibold text-ink-primary">{items.length}</span>
-              {courses.result.nextCursor ? ' of the first page of ' : ' '}
-              {items.length === 1 ? 'course' : 'courses'}
-              {search ? ` for “${search}”` : ''}
-            </p>
+            <div>
+              <p className="text-sm text-ink-secondary">
+                Showing <span className="font-semibold text-ink-primary">{items.length}</span>
+                {courses.result.nextCursor ? ' of the first page of ' : ' '}
+                {items.length === 1 ? 'course' : 'courses'}
+                {search ? ` for “${search}”` : ''}
+                {academy ? ` in ${currentAcademy?.name ?? academy}` : ''}
+              </p>
+              {academy && (
+                <p className="mt-1 text-xs text-ink-muted">
+                  Academy filter is on.{' '}
+                  {currentAcademy && (
+                    <Link href={`/academies/${currentAcademy.slug}`} className="text-violet-accent hover:underline">
+                      View {currentAcademy.name}
+                    </Link>
+                  )}
+                  {currentAcademy && ' · '}
+                  <Link
+                    href={buildHref(current, { academy: undefined, cursor: undefined })}
+                    className="text-violet-accent hover:underline"
+                  >
+                    Clear academy filter
+                  </Link>
+                </p>
+              )}
+              {invalidAcademy && (
+                <p role="alert" className="mt-1 text-xs text-ink-secondary">
+                  That academy filter is not valid.{' '}
+                  <Link href="/courses" className="text-violet-accent hover:underline">
+                    Clear all filters
+                  </Link>
+                </p>
+              )}
+            </div>
 
             <div className="flex items-center gap-3">
               <label htmlFor="courses-sort" className="hidden text-sm text-ink-secondary sm:block">

@@ -29,7 +29,14 @@ const LINKS = [
   { href: '/contact', label: 'Contact' },
 ] as const;
 
-export function MarketingHeader({ actor }: { actor: MarketingActor }) {
+export function MarketingHeader({
+  actor,
+  showAcademies = false,
+}: {
+  actor: MarketingActor;
+  /** SN-UIS-001 §2.1: show the Academies link only while `feature_academies` is on. */
+  showAcademies?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const panelRef = useDialogFocus(open);
   const pathname = usePathname();
@@ -64,6 +71,11 @@ export function MarketingHeader({ actor }: { actor: MarketingActor }) {
   }, []);
 
   const isHome = pathname === '/';
+  const links = [
+    LINKS[0],
+    ...(showAcademies ? [{ href: '/academies', label: 'Academies' } as const] : []),
+    ...LINKS.slice(1),
+  ];
 
   return (
     <header className="border-b border-white/5 bg-surface-base/95 backdrop-blur">
@@ -71,7 +83,7 @@ export function MarketingHeader({ actor }: { actor: MarketingActor }) {
         <Brand />
 
         <nav aria-label="Primary" className="ml-4 hidden items-center gap-1 lg:flex">
-          {LINKS.map((link) => {
+          {links.map((link) => {
             const active =
               link.href === '/'
                 ? isHome
@@ -203,7 +215,7 @@ export function MarketingHeader({ actor }: { actor: MarketingActor }) {
               </form>
 
               <nav aria-label="Mobile" className="mt-4 flex flex-1 flex-col gap-1">
-                {LINKS.map((link) => (
+                {links.map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}

@@ -4,6 +4,7 @@ export type AdminArea =
   | 'users'
   | 'courses'
   | 'categories'
+  | 'academies'
   | 'audit'
   | 'instructors'
   | 'pages'
@@ -21,7 +22,9 @@ export type AdminArea =
 const AREA_ROLES: Record<AdminArea, StaffRole[]> = {
   users: ['admin'],
   courses: ['admin', 'course_manager', 'moderator'],
-  categories: ['admin', 'course_manager'],
+  categories: ['admin', 'course_manager', 'content_manager'],
+  // P14-2 / SN-FS-ACA-001 F01–F04, SN-SEC-003 §4.1: academy taxonomy is Content Manager work too.
+  academies: ['admin', 'course_manager', 'content_manager'],
   audit: ['admin', 'course_manager', 'moderator', 'finance', 'super_admin'],
   // The three roles that hold `instructor.decide` in SN-SEC-003 s4, matching the
   // `identity.is_staff(array['moderator','course_manager','admin'])` guard in decide_application.
@@ -128,6 +131,17 @@ export function canConfigureReferrals(actor: Actor | null): actor is Actor {
  * `canAccess(actor, 'pages')` on purpose — it mirrors the database rather than widening it here.
  */
 export function canSwitchAboutSource(actor: Actor | null): actor is Actor {
+  return actor !== null && actor.roles.includes('admin');
+}
+
+/**
+ * The public academy flag `feature_academies` lives in `admin.settings`, whose write policy admits
+ * the Administrator role alone (settings_admin_write). The guarded database function
+ * `catalogue.set_academy_visibility` admits the same role and refuses everyone else, including
+ * super_admin. Kept separate from academy taxonomy management on purpose: Content Manager and
+ * Course Manager may edit academies but not open or close the public hub.
+ */
+export function canSwitchAcademyVisibility(actor: Actor | null): actor is Actor {
   return actor !== null && actor.roles.includes('admin');
 }
 

@@ -18,6 +18,8 @@ const NAV = [
   { href: '/admin/referrals', label: 'Referrals', icon: 'referrals' },
   { href: '/admin/instructors', label: 'Instructors', icon: 'instructors' },
   { href: '/admin/categories', label: 'Categories', icon: 'categories' },
+  // P14-2 / SN-FS-ACA-001 F10: academy taxonomy for Administrator, Course Manager and Content Manager.
+  { href: '/admin/academies', label: 'Academies', icon: 'academies', academy: true },
   { href: '/admin/pages', label: 'Pages', icon: 'pages' },
   { href: '/admin/audit', label: 'Audit', icon: 'audit' },
 ] as const;
@@ -97,6 +99,14 @@ function Icon({ name }: { name: IconName }) {
       </svg>
     );
   }
+  if (name === 'academies') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M3 9.5 12 5l9 4.5-9 4.5-9-4.5Z" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M6.5 11.3v4.2c0 1.4 2.5 2.8 5.5 2.8s5.5-1.4 5.5-2.8v-4.2M21 9.5v5" />
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
       <path strokeLinecap="round" strokeLinejoin="round" d="M7 4.5h7l4 4V19.5A1.5 1.5 0 0 1 16.5 21h-9.5A1.5 1.5 0 0 1 5.5 19.5v-13.5A1.5 1.5 0 0 1 7 4.5Zm4 6v5m-2.5-2.5h5" />
@@ -117,13 +127,17 @@ export function AdminSidebarNav({
   onNavigate,
   compact = false,
   canFinance = false,
+  canAcademies = false,
 }: {
   onNavigate?: () => void;
   compact?: boolean;
   canFinance?: boolean;
+  canAcademies?: boolean;
 }) {
   const pathname = usePathname() || '';
-  const items = NAV.filter((item) => !('finance' in item) || canFinance);
+  const items = NAV.filter(
+    (item) => (!('finance' in item) || canFinance) && (!('academy' in item) || canAcademies),
+  );
   return (
     <nav aria-label="Admin" className="mt-2 flex flex-1 flex-col gap-1 px-2">
       {items.map((item) => {
@@ -154,10 +168,12 @@ export function AdminMobileDrawer({
   actorLabel,
   environmentBadge,
   canFinance = false,
+  canAcademies = false,
 }: {
   actorLabel: string;
   environmentBadge?: string | null;
   canFinance?: boolean;
+  canAcademies?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const panelRef = useDialogFocus(open);
@@ -249,7 +265,7 @@ export function AdminMobileDrawer({
                   </svg>
                 </button>
               </div>
-              <AdminSidebarNav onNavigate={() => setOpen(false)} canFinance={canFinance} />
+              <AdminSidebarNav onNavigate={() => setOpen(false)} canFinance={canFinance} canAcademies={canAcademies} />
               <div className="border-t border-surface-line/60 px-4 py-4 text-xs text-ink-muted">
                 <p className="truncate">{actorLabel}</p>
                 <Link href="/dashboard" className="mt-2 inline-block text-ink-secondary hover:text-ink-primary">

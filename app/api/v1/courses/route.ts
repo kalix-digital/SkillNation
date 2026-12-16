@@ -4,7 +4,7 @@ import { clientAddress, COURSE_SEARCH_RULE, enforceRateLimit } from '@/lib/rate-
 
 export const dynamic = 'force-dynamic';
 
-/** GET /api/v1/courses (SN-API-011). */
+/** GET /api/v1/courses (SN-API-011, extended by SN-FS-ACA-001 F09 with `academy`). */
 export async function GET(request: Request): Promise<Response> {
   const limited = await enforceRateLimit(
     [{ namespace: 'course-search', subject: clientAddress(request) }],
@@ -17,6 +17,7 @@ export async function GET(request: Request): Promise<Response> {
     const { result, error } = await listCourses({
       search: params.get('search'),
       category: params.get('category'),
+      academy: params.get('academy'),
       price: params.get('price'),
       sort: params.get('sort'),
       limit: params.get('limit'),
