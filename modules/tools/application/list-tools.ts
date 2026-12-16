@@ -1,5 +1,6 @@
 import { postgresToolsRepository } from '../adapters/postgres-tools-repository';
-import { isToolCategoryKey, type Tool } from '../domain/tool';
+import { isToolCategoryKey } from '../categories';
+import type { Tool } from '../domain/tool';
 
 export type ListToolsInput = {
   category?: string | null;

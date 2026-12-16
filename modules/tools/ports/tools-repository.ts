@@ -1,4 +1,5 @@
-import type { Tool, ToolCategoryKey } from '../domain/tool';
+import type { ToolCategoryKey } from '../categories';
+import type { Tool } from '../domain/tool';
 
 export type ListToolsQuery = {
   category?: ToolCategoryKey;

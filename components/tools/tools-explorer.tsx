@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import type { Tool } from '@/modules/tools/domain/tool';
-import { TOOL_CATEGORIES, toolCategoryLabel } from '@/modules/tools/domain/tool';
+import { TOOL_CATEGORIES, toolCategoryLabel } from '@/modules/tools/categories';
 import { ToolGlyph, toolTileClass } from './tool-glyph';
 
 /**

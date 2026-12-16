@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { CourseCard } from '@/components/catalogue/course-card';
 import type { CourseSummary } from '@/modules/catalogue';
 import type { Tool } from '@/modules/tools/domain/tool';
-import { toolCategoryLabel } from '@/modules/tools/domain/tool';
+import { toolCategoryLabel } from '@/modules/tools/categories';
 import { ToolGlyph, toolTileClass } from './tool-glyph';
 
 /**

@@ -6,7 +6,7 @@ export {
   TOOL_CATEGORIES,
   isToolCategoryKey,
   toolCategoryLabel,
-  type Tool,
   type ToolCategoryKey,
-} from './domain/tool';
+} from './categories';
+export type { Tool } from './domain/tool';
 export type { ToolResult } from './ports/tools-repository';
