@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
-| Related | SN-DDD-001, SN-SAD-001, SN-SEC-003, SN-SRS-001 |
+| Date | 18 December 2026 |
+| Related | SN-DDD-001, SN-SAD-001, SN-SEC-003, SN-SRS-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001 |
 
 ---
 
@@ -21,7 +21,7 @@
 | Extensions | `pgcrypto` (UUIDs), `citext` (email), `pg_trgm` (search) |
 | Primary keys | UUID v4 (`uuid_generate_v4()`) unless a natural key is safer |
 | Naming | `snake_case` tables and columns, plural table names |
-| Schemas | One schema per bounded context (`identity`, `catalogue`, `enrolment`, `instructor`, `payments`, `ledger`, `referral`, `assessment`, `certificates`, `reviews`, `notify`, `ads`, `admin`, `analytics`) |
+| Schemas | One schema per bounded context (`identity`, `catalogue`, `enrolment`, `instructor`, `payments`, `ledger`, `referral`, `assessment`, `certificates`, `reviews`, `notify`, `ads`, `admin`, `analytics`, `content`, `tools`, `library`) |
 | Timestamps | `created_at timestamptz not null default now()`; `updated_at` maintained by trigger |
 | Money | `amount_minor bigint` + `currency char(3)`; never `float` |
 | Booleans | `is_*` prefix, `not null default false` |
@@ -720,7 +720,131 @@ Index: `(target_type, target_id)`, `(actor_account_id, created_at desc)`.
 
 ---
 
-## 12. ROW LEVEL SECURITY SUMMARY
+## 12. SCHEMA: R5 PRODUCTIVITY (planned for P14-2, P14-5 and P14-6)
+
+These tables are specified in P14-1 and are created by migrations in the build slices named in the heading. Exact
+constraints are implemented in those migrations; this section is the design authority.
+
+### 12.1 `catalogue.academies` and category link (P14-2)
+
+| Column | Type | Constraints |
+|---|---|---|
+| id | uuid | PK, default gen_random_uuid() |
+| slug | text | unique, not null; lowercase kebab-case, 2–60 chars, immutable after first publish |
+| name | text | not null, unique case-insensitive, 2–80 chars |
+| tagline | text | null, ≤ 120 chars |
+| description | text | null, ≤ 2,000 chars (Markdown) |
+| icon_key | text | null |
+| accent_colour | text | null (design token key) |
+| cover_image_path | text | null |
+| position | int | not null default 0 |
+| is_active | boolean | not null default false |
+| created_at / updated_at | timestamptz | not null |
+
+Changes to `catalogue.categories`: add `academy_id uuid not null references catalogue.academies(id)` after the
+backfill of the four existing categories (ACADEMIES §5). Index: `idx_categories_academy(academy_id, position)`;
+`idx_academies_active(is_active, position)`.
+
+### 12.2 `tools.tools` (P14-3)
+
+| Column | Type | Constraints |
+|---|---|---|
+| id | uuid | PK |
+| slug | text | unique, not null; matches the code component key |
+| name | text | not null, 2–80 chars |
+| summary | text | not null, ≤ 160 chars |
+| description | text | not null, ≤ 4,000 chars |
+| category_key | text | not null, check in (`education`, `business`, `documents`, `career`, `technology`, `practical`) |
+| icon_key | text | null |
+| related_category_slug | text | null; published course category used for real related courses |
+| position | int | not null default 0 |
+| is_active | boolean | not null default false |
+| seo_title | text | null, ≤ 70 chars |
+| seo_description | text | null, ≤ 160 chars |
+| created_at / updated_at | timestamptz | not null |
+
+No personal data columns exist. Index: `idx_tools_public(is_active, category_key, position)`. All 20 tools
+from FREE-TOOLS §6 are seeded inactive; none is public until enabled after verification.
+
+### 12.3 `library.categories` and `library.tags` (P14-5)
+
+`library.categories` (shared with blog): id uuid PK; slug text unique not null; name text not null; description
+text null; position int not null default 0; is_active boolean not null default true; created_at / updated_at.
+
+`library.tags`: id uuid PK; slug text unique not null; name text not null (2–40 chars); is_active boolean not null
+default true; created_at / updated_at.
+
+Indexes: `idx_library_categories_active(is_active, position)`, `unique(tags.slug)`.
+
+### 12.4 `library.resources` (P14-5)
+
+| Column | Type | Constraints |
+|---|---|---|
+| id | uuid | PK |
+| slug | text | unique, not null; kebab-case, 3–100 chars |
+| title | text | not null, 5–140 chars |
+| summary | text | not null, 20–320 chars |
+| description | text | not null, ≤ 10,000 chars (Markdown) |
+| category_id | uuid | not null, FK → library.categories(id) |
+| academy_id | uuid | null, FK → catalogue.academies(id) (used for browsing and related courses) |
+| resource_type | text | not null, check in (`pdf`, `document`, `worksheet`, `guide`, `external_link`) |
+| file_path | text | null, storage object key |
+| file_name | text | null, display label ≤ 140 chars |
+| file_size_bytes | bigint | null, check > 0 and ≤ 26,214,400 |
+| mime_type | text | null; PDF, DOCX, PPTX, XLSX only |
+| external_url | text | null; https only |
+| cover_image_path | text | null |
+| author_name | text | not null, 2–120 chars |
+| source_name | text | not null, 2–160 chars |
+| licence_name | text | not null, 2–80 chars |
+| licence_url | text | null, https only |
+| rights_basis | text | not null, check in (`platform_authored`, `licensed`, `public_domain`, `permission_granted`) |
+| rights_note | text | null, ≤ 2,000 chars; required for `licensed` and `permission_granted` on publish |
+| status | text | not null default `draft`, check in (`draft`, `published`, `archived`) |
+| published_at | timestamptz | null |
+| download_count | bigint | not null default 0; incremented only by the access function |
+| rights_confirmed_by | uuid | null, FK → identity.accounts(id) |
+| rights_confirmed_at | timestamptz | null |
+| created_by / updated_by | uuid | null, FK → identity.accounts(id) |
+| deleted_at | timestamptz | null |
+| created_at / updated_at | timestamptz | not null |
+
+Checks: exactly one of `file_path` or `external_url` is non-null (`resource_type = 'external_link'` requires
+`external_url`; hosted types require `file_path`, `file_size_bytes` and `mime_type`). Publication requires
+`rights_confirmed_at` non-null and, for `licensed`/`permission_granted`, a non-empty `rights_note`.
+Indexes: `idx_library_public(status, published_at desc)`, `idx_library_category(category_id, status)`,
+GIN trigram on `title` and `summary`.
+
+### 12.5 `library.resource_tags` (P14-5)
+
+resource_id uuid FK → library.resources(id) ON DELETE CASCADE; tag_id uuid FK → library.tags(id) ON DELETE
+CASCADE; primary key (resource_id, tag_id). Index: `idx_resource_tags_tag(tag_id)`.
+
+### 12.6 `content.blog_posts`, versions and tags (P14-6)
+
+`content.blog_posts`: id uuid PK; slug text unique not null; title text not null (5–140 chars); excerpt text not
+null (20–320 chars); cover_image_path text null; cover_image_alt text null; category_id uuid null FK →
+library.categories(id); body_sections jsonb not null default '[]' (structured sections, no HTML); status text not
+null default `draft` check in (`draft`, `published`, `archived`); publish_at timestamptz null; published_at
+timestamptz null; author_display_name text null (required for publish); seo_title text null; seo_description text
+null (≤ 160 chars); created_by / updated_by uuid null FK → identity.accounts(id); deleted_at timestamptz null;
+created_at / updated_at timestamptz not null. Indexes: `idx_blog_public(status, published_at desc)`,
+`idx_blog_schedule(status, publish_at)`, GIN trigram on `title` and `excerpt`.
+
+`content.blog_post_versions`: id uuid PK; post_id uuid not null FK → content.blog_posts(id) ON DELETE CASCADE;
+version int not null check ≥ 1; title, excerpt, cover_image_path, cover_image_alt, category_id, body_sections,
+author_display_name, seo_title, seo_description snapshots; saved_by uuid null FK → identity.accounts(id); saved_at
+timestamptz not null default now(); published_at timestamptz null; unique(post_id, version). Append-only.
+
+`content.blog_post_tags`: post_id uuid FK → content.blog_posts(id) ON DELETE CASCADE; tag_id uuid FK →
+library.tags(id) ON DELETE CASCADE; primary key (post_id, tag_id).
+
+Blog content does not duplicate Library categories or tags; it references the active library taxonomy through the
+Knowledge Library service, and no module writes the other module's tables.
+
+---
+
+## 13. ROW LEVEL SECURITY SUMMARY
 
 | Table | Anonymous | Own rows | Staff |
 |---|---|---|---|
@@ -728,6 +852,10 @@ Index: `(target_type, target_id)`, `(actor_account_id, created_at desc)`.
 | profiles | select public fields via view | update own | select all |
 | role_assignments | none | select own | manage (admin) |
 | courses | select where published | instructor select own | manage (course_manager, admin) |
+| academies / categories | select active academies and categories | none | manage (academy.manage) |
+| tools.tools | select active rows | none | manage (tool.manage) |
+| library categories/tags/resources | select active categories/tags and published resources | none | manage (library.manage) |
+| content.blog_posts/versions | select published, due posts | none | manage (blog.manage); versions append-only |
 | chapters / lessons | none (metadata via course projection) | via entitlement | manage |
 | enrolments / entitlements | none | select own | select all |
 | lesson_progress / course_progress | none | select/insert own | select |
@@ -750,7 +878,7 @@ Rules:
 
 ---
 
-## 13. INDEXES AND PERFORMANCE
+## 14. INDEXES AND PERFORMANCE
 
 | Query | Index |
 |---|---|
@@ -770,7 +898,7 @@ Any query exceeding budget in staging requires an index review.
 
 ---
 
-## 14. MIGRATIONS
+## 15. MIGRATIONS
 
 1. Migrations are versioned, forward-only, and reviewed like code.
 2. Destructive changes require a two-step migration (add new → backfill → switch reads → drop later).
@@ -781,7 +909,7 @@ Any query exceeding budget in staging requires an index review.
 
 ---
 
-## 15. BACKUP AND RETENTION
+## 16. BACKUP AND RETENTION
 
 | Data | Retention | Backup |
 |---|---|---|
@@ -796,7 +924,7 @@ Restore drills are scheduled twice a year and recorded in
 
 ---
 
-## 16. APPROVAL
+## 17. APPROVAL
 
 | Name | Role | Signature | Date |
 |---|---|---|---|

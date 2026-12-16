@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-SEC-002 |
 | Title | Threat Model |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
-| Related | SN-SEC-001, SN-SEC-003, SN-RSK-REG-001, SN-TP-001 |
+| Date | 18 December 2026 |
+| Related | SN-SEC-001, SN-SEC-003, SN-RSK-REG-001, SN-TP-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001 |
 
 ---
 
@@ -129,6 +129,19 @@ STRIDE: Spoofing, Tampering, Repudiation, Information disclosure, Denial of serv
 | T-36 | Moderation bias or bribery to publish low-quality content | Tampering | 3 | 2 | 6 | Reasoned decisions, audit trail, second review for reports |
 | T-37 | Personal data browsing without cause | Info disclosure | 3 | 3 | 9 | Access logging, purpose requirement, role minimisation |
 | T-38 | Impersonation misuse | Elevation | 2 | 4 | 8 | Impersonation not available at launch |
+
+### 9.1 R5 productivity threats (SN-MOD-021, 022, 026, 018, 001)
+
+| ID | Threat | STRIDE | L | I | Score | Controls |
+|---|---|---|---|---|---|---|
+| T-39 | Unauthorised user changes academies, tools, Library resources or blog posts | Elevation | 2 | 4 | 8 | Staff RBAC (`academy.manage`, `tool.manage`, `library.manage`, `blog.manage`), closed tables behind guarded functions, RLS tests, audit entries |
+| T-40 | Copyrighted or unlicensed file published in the Library | Tampering / Repudiation | 3 | 4 | 12 | Required author, source, licence and rights basis; staff attestation before publish; takedown and report link; audit of takedown reason |
+| T-41 | Malicious file or script in a Library upload or blog body | Tampering / Elevation | 2 | 4 | 8 | File type and size allow-list; no inline preview; private storage; structured text only for blog (no HTML/script); server-generated file names; signed URL opens in new tab |
+| T-42 | Direct public access to Library storage bucket | Info disclosure | 2 | 3 | 6 | Private bucket; no public object grants; short-lived signed URLs; RLS test proves direct path refusal |
+| T-43 | Download scraping or bandwidth abuse | Denial of service | 3 | 2 | 6 | Per-IP and per-resource rate limits; 5-minute URL expiry; upload rate limits; monitoring of access errors |
+| T-44 | Tool inputs or results leak to server logs or analytics | Info disclosure | 2 | 4 | 8 | Calculation and file generation run on the device; no network submit for inputs; no personal data columns; network-inspection test (SN-TEST-221) |
+| T-45 | Open redirect or script URL through a Library external link | Tampering | 2 | 3 | 6 | HTTPS-only validation on save and on access; `rel="noopener noreferrer"`; no `javascript:` or `data:` URLs |
+| T-46 | Draft, scheduled or archived content leaks through search or sitemap | Info disclosure | 2 | 2 | 4 | Public reads filter published/active rows only; search calls owning module services; empty-section and search tests |
 
 ---
 

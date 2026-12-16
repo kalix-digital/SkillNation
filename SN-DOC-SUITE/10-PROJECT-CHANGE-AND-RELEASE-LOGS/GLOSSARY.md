@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-GLS-001 |
 | Title | Glossary |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
+| Date | 18 December 2026 |
 | Related | SN-DDD-001, SN-DOC-REG-001, SN-PRD-001 |
 
 ---
@@ -152,6 +152,22 @@ Establish one definition per term across the suite. Where a term is used in code
 | "Free tier" | Free course | Avoids implying a paid tier at launch |
 | "Wallet" | Provider settlement / ledger | Implies stored funds the platform does not hold |
 | "Locked content" in technical writing | Gated content / entitlement required | Precision |
+
+---
+
+## 6.1 STUDIO VISION R5 TERMS
+
+| Term | Meaning |
+|---|---|
+| Academy | Top-level learning group above course categories (for example Creative Academy); owned by SN-MOD-021 |
+| Free Tools | Free, no-account utilities on `/tools` that calculate or generate results on the visitor's device |
+| Knowledge Library | Searchable collection of free licensed or authored resources (SN-MOD-026); no paid resources |
+| Rights basis | The legal ground on which a Library resource is shared: platform authored, licensed, public domain or permission granted |
+| Rights attestation | Staff confirmation before publish that the resource's author, source, licence and permission are recorded |
+| Content Manager | Staff role added in R5 with `academy.manage`, `tool.manage`, `library.manage`, `blog.manage` and `category.manage` |
+| Homepage hub | The homepage layout whose sections render only when backed by real data and a live feature |
+| Unified search | One search at `/search` across published courses, active tools, published Library resources and published articles |
+| Planning estimate | A clearly labelled result from a tool that estimates money, grades or materials and is not advice or a guarantee |
 
 ---
 

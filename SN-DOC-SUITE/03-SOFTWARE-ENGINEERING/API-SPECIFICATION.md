@@ -4,19 +4,19 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 16 November 2026 |
-| Related | SN-SRS-001, SN-SDD-001, SN-DBD-001, SN-SEC-003 |
+| Date | 18 December 2026 |
+| Related | SN-SRS-001, SN-SDD-001, SN-DBD-001, SN-SEC-003, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001 |
 
 ---
 
 ## 1. SCOPE AND STYLE
 
 The platform exposes a REST-style HTTP API under `/api/v1`, consumed by the web application's own client
-components. The API is designed so that a mobile application in Release 5 can use it without redesign.
+components. The API is designed so that a mobile application in Release 10 can use it without redesign.
 
 | Aspect | Decision |
 |---|---|
@@ -41,7 +41,7 @@ components. The API is designed so that a mobile application in Release 5 can us
 | Session | HttpOnly, Secure, SameSite=Lax cookie issued after login |
 | Token refresh | Session rotation on privilege change; absolute expiry default 30 days |
 | CSRF | Same-site cookie plus origin check on mutations |
-| Roles | `student` (default capability), `instructor`, `moderator`, `course_manager`, `admin`, `finance` |
+| Roles | `student` (default capability), `instructor`, `moderator`, `course_manager`, `admin`, `finance` (labelled Finance Manager), `content_manager` (R5); `community_moderator` and `support_agent` added in their phases |
 | Authorisation | Every endpoint declares required capability; server checks ownership and entitlement |
 | Anonymous access | Catalogue read endpoints only |
 
@@ -190,6 +190,36 @@ components. The API is designed so that a mobile application in Release 5 can us
 | SN-API-112 | GET | `/api/v1/admin/reports/{report}` | Admin/Finance | CSV export |
 | SN-API-113 | POST | `/api/v1/admin/entitlements/grant` | Admin | Manual entitlement grant |
 | SN-API-114 | POST | `/api/v1/admin/referrals/{id}/revoke` | Admin | Revoke fraudulent unlock |
+
+### 3.10 Productivity (SN-MOD-021, 022, 026, 001, 018) — R5
+
+| ID | Method | Path | Auth | Purpose |
+|---|---|---|---|---|
+| SN-API-120 | GET | `/api/v1/academies` | Public | Active academies with real category and course counts |
+| SN-API-121 | GET | `/api/v1/academies/{slug}` | Public | Active academy with active categories and published courses |
+| SN-API-122 | GET | `/api/v1/tools` | Public | Active tools with optional `category` and `q` filter |
+| SN-API-123 | GET | `/api/v1/tools/{slug}` | Public | Tool metadata and related published content |
+| SN-API-124 | GET | `/api/v1/library` | Public | Published resources with search, category, tag, type, academy and page |
+| SN-API-125 | GET | `/api/v1/library/{slug}` | Public | Published resource detail and related published items |
+| SN-API-126 | POST | `/api/v1/library/{slug}/download` | Public, rate limited | Signed download URL (5 min) or external link target; increments real counter |
+| SN-API-127 | GET | `/api/v1/search` | Public, rate limited | Unified search across courses, tools, library, articles |
+| SN-API-128 | GET | `/api/v1/blog` | Public | Published posts with search, category, tag and page |
+| SN-API-129 | GET | `/api/v1/blog/{slug}` | Public | Published post with related posts and Library resources |
+| SN-API-130 | CRUD | `/api/v1/admin/academies` | Content Manager/Admin | List, create, update, deactivate academies (`academy.manage`) |
+| SN-API-131 | POST | `/api/v1/admin/academies/reorder` | Content Manager/Admin | Reorder academies in one transaction |
+| SN-API-132 | PATCH | `/api/v1/admin/categories/{id}` | Content Manager/Admin | Assign a category to an academy |
+| SN-API-133 | CRUD | `/api/v1/admin/tools` | Content Manager/Admin | Edit tool metadata, order and visibility (`tool.manage`) |
+| SN-API-134 | CRUD | `/api/v1/admin/library/categories` | Content Manager/Admin | Library categories and tags (`library.manage`) |
+| SN-API-135 | GET/POST | `/api/v1/admin/library/resources` | Content Manager/Admin | List resources; create draft with file upload or external link |
+| SN-API-136 | PATCH | `/api/v1/admin/library/resources/{id}` | Content Manager/Admin | Edit metadata; replace file or link with rights confirmation |
+| SN-API-137 | POST | `/api/v1/admin/library/resources/{id}/publish` | Content Manager/Admin | Publish (rights required), archive, restore or take down with reason |
+| SN-API-138 | GET/POST | `/api/v1/admin/blog` | Content Manager/Admin | List posts; create draft (`blog.manage`) |
+| SN-API-139 | PATCH/POST | `/api/v1/admin/blog/{id}` | Content Manager/Admin | Edit, preview, publish, schedule, unpublish, archive or roll back |
+| SN-API-140 | GET | `/api/v1/admin/blog/{id}/versions` | Content Manager/Admin | Append-only version list for comparison and rollback |
+
+Admin tool and blog mutations accept a JSON body validated against the owning spec; file uploads use
+multipart/form-data and return `422` with field errors on invalid type or size. Content Manager calls to finance,
+user-management or settings-write endpoints return `403`.
 
 ---
 
@@ -371,6 +401,16 @@ Response `200` with the updated course state and the recorded moderation entry.
 | Webhook | 600 / minute per source |
 
 `429` responses include `Retry-After`.
+
+### 5.1 R5 productivity limits
+
+| Endpoint | Limit |
+|---|---|
+| `GET /api/v1/search` | 30 requests per minute per IP |
+| `POST /api/v1/library/{slug}/download` | 15 requests per minute per IP per resource |
+| `GET /api/v1/library` and `/api/v1/blog` | 60 requests per minute per IP |
+| Admin uploads | 20 per hour per staff account |
+| Admin write endpoints | 120 requests per minute per staff account |
 
 ---
 

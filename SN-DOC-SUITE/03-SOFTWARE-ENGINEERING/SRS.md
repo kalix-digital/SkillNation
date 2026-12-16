@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-SRS-001 |
 | Title | Software Requirements Specification |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -25,9 +25,10 @@ requirements, states, data rules and verification methods.
 
 **Approved expansion (SN-CR-011, 18 December 2026):** Releases 5–10 add new modules (SN-MOD-021…030: academies,
 Free Tools, AI platform, AI credits, AI Design Studio, Knowledge Library, Community, Opportunities, Challenges/
-portfolios and funded rewards). Their system requirements, states, data rules and verification cases are written in
-the phase-opening specs (P14-1…P18-1) before each module is built; this SRS keeps the R1–R4 requirements that
-existing tests trace to. Scope summary: [SN-SIP-001](../09-IMPLEMENTATION-ROADMAP/SN-SIP-001-STUDIO-VISION-INTEGRATION-PLAN.md).
+portfolios and funded rewards). **Release 5 requirements (SN-FR-200…254) are written in §3.12** from the P14-1
+specifications (SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001). Releases 6–10 requirements are
+written in the phase-opening specs P15-1…P18-1 before those modules are built. Scope summary:
+[SN-SIP-001](../09-IMPLEMENTATION-ROADMAP/SN-SIP-001-STUDIO-VISION-INTEGRATION-PLAN.md).
 
 **Verification methods:** I = Inspection, A = Analysis, D = Demonstration, T = Test.
 
@@ -102,7 +103,7 @@ the product-level statement and rationale.
 | SN-FR-034 | The system shall persist last playback position per lesson and resume on return | R1 | D |
 | SN-FR-035 | The system shall refuse lesson content and media requests without an entitlement or preview permission | R1 | T |
 | SN-FR-036 | The system shall support `free` and `sequential` navigation modes per course | R1 | T |
-| SN-FR-037 | The system shall allow a downloadable resource file per lesson, served through a short-lived signed URL | R2 | T |
+| SN-FR-037 | The system shall allow a downloadable resource file per lesson, stored privately and served through a signed URL valid for at most 5 minutes to an actor with an active entitlement | R5 | T |
 | SN-FR-038 | The system shall support chapter quizzes with question bank, attempts limit, pass mark and best-score retention | R4 | T |
 | SN-FR-039 | The system shall support assignments with submission, optional manual grading and feedback | R4 | Deferred |
 
@@ -225,6 +226,52 @@ the product-level statement and rationale.
 | SN-FR-152 | The system shall export reports as CSV with the applied filters recorded | R3 | T |
 | SN-FR-154 | The system shall log server errors with a correlation identifier and expose it to support tooling | R1 | I |
 
+### 3.12 R5 Productivity modules (SN-MOD-021, SN-MOD-022, SN-MOD-026, SN-MOD-018, SN-MOD-001)
+
+| ID | Requirement | Release | Verify |
+|---|---|---|---|
+| SN-FR-200 | The system shall provide an admin-managed academy level above categories, with active state, order, slug and public page | R5 | T |
+| SN-FR-201 | The system shall require every category to belong to exactly one academy and map the four existing categories without changing courses | R5 | T |
+| SN-FR-202 | The system shall list active academies publicly with real active-category and published-course counts | R5 | T |
+| SN-FR-203 | The system shall show on an academy page only its active categories and published courses, with an honest empty state when none exist | R5 | T |
+| SN-FR-204 | The system shall hide a deactivated academy publicly without changing course URLs, lifecycle or entitlements | R5 | T |
+| SN-FR-205 | The system shall emit SEO metadata for public academy pages and list active academies in the sitemap | R5 | I |
+| SN-FR-210 | The system shall list active Free Tools grouped by six categories with search and category filter | R5 | T |
+| SN-FR-211 | The system shall let a visitor use any active tool without an account and keep tool inputs and results on the device | R5 | T |
+| SN-FR-212 | The system shall calculate every tool result with documented deterministic rules covered by unit tests | R5 | T |
+| SN-FR-213 | The system shall offer copy and device-side download/share outputs where relevant, with no server upload of tool inputs | R5 | D |
+| SN-FR-214 | The system shall let Content Manager or Administrator edit tool order, description and visibility with audit, and return 404 for inactive tool slugs | R5 | T |
+| SN-FR-215 | The system shall show related published courses and Library resources on a tool page only when real matches exist | R5 | T |
+| SN-FR-216 | The system shall emit SEO metadata for tool pages and list active tools in the sitemap | R5 | I |
+| SN-FR-217 | The system shall hide the tools hub while the `feature_tools` flag is off | R5 | T |
+| SN-FR-218 | The system shall render tool pages keyboard-operably and without horizontal scroll at 320 px | R5 | T |
+| SN-FR-225 | The system shall list only published free Library resources on the public Library, with no paid path | R5 | T |
+| SN-FR-226 | The system shall search and filter Library resources by text, category, tag, type and academy, with pagination | R5 | T |
+| SN-FR-227 | The system shall show a resource's author, source, licence, rights basis and cover on its detail page | R5 | D |
+| SN-FR-228 | The system shall let staff with `library.manage` create, edit, upload, publish, archive, restore and take down resources | R5 | T |
+| SN-FR-229 | The system shall block publication of a resource until licence, rights basis and staff attestation are present | R5 | T |
+| SN-FR-230 | The system shall store Library files privately and return a signed URL valid for 5 minutes on an authorised access action | R5 | T |
+| SN-FR-231 | The system shall increment a real download/click counter without recording visitor identity | R5 | T |
+| SN-FR-232 | The system shall remove archived or taken-down resources from lists, search, related panels and sitemap, with an audit entry | R5 | T |
+| SN-FR-233 | The system shall show related courses, tools and posts on a resource page only when real published matches exist | R5 | T |
+| SN-FR-234 | The system shall emit SEO metadata for public Library pages and list published resources in the sitemap | R5 | I |
+| SN-FR-235 | The system shall restrict Library management to staff with `library.manage` and refuse non-staff writes | R5 | T |
+| SN-FR-240 | The system shall store blog posts in admin-managed content with draft, scheduled, published and archived states | R5 | T |
+| SN-FR-241 | The system shall let staff with `blog.manage` create, edit and preview posts using structured text only | R5 | T |
+| SN-FR-242 | The system shall keep an append-only post version history and restore an older version as a new version | R5 | T |
+| SN-FR-243 | The system shall serve the public blog from stored content and preserve existing post slugs and blog URLs | R5 | T |
+| SN-FR-244 | The system shall share the Library category and tag taxonomy with blog posts and show related published resources | R5 | T |
+| SN-FR-245 | The system shall restrict blog management to staff with `blog.manage` and audit publish, schedule and archive actions | R5 | T |
+| SN-FR-246 | The system shall render homepage sections only when real data and a live feature exist, hiding empty sections | R5 | T |
+| SN-FR-247 | The system shall provide a unified search across published courses, active tools, published Library resources and published articles | R5 | T |
+| SN-FR-248 | The system shall group and count search results by type and exclude drafts, inactive tools, gated lesson content and personal data | R5 | T |
+| SN-FR-249 | The system shall not render testimonials unless real consented testimonial records exist | R5 | I |
+| SN-FR-250 | The system shall not render a newsletter form until a real email provider and consent record exist | R5 | I |
+| SN-FR-251 | The system shall show in header and mobile navigation only live destinations and no dead links | R5 | D |
+| SN-FR-252 | The system shall compute displayed homepage counts and rankings from real rows at request time | R5 | T |
+| SN-FR-253 | The system shall show the ecosystem tagline and updated SEO metadata on the homepage and public hub pages | R5 | I |
+| SN-FR-254 | The system shall hide the popular free courses section when no published free course exists | R5 | T |
+
 ---
 
 ## 4. STATE MACHINES
@@ -292,6 +339,7 @@ submitted ──review──► approved
 | SN-DB-007 | Timestamps stored in UTC with `timestamptz` |
 | SN-DB-008 | Every table has `created_at`; mutable tables have `updated_at` maintained by trigger |
 | SN-DB-009 | Progress and completion records are unique per (learner, lesson) |
+| SN-DB-010 | R5 tables enforce RLS with closed writes and public reads limited to active or published rows |
 
 Full schema: [DATABASE-DESIGN](DATABASE-DESIGN.md).
 

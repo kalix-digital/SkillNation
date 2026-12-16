@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-FS-CM-001 |
 | Module ID | SN-MOD-004 / SN-MOD-007 |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
-| Related | SN-SRS-001, SN-FS-MKT-001, SN-FS-REF-001, SN-DBD-001 |
+| Date | 18 December 2026 |
+| Related | SN-SRS-001, SN-FS-MKT-001, SN-FS-REF-001, SN-FS-LIB-001, SN-DBD-001 |
 
 ---
 
@@ -52,7 +52,7 @@ references, entitlements, lesson progress projections, course progress.
 | SN-FS-CM-F03 | Create, rename, reorder, delete chapters (draft only for structural deletion) | R1 |
 | SN-FS-CM-F04 | Create lessons with type: video, text, image, resource | R1 |
 | SN-FS-CM-F05 | Upload media with validation (type, size, duration, dimensions) and processing status | R1 |
-| SN-FS-CM-F06 | Attach downloadable resource per lesson with name, size and access rule | R2 |
+| SN-FS-CM-F06 | Attach, replace or remove a downloadable resource on a lesson (display name ≤ 120 characters; PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX or ZIP; ≤ 50 MB after the deployed storage cap; stored privately) | R5 |
 | SN-FS-CM-F07 | Set access type: free, free with referral, paid | R1 |
 | SN-FS-CM-F08 | Set price within configured bounds when paid | R1 |
 | SN-FS-CM-F09 | Configure referral threshold and preview chapter count (free-referral only) | R4 |
@@ -107,6 +107,8 @@ references, entitlements, lesson progress projections, course progress.
 | SN-BR-308 | Media is never served from a permanent public URL for gated content |
 | SN-BR-309 | Preview chapters are configured by administrators, not instructors, for referral-restricted courses |
 | SN-BR-310 | An instructor may edit only courses they own; ownership never transfers between accounts |
+| SN-BR-311 | Lesson resources are served only to an actor with an active entitlement through a signed URL valid for at most 5 minutes; preview access never grants resources |
+| SN-BR-312 | A lesson resource is stored in private object storage and never exposed through a permanent public URL; replacing or removing it updates the lesson payload on the next request |
 
 ---
 

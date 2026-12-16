@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-TP-001 |
 | Title | Test Plan |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | QA Lead |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
-| Related | SN-TDD-001, SN-TC-001, SN-QG-001, SN-SRS-001 |
+| Date | 18 December 2026 |
+| Related | SN-TDD-001, SN-TC-001, SN-QG-001, SN-SRS-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-ACA-001, SN-FS-CH-001 |
 
 ---
 
@@ -84,6 +84,20 @@ provider failure handling; finance role restrictions (mandatory L6).
 
 Referral click/attribution/qualification; threshold unlock; fraud controls; preview access; reviews eligibility;
 certificates issuance and public verification; quizzes and completion policy; ad placement exclusions.
+
+### 4.5 Release 5 — Productivity (P14)
+
+Academies: active/ inactive visibility, category mapping, real counts, admin permissions and audit, existing course
+URLs unchanged. Free Tools: signed-out use, feature flag, inactive 404, deterministic calculation rules for all 20
+tools with boundary and invalid inputs, device-only inputs (network inspection), no personal data stored, keyboard
+and 320 px layout. Knowledge Library: rights fields blocking publish, private storage and 5-minute signed URLs,
+direct bucket denial, real download counters without identity, upload type/size validation, archive/takedown
+visibility and audit, Content Manager RBAC/RLS. Admin blog: draft/preview/publish/schedule, append-only versions
+and rollback, preserved slugs and bookmarks, structured-text XSS safety, shared Library taxonomy and related
+resources. Homepage hub and search: empty/flag-off sections hidden, no unconsented testimonials or newsletter
+form, live-only navigation, real counts, unified search excludes non-public content, search rate limit, SEO and
+sitemap. Detailed cases are in SN-TC-001 §11 (SN-TEST-200…257). The tool calculation rules are also reviewed by a
+second person before each tool is switched on.
 
 ---
 

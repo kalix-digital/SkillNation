@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-TC-001 |
 | Title | Test Case Catalogue |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | QA Lead |
 | Classification | Internal — Confidential |
-| Date | 23 November 2026 |
-| Related | SN-TP-001, SN-SRS-001, SN-RTM-001 |
+| Date | 18 December 2026 |
+| Related | SN-TP-001, SN-SRS-001, SN-RTM-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001 |
 
 ---
 
@@ -184,7 +184,83 @@ implementation time.
 
 ---
 
-## 11. NON-FUNCTIONAL
+## 11. R5 PRODUCTIVITY (SN-MOD-021, 022, 026, 018, 001)
+
+### 11.1 Academies
+
+| ID | Title | Req | Expected | Level | Rel |
+|---|---|---|---|---|---|
+| SN-TEST-200 | Public academies list | SN-FR-200, SN-FR-202 | Only active academies show, in order, with real active-category and published-course counts | L4 | R5 |
+| SN-TEST-201 | Academy detail page | SN-FR-203 | Active categories and published courses only; empty academy shows the honest empty state | L5 | R5 |
+| SN-TEST-202 | Admin academy create, reorder and category map | SN-FR-200, SN-FR-201 | Changes save, audit entries written, public pages reflect them without deploy | L2 | R5 |
+| SN-TEST-203 | Deactivate academy | SN-FR-204 | Academy public page returns 404; existing course URLs still open; entitlements unchanged | L3 | R5 |
+| SN-TEST-204 | Delete academy with categories | SN-FR-200 | Request refused with clear error; academy remains | L2 | R5 |
+| SN-TEST-205 | Academy write authorisation and audit | SN-FR-200 | Learner/instructor 403; Content Manager allowed; every mutation audited | L6 | R5 |
+| SN-TEST-206 | Academy SEO and sitemap | SN-FR-205 | Canonical and metadata present; sitemap lists active academies only | L4 | R5 |
+
+### 11.2 Free Tools
+
+| ID | Title | Req | Expected | Level | Rel |
+|---|---|---|---|---|---|
+| SN-TEST-209 | Tools hub listing and filter | SN-FR-210 | Active tools grouped by six categories; search and category filter work | L4 | R5 |
+| SN-TEST-210 | Signed-out tool use | SN-FR-211, SN-FR-213 | Tool computes without login; copy/download works; no account prompt | L5 | R5 |
+| SN-TEST-211 | Inactive or unknown tool | SN-FR-214, SN-FR-216 | Returns 404; omitted from sitemap and hub | L3 | R5 |
+| SN-TEST-212 | Tools feature flag off | SN-FR-217 | `/tools` and tool detail return 404; admin screen still opens for staff | L3 | R5 |
+| SN-TEST-213 | CGPA calculator rules | SN-FR-212 | Matches documented grade points, weighted formula, 2-decimal rounding; rejects zero credits | L1 | R5 |
+| SN-TEST-214 | GPA calculator rules | SN-FR-212 | 4.0 and 5.0 scales correct; invalid credits rejected | L1 | R5 |
+| SN-TEST-215 | WAEC and JAMB calculators | SN-FR-212 | WAEC average/aggregate correct; JAMB total /400; out-of-range scores rejected | L1 | R5 |
+| SN-TEST-216 | VAT and loan calculators | SN-FR-212 | VAT add/remove with 2-decimal half-up rounding; loan formula and 0% rate correct | L1 | R5 |
+| SN-TEST-217 | Profit and paint calculators | SN-FR-212 | Profit/margin/markup correct including loss; paint litres rounded to 0.5 L with pack suggestion | L1 | R5 |
+| SN-TEST-218 | Construction and farm calculators | SN-FR-212 | Concrete dry volume and quantities per documented ratios; farm profit/margin and per-hectare correct | L1 | R5 |
+| SN-TEST-219 | JSON formatter and word counter | SN-FR-212 | Valid JSON formats/minifies; invalid JSON shows error; word/sentence/reading-time counts match rules | L1 | R5 |
+| SN-TEST-220 | Password generator | SN-FR-211, SN-FR-212 | Uses cryptographic RNG, honours length/sets, guarantees one from each selected set, nothing stored | L1 | R5 |
+| SN-TEST-221 | Tool inputs stay on device | SN-FR-211 | Network inspection shows no input/result payload sent to server or analytics | L4 | R5 |
+| SN-TEST-222 | Admin tool metadata and visibility | SN-FR-214 | Content Manager edits order/description/visibility; audit entry written; non-staff 403 | L6 | R5 |
+| SN-TEST-223 | Tool related content and layout | SN-FR-215, SN-FR-218 | Related courses/resources appear only for real matches; keyboard usable; no horizontal scroll at 320 px | L8 | R5 |
+| SN-TEST-224 | Lesson resource gating | SN-FR-037 | Entitled learner receives 5-minute signed URL; non-entitled/preview actor receives 403; no public URL works | L6 | R5 |
+
+### 11.3 Knowledge Library
+
+| ID | Title | Req | Expected | Level | Rel |
+|---|---|---|---|---|---|
+| SN-TEST-230 | Publish without rights refused | SN-FR-229 | Publish blocked until licence, rights basis and attestation exist; missing fields named | L2 | R5 |
+| SN-TEST-231 | Public Library shows published free resources only | SN-FR-225 | Drafts/archived absent; no price or buy control anywhere | L4 | R5 |
+| SN-TEST-232 | Download returns expiring signed URL | SN-FR-230 | Authorised action returns URL valid 5 minutes; expired URL refused | L3 | R5 |
+| SN-TEST-233 | Direct bucket access refused | SN-FR-230 | Public storage path returns 403/404; only signed URL works | L6 | R5 |
+| SN-TEST-234 | Download counter increments without identity | SN-FR-231 | Counter rises by one; no account, email or IP stored with the download | L2 | R5 |
+| SN-TEST-235 | Invalid uploads rejected | SN-FR-228 | Wrong MIME type or over 25 MB rejected; no partial resource row remains | L3 | R5 |
+| SN-TEST-236 | Library search and filters | SN-FR-226 | Search, category, tag, type and academy filters combine correctly with pagination | L4 | R5 |
+| SN-TEST-237 | Archive and takedown | SN-FR-232 | Resource disappears from list, search, related blocks and sitemap immediately; audit entry records reason | L2 | R5 |
+| SN-TEST-238 | Library roles and RLS | SN-FR-235, SN-FR-228 | Content Manager allowed; instructor/learner/anon writes refused; closed tables enforce RLS | L6 | R5 |
+| SN-TEST-239 | Resource metadata and related blocks | SN-FR-227, SN-FR-233 | Author, source, licence, rights note shown; related items appear only when real published matches exist | L4 | R5 |
+| SN-TEST-240 | Library report link, SEO and sitemap | SN-FR-234 | Report link opens contact form with slug prefilled; canonical metadata present; sitemap lists published only | L4 | R5 |
+
+### 11.4 Admin blog
+
+| ID | Title | Req | Expected | Level | Rel |
+|---|---|---|---|---|---|
+| SN-TEST-245 | Create, preview and publish a post | SN-FR-240, SN-FR-241 | Draft is not public; preview matches public layout; publish makes it visible | L2 | R5 |
+| SN-TEST-246 | Scheduled publication | SN-FR-240 | Future-scheduled post stays hidden until `publish_at`, then appears automatically | L2 | R5 |
+| SN-TEST-247 | Version history and rollback | SN-FR-242 | Each save appends a version; rollback copies older content forward as a new version | L2 | R5 |
+| SN-TEST-248 | Existing slugs and structured text safety | SN-FR-243, SN-FR-241 | Migrated slugs open at old URLs; saved article bookmarks resolve; script/HTML payload rejected or rendered inert | L5 | R5 |
+| SN-TEST-249 | Shared Library taxonomy and related resources | SN-FR-244 | Active Library category/tag selectable; published matching resource appears in related panel and post appears on resource page | L2 | R5 |
+| SN-TEST-250 | Blog authorisation and audit | SN-FR-245 | Learner/instructor 403; Content Manager allowed; publish/schedule/archive/rollback audited | L6 | R5 |
+
+### 11.5 Homepage hub and unified search
+
+| ID | Title | Req | Expected | Level | Rel |
+|---|---|---|---|---|---|
+| SN-TEST-251 | Homepage hides empty or disabled sections | SN-FR-246, SN-FR-254 | With no data or flags off, sections are absent; no placeholders; popular free courses hidden when none exist | L4 | R5 |
+| SN-TEST-252 | No unconsented testimonials or newsletter form | SN-FR-249, SN-FR-250 | Neither block renders in R5; no dead form or invented quote exists | L4 | R5 |
+| SN-TEST-253 | Navigation live links only | SN-FR-251 | Header/mobile menu show only live destinations; every link returns a working page | L5 | R5 |
+| SN-TEST-254 | Real homepage counts and ordering | SN-FR-252 | Counts match database rows; popular free list follows real enrolment counts | L2 | R5 |
+| SN-TEST-255 | Unified search public results only | SN-FR-247, SN-FR-248 | Grouped live results with real counts; drafts, inactive tools, archived resources, gated lesson text absent | L3 | R5 |
+| SN-TEST-256 | Search rate limit | SN-FR-247 | Exceeding 30 requests per minute returns 429 with `Retry-After` | L6 | R5 |
+| SN-TEST-257 | Homepage and search SEO metadata and tagline | SN-FR-253 | Ecosystem tagline present; canonical, Open Graph and WebSite SearchAction metadata present; sitemap lists live routes only | L4 | R5 |
+
+---
+
+## 12. NON-FUNCTIONAL
 
 | ID | Title | Req | Expected | Level | Rel |
 |---|---|---|---|---|---|
@@ -198,7 +274,7 @@ implementation time.
 
 ---
 
-## 12. COVERAGE SUMMARY
+## 13. COVERAGE SUMMARY
 
 | Area | Cases | Primarily automated |
 |---|---|---|
@@ -212,10 +288,11 @@ implementation time.
 | Referral | 11 | Yes |
 | Admin/other | 9 | Mostly |
 | Non-functional | 7 | Partial |
+| R5 productivity | 47 | Mostly |
 
 ---
 
-## 13. APPROVAL
+## 14. APPROVAL
 
 | Name | Role | Signature | Date |
 |---|---|---|---|

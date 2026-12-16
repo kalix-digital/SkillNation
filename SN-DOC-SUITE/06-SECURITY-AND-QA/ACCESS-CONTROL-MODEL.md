@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-SEC-003 |
 | Title | Access Control Model |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
-| Related | SN-SEC-001, SN-SEC-002, SN-DBD-001, SN-DDD-001 |
+| Date | 18 December 2026 |
+| Related | SN-SEC-001, SN-SEC-002, SN-DBD-001, SN-DDD-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001 |
 
 ---
 
@@ -39,8 +39,11 @@ A single account may hold all three simultaneously. They are never collapsed int
 | `moderator` | Staff role assignment | No |
 | `course_manager` | Staff role assignment | No |
 | `admin` | Staff role assignment | No |
-| `finance` | Staff role assignment | No |
+| `finance` | Staff role assignment; labelled Finance Manager in the admin UI (SN-DEC-032) | No |
 | `super_admin` | Staff role assignment (restricted) | No |
+| `content_manager` | Staff role assignment (R5, SN-DEC-032); owns academies, Free Tools, Library and blog content | No |
+| `community_moderator` | Staff role assignment (planned R8, SN-DEC-032); community moderation only | No |
+| `support_agent` | Staff role assignment (planned with the support phase, SN-DEC-032); read-only diagnostics | No |
 
 ---
 
@@ -82,6 +85,10 @@ A single account may hold all three simultaneously. They are never collapsed int
 | `audit.read` | Read audit log |
 | `report.export` | Export reports |
 | `entitlement.grant` | Grant entitlement manually |
+| `academy.manage` | Create, edit, reorder and deactivate academies; map categories to an academy (R5) |
+| `tool.manage` | Edit tool descriptions, order and visibility (R5) |
+| `library.manage` | Manage Library categories, tags and resources; upload, publish, archive and take down (R5) |
+| `blog.manage` | Create, edit, preview, schedule, publish and archive blog posts (R5) |
 
 ---
 
@@ -123,6 +130,33 @@ A single account may hold all three simultaneously. They are never collapsed int
 | audit.read | ✖ | own | own | own | ✔ | financial |
 | report.export | ✖ | own course | catalogue | catalogue | ✔ | ✔ |
 | entitlement.grant | ✖ | ✖ | ✖ | ✖ | ✔ | ✖ |
+
+### 4.1 R5 Content Manager and phased staff roles
+
+The new staff roles (SN-DEC-032) follow least privilege. Their grants are added with their phase; no role receives
+finance or settings-write rights by default.
+
+| Role | Phase | Grants | Explicitly denied |
+|---|---|---|---|
+| `content_manager` | R5 | `academy.manage`, `tool.manage`, `library.manage`, `blog.manage`, `category.manage`, `settings.read`; may read published courses and diagnostics needed for content links | Finance keys, `settings.manage`, `user.manage`, `course.publish`, `course.moderate`, withdrawal and refund actions, role assignment |
+| `course_manager` | existing | Existing course rights plus `academy.manage`, `category.manage`, `tool.manage` | Library and blog writes unless separately granted |
+| `moderator` | existing | Existing moderation rights; read-only view of Academy, Tools, Library and blog admin lists | Any content publish/manage permission |
+| `finance` (Finance Manager) | existing | Existing finance rights; no R5 content writes | Academy, Tools, Library, blog management |
+| `community_moderator` | R8 | Community moderation queue and member actions only (specified in P17-1) | Finance, settings, user roles, course publishing, Library/blog/tool writes |
+| `support_agent` | Support phase | Read-only account and order diagnostics with audit trail; no writes | Finance, settings, content or role changes |
+
+Policy functions for R5 follow the same pattern as §5:
+
+```
+canManageAcademy(actor): actor has academy.manage
+canManageTool(actor): actor has tool.manage
+canManageLibrary(actor): actor has library.manage
+canManageBlog(actor): actor has blog.manage
+canReadLibraryResource(actor, resource): resource.status == 'published' and flag on
+```
+
+The Content Manager role is seeded by the R5 migration and assigned by an Administrator through
+`identity.role_assignments`. Existing sessions gain the new capability on next request.
 
 ---
 
@@ -207,6 +241,17 @@ create policy orders_staff_read on payments.orders
     where r.account_id = auth.uid() and r.role in ('admin','finance')
   ));
 ```
+
+R5 tables follow the closed-write pattern:
+
+- `catalogue.academies` and `library.categories`/`library.tags`: anonymous reads only where `is_active`; writes via
+  guarded staff functions checking `academy.manage` or `library.manage`.
+- `tools.tools`: anonymous reads only where `is_active`; writes via guarded staff function checking `tool.manage`.
+- `library.resources`: anonymous reads only where `status = 'published'`; every write, publish, archive and
+  takedown goes through a guarded security-definer function that takes the actor from `auth.uid()`.
+- `content.blog_posts`: anonymous reads only where `status = 'published'` and `publish_at <= now()`; writes through
+  guarded functions checking `blog.manage`; `content.blog_post_versions` is append-only and closed to clients.
+- Storage buckets for Library files and cover images remain private; access is only through server-signed URLs.
 
 Rules:
 

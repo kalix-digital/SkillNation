@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-RTM-001 |
 | Title | Requirements Traceability Matrix |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
-| Related | SN-SRS-001, SN-PRD-001, SN-BRD-001, SN-TC-001 |
+| Date | 18 December 2026 |
+| Related | SN-SRS-001, SN-PRD-001, SN-BRD-001, SN-TC-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001 |
 
 ---
 
@@ -191,6 +191,55 @@ baseline requirements.
 
 ---
 
+### 4.9 R5 Productivity (SN-MOD-021, 022, 026, 018, 001)
+
+| Req | Need | Module | Rel | Spec | Test |
+|---|---|---|---|---|---|
+| SN-FR-200 | BR-OBJ-01 | SN-MOD-021 | R5 | ACADEMIES | SN-TEST-202, 204, 205 |
+| SN-FR-201 | BR-OBJ-01 | SN-MOD-021 | R5 | ACADEMIES | SN-TEST-202 |
+| SN-FR-202 | BN-01 | SN-MOD-021 | R5 | ACADEMIES | SN-TEST-200 |
+| SN-FR-203 | BN-20 | SN-MOD-021 | R5 | ACADEMIES | SN-TEST-201 |
+| SN-FR-204 | BN-01 | SN-MOD-021 | R5 | ACADEMIES | SN-TEST-203 |
+| SN-FR-205 | BR-OBJ-01 | SN-MOD-021 | R5 | ACADEMIES | SN-TEST-206 |
+| SN-FR-210 | BN-01 | SN-MOD-022 | R5 | FREE-TOOLS | SN-TEST-209 |
+| SN-FR-211 | BN-01 | SN-MOD-022 | R5 | FREE-TOOLS | SN-TEST-210, 221 |
+| SN-FR-212 | BN-01 | SN-MOD-022 | R5 | FREE-TOOLS | SN-TEST-213…220 |
+| SN-FR-213 | BN-22 | SN-MOD-022 | R5 | FREE-TOOLS | SN-TEST-210 |
+| SN-FR-214 | BN-12 | SN-MOD-022 | R5 | FREE-TOOLS | SN-TEST-211, 222 |
+| SN-FR-215 | BN-01 | SN-MOD-022 | R5 | FREE-TOOLS | SN-TEST-223 |
+| SN-FR-216 | BR-OBJ-01 | SN-MOD-022 | R5 | FREE-TOOLS | SN-TEST-211 |
+| SN-FR-217 | BN-12 | SN-MOD-022 | R5 | FREE-TOOLS | SN-TEST-212 |
+| SN-FR-218 | BN-22 | SN-MOD-022 | R5 | FREE-TOOLS | SN-TEST-223 |
+| SN-FR-037 | BN-09 | SN-MOD-004 | R5 | COURSE-MANAGEMENT | SN-TEST-224 |
+| SN-FR-225 | BN-20 | SN-MOD-026 | R5 | KNOWLEDGE-LIBRARY | SN-TEST-231 |
+| SN-FR-226 | BN-01 | SN-MOD-026 | R5 | KNOWLEDGE-LIBRARY | SN-TEST-236 |
+| SN-FR-227 | BN-21 | SN-MOD-026 | R5 | KNOWLEDGE-LIBRARY | SN-TEST-239 |
+| SN-FR-228 | BN-06 | SN-MOD-026 | R5 | KNOWLEDGE-LIBRARY | SN-TEST-235, 238 |
+| SN-FR-229 | BN-11 | SN-MOD-026 | R5 | KNOWLEDGE-LIBRARY | SN-TEST-230 |
+| SN-FR-230 | BN-09 | SN-MOD-026 | R5 | KNOWLEDGE-LIBRARY | SN-TEST-232, 233 |
+| SN-FR-231 | BN-01 | SN-MOD-026 | R5 | KNOWLEDGE-LIBRARY | SN-TEST-234 |
+| SN-FR-232 | BN-11 | SN-MOD-026 | R5 | KNOWLEDGE-LIBRARY | SN-TEST-237 |
+| SN-FR-233 | BN-01 | SN-MOD-026 | R5 | KNOWLEDGE-LIBRARY | SN-TEST-239 |
+| SN-FR-234 | BR-OBJ-01 | SN-MOD-026 | R5 | KNOWLEDGE-LIBRARY | SN-TEST-240 |
+| SN-FR-235 | BN-10 | SN-MOD-026 | R5 | KNOWLEDGE-LIBRARY | SN-TEST-238 |
+| SN-FR-240 | BN-06 | SN-MOD-018 | R5 | CONTENT-AND-HOME | SN-TEST-245, 246 |
+| SN-FR-241 | BN-06 | SN-MOD-018 | R5 | CONTENT-AND-HOME | SN-TEST-245, 248 |
+| SN-FR-242 | BN-12 | SN-MOD-018 | R5 | CONTENT-AND-HOME | SN-TEST-247 |
+| SN-FR-243 | BN-01 | SN-MOD-018 | R5 | CONTENT-AND-HOME | SN-TEST-248 |
+| SN-FR-244 | BN-01 | SN-MOD-018 | R5 | CONTENT-AND-HOME | SN-TEST-249 |
+| SN-FR-245 | BN-10 | SN-MOD-018 | R5 | CONTENT-AND-HOME | SN-TEST-250 |
+| SN-FR-246 | BN-01 | SN-MOD-001 | R5 | CONTENT-AND-HOME | SN-TEST-251 |
+| SN-FR-247 | BR-OBJ-08 | SN-MOD-001 | R5 | CONTENT-AND-HOME | SN-TEST-255, 256 |
+| SN-FR-248 | BN-10 | SN-MOD-001 | R5 | CONTENT-AND-HOME | SN-TEST-255 |
+| SN-FR-249 | BN-11 | SN-MOD-001 | R5 | CONTENT-AND-HOME | SN-TEST-252 |
+| SN-FR-250 | BN-11 | SN-MOD-001 | R5 | CONTENT-AND-HOME | SN-TEST-252 |
+| SN-FR-251 | BN-01 | SN-MOD-001 | R5 | CONTENT-AND-HOME | SN-TEST-253 |
+| SN-FR-252 | BN-01 | SN-MOD-001 | R5 | CONTENT-AND-HOME | SN-TEST-254 |
+| SN-FR-253 | BR-OBJ-01 | SN-MOD-001 | R5 | CONTENT-AND-HOME | SN-TEST-257 |
+| SN-FR-254 | BN-20 | SN-MOD-001 | R5 | CONTENT-AND-HOME | SN-TEST-251 |
+
+---
+
 ## 5. SECURITY AND NON-FUNCTIONAL TRACE
 
 | Req | Need | Test |
@@ -231,7 +280,7 @@ baseline requirements.
 
 | Finding | Count | Action |
 |---|---|---|
-| Requirements without a test | 2 (SN-FR-039, SN-FR-153) | Deferred by decision; must gain tests if scheduled |
+| Requirements without a test | 2 (SN-FR-039, SN-FR-153) | Deferred by decision; must gain tests if scheduled. R5 requirements SN-FR-200…254 all have planned tests in SN-TC-001 §11 |
 | Tests without a requirement | 0 | — |
 | Requirements without an owning module | 0 | — |
 | Modules without a specification | 0 | — |

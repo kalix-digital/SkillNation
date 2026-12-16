@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 1.5 |
+| Version | 1.6 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -49,13 +49,13 @@ and location. This register is the reference for the consistency audit (Gate G-1
 
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
-| SN-SRS-001 | Software Requirements Specification | 1.2 | Draft — SN-NFR-004 500-concurrency target approved 23 Nov 2026; Studio Vision expansion noted 18 Dec 2026 | Technical Lead |
+| SN-SRS-001 | Software Requirements Specification | 1.3 | Draft — R5 requirements SN-FR-200…254 added 18 Dec 2026 (P14-1) | Technical Lead |
 | SN-SAD-001 | Software Architecture Document | 1.2 | Draft — planned modules SN-MOD-021…030 noted 18 Dec 2026 | Technical Lead |
 | SN-SDD-001 | Software Design Description | 1.2 | Draft | Technical Lead |
 | SN-DDD-001 | Domain-Driven Design Model | 1.0 | Draft | Technical Lead |
 | SN-TDD-001 | Test Design Document | 1.1 | Draft | QA Lead |
-| SN-API-001 | API Specification | 1.1 | Draft | Technical Lead |
-| SN-DBD-001 | Database Design | 1.0 | Draft | Technical Lead |
+| SN-API-001 | API Specification | 1.2 | Draft — R5 endpoints SN-API-120…140 and §5.1 added 18 Dec 2026 | Technical Lead |
+| SN-DBD-001 | Database Design | 1.1 | Draft — R5 schema §12 added 18 Dec 2026 | Technical Lead |
 | SN-ADR-REG-001 | Architecture Decision Register | 2.5 | Approved — 16 Nov 2026; SN-ADR-026 added 21 Nov 2026, refined 22 Nov 2026, warm-cookie evidence 23 Nov 2026 | Technical Lead |
 
 ### 2.4 UI/UX
@@ -63,7 +63,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
 | SN-UXDD-001 | User Experience Design Document | 1.1 | Draft | Design Lead |
-| SN-UIS-001 | UI Specification | 1.0 | Draft | Design Lead |
+| SN-UIS-001 | UI Specification | 1.1 | Draft — R5 hub, academy, tools, library, blog and search screens added 18 Dec 2026 | Design Lead |
 | SN-DS-001 | Design System | 1.0 | Draft | Design Lead |
 | SN-UJ-001 | User Journeys | 1.0 | Draft | Product Owner |
 | SN-WF-001 | Wireframe Specifications | 1.0 | Draft | Design Lead |
@@ -74,7 +74,11 @@ and location. This register is the reference for the consistency audit (Gate G-1
 |---|---|---|---|---|
 | SN-FS-SM-001 | Student Management | 1.1 | Draft | Product Owner |
 | SN-FS-IM-001 | Instructor Management | 1.1 | Draft | Product Owner |
-| SN-FS-CM-001 | Course Management | 1.1 | Draft | Product Owner |
+| SN-FS-CM-001 | Course Management | 1.2 | Draft — lesson resource rules added under R5 (P14-1) | Product Owner |
+| SN-FS-ACA-001 | Academies | 1.0 | Draft — R5 (P14-1) | Product Owner |
+| SN-FS-TOOLS-001 | Free Tools | 1.0 | Draft — R5 (P14-1) | Product Owner |
+| SN-FS-LIB-001 | Knowledge Library | 1.0 | Draft — R5 (P14-1) | Product Owner |
+| SN-FS-CH-001 | Admin Blog and Homepage Hub | 1.0 | Draft — R5 (P14-1) | Product Owner |
 | SN-FS-MKT-001 | Marketplace | 1.1 | Draft | Product Owner |
 | SN-FS-REF-001 | Referral System | 1.1 | Draft | Product Owner |
 | SN-FS-PAY-001 | Payment and Financial System | 1.2 | Draft | Finance Controller |
@@ -86,10 +90,10 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
 | SN-SEC-001 | Security Architecture | 1.1 | Draft | Technical Lead |
-| SN-SEC-002 | Threat Model | 1.0 | Draft | Technical Lead |
-| SN-SEC-003 | Access Control Model | 1.0 | Draft | Technical Lead |
-| SN-TP-001 | Test Plan | 1.0 | Draft | QA Lead |
-| SN-TC-001 | Test Case Catalogue | 1.1 | Draft — SN-TEST-171 expected result follows SN-NFR-004 | QA Lead |
+| SN-SEC-002 | Threat Model | 1.1 | Draft — R5 productivity threats T-39…T-46 added 18 Dec 2026 | Technical Lead |
+| SN-SEC-003 | Access Control Model | 1.1 | Draft — Content Manager role and R5 permissions added 18 Dec 2026 | Technical Lead |
+| SN-TP-001 | Test Plan | 1.1 | Draft — R5 scope §4.5 added 18 Dec 2026 | QA Lead |
+| SN-TC-001 | Test Case Catalogue | 1.2 | Draft — SN-TEST-171 expected result follows SN-NFR-004; R5 cases SN-TEST-200…257 added 18 Dec 2026 | QA Lead |
 | SN-QG-001 | Quality Gates | 1.24 | Approved by the Product Owner, 20 Nov 2026 — §3.8 verdict still not passed; §3.4's 500-concurrency row `PASS` on the target approved 23 Nov 2026; §3.2's bundle inspection `PASS` 3 Dec 2026, the migration rehearsal `CONDITIONAL`, and the backup row `FAIL` because the hosted project records no backup | QA Lead |
 | SN-A11Y-001 | Accessibility, Responsive and Performance Evidence | 0.10 | Complete — human audit approved; §3.4 row wording synced to SN-QG-001 1.23, 23 Nov 2026 | Technical Lead |
 | SN-A11Y-002 | P8-6 Browser Pass Checklist | 1.4 | Complete — human audit approved | Technical Lead |
@@ -126,7 +130,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-IMP-001 | Implementation Plan | 1.0 | Draft | Technical Lead |
 | SN-REL-001 | Release Plan | 1.1 | Draft — Releases 5–10 added 18 Dec 2026 | Product Owner |
 | SN-SIP-001 | Studio Vision Integration Plan | 1.1 | Approved 18 Dec 2026 (SN-CR-011) | Product Owner |
-| SN-RTM-001 | Requirements Traceability Matrix | 1.0 | Draft | Documentation Lead |
+| SN-RTM-001 | Requirements Traceability Matrix | 1.1 | Draft — R5 trace §4.9 added 18 Dec 2026 | Documentation Lead |
 | SN-EST-001 | Effort and Resource Model | 1.0 | Draft | Technical Lead |
 | SN-DOD-001 | Definition of Ready and Done | 1.0 | Draft | Technical Lead |
 | SN-IAP-001 | P10-1 Instructor Application and Review Queue Plan | 0.1 | Draft — awaiting Product Owner approval | Technical Lead |
@@ -135,13 +139,13 @@ and location. This register is the reference for the consistency audit (Gate G-1
 
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
-| SN-DOC-REG-001 | Document Register | 1.5 | Draft | Documentation Lead |
+| SN-DOC-REG-001 | Document Register | 1.6 | Draft | Documentation Lead |
 | SN-DEC-REG-001 | Project Decision Register | 3.4 | Approved — 16 Nov 2026; SN-DEC-018 added 23 Nov 2026; SN-DEC-019 approved 2 Dec 2026; SN-DEC-020…039 approved 18 Dec 2026 (SN-CR-011) | Product Owner |
 | SN-DEC-019 | Waive R2's paid-course criterion to R3 | 0.2 | Approved by the Product Owner, 2 Dec 2026 — R2 criterion 2 is the free course; the paid course moves to R3; valid for R2 only | Product Owner |
 | SN-CR-REG-001 | Change Request Register | 1.4 | Draft — SN-CR-011 approved 18 Dec 2026 | Product Owner |
 | SN-REL-HIST-001 | Release History | 1.12 | Approved by the Product Owner, 20 Nov 2026 | Technical Lead |
 | SN-TD-REG-001 | Technical Debt Register | 1.1 | Draft | Technical Lead |
-| SN-GLS-001 | Glossary | 1.0 | Draft | Documentation Lead |
+| SN-GLS-001 | Glossary | 1.1 | Draft — R5 Studio Vision terms added 18 Dec 2026 | Documentation Lead |
 
 ---
 

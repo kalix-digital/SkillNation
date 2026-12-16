@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-UIS-001 |
 | Title | UI Specification |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Design Lead / Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
-| Related | SN-UXDD-001, SN-DS-001, SN-WF-001, SN-SRS-001 |
+| Date | 18 December 2026 |
+| Related | SN-UXDD-001, SN-DS-001, SN-WF-001, SN-SRS-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001 |
 
 ---
 
@@ -29,7 +29,7 @@ Each screen entry lists: route, purpose, data required, primary action, states, 
 | Element | Spec |
 |---|---|
 | Wordmark | "SkillNation" 22 px/800 with orange full stop; links to `/` |
-| Links | Home, Categories, Courses, Blog; 15 px, muted → white on hover; hidden below 768 px |
+| Links | Home, Academies, Courses, Tools, Library, Blog; 15 px, muted → white on hover; hidden below 768 px. Show only live routes for enabled flags (SN-FS-CH-001 §5.1); omit Tools or Library links while their flag is off |
 | Primary action | Pill button "Sign Up" (or "Dashboard" when authenticated) |
 | Mobile | Wordmark + menu button opening a full-height sheet with links and CTA |
 | Scroll behaviour | Transparent at top; surface background + bottom border after 24 px scroll |
@@ -50,7 +50,7 @@ to the learner dashboard. Non-approved instructors see only the application stat
 
 ### 2.4 Admin shell
 
-Sidebar: Overview, Users, Instructors, Courses, Orders, Withdrawals, Ledger, Settings, Audit log, Reports.
+Sidebar: Overview, Users, Instructors, Academies, Courses, Categories, Orders, Withdrawals, Ledger, Settings, Audit log, Reports, plus the Content group (Blog, Library, Tools). R5 entries show only for roles with the matching permission.
 A persistent environment badge ("staging") appears when not production. Dense table styling applies.
 
 ---
@@ -61,13 +61,13 @@ A persistent environment badge ("staging") appears when not production. Dense ta
 
 | Aspect | Detail |
 |---|---|
-| Purpose | Value proposition, category entry, featured courses, conversion |
-| Data | Featured published courses (≤ 6), active categories, aggregate stats |
-| Layout | Hero split 55/45 (desktop), stacked (mobile); hero visual card with floating stat and chart cards |
-| Primary action | "Start Learning" → `/courses` |
-| Secondary | "Teach on SkillNation" → instructor application |
-| States | Loading skeletons for featured; error banner with retry; no featured → hide section |
-| Acceptance | LCP ≤ 2.5 s on mid-range Android; hero text legible at 320 px |
+| Purpose | Discovery hub: learn, use free tools, find trusted resources and articles, then enrol or apply |
+| Hero | Ecosystem tagline "Learn. Create. Calculate. Discover. Grow."; search box posting to `/search?q=`; primary "Start Learning" → `/courses`; secondary "Teach on SkillNation" → `/teach` |
+| Sections (in order, each hidden when empty or flag off) | Featured academies (`/academies/[slug]`); popular free courses by real enrolment count (`/courses`); popular free tools (`/tools/[slug]`); latest articles (`/blog/[slug]`); featured instructors (`/instructors/[slug]`); explore CTA strip |
+| Data | Active academies with active category and published course counts; published free courses; active tools; published posts; approved instructors with published courses |
+| Not rendered in R5 | AI Design Studio, Daily Challenges, Opportunities, Community highlights, testimonials (no consented records yet), newsletter (no provider) |
+| States | Per-section skeleton; failed read shows section-level retry or error boundary; empty section is removed, never filled with placeholders |
+| Acceptance | Every card and count comes from a real row; no dead links; LCP ≤ 2.5 s on mid-range Android; hero text legible at 320 px |
 
 ### 3.2 Catalogue — `/courses`
 
@@ -98,6 +98,59 @@ A persistent environment badge ("staging") appears when not production. Dense ta
 | `/contact` | Support form (name, email, subject, message) with success state and expected response time |
 | `/help` | FAQ grouped by learning, payments, teaching, account |
 | `/terms`, `/privacy`, `/refunds` | Policy documents rendered from content records with "last updated" date |
+
+### 3.5 Academies — `/academies`, `/academies/[slug]` (R5)
+
+| Aspect | Detail |
+|---|---|
+| List data | Active academies in position order: name, tagline, icon/accent, real counts of active categories and published courses |
+| List layout | Responsive card grid (3 columns ≥1024 px, 2 at 768 px, 1 at <480 px); search not needed on this page |
+| Detail data | Academy name, tagline, description, active categories and their published courses |
+| Detail layout | Header with cover/accent, category chips, course cards in the existing 4/3/2/1 grid |
+| States | Empty academy shows "No published courses yet"; inactive or unknown → 404; flag off → 404 |
+| Acceptance | Category same as card links to `/categories/[slug]`; course card opens `/courses/[slug]`; counts match server rows |
+
+### 3.6 Free Tools — `/tools`, `/tools/[slug]` (R5)
+
+| Aspect | Detail |
+|---|---|
+| List data | Active tools grouped by six categories: name, summary, category label, icon |
+| List controls | Search input, category chips, clear filters; cards link to tool pages |
+| Detail layout | Breadcrumb; title, description, "How it works" instructions; input form; result card with planning-estimate note where relevant; related courses/resources |
+| Interactions | Calculate, reset; copy result; device-side download for file tools; no account prompt and no server upload |
+| States | No result before input; inline field errors; no matches → clear filters; inactive/flag off → 404 |
+| Acceptance | Keyboard reachable, 320 px no horizontal scroll, inputs never leave the device; related blocks hidden when empty |
+
+### 3.7 Knowledge Library — `/library`, `/library/[slug]` (R5)
+
+| Aspect | Detail |
+|---|---|
+| List data | Published resources: title, summary, category, tags, type, author, cover, real download count |
+| List controls | Search, category/tag/type/academy filters, sort (Newest, Most downloaded), pagination |
+| Detail data | Summary, description, category, tags, author, source, licence name/link, rights note, cover, access button, related content |
+| Actions | "Download" (signed URL, 5 minutes) or "Open resource" (external, new tab); copy link; "Report a resource" → contact form with slug |
+| States | Empty library, no matches, download error with retry; unpublished/archived/flag off → 404 |
+| Acceptance | No price or buy control; every metadata field shown as stored; mobile card list below 480 px |
+
+### 3.8 Blog — `/blog`, `/blog/[slug]` (R5)
+
+| Aspect | Detail |
+|---|---|
+| List data | Published posts newest first: title, excerpt, cover, author, date, category, tags |
+| Controls | Search, category filter, tag filter, pagination; featured latest post on top when available |
+| Detail data | Cover, title, excerpt, author, date, category, tags, structured body, related published posts and published Library resources, bookmark button |
+| States | Empty, no matches, error retry; draft/scheduled/archived → 404; failed resource block is hidden |
+| Acceptance | Existing slugs open; article bookmark still resolves; structured text only, no raw HTML |
+
+### 3.9 Search — `/search` (R5)
+
+| Aspect | Detail |
+|---|---|
+| Query | `q` (2–100 characters) and `type=all\|courses\|tools\|library\|articles` reflected in URL |
+| Layout | Search field on top; type tabs with real counts; grouped result lists when `type=all`, paginated list on one type |
+| Result rows | Title, one-line summary, type label, link; course results show category and price/free; tool results show category; library results show type and author; article results show date |
+| States | Empty query → guidance and live category shortcuts; no matches → clear message; rate limit → wait message |
+| Acceptance | No drafts, inactive tools, archived resources or gated lesson text appear; keyboard usable at 320 px |
 
 ---
 
@@ -187,7 +240,11 @@ no outcomes). Every blocked item links directly to the field.
 | `/admin/users` | User management | Search, filter by status, role assignment, suspend/reactivate with reason |
 | `/admin/instructors` | Applications | Queue with age, applicant summary, approve/reject/request changes (reason required) |
 | `/admin/courses` | Moderation and publication | Filters by lifecycle, preview of submitted course, decision panel, publish/unpublish/archive |
-| `/admin/categories` | Taxonomy | Create, rename, reorder, deactivate with course count warning |
+| `/admin/categories` | Taxonomy | Create, rename, reorder, deactivate; assign each category to one academy; warn on course count |
+| `/admin/academies` | Academy taxonomy (R5) | List with category and course counts; create, edit, reorder, deactivate; map categories; live public preview link |
+| `/admin/tools` | Free Tools registry (R5) | List by category and order; edit description/related category; toggle visibility; open public tool |
+| `/admin/library` | Knowledge Library (R5) | Resource list with status, category, type, rights state and download count; create/edit draft, upload file or link, publish, archive, restore, take down with reason; manage categories and tags |
+| `/admin/content/blog` | Blog content (R5) | Post list with status, category, author, dates; create/edit with preview, save draft, schedule, publish, unpublish, archive, version history and rollback |
 | `/admin/orders` | Orders and payments | Search by reference/email, status, refund action, provider event timeline |
 | `/admin/withdrawals` | Payouts | Queue with bank verification state, approve/reject, payout reference entry |
 | `/admin/ledger` | Financials | Period selector, revenue/commission/payout totals, reconciliation variance |
@@ -257,6 +314,9 @@ actions.
 | Catalogue | 1 column, filter sheet | 2 columns | 2–3 columns | 3–4 columns |
 | Player | Video top, sheet curriculum | Video + list below | Video + drawer | Video + drawer + meta |
 | Admin tables | Card list per row | Card list | Table with horizontal scroll | Full table |
+| Academy grid | 1 column | 2 columns | 2–3 columns | 3 columns |
+| Tools / Library lists | 1 column, filter sheet | 2 columns | 2–3 columns | 3–4 columns |
+| Tool form / result | Stacked, full-width inputs | Stacked | Two-column inputs | Two-column inputs with sticky result card |
 
 ---
 
