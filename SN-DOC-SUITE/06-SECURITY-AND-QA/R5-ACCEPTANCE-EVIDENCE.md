@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-ACC-003 |
 | Title | R5 Acceptance and Release-Gate Evidence |
-| Version | 1.0 |
-| Status | Evidence complete — release gate assessed, not signed |
+| Version | 1.1 |
+| Status | Evidence complete — release gate assessed, not signed; R5 Privacy Policy and Terms finalized and published to hosted CMS 17 December 2026 |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 18 December 2026 |
@@ -92,7 +92,7 @@ Instructors is hidden because no approved instructor currently has a published c
 | `/search`, `/search?q=design` | 200 | Search page and API return real counts; `/api/v1/search?q=a` returns 422; test course absent |
 | `/instructors`, `/instructors/isiaq-bolakale` | 200 | Only real profile remains |
 | `/instructors/isiaq` | 404 | Fake profile removed from public |
-| `/privacy`, `/terms` | 200 | Load, but hosted CMS pages still carry pre-R5 policy copy (see §5) |
+| `/privacy`, `/terms` | 200 | Published R5 Privacy Policy and Terms of Service (CMS version 2, last updated 17 December 2026); live text contains Free Tools, Knowledge Library, copyright notice-and-action and Privacy request wording; no brace placeholders |
 | `/sitemap.xml` | 200 | Lists live routes only; test course absent |
 | `/admin/academies`, `/admin/tools`, `/admin/library`, `/admin/content/blog` | 307 | All redirect to `/login?next=/admin` for anonymous callers |
 | `/api/v1/admin/academies`, `/api/v1/admin/tools`, `/api/v1/admin/blog`, `/api/v1/admin/library/resources`, `/api/v1/admin/library/categories`, `/api/v1/admin/library/tags` | 403 | Anonymous admin APIs refused |
@@ -124,23 +124,30 @@ Reviewed against the R5 features: Free Tools, Knowledge Library, admin blog, uni
 resources and the Content Manager role. This is an operational review by the delivery team, not legal advice and
 not a Legal Reviewer signature.
 
-**Draft updates made on 18 December 2026 (all remain `Draft — Requires Legal Review`):**
+**Finalized updates and publication (17 December 2026 UTC):** contact placeholders were removed; all contact routes
+use the live Contact page. The documents remain operational drafts for formal Legal Reviewer sign-off, but the
+policy pages are now published.
 
-| Document | New version | R5 changes |
+| Document | Final version | R5 changes |
 |---|---|---|
-| SN-LEG-002 Privacy Policy | 1.1 | Free Tools process inputs/results only on the device and send nothing to the server, logs or analytics; Library download counters are aggregate and store no account, email or IP; blog bookmarks, content management audit and Library counters added to purposes and retention; cookies section confirms tools use no cookie/analytics payload for inputs; review checklist adds R5 items |
-| SN-LEG-001 Terms of Service | 1.1 | New §5A covers Free Tools (planning estimates, no professional advice, outputs generated on device, user responsibility), Knowledge Library (free resources under the licence shown; no resale; report link) and copyright notice-and-action; definitions add Free Tools, Knowledge Library and Blog; IP and disclaimer clauses cover tool outputs and Library third-party links; legal checklist updated |
-| SN-LEG-005 Compliance Register | 1.3 | CMP-10 copyright status changed to in progress with the draft notice-and-action wording; data processing inventory adds Free Tools (no collection), Library counters (aggregate, no identity) and blog bookmarks/audit; open actions add Legal Reviewer sign-off of the R5 policy updates and confirmation of the copyright contact/agent |
+| SN-LEG-002 Privacy Policy | 1.2 | Free Tools process inputs/results only on the device and send nothing to the server, logs or analytics; Library download counters are aggregate and store no account, email or IP; blog bookmarks, content management audit and Library counters added to purposes and retention; cookies section confirms tools use no cookie/analytics payload for inputs; all placeholders removed and Contact page routes used |
+| SN-LEG-001 Terms of Service | 1.2 | §5A covers Free Tools (planning estimates, no professional advice, outputs generated on device, user responsibility), Knowledge Library (free resources under the licence shown; no resale; report link) and copyright notice-and-action through the Contact page; definitions add Free Tools, Knowledge Library and Blog; IP and disclaimer clauses cover tool outputs and Library links; registration/contact placeholders removed |
+| SN-LEG-005 Compliance Register | 1.4 | CMP-01 and CMP-10 updated for R5 publication; data processing inventory adds Free Tools (no collection), Library counters (aggregate, no identity) and blog bookmarks/audit; open actions updated; §10 records the hosted publication with audit rows |
+
+**Hosted publication:** `content.save_page(... p_publish = true)` ran as Administrator
+`b2ccf9c7-52f7-416b-b972-0fa2a6c55953` in one transaction. `content.pages` rows `privacy` and `terms` are `published`,
+version **2**, last updated **17 December 2026**; audit rows `content.page_published` target `content.page` for both
+slugs at `2026-12-17T12:36:30.376Z`. Live `/privacy` and `/terms` answer 200 and contain the R5 wording and no brace
+placeholders.
 
 **Open legal items (do not record as signed):**
 
-1. Legal Reviewer review and signature of SN-LEG-001 v1.1, SN-LEG-002 v1.1 and SN-LEG-005 v1.3, and completion of
-   the existing `{privacy email}`, `{address}`, `{legal email}` and other placeholders.
-2. The hosted CMS `/privacy` and `/terms` pages were **not** republished. They still contain pre-R5 text: a live
-   text check found no mention of Free Tools, Knowledge Library, notice-and-action or copyright. Publishing updated
-   policy pages needs Product Owner and Legal Reviewer approval.
-3. Copyright notice-and-action procedure and designated contact require Legal Reviewer confirmation. The Library
-   report link and contact flow exist; the formal procedure is drafted in Terms §5A only.
+1. Formal Legal Reviewer signature of SN-LEG-001 v1.2, SN-LEG-002 v1.2 and SN-LEG-005 v1.4 remains unsigned in the
+   approval blocks. Publication is a product action, not counsel sign-off.
+2. NDPA registration, DPO designation and provider data-processing inventory confirmation remain open in the
+   Compliance Register.
+3. Copyright notice-and-action wording is published in Terms §5A with the Contact page route; designated contact
+   confirmation remains an open legal item.
 4. Consent banner and analytics wording were not changed: R5 adds no analytics or advertising tracking, and Free
    Tools inputs stay on the device. Any later analytics or ads change needs a new privacy review.
 

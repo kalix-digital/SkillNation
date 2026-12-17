@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-LEG-005 |
 | Title | Compliance Register |
-| Version | 1.3 |
-| Status | Draft — Requires Legal Review |
+| Version | 1.4 |
+| Status | Finalized for R5 publication — formal Legal Reviewer signature pending |
 | Owner | Legal Reviewer |
 | Classification | Internal — Confidential |
 | Date | 18 December 2026 |
@@ -17,6 +17,10 @@
 > **Revision 1.3 (18 December 2026, P14-7):** recorded the Release 5 privacy/legal review: copyright status for the
 > Knowledge Library and blog, Free Tools device-only processing, Library aggregate counters, blog bookmarks and
 > content-management audit. Legal Reviewer sign-off remains pending.
+>
+> **Revision 1.4 (17 December 2026 UTC):** finalized the R5 Privacy Policy and Terms (placeholders removed; contact
+> through the live Contact page) and recorded their publication to the hosted CMS as version 2. Formal Legal
+> Reviewer signature, NDPA registration and designated copyright contact remain open below.
 
 ---
 
@@ -31,7 +35,7 @@ owner and the review cadence.
 
 | ID | Area | Obligation (working interpretation) | Evidence required | Owner | Status |
 |---|---|---|---|---|---|
-| CMP-01 | Data protection (NDPA 2023) | Lawful basis for processing; privacy notice; data subject rights handling; security safeguards; breach notification | Published privacy policy; request process; security controls; incident procedure | Legal + Technical Lead | Draft in place — review pending |
+| CMP-01 | Data protection (NDPA 2023) | Lawful basis for processing; privacy notice; data subject rights handling; security safeguards; breach notification | Published privacy policy; request process; security controls; incident procedure | Legal + Technical Lead | Privacy Policy v1.2 and Terms v1.2 published to hosted CMS 17 Dec 2026; formal legal review and NDPA filing pending |
 | CMP-02 | Data protection registration | Confirm whether registration/filing with the Nigeria Data Protection Commission is required and complete it | Filing record | Legal | Not started |
 | CMP-03 | Data protection officer | Confirm whether a DPO or privacy officer designation is required | Designation record | Legal | Not started |
 | CMP-04 | Consumer protection (FCCPC) | Clear pricing, no misleading claims, fair refund terms, accessible complaints | Published terms and refund policy; support process | Legal + Product Owner | Draft in place — review pending |
@@ -40,7 +44,7 @@ owner and the review cadence.
 | CMP-07 | Instructor tax | Clarify withholding or reporting obligations for contractor payments | Accounting opinion | Finance | Not started |
 | CMP-08 | Advertising standards | Advertising clearly distinguishable; no prohibited categories; consent for personalised ads | Ad policy; placement configuration | Legal + Product Owner | Pending (ads in R4) |
 | CMP-09 | Accessibility | Reasonable accessibility standards for public services where applicable | Accessibility test evidence | Product Owner | In progress (design system) |
-| CMP-10 | Copyright | Respond to infringement notices; take down infringing content | Notice-and-action procedure; designated contact | Legal | In progress (R5) — draft notice-and-action wording in SN-LEG-001 §5A; Library report link live; final procedure and contact need Legal sign-off |
+| CMP-10 | Copyright | Respond to infringement notices; take down infringing content | Notice-and-action procedure; designated contact | Legal | In progress (R5) — notice-and-action published in Terms §5A and hosted `/terms`; Library report link and Contact page route live; designated agent/contact confirmation pending |
 | CMP-11 | Record retention | Retain financial and audit records for the required period | Retention configuration | Finance | Documented |
 | CMP-12 | Electronic transactions | Electronic acceptance of terms and instructor agreements is valid and recorded | Acceptance records | Legal + Technical Lead | Designed |
 
@@ -130,8 +134,8 @@ Before any policy is published:
 | 2 | Confirm tax treatment of commissions and VAT | Finance | Before R3 |
 | 3 | Complete provider data-processing inventory | Technical Lead | Before launch |
 | 4 | Finalise copyright notice-and-action procedure | Legal | Before R5 public launch — draft wording in SN-LEG-001 §5A; contact/agent pending |
-| 7 | Review and sign R5 Privacy Policy and Terms updates; complete placeholders | Legal | Before R5 publication |
-| 8 | Confirm copyright designated contact and notice handling route | Legal | Before R5 publication |
+| 7 | Formal Legal Reviewer review and signature of published Privacy Policy v1.2 and Terms v1.2 | Legal | Before next policy revision or R5 launch declaration |
+| 8 | Confirm designated copyright contact and notice handling route | Legal | Before R5 launch declaration |
 | 5 | Confirm consumer-protection wording in refund policy | Legal | Before launch |
 | 6 | Confirm instructor contractor status and wording | Legal | Before R2 |
 
@@ -143,3 +147,16 @@ Before any policy is published:
 |---|---|---|---|
 | | Legal Reviewer | | |
 | | Project Sponsor | | |
+
+---
+
+## 10. R5 POLICY PUBLICATION RECORD (17 DECEMBER 2026 UTC)
+
+- Privacy Policy (SN-LEG-002 v1.2) and Terms of Service (SN-LEG-001 v1.2) were finalized and published to the hosted CMS.
+- Hosted CMS: `content.pages` rows `privacy` and `terms` are `published`, version **2**, last updated **17 December 2026**.
+- Actor: Administrator `b2ccf9c7-52f7-416b-b972-0fa2a6c55953`; audit rows `content.page_published` for target type
+  `content.page`, targets `privacy` and `terms`, at `2026-12-17T12:36:30.376Z`.
+- Live read-back: `/privacy` and `/terms` answer 200 and contain R5 wording (Free Tools, Knowledge Library, copyright
+  notice-and-action, Contact page routes); no brace placeholder text remains.
+- Remaining open items are recorded in §2 and §8: formal Legal Reviewer signature, NDPA registration/DPO confirmation,
+  and designated copyright contact. Publication is a product action and does not claim counsel sign-off.

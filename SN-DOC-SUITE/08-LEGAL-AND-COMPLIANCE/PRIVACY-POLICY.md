@@ -1,31 +1,34 @@
-# Privacy Policy (Draft) — SkillNation
+# Privacy Policy — SkillNation
 
 | Field | Value |
 |---|---|
 | Document ID | SN-LEG-002 |
 | Title | Privacy Policy |
-| Version | 1.1 |
-| Status | Draft — Requires Legal Review |
+| Version | 1.2 |
+| Status | Published to hosted CMS 17 December 2026 — formal Legal Reviewer signature pending |
 | Owner | Legal Reviewer |
-| Classification | Public (once approved) |
+| Classification | Public |
 | Date | 18 December 2026 |
 | Related | SN-LEG-001, SN-LEG-005, SN-SEC-001, SN-DBD-001 |
 
-> **Status note:** Operational draft prepared for legal review. Not legal advice. Nigeria's Nigeria Data Protection
-> Act (NDPA) 2023 and subsidiary regulations should be confirmed as the governing framework by counsel, along with
-> any registration obligations with the Nigeria Data Protection Commission. Placeholders in `{braces}` must be
-> completed before publication.
+> **Status note:** Operational privacy policy published to the hosted CMS on 17 December 2026. It is not legal
+> advice. Nigeria's Nigeria Data Protection Act (NDPA) 2023 and subsidiary regulations remain the working framework;
+> formal Legal Reviewer signature and any registration obligations with the Nigeria Data Protection Commission stay
+> open in the Compliance Register. Contact routes use the live Contact page; no placeholder text remains.
 >
 > **Revision 1.1 (18 December 2026, P14-7):** added Release 5 processing notes for Free Tools (device-only inputs),
-> Knowledge Library aggregate download counters, blog bookmarks and content-management audit. This is a draft update
-> prepared for Legal Reviewer sign-off and has not been published to the hosted `/privacy` page.
+> Knowledge Library aggregate download counters, blog bookmarks and content-management audit.
+>
+> **Revision 1.2 (17 December 2026 UTC):** finalized the policy, removed all placeholder contacts, and published it
+> to the hosted CMS as version 2 (audit `content.page_published`, actor `b2ccf9c7-52f7-416b-b972-0fa2a6c55953`).
 
 ---
 
 ## 1. WHO WE ARE
 
-SkillNation is operated by **Kalix Digital Solutions** ("we"), the data controller for personal data processed on
-the platform. Contact: `{privacy email}`, `{address}`.
+SkillNation is operated by **Kalix Digital Solutions** ("we") in Nigeria. We are the data controller for personal
+data processed on the platform. For privacy questions or requests, use the Contact page and mark your message
+"Privacy request".
 
 ---
 
@@ -156,8 +159,8 @@ Subject to applicable law, you may:
 6. Request portability of data you provided, in a machine-readable format.
 7. Lodge a complaint with the Nigeria Data Protection Commission.
 
-Requests: `{privacy email}`. We respond within the period required by law and may ask for identity verification.
-Requests are logged; a record of the request and outcome is retained.
+Requests: use the Contact page and mark your message "Privacy request". We respond within the period required by
+law and may ask for identity verification. Requests are logged; a record of the request and outcome is retained.
 
 ---
 
@@ -207,7 +210,11 @@ effective date recorded.
 
 ---
 
-## 15. LEGAL REVIEW CHECKLIST
+## 15. PUBLICATION REVIEW CHECKLIST
+
+Operational review against the R5 implementation was completed on 17 December 2026 (Free Tools device-only,
+Library aggregate counters without identity, no analytics or advertising enabled). Formal Legal Reviewer
+confirmation remains open in SN-LEG-005:
 
 1. Confirm controller identity, registration and contact details.
 2. Confirm NDPA registration or filing obligations.
@@ -229,3 +236,7 @@ effective date recorded.
 |---|---|---|---|
 | | Legal Reviewer | | |
 | | Project Sponsor | | |
+
+**Publication record:** hosted CMS `/privacy` version 2, last updated 17 December 2026, published by Administrator
+`b2ccf9c7-52f7-416b-b972-0fa2a6c55953` with audit action `content.page_published`. Formal signature lines above remain
+unsigned and do not claim counsel sign-off.

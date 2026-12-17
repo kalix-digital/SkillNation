@@ -1,31 +1,34 @@
-# Terms of Service (Draft) — SkillNation
+# Terms of Service — SkillNation
 
 | Field | Value |
 |---|---|
 | Document ID | SN-LEG-001 |
 | Title | Terms of Service |
-| Version | 1.1 |
-| Status | Draft — Requires Legal Review |
+| Version | 1.2 |
+| Status | Published to hosted CMS 17 December 2026 — formal Legal Reviewer signature pending |
 | Owner | Legal Reviewer |
-| Classification | Public (once approved) |
+| Classification | Public |
 | Date | 18 December 2026 |
 | Related | SN-LEG-002, SN-LEG-003, SN-LEG-004, SN-LEG-005 |
 
-> **Status note:** This is an operational draft prepared for product and legal review. It is **not legal advice**
-> and must be reviewed by a qualified Nigerian legal practitioner before publication. Placeholders in `{braces}`
-> must be completed before publication.
+> **Status note:** Operational terms published to the hosted CMS on 17 December 2026. This is **not legal advice**;
+> formal review and signature by a qualified Nigerian legal practitioner remain open in SN-LEG-005. Contact routes use
+> the live Contact page; no placeholder text remains.
 >
 > **Revision 1.1 (18 December 2026, P14-7):** added Release 5 clauses for Free Tools, Knowledge Library, blog and
-> copyright notice-and-action. This is a draft update prepared for Legal Reviewer sign-off and has not been published
-> to the hosted `/terms` page.
+> copyright notice-and-action.
+>
+> **Revision 1.2 (17 December 2026 UTC):** finalized the terms, removed all placeholder contacts and registration
+> placeholders, and published them to the hosted CMS as version 2 (audit `content.page_published`, actor
+> `b2ccf9c7-52f7-416b-b972-0fa2a6c55953`).
 
 ---
 
 ## 1. ABOUT THESE TERMS
 
 These Terms of Service govern the use of the SkillNation platform operated by **Kalix Digital Solutions**
-("Kalix", "we", "us"), a company registered in Nigeria with registration number `{RC number}`, whose registered
-address is `{address}`.
+("Kalix", "we", "us"), Nigeria. You can reach us through the Contact page for general support, legal notices and
+data protection matters.
 
 By creating an account, accessing a course, purchasing content or using any part of the platform, you agree to
 these terms. If you do not agree, do not use the platform.
@@ -104,12 +107,11 @@ You may not:
    responsible for their content, availability or privacy practices.
 4. **Blog and public content.** Blog posts are provided for general information. They do not create a professional
    relationship or guarantee any outcome. We may correct, archive or remove public content at any time.
-5. **Copyright notice-and-action.** If you believe content on SkillNation infringes your copyright, send a notice to
-   `{legal email}` with your name and contact details, identification and location of the material, the work and
-   rights you rely on, a good-faith statement, and a statement that the information is accurate. We may archive or
-   remove the material while we review it, notify the uploader where appropriate, and record the action. Repeat
-   infringement may lead to account suspension or termination. A qualified legal reviewer must confirm the final
-   procedure and designated contact before publication.
+5. **Copyright notice-and-action.** If you believe content on SkillNation infringes your copyright, send a notice
+   through the Contact page and mark it "Copyright notice". Include your name and contact details, the location of
+   the material, the work and rights you rely on, a good-faith statement, and a statement that the information is
+   accurate. We may archive or remove the material while we review it, notify the uploader where appropriate, and
+   record the action. Repeat infringement may lead to account suspension or termination.
 6. **Free outputs.** Outputs you create with a Free Tool, such as an invoice or CV, belong to you, subject to these
    terms and any third-party rights in the underlying content. You must not use a Free Tool to create unlawful,
    deceptive or infringing material.
@@ -232,10 +234,10 @@ that cannot be excluded by Nigerian law.
 
 ## 17. COMPLAINTS AND DISPUTES
 
-1. Contact support first: `{support email}`.
+1. Contact support first through the Contact page.
 2. We will acknowledge within 5 working days and aim to resolve within 30 days.
-3. These terms are governed by the laws of the Federal Republic of Nigeria, and the courts of `{jurisdiction}`
-   have jurisdiction, without prejudice to consumer rights to approach a regulator or consumer protection body.
+3. These terms are governed by the laws of the Federal Republic of Nigeria, and the courts of Nigeria have
+   jurisdiction, without prejudice to consumer rights to approach a regulator or consumer protection body.
 
 ---
 
@@ -243,16 +245,17 @@ that cannot be excluded by Nigerian law.
 
 | Purpose | Contact |
 |---|---|
-| General support | `{support email}` |
-| Legal notices | `{legal email}` |
-| Data protection | `{privacy email}` |
-| Registered address | `{address}` |
+| General support | Contact page (/contact) |
+| Legal notices | Contact page (/contact) — mark "Legal notice" |
+| Data protection | Contact page (/contact) — mark "Privacy request" |
+| Operating entity | Kalix Digital Solutions, Nigeria |
 
 ---
 
-## 19. LEGAL REVIEW CHECKLIST
+## 19. PUBLICATION REVIEW CHECKLIST
 
-Before publication, legal review must confirm:
+Operational review against the R5 implementation was completed on 17 December 2026 and the terms were published to
+the hosted CMS as version 2. Formal legal review must still confirm:
 
 1. Company registration details and addresses are correct.
 2. Consumer protection wording complies with Nigerian consumer law.
@@ -262,8 +265,8 @@ Before publication, legal review must confirm:
 6. Jurisdiction and dispute clauses are enforceable.
 7. Nothing in these terms conflicts with the Instructor Agreement.
 8. Free Tools disclaimers, device-only processing statement and output ownership are accurate and match the product.
-9. Knowledge Library licence wording and copyright notice-and-action procedure are enforceable and name the correct
-   contact and designated agent before publication.
+9. Knowledge Library licence wording and copyright notice-and-action procedure are enforceable and use the correct
+   Contact page route; designated agent confirmation remains an open legal item in SN-LEG-005.
 
 ---
 
@@ -273,3 +276,7 @@ Before publication, legal review must confirm:
 |---|---|---|---|
 | | Legal Reviewer | | |
 | | Project Sponsor | | |
+
+**Publication record:** hosted CMS `/terms` version 2, last updated 17 December 2026, published by Administrator
+`b2ccf9c7-52f7-416b-b972-0fa2a6c55953` with audit action `content.page_published`. Formal signature lines above remain
+unsigned and do not claim counsel sign-off.

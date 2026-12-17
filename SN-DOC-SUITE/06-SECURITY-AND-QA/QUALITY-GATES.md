@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-QG-001 |
 | Title | Quality Gates |
-| Version | 1.25 |
-| Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows; the 500-concurrency target in §3.4 was approved on 23 November 2026 (SN-DEC-018). Measured 3 December 2026: §3.2's client-bundle inspection is `PASS`, the migration rehearsal is `CONDITIONAL`, and **the hosted project has no recorded backup at all** — that row is a blocker. **The R3 financial gate (§3.3) was signed on 8 December 2026 — see §3.9. The R5 evidence assessment is in §3.10 and is not signed.** |
+| Version | 1.26 |
+| Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows; the 500-concurrency target in §3.4 was approved on 23 November 2026 (SN-DEC-018). Measured 3 December 2026: §3.2's client-bundle inspection is `PASS`, the migration rehearsal is `CONDITIONAL`, and **the hosted project has no recorded backup at all** — that row is a blocker. **The R3 financial gate (§3.3) was signed on 8 December 2026 — see §3.9. The R5 evidence assessment is in §3.10 and is not signed; R5 Privacy Policy and Terms were finalized and published to the hosted CMS on 17 December 2026 (CMS version 2).** |
 | Owner | QA Lead / Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 18 December 2026 |
@@ -654,7 +654,7 @@ found on hosted was removed, but the gate rows below carry named open gaps and n
 | §3.5 Accessibility | Automated scan, manual keyboard pass, 320 px layout for R5 pages | OPEN | No browser or axe scan was run in P14-7; previous P14 notes record no browser view for R5 screens |
 | §3.6 Data and operations | Migrations, backup, restore, rollback and monitoring | CONDITIONAL / FAIL | Hosted ledger is 73 = 73 files, latest `20261218100400`; migrations were applied directly and the from-empty local replay passes through the R5 suites before the pre-existing `settlement.sql` failure. Hosted backup row remains **FAIL** (no restore point recorded); no R5 rollback rehearsal and no new R5 monitoring evidence |
 | §3.7 Documentation | Release notes, affected documents, traceability, change requests | PASS | SN-REL-HIST-001 §4.2 records the R5 candidate; SN-LEG-001 v1.1, SN-LEG-002 v1.1, SN-LEG-005 v1.3, SN-RTM-001 v1.2, SN-DOC-REG-001 v1.7 and SN-ACC-003 v1.0 updated; SN-CR-011 is approved and no R5 change request is open |
-| §3.7 Documentation | Privacy and legal review closed | OPEN | Draft privacy/terms/compliance updates exist for R5; Legal Reviewer signature, placeholder completion and republication of hosted `/privacy` and `/terms` are pending. Live policy pages still show pre-R5 copy |
+| §3.7 Documentation | Privacy and legal review closed | CONDITIONAL | Privacy Policy v1.2, Terms v1.2 and Compliance Register v1.4 are finalized with no placeholders; hosted `/privacy` and `/terms` are published as version 2 (17 Dec 2026) with audit `content.page_published` and live R5 wording. Formal Legal Reviewer signature, NDPA registration/DPO confirmation and designated copyright contact remain unsigned/open; publication is a product action, not counsel sign-off |
 
 **R5 sign-off:** all rows in §8 remain for R1/R3 unless recorded below. R5 Functional, Security, Performance,
 Accessibility, Operations, Documentation and Release approval are **unsigned**; the Product Owner's approval of the
