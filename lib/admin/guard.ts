@@ -6,6 +6,7 @@ export type AdminArea =
   | 'categories'
   | 'academies'
   | 'tools'
+  | 'library'
   | 'audit'
   | 'instructors'
   | 'pages'
@@ -30,6 +31,9 @@ const AREA_ROLES: Record<AdminArea, StaffRole[]> = {
   // admin list; writes are narrowed in canWrite (Moderator is read-only, Course Manager and Content
   // Manager hold tool.manage per SN-SEC-003 §4.1).
   tools: ['admin', 'course_manager', 'moderator', 'content_manager'],
+  // P14-5 / SN-FS-LIB-001 §2, SN-SEC-003 §4.1: Content Manager and Administrator manage the
+  // Library; Course Manager and Moderator see a read-only admin list.
+  library: ['admin', 'course_manager', 'moderator', 'content_manager'],
   audit: ['admin', 'course_manager', 'moderator', 'finance', 'super_admin'],
   // The three roles that hold `instructor.decide` in SN-SEC-003 s4, matching the
   // `identity.is_staff(array['moderator','course_manager','admin'])` guard in decide_application.
@@ -68,6 +72,11 @@ export function canWrite(actor: Actor | null, area: Exclude<AdminArea, 'audit'>)
     return actor.roles.some(
       (role) => role === 'admin' || role === 'course_manager' || role === 'content_manager',
     );
+  }
+  // SN-FS-LIB-001 §2, SN-BR-423: only staff with `library.manage` (Administrator, Content Manager)
+  // may write, publish, archive or take down Library items; Moderator and Course Manager read only.
+  if (area === 'library') {
+    return actor.roles.some((role) => role === 'admin' || role === 'content_manager');
   }
   return true;
 }
@@ -162,6 +171,14 @@ export function canSwitchAcademyVisibility(actor: Actor | null): actor is Actor 
  * `/admin/tools`. The database function `tools.set_tools_visibility` admits the same role alone.
  */
 export function canSwitchToolsVisibility(actor: Actor | null): actor is Actor {
+  return actor !== null && actor.roles.includes('admin');
+}
+
+/**
+ * P14-5 / SN-FS-LIB-001 F18: `feature_library` is opened by an Administrator alone, matching the
+ * database guard in `library.set_library_visibility`.
+ */
+export function canSwitchLibraryVisibility(actor: Actor | null): actor is Actor {
   return actor !== null && actor.roles.includes('admin');
 }
 

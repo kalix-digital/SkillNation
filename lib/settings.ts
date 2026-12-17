@@ -56,3 +56,12 @@ export function academiesEnabled(): Promise<boolean> {
 export function toolsEnabled(): Promise<boolean> {
   return readSettingFlag('feature_tools');
 }
+
+/**
+ * P14-5 / SN-FS-LIB-001 F18: the public Knowledge Library hub returns 404 while
+ * `feature_library` is off. The flag is seeded false in migration 20261218100300_library.sql and
+ * opened by an Administrator from `/admin/library` after review. A failed read answers false.
+ */
+export function libraryEnabled(): Promise<boolean> {
+  return readSettingFlag('feature_library');
+}

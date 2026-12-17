@@ -22,6 +22,8 @@ const NAV = [
   { href: '/admin/academies', label: 'Academies', icon: 'academies', academy: true },
   // P14-3 / SN-FS-TOOLS-001 F09: Free Tools registry; Moderator sees a read-only list.
   { href: '/admin/tools', label: 'Tools', icon: 'tools', tool: true },
+  // P14-5 / SN-FS-LIB-001 F14: Knowledge Library; Moderator and Course Manager read only.
+  { href: '/admin/library', label: 'Library', icon: 'library', library: true },
   { href: '/admin/pages', label: 'Pages', icon: 'pages' },
   { href: '/admin/audit', label: 'Audit', icon: 'audit' },
 ] as const;
@@ -116,6 +118,13 @@ function Icon({ name }: { name: IconName }) {
       </svg>
     );
   }
+  if (name === 'library') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 5.5A2 2 0 0 1 6.5 3.5H19v15.5H6.5a2 2 0 0 0-2 2v-15.5Zm0 15.5A2 2 0 0 1 6.5 19H19M8 7.5h7m-7 3h7m-7 3h4" />
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
       <path strokeLinecap="round" strokeLinejoin="round" d="M7 4.5h7l4 4V19.5A1.5 1.5 0 0 1 16.5 21h-9.5A1.5 1.5 0 0 1 5.5 19.5v-13.5A1.5 1.5 0 0 1 7 4.5Zm4 6v5m-2.5-2.5h5" />
@@ -138,19 +147,22 @@ export function AdminSidebarNav({
   canFinance = false,
   canAcademies = false,
   canTools = false,
+  canLibrary = false,
 }: {
   onNavigate?: () => void;
   compact?: boolean;
   canFinance?: boolean;
   canAcademies?: boolean;
   canTools?: boolean;
+  canLibrary?: boolean;
 }) {
   const pathname = usePathname() || '';
   const items = NAV.filter(
     (item) =>
       (!('finance' in item) || canFinance) &&
       (!('academy' in item) || canAcademies) &&
-      (!('tool' in item) || canTools),
+      (!('tool' in item) || canTools) &&
+      (!('library' in item) || canLibrary),
   );
   return (
     <nav aria-label="Admin" className="mt-2 flex flex-1 flex-col gap-1 px-2">
@@ -184,12 +196,14 @@ export function AdminMobileDrawer({
   canFinance = false,
   canAcademies = false,
   canTools = false,
+  canLibrary = false,
 }: {
   actorLabel: string;
   environmentBadge?: string | null;
   canFinance?: boolean;
   canAcademies?: boolean;
   canTools?: boolean;
+  canLibrary?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const panelRef = useDialogFocus(open);
@@ -286,6 +300,7 @@ export function AdminMobileDrawer({
                 canFinance={canFinance}
                 canAcademies={canAcademies}
                 canTools={canTools}
+                canLibrary={canLibrary}
               />
               <div className="border-t border-surface-line/60 px-4 py-4 text-xs text-ink-muted">
                 <p className="truncate">{actorLabel}</p>

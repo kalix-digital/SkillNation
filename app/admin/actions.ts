@@ -13,6 +13,7 @@ import {
   canRevokeInstructor,
   canSwitchAboutSource,
   canSwitchAcademyVisibility,
+  canSwitchLibraryVisibility,
   canSwitchToolsVisibility,
   canWrite,
 } from '@/lib/admin/guard';
@@ -31,6 +32,17 @@ import {
   updateCategory,
 } from '@/modules/admin';
 import { setToolActive, setToolsVisibility, updateTool } from '@/modules/tools';
+import {
+  createLibraryCategory,
+  createLibraryResource,
+  createLibraryTag,
+  readResourceForm,
+  setLibraryResourceStatus,
+  setLibraryVisibility,
+  updateLibraryCategory,
+  updateLibraryResource,
+  updateLibraryTag,
+} from '@/modules/library';
 import { decideApplication, revokeInstructor } from '@/modules/instructor';
 import { decideCourse } from '@/modules/moderation';
 import { revertPage, savePage, setAboutSource } from '@/modules/cms';
@@ -335,6 +347,164 @@ export async function setToolsFeature(formData: FormData): Promise<void> {
     result.ok
       ? `/admin/tools?ok=${encodeURIComponent(result.value.enabled ? 'Free Tools hub is now public' : 'Free Tools hub is now hidden')}`
       : `/admin/tools?error=${encodeURIComponent(result.message ?? result.code)}`,
+  );
+}
+
+/** P14-5 (SN-FS-LIB-001 F01–F05, F12, F14, F18): Knowledge Library console actions. */
+export async function addLibraryCategory(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canWrite(actor, 'library')) redirect('/admin/library?error=forbidden');
+
+  const result = await createLibraryCategory(actor.id, {
+    slug: formData.get('slug'),
+    name: formData.get('name'),
+    description: formData.get('description'),
+  });
+
+  revalidatePath('/admin/library');
+  revalidatePath('/library');
+  redirect(
+    result.ok
+      ? '/admin/library?ok=Category%20created'
+      : `/admin/library?error=${encodeURIComponent(result.message ?? result.code)}`,
+  );
+}
+
+export async function editLibraryCategory(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canWrite(actor, 'library')) redirect('/admin/library?error=forbidden');
+
+  const rawPosition = String(formData.get('position') ?? '').trim();
+  const result = await updateLibraryCategory(actor.id, String(formData.get('categoryId') ?? ''), {
+    name: formData.get('name'),
+    description: formData.get('description'),
+    position: rawPosition === '' ? Number.NaN : Number(rawPosition),
+    isActive: formData.get('isActive') === 'true',
+  });
+
+  revalidatePath('/admin/library');
+  revalidatePath('/library');
+  redirect(
+    result.ok
+      ? '/admin/library?ok=Category%20updated'
+      : `/admin/library?error=${encodeURIComponent(result.message ?? result.code)}`,
+  );
+}
+
+export async function addLibraryTag(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canWrite(actor, 'library')) redirect('/admin/library?error=forbidden');
+
+  const result = await createLibraryTag(actor.id, {
+    slug: formData.get('slug'),
+    name: formData.get('name'),
+  });
+
+  revalidatePath('/admin/library');
+  revalidatePath('/library');
+  redirect(
+    result.ok
+      ? '/admin/library?ok=Tag%20created'
+      : `/admin/library?error=${encodeURIComponent(result.message ?? result.code)}`,
+  );
+}
+
+export async function editLibraryTag(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canWrite(actor, 'library')) redirect('/admin/library?error=forbidden');
+
+  const result = await updateLibraryTag(actor.id, String(formData.get('tagId') ?? ''), {
+    name: formData.get('name'),
+    isActive: formData.get('isActive') === 'true',
+  });
+
+  revalidatePath('/admin/library');
+  revalidatePath('/library');
+  redirect(
+    result.ok
+      ? '/admin/library?ok=Tag%20updated'
+      : `/admin/library?error=${encodeURIComponent(result.message ?? result.code)}`,
+  );
+}
+
+export async function addLibraryResource(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canWrite(actor, 'library')) redirect('/admin/library?error=forbidden');
+
+  const { body, uploads } = await readResourceForm(formData);
+  const result = await createLibraryResource(actor.id, body, uploads);
+
+  revalidatePath('/admin/library');
+  revalidatePath('/library');
+  redirect(
+    result.ok
+      ? '/admin/library?ok=Resource%20draft%20created'
+      : `/admin/library?error=${encodeURIComponent(result.message ?? result.code)}`,
+  );
+}
+
+export async function editLibraryResource(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canWrite(actor, 'library')) redirect('/admin/library?error=forbidden');
+
+  const resourceId = String(formData.get('resourceId') ?? '');
+  const { body, uploads } = await readResourceForm(formData);
+  const result = await updateLibraryResource(actor.id, resourceId, body, uploads);
+
+  revalidatePath('/admin/library');
+  revalidatePath('/library');
+  redirect(
+    result.ok
+      ? '/admin/library?ok=Resource%20updated'
+      : `/admin/library?error=${encodeURIComponent(result.message ?? result.code)}`,
+  );
+}
+
+export async function setLibraryStatus(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canWrite(actor, 'library')) redirect('/admin/library?error=forbidden');
+
+  const action = String(formData.get('action') ?? '');
+  const result = await setLibraryResourceStatus(actor.id, String(formData.get('resourceId') ?? ''), {
+    action,
+    reason: formData.get('reason'),
+    confirmRights: formData.get('confirmRights') === 'true' || formData.get('confirmRights') === 'on',
+  });
+
+  revalidatePath('/admin/library');
+  revalidatePath('/library');
+  revalidatePath('/sitemap.xml');
+  const done =
+    action === 'publish'
+      ? 'Resource%20published'
+      : action === 'archive'
+        ? 'Resource%20archived'
+        : action === 'restore'
+          ? 'Resource%20restored%20to%20draft'
+          : 'Resource%20taken%20down';
+  redirect(
+    result.ok
+      ? `/admin/library?ok=${done}`
+      : `/admin/library?error=${encodeURIComponent(result.message ?? result.code)}`,
+  );
+}
+
+export async function setLibraryFeature(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canSwitchLibraryVisibility(actor)) redirect('/admin/library?error=forbidden');
+
+  const result = await setLibraryVisibility(actor.id, {
+    enabled: formData.get('enabled') === 'true',
+  });
+
+  revalidatePath('/admin/library');
+  revalidatePath('/library');
+  revalidatePath('/');
+  revalidatePath('/sitemap.xml');
+  redirect(
+    result.ok
+      ? `/admin/library?ok=${encodeURIComponent(result.value.enabled ? 'Library hub is now public' : 'Library hub is now hidden')}`
+      : `/admin/library?error=${encodeURIComponent(result.message ?? result.code)}`,
   );
 }
 

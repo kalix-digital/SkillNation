@@ -12,6 +12,7 @@ const SUBJECTS = [
   'Payment or refund',
   'Instructor application',
   'Technical problem',
+  'Report a resource',
   'Something else',
 ] as const;
 
@@ -62,7 +63,7 @@ const INPUT_CLASS =
   'mt-2 w-full rounded-xl border border-white/10 bg-surface-overlay/70 py-3 pl-11 pr-4 text-sm text-ink-primary placeholder:text-ink-muted focus:border-violet-accent/60 focus:outline-none';
 const LABEL_CLASS = 'text-sm font-semibold text-ink-primary';
 
-export function ContactForm() {
+export function ContactForm({ reportSlug = '' }: { reportSlug?: string }) {
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [reference, setReference] = useState('');
   const [message, setMessage] = useState('');
@@ -150,6 +151,13 @@ export function ContactForm() {
         </div>
       </div>
 
+      {reportSlug && (
+        <p className="mt-4 rounded-xl border border-violet-accent/30 bg-violet-accent/10 px-4 py-3 text-sm text-ink-secondary">
+          Reporting Library resource:{' '}
+          <span className="font-semibold text-ink-primary">{reportSlug}</span>
+        </p>
+      )}
+
       <div className="hidden" aria-hidden="true">
         <label htmlFor="website">Website</label>
         <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
@@ -207,7 +215,7 @@ export function ContactForm() {
               id="subject"
               name="subject"
               required
-              defaultValue=""
+              defaultValue={reportSlug ? 'Report a resource' : ''}
               className={`${INPUT_CLASS} appearance-none`}
               {...fieldA11y('subject', fields.subject)}
             >
@@ -247,6 +255,7 @@ export function ContactForm() {
               minLength={10}
               maxLength={2000}
               placeholder="Type your message here..."
+              defaultValue={reportSlug ? `I want to report this Library resource: ${reportSlug}\n\nReason: ` : ''}
               className={`${INPUT_CLASS} min-h-[9.5rem] resize-y`}
               {...fieldA11y('message', fields.message)}
             />

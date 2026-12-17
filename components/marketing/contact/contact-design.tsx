@@ -64,7 +64,7 @@ function ChannelIcon({ name }: { name: 'mail' | 'help' | 'message' }) {
   );
 }
 
-export function ContactDesign() {
+export function ContactDesign({ resourceSlug = '' }: { resourceSlug?: string }) {
   const mailbox = process.env.SUPPORT_EMAIL?.trim();
 
   const channels = [
@@ -243,7 +243,7 @@ export function ContactDesign() {
       {/* Form and side panel */}
       <div className="mx-auto grid max-w-page gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[1.6fr_1fr] lg:items-start">
         <section aria-labelledby="send-message">
-          <ContactForm />
+          <ContactForm reportSlug={resourceSlug} />
         </section>
 
         <aside aria-labelledby="quick-answers" className="space-y-5">

@@ -1,8 +1,9 @@
 import type { MetadataRoute } from 'next';
 import { getSiteUrl } from '@/lib/site-url';
-import { academiesEnabled, toolsEnabled } from '@/lib/settings';
+import { academiesEnabled, libraryEnabled, toolsEnabled } from '@/lib/settings';
 import { listAcademies, listCourses } from '@/modules/catalogue';
 import { listTools } from '@/modules/tools';
+import { listPublishedLibrarySitemap } from '@/modules/library';
 import { getPublicPage, type PageSlug } from '@/modules/cms';
 import { listPosts } from '@/lib/content/posts';
 
@@ -110,6 +111,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error('[sitemap] tool listing failed:', error instanceof Error ? error.message : 'unknown error');
   }
 
+  // P14-5 / SN-FS-LIB-001 F13/F17: the hub and published resources only while `feature_library` is on.
+  // Archived, draft and taken-down resources answer 404 and stay out of the sitemap.
+  const libraryRoutes: MetadataRoute.Sitemap = [];
+  try {
+    if (await libraryEnabled()) {
+      staticRoutes.push({
+        url: `${siteUrl}/library`,
+        lastModified: now,
+        changeFrequency: 'weekly',
+        priority: 0.7,
+      });
+      const resources = await listPublishedLibrarySitemap();
+      for (const resource of resources) {
+        libraryRoutes.push({
+          url: `${siteUrl}/library/${resource.slug}`,
+          lastModified: resource.publishedAt ? new Date(resource.publishedAt) : now,
+          changeFrequency: 'monthly',
+          priority: 0.6,
+        });
+      }
+    }
+  } catch (error) {
+    console.error('[sitemap] library listing failed:', error instanceof Error ? error.message : 'unknown error');
+  }
+
   const courseRoutes: MetadataRoute.Sitemap = [];
   let cursor: string | null = null;
 
@@ -131,5 +157,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error('[sitemap] course listing failed:', error instanceof Error ? error.message : 'unknown error');
   }
 
-  return [...staticRoutes, ...academyRoutes, ...toolRoutes, ...postRoutes, ...pageRoutes, ...courseRoutes];
+  return [
+    ...staticRoutes,
+    ...academyRoutes,
+    ...toolRoutes,
+    ...libraryRoutes,
+    ...postRoutes,
+    ...pageRoutes,
+    ...courseRoutes,
+  ];
 }

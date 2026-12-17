@@ -100,3 +100,9 @@ export const COURSE_SEARCH_RULE: RateLimitRule = { limit: 120, windowSeconds: 60
 
 /** SN-API-001 §5, SN-RFL-001 §4.3: referral clicks — 60 per hour per IP. */
 export const REFERRAL_CLICK_RULE: RateLimitRule = { limit: 60, windowSeconds: 60 * 60 };
+
+/** SN-API-001 §5.1, SN-FS-LIB-001 §8: Library listing/search — 60 per minute per IP. */
+export const LIBRARY_LIST_RULE: RateLimitRule = { limit: 60, windowSeconds: 60 };
+
+/** SN-FS-LIB-001 §8: Library download/access — 15 per minute per IP per resource. */
+export const LIBRARY_DOWNLOAD_RULE: RateLimitRule = { limit: 15, windowSeconds: 60 };
