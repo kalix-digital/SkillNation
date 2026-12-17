@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-QG-001 |
 | Title | Quality Gates |
-| Version | 1.24 |
-| Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows; the 500-concurrency target in §3.4 was approved on 23 November 2026 (SN-DEC-018). Measured 3 December 2026: §3.2's client-bundle inspection is `PASS`, the migration rehearsal is `CONDITIONAL`, and **the hosted project has no recorded backup at all** — that row is a blocker. **The R3 financial gate (§3.3) was signed on 8 December 2026 — see §3.9.** |
+| Version | 1.25 |
+| Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows; the 500-concurrency target in §3.4 was approved on 23 November 2026 (SN-DEC-018). Measured 3 December 2026: §3.2's client-bundle inspection is `PASS`, the migration rehearsal is `CONDITIONAL`, and **the hosted project has no recorded backup at all** — that row is a blocker. **The R3 financial gate (§3.3) was signed on 8 December 2026 — see §3.9. The R5 evidence assessment is in §3.10 and is not signed.** |
 | Owner | QA Lead / Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 3 December 2026 |
+| Date | 18 December 2026 |
 | Related | SN-TP-001, SN-TDD-001, SN-PLC-001, SN-DOD-001 |
 
 ---
@@ -630,6 +630,35 @@ the owner); both were fixed in the slice that found them rather than described. 
 repository cannot produce: a validly signed live delivery, the §4 low-value transaction, the reconciliation job
 *running* and trained finance — every one named beside the signature rather than conditioned into it. §3.6's missing backup is recorded beside them as a risk the signature names. **This assessment does not enable payments** — §5.1 has four prerequisites and this closes
 at most two.
+
+### 3.10 R5 release-candidate assessment (18 December 2026)
+
+Evidence: [SN-ACC-003](R5-ACCEPTANCE-EVIDENCE.md) and the P14 entries in EXECUTION-LOG. Status vocabulary matches
+§3.8. **Overall verdict: NOT SIGNED / NOT PASSED** — P14-7 evidence is complete and the public-surface fake content
+found on hosted was removed, but the gate rows below carry named open gaps and no R5 sign-off is recorded.
+
+| Gate | Item | Status | Evidence or gap |
+|---|---|---|---|
+| §3.1 Functional | All release-scope test cases executed | CONDITIONAL | 47 R5 cases are mapped in SN-TC-001 §11. Focused unit run 242/242 passed (17–18 Dec); `academies.sql`, `tools.sql`, `library.sql` and `blog_home.sql` passed local SQL runs; live HTTP checks cover public routes, APIs and admin guards. No browser walkthrough executed every L5/L8 case; no signed-in admin browser pass |
+| §3.1 Functional | 100% of baseline requirements verified | CONDITIONAL | SN-RTM-001 §4.9 maps SN-FR-200…254; SN-ACC-003 records the acceptance assessment. Library download/preview and admin UI mutations are verified in local suites only, not on hosted with a published resource or signed-in admin |
+| §3.1 Functional | No open S1/S2 defects | PASS | No open S1/S2 known. No formal defect register exists (same caveat as §3.8). Two hosted public-surface defects found by P14-7 (R2 walkthrough test course, fake instructor profile) were corrected with audited actions and re-checked live |
+| §3.1 Functional | Release acceptance criteria met and demonstrated | CONDITIONAL | SN-ACC-003 §4: criteria 1, 2 and 5 `PASS`; criteria 3 and 4 `CONDITIONAL` because the hosted Library has no published resource and no signed-in admin browser pass was run |
+| §3.1 Functional | No fake content on public surfaces | PASS | Hosted published data: 4 real flagship courses, 20 tools, 7 academies, 3 blog posts, 0 Library resources; no homepage placeholder copy. R2 test course archived (`0c86cd01-00b7-4a35-8794-ad03fa64c74b`) and fake `isiaq` profile revoked (audit `instructor.revoked`); both public URLs now 404. Non-public test rows remain in admin history only |
+| §3.2 Security | Access matrix and R5 RLS green | CONDITIONAL | Each R5 local SQL suite (academies, tools, library, blog_home) passed; anonymous live admin APIs answer 403 across academies, tools, blog and Library resources/categories/tags. Full local runner still stops at the pre-existing `settlement.sql` boundary assertion after the R5 suites |
+| §3.2 Security | Signed media/Library URL tests (expiry, foreign access, direct path) | CONDITIONAL | Lesson-resource rules and media upload pipeline tests pass (40 media tests + 63 blog/media P14-6 run). Library signed-URL/takedown actions are verified in the local `library.sql` suite; no published hosted resource exists to test a live signed download and direct bucket refusal |
+| §3.2 Security | Rate-limit verification complete | CONDITIONAL | Search input validation returns 422 live; search 429 `Retry-After` and Library download rate limits were not triggered against production. Unit logic exists in `course-search-limit` and module tests |
+| §3.2 Security | No secrets in client bundle | OPEN | Last client-bundle inspection was for the R1 build (3 Dec). No fresh scan of the R5 production bundle was run in P14-7 |
+| §3.2 Security | Security headers present and verified | PASS | Live `/` sends `content-security-policy`, `strict-transport-security`, `x-content-type-options`, `x-frame-options`, `referrer-policy` and `permissions-policy` (checked 17 Dec 2026) |
+| §3.3 Financial | R5 financial controls | N/A | R5 introduces no payment, payout or ledger path (`feature_payments=false`); R3's signed financial assessment is unchanged |
+| §3.4 Performance | Marketing page LCP ≤ 2.5 s and R5 performance | OPEN | Not measured for R5; no new load test or LCP measurement was taken in P14-7 |
+| §3.5 Accessibility | Automated scan, manual keyboard pass, 320 px layout for R5 pages | OPEN | No browser or axe scan was run in P14-7; previous P14 notes record no browser view for R5 screens |
+| §3.6 Data and operations | Migrations, backup, restore, rollback and monitoring | CONDITIONAL / FAIL | Hosted ledger is 73 = 73 files, latest `20261218100400`; migrations were applied directly and the from-empty local replay passes through the R5 suites before the pre-existing `settlement.sql` failure. Hosted backup row remains **FAIL** (no restore point recorded); no R5 rollback rehearsal and no new R5 monitoring evidence |
+| §3.7 Documentation | Release notes, affected documents, traceability, change requests | PASS | SN-REL-HIST-001 §4.2 records the R5 candidate; SN-LEG-001 v1.1, SN-LEG-002 v1.1, SN-LEG-005 v1.3, SN-RTM-001 v1.2, SN-DOC-REG-001 v1.7 and SN-ACC-003 v1.0 updated; SN-CR-011 is approved and no R5 change request is open |
+| §3.7 Documentation | Privacy and legal review closed | OPEN | Draft privacy/terms/compliance updates exist for R5; Legal Reviewer signature, placeholder completion and republication of hosted `/privacy` and `/terms` are pending. Live policy pages still show pre-R5 copy |
+
+**R5 sign-off:** all rows in §8 remain for R1/R3 unless recorded below. R5 Functional, Security, Performance,
+Accessibility, Operations, Documentation and Release approval are **unsigned**; the Product Owner's approval of the
+two hosted content corrections is not a gate signature.
 
 ---
 

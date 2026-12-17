@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 1.6 |
+| Version | 1.7 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -94,12 +94,13 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-SEC-003 | Access Control Model | 1.1 | Draft — Content Manager role and R5 permissions added 18 Dec 2026 | Technical Lead |
 | SN-TP-001 | Test Plan | 1.1 | Draft — R5 scope §4.5 added 18 Dec 2026 | QA Lead |
 | SN-TC-001 | Test Case Catalogue | 1.2 | Draft — SN-TEST-171 expected result follows SN-NFR-004; R5 cases SN-TEST-200…257 added 18 Dec 2026 | QA Lead |
-| SN-QG-001 | Quality Gates | 1.24 | Approved by the Product Owner, 20 Nov 2026 — §3.8 verdict still not passed; §3.4's 500-concurrency row `PASS` on the target approved 23 Nov 2026; §3.2's bundle inspection `PASS` 3 Dec 2026, the migration rehearsal `CONDITIONAL`, and the backup row `FAIL` because the hosted project records no backup | QA Lead |
+| SN-QG-001 | Quality Gates | 1.25 | Approved by the Product Owner, 20 Nov 2026 — §3.8 verdict still not passed; §3.4's 500-concurrency row `PASS` on the target approved 23 Nov 2026; §3.2's bundle inspection `PASS` 3 Dec 2026, the migration rehearsal `CONDITIONAL`, and the backup row `FAIL` because the hosted project records no backup; §3.10 R5 assessment added 18 Dec 2026, **not signed** | QA Lead |
 | SN-A11Y-001 | Accessibility, Responsive and Performance Evidence | 0.10 | Complete — human audit approved; §3.4 row wording synced to SN-QG-001 1.23, 23 Nov 2026 | Technical Lead |
 | SN-A11Y-002 | P8-6 Browser Pass Checklist | 1.4 | Complete — human audit approved | Technical Lead |
 | SN-WEB-001 | Website Audit — function, links, navigation and content | 1.0 | Complete — 16 defects fixed, 8 items open for the Product Owner; the signed-in shells were not audited (no credentials, no local database), 11 December 2026 | Technical Lead |
 | SN-ACC-001 | R1 Acceptance Walkthrough Run Sheet | 0.10 | Complete — every criterion `PASS` or recorded `N/A` (C1 in one session, C1.5/1.6/1.11, C2.1–2.5, C4 after its defect was fixed and re-observed, C6.1–6.6, axe scan, C7 `PASS` at payload p95 127.5 ms against 300 ms), 20 Nov 2026 | Technical Lead |
 | SN-ACC-002 | R2 Acceptance Walkthrough Run Sheet | 1.0 | Partial run — Flow A substantially complete plus A.10 (3 December 2026, decided as admin R because no moderator account exists — deviation D10); **Flow B complete** (B.1 run 3 December 2026 as a learner — deviation D11); Flow C complete except C.5 and C.7–C.8 (blocked, no moderator account); Flow D run 3 December 2026 (D.1 admin half, D.3–D.10 PASS; D.2 blocked); D.11 reinstatement applied to the hosted database and re-verified on the deployment 3 December 2026 (PASS; deviation D7 closed). B.6, B.9, B.11, B.12 and C.12 run 3 December 2026 once A1 was approved (deviations D8, D9). A2's address was already verified, so the earlier "unverified" blocker was wrong (deviation D12); the reapply instant counts from the submission, 67 s before the decision (D13, closed the same day: the migration is applied to the hosted database, ledger 36 → 37, and the deployment's refusal now reports the decision instant). Criteria: 1 PARTIAL, 2 PARTIAL (free half), 3 PASS, 4 PARTIAL, 5 PARTIAL, 6 PASS | Technical Lead |
+| SN-ACC-003 | R5 Acceptance and Release-Gate Evidence | 1.0 | Evidence complete — hosted seed-free check, live route checks, acceptance assessment and R5 privacy/legal review; release gate assessed in SN-QG-001 §3.10 and not signed, 18 Dec 2026 | Technical Lead |
 
 ### 2.7 DevOps
 
@@ -116,11 +117,11 @@ and location. This register is the reference for the consistency audit (Gate G-1
 
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
-| SN-LEG-001 | Terms of Service | 1.0 | Draft — Requires Legal Review | Legal Reviewer |
-| SN-LEG-002 | Privacy Policy | 1.0 | Draft — Requires Legal Review | Legal Reviewer |
+| SN-LEG-001 | Terms of Service | 1.1 | Draft — Requires Legal Review; R5 Free Tools, Library, blog and copyright notice-and-action wording added 18 Dec 2026 (not published) | Legal Reviewer |
+| SN-LEG-002 | Privacy Policy | 1.1 | Draft — Requires Legal Review; R5 device-only tools, Library counters, blog bookmarks and content audit added 18 Dec 2026 (not published) | Legal Reviewer |
 | SN-LEG-003 | Instructor Agreement | 1.2 | Draft — Requires Legal Review | Legal Reviewer |
 | SN-LEG-004 | Refund and Cancellation Policy | 1.1 | Draft — Requires Legal Review | Legal Reviewer |
-| SN-LEG-005 | Compliance Register | 1.2 | Draft — Requires Legal Review | Legal Reviewer |
+| SN-LEG-005 | Compliance Register | 1.3 | Draft — Requires Legal Review; R5 copyright status, data inventory and open actions updated 18 Dec 2026 | Legal Reviewer |
 
 ### 2.9 Implementation roadmap
 
@@ -130,7 +131,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-IMP-001 | Implementation Plan | 1.0 | Draft | Technical Lead |
 | SN-REL-001 | Release Plan | 1.1 | Draft — Releases 5–10 added 18 Dec 2026 | Product Owner |
 | SN-SIP-001 | Studio Vision Integration Plan | 1.1 | Approved 18 Dec 2026 (SN-CR-011) | Product Owner |
-| SN-RTM-001 | Requirements Traceability Matrix | 1.1 | Draft — R5 trace §4.9 added 18 Dec 2026 | Documentation Lead |
+| SN-RTM-001 | Requirements Traceability Matrix | 1.2 | Draft — R5 trace §4.9 added 18 Dec 2026; R5 verification note linked to SN-ACC-003 and SN-QG-001 §3.10 added 18 Dec 2026 | Documentation Lead |
 | SN-EST-001 | Effort and Resource Model | 1.0 | Draft | Technical Lead |
 | SN-DOD-001 | Definition of Ready and Done | 1.0 | Draft | Technical Lead |
 | SN-IAP-001 | P10-1 Instructor Application and Review Queue Plan | 0.1 | Draft — awaiting Product Owner approval | Technical Lead |
@@ -139,11 +140,11 @@ and location. This register is the reference for the consistency audit (Gate G-1
 
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
-| SN-DOC-REG-001 | Document Register | 1.6 | Draft | Documentation Lead |
+| SN-DOC-REG-001 | Document Register | 1.7 | Draft — R5 evidence and legal/QA documentation versions updated 18 Dec 2026 | Documentation Lead |
 | SN-DEC-REG-001 | Project Decision Register | 3.4 | Approved — 16 Nov 2026; SN-DEC-018 added 23 Nov 2026; SN-DEC-019 approved 2 Dec 2026; SN-DEC-020…039 approved 18 Dec 2026 (SN-CR-011) | Product Owner |
 | SN-DEC-019 | Waive R2's paid-course criterion to R3 | 0.2 | Approved by the Product Owner, 2 Dec 2026 — R2 criterion 2 is the free course; the paid course moves to R3; valid for R2 only | Product Owner |
 | SN-CR-REG-001 | Change Request Register | 1.4 | Draft — SN-CR-011 approved 18 Dec 2026 | Product Owner |
-| SN-REL-HIST-001 | Release History | 1.12 | Approved by the Product Owner, 20 Nov 2026 | Technical Lead |
+| SN-REL-HIST-001 | Release History | 1.15 | Approved by the Product Owner, 20 Nov 2026; R5.0 candidate entry §4.2 and R5 configuration changes added 18 Dec 2026 (candidate not approved) | Technical Lead |
 | SN-TD-REG-001 | Technical Debt Register | 1.1 | Draft | Technical Lead |
 | SN-GLS-001 | Glossary | 1.1 | Draft — R5 Studio Vision terms added 18 Dec 2026 | Documentation Lead |
 

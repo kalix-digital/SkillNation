@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-REL-HIST-001 |
 | Title | Release History |
-| Version | 1.14 |
-| Status | Approved by the Product Owner (20 November 2026) |
+| Version | 1.15 |
+| Status | Approved by the Product Owner (20 November 2026); R5 candidate entry added 18 December 2026 (not approved) |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 20 November 2026 |
+| Date | 18 December 2026 |
 | Related | SN-REL-001, SN-CICD-001, SN-TP-001, SN-DOC-REG-001 |
 
 ---
@@ -115,6 +115,21 @@ Planned entries, to be completed at delivery time:
 | Rollback | No rollback has occurred. The plan is documented in DEPLOYMENT-RUNBOOK §7 and BACKUP-AND-RECOVERY (forward-fix migration or restore, escalate to Technical Lead and Sponsor); it has not been rehearsed, and no previous build artefact retention has been confirmed |
 | Links | SN-QG-001 §3.8 (gate assessment), SN-ACC-001 (acceptance run sheet), SN-WHK-001 (webhook runbook), SN-A11Y-001 (accessibility evidence), SN-CR-005 (open), ADR-009/ADR-010/ADR-025 (accepted), SN-IMP-001 §3 (1.9) |
 
+### 4.2 — R5.0 Productivity (release candidate, not approved)
+
+| Field | Detail |
+|---|---|
+| Release | R5.0 — Productivity (release candidate, not approved) |
+| Date | 18 December 2026 (WAT) — candidate assembled; no release date approved |
+| Type | Feature |
+| Contents | Academy level above categories with admin management and public `/academies`; Free Tools framework and 20 signed-out device-only tools; Knowledge Library schema, admin console, public list/detail/search/tags/preview/download and takedown path; lesson downloadable resources with 5-minute signed URLs; admin blog with drafts, scheduling, versions, rollback and preserved slugs; real-data-only homepage hub and unified `/search`; sitemap, header/footer and SEO updates; R5 local SQL suites and unit tests |
+| Approver | **Not approved.** Product Owner approved the two hosted content corrections during P14-7 (archive the R2 walkthrough test course; revoke the fake `isiaq` instructor profile). That is not release-gate sign-off |
+| Verification | **Recorded in SN-ACC-003 (P14-7):** hosted ledger 73 migrations, latest `20261218100400`; flags `feature_academies`, `feature_tools` and `feature_library` true; 7/7 academies active; 5 categories mapped; 4 real published courses; 20/20 tools active; Library honest empty state; 3 published blog posts; focused R5 unit run 242/242 passed; local SQL suites for academies, tools, library and blog_home passed; live HTTP checks of public routes, APIs, admin guards, sitemap and security headers passed. **Still open:** no browser walkthrough or signed-in admin pass; no hosted Library resource to exercise live download; search 429 not triggered live; fresh R5 bundle inspection, accessibility scan, keyboard pass, 320 px pass and LCP measurement not done; legal review and hosted policy republication pending; hosted backup row `FAIL` |
+| Known issues | Imported blog posts have no category or tags until an admin assigns them (related posts empty); Library has no published resource yet; no real course-linked approved instructor exists, so homepage Featured Instructors is hidden; non-public walkthrough courses and test accounts remain in admin/account tables; R2 walkthrough test course archived and fake profile revoked in P14-7 with audit rows; pre-existing `settlement.sql` local suite failure and `library/domain/rules.ts` declarative-domain test failure remain |
+| Feature flags | `feature_academies=true`, `feature_tools=true`, `feature_library=true`; `feature_payments=false`, `feature_ads=false`, `feature_certificates=false`, `feature_referrals=true` (pre-existing) |
+| Rollback | No release rollback has occurred. Forward-fix migration and restore plan remain in DEPLOYMENT-RUNBOOK §7 and BACKUP-AND-RECOVERY; no R5 rollback was rehearsed. Turning `feature_academies`, `feature_tools` or `feature_library` off hides the public hubs (404) while admin screens stay reachable; blog/lesson-resource schema changes have no down migration |
+| Links | SN-ACC-003 (R5 evidence), SN-QG-001 §3.10 (gate assessment, not signed), SN-LEG-001 v1.1, SN-LEG-002 v1.1, SN-LEG-005 v1.3, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-CR-011 |
+
 ---
 
 ## 5. CONFIGURATION CHANGES
@@ -127,6 +142,8 @@ Planned entries, to be completed at delivery time:
 | 2026-11-18 | `EMAIL_WEBHOOK_SECRET` set in the production environment | Enable Svix signature verification on the bounce/complaint intake | Repository owner | Endpoint answers `401` rather than `503` (2026-11-18), so a secret is loaded. The provider-side webhook registration and a genuine signed delivery are **not** yet verified. Owner runs on 2026-11-18/19 exercised the endpoint end to end except that round trip: `401` for bad credentials, `400` for an authenticated malformed body, `200 recorded: true` on the bearer path, and suppression after two hard bounces |
 | 2026-11-18 | `SUPPORT_EMAIL` set and contact submissions routed to the support inbox | Close P2-5 | Repository owner | A `/contact` submission answered `SUP-A2E3E729` and reached the inbox with the reference in the subject (owner screenshots) |
 | 2026-11-18 | Email worker schedule (`*/5 * * * *`, GitHub Actions) running against the production endpoint with `JOBS_SECRET` | Deliver queued notifications | Repository owner | Endpoint returns HTTP 200 with the deployed secret; the run log and per-run counters were not observed here |
+| 2026-12-18 | Hosted migrations `20261218100000`…`20261218100400` applied (ledger 68 → 73); `feature_academies`, `feature_tools` and `feature_library` opened; all 20 tools activated | R5 Productivity delivery (P14-2…P14-6) | Agent, at the Product Owner's instruction, through server connection/Management API | Ledger and hosted read-backs recorded in EXECUTION-LOG; live route checks in SN-ACC-003 |
+| 2026-12-18 | Archived `r2-walkthrough-test-course-project-management-basics` and revoked instructor profile `isiaq` on hosted | P14-7 seed-free gate: remove public test/fake content | Agent, at the Product Owner's instruction, as Administrator `b2ccf9c7-52f7-416b-b972-0fa2a6c55953` | Course and profile lifecycle/audit rows read back; both public URLs now 404 (SN-ACC-003 §2) |
 
 Configuration changes that must be logged here: domain/DNS changes, provider plan changes, feature-flag changes,
 secret rotations, policy settings changes affecting money, and webhook URL changes.

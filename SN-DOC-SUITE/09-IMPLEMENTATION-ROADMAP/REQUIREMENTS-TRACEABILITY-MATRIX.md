@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-RTM-001 |
 | Title | Requirements Traceability Matrix |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -237,6 +237,8 @@ baseline requirements.
 | SN-FR-252 | BN-01 | SN-MOD-001 | R5 | CONTENT-AND-HOME | SN-TEST-254 |
 | SN-FR-253 | BR-OBJ-01 | SN-MOD-001 | R5 | CONTENT-AND-HOME | SN-TEST-257 |
 | SN-FR-254 | BN-20 | SN-MOD-001 | R5 | CONTENT-AND-HOME | SN-TEST-251 |
+
+**R5 verification evidence:** SN-ACC-003 records the hosted seed-free check, live route checks and acceptance-criteria assessment for R5. SN-QG-001 §3.10 records the R5 release-gate rows; the gate is not signed. Tests SN-TEST-200…257 remain mapped above; the evidence file names which cases have automated, local-database and live HTTP evidence and which browser or hosted gaps remain.
 
 ---
 

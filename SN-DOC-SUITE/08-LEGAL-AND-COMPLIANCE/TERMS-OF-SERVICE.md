@@ -4,16 +4,20 @@
 |---|---|
 | Document ID | SN-LEG-001 |
 | Title | Terms of Service |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Requires Legal Review |
 | Owner | Legal Reviewer |
 | Classification | Public (once approved) |
-| Date | 15 November 2026 |
+| Date | 18 December 2026 |
 | Related | SN-LEG-002, SN-LEG-003, SN-LEG-004, SN-LEG-005 |
 
 > **Status note:** This is an operational draft prepared for product and legal review. It is **not legal advice**
 > and must be reviewed by a qualified Nigerian legal practitioner before publication. Placeholders in `{braces}`
 > must be completed before publication.
+>
+> **Revision 1.1 (18 December 2026, P14-7):** added Release 5 clauses for Free Tools, Knowledge Library, blog and
+> copyright notice-and-action. This is a draft update prepared for Legal Reviewer sign-off and has not been published
+> to the hosted `/terms` page.
 
 ---
 
@@ -40,6 +44,9 @@ these terms. If you do not agree, do not use the platform.
 | Content | Course materials, text, video, images, files and user submissions |
 | Platform Content | Courses and materials owned or commissioned by Kalix |
 | Instructor Content | Courses and materials owned by an Instructor |
+| Free Tools | Browser-based calculators, formatters, generators and assessments offered without an account |
+| Knowledge Library | Free educational and practical resources published under the licence and rights basis shown on each resource |
+| Blog | Articles published by SkillNation on `/blog` |
 | Subscription | Not offered at launch; terms will be added if introduced |
 
 ---
@@ -82,6 +89,33 @@ You may not:
 
 ---
 
+## 5A. FREE TOOLS, KNOWLEDGE LIBRARY, BLOG AND COPYRIGHT
+
+1. **Free Tools.** Free Tools are provided for general education and planning only. Financial, academic, building and
+   other results are estimates, not professional advice, and must be checked before you rely on them. You are
+   responsible for the inputs you use and for any document or output you create. Tools run on your device; we do not
+   receive or store your inputs, results or generated files, and outputs may be lost if you leave the page without
+   downloading them.
+2. **Knowledge Library.** Knowledge Library resources are free and are made available only under the author, source,
+   licence and rights basis shown on the resource page. Your use must comply with that licence. You may not resell,
+   misrepresent ownership of, or remove rights notices from a resource. Use the **Report a resource** link or contact
+   us if you believe a resource infringes rights or is harmful.
+3. **External Library links.** Some resources link to third-party sites. We do not control those sites and are not
+   responsible for their content, availability or privacy practices.
+4. **Blog and public content.** Blog posts are provided for general information. They do not create a professional
+   relationship or guarantee any outcome. We may correct, archive or remove public content at any time.
+5. **Copyright notice-and-action.** If you believe content on SkillNation infringes your copyright, send a notice to
+   `{legal email}` with your name and contact details, identification and location of the material, the work and
+   rights you rely on, a good-faith statement, and a statement that the information is accurate. We may archive or
+   remove the material while we review it, notify the uploader where appropriate, and record the action. Repeat
+   infringement may lead to account suspension or termination. A qualified legal reviewer must confirm the final
+   procedure and designated contact before publication.
+6. **Free outputs.** Outputs you create with a Free Tool, such as an invoice or CV, belong to you, subject to these
+   terms and any third-party rights in the underlying content. You must not use a Free Tool to create unlawful,
+   deceptive or infringing material.
+
+---
+
 ## 6. PAYMENTS
 
 1. Prices are displayed in Nigerian Naira (₦) and include applicable taxes unless stated otherwise.
@@ -117,6 +151,10 @@ Refunds are governed by the [Refund and Cancellation Policy](REFUND-POLICY.md), 
    Instructor Agreement.
 3. Certificates are issued for the named learner only and confer no professional accreditation unless expressly
    stated.
+4. Knowledge Library resources remain the property of their author or licensor and are licensed, not sold, under the
+   licence shown on each resource page.
+5. The Free Tools software, blog articles and platform design remain Kalix or licensor property; outputs you create
+   with a Free Tool remain yours subject to section 5A.
 
 ---
 
@@ -166,6 +204,10 @@ checkout).
    specific outcome.
 2. To the extent permitted by law, the platform is provided "as is" without implied warranties beyond those that
    cannot be excluded under Nigerian law.
+3. Free Tools calculations and generated documents are planning estimates and general information, not financial,
+   legal, tax, academic, engineering or other professional advice. Verify results before use.
+4. Knowledge Library resources and external links are provided under the terms and licences shown on each resource;
+   we do not warrant third-party material or external sites.
 
 ---
 
@@ -219,6 +261,9 @@ Before publication, legal review must confirm:
 5. Tax statements are accurate.
 6. Jurisdiction and dispute clauses are enforceable.
 7. Nothing in these terms conflicts with the Instructor Agreement.
+8. Free Tools disclaimers, device-only processing statement and output ownership are accurate and match the product.
+9. Knowledge Library licence wording and copyright notice-and-action procedure are enforceable and name the correct
+   contact and designated agent before publication.
 
 ---
 

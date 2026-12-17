@@ -4,17 +4,21 @@
 |---|---|
 | Document ID | SN-LEG-002 |
 | Title | Privacy Policy |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Requires Legal Review |
 | Owner | Legal Reviewer |
 | Classification | Public (once approved) |
-| Date | 15 November 2026 |
+| Date | 18 December 2026 |
 | Related | SN-LEG-001, SN-LEG-005, SN-SEC-001, SN-DBD-001 |
 
 > **Status note:** Operational draft prepared for legal review. Not legal advice. Nigeria's Nigeria Data Protection
 > Act (NDPA) 2023 and subsidiary regulations should be confirmed as the governing framework by counsel, along with
 > any registration obligations with the Nigeria Data Protection Commission. Placeholders in `{braces}` must be
 > completed before publication.
+>
+> **Revision 1.1 (18 December 2026, P14-7):** added Release 5 processing notes for Free Tools (device-only inputs),
+> Knowledge Library aggregate download counters, blog bookmarks and content-management audit. This is a draft update
+> prepared for Legal Reviewer sign-off and has not been published to the hosted `/privacy` page.
 
 ---
 
@@ -48,6 +52,15 @@ applies to learners, instructors, applicants and visitors.
 
 We do not collect card numbers; payment details are handled by the payment provider.
 
+**Release 5 additions (Free Tools, Knowledge Library, blog and search):**
+
+| Category | Examples | Source | Required |
+|---|---|---|---|
+| Free Tools inputs and outputs | Calculations, text, files and generated documents entered into a tool | You, on your device only | Not collected: never sent to the server, logs or analytics |
+| Library download counter | Aggregate count per resource; no account, email or IP address is stored with the download | Automatic on a download action | Not personal data |
+| Blog bookmark | Account identifier and post identifier | Your action | No (optional feature) |
+| Content management records | Staff actions, rights attestations and change history | Staff activity | Yes for content governance |
+
 ---
 
 ## 4. LAWFUL BASES
@@ -63,6 +76,9 @@ We do not collect card numbers; payment details are handled by the payment provi
 | Marketing emails | Consent (opt-in), withdrawable at any time |
 | Analytics and product improvement | Legitimate interests, minimised and aggregated; consent where required |
 | Advertising personalisation | Consent (not used for personalised ads by default) |
+| Free Tools operation | No personal data is collected or sent; processing happens on your device |
+| Library aggregate counters and search rate limiting | Legitimate interests (aggregate, non-identifying counters; security and abuse control) |
+| Blog bookmarks and content-management audit | Contract (bookmarks); legitimate interests and legal obligation (audit records) |
 
 ---
 
@@ -78,6 +94,8 @@ We do not collect card numbers; payment details are handled by the payment provi
 8. Protect the platform, investigate abuse and maintain audit records.
 9. Produce aggregate reporting for business decisions.
 10. Comply with legal, tax and regulatory obligations.
+11. Provide Free Tools, Knowledge Library resources, blog posts and search; count Library downloads in aggregate without identifying you.
+12. Record rights attestations, publish or archive content, and audit staff content actions.
 
 ---
 
@@ -114,6 +132,8 @@ commitments consistent with NDPA requirements. A list of providers and processin
 | Learning records | 3 years after last activity, or until deletion request |
 | Financial records (orders, ledger, payouts) | 7 years (legal and tax) |
 | Audit records | 7 years |
+| Library download counters | Kept with the resource as an aggregate count; no per-user download history |
+| Blog bookmarks | While the account is active, or until you remove the bookmark or delete the account |
 | Referral click data | 12 months (hashed identifiers) |
 | Support correspondence | 2 years |
 | Marketing consent records | While consent is active plus 2 years |
@@ -167,6 +187,10 @@ child's data was collected without appropriate consent, we will delete it.
 
 A cookie banner will present non-essential categories with equal accept/reject options where consent is required.
 
+Free Tools run in the browser and do not send inputs or results to the server, logs or analytics; they do not use
+cookies or analytics payloads for those inputs. Library download actions increment an aggregate counter without
+storing your account, email or IP address with the download.
+
 ---
 
 ## 13. AUTOMATED DECISIONS
@@ -192,6 +216,10 @@ effective date recorded.
 5. Confirm retention periods against tax and financial obligations.
 6. Confirm cookie consent implementation matches the policy.
 7. Confirm breach notification procedure and timelines.
+8. Confirm the Free Tools device-only processing statement matches the code and network behaviour.
+9. Confirm Library download counters and server rate-limit handling store no personal download history.
+10. Confirm copyright notice-and-action wording and contact route align with SN-LEG-001 and SN-LEG-005.
+11. Confirm whether any analytics or advertising is enabled; R5 adds none.
 
 ---
 

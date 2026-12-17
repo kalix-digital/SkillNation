@@ -4,15 +4,19 @@
 |---|---|
 | Document ID | SN-LEG-005 |
 | Title | Compliance Register |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Draft — Requires Legal Review |
 | Owner | Legal Reviewer |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
+| Date | 18 December 2026 |
 | Related | SN-LEG-001, SN-LEG-002, SN-LEG-003, SN-LEG-004, SN-SEC-001 |
 
 > **Status note:** Obligations listed are the operating assumptions of the project team pending confirmation by
 > qualified Nigerian counsel. This document does not constitute legal advice.
+>
+> **Revision 1.3 (18 December 2026, P14-7):** recorded the Release 5 privacy/legal review: copyright status for the
+> Knowledge Library and blog, Free Tools device-only processing, Library aggregate counters, blog bookmarks and
+> content-management audit. Legal Reviewer sign-off remains pending.
 
 ---
 
@@ -36,7 +40,7 @@ owner and the review cadence.
 | CMP-07 | Instructor tax | Clarify withholding or reporting obligations for contractor payments | Accounting opinion | Finance | Not started |
 | CMP-08 | Advertising standards | Advertising clearly distinguishable; no prohibited categories; consent for personalised ads | Ad policy; placement configuration | Legal + Product Owner | Pending (ads in R4) |
 | CMP-09 | Accessibility | Reasonable accessibility standards for public services where applicable | Accessibility test evidence | Product Owner | In progress (design system) |
-| CMP-10 | Copyright | Respond to infringement notices; take down infringing content | Notice-and-action procedure | Legal | Not started |
+| CMP-10 | Copyright | Respond to infringement notices; take down infringing content | Notice-and-action procedure; designated contact | Legal | In progress (R5) — draft notice-and-action wording in SN-LEG-001 §5A; Library report link live; final procedure and contact need Legal sign-off |
 | CMP-11 | Record retention | Retain financial and audit records for the required period | Retention configuration | Finance | Documented |
 | CMP-12 | Electronic transactions | Electronic acceptance of terms and instructor agreements is valid and recorded | Acceptance records | Legal + Technical Lead | Designed |
 
@@ -69,6 +73,9 @@ owner and the review cadence.
 | Error monitoring | Diagnostics (no secrets) | Monitoring provider | Confirm | Legitimate interest |
 | Usage analytics | Aggregates | Analytics provider | Confirm | Legitimate interest / consent |
 | Advertising | Ad request context only | Ad provider (R4) | Confirm | Consent where required |
+| Free Tools | Inputs, results and generated files | None — processed on the visitor's device only | Not transmitted | No collection (no personal data) |
+| Library download counter | Aggregate resource count; no account, email or IP stored | Supabase | Confirm region | Legitimate interests |
+| Blog bookmarks and content-management audit | Account/post identifier; staff actions, rights attestation and audit records | Supabase | Confirm region | Contract; legitimate interests / legal obligation |
 
 Action: legal review must confirm each provider's data processing terms and processing location, and record them in
 this table.
@@ -122,7 +129,9 @@ Before any policy is published:
 | 1 | Confirm NDPA registration requirement | Legal | Before launch |
 | 2 | Confirm tax treatment of commissions and VAT | Finance | Before R3 |
 | 3 | Complete provider data-processing inventory | Technical Lead | Before launch |
-| 4 | Finalise copyright notice-and-action procedure | Legal | Before R4 |
+| 4 | Finalise copyright notice-and-action procedure | Legal | Before R5 public launch — draft wording in SN-LEG-001 §5A; contact/agent pending |
+| 7 | Review and sign R5 Privacy Policy and Terms updates; complete placeholders | Legal | Before R5 publication |
+| 8 | Confirm copyright designated contact and notice handling route | Legal | Before R5 publication |
 | 5 | Confirm consumer-protection wording in refund policy | Legal | Before launch |
 | 6 | Confirm instructor contractor status and wording | Legal | Before R2 |
 
