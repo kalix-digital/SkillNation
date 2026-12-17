@@ -4,6 +4,7 @@ export {
   listPublicResources,
   listPublishedLibrarySitemap,
   listRelatedCache,
+  listRelatedResourcesForBlog,
   parsePublicListInput,
   recordResourceAccess,
   signLibraryCover,

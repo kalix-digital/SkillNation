@@ -5,7 +5,7 @@ import {
   AUDIO_LIMIT_BYTES,
   AUDIO_LIMIT_MB,
   AUDIO_TYPES,
-  BLOCKED_RESOURCE_TYPES,
+  RESOURCE_ALLOWED_TYPES,
   DOWNLOAD_TTL_SECONDS,
   IMAGE_LIMIT_BYTES,
   IMAGE_TYPES,
@@ -88,7 +88,7 @@ export async function createUploadIntent(
       return failed(`Audio files are limited to ${AUDIO_LIMIT_MB} MB.`, 'validation_failed');
     }
   } else {
-    if (BLOCKED_RESOURCE_TYPES.includes(contentType)) {
+    if (!RESOURCE_ALLOWED_TYPES.includes(contentType)) {
       return failed('That file type cannot be shared as a resource.', 'validation_failed');
     }
     if (sizeBytes > RESOURCE_LIMIT_BYTES) {

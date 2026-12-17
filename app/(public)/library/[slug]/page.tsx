@@ -8,6 +8,7 @@ import { getSiteUrl } from '@/lib/site-url';
 import { libraryEnabled } from '@/lib/settings';
 import { listCategories, listCourses, type CourseSummary } from '@/modules/catalogue';
 import { listTools, type Tool } from '@/modules/tools';
+import { formatBlogDate, listRelatedBlogCardsByTaxonomy, type BlogCard } from '@/modules/blog';
 import {
   formatFileSize,
   getPublicResource,
@@ -67,6 +68,16 @@ export default async function LibraryResourcePage({
 
   let relatedCourses: CourseSummary[] = [];
   let relatedTools: Tool[] = [];
+  let relatedPosts: BlogCard[] = [];
+  try {
+    relatedPosts = await listRelatedBlogCardsByTaxonomy(
+      resource.category.slug,
+      resource.tags.map((tag) => tag.slug),
+      3,
+    );
+  } catch (error) {
+    console.error('[library] related articles read failed:', error instanceof Error ? error.message : 'unknown error');
+  }
   if (resource.academy) {
     const academySlug = resource.academy.slug;
     try {
@@ -219,6 +230,30 @@ export default async function LibraryResourcePage({
               )}
             </dl>
           </section>
+
+          {relatedPosts.length > 0 && (
+            <section aria-labelledby="library-related-articles" className="mt-10">
+              <h2 id="library-related-articles" className="text-lg font-bold tracking-tight">
+                Related articles
+              </h2>
+              <ul className="mt-4 grid gap-4 sm:grid-cols-3">
+                {relatedPosts.map((post) => (
+                  <li key={post.id} className="overflow-hidden rounded-xl border border-white/10 bg-surface-raised">
+                    <Link href={`/blog/${post.slug}`} className="block p-4">
+                      {post.coverUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={post.coverUrl} alt={post.coverImageAlt ?? post.title} className="mb-3 h-28 w-full rounded-lg object-cover" />
+                      )}
+                      <span className="block text-sm font-semibold hover:text-ember-from">{post.title}</span>
+                      {post.publishedAt && (
+                        <span className="mt-1 block text-xs text-ink-muted"><time dateTime={post.publishedAt}>{formatBlogDate(post.publishedAt)}</time></span>
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {relatedCourses.length > 0 && (
             <section aria-labelledby="library-related-courses" className="mt-10">

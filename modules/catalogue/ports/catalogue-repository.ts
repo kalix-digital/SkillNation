@@ -18,9 +18,23 @@ export type ListCoursesResult = {
   nextCursor: string | null;
 };
 
+export type SearchCoursesQuery = {
+  search: string;
+  price: PriceFilter;
+  page: number;
+  pageSize: number;
+};
+
+export type SearchCoursesResult = {
+  items: CourseSummary[];
+  total: number;
+};
+
 /** Persistence port (SN-SDD-001 s4). Adapters supply the SQL; use cases stay storage-agnostic. */
 export interface CatalogueRepository {
   listCourses(query: ListCoursesQuery): Promise<ListCoursesResult>;
+  /** Offset page plus true matching count for unified search (P14-6, SN-FS-CH-F26). */
+  searchCourses(query: SearchCoursesQuery): Promise<SearchCoursesResult>;
   findCourseBySlug(slug: string): Promise<CourseDetail | null>;
   referralRequirement(courseId: string, accountId: string | null): Promise<ReferralRequirement | null>;
   listCategories(): Promise<Category[]>;

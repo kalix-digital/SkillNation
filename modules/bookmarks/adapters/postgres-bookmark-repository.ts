@@ -1,5 +1,5 @@
 import type { PoolClient } from 'pg';
-import { getPost } from '@/lib/content/posts';
+import { signBlogCover } from '@/modules/blog/application/public-blog';
 import { readAs } from '@/lib/db';
 import type {
   ArticleBookmark,
@@ -58,6 +58,9 @@ export const postgresBookmarkRepository: BookmarkRepository = {
         const instructorSlugs = rows.rows
           .filter((row) => row.kind === 'instructor')
           .map((row) => row.target_id);
+        const articleSlugs = rows.rows
+          .filter((row) => row.kind === 'article')
+          .map((row) => row.target_id);
 
         const courses = new Map<string, CourseRow>();
         if (courseIds.length > 0) {
@@ -100,6 +103,28 @@ export const postgresBookmarkRepository: BookmarkRepository = {
           for (const row of result.rows) instructors.set(row.slug, row);
         }
 
+        const articles = new Map<
+          string,
+          { slug: string; title: string; excerpt: string; cover_image_path: string | null; published_at: Date | null }
+        >();
+        if (articleSlugs.length > 0) {
+          const result = await client.query<{
+            slug: string;
+            title: string;
+            excerpt: string;
+            cover_image_path: string | null;
+            published_at: Date | null;
+          }>(
+            `select slug, title, excerpt, cover_image_path, published_at
+             from content.blog_posts
+             where slug = any($1::text[])
+               and status = 'published' and deleted_at is null
+               and published_at is not null and published_at <= now()`,
+            [articleSlugs],
+          );
+          for (const row of result.rows) articles.set(row.slug, row);
+        }
+
         const items: BookmarkItem[] = [];
         for (const row of rows.rows) {
           const createdAt = row.created_at.toISOString();
@@ -136,7 +161,7 @@ export const postgresBookmarkRepository: BookmarkRepository = {
               headline: instructor.headline,
             } satisfies InstructorBookmark);
           } else {
-            const post = getPost(row.target_id);
+            const post = articles.get(row.target_id);
             if (!post) continue;
             items.push({
               id: row.id,
@@ -145,8 +170,8 @@ export const postgresBookmarkRepository: BookmarkRepository = {
               createdAt,
               title: post.title,
               excerpt: post.excerpt,
-              image: post.image,
-              date: post.date,
+              image: (await signBlogCover(post.cover_image_path)) ?? '',
+              date: (post.published_at ?? row.created_at).toISOString(),
             } satisfies ArticleBookmark);
           }
         }
@@ -214,6 +239,18 @@ export const postgresBookmarkRepository: BookmarkRepository = {
           );
           if ((instructor.rowCount ?? 0) === 0) {
             return { ok: false as const, code: 'not_found' as const, message: 'That instructor is not open for bookmarking.' };
+          }
+        }
+
+        if (kind === 'article') {
+          const post = await client.query(
+            `select 1 from content.blog_posts
+             where slug = $1 and status = 'published' and deleted_at is null
+               and published_at is not null and published_at <= now()`,
+            [targetId],
+          );
+          if ((post.rowCount ?? 0) === 0) {
+            return { ok: false as const, code: 'not_found' as const, message: 'That article is not open for bookmarking.' };
           }
         }
 

@@ -7,7 +7,7 @@ import { SortSelect } from '@/components/learner/sort-select';
 import { StarRating } from '@/components/reviews/star-rating';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { courseImage } from '@/lib/catalogue/course-image';
-import { formatPostDate } from '@/lib/content/posts';
+import { formatBlogDate } from '@/modules/blog';
 import {
   listMyBookmarks,
   type ArticleBookmark,
@@ -223,11 +223,16 @@ function ArticleCard({ item, nextPath }: { item: ArticleBookmark; nextPath: stri
   return (
     <article className="relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-surface-raised/80">
       <BookmarkToggle kind="article" targetId={item.targetId} initialActive nextPath={nextPath} variant="ribbon" />
-      <div className="relative aspect-video w-full bg-category-practical/25">
-        <Image src={item.image} alt="" fill sizes="(min-width: 1280px) 22rem, 92vw" className="object-cover" />
+      <div className="relative aspect-video w-full overflow-hidden bg-category-practical/25">
+        {item.image.startsWith('http') ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={item.image} alt="" className="h-full w-full object-cover" />
+        ) : item.image ? (
+          <Image src={item.image} alt="" fill sizes="(min-width: 1280px) 22rem, 92vw" className="object-cover" />
+        ) : null}
       </div>
       <div className="flex flex-1 flex-col p-4">
-        <p className="text-[11px] text-ink-muted">{formatPostDate(item.date)}</p>
+        <p className="text-[11px] text-ink-muted">{formatBlogDate(item.date)}</p>
         <h3 className="mt-1 text-sm font-bold leading-snug text-ink-primary">
           <Link href={`/blog/${item.targetId}`} className="hover:underline">
             {item.title}

@@ -69,6 +69,9 @@ files.append("supabase/tests/tools.sql")
 # The Library suite uses its own staff accounts (111–114), deletes its own Library rows and leaves
 # feature_library false, so it moves no figure the financial suites read.
 files.append("supabase/tests/library.sql")
+# The blog suite uses its own staff accounts (121–125), deletes its own posts and taxonomy and
+# leaves the three imported published posts, so it moves no figure the financial suites read.
+files.append("supabase/tests/blog_home.sql")
 # The settlement suite promotes earnings the balances suite leaves pending or available, so it
 # runs after it; it adds its own orders, earnings and entries and moves no earlier figure.
 files.append("supabase/tests/settlement.sql")

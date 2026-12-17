@@ -31,12 +31,12 @@ export function HomeInstructors({ instructors }: { instructors: HomeInstructor[]
         <div>
           <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ember-from">
             <span aria-hidden="true" className="inline-block h-0.5 w-6 rounded bg-ember-from" />
-            Our Top Instructors
+            Featured Instructors
           </p>
           <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Learn from the Best</h2>
         </div>
         <Link
-          href="/teach"
+          href="/instructors"
           className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2 text-sm font-medium text-ink-primary transition-colors hover:border-white/40"
         >
           View All Instructors

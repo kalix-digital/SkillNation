@@ -5,7 +5,7 @@ import { listAcademies, listCourses } from '@/modules/catalogue';
 import { listTools } from '@/modules/tools';
 import { listPublishedLibrarySitemap } from '@/modules/library';
 import { getPublicPage, type PageSlug } from '@/modules/cms';
-import { listPosts } from '@/lib/content/posts';
+import { listPublishedBlogSitemap } from '@/modules/blog';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,16 +32,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/categories`, lastModified: now, changeFrequency: 'weekly', priority: 0.7 },
     { url: `${siteUrl}/instructors`, lastModified: now, changeFrequency: 'weekly', priority: 0.7 },
     { url: `${siteUrl}/blog`, lastModified: now, changeFrequency: 'weekly', priority: 0.6 },
+    { url: `${siteUrl}/search`, lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${siteUrl}/faq`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
   ];
 
-  // Blog posts are fixed content, so this list is complete without a database read.
-  const postRoutes: MetadataRoute.Sitemap = listPosts().map((post) => ({
-    url: `${siteUrl}/blog/${post.slug}`,
-    lastModified: new Date(post.date),
-    changeFrequency: 'yearly',
-    priority: 0.5,
-  }));
+  // P14-6 / SN-FS-CH-F13: published blog posts only; drafts, archived and future posts stay out.
+  const postRoutes: MetadataRoute.Sitemap = [];
+  try {
+    const posts = await listPublishedBlogSitemap();
+    for (const post of posts) {
+      postRoutes.push({
+        url: `${siteUrl}/blog/${post.slug}`,
+        lastModified: post.publishedAt ? new Date(post.publishedAt) : now,
+        changeFrequency: 'monthly',
+        priority: 0.5,
+      });
+    }
+  } catch (error) {
+    console.error('[sitemap] blog listing failed:', error instanceof Error ? error.message : 'unknown error');
+  }
 
   // A page that is a draft, scheduled for later or absent answers `null` and is left out, because
   // the same read is a 404 for a visitor (S2, S3). One failed read does not drop the others.

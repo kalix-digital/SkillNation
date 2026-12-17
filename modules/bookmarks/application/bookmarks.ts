@@ -1,4 +1,4 @@
-import { getPost } from '@/lib/content/posts';
+import { publicBlogSlugExists } from '@/modules/blog';
 import { postgresBookmarkRepository } from '../adapters/postgres-bookmark-repository';
 import type { BookmarkItem, BookmarkKind, ToggleBookmarkResult } from '../domain/bookmark';
 
@@ -33,7 +33,7 @@ export async function toggleMyBookmark(
   if (kind === 'course' && !UUID.test(targetId)) {
     return { ok: false, code: 'not_found', message: 'That course does not exist.' };
   }
-  if (kind === 'article' && !getPost(targetId)) {
+  if (kind === 'article' && !(await publicBlogSlugExists(targetId))) {
     return { ok: false, code: 'not_found', message: 'That article does not exist.' };
   }
   return postgresBookmarkRepository.toggle(accountId, kind, targetId);

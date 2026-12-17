@@ -62,6 +62,12 @@ export type SitemapResource = { slug: string; publishedAt: string | null };
 export interface LibraryRepository {
   listPublicResources(query: ListPublicQuery): Promise<ListPublicResult>;
   findPublicResourceBySlug(slug: string): Promise<ResourceDetail | null>;
+  /** Published resources sharing a category or tag with a blog post (P14-6, F09/F14). */
+  findRelatedPublicResources(input: {
+    categorySlug: string | null;
+    tagSlugs: string[];
+    limit: number;
+  }): Promise<ResourceSummary[]>;
   listPublicFacets(): Promise<LibraryFacets>;
   recordAccess(slug: string): Promise<AccessTarget | null>;
   listPublishedForSitemap(): Promise<SitemapResource[]>;

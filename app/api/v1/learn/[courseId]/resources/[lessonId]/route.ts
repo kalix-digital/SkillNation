@@ -2,15 +2,15 @@ import { getActor } from '@/lib/auth/actor';
 import { fail, ok, serverError } from '@/lib/http/response';
 import { enforceRateLimit, RESOURCE_RULE } from '@/lib/rate-limit';
 import { getLessonResource, isUuid } from '@/modules/learning';
-import { DOWNLOAD_TTL_SECONDS, signedDownload } from '@/modules/media';
+import { RESOURCE_TTL_SECONDS, signedDownload } from '@/modules/media';
 
 export const dynamic = 'force-dynamic';
 
 /**
  * GET /api/v1/learn/{courseId}/resources/{lessonId} (SN-API-026, SN-FS-CM-F24).
  *
- * The entitlement is checked before anything is signed, and the URL lives for at most 15 minutes
- * (SN-SDD-001 §10). Preview access never grants resources (SN-FS-CM-001 §8), so a preview-only
+ * The entitlement is checked before anything is signed, and the URL lives for at most 5 minutes
+ * (SN-FS-CM-001 F06, SN-SDD-001 §10). Preview access never grants resources (SN-FS-CM-001 §8), so a preview-only
  * reader is refused here even though the lesson page opens for them.
  */
 export async function GET(
@@ -52,7 +52,7 @@ export async function GET(
       return fail(404, 'resource_not_found', 'This lesson has no downloadable resource.');
     }
 
-    const signed = await signedDownload(result.file.path, DOWNLOAD_TTL_SECONDS);
+    const signed = await signedDownload(result.file.path, RESOURCE_TTL_SECONDS);
     if (!signed) {
       return fail(503, 'media_unavailable', 'The download is unavailable right now.');
     }

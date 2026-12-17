@@ -90,6 +90,37 @@ describe('upload intent (SN-API-050, SN-FS-CM-F05/F06)', () => {
   });
 
   it.each([
+    ['guide.doc', 'application/msword'],
+    ['brief.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+    ['deck.ppt', 'application/vnd.ms-powerpoint'],
+    ['slides.pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation'],
+    ['sheet.xls', 'application/vnd.ms-excel'],
+    ['book.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+    ['bundle.zip', 'application/zip'],
+  ])('accepts the allowed lesson resource type %s', async (name, contentType) => {
+    requestAsset.mockResolvedValue({ ...assetRow, kind: 'resource', path: `${ACTOR}/${ASSET}.bin` });
+    const result = await createUploadIntent(ACTOR, {
+      kind: 'resource',
+      name,
+      contentType,
+      sizeBytes: 1024,
+    });
+    expect(result.ok).toBe(true);
+  });
+
+  it.each(['text/plain', 'text/csv', 'application/x-rar-compressed', 'image/svg+xml', 'application/figma'])('refuses an unlisted resource type %s', async (contentType) => {
+    const result = await createUploadIntent(ACTOR, {
+      kind: 'resource',
+      name: 'notes.txt',
+      contentType,
+      sizeBytes: 1024,
+    });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.message).toBe('That file type cannot be shared as a resource.');
+    expect(requestAsset).not.toHaveBeenCalled();
+  });
+
+  it.each([
     [{ ...imageBody, kind: 'video' }, 'Choose an image, a resource or an audio file.'],
     [{ ...imageBody, name: '' }, 'File name must be 1–120 characters.'],
     [{ ...imageBody, name: 'a'.repeat(121) }, 'File name must be 1–120 characters.'],

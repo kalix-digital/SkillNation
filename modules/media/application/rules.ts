@@ -45,18 +45,21 @@ export const MAX_NAME_CHARS = 120;
 export const RESOURCE_LIMIT_MB = Math.round(RESOURCE_LIMIT_BYTES / (1024 * 1024));
 
 /**
- * SN-UPL-001 D7: §7 allows "PDF/ZIP/Figma/other", so the resource list stays open except for the
- * types a browser can execute on this origin.
+ * P14-6 / SN-FS-CM-001 v1.2 F06: lesson resources are limited to PDF, DOC, DOCX, PPT, PPTX, XLS,
+ * XLSX or ZIP. `media.request_asset`/`confirm_asset` repeat the same allow-list in SQL.
  */
-export const BLOCKED_RESOURCE_TYPES = [
-  'text/html',
-  'application/xhtml+xml',
-  'image/svg+xml',
-  'text/javascript',
-  'application/javascript',
-  'application/ecmascript',
-  'text/ecmascript',
+export const RESOURCE_ALLOWED_TYPES = [
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-powerpoint',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/zip',
+  'application/x-zip-compressed',
 ];
+export const RESOURCE_TTL_SECONDS = 5 * 60;
 
 /** Downloads and protected playback are ≤ 15 minutes (SN-SDD-001 §10, SN-SEC-001 §8). */
 export const DOWNLOAD_TTL_SECONDS = 15 * 60;

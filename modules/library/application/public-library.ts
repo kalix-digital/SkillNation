@@ -1,13 +1,6 @@
 import { postgresLibraryRepository } from '../adapters/postgres-library-repository';
 import { supabaseLibraryStorage } from '../adapters/supabase-library-storage';
-import type {
-  LibraryFacets,
-  LibraryResult,
-  ResourceDetail,
-  ResourceSort,
-  ResourceSummary,
-  ResourceType,
-} from '../domain/library';
+import type { LibraryFacets, LibraryResult, ResourceDetail, ResourceSort, ResourceSummary, ResourceType } from '../domain/library';
 import {
   DOWNLOAD_TTL_SECONDS,
   RESOURCE_TYPES,
@@ -102,6 +95,14 @@ export async function signLibraryCover(path: string | null): Promise<string | nu
   if (!path) return null;
   const signed = await supabaseLibraryStorage.signedUrl(path, DOWNLOAD_TTL_SECONDS);
   return signed?.url ?? null;
+}
+
+export async function listRelatedResourcesForBlog(
+  categorySlug: string | null,
+  tagSlugs: string[],
+  limit = 4,
+): Promise<ResourceSummary[]> {
+  return postgresLibraryRepository.findRelatedPublicResources({ categorySlug, tagSlugs, limit });
 }
 
 export async function listRelatedCache(): Promise<ResourceSummary[]> {

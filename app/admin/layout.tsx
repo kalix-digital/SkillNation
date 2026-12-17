@@ -22,6 +22,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       canAcademies={canAccess(actor, 'academies')}
       canTools={canAccess(actor, 'tools')}
       canLibrary={canAccess(actor, 'library')}
+      canBlog={canAccess(actor, 'blog')}
     >
       {children}
     </AdminShell>

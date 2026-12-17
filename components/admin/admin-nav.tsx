@@ -24,6 +24,8 @@ const NAV = [
   { href: '/admin/tools', label: 'Tools', icon: 'tools', tool: true },
   // P14-5 / SN-FS-LIB-001 F14: Knowledge Library; Moderator and Course Manager read only.
   { href: '/admin/library', label: 'Library', icon: 'library', library: true },
+  // P14-6 / SN-FS-CH-001 F11/F30: Blog console; Moderator and Course Manager read only.
+  { href: '/admin/content/blog', label: 'Blog', icon: 'blog', blog: true },
   { href: '/admin/pages', label: 'Pages', icon: 'pages' },
   { href: '/admin/audit', label: 'Audit', icon: 'audit' },
 ] as const;
@@ -125,6 +127,13 @@ function Icon({ name }: { name: IconName }) {
       </svg>
     );
   }
+  if (name === 'blog') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M5 4.5h14v15H5v-15Zm3 4h8m-8 3h8m-8 3h5" />
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
       <path strokeLinecap="round" strokeLinejoin="round" d="M7 4.5h7l4 4V19.5A1.5 1.5 0 0 1 16.5 21h-9.5A1.5 1.5 0 0 1 5.5 19.5v-13.5A1.5 1.5 0 0 1 7 4.5Zm4 6v5m-2.5-2.5h5" />
@@ -148,6 +157,7 @@ export function AdminSidebarNav({
   canAcademies = false,
   canTools = false,
   canLibrary = false,
+  canBlog = false,
 }: {
   onNavigate?: () => void;
   compact?: boolean;
@@ -155,6 +165,7 @@ export function AdminSidebarNav({
   canAcademies?: boolean;
   canTools?: boolean;
   canLibrary?: boolean;
+  canBlog?: boolean;
 }) {
   const pathname = usePathname() || '';
   const items = NAV.filter(
@@ -162,7 +173,8 @@ export function AdminSidebarNav({
       (!('finance' in item) || canFinance) &&
       (!('academy' in item) || canAcademies) &&
       (!('tool' in item) || canTools) &&
-      (!('library' in item) || canLibrary),
+      (!('library' in item) || canLibrary) &&
+      (!('blog' in item) || canBlog),
   );
   return (
     <nav aria-label="Admin" className="mt-2 flex flex-1 flex-col gap-1 px-2">
@@ -197,6 +209,7 @@ export function AdminMobileDrawer({
   canAcademies = false,
   canTools = false,
   canLibrary = false,
+  canBlog = false,
 }: {
   actorLabel: string;
   environmentBadge?: string | null;
@@ -204,6 +217,7 @@ export function AdminMobileDrawer({
   canAcademies?: boolean;
   canTools?: boolean;
   canLibrary?: boolean;
+  canBlog?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const panelRef = useDialogFocus(open);
@@ -301,6 +315,7 @@ export function AdminMobileDrawer({
                 canAcademies={canAcademies}
                 canTools={canTools}
                 canLibrary={canLibrary}
+                canBlog={canBlog}
               />
               <div className="border-t border-surface-line/60 px-4 py-4 text-xs text-ink-muted">
                 <p className="truncate">{actorLabel}</p>

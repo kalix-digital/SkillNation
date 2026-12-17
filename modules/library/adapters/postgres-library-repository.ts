@@ -236,6 +236,29 @@ export const postgresLibraryRepository: LibraryRepository = {
     });
   },
 
+  async findRelatedPublicResources(input): Promise<ResourceSummary[]> {
+    if (!input.categorySlug && input.tagSlugs.length === 0) return [];
+    return readAs('anon', async (client) => {
+      const params: unknown[] = [input.categorySlug, input.tagSlugs, Math.min(6, Math.max(1, input.limit))];
+      const result = await client.query<ResourceRow>(
+        `select ${PUBLIC_COLUMNS} ${PUBLIC_FROM}
+         where r.status = 'published' and r.deleted_at is null and c.is_active
+           and (
+             ($1::text is not null and c.slug = $1)
+             or exists (
+               select 1 from library.resource_tags rt
+               join library.tags t on t.id = rt.tag_id and t.is_active
+               where rt.resource_id = r.id and t.slug = any($2::text[])
+             )
+           )
+         order by r.published_at desc nulls last, r.id desc
+         limit $3`,
+        params,
+      );
+      return result.rows.map(toSummary);
+    });
+  },
+
   async listPublicFacets(): Promise<LibraryFacets> {
     return readAs('anon', async (client) => {
       const [categories, tags, academies] = await Promise.all([

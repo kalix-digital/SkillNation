@@ -17,6 +17,8 @@ import type {
   CatalogueRepository,
   ListCoursesQuery,
   ListCoursesResult,
+  SearchCoursesQuery,
+  SearchCoursesResult,
 } from '../ports/catalogue-repository';
 
 type CourseRow = {
@@ -119,6 +121,43 @@ function keyset(
 }
 
 export const postgresCatalogueRepository: CatalogueRepository = {
+  async searchCourses(query: SearchCoursesQuery): Promise<SearchCoursesResult> {
+    const params: unknown[] = [`%${query.search}%`];
+    const where = [
+      `c.lifecycle_state = 'published'`,
+      `c.moderation_state = 'approved'`,
+      `c.deleted_at is null`,
+      `(c.title ilike $1 or c.subtitle ilike $1)`,
+    ];
+    if (query.price === 'free') where.push(`c.access_type <> 'paid'`);
+    if (query.price === 'paid') where.push(`c.access_type = 'paid'`);
+
+    const countParams = [...params];
+    const countWhere = [...where];
+    const countSql = `select count(*)::int as total
+      from catalogue.courses c
+      join catalogue.categories cat on cat.id = c.category_id
+      where ${countWhere.join(' and ')}`;
+
+    params.push(query.pageSize, (query.page - 1) * query.pageSize);
+    const listSql = `select ${BASE_COLUMNS} ${BASE_JOINS}
+      where ${where.join(' and ')}
+      ${GROUP_BY}
+      order by c.published_at desc nulls last, c.id desc
+      limit $${params.length - 1} offset $${params.length}`;
+
+    return readAs('anon', async (client: PoolClient) => {
+      const [countResult, listResult] = await Promise.all([
+        client.query<{ total: number }>(countSql, countParams),
+        client.query<CourseRow>(listSql, params),
+      ]);
+      return {
+        items: listResult.rows.map(toSummary),
+        total: countResult.rows[0]?.total ?? 0,
+      };
+    });
+  },
+
   async listCourses(query: ListCoursesQuery): Promise<ListCoursesResult> {
     const sort = query.sort ?? 'newest';
     const cursor = decodeCursor(query.cursor);

@@ -15,7 +15,7 @@ type Phase = 'idle' | 'requesting' | 'uploading' | 'saving' | 'done' | 'error';
 
 const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp';
 const AUDIO_ACCEPT = '.mp3,.m4a,.aac,.ogg,.opus,.wav,audio/mpeg,audio/mp4,audio/ogg,audio/opus,audio/wav';
-const RESOURCE_ACCEPT = '.pdf,.zip,.fig,.sketch,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.txt,.csv,.rar,.7z';
+const RESOURCE_ACCEPT = '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip';
 
 export function AssetUpload({
   kind,

@@ -23,10 +23,7 @@ type MarketingActor = {
 const LINKS = [
   { href: '/', label: 'Home' },
   { href: '/courses', label: 'Courses' },
-  { href: '/instructors', label: 'Instructors' },
   { href: '/blog', label: 'Blog' },
-  { href: '/about', label: 'About Us' },
-  { href: '/contact', label: 'Contact' },
 ] as const;
 
 export function MarketingHeader({
@@ -77,13 +74,14 @@ export function MarketingHeader({
   }, []);
 
   const isHome = pathname === '/';
+  // SN-UIS-001 §2.1, SN-FS-CH-F25: only live destinations; flagged hubs appear only when open.
   const links = [
     LINKS[0],
     ...(showAcademies ? [{ href: '/academies', label: 'Academies' } as const] : []),
-    ...LINKS.slice(1, 2),
+    LINKS[1],
     ...(showTools ? [{ href: '/tools', label: 'Tools' } as const] : []),
     ...(showLibrary ? [{ href: '/library', label: 'Library' } as const] : []),
-    ...LINKS.slice(2),
+    LINKS[2],
   ];
 
   return (
@@ -114,9 +112,9 @@ export function MarketingHeader({
           })}
         </nav>
 
-        <form role="search" action="/courses" method="get" className="ml-auto hidden xl:block">
+        <form role="search" action="/search" method="get" className="ml-auto hidden xl:block">
           <label htmlFor="header-course-search" className="sr-only">
-            Search courses
+            Search SkillNation
           </label>
           <div className="flex items-center gap-2 rounded-full border border-white/10 bg-surface-overlay px-4 py-2">
             <svg viewBox="0 0 24 24" className="h-4 w-4 text-ink-muted" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
@@ -126,8 +124,8 @@ export function MarketingHeader({
             <input
               id="header-course-search"
               type="search"
-              name="search"
-              placeholder="Search courses..."
+              name="q"
+              placeholder="Search SkillNation..."
               className="w-44 bg-transparent text-sm text-ink-primary placeholder:text-ink-muted focus:outline-none"
             />
           </div>
@@ -210,15 +208,15 @@ export function MarketingHeader({
                 </button>
               </div>
 
-              <form role="search" action="/courses" method="get" className="mt-6">
+              <form role="search" action="/search" method="get" className="mt-6">
                 <label htmlFor="mobile-course-search" className="sr-only">
-                  Search courses
+                  Search SkillNation
                 </label>
                 <input
                   id="mobile-course-search"
                   type="search"
-                  name="search"
-                  placeholder="Search courses..."
+                  name="q"
+                  placeholder="Search SkillNation..."
                   className="w-full rounded-full border border-white/10 bg-surface-overlay px-4 py-2.5 text-sm text-ink-primary placeholder:text-ink-muted"
                 />
               </form>

@@ -44,6 +44,13 @@ import {
   updateLibraryTag,
 } from '@/modules/library';
 import { decideApplication, revokeInstructor } from '@/modules/instructor';
+import {
+  createBlogPost,
+  readBlogForm,
+  rollbackBlogPost,
+  setBlogPostStatus,
+  updateBlogPost,
+} from '@/modules/blog';
 import { decideCourse } from '@/modules/moderation';
 import { revertPage, savePage, setAboutSource } from '@/modules/cms';
 import {
@@ -840,6 +847,98 @@ export async function saveStaticPage(formData: FormData): Promise<void> {
     result.ok
       ? `/admin/pages/${slug}?ok=${encodeURIComponent(publish ? 'Published' : 'Draft saved')}`
       : `/admin/pages/${slug}?error=${encodeURIComponent(result.message)}`,
+  );
+}
+
+/** P14-6 (SN-FS-CH-001 F02–F06, F11/F12): admin blog console actions. */
+export async function addBlogPost(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  if (!canWrite(actor, 'blog')) redirect('/admin?error=forbidden');
+
+  const { body, uploads } = await readBlogForm(formData);
+  const result = await createBlogPost(actor.id, body, uploads);
+
+  revalidatePath('/admin/content/blog');
+  revalidatePath('/blog');
+  if (!result.ok) {
+    redirect(`/admin/content/blog?error=${encodeURIComponent(result.message ?? result.code)}`);
+  }
+  redirect(`/admin/content/blog/${result.value.id}?ok=Draft%20created`);
+}
+
+export async function saveBlogPost(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  const postId = String(formData.get('postId') ?? '');
+  if (!canWrite(actor, 'blog')) redirect(`/admin/content/blog/${postId}?error=forbidden`);
+
+  const { body, uploads } = await readBlogForm(formData);
+  const result = await updateBlogPost(actor.id, postId, body, uploads);
+
+  revalidatePath('/admin/content/blog');
+  revalidatePath(`/admin/content/blog/${postId}`);
+  revalidatePath('/blog');
+  revalidatePath('/search');
+  redirect(
+    result.ok
+      ? `/admin/content/blog/${postId}?ok=Post%20saved`
+      : `/admin/content/blog/${postId}?error=${encodeURIComponent(result.message ?? result.code)}`,
+  );
+}
+
+export async function changeBlogPostStatus(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  const postId = String(formData.get('postId') ?? '');
+  if (!canWrite(actor, 'blog')) redirect('/admin?error=forbidden');
+
+  const action = String(formData.get('action') ?? '');
+  const result = await setBlogPostStatus(actor.id, postId, {
+    action,
+    publishAt: formData.get('publishAt'),
+  });
+
+  revalidatePath('/admin/content/blog');
+  revalidatePath(`/admin/content/blog/${postId}`);
+  revalidatePath('/blog');
+  revalidatePath('/');
+  revalidatePath('/search');
+  revalidatePath('/sitemap.xml');
+
+  const back = String(formData.get('returnTo') ?? '') === 'editor'
+    ? `/admin/content/blog/${postId}`
+    : '/admin/content/blog';
+  const done =
+    action === 'publish'
+      ? 'Post%20published'
+      : action === 'schedule'
+        ? 'Post%20scheduled'
+        : action === 'unpublish'
+          ? 'Post%20unpublished'
+          : action === 'archive'
+            ? 'Post%20archived'
+            : action === 'restore'
+              ? 'Post%20restored%20to%20draft'
+              : 'Draft%20deleted';
+  redirect(
+    result.ok
+      ? `${back}?ok=${done}`
+      : `${back}?error=${encodeURIComponent(result.message ?? result.code)}`,
+  );
+}
+
+export async function revertBlogPost(formData: FormData): Promise<void> {
+  const actor = await getPageActor();
+  const postId = String(formData.get('postId') ?? '');
+  if (!canWrite(actor, 'blog')) redirect(`/admin/content/blog/${postId}?error=forbidden`);
+
+  const result = await rollbackBlogPost(actor.id, postId, { version: formData.get('version') });
+
+  revalidatePath('/admin/content/blog');
+  revalidatePath(`/admin/content/blog/${postId}`);
+  revalidatePath('/blog');
+  redirect(
+    result.ok
+      ? `/admin/content/blog/${postId}?ok=Version%20restored%20as%20a%20new%20version`
+      : `/admin/content/blog/${postId}?error=${encodeURIComponent(result.message ?? result.code)}`,
   );
 }
 

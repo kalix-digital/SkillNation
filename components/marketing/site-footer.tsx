@@ -30,7 +30,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-page gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[1.2fr_1fr_1fr_1.2fr]">
         <div>
           <Brand />
-          <p className="mt-3 max-w-xs text-sm text-ink-muted">Learn. Practice. Grow.</p>
+          <p className="mt-3 max-w-xs text-sm text-ink-muted">Learn. Create. Calculate. Discover. Grow.</p>
         </div>
 
         <nav aria-label="Quick links">

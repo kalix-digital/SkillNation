@@ -106,3 +106,6 @@ export const LIBRARY_LIST_RULE: RateLimitRule = { limit: 60, windowSeconds: 60 }
 
 /** SN-FS-LIB-001 §8: Library download/access — 15 per minute per IP per resource. */
 export const LIBRARY_DOWNLOAD_RULE: RateLimitRule = { limit: 15, windowSeconds: 60 };
+
+/** SN-FS-CH-001 §5.2, SN-API-001 §5: unified search — 30 per minute per IP. */
+export const SEARCH_RULE: RateLimitRule = { limit: 30, windowSeconds: 60 };

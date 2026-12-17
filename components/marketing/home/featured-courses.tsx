@@ -36,10 +36,10 @@ export function HomeFeaturedCourses({ courses }: { courses: CourseSummary[] }) {
         <div>
           <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ember-from">
             <span aria-hidden="true" className="inline-block h-0.5 w-6 rounded bg-ember-from" />
-            Featured Courses
+            Popular Free Courses
           </p>
           <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Top Courses to Get You Started
+            Free courses learners are enrolling in
           </h2>
         </div>
         <Link

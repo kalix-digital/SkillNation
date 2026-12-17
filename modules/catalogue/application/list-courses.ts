@@ -72,3 +72,20 @@ export async function listCourses(input: ListCoursesInput): Promise<ListCoursesO
 
   return { result };
 }
+
+export type SearchCoursesInput = {
+  search: string;
+  price?: 'all' | 'free' | 'paid';
+  page?: number;
+  pageSize?: number;
+};
+
+/** P14-6 unified search read (SN-FS-CH-F26): published courses with a true matching count. */
+export async function searchCourses(input: SearchCoursesInput) {
+  return postgresCatalogueRepository.searchCourses({
+    search: input.search.trim().slice(0, 100),
+    price: input.price ?? 'all',
+    page: Math.max(1, Math.floor(input.page ?? 1)),
+    pageSize: Math.min(20, Math.max(1, Math.floor(input.pageSize ?? 4))),
+  });
+}

@@ -7,6 +7,7 @@ export type AdminArea =
   | 'academies'
   | 'tools'
   | 'library'
+  | 'blog'
   | 'audit'
   | 'instructors'
   | 'pages'
@@ -34,6 +35,9 @@ const AREA_ROLES: Record<AdminArea, StaffRole[]> = {
   // P14-5 / SN-FS-LIB-001 §2, SN-SEC-003 §4.1: Content Manager and Administrator manage the
   // Library; Course Manager and Moderator see a read-only admin list.
   library: ['admin', 'course_manager', 'moderator', 'content_manager'],
+  // P14-6 / SN-FS-CH-001 §2, SN-SEC-003 §4.1: Content Manager and Administrator manage the blog;
+  // Course Manager and Moderator read the admin list only.
+  blog: ['admin', 'course_manager', 'moderator', 'content_manager'],
   audit: ['admin', 'course_manager', 'moderator', 'finance', 'super_admin'],
   // The three roles that hold `instructor.decide` in SN-SEC-003 s4, matching the
   // `identity.is_staff(array['moderator','course_manager','admin'])` guard in decide_application.
@@ -76,6 +80,10 @@ export function canWrite(actor: Actor | null, area: Exclude<AdminArea, 'audit'>)
   // SN-FS-LIB-001 §2, SN-BR-423: only staff with `library.manage` (Administrator, Content Manager)
   // may write, publish, archive or take down Library items; Moderator and Course Manager read only.
   if (area === 'library') {
+    return actor.roles.some((role) => role === 'admin' || role === 'content_manager');
+  }
+  // SN-FS-CH-001 F12, SN-BR-434: only blog.manage roles may write, publish, schedule or archive.
+  if (area === 'blog') {
     return actor.roles.some((role) => role === 'admin' || role === 'content_manager');
   }
   return true;
