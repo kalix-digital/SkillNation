@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 18 December 2026 |
-| Related | SN-SRS-001, SN-SDD-001, SN-DBD-001, SN-SEC-003, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001 |
+| Related | SN-SRS-001, SN-SDD-001, SN-DBD-001, SN-SEC-003, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001 |
 
 ---
 
@@ -221,6 +221,35 @@ Admin tool and blog mutations accept a JSON body validated against the owning sp
 multipart/form-data and return `422` with field errors on invalid type or size. Content Manager calls to finance,
 user-management or settings-write endpoints return `403`.
 
+### 3.11 SkillNation AI (SN-MOD-023, SN-MOD-024) — R6
+
+All `/api/v1/ai/*` routes return `404` while `feature_ai` is off. No route accepts a model ID, provider key, system
+prompt, price or credit amount from the client. User routes require a signed-in, email-verified account.
+
+| ID | Method | Path | Auth | Purpose |
+|---|---|---|---|---|
+| SN-API-150 | GET | `/api/v1/ai/presets` | Public | Enabled preset metadata (key, name, description, allowed attachments); never prompt text |
+| SN-API-151 | GET | `/api/v1/ai/conversations` | Account | Own conversations, cursor paginated, newest first |
+| SN-API-152 | POST | `/api/v1/ai/conversations` | Account | Create a conversation for an enabled preset |
+| SN-API-153 | GET | `/api/v1/ai/conversations/{id}` | Owner | Own conversation with messages and run status |
+| SN-API-154 | PATCH | `/api/v1/ai/conversations/{id}` | Owner | Rename conversation |
+| SN-API-155 | DELETE | `/api/v1/ai/conversations/{id}` | Owner | Delete own conversation and messages |
+| SN-API-156 | POST | `/api/v1/ai/conversations/{id}/messages` | Owner, rate limited | Validate, safety-check, hold credits, call provider and stream the response (`text/event-stream`) |
+| SN-API-157 | POST | `/api/v1/ai/runs/{id}/cancel` | Owner | Stop an active run; release unused hold |
+| SN-API-158 | POST | `/api/v1/ai/runs/{id}/feedback` | Owner | Thumbs up or down with optional comment |
+| SN-API-159 | POST | `/api/v1/ai/runs/{id}/report` | Owner | Report a response; creates a review queue item |
+| SN-API-160 | GET | `/api/v1/ai/usage` | Account | Own quota, remaining daily allowance and credit balance |
+| SN-API-161 | GET | `/api/v1/ai/credits` | Account | Own balance, live lots with expiry and active holds |
+| SN-API-162 | GET | `/api/v1/ai/credits/packages` | Public | Active credit packages with NGN price and credits |
+| SN-API-163 | POST | `/api/v1/ai/credits/purchase` | Account, rate limited | Create an NGN order for a credit package through the existing checkout (SN-API-100 path) |
+| SN-API-164 | GET | `/api/v1/ai/credits/ledger` | Account | Own append-only credit entries, cursor paginated |
+| SN-API-165 | CRUD | `/api/v1/admin/ai/models` | Admin | List, add, edit, enable/disable model roles and prices (`ai.manage`) |
+| SN-API-166 | CRUD | `/api/v1/admin/ai/presets` | Admin | List, edit limits and enable/disable presets (`ai.manage`) |
+| SN-API-167 | GET/POST | `/api/v1/admin/ai/prompts` | Admin | List prompts and versions; save draft, publish, archive or roll back (`ai.manage`) |
+| SN-API-168 | CRUD/POST | `/api/v1/admin/ai/credits` | Admin; Finance read | Manage packages and rate card; issue promotional credits or adjustments with a reason; read all ledgers and cost/margin reports |
+| SN-API-169 | PATCH | `/api/v1/admin/ai/controls` | Admin | Set spend cap, under-18 ceiling, rate limits and kill switches (`ai.manage`) |
+| SN-API-170 | GET/POST | `/api/v1/admin/ai/reports` | Moderator/Admin | Safety report queue; mark reviewed, actioned or dismissed with note |
+
 ---
 
 ## 4. REPRESENTATIVE CONTRACTS
@@ -386,6 +415,37 @@ Response `200` with the updated course state and the recorded moderation entry.
 
 ---
 
+### 4.10 `POST /api/v1/ai/conversations/{id}/messages`
+
+Request:
+
+```json
+{
+  "content": "Explain the difference between GDP and GNP in simple terms.",
+  "clientMessageId": "9b6e0cf0-0c2f-4a0e-8c3a-1c3c6f6a5b10"
+}
+```
+
+Response is `text/event-stream`:
+
+```text
+ event: meta
+data: {"runId":"run_01J...","preset":"study","creditHold":6,"balanceAfterHold":1244,"modelRole":"fast_text"}
+
+event: delta
+data: {"text":"GDP measures output produced inside a country..."}
+
+event: done
+data: {"runId":"run_01J...","creditsCharged":4,"balance":1246,"label":"AI-generated. Check important facts."}
+```
+
+Refusals and failures end with `event: error` or `event: refused` and a plain reason code; the hold is released and
+no credit is charged. `404` covers flag off, wrong owner or unknown conversation; `401` covers unverified account;
+`402` means no spendable credits (with package link); `429` carries `Retry-After` and the limit name; `503` means
+the provider is unavailable or the spend cap is reached.
+
+---
+
 ## 5. RATE LIMITS
 
 | Endpoint group | Limit |
@@ -412,6 +472,17 @@ Response `200` with the updated course state and the recorded moderation entry.
 | Admin uploads | 20 per hour per staff account |
 | Admin write endpoints | 120 requests per minute per staff account |
 
+### 5.2 R6 AI limits
+
+| Endpoint | Limit |
+|---|---|
+| `POST /api/v1/ai/conversations/{id}/messages` | 10 requests per minute, 60 per hour and 200 per day per account; one active stream per account; lower daily credit ceiling for under-18 accounts |
+| `POST /api/v1/ai/credits/purchase` | 10 requests per hour per account |
+| `GET /api/v1/ai/*` reads | 120 requests per minute per account |
+| `GET /api/v1/ai/presets` and `/api/v1/ai/credits/packages` | 60 requests per minute per IP |
+| Provider calls | Global daily spend cap `ai.daily_spend_cap_usd` checked before each call; calls refused with `503` once reached |
+| Admin AI writes | 120 requests per minute per staff account |
+
 ---
 
 ## 6. SECURITY REQUIREMENTS ON THE API
@@ -425,6 +496,9 @@ Response `200` with the updated course state and the recorded moderation entry.
 | SN-SEC-API-05 | Webhook endpoints verify signatures and tolerate replays |
 | SN-SEC-API-06 | Error responses never reveal internal identifiers, SQL or stack traces |
 | SN-SEC-API-07 | Personal data appears only in responses to the owning actor or authorised staff |
+| SN-SEC-API-08 | No AI endpoint accepts a system prompt, model ID, provider key, credit amount or price from the client |
+| SN-SEC-API-09 | AI responses stream through the server only; provider keys and raw provider URLs never appear in any response |
+| SN-SEC-API-10 | AI conversation, run and credit reads are scoped to the owner or an authorised staff role with audit |
 
 ---
 

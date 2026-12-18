@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-SEC-003 |
 | Title | Access Control Model |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 18 December 2026 |
-| Related | SN-SEC-001, SN-SEC-002, SN-DBD-001, SN-DDD-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001 |
+| Related | SN-SEC-001, SN-SEC-002, SN-DBD-001, SN-DDD-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001 |
 
 ---
 
@@ -89,6 +89,12 @@ A single account may hold all three simultaneously. They are never collapsed int
 | `tool.manage` | Edit tool descriptions, order and visibility (R5) |
 | `library.manage` | Manage Library categories, tags and resources; upload, publish, archive and take down (R5) |
 | `blog.manage` | Create, edit, preview, schedule, publish and archive blog posts (R5) |
+| `ai.use` | Use the AI Assistant within quota (R6; granted to verified active accounts subject to the age rule) |
+| `ai.manage` | Manage AI models, presets, prompt versions, limits, packages, rate card and kill switches (R6) |
+| `ai.credit.read` | Read all AI credit ledgers, package sales, provider cost and margin reports (R6) |
+| `ai.credit.adjust` | Issue promotional credits or adjustments with a reason (R6) |
+| `ai.cost.read` | Read AI usage and cost reports (R6) |
+| `ai.report.review` | Review and close AI safety reports (R6) |
 
 ---
 
@@ -157,6 +163,36 @@ canReadLibraryResource(actor, resource): resource.status == 'published' and flag
 
 The Content Manager role is seeded by the R5 migration and assigned by an Administrator through
 `identity.role_assignments`. Existing sessions gain the new capability on next request.
+
+### 4.2 R6 AI permissions and policy functions
+
+| Role | R6 AI grants | Explicitly denied |
+|---|---|---|
+| Verified active learner (13+) | `ai.use` subject to guardian consent for under 18 and the text-only rule | Models, prompts, packages, rate card, any credit adjustment, other accounts' data |
+| Moderator | `ai.report.review` (safety report queue and resolution note); content view audited | Prompt, model, limit or credit changes; no blanket conversation browsing |
+| Administrator | `ai.manage`, `ai.credit.read`, `ai.credit.adjust`, `ai.cost.read`, `ai.report.review` | No cash-out or transfer action exists |
+| Finance Manager | `ai.credit.read`, `ai.cost.read` | `ai.manage`, `ai.credit.adjust`, prompt or model edits |
+| Support Agent | Read balance, entries and run status for a ticket, audited | Conversation content by default; any adjustment or prompt access |
+| Content Manager / Course Manager / Instructor | None beyond `ai.use` as a learner | AI management, credit adjustment, global cost reports |
+
+```
+canUseAi(actor):
+  require actor is active and email verified
+  require actor has ai.use
+  require feature_ai is on
+  require actor is 13+ (date of birth on record; unknown age = deny until confirmed)
+  if actor is under 18: require guardian consent recorded and preset is text-only
+  allow
+
+canManageAi(actor): actor has ai.manage and actor role is admin
+canAdjustCredits(actor): actor has ai.credit.adjust and actor role is admin
+canReadAllCredits(actor): actor has ai.credit.read
+canReviewAiReport(actor): actor has ai.report.review
+```
+
+Knowledge Library, blog and Free Tools permissions remain as in §4.1. No R6 role receives finance, settings-write or
+course-publish rights by default. R6 migrations, policies and RLS tests are listed in SN-DBD-001 §14 and
+SN-TC-001 §12.
 
 ---
 

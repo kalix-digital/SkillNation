@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-LEG-005 |
 | Title | Compliance Register |
-| Version | 1.4 |
-| Status | Finalized for R5 publication — formal Legal Reviewer signature pending |
+| Version | 1.5 |
+| Status | Draft — Requires Legal Review; R6 AI compliance items added 18 December 2026 |
 | Owner | Legal Reviewer |
 | Classification | Internal — Confidential |
 | Date | 18 December 2026 |
@@ -21,6 +21,11 @@
 > **Revision 1.4 (17 December 2026 UTC):** finalized the R5 Privacy Policy and Terms (placeholders removed; contact
 > through the live Contact page) and recorded their publication to the hosted CMS as version 2. Formal Legal
 > Reviewer signature, NDPA registration and designated copyright contact remain open below.
+>
+> **Revision 1.5 (18 December 2026, P15-1):** added R6 AI compliance items: AI transparency and safety, age and
+> child-safety review, AI provider contract and data-processing inventory, and AI credit terms. Privacy Policy
+> v1.3 and Terms v1.3 are drafts for legal review and are not published; hosted `/privacy` and `/terms` still
+> serve v1.2.
 
 ---
 
@@ -47,6 +52,7 @@ owner and the review cadence.
 | CMP-10 | Copyright | Respond to infringement notices; take down infringing content | Notice-and-action procedure; designated contact | Legal | In progress (R5) — notice-and-action published in Terms §5A and hosted `/terms`; Library report link and Contact page route live; designated agent/contact confirmation pending |
 | CMP-11 | Record retention | Retain financial and audit records for the required period | Retention configuration | Finance | Documented |
 | CMP-12 | Electronic transactions | Electronic acceptance of terms and instructor agreements is valid and recorded | Acceptance records | Legal + Technical Lead | Designed |
+| CMP-13 | AI services, transparency and minors | Label AI-generated output; prevent harmful and prohibited use; age limits (13+, guardian consent under 18, under-18 text-only and lower ceiling); child-safety review before enable | Labelling and safety controls; evaluation and abuse evidence; legal and child-safety sign-off | Legal + Product Owner | Pending (R6) — wording drafted in Privacy Policy v1.3 and Terms v1.3; review not complete |
 
 ---
 
@@ -62,6 +68,7 @@ owner and the review cadence.
 | CMP-25 | Email provider | Anti-spam compliance; consent for marketing | Sending policy; opt-in records | Product Owner |
 | CMP-26 | Advertising provider | Placement and content policies | Ad configuration review | Product Owner |
 | CMP-27 | Analytics provider | Data processing terms; no personal data without basis | Signed terms | Technical Lead |
+| CMP-28 | AI provider (OpenAI primary; Gemini alternative) | Signed data-processing addendum; API inputs not used for provider training; approved retention; processing location disclosed | Signed agreement and configuration read-back recorded before `feature_ai` is enabled | Technical Lead + Legal |
 
 ---
 
@@ -80,6 +87,9 @@ owner and the review cadence.
 | Free Tools | Inputs, results and generated files | None — processed on the visitor's device only | Not transmitted | No collection (no personal data) |
 | Library download counter | Aggregate resource count; no account, email or IP stored | Supabase | Confirm region | Legitimate interests |
 | Blog bookmarks and content-management audit | Account/post identifier; staff actions, rights attestation and audit records | Supabase | Confirm region | Contract; legitimate interests / legal obligation |
+| AI conversations and attachments | Message text, attachments, generated responses, run metadata; no account email or payment data sent | Supabase (storage) and AI provider (active request only) | Confirm region; provider location to record before enable | Contract |
+| AI usage, safety and cost records | Model, preset, tokens, latency, outcome, minimal safety category, provider cost; no prompt bodies in logs | Supabase | Confirm region | Contract; legitimate interests; legal obligation for financial records |
+| AI credits and packages | Credit lots, expiry, holds, captures, promotional grants, purchase order reference | Supabase and Paystack (payment only) | Confirm region | Contract; legal obligation for financial records |
 
 Action: legal review must confirm each provider's data processing terms and processing location, and record them in
 this table.
@@ -136,6 +146,9 @@ Before any policy is published:
 | 4 | Finalise copyright notice-and-action procedure | Legal | Before R5 public launch — draft wording in SN-LEG-001 §5A; contact/agent pending |
 | 7 | Formal Legal Reviewer review and signature of published Privacy Policy v1.2 and Terms v1.2 | Legal | Before next policy revision or R5 launch declaration |
 | 8 | Confirm designated copyright contact and notice handling route | Legal | Before R5 launch declaration |
+| 9 | Sign AI provider data-processing addendum; confirm no-training term, retention setting and processing location | Legal + Technical Lead | Before `feature_ai` is enabled (P15-6) |
+| 10 | Complete legal and child-safety review of AI wording, age rule and credit expiry/refund terms | Legal | Before `feature_ai` is enabled (P15-6) |
+| 11 | Publish reviewed Privacy Policy v1.3 and Terms v1.3 to the hosted CMS with change notice | Product Owner + Legal | After item 10, before AI launch |
 | 5 | Confirm consumer-protection wording in refund policy | Legal | Before launch |
 | 6 | Confirm instructor contractor status and wording | Legal | Before R2 |
 

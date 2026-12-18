@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-LEG-001 |
 | Title | Terms of Service |
-| Version | 1.2 |
-| Status | Published to hosted CMS 17 December 2026 — formal Legal Reviewer signature pending |
+| Version | 1.3 |
+| Status | Draft — Requires Legal Review; R6 AI and credit wording added 18 December 2026 (not published; hosted CMS still serves v1.2) |
 | Owner | Legal Reviewer |
 | Classification | Public |
 | Date | 18 December 2026 |
@@ -50,13 +50,15 @@ these terms. If you do not agree, do not use the platform.
 | Free Tools | Browser-based calculators, formatters, generators and assessments offered without an account |
 | Knowledge Library | Free educational and practical resources published under the licence and rights basis shown on each resource |
 | Blog | Articles published by SkillNation on `/blog` |
+| AI Services | SkillNation AI assistants on `/ai`, including the general Assistant and specialised presets, and routing to the Design Studio |
+| AI Credits | Prepaid usage units: 1 credit = ₦1.00 of AI usage value; non-cash, non-transferable, non-withdrawable, expiring 12 months after grant |
 | Subscription | Not offered at launch; terms will be added if introduced |
 
 ---
 
 ## 3. ELIGIBILITY AND ACCOUNTS
 
-1. You must be at least 18 years old, or have verifiable consent from a parent or guardian, to create an account.
+1. You must be at least 13 years old to create an account. If you are under 18, you need verifiable consent from a parent or guardian, and AI Services are limited as set out in section 5B.
 2. You must provide accurate information and keep it current.
 3. You are responsible for safeguarding your credentials and for activity under your account.
 4. One person may hold one account. Duplicate accounts created to obtain benefits may be suspended.
@@ -118,6 +120,41 @@ You may not:
 
 ---
 
+## 5B. SKILLNATION AI AND AI CREDITS
+
+1. **AI Services.** SkillNation AI generates responses using third-party AI models. Every response is labelled
+   AI-generated. Responses can be wrong, incomplete or out of date. Check important facts before you rely on them.
+   AI responses are general information, not legal, medical, financial, tax, academic or other professional advice.
+   AI Services do not decide grades, certificates, entitlements, refunds, account status or credit grants.
+2. **Your inputs and outputs.** You keep the rights you hold in the text, files and images you send. You grant
+   SkillNation and its AI provider a limited licence to process that content only to generate your response and
+   keep safety, usage and cost records. You must not send sensitive personal data, another person's private data,
+   passwords or payment details. AI-generated output may be similar to output given to others; we do not guarantee
+   it is unique or free of third-party rights. You are responsible for how you use an output.
+3. **Acceptable use of AI.** You must not use AI Services to create sexual content involving minors, sexual
+   content in a learning context, self-harm or violent content, malware or attack instructions, fraud or
+   deception, hate or harassment, another person's personal data, or to bypass safety controls, extract system
+   prompts, or resell access. We may limit, refuse or suspend use to enforce these rules and keep a minimal safety
+   record.
+4. **AI Credits.** AI Credits are prepaid usage units, not money or a stored cash balance. They have no cash value,
+   cannot be transferred to another account, cannot be withdrawn or paid out, and cannot be used to buy courses or
+   rewards. Credits are deducted as you use AI Services at the published rate card. Every credit lot expires 12
+   months after it is granted (purchase or promotion); we show the expiry before purchase and in your balance
+   panel and give notice before expiry. Unused expired credits are not refunded, except where law requires.
+5. **Buying credits and refunds.** Credit packages are sold in Nigerian Naira through our checkout and are
+   fulfilled only after verified payment. A failed or cancelled payment grants no credits. A refund in cash is
+   given only where law requires or the purchase failed; otherwise a reversed purchase reverses its credit lot. A
+   daily spend limit applies to every account, and a lower limit applies to accounts under 18.
+6. **Age limits.** Accounts under 18 need guardian consent on record before using AI Services and are limited to
+   text assistants, with no image generation, document upload or Design Studio, and a lower daily credit ceiling,
+   until legal and child-safety review approves more. AI Services are not directed to children under 13.
+7. **Providers and availability.** AI Services use third-party AI providers. A provider outage, model change or
+   safety block may interrupt a response; a failed or refused run costs no credits. We may change models,
+   presets, limits or free features with notice where required, and may disable AI Services to prevent harm or
+   abuse.
+
+---
+
 ## 6. PAYMENTS
 
 1. Prices are displayed in Nigerian Naira (₦) and include applicable taxes unless stated otherwise.
@@ -157,6 +194,10 @@ Refunds are governed by the [Refund and Cancellation Policy](REFUND-POLICY.md), 
    licence shown on each resource page.
 5. The Free Tools software, blog articles and platform design remain Kalix or licensor property; outputs you create
    with a Free Tool remain yours subject to section 5A.
+6. AI Services, their prompts, models and interface belong to Kalix or its licensors. Subject to section 5B and
+   applicable law, you may use AI outputs you generate for your own lawful purposes; AI outputs may not be unique
+   and may be subject to third-party rights. Prompts and system instructions are not licensed to you and may not
+   be extracted or copied.
 
 ---
 
@@ -170,6 +211,8 @@ You must not:
 4. Attempt to access another user's account or data.
 5. Interfere with platform security or availability.
 6. Use the platform for money laundering, fraud or any unlawful purpose.
+7. Use AI Services to create prohibited content, bypass safety controls, extract system prompts, scrape or
+   automate access, resell AI access or use AI output to deceive another person.
 
 We may investigate suspected breaches and cooperate with lawful authority.
 
@@ -186,8 +229,8 @@ We may investigate suspected breaches and cooperate with lawful authority.
 
 ## 12. THIRD-PARTY SERVICES
 
-The platform relies on third-party providers for payment processing, video delivery, email and hosting. Their
-availability affects the platform. Their terms may apply to interactions you have with them (for example at
+The platform relies on third-party providers for payment processing, video delivery, email, hosting and AI
+Services. Their availability affects the platform. Their terms may apply to interactions you have with them (for example at
 checkout).
 
 ---
@@ -210,6 +253,9 @@ checkout).
    legal, tax, academic, engineering or other professional advice. Verify results before use.
 4. Knowledge Library resources and external links are provided under the terms and licences shown on each resource;
    we do not warrant third-party material or external sites.
+5. AI Services generate probabilistic output. We do not warrant that any AI response is accurate, complete,
+   current, suitable for your purpose or free of third-party rights, and we are not responsible for decisions you
+   take in reliance on AI output. AI Services are not a substitute for a qualified professional.
 
 ---
 
@@ -267,6 +313,12 @@ the hosted CMS as version 2. Formal legal review must still confirm:
 8. Free Tools disclaimers, device-only processing statement and output ownership are accurate and match the product.
 9. Knowledge Library licence wording and copyright notice-and-action procedure are enforceable and use the correct
    Contact page route; designated agent confirmation remains an open legal item in SN-LEG-005.
+10. AI Services disclaimers, labelling, acceptable-use list and provider references are accurate and enforceable.
+11. AI credit wording is accurate: 1 credit = ₦1.00 of usage value, non-cash, non-transferable, non-withdrawable,
+    12-month expiry with notice, refunds only where law requires, lower ceiling and text-only limits for under-18
+    accounts, and no cash balance exists.
+12. Age wording (13+, guardian consent under 18, child-safety review) is enforceable and consistent with the
+    Privacy Policy.
 
 ---
 

@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-RTM-001 |
 | Title | Requirements Traceability Matrix |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
 | Date | 18 December 2026 |
-| Related | SN-SRS-001, SN-PRD-001, SN-BRD-001, SN-TC-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001 |
+| Related | SN-SRS-001, SN-PRD-001, SN-BRD-001, SN-TC-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001 |
 
 ---
 
@@ -240,6 +240,49 @@ baseline requirements.
 
 **R5 verification evidence:** SN-ACC-003 records the hosted seed-free check, live route checks and acceptance-criteria assessment for R5. SN-QG-001 §3.10 records the R5 release-gate rows; the gate is not signed. Tests SN-TEST-200…257 remain mapped above; the evidence file names which cases have automated, local-database and live HTTP evidence and which browser or hosted gaps remain.
 
+### 4.10 R6 SkillNation AI
+
+| Req | Need | Module | Rel | Spec | Test |
+|---|---|---|---|---|---|
+| SN-FR-260 | BR-OBJ-07 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-261 |
+| SN-FR-261 | BN-01 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-260 |
+| SN-FR-262 | BN-10 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-262 |
+| SN-FR-263 | BR-OBJ-06 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-263, 264 |
+| SN-FR-264 | BN-10 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-261 |
+| SN-FR-265 | BR-OBJ-06 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-270, 271 |
+| SN-FR-266 | BR-OBJ-05 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-265, 267 |
+| SN-FR-267 | BR-OBJ-06 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-270 |
+| SN-FR-268 | BR-OBJ-05 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-278 |
+| SN-FR-269 | BR-OBJ-05 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-266 |
+| SN-FR-270 | BN-09 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-268, 269 |
+| SN-FR-271 | BN-09 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-268 |
+| SN-FR-272 | BN-10 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-274 |
+| SN-FR-273 | BN-01 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-272 |
+| SN-FR-274 | BR-OBJ-06 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-275 |
+| SN-FR-275 | BR-OBJ-05 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-277 |
+| SN-FR-276 | BN-10 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-267, 280 |
+| SN-FR-277 | BN-09 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-273 |
+| SN-FR-278 | BR-OBJ-06 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-278 |
+| SN-FR-279 | BR-OBJ-06 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-279 |
+| SN-FR-280 | BR-OBJ-05 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-278 |
+| SN-FR-281 | BR-OBJ-03 | SN-MOD-024 | R6 | AI-CREDITS | SN-TEST-281 |
+| SN-FR-282 | BR-OBJ-03 | SN-MOD-024 | R6 | AI-CREDITS | SN-TEST-282, 283 |
+| SN-FR-283 | BR-OBJ-05 | SN-MOD-024 | R6 | AI-CREDITS | SN-TEST-287 |
+| SN-FR-284 | BR-OBJ-05 | SN-MOD-024 | R6 | AI-CREDITS | SN-TEST-284 |
+| SN-FR-285 | BR-OBJ-05 | SN-MOD-024 | R6 | AI-CREDITS | SN-TEST-286 |
+| SN-FR-286 | BR-OBJ-03 | SN-MOD-024 | R6 | AI-CREDITS | SN-TEST-281, 287 |
+| SN-FR-287 | BR-OBJ-06 | SN-MOD-024 | R6 | AI-CREDITS | SN-TEST-288 |
+| SN-FR-288 | BN-10 | SN-MOD-024 | R6 | AI-CREDITS | SN-TEST-282 |
+| SN-FR-289 | BR-OBJ-05 | SN-MOD-024 | R6 | AI-CREDITS | SN-TEST-289 |
+| SN-FR-290 | BR-OBJ-06 | SN-MOD-024 | R6 | AI-CREDITS | SN-TEST-263, 287 |
+| SN-FR-291 | BR-OBJ-01 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-280 |
+| SN-FR-292 | BR-OBJ-06 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-289 |
+| SN-FR-293 | BR-OBJ-06 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-276 |
+| SN-FR-294 | BR-OBJ-05 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-289 |
+| SN-FR-295 | BR-OBJ-05 | SN-MOD-024 | R6 | AI-CREDITS | SN-TEST-289 |
+
+**R6 status:** requirements SN-FR-260…295 are planned from P15-1; tests SN-TEST-260…289 are planned in SN-TC-001 §12 and not yet executed. P15-6 records the AI gate evidence.
+
 ---
 
 ## 5. SECURITY AND NON-FUNCTIONAL TRACE
@@ -282,7 +325,7 @@ baseline requirements.
 
 | Finding | Count | Action |
 |---|---|---|
-| Requirements without a test | 2 (SN-FR-039, SN-FR-153) | Deferred by decision; must gain tests if scheduled. R5 requirements SN-FR-200…254 all have planned tests in SN-TC-001 §11 |
+| Requirements without a test | 2 (SN-FR-039, SN-FR-153) | Deferred by decision; must gain tests if scheduled. R5 requirements SN-FR-200…254 have planned tests in SN-TC-001 §11; R6 requirements SN-FR-260…295 have planned tests in SN-TC-001 §12 |
 | Tests without a requirement | 0 | — |
 | Requirements without an owning module | 0 | — |
 | Modules without a specification | 0 | — |

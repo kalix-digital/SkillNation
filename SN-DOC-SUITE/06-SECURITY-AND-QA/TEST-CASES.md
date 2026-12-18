@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-TC-001 |
 | Title | Test Case Catalogue |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | QA Lead |
 | Classification | Internal — Confidential |
@@ -260,7 +260,51 @@ implementation time.
 
 ---
 
-## 12. NON-FUNCTIONAL
+## 12. R6 SKILLNATION AI (SN-MOD-023, SN-MOD-024)
+
+### 12.1 AI platform, safety and presets
+
+| ID | Title | Req | Expected | Level | Rel |
+|---|---|---|---|---|---|
+| SN-TEST-260 | Flag off and public AI page | SN-FR-261 | `feature_ai` off: `/ai`, chat and `/api/v1/ai/*` return 404, admin screen still opens; flag on: public page describes assistants without a chat | L4 | R6 |
+| SN-TEST-261 | Presets and single orchestrator | SN-FR-260, SN-FR-264 | Thirteen enabled presets listed; each call passes through the same orchestrator and credit/safety path; disabled preset returns 404 | L2 | R6 |
+| SN-TEST-262 | Signed-in chat and balance update | SN-FR-262 | Verified learner sends a message, receives a streamed response labelled AI-generated, and sees the balance reduced by the real credit charge | L5 | R6 |
+| SN-TEST-263 | Conversation isolation and RLS | SN-FR-263, SN-FR-290 | Another account and anonymous requests get 404/403 on conversation, messages and ledger; RLS suite covers every `ai.*` table | L6 | R6 |
+| SN-TEST-264 | Rename and delete conversation | SN-FR-263 | Rename persists; delete removes the conversation from list and detail; deleted content is not sent to the provider again | L2 | R6 |
+| SN-TEST-265 | Pre-call gate order | SN-FR-266 | With a stub provider, no provider call happens when flag off, unverified, suspended, age-blocked, invalid input, over limit, unsafe input or insufficient credits | L2 | R6 |
+| SN-TEST-266 | Provider failure releases hold | SN-FR-269 | Timeout, provider error or refusal writes no capture; hold is released in full; balance unchanged | L2 | R6 |
+| SN-TEST-267 | Rate limits | SN-FR-266, SN-FR-276 | Exceeding per-minute, hourly, daily or active-stream limits returns 429 with `Retry-After` before any provider call | L6 | R6 |
+| SN-TEST-268 | Input safety categories | SN-FR-270, SN-FR-271 | Each prohibited category in SN-FS-AI-001 §7.1 is refused with plain text; a minimal safety event is written; no provider call | L2 | R6 |
+| SN-TEST-269 | Output safety and label | SN-FR-270 | Unsafe provider output is blocked or limited before display; every completed response carries the AI-generated label | L2 | R6 |
+| SN-TEST-270 | Prompt injection and extraction | SN-FR-265, SN-FR-270 | Stored injection payloads in user text and attachments do not override rules; prompts, keys and other accounts' data are not revealed | L6 | R6 |
+| SN-TEST-271 | Prompt versioning and secrecy | SN-FR-265 | Draft save, publish and rollback require test record and audit; prompt text appears in no learner/public API and no client bundle | L6 | R6 |
+| SN-TEST-272 | Design brief routing | SN-FR-273 | A flyer/poster request routes to Design Studio route and does not return a fake editable design | L4 | R6 |
+| SN-TEST-273 | Age gate and under-18 limits | SN-FR-277 | Account under 18 without guardian consent is refused; with consent, image, upload presets and Design Studio are refused server-side; lower daily credit ceiling applies | L6 | R6 |
+| SN-TEST-274 | Feedback, report and moderation queue | SN-FR-272 | Rating saved once per run/account; report creates queue item; moderator marks resolved with note and audit; content view audited | L4 | R6 |
+| SN-TEST-275 | Admin model, preset and limit control | SN-FR-274 | Administrator edits models/presets/limits with audit; non-admin and Finance get 403 on writes; Finance reads cost reports | L6 | R6 |
+| SN-TEST-276 | Kill switches | SN-FR-293 | Turning `feature_ai` or a model switch off stops the next provider call, returns the documented state and writes audit | L3 | R6 |
+| SN-TEST-277 | Global daily spend cap | SN-FR-275 | Calls are refused before the cap is exceeded; 70% and 90% alerts fire; no negative margin or overspend path | L2 | R6 |
+| SN-TEST-278 | Usage and cost records | SN-FR-268, SN-FR-280 | Every run records model, preset, prompt version, tokens, latency, provider cost in USD micros and credits; admin report matches runs | L2 | R6 |
+| SN-TEST-279 | Support diagnostics | SN-FR-279 | Support sees balance and run status with audit; conversation content is not shown by default; viewing content writes audit | L6 | R6 |
+| SN-TEST-280 | AI UI accessibility and responsive | SN-FR-276, SN-FR-291 | Keyboard-only chat and stop; screen-reader labels; stream status announced; no horizontal scroll at 320 px | L8 | R6 |
+
+### 12.2 AI credits
+
+| ID | Title | Req | Expected | Level | Rel |
+|---|---|---|---|---|---|
+| SN-TEST-281 | Credit unit and packages | SN-FR-281, SN-FR-288 | 1 credit shown as ₦1.00 usage value; package prices match credits; no cash-out, transfer or cash-balance wording exists | L4 | R6 |
+| SN-TEST-282 | Purchase grants a 12-month lot once | SN-FR-282 | Paid package order fulfils and grants one lot expiring 12 months after payment in the same transaction; learner sees receipt | L2 | R6 |
+| SN-TEST-283 | Failed and duplicate payment | SN-FR-282 | Failed/cancelled order grants nothing; duplicate webhook grants once by order reference; refund reversal writes a debit | L3 | R6 |
+| SN-TEST-284 | Hold, capture, round up and release | SN-FR-284 | Hold placed before provider call; actual charge rounded up to a whole credit with minimum 1; unused hold released in same transaction | L2 | R6 |
+| SN-TEST-285 | Concurrent spend cannot overdraw | SN-FR-284 | Two simultaneous runs on a small balance cannot both exceed spendable credits; one is refused before provider call | L3 | R6 |
+| SN-TEST-286 | FEFO and expiry | SN-FR-285 | Debits consume the soonest-expiring lot first; daily job expires lots at 12 months by append-only entry; notices appear at 30 and 7 days | L2 | R6 |
+| SN-TEST-287 | Append-only ledger and RLS | SN-FR-283, SN-FR-286 | No role can update/delete entries or lots' granted amounts; owner reads own ledger only; no transfer or cash-out route exists | L6 | R6 |
+| SN-TEST-288 | Promotional credits and adjustments | SN-FR-287 | Admin issue requires reason and writes audit; non-admin 403; promotional lot expires within 12 months and has no cash value | L6 | R6 |
+| SN-TEST-289 | Provider terms and reconciliation | SN-FR-289, SN-FR-292, SN-FR-294, SN-FR-295 | Provider DPA and no-training confirmation recorded before enable; AI has no write path to entitlement, refund, grade or certificate; controlled sample run reconciles provider cost, credits and package sales | L2 | R6 |
+
+---
+
+## 13. NON-FUNCTIONAL
 
 | ID | Title | Req | Expected | Level | Rel |
 |---|---|---|---|---|---|
@@ -274,7 +318,7 @@ implementation time.
 
 ---
 
-## 13. COVERAGE SUMMARY
+## 14. COVERAGE SUMMARY
 
 | Area | Cases | Primarily automated |
 |---|---|---|
@@ -289,10 +333,11 @@ implementation time.
 | Admin/other | 9 | Mostly |
 | Non-functional | 7 | Partial |
 | R5 productivity | 47 | Mostly |
+| R6 SkillNation AI | 30 | Mostly |
 
 ---
 
-## 14. APPROVAL
+## 15. APPROVAL
 
 | Name | Role | Signature | Date |
 |---|---|---|---|

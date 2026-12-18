@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-QG-001 |
 | Title | Quality Gates |
-| Version | 1.26 |
-| Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows; the 500-concurrency target in §3.4 was approved on 23 November 2026 (SN-DEC-018). Measured 3 December 2026: §3.2's client-bundle inspection is `PASS`, the migration rehearsal is `CONDITIONAL`, and **the hosted project has no recorded backup at all** — that row is a blocker. **The R3 financial gate (§3.3) was signed on 8 December 2026 — see §3.9. The R5 evidence assessment is in §3.10 and is not signed; R5 Privacy Policy and Terms were finalized and published to the hosted CMS on 17 December 2026 (CMS version 2).** |
+| Version | 1.27 |
+| Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows; the 500-concurrency target in §3.4 was approved on 23 November 2026 (SN-DEC-018). Measured 3 December 2026: §3.2's client-bundle inspection is `PASS`, the migration rehearsal is `CONDITIONAL`, and **the hosted project has no recorded backup at all** — that row is a blocker. **The R3 financial gate (§3.3) was signed on 8 December 2026 — see §3.9. The R5 evidence assessment is in §3.10 and is not signed; R5 Privacy Policy and Terms were finalized and published to the hosted CMS on 17 December 2026 (CMS version 2). §5.5 adds the enabling-AI gate for R6 on 18 December 2026 (P15-1); it is not yet met.** |
 | Owner | QA Lead / Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 18 December 2026 |
@@ -699,6 +699,15 @@ provider policy compliance confirmed, revenue reporting set up.
 
 All of: issue-once verified, public verification privacy-checked, revocation display verified, document access
 restricted to owner.
+
+### 5.5 Enabling AI (R6)
+
+All of: SN-ADR-027…029 accepted; provider data-processing addendum signed with no-training confirmation and
+approved retention setting recorded in SN-LEG-005; Privacy Policy and Terms AI wording reviewed by Legal and the
+child-safety review signed; safety, prompt-injection and credit-ledger suites green with zero open S1/S2 defects;
+credit purchase, expiry, hold/capture/release and concurrent-spend tests green; daily spend cap, quotas, provider
+budget alert and kill switches configured and tested; fresh bundle scan finds no provider key or URL; P15-6
+evaluation and cost dashboard evidence complete and the AI gate is signed in §3.11.
 
 ---
 

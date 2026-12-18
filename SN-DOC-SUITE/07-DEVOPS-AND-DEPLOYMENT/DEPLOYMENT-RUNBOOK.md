@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-DRB-001 |
 | Title | Deployment Runbook |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
+| Date | 18 December 2026 |
 | Related | SN-CICD-001, SN-ENV-001, SN-OBS-001, SN-BCP-001 |
 
 ---
@@ -89,6 +89,7 @@ Record each result with time and observer.
 | Referrals | Qualification tests green; fraud review owner assigned | Enable `feature_referrals`; verify preview access; monitor qualification counts |
 | Certificates | Issue-once and verification tested | Enable `feature_certificates`; issue for one test completion; verify public page |
 | Advertising | Placement exclusions verified; consent handled | Enable `feature_ads` per slot; verify no ads in paid player |
+| AI (R6) | SN-QG-001 §5.5 prerequisites met: provider DPA and no-training confirmation recorded; legal and child-safety review signed; safety and credit suites green; spend cap and rate limits set; P15-6 evidence complete | Set `feature_ai` true with audit; confirm one preset and one credit purchase in production; monitor cost and safety reports for 24 h |
 
 Enabling a flag is an audited administrative action and is recorded with the reason and the operator.
 
@@ -99,7 +100,7 @@ Enabling a flag is an audited administrative action and is recorded with the rea
 ### 7.1 First response: disable the feature
 
 1. Identify the affected capability.
-2. Disable its feature flag (payments, referrals, ads, certificates) or the affected route if no flag exists.
+2. Disable its feature flag (payments, referrals, ads, certificates, `feature_ai`) or the affected route if no flag exists. For AI, a model switch can stop one model while `feature_ai` stops all provider calls.
 3. Verify the platform remains usable and the harm is stopped.
 4. Record the action and time.
 
@@ -131,6 +132,9 @@ Enabling a flag is an audited administrative action and is recorded with the rea
 | Emails not delivered | Check provider status, sending domain reputation, dead-letter queue |
 | Data error reported | Freeze the affected module, capture evidence, escalate |
 | Suspected breach | Revoke sessions, rotate the affected secret, follow security incident procedure |
+| AI provider down or errors | Turn off the affected model role or `feature_ai`; check provider status; holds release automatically; courses are unaffected |
+| AI cost spike | `feature_ai` off or lower daily spend cap; inspect runs and usage; rotate provider key if compromised |
+| Unsafe AI output reported | Disable model or preset; review report queue; record safety event and action |
 
 Escalation contacts are held in the operations contact sheet (not in this repository).
 

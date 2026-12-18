@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-SAD-001 |
 | Title | Software Architecture Document |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -92,6 +92,7 @@ flowchart LR
 | Email provider | Transactional delivery | Managed SMTP/API | Managed |
 | Job runner | Outbox table + scheduled worker invocation (ADR-010) | Postgres + platform cron | Managed |
 | Observability | Errors, logs, metrics | Error tracking + uptime monitoring | Managed |
+| AI provider | Text, streaming, vision and image generation for SkillNation AI (ADR-027) | OpenAI API primary; Gemini adapter alternative | Managed, server-to-server only |
 
 ---
 
@@ -113,6 +114,7 @@ flowchart LR
 | `advertising` | Placements and configuration | ad_placements |
 | `admin` | Console services, moderation queues, settings, audit | settings, audit_log |
 | `analytics` | Reporting queries and exports | read models |
+| `ai` (R6) | Shared AI orchestrator: presets, prompts, conversations, safety, usage metering, cost and prepaid credit ledger | `ai.*` (SN-DBD-001 §13) |
 
 **Approved expansion (SN-CR-011, 18 December 2026).** Releases 5–10 add the planned modules SN-MOD-021…030:
 Academies (extends `catalogue`), Free Tools, AI Platform, AI Credits, AI Design Studio, Knowledge Library,
@@ -188,6 +190,27 @@ sequenceDiagram
   end
 ```
 
+### 6.4 AI assistant request (R6)
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant A as App (ai module)
+  participant D as DB (ai.*)
+  participant P as AI Provider
+  B->>A: POST /api/v1/ai/conversations/{id}/messages
+  A->>D: check flag, account, age, limits, input safety
+  A->>D: reserve credits (hold) and call provider via AiProvider
+  A->>P: server-side request (system prompt + history + user text)
+  P-->>A: stream tokens
+  A-->>B: server-sent events (delta)
+  A->>D: output safety, capture actual credits, rest of hold released, save message and run
+  A-->>B: done event with credits charged and new balance
+```
+
+Failures at any check stop before the provider call. A provider error, timeout or safety refusal releases the hold in
+full and records a failed or refused run.
+
 ---
 
 ## 7. DEPLOYMENT VIEW
@@ -221,6 +244,8 @@ users; media through provider CDN. Details in
 | Jobs | Queue with retries and dead-letter handling for email, media processing, settlement, reconciliation |
 | Media | Signed short-lived URLs; no permanent public paths for paid media |
 | Money | Integer minor units; single currency service; formatting only at presentation |
+| AI provider calls | Server-side only through the `AiProvider` port; keys server-only; timeout and one retry; no prompt/response body in logs |
+| AI credits | Separate append-only ledger in `ai`; reserve before provider call, capture after; no cash-out path |
 
 ---
 
@@ -248,6 +273,9 @@ users; media through provider CDN. Details in
 6. No client-trusted price, commission or entitlement.
 7. No deletion of financial, audit or certificate records.
 8. No synchronous call to a payment provider inside a user-facing request without timeout and error handling.
+9. No AI provider key, raw provider URL or system prompt in any client bundle or public response.
+10. No provider call before flag, age, safety, rate-limit and credit-hold checks pass.
+11. No AI decision on entitlement, refunds, grades, certificates, account status or credits.
 
 ---
 
@@ -261,6 +289,8 @@ users; media through provider CDN. Details in
 | Teams split by domain | Promote bounded contexts to services behind the existing interfaces |
 | International payments | Add provider adapters behind a payment port; currency service already supports multiple codes |
 | Mobile apps | Expose stable public API contract from application services |
+| AI provider pricing, model retirement or data terms change | Change model role in `ai.models` or switch to the second `AiProvider` adapter behind the port (ADR-027) |
+| AI usage includes tools or browsing after evaluation | New ADR before granting the model any tool or network access (ADR-029) |
 
 Each evolution step is recorded as an ADR before it is implemented.
 

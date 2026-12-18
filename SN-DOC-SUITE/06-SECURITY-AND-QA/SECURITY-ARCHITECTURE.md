@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-SEC-001 |
 | Title | Security Architecture |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
+| Date | 18 December 2026 |
 | Related | SN-SRS-001, SN-SEC-002, SN-SEC-003, SN-RSK-REG-001, SN-LEG-002 |
 
 ---
@@ -127,6 +127,7 @@ Detail: [ACCESS-CONTROL-MODEL](ACCESS-CONTROL-MODEL.md).
 | Financial | Ledger entries, payouts | Append-only; restricted roles; 7-year retention |
 | Content | Course media, resources | Signed URLs; no public gated paths |
 | Operational | Logs, metrics | No secrets or full personal identifiers; hashed where needed |
+| AI conversation content | Prompts, responses, attachments | Owner-only RLS; no prompt/response body in logs; provider receives active context only; 12-month retention or deletion |
 
 Data minimisation rules:
 
@@ -134,6 +135,7 @@ Data minimisation rules:
 - IP addresses are hashed for retention beyond rate-limiting needs.
 - Referral clicks store hashed IP and user agent.
 - Analytics receives aggregate counts and event names, not personal identifiers.
+- AI provider calls send only the active request context; account email, payment data and bank details are never sent. Prompt and response bodies are excluded from logs and error trackers.
 
 ---
 
@@ -262,7 +264,28 @@ Detail: [TEST-PLAN](TEST-PLAN.md).
 
 ---
 
-## 15. APPROVAL
+## 15. AI SECURITY CONTROLS (R6)
+
+| Control | Requirement |
+|---|---|
+| Provider key custody | `AI_API_KEY` server environment only; never in client bundle, response, log or repository; rotatable on incident |
+| Server-side gateway | Every provider call passes through `AiProvider` in the `ai` module; no route or component calls the provider directly |
+| Pre-call gates | Feature flag, account status, email verification, age rule, input validation, rate limit, input safety and credit hold, in that order |
+| Prompt integrity | System prompts are staff-only versioned records; client input cannot replace or append to the system prompt; attachments are delimited as untrusted data |
+| Output safety | Output moderation before completion; blocked output marked refused or limited; every response labelled AI-generated |
+| Conversation isolation | RLS by `account_id`; other-account and anonymous reads return 404/403; staff content view only through a report or audited support access |
+| Credit integrity | Separate append-only ledger; holds before calls; capture and release in one transaction; no client-supplied amount; no cash-out or transfer route |
+| Cost control | Per-user quotas, global daily spend cap, per-model switches and `feature_ai` kill switch take effect on the next request |
+| Data minimisation | No prompt/response bodies in logs; usage metadata only; safety events minimal; provider DPA signed and no-training term confirmed before enable |
+| Age protections | Server-side under-18 restriction to text presets and lower daily ceiling; legal and child-safety review gate before enable |
+| Audit | Model, preset, prompt, limit, package, rate-card and credit-adjustment changes, kill-switch changes, safety report reviews and support content views write audit entries |
+| Monitoring | Alerts on provider error rate, safety-block spike, daily spend at 70%/90%, negative margin runs and repeated 429s from one account |
+
+AI threat detail is in SN-SEC-002 §9.2 (T-47…T-56).
+
+---
+
+## 16. APPROVAL
 
 | Name | Role | Signature | Date |
 |---|---|---|---|

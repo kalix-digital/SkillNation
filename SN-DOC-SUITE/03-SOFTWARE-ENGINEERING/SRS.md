@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-SRS-001 |
 | Title | Software Requirements Specification |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 18 December 2026 |
-| Related | SN-PRD-001, SN-SAD-001, SN-DBD-001, SN-API-001, SN-RTM-001, SN-SIP-001 |
+| Related | SN-PRD-001, SN-SAD-001, SN-DBD-001, SN-API-001, SN-RTM-001, SN-SIP-001, SN-FS-AI-001, SN-FS-AIC-001 |
 
 ---
 
@@ -26,8 +26,7 @@ requirements, states, data rules and verification methods.
 **Approved expansion (SN-CR-011, 18 December 2026):** Releases 5–10 add new modules (SN-MOD-021…030: academies,
 Free Tools, AI platform, AI credits, AI Design Studio, Knowledge Library, Community, Opportunities, Challenges/
 portfolios and funded rewards). **Release 5 requirements (SN-FR-200…254) are written in §3.12** from the P14-1
-specifications (SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001). Releases 6–10 requirements are
-written in the phase-opening specs P15-1…P18-1 before those modules are built. Scope summary:
+specifications (SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001). **Release 6 requirements (SN-FR-260…295) are written in §3.13** from the P15-1 specifications SN-FS-AI-001 and SN-FS-AIC-001 and ADRs SN-ADR-027…029. Releases 7–10 requirements are written in the phase-opening specs P16-1…P18-1 before those modules are built. Scope summary:
 [SN-SIP-001](../09-IMPLEMENTATION-ROADMAP/SN-SIP-001-STUDIO-VISION-INTEGRATION-PLAN.md).
 
 **Verification methods:** I = Inspection, A = Analysis, D = Demonstration, T = Test.
@@ -58,6 +57,7 @@ written in the phase-opening specs P15-1…P18-1 before those modules are built.
 | Provider verification API | App → Provider | HTTPS | Server-to-server only |
 | Playback URLs | App → Streaming provider | HTTPS | Signed, short-lived |
 | Email API | App → Email provider | HTTPS | Template + variables |
+| AI provider API | App → AI provider | HTTPS | Server-to-server only; paid tier; signed data-processing addendum; keys in server environment only |
 | Storage | App ↔ Object storage | HTTPS | Server-mediated signed access |
 
 ---
@@ -271,6 +271,47 @@ the product-level statement and rationale.
 | SN-FR-252 | The system shall compute displayed homepage counts and rankings from real rows at request time | R5 | T |
 | SN-FR-253 | The system shall show the ecosystem tagline and updated SEO metadata on the homepage and public hub pages | R5 | I |
 | SN-FR-254 | The system shall hide the popular free courses section when no published free course exists | R5 | T |
+
+### 3.13 R6 SkillNation AI modules (SN-MOD-023, SN-MOD-024)
+
+| ID | Requirement | Release | Verify |
+|---|---|---|---|
+| SN-FR-260 | The system shall provide one shared AI platform that serves the general Assistant and every specialised assistant as presets of one orchestrator | R6 | T |
+| SN-FR-261 | The system shall show a public `/ai` page only while `feature_ai` is on, with no chat or provider call for visitors | R6 | T |
+| SN-FR-262 | The system shall let a signed-in, email-verified account start a conversation, send a message and receive a streamed AI response with the updated credit balance | R6 | T |
+| SN-FR-263 | The system shall list only the caller's conversations and allow rename and delete | R6 | T |
+| SN-FR-264 | The system shall let a signed-in user select any enabled preset covering the thirteen R6 assistants | R6 | T |
+| SN-FR-265 | The system shall store preset prompts as append-only staff-only versions; publish and rollback shall be audited and no API or bundle shall expose prompt text | R6 | T |
+| SN-FR-266 | The system shall run, before any provider call: feature flag, authentication, email verification, age rule, input validation, rate limit, input safety and credit hold | R6 | T |
+| SN-FR-267 | The system shall call the AI provider only from server code through the `AiProvider` port, with no provider key or direct provider URL in the browser | R6 | T |
+| SN-FR-268 | The system shall record model, preset, prompt version, token usage, latency, provider cost in USD micros and credit charge for every run | R6 | T |
+| SN-FR-269 | The system shall release the credit hold in full and charge zero credits when a run fails or is refused | R6 | T |
+| SN-FR-270 | The system shall check input and output for prohibited content, block unsafe output and label every response as AI-generated | R6 | T |
+| SN-FR-271 | The system shall record a minimal safety event for each blocked request or output without storing full offending text by default | R6 | T |
+| SN-FR-272 | The system shall let a user rate a response and report it, and place reports in a staff review queue | R6 | T |
+| SN-FR-273 | The system shall route design briefs to Design Studio rather than offering a text imitation of an editable design | R6 | T |
+| SN-FR-274 | The system shall let an Administrator manage models, presets, prompt versions, limits and kill switches with audit entries | R6 | T |
+| SN-FR-275 | The system shall stop provider calls before a global daily spend cap is exceeded and alert at 70% and 90% | R6 | T |
+| SN-FR-276 | The system shall show quota, credit balance, wait state, stop-generation control and clear error states in the AI interface | R6 | T |
+| SN-FR-277 | The system shall restrict under-18 accounts with guardian consent on record to text presets and a lower daily credit ceiling, enforced server-side | R6 | T |
+| SN-FR-278 | The system shall minimise provider data, keep prompt and response bodies out of logs, and apply the retention periods in SN-FS-AI-001 §7.3 | R6 | I |
+| SN-FR-279 | The system shall show support diagnostics for balance and run status without conversation content by default; any content view shall be audited | R6 | T |
+| SN-FR-280 | The system shall show administrators and Finance real usage, cost, credit revenue and margin reports by day, model and preset | R6 | D |
+| SN-FR-281 | The system shall define 1 AI credit as ₦1.00 of prepaid usage value with no cash value | R6 | I |
+| SN-FR-282 | The system shall sell AI credit packages in NGN through the existing checkout and grant one credit lot expiring 12 months after payment in the same transaction as order fulfilment | R6 | T |
+| SN-FR-283 | The system shall keep the AI credit ledger append-only with no authoritative balance column and derive the balance from entries and lots | R6 | T |
+| SN-FR-284 | The system shall place a credit hold before a provider call, capture actual usage rounded up to a whole credit with a minimum of 1, and release the unused hold in one transaction | R6 | T |
+| SN-FR-285 | The system shall consume credits first-expiry-first-out, expire lots at 12 months by append-only entry and show expiry notice at 30 and 7 days | R6 | T |
+| SN-FR-286 | The system shall offer no transfer, withdrawal or cash-out path for AI credits | R6 | T |
+| SN-FR-287 | The system shall let an Administrator issue promotional credits or adjustments only with a reason and audit entry | R6 | T |
+| SN-FR-288 | The system shall show a learner's credit balance, lots, ledger and purchase receipts in the AI credits page and wallet history, never a cash balance | R6 | T |
+| SN-FR-289 | The system shall keep rate card, FX and margin as audited configuration that applies to future runs only | R6 | T |
+| SN-FR-290 | The system shall isolate conversations and credit records by owner with RLS, and deny anonymous or cross-account access | R6 | T |
+| SN-FR-291 | The system shall make AI screens keyboard operable at 320 px without horizontal scroll | R6 | T |
+| SN-FR-292 | The system shall require a signed provider data-processing addendum and prove no provider training on API inputs before `feature_ai` can be enabled | R6 | I |
+| SN-FR-293 | The system shall stop all AI provider calls on the next request when `feature_ai` or a model switch is turned off, with an audit entry | R6 | T |
+| SN-FR-294 | The system shall never let AI decide entitlement, refunds, grades, certificates, account status, credit grant or credit refund | R6 | I |
+| SN-FR-295 | The system shall reconcile recorded runs, provider charges, credit captures and package sales in the cost and acceptance evidence | R6 | T |
 
 ---
 

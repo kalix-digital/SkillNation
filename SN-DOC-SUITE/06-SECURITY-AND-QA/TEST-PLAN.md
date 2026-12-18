@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-TP-001 |
 | Title | Test Plan |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | QA Lead |
 | Classification | Internal — Confidential |
 | Date | 18 December 2026 |
-| Related | SN-TDD-001, SN-TC-001, SN-QG-001, SN-SRS-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-ACA-001, SN-FS-CH-001 |
+| Related | SN-TDD-001, SN-TC-001, SN-QG-001, SN-SRS-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-ACA-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001 |
 
 ---
 
@@ -99,6 +99,19 @@ form, live-only navigation, real counts, unified search excludes non-public cont
 sitemap. Detailed cases are in SN-TC-001 §11 (SN-TEST-200…257). The tool calculation rules are also reviewed by a
 second person before each tool is switched on.
 
+### 4.6 Release 6 — SkillNation AI (P15)
+
+Shared AI platform: single orchestrator and presets; provider adapter with a stub in automated tests and one capped
+sandbox smoke run; pre-call gate order (flag, auth, verification, age, input validation, rate limit, input safety,
+credit hold); conversation isolation and RLS; prompt versioning and non-exposure; input and output safety across
+all prohibited categories; prompt injection and system-prompt extraction; streaming, stop, retry and error states;
+usage metering with provider cost in USD micros; kill switches and spend cap. AI credits: unit and package
+prices, checkout fulfilment, idempotent grant, 12-month lot expiry and notice, append-only ledger, hold/capture/
+release, ceiling rounding and minimum 1 credit, FEFO, concurrency with no overdraw, no cash-out or transfer route,
+promotional and adjustment audit, cost-versus-credit reconciliation. Age controls: under-18 text-only and lower
+ceiling enforced server-side. Detailed cases are in SN-TC-001 §12 (SN-TEST-260…289). No live provider call runs in
+the automated suite; the sandbox run must stay within a capped budget and is recorded in the P15-6 gate evidence.
+
 ---
 
 ## 5. ENVIRONMENTS
@@ -146,7 +159,9 @@ accounts use reserved email domains.
 | Ledger correctness | Property-style tests on commission splits; reversal chains; balance derivation |
 | Referral fraud | Qualification boundary tests; cluster detection demonstration; revocation flow |
 | Media leakage | Direct path attempts; expired URL attempts; URL reuse across accounts |
-| Provider outage | Simulated timeouts and error responses; verify graceful states |
+| Provider outage | Simulated timeouts and error responses; verify graceful states; for AI, verify the credit hold is released and no charge is written |
+| AI safety and cost abuse | Stored adversarial prompt set, prohibited categories, injection payloads, rate-limit and spend-cap tests, kill switch test, minor-account gate tests |
+| AI credit integrity | Ledger append-only suite, concurrent spend test, hold-before-call test, expiry job test, reconciliation of runs to provider cost and captures |
 | Data loss | Restore drill from backup with integrity checks |
 
 ---

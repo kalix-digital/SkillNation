@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-LEG-002 |
 | Title | Privacy Policy |
-| Version | 1.2 |
-| Status | Published to hosted CMS 17 December 2026 — formal Legal Reviewer signature pending |
+| Version | 1.3 |
+| Status | Draft — Requires Legal Review; R6 AI wording added 18 December 2026 (not published; hosted CMS still serves v1.2) |
 | Owner | Legal Reviewer |
 | Classification | Public |
 | Date | 18 December 2026 |
@@ -64,6 +64,15 @@ We do not collect card numbers; payment details are handled by the payment provi
 | Blog bookmark | Account identifier and post identifier | Your action | No (optional feature) |
 | Content management records | Staff actions, rights attestations and change history | Staff activity | Yes for content governance |
 
+**Release 6 additions (SkillNation AI and AI credits):**
+
+| Category | Examples | Source | Required |
+|---|---|---|---|
+| AI conversation content | Messages, prompts, attachments you send, and the AI responses generated | You and the AI service | Yes when you use AI services |
+| AI usage records | Model and preset used, token counts, time, latency, outcome, safety category where a request is blocked, feedback and report notes | Automatic on an AI run | Yes for the service, safety and cost control |
+| AI credit records | Package purchased, credit lots, expiry dates, holds, charges, promotional credits, order and receipt reference | You and your use of the service | Yes for credit administration and financial records |
+| Provider data | The active request content sent to the AI provider to generate a response | Automatic on an AI run | Yes to provide the AI service |
+
 ---
 
 ## 4. LAWFUL BASES
@@ -82,6 +91,9 @@ We do not collect card numbers; payment details are handled by the payment provi
 | Free Tools operation | No personal data is collected or sent; processing happens on your device |
 | Library aggregate counters and search rate limiting | Legitimate interests (aggregate, non-identifying counters; security and abuse control) |
 | Blog bookmarks and content-management audit | Contract (bookmarks); legitimate interests and legal obligation (audit records) |
+| SkillNation AI delivery | Contract (generate the response you request) |
+| AI safety, abuse prevention and age protection | Legitimate interests; legal obligation where applicable (child protection) |
+| AI usage metering, credits and cost records | Contract; legal obligation for financial records |
 
 ---
 
@@ -99,6 +111,7 @@ We do not collect card numbers; payment details are handled by the payment provi
 10. Comply with legal, tax and regulatory obligations.
 11. Provide Free Tools, Knowledge Library resources, blog posts and search; count Library downloads in aggregate without identifying you.
 12. Record rights attestations, publish or archive content, and audit staff content actions.
+13. Provide SkillNation AI: send the active request and permitted context to the AI provider, store your conversations, meter usage, apply credit charges and expiry, and keep safety and cost records. We do not use your prompts or responses to train AI models. Account email, password, payment data and bank details are not sent to the AI provider.
 
 ---
 
@@ -113,6 +126,7 @@ We do not collect card numbers; payment details are handled by the payment provi
 | Analytics provider | Aggregate usage measurement | No personal identifiers; consent where required |
 | Advertising provider (free areas) | Serve ads | No learner identity or course progress shared |
 | Professional advisers | Legal, accounting | Confidentiality obligations |
+| AI provider (OpenAI API paid tier; Gemini as approved alternative) | Generate the AI response for the active request | Contract and data-processing addendum; API inputs not used for provider training; processing outside Nigeria with contractual safeguards; retention set to the lowest approved option; no account email or payment data sent |
 | Authorities | Legal obligations, lawful requests | Minimum necessary disclosure, reviewed |
 
 We do not sell personal data.
@@ -141,6 +155,11 @@ commitments consistent with NDPA requirements. A list of providers and processin
 | Support correspondence | 2 years |
 | Marketing consent records | While consent is active plus 2 years |
 | Analytics aggregates | 14 months |
+| AI conversations and messages | 12 months after last activity, or until you delete the conversation or account |
+| AI usage records (no prompt or response body) | 24 months |
+| AI safety events (minimal fields) | 12 months |
+| AI feedback and reports | 24 months |
+| AI credit ledger and purchase records | 7 years (financial records) |
 
 Where a deletion request conflicts with a legal retention obligation, the obligation prevails for the affected
 records only.
@@ -174,8 +193,11 @@ notify you and the regulator as required by law.
 
 ## 11. CHILDREN
 
-The platform is intended for users aged 18 and over, or those with verifiable guardian consent. If we learn that a
-child's data was collected without appropriate consent, we will delete it.
+Accounts are for users aged 13 and over. A user under 18 needs verifiable consent from a parent or guardian before
+using account features, including AI services. An account holder under 18 can use text AI assistants only; image
+generation, document upload and Design Studio stay off until legal and child-safety review approves them. Under-18
+accounts have a lower daily AI credit ceiling and no behavioural advertising profile is built for them. If we learn
+that a child's data was collected without appropriate consent, we will delete it.
 
 ---
 
@@ -200,6 +222,11 @@ storing your account, email or IP address with the download.
 
 Referral qualification and fraud signals may be evaluated automatically. These affect access to free content, not
 paid entitlements. You may request human review of an automated decision affecting your access.
+
+AI responses are generated content, not automated decisions about you. AI never decides entitlement, refunds,
+grades, certificates, account status or credit grants. Credit charges and expiry follow the published rate card
+and credit rules, not a model's discretion. You can report an AI response and ask for human review of a credit or
+safety action through the Contact page.
 
 ---
 
@@ -227,6 +254,9 @@ confirmation remains open in SN-LEG-005:
 9. Confirm Library download counters and server rate-limit handling store no personal download history.
 10. Confirm copyright notice-and-action wording and contact route align with SN-LEG-001 and SN-LEG-005.
 11. Confirm whether any analytics or advertising is enabled; R5 adds none.
+12. Confirm the AI provider data-processing addendum, processing location, no-training term and retention period, and update the provider list before AI is enabled.
+13. Confirm AI conversation, usage, safety and credit retention periods and data subject deletion handling.
+14. Confirm the age rule wording (13+, guardian consent under 18, under-18 AI limits) and child-safety review outcome before AI is enabled.
 
 ---
 

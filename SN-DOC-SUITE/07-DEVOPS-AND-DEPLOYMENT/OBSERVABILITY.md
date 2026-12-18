@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-OBS-001 |
 | Title | Observability and Operations |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
+| Date | 18 December 2026 |
 | Related | SN-SAD-001, SN-DRB-001, SN-SEC-001, SN-CI-CD-001 |
 
 ---
@@ -91,6 +91,23 @@ payload bodies of payment events.
 | Job failure rate | > 2% in 15 min |
 | Dead-letter count | > 0 |
 | Settlement job skipped | Any missed run |
+| AI credit expiry job skipped | Any missed daily run |
+| AI usage daily aggregate missing | Any missed daily run |
+
+### 4.5 AI platform (R6)
+
+| Metric | Target / alert |
+|---|---|
+| Provider request success rate | < 95% in 15 min → P2 alert |
+| Time to first token p95 | Monitor; > 5 s for 15 min → P3 alert |
+| Provider monthly spend vs budget | Alert at 70% and 90%; application daily cap at 100% stops calls |
+| Safety-block rate by category | Sudden spike (> 3× 7-day baseline) → P3 review |
+| Safety reports open | > 20 for 24 h → P3 review |
+| Credit holds older than 10 minutes | > 0 → P3 technical alert (stuck hold) |
+| Failed runs charged | Must be 0 → any occurrence is P2 |
+| Provider cost vs credits charged by day | Margin below target for 3 days → Finance review |
+| Kill switch state | Any switch-off is logged and visible on the operations dashboard |
+| Logs | No prompt or response bodies; only run id, model role, preset, token counts, latency, cost and outcome |
 
 ---
 
@@ -117,6 +134,8 @@ Support staff must be able to answer, without developer help:
 | Why can't this learner open a lesson? | Entitlement lookup and lesson state |
 | Did we send the email? | Email delivery record with status and attempts |
 | Why was this course rejected? | Moderation record with reason and reviewer |
+| Why did an AI run fail or charge credits? | Run record with status, tokens, cost, credit hold/capture/release and safety event; no message body by default |
+| What is this learner's AI credit balance? | Credit lots, holds and append-only entries; support read audited |
 | Where is this payout? | Withdrawal record with state history |
 | What changed recently? | Audit log filtered by target |
 
@@ -158,7 +177,8 @@ history entry for the affected release.
 | Commerce | Orders created, fulfilled, failed; revenue by day |
 | Money | Ledger totals, payouts pending, reconciliation variance |
 | Jobs | Queue depth, failures, dead letters |
-| Providers | Payment, video, email, database status indicators |
+| Providers | Payment, video, email, database, AI provider status indicators |
+| AI (R6) | Runs/day, tokens, provider cost USD, credits charged, safety blocks, open reports, kill-switch state |
 
 ---
 
@@ -171,6 +191,7 @@ history entry for the affected release.
 | Storage | GB | Upload quotas + alerts |
 | Compute | Function duration, invocations | Anomaly alert |
 | Email | Volume and bounce rate | Daily cap alert |
+| AI provider | USD/day and USD/month by model role and preset | App daily cap; provider budget alert at 70% and 90%; margin report; kill switch |
 
 Cost review decisions may trigger an ADR (for example changing video provider or bitrate ladder).
 

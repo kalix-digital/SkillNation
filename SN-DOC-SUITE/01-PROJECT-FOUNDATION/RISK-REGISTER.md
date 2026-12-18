@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-RSK-REG-001 |
 | Title | Risk Register |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner (Kalix Digital Solutions) |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
+| Date | 18 December 2026 |
 | Review cadence | Every gate, and monthly during delivery |
 | Related | SN-PDPR-001, SN-PLC-001, SN-SEC-002, SN-TP-001 |
 
@@ -57,6 +57,12 @@
 | SN-RSK-020 | Accessibility and low-end device failures exclude users | Product quality | 3 | 3 | 9 | High | Product Owner | Responsive design; performance budgets; keyboard navigation; contrast targets; testing on mid-range Android | Open |
 | SN-RSK-021 | Data loss (database or media) without recoverable backup | Operational | 2 | 5 | 10 | High | Technical Lead | Automated daily backups with restore testing; media redundancy; documented RTO/RPO in BCP | Open |
 | SN-RSK-022 | Unauthorised administrative action without trace | Security | 3 | 4 | 12 | High | Technical Lead | Audit log of all admin actions; no anonymous privileged access; approval workflow for payouts; log retention | Open |
+| SN-RSK-023 | AI cost runs ahead of credit revenue | Financial | 3 | 5 | 15 | Critical | Finance Controller | Prepaid credits only; hold before call; global daily spend cap; per-user quotas; provider budget alert; margin report and rate card review (SN-ADR-028) | Open |
+| SN-RSK-024 | Harmful, inaccurate or abusive AI output damages users or brand | Product quality / Safety | 3 | 4 | 12 | High | Product Owner | Input and output safety; prohibited-category rules; labels and disclaimers; feedback/report queue; model and feature kill switches; evaluation corpus in P15-6 | Open |
+| SN-RSK-025 | User prompts leak personal data to an AI provider or provider trains on them | Legal / Privacy | 3 | 4 | 12 | High | Legal Reviewer | Paid API data terms with no training; signed DPA; retention lowest approved option; data minimisation; no prompt bodies in logs; Privacy Policy update and legal review before enable | Open |
+| SN-RSK-026 | Minors access unsuitable AI features or spend beyond limits | Legal / Safety | 2 | 4 | 8 | Medium | Product Owner | 13+ accounts; guardian consent under 18; text-only presets and lower daily ceiling; legal and child-safety review gate before enable | Open |
+| SN-RSK-027 | AI provider outage, model retirement or price change breaks the service | Operational | 3 | 3 | 9 | Medium | Technical Lead | Provider adapter port; model roles in database; second adapter evaluated; timeout and graceful error; AI outage never blocks courses | Open |
+| SN-RSK-028 | AI credit ledger error, double spend or dispute | Financial | 2 | 5 | 10 | High | Finance Controller | Separate append-only credit ledger; derived balance; hold-before-call; idempotency; concurrency test; clear non-cash 12-month expiry terms; no cash-out path | Open |
 
 ---
 
@@ -64,10 +70,10 @@
 
 | Owner | Risks owned |
 |---|---|
-| Product Owner | SN-RSK-001, 005, 008, 012, 019, 020 |
-| Technical Lead | SN-RSK-002, 004, 006, 007, 009, 011, 015, 016, 021, 022 |
-| Finance Controller | SN-RSK-003, 013, 014, 018 |
-| Legal Reviewer | SN-RSK-010, 017 |
+| Product Owner | SN-RSK-001, 005, 008, 012, 019, 020, 024, 026 |
+| Technical Lead | SN-RSK-002, 004, 006, 007, 009, 011, 015, 016, 021, 022, 027 |
+| Finance Controller | SN-RSK-003, 013, 014, 018, 023, 028 |
+| Legal Reviewer | SN-RSK-010, 017, 025 |
 
 ---
 
@@ -102,3 +108,4 @@ alone.
 | Version | Date | Change | Author |
 |---|---|---|---|
 | 1.0 | 15 Nov 2026 | Initial register: SN-RSK-001…022 | Documentation Lead |
+| 1.2 | 18 Dec 2026 | Added AI cost, safety, privacy, minors, provider outage and credit risks SN-RSK-023…028 (P15-1) | Documentation Lead |

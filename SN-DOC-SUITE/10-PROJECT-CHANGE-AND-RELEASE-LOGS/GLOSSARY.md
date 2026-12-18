@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-GLS-001 |
 | Title | Glossary |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -168,6 +168,26 @@ Establish one definition per term across the suite. Where a term is used in code
 | Homepage hub | The homepage layout whose sections render only when backed by real data and a live feature |
 | Unified search | One search at `/search` across published courses, active tools, published Library resources and published articles |
 | Planning estimate | A clearly labelled result from a tool that estimates money, grades or materials and is not advice or a guarantee |
+
+---
+
+## 6.2 STUDIO VISION R6 TERMS
+
+| Term | Meaning |
+|---|---|
+| AI platform | Shared SkillNation AI infrastructure: provider adapter, orchestrator, prompts, safety, metering, limits and cost tracking (SN-MOD-023) |
+| AI Assistant | The general conversational assistant on `/ai`; one of the presets of the shared AI platform |
+| Preset | A configured assistant (for example Study Assistant or CV Assistant) that uses the same orchestrator with its own prompt, model role, limits and guardrails |
+| Orchestrator | The application service that runs the ordered checks, builds the prompt, calls the provider and records usage and credits |
+| Provider adapter | The internal port implementation that calls the AI provider; other modules never call the provider directly |
+| Prompt version | An immutable, staff-only snapshot of a preset's instructions with status draft, published or archived |
+| AI credit | Prepaid usage unit: 1 credit = ₦1.00 of AI usage value; non-cash, non-transferable, non-withdrawable, expires 12 months after grant (SN-MOD-024) |
+| Credit lot | A grant of credits from one purchase or promotion with its own 12-month expiry date |
+| Credit hold | A temporary reservation of credits placed before a provider call and captured or released after it |
+| Rate card | The audited table that converts token or image usage into credits using provider price, FX and margin |
+| Kill switch | The feature or model switch that stops AI provider calls on the next request |
+| Safety event | A minimal record that a request or response was blocked, limited or flagged; no message body by default |
+| Under-18 AI mode | Restricted text-only preset access with a lower daily credit ceiling until legal and child-safety review approves more |
 
 ---
 

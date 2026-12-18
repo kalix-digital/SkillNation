@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 18 December 2026 |
-| Related | SN-DDD-001, SN-SAD-001, SN-SEC-003, SN-SRS-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001 |
+| Related | SN-DDD-001, SN-SAD-001, SN-SEC-003, SN-SRS-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001 |
 
 ---
 
@@ -21,7 +21,7 @@
 | Extensions | `pgcrypto` (UUIDs), `citext` (email), `pg_trgm` (search) |
 | Primary keys | UUID v4 (`uuid_generate_v4()`) unless a natural key is safer |
 | Naming | `snake_case` tables and columns, plural table names |
-| Schemas | One schema per bounded context (`identity`, `catalogue`, `enrolment`, `instructor`, `payments`, `ledger`, `referral`, `assessment`, `certificates`, `reviews`, `notify`, `ads`, `admin`, `analytics`, `content`, `tools`, `library`) |
+| Schemas | One schema per bounded context (`identity`, `catalogue`, `enrolment`, `instructor`, `payments`, `ledger`, `referral`, `assessment`, `certificates`, `reviews`, `notify`, `ads`, `admin`, `analytics`, `content`, `tools`, `library`, `ai`) |
 | Timestamps | `created_at timestamptz not null default now()`; `updated_at` maintained by trigger |
 | Money | `amount_minor bigint` + `currency char(3)`; never `float` |
 | Booleans | `is_*` prefix, `not null default false` |
@@ -844,7 +844,121 @@ Knowledge Library service, and no module writes the other module's tables.
 
 ---
 
-## 13. ROW LEVEL SECURITY SUMMARY
+## 13. SCHEMA: R6 AI (planned for P15-2 and P15-5)
+
+These tables are specified in P15-1 (SN-FS-AI-001, SN-FS-AIC-001, SN-ADR-027…029) and are created by migrations
+in P15-2 (AI platform) and P15-5 (credit packages and checkout). Exact constraints are implemented in those
+migrations; this section is the design authority. All tables live in schema `ai`, enable and force RLS, and
+close direct writes to guarded security-definer functions with audit where staff action is involved.
+
+### 13.1 Configuration and prompts
+
+`ai.models`: id uuid PK; role text not null check in (`fast_text`, `reasoning_text`, `vision`, `image`); provider
+text not null check in (`openai`, `gemini`); model_id text not null; display_name text not null; context_window int
+not null; max_output_tokens int not null; input_usd_per_million numeric(12,4) not null; output_usd_per_million
+numeric(12,4) not null; image_usd_per_unit numeric(12,4) null; is_enabled boolean not null default false;
+created_at / updated_at timestamptz not null. Unique (role, provider, model_id).
+
+`ai.presets`: id uuid PK; key text unique not null check in the thirteen keys in SN-FS-AI-001 §4.3; name text not
+null; description text not null; icon_key text null; default_model_role text not null; active_prompt_id uuid null
+FK -> ai.prompts(id); max_input_tokens int not null; max_output_tokens int not null; allowed_attachment_types
+text[] not null default '{}'; min_age int not null default 13; is_enabled boolean not null default false;
+position int not null default 0; created_at / updated_at timestamptz not null.
+
+`ai.prompts`: id uuid PK; preset_id uuid not null FK -> ai.presets(id); name text not null; created_by uuid null FK
+-> identity.accounts(id); created_at timestamptz not null.
+
+`ai.prompt_versions`: id uuid PK; prompt_id uuid not null FK -> ai.prompts(id); version int not null check >= 1;
+content text not null; change_note text not null; status text not null default `draft` check in (`draft`,
+`published`, `archived`); test_record jsonb null; saved_by uuid null FK -> identity.accounts(id); saved_at timestamptz
+not null default now(); published_at timestamptz null; unique(prompt_id, version). Append-only.
+
+`ai.settings` (single row or keys in `admin.settings`): `feature_ai` false by default; `ai.daily_spend_cap_usd`;
+`ai.under18_daily_credits`; `ai.fx_ngn_per_usd`; `ai.margin_pct` default 50; rate-limit limits. Use `admin.settings`
+for feature flags and policy values (ADR-018); no new settings table is required.
+
+### 13.2 Conversations and runs
+
+`ai.conversations`: id uuid PK; account_id uuid not null FK -> identity.accounts(id) on delete cascade; preset_id uuid
+not null FK -> ai.presets(id); title text not null (2-120 chars); last_message_at timestamptz null; created_at /
+updated_at timestamptz not null; deleted_at timestamptz null. Index: `idx_ai_conversations_owner(account_id,
+last_message_at desc)`.
+
+`ai.messages`: id uuid PK; conversation_id uuid not null FK -> ai.conversations(id) on delete cascade; role text not
+null check in (`user`, `assistant`, `system`); content text not null; run_id uuid null; token_count int null;
+is_flagged boolean not null default false; created_at timestamptz not null. System prompts are stored as prompt
+versions, not duplicated here. Index: `idx_ai_messages_conversation(conversation_id, created_at)`.
+
+`ai.runs`: id uuid PK; account_id uuid not null FK -> identity.accounts(id); conversation_id uuid null FK ->
+ai.conversations(id) on delete set null; preset_id uuid not null FK -> ai.presets(id); prompt_version_id uuid null FK
+-> ai.prompt_versions(id); model_id uuid not null FK -> ai.models(id); status text not null check in (`reserved`,
+`running`, `completed`, `refused`, `failed`, `cancelled`); input_tokens int null; output_tokens int null; image_units
+int null; latency_ms int null; provider_cost_usd_micros bigint null; credit_hold int null; credit_charged int null;
+fx_ngn_per_usd numeric(12,4) null; margin_pct numeric(5,2) null; provider_request_id text null; error_code text null;
+correlation_id uuid not null; started_at timestamptz not null; completed_at timestamptz null. No prompt or response
+body in this table. Index: `idx_ai_runs_account(account_id, started_at desc)`,
+`idx_ai_runs_day(started_at)`, `idx_ai_runs_preset(preset_id, started_at desc)`.
+
+`ai.usage_daily`: day date; model_id uuid; preset_id uuid; runs int; input_tokens bigint; output_tokens bigint;
+image_units bigint; provider_cost_usd_micros bigint; credits_charged bigint; primary key (day, model_id, preset_id).
+Refreshed by a daily job from `ai.runs` and credit entries.
+
+`ai.feedback`: id uuid PK; run_id uuid not null FK -> ai.runs(id); account_id uuid not null FK -> identity.accounts(id);
+rating text not null check in (`up`, `down`); comment text null (<= 1000 chars); created_at timestamptz not null;
+unique(run_id, account_id).
+
+`ai.reports`: id uuid PK; run_id uuid not null FK -> ai.runs(id); account_id uuid not null FK ->
+identity.accounts(id); category text not null; note text null; status text not null default `open` check in (`open`,
+`reviewed`, `actioned`, `dismissed`); reviewed_by uuid null; reviewed_at timestamptz null; resolution_note text null;
+created_at / updated_at timestamptz not null.
+
+`ai.safety_events`: id uuid PK; run_id uuid null FK -> ai.runs(id); account_id uuid null; stage text not null check in
+(`input`, `output`); category text not null; action text not null check in (`blocked`, `limited`, `flagged`);
+created_at timestamptz not null. No message body; retention 12 months.
+
+`ai.provider_events`: id uuid PK; run_id uuid null; provider text not null; event_type text not null; request_id text
+null; payload_summary jsonb null (no prompt/response body); created_at timestamptz not null.
+
+### 13.3 AI credit ledger (P15-2, P15-5)
+
+`ai.credit_accounts`: account_id uuid PK FK -> identity.accounts(id); created_at timestamptz not null. No balance
+column.
+
+`ai.credit_lots`: id uuid PK; account_id uuid not null FK -> ai.credit_accounts(account_id); source text not null check
+in (`purchase`, `promotional`, `adjustment`); source_reference text null; granted_at timestamptz not null;
+expires_at timestamptz not null (granted_at + interval '12 months'); granted_credits int not null check (> 0);
+remaining_credits int not null check (>= 0 and <= granted_credits); status text not null default `active` check in
+(`active`, `expired`, `reversed`); created_at timestamptz not null. Index:
+`idx_ai_credit_lots_spend(account_id, status, expires_at)`.
+
+`ai.credit_entries` (append-only): id uuid PK; account_id uuid not null FK -> ai.credit_accounts(account_id);
+lot_id uuid null FK -> ai.credit_lots(id); kind text not null check in (`purchase`, `promotional`, `adjustment_credit`,
+`hold`, `capture`, `release`, `expiry`, `refund_reversal`); amount_credits int not null check (> 0); idempotency_key
+text not null; run_id uuid null FK -> ai.runs(id); order_id uuid null FK -> payments.orders(id); actor_id uuid null FK ->
+identity.accounts(id); reason text null; created_at timestamptz not null default now(); unique(idempotency_key, kind).
+No update or delete grants; corrections are new entries.
+
+`ai.credit_holds`: id uuid PK; account_id uuid not null; run_id uuid not null unique FK -> ai.runs(id); amount_credits
+int not null check (> 0); state text not null check in (`held`, `captured`, `released`); created_at timestamptz not
+null; settled_at timestamptz null. Holds are a short-lived reservation view; the authoritative record is the
+matching hold/capture/release entries.
+
+`ai.credit_packages`: id uuid PK; name text not null; credits int not null check (> 0); price_minor bigint not null
+check (> 0); currency char(3) not null default 'NGN'; is_active boolean not null default false; position int not
+null default 0; created_at / updated_at timestamptz not null.
+
+`ai.credit_rate_card`: id uuid PK; model_id uuid not null FK -> ai.models(id); effective_from timestamptz not null;
+input_credits_per_1k numeric(12,4) not null; output_credits_per_1k numeric(12,4) not null; image_credits_per_unit
+numeric(12,4) null; margin_pct numeric(5,2) not null; fx_ngn_per_usd numeric(12,4) not null; set_by uuid null FK ->
+identity.accounts(id); created_at timestamptz not null; unique(model_id, effective_from).
+
+Credit balance view: sum of `credit_lots.remaining_credits` where status = `active` and `expires_at > now()` minus
+active holds. Financial credit entries follow the 7-year retention; the purchase order reuses `payments.orders`
+with a credit package line, so the existing checkout, webhook verification, receipt and ledger rules apply.
+
+---
+
+## 14. ROW LEVEL SECURITY SUMMARY
 
 | Table | Anonymous | Own rows | Staff |
 |---|---|---|---|
@@ -856,6 +970,12 @@ Knowledge Library service, and no module writes the other module's tables.
 | tools.tools | select active rows | none | manage (tool.manage) |
 | library categories/tags/resources | select active categories/tags and published resources | none | manage (library.manage) |
 | content.blog_posts/versions | select published, due posts | none | manage (blog.manage); versions append-only |
+| ai.conversations / messages | none | select/insert/update/delete own | safety report review (moderator) and audited support read only |
+| ai.prompt_versions / models / presets | none | none | admin manage (ai.manage); published preset metadata readable via API |
+| ai.runs / feedback / reports | none | select own runs/feedback; insert own feedback/report | admin/finance read runs and costs; moderator read reports; no message body in runs |
+| ai.safety_events / provider_events | none | none | admin/moderator read via report; service writes only |
+| ai.credit_accounts / lots / entries / holds | none | select own ledger, lots and balance | finance/admin select all; credit writes only by guarded functions |
+| ai.credit_packages / rate_card | select active packages via API | none | admin manage; finance read |
 | chapters / lessons | none (metadata via course projection) | via entitlement | manage |
 | enrolments / entitlements | none | select own | select all |
 | lesson_progress / course_progress | none | select/insert own | select |
@@ -878,7 +998,7 @@ Rules:
 
 ---
 
-## 14. INDEXES AND PERFORMANCE
+## 15. INDEXES AND PERFORMANCE
 
 | Query | Index |
 |---|---|
@@ -898,7 +1018,7 @@ Any query exceeding budget in staging requires an index review.
 
 ---
 
-## 15. MIGRATIONS
+## 16. MIGRATIONS
 
 1. Migrations are versioned, forward-only, and reviewed like code.
 2. Destructive changes require a two-step migration (add new → backfill → switch reads → drop later).
@@ -909,7 +1029,7 @@ Any query exceeding budget in staging requires an index review.
 
 ---
 
-## 16. BACKUP AND RETENTION
+## 17. BACKUP AND RETENTION
 
 | Data | Retention | Backup |
 |---|---|---|
@@ -918,13 +1038,18 @@ Any query exceeding budget in staging requires an index review.
 | Personal data | Until deletion request or inactivity policy | Daily |
 | Provider event payloads | 2 years | Daily, sanitised |
 | Media assets | Life of course + 1 year | Provider redundancy |
+| AI conversations and messages | 12 months after last activity, or deletion by owner | Daily (with database) |
+| AI usage runs and daily cost aggregates | 24 months | Daily |
+| AI credit ledger entries | 7 years (financial) | Daily + PITR |
+| AI safety events and provider events | 12 months | Daily |
+| AI feedback and reports | 24 months | Daily |
 
 Restore drills are scheduled twice a year and recorded in
 [BACKUP-AND-RECOVERY](../07-DEVOPS-AND-DEPLOYMENT/BACKUP-AND-RECOVERY.md).
 
 ---
 
-## 17. APPROVAL
+## 18. APPROVAL
 
 | Name | Role | Signature | Date |
 |---|---|---|---|

@@ -155,7 +155,7 @@ The full mapping is in [SN-SIP-001](../09-IMPLEMENTATION-ROADMAP/SN-SIP-001-STUD
 - AI credits: prepaid, non-cash, non-withdrawable, non-transferable usage credits in a separate credit ledger; valid
   12 months with clear notice; refunds only where law requires; purchased in NGN through the existing checkout.
 - Admin AI management: models, presets, limits, credit packages, consumption and cost reports.
-- Decision deferred to P15-1: the AI provider, cost model and data-processing terms, under an approved ADR.
+- P15-1 drafted SN-ADR-027…029 (Proposed, pending Product Owner approval): OpenAI API as primary provider behind an `AiProvider` port with Gemini as evaluated alternative; prepaid credits at 1 credit = ₦1.00 of usage value in a separate append-only ledger with 12-month expiry and no cash-out; layered safety, data-processing terms and age rules (13+, guardian consent under 18, under-18 text-only limits).
 
 ### 3.6 Release 7 — AI Design Studio (SN-MOD-025)
 

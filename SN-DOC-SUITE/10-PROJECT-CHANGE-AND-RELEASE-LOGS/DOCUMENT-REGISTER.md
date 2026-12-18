@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 1.7 |
+| Version | 1.8 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -32,7 +32,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-PVS-001 | Product Vision | 2.0 | Draft — Studio Vision pillars and tagline approved 18 Dec 2026 (SN-CR-011) | Product Owner |
 | SN-PSC-001 | Product Scope | 2.0 | Draft — Releases 5–10 approved 18 Dec 2026 (SN-CR-011) | Product Owner |
 | SN-STR-001 | Stakeholder Register | 1.0 | Draft | Product Owner |
-| SN-RSK-REG-001 | Risk Register | 1.1 | Draft | Product Owner |
+| SN-RSK-REG-001 | Risk Register | 1.2 | Draft — R6 AI risks SN-RSK-023…028 added 18 Dec 2026 (P15-1) | Product Owner |
 | SN-ASM-REG-001 | Assumptions Register | 1.2 | Draft | Product Owner |
 
 ### 2.2 Product and business
@@ -49,21 +49,21 @@ and location. This register is the reference for the consistency audit (Gate G-1
 
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
-| SN-SRS-001 | Software Requirements Specification | 1.3 | Draft — R5 requirements SN-FR-200…254 added 18 Dec 2026 (P14-1) | Technical Lead |
-| SN-SAD-001 | Software Architecture Document | 1.2 | Draft — planned modules SN-MOD-021…030 noted 18 Dec 2026 | Technical Lead |
+| SN-SRS-001 | Software Requirements Specification | 1.4 | Draft — R6 requirements SN-FR-260…295 added 18 Dec 2026 (P15-1) | Technical Lead |
+| SN-SAD-001 | Software Architecture Document | 1.3 | Draft — R6 AI provider and runtime flow added 18 Dec 2026 (P15-1) | Technical Lead |
 | SN-SDD-001 | Software Design Description | 1.2 | Draft | Technical Lead |
 | SN-DDD-001 | Domain-Driven Design Model | 1.0 | Draft | Technical Lead |
 | SN-TDD-001 | Test Design Document | 1.1 | Draft | QA Lead |
-| SN-API-001 | API Specification | 1.2 | Draft — R5 endpoints SN-API-120…140 and §5.1 added 18 Dec 2026 | Technical Lead |
-| SN-DBD-001 | Database Design | 1.1 | Draft — R5 schema §12 added 18 Dec 2026 | Technical Lead |
-| SN-ADR-REG-001 | Architecture Decision Register | 2.5 | Approved — 16 Nov 2026; SN-ADR-026 added 21 Nov 2026, refined 22 Nov 2026, warm-cookie evidence 23 Nov 2026 | Technical Lead |
+| SN-API-001 | API Specification | 1.3 | Draft — R6 AI endpoints SN-API-150…170, §4.10 and §5.2 added 18 Dec 2026 (P15-1) | Technical Lead |
+| SN-DBD-001 | Database Design | 1.2 | Draft — R6 `ai` schema §13 and RLS updated 18 Dec 2026 (P15-1) | Technical Lead |
+| SN-ADR-REG-001 | Architecture Decision Register | 2.6 | Approved — 16 Nov 2026; SN-ADR-026 accepted 21 Nov 2026; SN-ADR-027…029 proposed 18 Dec 2026 (P15-1, pending approval) | Technical Lead |
 
 ### 2.4 UI/UX
 
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
 | SN-UXDD-001 | User Experience Design Document | 1.1 | Draft | Design Lead |
-| SN-UIS-001 | UI Specification | 1.1 | Draft — R5 hub, academy, tools, library, blog and search screens added 18 Dec 2026 | Design Lead |
+| SN-UIS-001 | UI Specification | 1.2 | Draft — R6 AI assistant, credits and admin screens added 18 Dec 2026 (P15-1) | Design Lead |
 | SN-DS-001 | Design System | 1.0 | Draft | Design Lead |
 | SN-UJ-001 | User Journeys | 1.0 | Draft | Product Owner |
 | SN-WF-001 | Wireframe Specifications | 1.0 | Draft | Design Lead |
@@ -79,6 +79,8 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-FS-TOOLS-001 | Free Tools | 1.0 | Draft — R5 (P14-1) | Product Owner |
 | SN-FS-LIB-001 | Knowledge Library | 1.0 | Draft — R5 (P14-1) | Product Owner |
 | SN-FS-CH-001 | Admin Blog and Homepage Hub | 1.0 | Draft — R5 (P14-1) | Product Owner |
+| SN-FS-AI-001 | SkillNation AI Assistant | 1.0 | Draft — R6 (P15-1) | Product Owner |
+| SN-FS-AIC-001 | AI Credits | 1.0 | Draft — R6 (P15-1) | Product Owner |
 | SN-FS-MKT-001 | Marketplace | 1.1 | Draft | Product Owner |
 | SN-FS-REF-001 | Referral System | 1.1 | Draft | Product Owner |
 | SN-FS-PAY-001 | Payment and Financial System | 1.2 | Draft | Finance Controller |
@@ -89,12 +91,12 @@ and location. This register is the reference for the consistency audit (Gate G-1
 
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
-| SN-SEC-001 | Security Architecture | 1.1 | Draft | Technical Lead |
-| SN-SEC-002 | Threat Model | 1.1 | Draft — R5 productivity threats T-39…T-46 added 18 Dec 2026 | Technical Lead |
-| SN-SEC-003 | Access Control Model | 1.1 | Draft — Content Manager role and R5 permissions added 18 Dec 2026 | Technical Lead |
-| SN-TP-001 | Test Plan | 1.1 | Draft — R5 scope §4.5 added 18 Dec 2026 | QA Lead |
-| SN-TC-001 | Test Case Catalogue | 1.2 | Draft — SN-TEST-171 expected result follows SN-NFR-004; R5 cases SN-TEST-200…257 added 18 Dec 2026 | QA Lead |
-| SN-QG-001 | Quality Gates | 1.25 | Approved by the Product Owner, 20 Nov 2026 — §3.8 verdict still not passed; §3.4's 500-concurrency row `PASS` on the target approved 23 Nov 2026; §3.2's bundle inspection `PASS` 3 Dec 2026, the migration rehearsal `CONDITIONAL`, and the backup row `FAIL` because the hosted project records no backup; §3.10 R5 assessment added 18 Dec 2026, **not signed** | QA Lead |
+| SN-SEC-001 | Security Architecture | 1.2 | Draft — R6 AI security controls §15 added 18 Dec 2026 (P15-1) | Technical Lead |
+| SN-SEC-002 | Threat Model | 1.2 | Draft — R6 AI threats T-47…T-56 added 18 Dec 2026 (P15-1) | Technical Lead |
+| SN-SEC-003 | Access Control Model | 1.2 | Draft — R6 AI permissions and policy functions added 18 Dec 2026 (P15-1) | Technical Lead |
+| SN-TP-001 | Test Plan | 1.2 | Draft — R6 scope §4.6 added 18 Dec 2026 (P15-1) | QA Lead |
+| SN-TC-001 | Test Case Catalogue | 1.3 | Draft — R6 cases SN-TEST-260…289 added 18 Dec 2026 (P15-1) | QA Lead |
+| SN-QG-001 | Quality Gates | 1.27 | Approved by the Product Owner, 20 Nov 2026 — §3.8 verdict still not passed; §3.4's 500-concurrency row `PASS` on the target approved 23 Nov 2026; §3.2's bundle inspection `PASS` 3 Dec 2026, the migration rehearsal `CONDITIONAL`, and the backup row `FAIL` because the hosted project records no backup; §3.10 R5 assessment added 18 Dec 2026, **not signed**; §5.5 enabling-AI gate added 18 Dec 2026 (P15-1) | QA Lead |
 | SN-A11Y-001 | Accessibility, Responsive and Performance Evidence | 0.10 | Complete — human audit approved; §3.4 row wording synced to SN-QG-001 1.23, 23 Nov 2026 | Technical Lead |
 | SN-A11Y-002 | P8-6 Browser Pass Checklist | 1.4 | Complete — human audit approved | Technical Lead |
 | SN-WEB-001 | Website Audit — function, links, navigation and content | 1.0 | Complete — 16 defects fixed, 8 items open for the Product Owner; the signed-in shells were not audited (no credentials, no local database), 11 December 2026 | Technical Lead |
@@ -106,10 +108,10 @@ and location. This register is the reference for the consistency audit (Gate G-1
 
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
-| SN-ENV-001 | Environment Strategy | 1.0 | Draft | Technical Lead |
+| SN-ENV-001 | Environment Strategy | 1.1 | Draft — AI provider key and spend guard added 18 Dec 2026 (P15-1) | Technical Lead |
 | SN-CICD-001 | CI/CD Pipeline | 1.0 | Draft | Technical Lead |
-| SN-DRB-001 | Deployment Runbook | 1.0 | Draft | Technical Lead |
-| SN-OBS-001 | Observability and Operations | 1.0 | Draft | Technical Lead |
+| SN-DRB-001 | Deployment Runbook | 1.1 | Draft — AI flag, rollback and incident entries added 18 Dec 2026 (P15-1) | Technical Lead |
+| SN-OBS-001 | Observability and Operations | 1.1 | Draft — AI metrics, alerts and cost guard added 18 Dec 2026 (P15-1) | Technical Lead |
 | SN-BCP-001 | Backup and Recovery | 1.0 | Draft | Technical Lead |
 | SN-WHK-001 | Email Webhook Runbook (bounce and complaint intake) | 0.5 | Verified — provider deliveries, suppression and the rejection cases all observed against production (2026-11-18/19) | Technical Lead |
 
@@ -117,11 +119,11 @@ and location. This register is the reference for the consistency audit (Gate G-1
 
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
-| SN-LEG-001 | Terms of Service | 1.1 | Draft — Requires Legal Review; R5 Free Tools, Library, blog and copyright notice-and-action wording added 18 Dec 2026 (not published) | Legal Reviewer |
-| SN-LEG-002 | Privacy Policy | 1.1 | Draft — Requires Legal Review; R5 device-only tools, Library counters, blog bookmarks and content audit added 18 Dec 2026 (not published) | Legal Reviewer |
+| SN-LEG-001 | Terms of Service | 1.3 | Draft — Requires Legal Review; R6 AI Services and AI credit wording §5B added 18 Dec 2026 (P15-1, not published; hosted CMS serves v1.2) | Legal Reviewer |
+| SN-LEG-002 | Privacy Policy | 1.3 | Draft — Requires Legal Review; R6 AI conversations, usage, provider sharing, retention and age wording added 18 Dec 2026 (P15-1, not published; hosted CMS serves v1.2) | Legal Reviewer |
 | SN-LEG-003 | Instructor Agreement | 1.2 | Draft — Requires Legal Review | Legal Reviewer |
 | SN-LEG-004 | Refund and Cancellation Policy | 1.1 | Draft — Requires Legal Review | Legal Reviewer |
-| SN-LEG-005 | Compliance Register | 1.3 | Draft — Requires Legal Review; R5 copyright status, data inventory and open actions updated 18 Dec 2026 | Legal Reviewer |
+| SN-LEG-005 | Compliance Register | 1.5 | Draft — Requires Legal Review; R6 AI compliance items CMP-13, CMP-28, data inventory and open actions added 18 Dec 2026 (P15-1) | Legal Reviewer |
 
 ### 2.9 Implementation roadmap
 
@@ -131,7 +133,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-IMP-001 | Implementation Plan | 1.0 | Draft | Technical Lead |
 | SN-REL-001 | Release Plan | 1.1 | Draft — Releases 5–10 added 18 Dec 2026 | Product Owner |
 | SN-SIP-001 | Studio Vision Integration Plan | 1.1 | Approved 18 Dec 2026 (SN-CR-011) | Product Owner |
-| SN-RTM-001 | Requirements Traceability Matrix | 1.2 | Draft — R5 trace §4.9 added 18 Dec 2026; R5 verification note linked to SN-ACC-003 and SN-QG-001 §3.10 added 18 Dec 2026 | Documentation Lead |
+| SN-RTM-001 | Requirements Traceability Matrix | 1.3 | Draft — R6 trace §4.10 (SN-FR-260…295) added 18 Dec 2026 (P15-1) | Documentation Lead |
 | SN-EST-001 | Effort and Resource Model | 1.0 | Draft | Technical Lead |
 | SN-DOD-001 | Definition of Ready and Done | 1.0 | Draft | Technical Lead |
 | SN-IAP-001 | P10-1 Instructor Application and Review Queue Plan | 0.1 | Draft — awaiting Product Owner approval | Technical Lead |
@@ -140,13 +142,13 @@ and location. This register is the reference for the consistency audit (Gate G-1
 
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
-| SN-DOC-REG-001 | Document Register | 1.7 | Draft — R5 evidence and legal/QA documentation versions updated 18 Dec 2026 | Documentation Lead |
+| SN-DOC-REG-001 | Document Register | 1.8 | Draft — R6 AI specifications, ADRs and documentation versions added 18 Dec 2026 (P15-1) | Documentation Lead |
 | SN-DEC-REG-001 | Project Decision Register | 3.4 | Approved — 16 Nov 2026; SN-DEC-018 added 23 Nov 2026; SN-DEC-019 approved 2 Dec 2026; SN-DEC-020…039 approved 18 Dec 2026 (SN-CR-011) | Product Owner |
 | SN-DEC-019 | Waive R2's paid-course criterion to R3 | 0.2 | Approved by the Product Owner, 2 Dec 2026 — R2 criterion 2 is the free course; the paid course moves to R3; valid for R2 only | Product Owner |
 | SN-CR-REG-001 | Change Request Register | 1.4 | Draft — SN-CR-011 approved 18 Dec 2026 | Product Owner |
 | SN-REL-HIST-001 | Release History | 1.15 | Approved by the Product Owner, 20 Nov 2026; R5.0 candidate entry §4.2 and R5 configuration changes added 18 Dec 2026 (candidate not approved) | Technical Lead |
 | SN-TD-REG-001 | Technical Debt Register | 1.1 | Draft | Technical Lead |
-| SN-GLS-001 | Glossary | 1.1 | Draft — R5 Studio Vision terms added 18 Dec 2026 | Documentation Lead |
+| SN-GLS-001 | Glossary | 1.2 | Draft — R6 AI terms §6.2 added 18 Dec 2026 (P15-1) | Documentation Lead |
 
 ---
 
@@ -154,7 +156,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 
 | Status | Count |
 |---|---|
-| Draft | 55 |
+| Draft | 57 |
 | Draft — Requires Legal Review | 5 |
 | In review | 0 |
 | Awaiting approval | 0 |
@@ -174,7 +176,7 @@ Architecture, Compliance Register, Technical Debt Register, Change Request Regis
 **Revision 1.3 — 16 November 2026:** added SN-CHK-001, the plain-English setup checklist of human tasks, to the
 implementation roadmap group.
 
-Total controlled documents: 62 (plus the suite `README.md` index). Note: the suite is delivered at version 1.0 in draft form. The first approval cycle moves each document to
+Total controlled documents: 64 (plus the suite `README.md` index). Note: the suite is delivered at version 1.0 in draft form. The first approval cycle moves each document to
 `Awaiting Approval`, then `Approved`.
 
 ---

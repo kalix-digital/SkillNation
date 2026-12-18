@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-UIS-001 |
 | Title | UI Specification |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Design Lead / Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 18 December 2026 |
-| Related | SN-UXDD-001, SN-DS-001, SN-WF-001, SN-SRS-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001 |
+| Related | SN-UXDD-001, SN-DS-001, SN-WF-001, SN-SRS-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001 |
 
 ---
 
@@ -29,7 +29,7 @@ Each screen entry lists: route, purpose, data required, primary action, states, 
 | Element | Spec |
 |---|---|
 | Wordmark | "SkillNation" 22 px/800 with orange full stop; links to `/` |
-| Links | Home, Academies, Courses, Tools, Library, Blog; 15 px, muted → white on hover; hidden below 768 px. Show only live routes for enabled flags (SN-FS-CH-001 §5.1); omit Tools or Library links while their flag is off |
+| Links | Home, Academies, Courses, Tools, Library, Blog, AI; 15 px, muted → white on hover; hidden below 768 px. Show only live routes for enabled flags (SN-FS-CH-001 §5.1); omit Tools, Library or AI links while their flag is off |
 | Primary action | Pill button "Sign Up" (or "Dashboard" when authenticated) |
 | Mobile | Wordmark + menu button opening a full-height sheet with links and CTA |
 | Scroll behaviour | Transparent at top; surface background + bottom border after 24 px scroll |
@@ -154,6 +154,18 @@ A persistent environment badge ("staging") appears when not production. Dense ta
 
 ---
 
+### 3.10 SkillNation AI — `/ai` (R6)
+
+| Element | Spec |
+|---|---|
+| Route | Public `/ai` (signed-out: description and Sign in CTA; signed-in: Assistant workspace); returns 404 while `feature_ai` is off |
+| Layout | Left rail: New chat, preset picker and conversation list. Centre: conversation with message bubbles and composer. Right/compact top strip: credit balance, daily quota and Buy credits link |
+| Presets | Grouped picker with icon, name and one-line purpose; disabled presets absent; Design routing opens Design Studio when R7 is live |
+| Message bubbles | User and assistant clearly distinguished; assistant bubble carries the "AI-generated. Check important facts." label and feedback/report controls; code blocks have copy; no raw HTML rendering |
+| Composer | Multiline text, attachment control only when the preset allows it, Send, Stop while streaming; Enter sends, Shift+Enter adds a line; disabled with explanation when no credits or while streaming |
+| States | Empty conversation with starter prompts; streaming with stop control; refused with plain reason; provider error with retry; no credits with package link; rate limited with retry time; flag off → 404 |
+| Mobile | 320 px: conversation list opens as a drawer; composer stays above the keyboard; no horizontal scroll |
+
 ## 4. AUTHENTICATION SCREENS
 
 | Route | Fields | Validation | States |
@@ -194,10 +206,12 @@ A persistent environment badge ("staging") appears when not production. Dense ta
 
 | Route | Contents |
 |---|---|
-| `/purchases` | Order list with reference, amount, status, receipt link |
+| `/purchases` | Order list with reference, amount, status, receipt link (course and AI credit orders shown separately) |
 | `/referrals` (R4) | Referral code and link, copy button, click/registration/qualified counts, unlocks and progress |
 | `/certificates` (R4) | Issued certificates with verify link and download |
 | `/unlocks` (R4) | Courses unlocked and remaining referrals needed |
+| `/ai` and `/ai/c/[id]` (R6) | AI Assistant workspace as §3.10; sidebar adds AI when the flag is on |
+| `/ai/credits` (R6) | Credit balance, live lots with expiry, package cards with NGN price, Buy through checkout, own ledger table; no transfer or cash-out control |
 
 ---
 
@@ -245,6 +259,9 @@ no outcomes). Every blocked item links directly to the field.
 | `/admin/tools` | Free Tools registry (R5) | List by category and order; edit description/related category; toggle visibility; open public tool |
 | `/admin/library` | Knowledge Library (R5) | Resource list with status, category, type, rights state and download count; create/edit draft, upload file or link, publish, archive, restore, take down with reason; manage categories and tags |
 | `/admin/content/blog` | Blog content (R5) | Post list with status, category, author, dates; create/edit with preview, save draft, schedule, publish, unpublish, archive, version history and rollback |
+| `/admin/ai` | AI platform (R6) | Model roles with enable switch and prices; presets with limits and enable switch; prompt version editor with test record, publish and rollback; rate limits, spend cap, under-18 ceiling and kill switches; usage and cost report by day, model and preset |
+| `/admin/ai/credits` | AI credits (R6) | Packages with price and credits; rate card and FX; promotional credit and adjustment form with required reason; all account ledgers; package sales, provider cost and margin report; Finance read-only for settings, full read of ledgers and reports |
+| `/admin/ai/reports` | AI safety reports (R6) | Queue of reported responses with run id, category and note; review, action or dismiss with a note; opening conversation content is audited |
 | `/admin/orders` | Orders and payments | Search by reference/email, status, refund action, provider event timeline |
 | `/admin/withdrawals` | Payouts | Queue with bank verification state, approve/reject, payout reference entry |
 | `/admin/ledger` | Financials | Period selector, revenue/commission/payout totals, reconciliation variance |

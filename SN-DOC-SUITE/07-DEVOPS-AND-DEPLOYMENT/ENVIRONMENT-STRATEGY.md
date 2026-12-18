@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-ENV-001 |
 | Title | Environment Strategy |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
+| Date | 18 December 2026 |
 | Related | SN-SAD-001, SN-CICD-001, SN-DRB-001, SN-SEC-001 |
 
 ---
@@ -64,6 +64,7 @@ Naming convention: `SN_{ENV}_{PURPOSE}` for provider resources to prevent cross-
 | Email API key | Notification worker | On incident |
 | Error monitoring DSN | Server and client (write-only) | On incident |
 | Analytics key | Client (write-only) | Rarely |
+| AI provider API key (`AI_API_KEY`; `AI_PROVIDER` is non-secret) | Server runtime (`ai` module only) | On incident or provider guidance; separate key per environment |
 
 Rules: secrets never appear in logs, error payloads, client bundles, screenshots or issue trackers. Secret scanning
 runs in CI and on every push.
@@ -133,6 +134,7 @@ No shared accounts. Access reviews occur quarterly and after any team change.
 | Storage | Upload quotas per instructor; global alert |
 | Email sending | Daily volume alert; bounce-rate alert |
 | Compute | Function duration alert; error-rate alert |
+| AI provider spend | Monthly provider budget alert at 70% and 90%; application daily spend cap `ai.daily_spend_cap_usd`; prepaid credits only; kill switch `feature_ai` |
 
 Provider plans are reviewed quarterly against actual usage; upgrades require sponsor approval.
 

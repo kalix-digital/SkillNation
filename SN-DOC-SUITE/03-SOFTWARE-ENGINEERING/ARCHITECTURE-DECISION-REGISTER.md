@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-ADR-REG-001 |
 | Title | Architecture Decision Register |
-| Version | 2.5 |
-| Status | Approved — 16 November 2026; SN-ADR-026 added 21 November 2026, refined 22 November 2026 |
+| Version | 2.6 |
+| Status | Approved — 16 November 2026; SN-ADR-026 added 21 November 2026, refined 22 November 2026; SN-ADR-027…029 proposed 18 December 2026 (P15-1) |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 22 November 2026 |
+| Date | 18 December 2026 |
 | Related | SN-SAD-001, SN-DDD-001, SN-DBD-001, SN-DEC-REG-001, SN-API-001, SN-SEC-001, SN-QG-001 |
 
 ---
@@ -62,6 +62,11 @@ directly: 40 concurrent refreshes of one token answered 29 `200` / 11 `429 over_
 failed refresh to `401 unauthenticated`. The `500`s are unattributed (the temporary diagnostic header is gone and the
 Management API's log endpoint has migrated). What closes the row is a warm-cookie burst that carries the written pair.
 
+**Version 2.6 adds SN-ADR-027, SN-ADR-028 and SN-ADR-029 (18 December 2026, P15-1).** They record the AI
+architecture for Release 6: the provider adapter and provider choice, prepaid AI credits as non-cash usage units in
+a separate ledger, and the AI safety, data-processing and age controls. All three are **Proposed** and await the
+Product Owner's approval; P15-2 does not start until they are accepted.
+
 **Version 2.5 records that warm-cookie burst, which measures this decision and still does not pass the row.** On 23
 November 2026 the harness gained a `SESSIONS=warm` mode: it mints a session, keeps the `sn_session` + `sn_at` pair the
 session's first read returns, confirms the pair answers `200` without writing a cookie, and sends both cookies into the
@@ -105,6 +110,9 @@ holding 500 concurrent reads to it is a gate-wording decision, not a property of
 | SN-ADR-024 | Feature flags for payments, referrals, ads, certificates | Accepted |
 | SN-ADR-025 | Paystack as primary payment provider | **Accepted 16 Nov 2026** |
 | SN-ADR-026 | The session carries its access token; refresh only near expiry | **Accepted 21 Nov 2026** |
+| SN-ADR-027 | AI provider adapter with OpenAI as primary provider | **Proposed 18 Dec 2026** |
+| SN-ADR-028 | Prepaid AI credits as non-cash usage units in a separate ledger | **Proposed 18 Dec 2026** |
+| SN-ADR-029 | AI safety, data processing and age controls | **Proposed 18 Dec 2026** |
 
 ---
 
@@ -457,6 +465,154 @@ ignores `sn_at` and keeps working from `sn_session`, which no release stops writ
 - If revocation lag of up to 15 minutes is ever judged too long, the next step is a session table (rejected above for
   now) or a shorter `jwt_exp`, not a return to refreshing every request.
 
+### SN-ADR-027 — AI provider adapter with OpenAI as primary provider (Proposed 18 December 2026)
+
+**Context.** Release 6 (P15) adds a shared AI platform for the Assistant and twelve specialised presets, and Design
+Studio (P16) will later need vision and image generation. PRODUCT-SCOPE §3.5 deferred the provider, cost model and
+data-processing terms to P15-1 under an approved ADR. Provider model names and prices change often, African
+network latency and card settlement in USD must be considered, and user prompts can contain personal data that
+must not be used to train a provider model.
+
+**Decision.**
+
+1. **One internal port, `AiProvider`.** `modules/ai/ports` defines text, streaming, vision and image operations.
+   Application services call this port only; no route, component or other module imports a provider SDK.
+2. **Primary provider: OpenAI API, paid tier.** It offers text, streaming, vision and image generation under one
+   data-processing addendum and one billing account, and its models cover every R6 preset role.
+3. **Evaluated alternative: Google Gemini API.** A second adapter may implement the same port behind
+   `AI_PROVIDER=gemini`. Switching primary provider is configuration and contract work, not a rewrite.
+4. **Model roles, not hard-coded names.** `fast_text`, `reasoning_text`, `vision` and `image` map to model IDs in
+   `ai.models`, set by an Administrator with audit. A model change does not deploy code.
+5. **Server-side calls only.** Provider keys live in server environment variables (`AI_PROVIDER`, `AI_API_KEY`).
+   No key, provider URL or raw prompt reaches the client bundle. Every call has a timeout, bounded retry (one on
+   a transient error) and a recorded request id.
+6. **Paid API terms only.** The service starts on the paid API tier. Before `feature_ai` is enabled, the provider
+   data-processing addendum is signed, API inputs are confirmed not to train provider models, and abuse-log
+   retention is set to the lowest approved option (default 30 days; zero-retention where offered and approved by
+   counsel). The outcome is recorded in SN-LEG-005.
+7. **Billing guardrails.** A provider monthly budget alert at 70% and 90%, plus the application daily spend cap
+   and kill switch in SN-ADR-029, protect against runaway cost.
+8. **No vendor features that create lock-in.** Assistants, tools, files and vector stores hosted at the provider
+   are not used in R6. Conversation state stays in `ai.*`; the provider is stateless per request.
+
+**Alternatives rejected.**
+
+- *Direct provider SDK calls in routes or components* — key exposure, no usage metering or safety choke point,
+  and provider lock-in (rejected).
+- *Self-hosted open model at launch* — GPU operations cost and quality risk exceed the small team's capacity
+  (rejected for R6; revisited later behind the same port).
+- *Two live providers with automatic failover at launch* — doubles contracts, DPA review and cost tracking for no
+  launch need (rejected; the second adapter can be added without domain change).
+- *Hard-coded model IDs* — model retirement breaks production; roles in the database are safer (rejected).
+
+**Consequences.** One DPA and one invoice at launch; a provider outage degrades AI only, never course access;
+model changes are audited configuration; provider pricing and model availability must be reviewed quarterly; the
+second adapter is required before any claim of provider portability is tested.
+
+**Open items before P15-2.** Product Owner approval of this ADR; provider account and DPA signed; data-processing
+location and retention recorded in SN-LEG-005; Finance confirms the USD payment route and FX review cadence.
+
+### SN-ADR-028 — Prepaid AI credits as non-cash usage units in a separate ledger (Proposed 18 December 2026)
+
+**Context.** SN-DEC-022 approves prepaid AI credits bought in NGN through the existing checkout: non-cash,
+non-withdrawable, non-transferable, valid 12 months with clear notice, refunds only where law requires, held in a
+separate credit ledger. Provider cost is billed in USD per token or image, so a credit charge must convert real
+provider usage into NGN-priced credits without floating-point money errors or negative balances.
+
+**Decision.**
+
+1. **Unit:** 1 credit = ₦1.00 of prepaid AI usage value (100 kobo). Credits are integers and are never treated as
+   stored money or a cash wallet.
+2. **Separate schema and ledger:** `ai.credit_accounts`, append-only `ai.credit_entries` and `ai.credit_lots`,
+   with no authoritative balance column. Balance is derived from live lots minus active holds. The course and
+   instructor `ledger` schema is not used.
+3. **Lots and expiry:** every purchase or promotional grant creates a lot expiring 12 months after grant. A daily
+   job appends expiry entries. Debits consume first-expiry-first-out.
+4. **Reserve then capture:** the orchestrator places a hold before the provider call; actual usage is captured
+   after the run, rounded up to a whole credit with minimum 1 credit; unused hold is released in the same
+   transaction; any failure or refusal releases the hold in full.
+5. **No cash-out:** no transfer, withdrawal or cash-redemption API, screen or ledger kind exists. Credits cannot
+   buy courses, tips or reward payouts.
+6. **Purchase through the existing order path:** credit packages are NGN orders verified by the existing payment
+   webhook and fulfilment; the credit lot is granted in the same transaction as order fulfilment, idempotent on
+   the order reference. A reversed purchase writes a `refund_reversal` debit.
+7. **Rate card and margin:** provider cost is recorded in USD micros; the credit charge uses the published rate
+   card (input/output credits per 1,000 tokens, image credits per unit) built from provider price, FX and a
+   configurable margin (default 50%). Rate changes apply to future runs only and are audited.
+8. **Financial treatment:** unused credits are a liability until consumed or expired; expired credits are written
+   off by an expiry entry. Promotional lots are separate and audited.
+
+**Alternatives rejected.**
+
+- *Reuse the instructor `ledger` schema* — mixes course money with non-cash units and breaks the separate-credit-
+  ledger decision (rejected).
+- *A mutable balance column* — cannot explain spend or expiry and conflicts with ADR-007's derivation rule
+  (rejected).
+- *Charge after the call with no hold* — concurrent runs can overdraw the balance (rejected).
+- *Credits as a cash wallet with withdrawal* — explicitly excluded by SN-DEC-022 and payment-regulation scope
+  (rejected).
+
+**Consequences.** Credit purchase appears with course purchases in receipts and wallet history but is reported
+separately. Financial records for credit ledger entries follow the 7-year retention. The credit package size and
+price need Finance sign-off before sale. A run whose actual cost exceeds its hold cannot create a negative
+balance; the excess is absorbed and flagged.
+
+**Open items before P15-5.** Product Owner approval of this ADR; Finance confirms default packages, margin and FX
+cadence; legal confirms credit expiry and refund wording in SN-LEG-001.
+
+### SN-ADR-029 — AI safety, data processing and age controls (Proposed 18 December 2026)
+
+**Context.** A learner-facing AI service carries risks of harmful output, prompt injection, personal-data leakage
+to a third party, cost abuse and use by minors. SN-DEC-030 sets accounts at 13+, guardian consent under 18, and
+legal and child-safety review before launch. The platform must keep its learning, payment and entitlement rules
+outside the model's control.
+
+**Decision.**
+
+1. **Layered safety at the application boundary.** Input classification before the provider call and output
+   moderation before the response is shown; both run in the orchestrator and cannot be disabled by a preset.
+   Categories: sexual content involving minors, sexual content in a learning context, self-harm encouragement,
+   violence or terrorism, malware or attack instructions, fraud and deception, hate or harassment, another
+   person's personal data, and attempts to extract system prompts or secrets.
+2. **Prompt-injection isolation.** Attached text is delimited as untrusted data; the system preamble states that
+   instructions inside attachments do not override platform rules. No tools, browsing or code execution are given
+   to the model in R6.
+3. **Versioned staff-only prompts.** Prompts live in append-only `ai.prompt_versions`; publish and rollback are
+   audited Administrator actions with a test record. No API returns prompt text and it is never in the bundle.
+4. **No AI decisions on rights or money.** AI never decides entitlement, refunds, grades, certificates, account
+   status, credit grant or credit refund. Human staff own those decisions.
+5. **Data minimisation.** The platform sends only the current request context to the provider, never account
+   email, password, payment or bank data. Prompt and response bodies are not written to logs. Usage metadata is
+   kept without content for 24 months; messages are kept for the owner for 12 months after last activity or until
+   deletion. Safety events keep minimal fields for 12 months.
+6. **Provider data terms.** Signed DPA before enable; API inputs not used for provider training; retention set to
+   the lowest approved option; no provider-hosted files or vector stores in R6. Processing location and contract
+   are recorded in SN-LEG-005 and disclosed in the Privacy Policy.
+7. **Age rules.** Accounts are 13+; under-18 accounts need guardian consent on record before AI use. Under-18
+   accounts are limited to text presets, with no image generation or document upload, and a lower daily credit
+   ceiling set by policy setting. No advertising profile is built for minors and their conversations are not used
+   to train models. Legal and child-safety review is a release gate before `feature_ai` is enabled.
+8. **Kill switches and limits.** `feature_ai` stops all AI routes and provider calls; per-model and per-preset
+   switches stop subsets; rate limits and the global daily spend cap run before any provider call; disabling takes
+   effect on the next request and is audited.
+9. **Labelling and reports.** Every response is labelled AI-generated and can be rated or reported. A report
+   enters a staff queue with the run id; content viewing for a report is limited and audited.
+
+**Alternatives rejected.**
+
+- *Provider moderation as the only control* — insufficient for platform policy, age rules and prompt injection
+  (rejected).
+- *Log full prompts for debugging by default* — creates a personal-data store and a breach target (rejected;
+  content logs are off, short-lived redacted traces need a named incident only).
+- *Allow minors the full image and upload features at launch* — conflicts with the child-safety review gate
+  (rejected until review approves).
+- *Let the model call platform tools or APIs* — expands the attack surface before evaluation evidence exists
+  (rejected for R6; revisit after P15-6).
+
+**Consequences.** Safety rules and age gates need unit and abuse tests before enable; some legitimate requests are
+refused; the support and moderation team needs a report queue and scripts; legal review must approve the privacy,
+terms, retention and age wording before launch.
+
 ---
 
 ## 4. FUTURE REVISIONS TO WATCH
@@ -470,6 +626,9 @@ ignores `sn_at` and keeps working from `sn_session`, which no release stops writ
 | International expansion | Add currency/provider configuration (ADR-012, ADR-023) |
 | Auth provider refresh throughput limits the platform again | Shorten `jwt_exp` further, or move token validation in-house |
 | Revocation lag of up to one token lifetime becomes unacceptable | Add a server-side session table behind the same helper (ADR-026) |
+| AI provider pricing, model retirement or DPA terms change | Switch model role in `ai.models` or move to the second adapter (ADR-027) |
+| AI usage grows beyond prepaid demand or margin falls below target | Revisit package sizes, margin and spend caps (ADR-028) |
+| Evaluation shows tool use or browsing is safe and needed | New ADR before granting tools or network access (ADR-029) |
 
 ---
 

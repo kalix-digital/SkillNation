@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-SEC-002 |
 | Title | Threat Model |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -143,6 +143,21 @@ STRIDE: Spoofing, Tampering, Repudiation, Information disclosure, Denial of serv
 | T-45 | Open redirect or script URL through a Library external link | Tampering | 2 | 3 | 6 | HTTPS-only validation on save and on access; `rel="noopener noreferrer"`; no `javascript:` or `data:` URLs |
 | T-46 | Draft, scheduled or archived content leaks through search or sitemap | Info disclosure | 2 | 2 | 4 | Public reads filter published/active rows only; search calls owning module services; empty-section and search tests |
 
+### 9.2 R6 AI threats (SN-MOD-023, SN-MOD-024)
+
+| ID | Threat | STRIDE | L | I | Score | Controls |
+|---|---|---|---|---|---|---|
+| T-47 | Prompt injection through user text or attachments overrides safety or reveals the system prompt | Tampering / Elevation | 3 | 3 | 9 | System prompt server-side and versioned; untrusted input delimited as data; no tools, browsing or code execution in R6; input and output checks; extraction attempts blocked and recorded |
+| T-48 | Provider key or raw provider URL leaks to the browser or logs | Info disclosure | 2 | 5 | 10 | Server-only key in environment; all calls through `AiProvider`; bundle inspection in P15-6; no key in responses or error payloads |
+| T-49 | Harmful or prohibited output reaches a learner | Safety | 3 | 4 | 12 | Input and output moderation, prohibited-category rules, safety events, report queue, model and feature kill switches |
+| T-50 | Cost or credit abuse: automated runs exhaust credits or provider budget | Denial of service / Financial | 3 | 4 | 12 | Rate limits and concurrency cap per account; hold before call; global daily spend cap; provider budget alert; anomaly review |
+| T-51 | Credit ledger tampering, double spend, negative balance or duplicate grant | Tampering / Repudiation | 2 | 5 | 10 | Append-only ledger, idempotency keys, guarded security-definer functions, derived balance, concurrency test, no direct write grants |
+| T-52 | One account reads another's conversation or credit ledger | Info disclosure | 2 | 5 | 10 | RLS by owner on conversations, messages, runs, feedback and credits; ownership checks in every service; RLS tests |
+| T-53 | Personal or sensitive data in prompts is sent to the provider or retained beyond policy | Info disclosure | 3 | 4 | 12 | Data minimisation, no account/payment data sent, retention settings at provider, signed DPA with no-training term, no prompt bodies in logs, retention job |
+| T-54 | Minor uses image generation, uploads or a higher spend than allowed | Elevation / Safety | 2 | 4 | 8 | Age gate from date of birth; under-18 text-only rule and lower daily ceiling enforced server-side; legal and child-safety review gate; guardian consent record |
+| T-55 | Staff prompt, model or credit adjustment made without trace or by a non-admin | Elevation / Repudiation | 2 | 4 | 8 | `ai.manage` Administrator only; Finance read-only; every change audited; prompt publish requires test record |
+| T-56 | AI output is treated as an authoritative decision on grades, refunds, entitlements or professional advice | Tampering / Repudiation | 2 | 4 | 8 | AI has no write path to grades, entitlements, refunds or certificates; labels and disclaimers; human staff own those decisions |
+
 ---
 
 ## 10. HIGHEST-PRIORITY THREATS AND REQUIRED PROOF
@@ -155,6 +170,10 @@ STRIDE: Spoofing, Tampering, Repudiation, Information disclosure, Denial of serv
 | T-22 / T-17 financial privilege abuse | Role tests proving non-finance staff cannot refund or approve payouts |
 | T-34 secret leakage | Bundle inspection and CI secret scan |
 | T-33 data loss | Restore drill record |
+| T-47 / T-48 prompt injection and key leakage | Abuse suite with stored payloads; fresh bundle scan for provider key/URL in P15-6 |
+| T-49 / T-54 harmful output and minor misuse | Safety suite across all prohibited categories; under-18 gate tests; legal/child-safety sign-off before enable |
+| T-50 / T-51 cost abuse and credit integrity | Hold-before-call test, concurrent spend test, spend-cap and rate-limit tests, append-only ledger suite |
+| T-53 provider data handling | Signed DPA, no-training confirmation and retention setting recorded in SN-LEG-005 before enable |
 
 ---
 
