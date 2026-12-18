@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-ADR-REG-001 |
 | Title | Architecture Decision Register |
-| Version | 2.6 |
+| Version | 2.7 |
 | Status | Approved — 16 November 2026; SN-ADR-026 added 21 November 2026, refined 22 November 2026; SN-ADR-027…029 proposed 18 December 2026 (P15-1) |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -465,7 +465,7 @@ ignores `sn_at` and keeps working from `sn_session`, which no release stops writ
 - If revocation lag of up to 15 minutes is ever judged too long, the next step is a session table (rejected above for
   now) or a shorter `jwt_exp`, not a return to refreshing every request.
 
-### SN-ADR-027 — AI provider adapter with OpenAI as primary provider (Proposed 18 December 2026)
+### SN-ADR-027 — AI provider adapter with OpenAI as primary provider (Accepted 18 December 2026)
 
 **Context.** Release 6 (P15) adds a shared AI platform for the Assistant and twelve specialised presets, and Design
 Studio (P16) will later need vision and image generation. PRODUCT-SCOPE §3.5 deferred the provider, cost model and
@@ -509,10 +509,13 @@ must not be used to train a provider model.
 model changes are audited configuration; provider pricing and model availability must be reviewed quarterly; the
 second adapter is required before any claim of provider portability is tested.
 
-**Open items before P15-2.** Product Owner approval of this ADR; provider account and DPA signed; data-processing
-location and retention recorded in SN-LEG-005; Finance confirms the USD payment route and FX review cadence.
+**Approval.** Accepted by the Product Owner on 18 December 2026 (instruction to approve SN-ADR-027…029 and start
+P15-2).
 
-### SN-ADR-028 — Prepaid AI credits as non-cash usage units in a separate ledger (Proposed 18 December 2026)
+**Open items before `feature_ai` is enabled.** Provider account and DPA signed; data-processing location and
+retention recorded in SN-LEG-005; Finance confirms the USD payment route and FX review cadence.
+
+### SN-ADR-028 — Prepaid AI credits as non-cash usage units in a separate ledger (Accepted 18 December 2026)
 
 **Context.** SN-DEC-022 approves prepaid AI credits bought in NGN through the existing checkout: non-cash,
 non-withdrawable, non-transferable, valid 12 months with clear notice, refunds only where law requires, held in a
@@ -557,10 +560,13 @@ separately. Financial records for credit ledger entries follow the 7-year retent
 price need Finance sign-off before sale. A run whose actual cost exceeds its hold cannot create a negative
 balance; the excess is absorbed and flagged.
 
-**Open items before P15-5.** Product Owner approval of this ADR; Finance confirms default packages, margin and FX
-cadence; legal confirms credit expiry and refund wording in SN-LEG-001.
+**Approval.** Accepted by the Product Owner on 18 December 2026 (instruction to approve SN-ADR-027…029 and start
+P15-2).
 
-### SN-ADR-029 — AI safety, data processing and age controls (Proposed 18 December 2026)
+**Open items before P15-5.** Finance confirms default packages, margin and FX cadence; legal confirms credit expiry
+and refund wording in SN-LEG-001.
+
+### SN-ADR-029 — AI safety, data processing and age controls (Accepted 18 December 2026)
 
 **Context.** A learner-facing AI service carries risks of harmful output, prompt injection, personal-data leakage
 to a third party, cost abuse and use by minors. SN-DEC-030 sets accounts at 13+, guardian consent under 18, and
@@ -608,6 +614,9 @@ outside the model's control.
   (rejected until review approves).
 - *Let the model call platform tools or APIs* — expands the attack surface before evaluation evidence exists
   (rejected for R6; revisit after P15-6).
+
+**Approval.** Accepted by the Product Owner on 18 December 2026 (instruction to approve SN-ADR-027…029 and start
+P15-2). Legal and child-safety review remain release gates before `feature_ai` is enabled.
 
 **Consequences.** Safety rules and age gates need unit and abuse tests before enable; some legitimate requests are
 refused; the support and moderation team needs a report queue and scripts; legal review must approve the privacy,

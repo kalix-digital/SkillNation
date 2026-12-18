@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DEC-REG-001 |
 | Title | Project Decision Register |
-| Version | 3.4 |
+| Version | 3.5 |
 | Status | Approved — 16 November 2026; scope expansion approved 18 December 2026 (SN-CR-011) |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
@@ -238,6 +238,7 @@ impact analysis are in [SN-SIP-001](../09-IMPLEMENTATION-ROADMAP/SN-SIP-001-STUD
 | SN-DEC-037 | Opportunities: admins publish and verify first; verified partners later | Approved 18 Dec 2026 | Product Owner |
 | SN-DEC-038 | Design Studio output: editable designs with real text first; structured design file, layers, real renderer, AI assets, Arabic/RTL, PNG/JPG/PDF exports | Approved 18 Dec 2026 | Product Owner |
 | SN-DEC-039 | Revenue streams first: paid courses, commission, ads, AI credits and sponsorships/partnerships; no affiliate, corporate training or paid design services yet; sponsored rewards later with the funded pool | Approved 18 Dec 2026 | Product Owner |
+| SN-DEC-040 | AI age-gate data (date of birth, guardian consent timestamp) is held in `ai.account_age` and written only through the audited Administrator function `ai.record_age_details`; under-18 accounts are text-only with a lower daily credit ceiling; no behavioural profile is built for minors | Approved 18 Dec 2026 | Product Owner |
 
 ---
 

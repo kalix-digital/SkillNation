@@ -15,7 +15,10 @@ export type AdminArea =
   | 'withdrawals'
   | 'refunds'
   | 'ledger'
-  | 'referrals';
+  | 'referrals'
+  | 'ai'
+  | 'ai_credits'
+  | 'ai_reports';
 
 /**
  * Which staff role may do what, per the SN-FS-ADM role table. Kept beside the routes rather than
@@ -61,6 +64,11 @@ const AREA_ROLES: Record<AdminArea, StaffRole[]> = {
   // P12-1 D10: F10/F13/F14 and SN-BR-507 give referral configuration to the two administrator
   // roles, matching `referral.require_admin()` in the database. An instructor is never one of them.
   referrals: ['admin', 'super_admin'],
+  // P15-2 / SN-FS-AI-001 §2, SN-SEC-003 §4.2: Administrator manages models, presets, prompts,
+  // limits and kill switches; Finance reads credits and costs; Moderator reads the report queue.
+  ai: ['admin'],
+  ai_credits: ['admin', 'finance', 'super_admin'],
+  ai_reports: ['moderator', 'admin'],
 };
 
 export function canAccess(actor: Actor | null, area: AdminArea): actor is Actor {
@@ -85,6 +93,10 @@ export function canWrite(actor: Actor | null, area: Exclude<AdminArea, 'audit'>)
   // SN-FS-CH-001 F12, SN-BR-434: only blog.manage roles may write, publish, schedule or archive.
   if (area === 'blog') {
     return actor.roles.some((role) => role === 'admin' || role === 'content_manager');
+  }
+  // P15-2 / SN-SEC-003 §4.2: only an Administrator holds `ai.manage` and `ai.credit.adjust`.
+  if (area === 'ai' || area === 'ai_credits' || area === 'ai_reports') {
+    return actor.roles.includes('admin');
   }
   return true;
 }
@@ -196,4 +208,24 @@ export function canSwitchLibraryVisibility(actor: Actor | null): actor is Actor 
  */
 export function canRevokeInstructor(actor: Actor | null): actor is Actor {
   return actor !== null && actor.roles.includes('admin');
+}
+
+/** P15-2 / SN-SEC-003 §4.2: `ai.manage` and `ai.credit.adjust` belong to the Administrator. */
+export function canManageAi(actor: Actor | null): actor is Actor {
+  return actor !== null && actor.roles.includes('admin');
+}
+
+/** P15-2 / SN-SEC-003 §4.2: Finance Manager and Administrator read all credit ledgers and costs. */
+export function canReadAiCredits(actor: Actor | null): actor is Actor {
+  return actor !== null && actor.roles.some((role) => role === 'admin' || role === 'finance' || role === 'super_admin');
+}
+
+/** P15-2 / SN-SEC-003 §4.2: `ai.report.review` belongs to Moderator and Administrator. */
+export function canReviewAiReports(actor: Actor | null): actor is Actor {
+  return actor !== null && actor.roles.some((role) => role === 'moderator' || role === 'admin');
+}
+
+/** P15-2 / SN-FS-AI-001 §7.4: only an Administrator opens or closes `feature_ai`. */
+export function canSwitchAiVisibility(actor: Actor | null): actor is Actor {
+  return canManageAi(actor);
 }

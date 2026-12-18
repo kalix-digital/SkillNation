@@ -5,7 +5,7 @@
 | Document ID | SN-FS-AIC-001 |
 | Module ID | SN-MOD-024 |
 | Version | 1.0 |
-| Status | Draft — Awaiting Stakeholder Approval |
+| Status | Approved — 18 December 2026 |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
 | Date | 18 December 2026 |
@@ -234,5 +234,5 @@ card review.
 
 | Name | Role | Signature | Date |
 |---|---|---|---|
-| | Product Owner | | |
+| Product Owner | Product Owner | Approved 18 December 2026 | 2026-12-18 |
 | | Finance Controller | | |

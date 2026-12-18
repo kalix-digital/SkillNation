@@ -18,6 +18,7 @@ export function AdminShell({
   canTools = false,
   canLibrary = false,
   canBlog = false,
+  canAi = false,
   children,
 }: {
   actorLabel: string;
@@ -31,6 +32,8 @@ export function AdminShell({
   canLibrary?: boolean;
   /** The actor may read the blog console (P14-6, SN-FS-CH-001 F11/F30), so the console shows it. */
   canBlog?: boolean;
+  /** The actor may open the AI console (P15-2, SN-FS-AI-001 F14). */
+  canAi?: boolean;
   children: ReactNode;
 }) {
   // Rendered once, in the header, from `md`; the aside carried a second copy of the same badge (RWD-07).
@@ -62,10 +65,10 @@ export function AdminShell({
           </Link>
         </div>
         <div className="hidden flex-1 lg:flex lg:flex-col">
-          <AdminSidebarNav canFinance={canFinance} canAcademies={canAcademies} canTools={canTools} canLibrary={canLibrary} canBlog={canBlog} />
+          <AdminSidebarNav canFinance={canFinance} canAcademies={canAcademies} canTools={canTools} canLibrary={canLibrary} canBlog={canBlog} canAi={canAi} />
         </div>
         <div className="flex flex-1 flex-col lg:hidden">
-          <AdminSidebarNav compact canFinance={canFinance} canAcademies={canAcademies} canTools={canTools} canLibrary={canLibrary} canBlog={canBlog} />
+          <AdminSidebarNav compact canFinance={canFinance} canAcademies={canAcademies} canTools={canTools} canLibrary={canLibrary} canBlog={canBlog} canAi={canAi} />
         </div>
         <div className="hidden border-t border-surface-line/60 px-4 py-4 text-xs text-ink-muted lg:block">
           <p className="truncate" title={actorLabel}>

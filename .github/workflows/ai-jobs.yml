@@ -1,0 +1,22 @@
+name: AI jobs
+
+on:
+  schedule:
+    - cron: '20 0 * * *'
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Run daily AI jobs
+        env:
+          JOBS_SECRET: ${{ secrets.JOBS_SECRET }}
+        run: |
+          set -euo pipefail
+          status=$(curl -sS -o /tmp/ai-jobs.json -w "%{http_code}" \
+            -H "Authorization: Bearer ${JOBS_SECRET}" \
+            "https://skillnation-v1.vercel.app/api/internal/jobs/ai")
+          cat /tmp/ai-jobs.json
+          test "$status" = "200"

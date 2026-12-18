@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 1.8 |
+| Version | 1.9 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -54,9 +54,9 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-SDD-001 | Software Design Description | 1.2 | Draft | Technical Lead |
 | SN-DDD-001 | Domain-Driven Design Model | 1.0 | Draft | Technical Lead |
 | SN-TDD-001 | Test Design Document | 1.1 | Draft | QA Lead |
-| SN-API-001 | API Specification | 1.3 | Draft — R6 AI endpoints SN-API-150…170, §4.10 and §5.2 added 18 Dec 2026 (P15-1) | Technical Lead |
-| SN-DBD-001 | Database Design | 1.2 | Draft — R6 `ai` schema §13 and RLS updated 18 Dec 2026 (P15-1) | Technical Lead |
-| SN-ADR-REG-001 | Architecture Decision Register | 2.6 | Approved — 16 Nov 2026; SN-ADR-026 accepted 21 Nov 2026; SN-ADR-027…029 proposed 18 Dec 2026 (P15-1, pending approval) | Technical Lead |
+| SN-API-001 | API Specification | 1.4 | Draft — R6 AI endpoints SN-API-150…170; P15-2 status note added 18 Dec 2026 | Technical Lead |
+| SN-DBD-001 | Database Design | 1.3 | Draft — R6 `ai` schema §13, `ai.account_age` and migration link recorded 18 Dec 2026 (P15-2) | Technical Lead |
+| SN-ADR-REG-001 | Architecture Decision Register | 2.7 | Approved — 16 Nov 2026; SN-ADR-026 accepted 21 Nov 2026; SN-ADR-027…029 accepted 18 Dec 2026 | Technical Lead |
 
 ### 2.4 UI/UX
 
@@ -79,8 +79,8 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-FS-TOOLS-001 | Free Tools | 1.0 | Draft — R5 (P14-1) | Product Owner |
 | SN-FS-LIB-001 | Knowledge Library | 1.0 | Draft — R5 (P14-1) | Product Owner |
 | SN-FS-CH-001 | Admin Blog and Homepage Hub | 1.0 | Draft — R5 (P14-1) | Product Owner |
-| SN-FS-AI-001 | SkillNation AI Assistant | 1.0 | Draft — R6 (P15-1) | Product Owner |
-| SN-FS-AIC-001 | AI Credits | 1.0 | Draft — R6 (P15-1) | Product Owner |
+| SN-FS-AI-001 | SkillNation AI Assistant | 1.0 | Approved — R6 (P15-1; approved 18 Dec 2026) | Product Owner |
+| SN-FS-AIC-001 | AI Credits | 1.0 | Approved — R6 (P15-1; approved 18 Dec 2026) | Product Owner |
 | SN-FS-MKT-001 | Marketplace | 1.1 | Draft | Product Owner |
 | SN-FS-REF-001 | Referral System | 1.1 | Draft | Product Owner |
 | SN-FS-PAY-001 | Payment and Financial System | 1.2 | Draft | Finance Controller |

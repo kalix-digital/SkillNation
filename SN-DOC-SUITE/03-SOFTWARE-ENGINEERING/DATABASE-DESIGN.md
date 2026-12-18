@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -844,11 +844,11 @@ Knowledge Library service, and no module writes the other module's tables.
 
 ---
 
-## 13. SCHEMA: R6 AI (planned for P15-2 and P15-5)
+## 13. SCHEMA: R6 AI (created by P15-2; credit package checkout in P15-5)
 
 These tables are specified in P15-1 (SN-FS-AI-001, SN-FS-AIC-001, SN-ADR-027…029) and are created by migrations
-in P15-2 (AI platform) and P15-5 (credit packages and checkout). Exact constraints are implemented in those
-migrations; this section is the design authority. All tables live in schema `ai`, enable and force RLS, and
+in P15-2 (AI platform, migration `20261218110000_ai_platform.sql`) and P15-5 (credit packages in the checkout).
+Exact constraints are implemented in the migration; this section is the design authority. All tables live in schema `ai`, enable and force RLS, and
 close direct writes to guarded security-definer functions with audit where staff action is involved.
 
 ### 13.1 Configuration and prompts
@@ -872,6 +872,10 @@ position int not null default 0; created_at / updated_at timestamptz not null.
 content text not null; change_note text not null; status text not null default `draft` check in (`draft`,
 `published`, `archived`); test_record jsonb null; saved_by uuid null FK -> identity.accounts(id); saved_at timestamptz
 not null default now(); published_at timestamptz null; unique(prompt_id, version). Append-only.
+
+`ai.account_age`: account_id uuid PK FK -> identity.accounts(id) on delete cascade; date_of_birth date null;
+guardian_consent_at timestamptz null; updated_at timestamptz not null. Stores the age gate data from
+SN-FS-AI-001 §7.4 (SN-DEC-040); written only by the audited `ai.record_age_details` function.
 
 `ai.settings` (single row or keys in `admin.settings`): `feature_ai` false by default; `ai.daily_spend_cap_usd`;
 `ai.under18_daily_credits`; `ai.fx_ngn_per_usd`; `ai.margin_pct` default 50; rate-limit limits. Use `admin.settings`
@@ -934,7 +938,7 @@ remaining_credits int not null check (>= 0 and <= granted_credits); status text 
 `ai.credit_entries` (append-only): id uuid PK; account_id uuid not null FK -> ai.credit_accounts(account_id);
 lot_id uuid null FK -> ai.credit_lots(id); kind text not null check in (`purchase`, `promotional`, `adjustment_credit`,
 `hold`, `capture`, `release`, `expiry`, `refund_reversal`); amount_credits int not null check (> 0); idempotency_key
-text not null; run_id uuid null FK -> ai.runs(id); order_id uuid null FK -> payments.orders(id); actor_id uuid null FK ->
+text not null; run_id uuid null FK -> ai.runs(id); order_id uuid null FK -> orders.orders(id); actor_id uuid null FK ->
 identity.accounts(id); reason text null; created_at timestamptz not null default now(); unique(idempotency_key, kind).
 No update or delete grants; corrections are new entries.
 

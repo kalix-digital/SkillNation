@@ -5,7 +5,7 @@
 | Document ID | SN-FS-AI-001 |
 | Module ID | SN-MOD-023 |
 | Version | 1.0 |
-| Status | Draft — Awaiting Stakeholder Approval |
+| Status | Approved — 18 December 2026 |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
 | Date | 18 December 2026 |
@@ -287,5 +287,5 @@ processing location and contract are recorded in SN-LEG-005 before launch.
 
 | Name | Role | Signature | Date |
 |---|---|---|---|
-| | Product Owner | | |
+| Product Owner | Product Owner | Approved 18 December 2026 | 2026-12-18 |
 | | Technical Lead | | |

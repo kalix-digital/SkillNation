@@ -105,6 +105,9 @@ files.append("supabase/tests/financial_hardening.sql")
 # The referral suite creates its own courses and accounts and writes only inside the `referral` schema,
 # so it runs after every financial suite and moves no earlier figure.
 files.append("supabase/tests/referral.sql")
+# The AI platform suite uses its own accounts (131–139), writes only inside the `ai` schema and
+# leaves feature_ai false, so it runs after the financial suites and moves no earlier figure.
+files.append("supabase/tests/ai_platform.sql")
 
 failures = []
 for rel in files:

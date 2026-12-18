@@ -65,3 +65,12 @@ export function toolsEnabled(): Promise<boolean> {
 export function libraryEnabled(): Promise<boolean> {
   return readSettingFlag('feature_library');
 }
+
+/**
+ * P15-2 / SN-FS-AI-001 F01, SN-BR-429: `feature_ai` is the AI kill switch. It is seeded false in
+ * migration 20261218110000_ai_platform.sql and stays false until the SN-QG-001 §5.5 gate is met.
+ * All `/api/v1/ai/*` routes answer 404 while it is off.
+ */
+export function aiEnabled(): Promise<boolean> {
+  return readSettingFlag('feature_ai');
+}
