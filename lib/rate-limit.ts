@@ -109,3 +109,9 @@ export const LIBRARY_DOWNLOAD_RULE: RateLimitRule = { limit: 15, windowSeconds: 
 
 /** SN-FS-CH-001 §5.2, SN-API-001 §5: unified search — 30 per minute per IP. */
 export const SEARCH_RULE: RateLimitRule = { limit: 30, windowSeconds: 60 };
+
+/** SN-API-001 §5.2: public AI preset list and credit packages — 60 per minute per IP. */
+export const AI_PUBLIC_RULE: RateLimitRule = { limit: 60, windowSeconds: 60 };
+
+/** SN-API-001 §5.2: own AI reads — 120 per minute per account. */
+export const AI_READ_RULE: RateLimitRule = { limit: 120, windowSeconds: 60 };

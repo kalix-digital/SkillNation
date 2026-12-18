@@ -5,22 +5,6 @@ export type AiProviderName = 'openai' | 'gemini';
 export type AiPromptStatus = 'draft' | 'published' | 'archived';
 export type AiReportStatus = 'open' | 'reviewed' | 'actioned' | 'dismissed';
 
-export const AI_PRESET_KEYS = [
-  'general',
-  'writing',
-  'study',
-  'mathematics',
-  'business',
-  'cv',
-  'presentation',
-  'document',
-  'coding',
-  'research',
-  'translation',
-  'image',
-  'design',
-] as const;
-
 export type AiResult<T> =
   | { ok: true; value: T }
   | { ok: false; code: string; message?: string; fields?: Record<string, string> };
@@ -156,6 +140,71 @@ export type AiReport = {
   reviewedBy: string | null;
   reviewedAt: string | null;
   createdAt: string;
+};
+
+export type AiPublicPreset = {
+  key: string;
+  name: string;
+  description: string;
+  iconKey: string | null;
+  defaultModelRole: AiModelRole;
+  allowedAttachmentTypes: string[];
+  minAge: number;
+  position: number;
+};
+
+export type AiConversationSummary = {
+  id: string;
+  title: string;
+  presetKey: string;
+  presetName: string;
+  lastMessageAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type AiConversationMessage = {
+  id: string;
+  role: 'user' | 'assistant' | 'system';
+  content: string;
+  runId: string | null;
+  tokenCount: number | null;
+  isFlagged: boolean;
+  createdAt: string;
+};
+
+export type AiConversationRun = {
+  id: string;
+  status: string;
+  errorCode: string | null;
+  creditHold: number | null;
+  creditsCharged: number | null;
+  startedAt: string;
+  completedAt: string | null;
+  feedback: { rating: 'up' | 'down'; comment: string | null } | null;
+};
+
+export type AiConversationDetail = AiConversationSummary & {
+  messages: AiConversationMessage[];
+  runs: AiConversationRun[];
+};
+
+export type AiRunEstimate = {
+  presetKey: string;
+  presetName: string;
+  modelRole: AiModelRole;
+  modelRowId: string;
+  modelId: string;
+  provider: AiProviderName;
+  maxInputTokens: number;
+  maxOutputTokens: number;
+  estimatedInputTokens: number;
+  inputUsdPerMillion: number;
+  outputUsdPerMillion: number;
+  imageUsdPerUnit: number | null;
+  fxNgnPerUsd: number;
+  marginPct: number;
+  rateCard: { inputCreditsPer1k: number; outputCreditsPer1k: number; imageCreditsPerUnit: number | null } | null;
 };
 
 export type AiRunContext = {

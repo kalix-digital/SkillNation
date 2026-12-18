@@ -108,6 +108,9 @@ files.append("supabase/tests/referral.sql")
 # The AI platform suite uses its own accounts (131–139), writes only inside the `ai` schema and
 # leaves feature_ai false, so it runs after the financial suites and moves no earlier figure.
 files.append("supabase/tests/ai_platform.sql")
+# P15-3: AI Assistant conversations, messages, feedback, reports and cancel. Own accounts 141–144;
+# leaves feature_ai false.
+files.append("supabase/tests/ai_conversations.sql")
 
 failures = []
 for rel in files:

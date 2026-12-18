@@ -1,4 +1,5 @@
 export {
+  AI_PRESET_KEYS,
   adjustAiCredits,
   archiveAiPromptVersion,
   createAiPrompt,
@@ -27,16 +28,42 @@ export {
   setAiRateCard,
 } from './application/manage-ai';
 export { estimateHoldCredits, ageCategory, allocateFefo, ceilCredits, creditsFromProviderCost, creditsFromRateCard, isTextPreset, providerCostUsdMicros, spendCapMicros } from './application/credit-rules';
-export { refusalMessage, runAssistantTurn, spendCapReached } from './application/orchestrate-run';
+export { callProviderWithRetry, refusalMessage, runAssistantTurn, spendCapReached } from './application/orchestrate-run';
+export {
+  cancelAiRun,
+  createAiConversation,
+  decodeConversationCursor,
+  deleteAiConversation,
+  encodeConversationCursor,
+  getAiConversation,
+  isUuid,
+  listAiConversations,
+  listAiPublicPresets,
+  renameAiConversation,
+  reportAiRun,
+  saveAiFeedback,
+} from './application/conversations';
+export {
+  completeAssistantTurn,
+  prepareAssistantTurn,
+  providerErrorMessage,
+} from './application/chat';
+export type { ChatDeps, CompletedAssistantTurn, PrepareTurnInput, PreparedAssistantTurn } from './application/chat';
+export { AI_OUTPUT_LABEL, advisoryNotes, classifyInput, classifyOutput, estimateTokens, trimHistory } from './application/safety';
+export type { SafetyCategory, SafetyVerdict } from './application/safety';
+export { createOpenAiProvider, resolveAiProvider } from './adapters/openai-provider';
 export type { AssistantTurn, AssistantTurnInput, OrchestratorDeps } from './application/orchestrate-run';
 export { expireDueLots, parseJobDay, refreshUsageDaily, runDailyAiJobs } from './application/jobs';
 export { createStubAiProvider } from './adapters/stub-ai-provider';
 export { postgresAiRepository } from './adapters/postgres-ai-repository';
 export type { AiProvider, AiProviderOutcome, AiProviderRequest, AiProviderUsage } from './ports/ai-provider';
 export type { AiRepository } from './ports/ai-repository';
-export { AI_PRESET_KEYS } from './domain/ai';
 export type {
   AiControls,
+  AiConversationDetail,
+  AiConversationMessage,
+  AiConversationRun,
+  AiConversationSummary,
   AiCreditEntry,
   AiCreditLot,
   AiCreditPackage,
@@ -46,6 +73,8 @@ export type {
   AiPreset,
   AiPrompt,
   AiPromptVersion,
+  AiPublicPreset,
+  AiRunEstimate,
   AiProviderName,
   AiRateCardRow,
   AiReport,

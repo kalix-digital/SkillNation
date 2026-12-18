@@ -1,5 +1,6 @@
 import { LearnerShell } from '@/components/shells/learner-shell';
 import { getPageActor } from '@/lib/auth/page-actor';
+import { aiEnabled } from '@/lib/settings';
 import { listMyNotifications } from '@/modules/notifications';
 
 export const dynamic = 'force-dynamic';
@@ -17,9 +18,12 @@ export default async function LearnerLayout({ children }: { children: React.Reac
     return <>{children}</>;
   }
 
-  const unreadCount = await listMyNotifications(actor.id, 1)
-    .then((page) => page.unreadCount)
-    .catch(() => 0);
+  const [unreadCount, showAi] = await Promise.all([
+    listMyNotifications(actor.id, 1)
+      .then((page) => page.unreadCount)
+      .catch(() => 0),
+    aiEnabled(),
+  ]);
 
   return (
     <>
@@ -29,7 +33,7 @@ export default async function LearnerLayout({ children }: { children: React.Reac
             "try{var v=localStorage.getItem('skillnation-sidebar-collapsed');if(v==='1'){var a=document.querySelectorAll('aside');for(var i=0;i<a.length;i++){a[i].classList.add('sn-sidebar-collapsed');}}}catch(e){}",
         }}
       />
-      <LearnerShell actor={actor} unreadCount={unreadCount}>
+      <LearnerShell actor={actor} unreadCount={unreadCount} showAi={showAi}>
         {children}
       </LearnerShell>
     </>

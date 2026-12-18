@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 1.9 |
+| Version | 2.0 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -54,8 +54,8 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-SDD-001 | Software Design Description | 1.2 | Draft | Technical Lead |
 | SN-DDD-001 | Domain-Driven Design Model | 1.0 | Draft | Technical Lead |
 | SN-TDD-001 | Test Design Document | 1.1 | Draft | QA Lead |
-| SN-API-001 | API Specification | 1.4 | Draft — R6 AI endpoints SN-API-150…170; P15-2 status note added 18 Dec 2026 | Technical Lead |
-| SN-DBD-001 | Database Design | 1.3 | Draft — R6 `ai` schema §13, `ai.account_age` and migration link recorded 18 Dec 2026 (P15-2) | Technical Lead |
+| SN-API-001 | API Specification | 1.5 | Draft — P15-3 status note for SN-API-150…159 added 18 Dec 2026 | Technical Lead |
+| SN-DBD-001 | Database Design | 1.4 | Draft — §13.4 conversation and feedback functions recorded 18 Dec 2026 (P15-3) | Technical Lead |
 | SN-ADR-REG-001 | Architecture Decision Register | 2.7 | Approved — 16 Nov 2026; SN-ADR-026 accepted 21 Nov 2026; SN-ADR-027…029 accepted 18 Dec 2026 | Technical Lead |
 
 ### 2.4 UI/UX

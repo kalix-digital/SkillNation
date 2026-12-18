@@ -1,5 +1,22 @@
 import { postgresAiRepository } from '../adapters/postgres-ai-repository';
-import { AI_PRESET_KEYS, type AiResult } from '../domain/ai';
+import type { AiResult } from '../domain/ai';
+
+/** The thirteen assistant preset keys (SN-FS-AI-001 §4.3). Kept outside the declarative domain layer. */
+export const AI_PRESET_KEYS = [
+  'general',
+  'writing',
+  'study',
+  'mathematics',
+  'business',
+  'cv',
+  'presentation',
+  'document',
+  'coding',
+  'research',
+  'translation',
+  'image',
+  'design',
+] as const;
 
 /**
  * Admin and learner use cases for the AI platform (SN-API-165…170, SN-API-160/161/164).

@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.4 |
+| Version | 1.5 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -250,13 +250,23 @@ prompt, price or credit amount from the client. User routes require a signed-in,
 | SN-API-169 | PATCH | `/api/v1/admin/ai/controls` | Admin | Set spend cap, under-18 ceiling, rate limits and kill switches (`ai.manage`) |
 | SN-API-170 | GET/POST | `/api/v1/admin/ai/reports` | Moderator/Admin | Safety report queue; mark reviewed, actioned or dismissed with note |
 
-**P15-2 status (18 December 2026).** SN-API-160, 161, 162, 164 and 165…170 are implemented with the
-`ai` schema and credit ledger, together with `GET/POST /api/internal/jobs/ai` behind `JOBS_SECRET`
+**P15-2 status (18 December 2026).** SN-API-160, 161, 162, 164 and 165…170 are implemented with
+the `ai` schema and credit ledger, together with `GET/POST /api/internal/jobs/ai` behind `JOBS_SECRET`
 (lot expiry and daily usage refresh; not part of the public API). Conversation, message, run cancel,
 feedback and report routes SN-API-151…159 remain P15-3; purchase SN-API-163 remains P15-5. While
 `feature_ai` is off every `/api/v1/ai/*` route answers `404`; admin routes answer to their role
 guards. Admin mutation routes accept JSON bodies and answer `422` with field errors. No route accepts
 a model ID, provider key, system prompt, price or credit amount from the client for a run.
+
+**P15-3 status (18 December 2026).** SN-API-150…159 are implemented: public enabled preset metadata;
+owner conversation list (cursor), create, detail, rename and delete; the streaming message route
+(`text/event-stream` with `meta`, `delta`, `done`, `refused` or `error`); cancel; feedback; report.
+Pre-call failures use the statuses in §4.10: `404` flag off/unknown/not owner, `401` unverified,
+`402` no credits (field `packages: /ai/credits`), `403` account or age restrictions, `422` validation
+or `safety_refused`, `429` with `Retry-After` and a `limit` field, `503` spend cap or provider
+unavailable. The message route calls the provider only through the server `AiProvider` port (OpenAI
+adapter, key from server environment); no live call runs in the tests. Purchase SN-API-163 remains
+P15-5.
 
 ---
 

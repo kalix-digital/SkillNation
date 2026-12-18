@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -847,7 +847,8 @@ Knowledge Library service, and no module writes the other module's tables.
 ## 13. SCHEMA: R6 AI (created by P15-2; credit package checkout in P15-5)
 
 These tables are specified in P15-1 (SN-FS-AI-001, SN-FS-AIC-001, SN-ADR-027…029) and are created by migrations
-in P15-2 (AI platform, migration `20261218110000_ai_platform.sql`) and P15-5 (credit packages in the checkout).
+in P15-2 (AI platform, migration `20261218110000_ai_platform.sql`), P15-3 (conversation and feedback functions,
+migration `20261218120000_ai_conversations.sql`) and P15-5 (credit packages in the checkout).
 Exact constraints are implemented in the migration; this section is the design authority. All tables live in schema `ai`, enable and force RLS, and
 close direct writes to guarded security-definer functions with audit where staff action is involved.
 
@@ -959,6 +960,20 @@ identity.accounts(id); created_at timestamptz not null; unique(model_id, effecti
 Credit balance view: sum of `credit_lots.remaining_credits` where status = `active` and `expires_at > now()` minus
 active holds. Financial credit entries follow the 7-year retention; the purchase order reuses `payments.orders`
 with a credit package line, so the existing checkout, webhook verification, receipt and ledger rules apply.
+
+### 13.4 Conversation and feedback functions (P15-3)
+
+Migration `20261218120000_ai_conversations.sql` adds security-definer functions that take the caller from `auth.uid()`:
+`ai.create_conversation(p_preset_key, p_title)` (feature flag, verified active account and an enabled preset required),
+`ai.rename_conversation(id, title)`, `ai.delete_conversation(id)` (deletes message bodies, cancels held runs on the
+conversation with full release, and sets `deleted_at` as a tombstone), `ai.save_message(conversation, run, role,
+content, token_count, is_flagged)` (user or assistant only; the run must belong to the owner and conversation; touches
+`last_message_at`), `ai.record_safety_event(run, stage, category, action)` (minimal fields, no message body),
+`ai.save_feedback(run, rating, comment)` (one row per run and learner, updated on a second vote),
+`ai.create_report(run, category, note)`, and the owner reads `ai.list_my_conversations(limit, before_at, before_id)`, `ai.my_conversation(id)`,
+`ai.conversation_history(id, limit)` and `ai.run_estimate(conversation, input_tokens)` (model prices, preset limits,
+FX, margin and rate card; never prompt text). Owner selects keep the P15-2 RLS policies; these functions are
+executable by `authenticated` only.
 
 ---
 

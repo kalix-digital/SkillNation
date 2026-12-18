@@ -33,10 +33,12 @@ const SIDEBAR_KEY = 'skillnation-sidebar-collapsed';
 export function LearnerShell({
   actor,
   unreadCount = 0,
+  showAi = false,
   children,
 }: {
   actor: Actor;
   unreadCount?: number;
+  showAi?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname() || '';
@@ -161,6 +163,7 @@ export function LearnerShell({
           <LearnerSidebarNav
             compact={railOnly}
             instructor={actor.instructorStatus === 'approved'}
+            showAi={showAi}
             displayName={actor.displayName}
             email={actor.email}
             unreadCount={unreadCount}

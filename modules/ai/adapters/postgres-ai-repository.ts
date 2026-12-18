@@ -1,6 +1,10 @@
 import { getPool, readAs } from '@/lib/db';
 import type {
   AiControls,
+  AiConversationDetail,
+  AiConversationMessage,
+  AiConversationRun,
+  AiConversationSummary,
   AiCreditEntry,
   AiCreditPackage,
   AiCreditSummary,
@@ -8,11 +12,13 @@ import type {
   AiPreset,
   AiPrompt,
   AiPromptVersion,
+  AiPublicPreset,
   AiRateCardRow,
   AiReport,
   AiReportStatus,
   AiResult,
   AiRunContext,
+  AiRunEstimate,
   AiUsageSummary,
 } from '../domain/ai';
 import type {
@@ -119,6 +125,124 @@ function toContext(raw: unknown): AiRunContext | null {
     systemPrompt: text(value.systemPrompt),
     status: text(value.status),
   };
+}
+
+function toPublicPreset(row: Row): AiPublicPreset {
+  return {
+    key: text(row.key),
+    name: text(row.name),
+    description: text(row.description),
+    iconKey: nullableText(row.icon_key),
+    defaultModelRole: text(row.default_model_role) as AiPublicPreset['defaultModelRole'],
+    allowedAttachmentTypes: Array.isArray(row.allowed_attachment_types)
+      ? (row.allowed_attachment_types as string[])
+      : [],
+    minAge: int(row.min_age),
+    position: int(row.position),
+  };
+}
+
+function toConversationSummary(row: Row): AiConversationSummary {
+  return {
+    id: text(row.id),
+    title: text(row.title),
+    presetKey: text(row.preset_key),
+    presetName: text(row.preset_name),
+    lastMessageAt: iso(row.last_message_at),
+    createdAt: iso(row.created_at) ?? new Date(0).toISOString(),
+    updatedAt: iso(row.updated_at) ?? new Date(0).toISOString(),
+  };
+}
+
+function toConversationDetail(raw: unknown): AiConversationDetail | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const value = raw as Row;
+  const messages = Array.isArray(value.messages) ? (value.messages as Row[]) : [];
+  const runs = Array.isArray(value.runs) ? (value.runs as Row[]) : [];
+  return {
+    id: text(value.id),
+    title: text(value.title),
+    presetKey: text(value.presetKey),
+    presetName: text(value.presetName),
+    lastMessageAt: iso(value.lastMessageAt),
+    createdAt: iso(value.createdAt) ?? new Date(0).toISOString(),
+    updatedAt: iso(value.updatedAt) ?? new Date(0).toISOString(),
+    messages: messages.map((row) => ({
+      id: text(row.id),
+      role: text(row.role) as AiConversationMessage['role'],
+      content: text(row.content),
+      runId: nullableText(row.runId),
+      tokenCount: numberOrNull(row.tokenCount),
+      isFlagged: Boolean(row.isFlagged),
+      createdAt: iso(row.createdAt) ?? new Date(0).toISOString(),
+    })),
+    runs: runs.map((row) => {
+      const feedback = row.feedback && typeof row.feedback === 'object' ? (row.feedback as Row) : null;
+      return {
+        id: text(row.id),
+        status: text(row.status),
+        errorCode: nullableText(row.errorCode),
+        creditHold: numberOrNull(row.creditHold),
+        creditsCharged: numberOrNull(row.creditsCharged),
+        startedAt: iso(row.startedAt) ?? new Date(0).toISOString(),
+        completedAt: iso(row.completedAt),
+        feedback: feedback
+          ? {
+              rating: text(feedback.rating) as 'up' | 'down',
+              comment: nullableText(feedback.comment),
+            }
+          : null,
+      } satisfies AiConversationRun;
+    }),
+  };
+}
+
+function toRunEstimate(raw: unknown): AiRunEstimate | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const value = raw as Row;
+  const rate = value.rateCard && typeof value.rateCard === 'object' ? (value.rateCard as Row) : null;
+  return {
+    presetKey: text(value.presetKey),
+    presetName: text(value.presetName),
+    modelRole: text(value.modelRole) as AiRunEstimate['modelRole'],
+    modelRowId: text(value.modelRowId),
+    modelId: text(value.modelId),
+    provider: text(value.provider) as AiRunEstimate['provider'],
+    maxInputTokens: int(value.maxInputTokens),
+    maxOutputTokens: int(value.maxOutputTokens),
+    estimatedInputTokens: int(value.estimatedInputTokens),
+    inputUsdPerMillion: Number(value.inputUsdPerMillion ?? 0),
+    outputUsdPerMillion: Number(value.outputUsdPerMillion ?? 0),
+    imageUsdPerUnit: numberOrNull(value.imageUsdPerUnit),
+    fxNgnPerUsd: Number(value.fxNgnPerUsd ?? 0),
+    marginPct: Number(value.marginPct ?? 0),
+    rateCard: rate
+      ? {
+          inputCreditsPer1k: Number(rate.inputCreditsPer1k ?? 0),
+          outputCreditsPer1k: Number(rate.outputCreditsPer1k ?? 0),
+          imageCreditsPerUnit: numberOrNull(rate.imageCreditsPerUnit),
+        }
+      : null,
+  };
+}
+
+function conversationFailure(error: unknown): AiResult<never> {
+  const code = (error as { code?: string } | null)?.code;
+  const message = error instanceof Error ? error.message : '';
+  if (code === 'P0001') {
+    const known = [
+      'feature_disabled',
+      'account_inactive',
+      'email_verification_required',
+      'preset_disabled',
+      'model_unavailable',
+    ].find((item) => message.startsWith(item));
+    return { ok: false, code: known ?? 'refused', message: known ? undefined : message };
+  }
+  if (code === 'P0002' || code === '22P02') return { ok: false, code: 'not_found' };
+  if (code === '42501') return { ok: false, code: 'forbidden' };
+  if (code === '22023') return { ok: false, code: 'validation_failed', message };
+  throw error;
 }
 
 function beginFailure(error: unknown): AiResult<AiRunContext> {
@@ -663,6 +787,211 @@ export const postgresAiRepository: AiRepository = {
       },
       actorId,
     );
+  },
+
+  async listPublicPresets() {
+    return readAs('anon', async (client) => {
+      const result = await client.query(
+        `select key, name, description, icon_key, default_model_role, allowed_attachment_types, min_age, position
+         from ai.presets where is_enabled order by position, key`,
+      );
+      return result.rows.map((row) => toPublicPreset(row as Row));
+    });
+  },
+
+  async listConversations(actorId, input) {
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const result = await client.query(
+          'select * from ai.list_my_conversations($1, $2::timestamptz, $3::uuid)',
+          [input.limit, input.beforeAt, input.beforeId],
+        );
+        return result.rows.map((row) => toConversationSummary(row as Row));
+      },
+      actorId,
+    );
+  },
+
+  async createConversation(actorId, input) {
+    try {
+      return await readAs<AiResult<{ id: string }>>(
+        'authenticated',
+        async (client) => {
+          const result = await client.query<{ id: string }>(
+            'select ai.create_conversation($1, $2) as id',
+            [input.presetKey, input.title],
+          );
+          return { ok: true, value: { id: result.rows[0]?.id ?? '' } };
+        },
+        actorId,
+      );
+    } catch (error) {
+      return conversationFailure(error);
+    }
+  },
+
+  async getConversation(actorId, id) {
+    try {
+      return await readAs<AiResult<AiConversationDetail>>(
+        'authenticated',
+        async (client) => {
+          const result = await client.query<{ value: unknown }>('select ai.my_conversation($1) as value', [id]);
+          const detail = toConversationDetail(result.rows[0]?.value);
+          if (!detail) return { ok: false, code: 'not_found' };
+          return { ok: true, value: detail };
+        },
+        actorId,
+      );
+    } catch (error) {
+      return conversationFailure(error);
+    }
+  },
+
+  async renameConversation(actorId, id, title) {
+    try {
+      return await readAs<AiResult<{ id: string; title: string }>>(
+        'authenticated',
+        async (client) => {
+          await client.query('select ai.rename_conversation($1, $2)', [id, title]);
+          return { ok: true, value: { id, title } };
+        },
+        actorId,
+      );
+    } catch (error) {
+      return conversationFailure(error);
+    }
+  },
+
+  async deleteConversation(actorId, id) {
+    try {
+      return await readAs<AiResult<{ id: string }>>(
+        'authenticated',
+        async (client) => {
+          await client.query('select ai.delete_conversation($1)', [id]);
+          return { ok: true, value: { id } };
+        },
+        actorId,
+      );
+    } catch (error) {
+      return conversationFailure(error);
+    }
+  },
+
+  async getConversationHistory(actorId, conversationId, limit) {
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const result = await client.query(
+          'select role, content from ai.conversation_history($1, $2)',
+          [conversationId, limit],
+        );
+        return result.rows.map((row) => {
+          const record = row as Row;
+          return {
+            role: text(record.role) === 'assistant' ? ('assistant' as const) : ('user' as const),
+            content: text(record.content),
+          };
+        });
+      },
+      actorId,
+    );
+  },
+
+  async getRunEstimate(actorId, conversationId, estimatedInputTokens) {
+    try {
+      return await readAs<AiResult<AiRunEstimate>>(
+        'authenticated',
+        async (client) => {
+          const result = await client.query<{ value: unknown }>('select ai.run_estimate($1, $2) as value', [
+            conversationId,
+            estimatedInputTokens,
+          ]);
+          const estimate = toRunEstimate(result.rows[0]?.value);
+          if (!estimate) return { ok: false, code: 'not_found' };
+          return { ok: true, value: estimate };
+        },
+        actorId,
+      );
+    } catch (error) {
+      return conversationFailure(error);
+    }
+  },
+
+  async saveMessage(actorId, input) {
+    try {
+      return await readAs<AiResult<{ id: string }>>(
+        'authenticated',
+        async (client) => {
+          const result = await client.query<{ id: string }>(
+            'select ai.save_message($1, $2, $3, $4, $5, $6) as id',
+            [
+              input.conversationId,
+              input.runId,
+              input.role,
+              input.content,
+              input.tokenCount ?? null,
+              input.isFlagged ?? false,
+            ],
+          );
+          return { ok: true, value: { id: result.rows[0]?.id ?? '' } };
+        },
+        actorId,
+      );
+    } catch (error) {
+      return conversationFailure(error);
+    }
+  },
+
+  async recordSafetyEvent(actorId, input) {
+    await readAs(
+      'authenticated',
+      async (client) => {
+        await client.query('select ai.record_safety_event($1, $2, $3, $4)', [
+          input.runId,
+          input.stage,
+          input.category,
+          input.action,
+        ]);
+      },
+      actorId,
+    );
+  },
+
+  async saveFeedback(actorId, runId, input) {
+    try {
+      return await readAs<AiResult<{ id: string }>>(
+        'authenticated',
+        async (client) => {
+          const result = await client.query<{ id: string }>(
+            'select ai.save_feedback($1, $2, $3) as id',
+            [runId, input.rating, input.comment],
+          );
+          return { ok: true, value: { id: result.rows[0]?.id ?? '' } };
+        },
+        actorId,
+      );
+    } catch (error) {
+      return conversationFailure(error);
+    }
+  },
+
+  async createReport(actorId, runId, input) {
+    try {
+      return await readAs<AiResult<{ id: string }>>(
+        'authenticated',
+        async (client) => {
+          const result = await client.query<{ id: string }>(
+            'select ai.create_report($1, $2, $3) as id',
+            [runId, input.category, input.note],
+          );
+          return { ok: true, value: { id: result.rows[0]?.id ?? '' } };
+        },
+        actorId,
+      );
+    } catch (error) {
+      return conversationFailure(error);
+    }
   },
 
   async beginRun(actorId, input) {

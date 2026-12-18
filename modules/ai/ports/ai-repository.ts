@@ -1,16 +1,20 @@
 import type {
   AiControls,
+  AiConversationDetail,
+  AiConversationSummary,
   AiCreditEntry,
   AiCreditPackage,
   AiCreditSummary,
   AiModel,
   AiPreset,
   AiPrompt,
+  AiPublicPreset,
   AiRateCardRow,
   AiReport,
   AiReportStatus,
   AiResult,
   AiRunContext,
+  AiRunEstimate,
   AiUsageSummary,
 } from '../domain/ai';
 
@@ -123,6 +127,48 @@ export interface AiRepository {
   completeRun(actorId: string, runId: string, input: CompleteRunInput): Promise<{ charged: number }>;
   failRun(actorId: string, runId: string, status: 'failed' | 'refused', errorCode: string): Promise<void>;
   cancelRun(actorId: string, runId: string): Promise<void>;
+
+  /** P15-3 conversation workspace (SN-API-150…159, SN-FS-AI-001 §4.2, §6). */
+  listPublicPresets(): Promise<AiPublicPreset[]>;
+  listConversations(
+    actorId: string,
+    input: { limit: number; beforeAt: string | null; beforeId: string | null },
+  ): Promise<AiConversationSummary[]>;
+  createConversation(actorId: string, input: { presetKey: string; title: string | null }): Promise<AiResult<{ id: string }>>;
+  getConversation(actorId: string, id: string): Promise<AiResult<AiConversationDetail>>;
+  renameConversation(actorId: string, id: string, title: string): Promise<AiResult<{ id: string; title: string }>>;
+  deleteConversation(actorId: string, id: string): Promise<AiResult<{ id: string }>>;
+  getConversationHistory(
+    actorId: string,
+    conversationId: string,
+    limit: number,
+  ): Promise<{ role: 'user' | 'assistant'; content: string }[]>;
+  getRunEstimate(actorId: string, conversationId: string, estimatedInputTokens: number): Promise<AiResult<AiRunEstimate>>;
+  saveMessage(
+    actorId: string,
+    input: {
+      conversationId: string;
+      runId: string | null;
+      role: 'user' | 'assistant';
+      content: string;
+      tokenCount?: number | null;
+      isFlagged?: boolean;
+    },
+  ): Promise<AiResult<{ id: string }>>;
+  recordSafetyEvent(
+    actorId: string,
+    input: { runId: string | null; stage: 'input' | 'output'; category: string; action: 'blocked' | 'limited' | 'flagged' },
+  ): Promise<void>;
+  saveFeedback(
+    actorId: string,
+    runId: string,
+    input: { rating: 'up' | 'down'; comment: string | null },
+  ): Promise<AiResult<{ id: string }>>;
+  createReport(
+    actorId: string,
+    runId: string,
+    input: { category: string; note: string | null },
+  ): Promise<AiResult<{ id: string }>>;
 
   /** Jobs run behind JOBS_SECRET on the owner connection (SN-API-001 §5.2, SN-FS-AIC-F08). */
   expireDueLots(): Promise<number>;

@@ -40,6 +40,36 @@ export type AssistantTurn = {
 
 const MAX_INPUT_CHARS = 32000;
 
+/**
+ * One provider call with a single retry on a transient error (SN-FS-AI-001 §4.2 step 7). Shared by
+ * the one-shot orchestrator and the streaming chat turn so both follow the same retry rule.
+ */
+export async function callProviderWithRetry(
+  provider: AiProvider,
+  request: AiProviderRequest,
+): Promise<{ outcome: AiProviderOutcome | null; error: unknown }> {
+  let outcome: AiProviderOutcome | null = null;
+  let lastError: unknown = null;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      outcome = await provider.generate(request);
+    } catch (error) {
+      lastError = error;
+      outcome = {
+        ok: false,
+        code: 'provider_unavailable',
+        retryable: true,
+        latencyMs: 0,
+        providerRequestId: null,
+      };
+    }
+    if (outcome.ok) break;
+    if (attempt === 0 && isTransientProviderError(outcome.code)) continue;
+    break;
+  }
+  return { outcome, error: lastError };
+}
+
 function validation<T>(message: string): AiResult<T> {
   return { ok: false, code: 'validation_failed', message };
 }
@@ -75,25 +105,7 @@ export async function runAssistantTurn(
   };
 
   // 2. Call the provider with one retry on a transient error only.
-  let outcome: AiProviderOutcome | null = null;
-  let lastError: unknown = null;
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    try {
-      outcome = await deps.provider.generate(request);
-    } catch (error) {
-      lastError = error;
-      outcome = {
-        ok: false,
-        code: 'provider_unavailable',
-        retryable: true,
-        latencyMs: 0,
-        providerRequestId: null,
-      };
-    }
-    if (outcome.ok) break;
-    if (attempt === 0 && isTransientProviderError(outcome.code)) continue;
-    break;
-  }
+  const { outcome, error: lastError } = await callProviderWithRetry(deps.provider, request);
 
   if (!outcome || !outcome.ok) {
     const code = outcome && !outcome.ok ? outcome.code : 'provider_unavailable';

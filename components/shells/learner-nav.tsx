@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 type IconName =
   | 'dashboard'
+  | 'ai'
   | 'courses'
   | 'progress'
   | 'certificates'
@@ -51,6 +52,12 @@ function Icon({ name, className = 'h-5 w-5' }: { name: IconName; className?: str
     strokeWidth: 1.8,
   };
   switch (name) {
+    case 'ai':
+      return (
+        <svg {...props}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Zm6.5 10 .9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6Z" />
+        </svg>
+      );
     case 'dashboard':
       return (
         <svg {...props}>
@@ -171,17 +178,23 @@ function initialsFor(name: string, email: string): string {
 export function LearnerSidebarNav({
   compact = false,
   instructor = false,
+  showAi = false,
   displayName,
   email,
   unreadCount = 0,
 }: {
   compact?: boolean;
   instructor?: boolean;
+  /** SN-UIS-001 §3.10: the sidebar adds AI only while `feature_ai` is on. */
+  showAi?: boolean;
   displayName: string;
   email: string;
   unreadCount?: number;
 }) {
   const pathname = usePathname() || '';
+  const baseNav: NavItem[] = showAi
+    ? [NAV[0] as NavItem, { href: '/ai', label: 'AI Assistant', icon: 'ai' }, ...NAV.slice(1)]
+    : NAV;
   const items: NavItem[] = instructor
     ? [
         { href: '/instructor', label: 'Instructor', icon: 'dashboard' },
@@ -189,9 +202,9 @@ export function LearnerSidebarNav({
         { href: '/instructor/students', label: 'Students', icon: 'referrals' },
         { href: '/instructor/earnings', label: 'Earnings', icon: 'wallet' },
         { href: '/instructor/withdrawals', label: 'Withdrawals', icon: 'purchases' },
-        ...NAV,
+        ...baseNav,
       ]
-    : NAV;
+    : baseNav;
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface-raised">

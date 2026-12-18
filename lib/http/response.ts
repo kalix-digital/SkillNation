@@ -68,7 +68,20 @@ export type ApiErrorCode =
   | 'already_processed'
   // P12-1: the referral engine's refusals (SN-RFL-001 D4/D13).
   | 'feature_disabled'
-  | 'hashing_unavailable';
+  | 'hashing_unavailable'
+  // P15-3: AI Assistant stream and workspace refusals (SN-API-001 §4.10).
+  | 'safety_refused'
+  | 'insufficient_credits'
+  | 'spend_cap_reached'
+  | 'concurrency_limit'
+  | 'under18_ceiling'
+  | 'age_verification_required'
+  | 'guardian_consent_required'
+  | 'under_age'
+  | 'under18_restricted'
+  | 'preset_disabled'
+  | 'provider_error'
+  | 'cancelled';
 
 export function ok<T>(data: T, page?: PageInfo, init?: ResponseInit): Response {
   const body = page ? { data, page } : { data };
@@ -84,6 +97,21 @@ export function fail(
   return Response.json(
     { error: { code, message, fields, correlationId: randomUUID() } },
     { status },
+  );
+}
+
+/** Failure with Retry-After (429) or another explicit header (SN-API-001 §4.10). */
+export function failWithRetry(
+  status: number,
+  code: ApiErrorCode,
+  message: string,
+  retryAfterSeconds: number,
+  fields: Record<string, string> = {},
+): Response {
+  const seconds = Math.max(1, Math.ceil(retryAfterSeconds));
+  return Response.json(
+    { error: { code, message, fields, correlationId: randomUUID() } },
+    { status, headers: { 'Retry-After': String(seconds) } },
   );
 }
 
