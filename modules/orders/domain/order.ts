@@ -14,7 +14,12 @@ export type ProviderStatus = 'success' | 'failed' | 'pending' | 'abandoned' | 'u
 /** An order as the client is allowed to see it: no account, no course internals. */
 export type Order = {
   reference: string;
-  courseId: string;
+  /** Null for an AI credit package order (P15-5). */
+  courseId: string | null;
+  /** The credit package snapshot for a credit order; null for a course order. */
+  creditPackageId: string | null;
+  creditPackageName: string | null;
+  creditCredits: number | null;
   state: OrderState;
   amountMinor: number;
   currency: string;
@@ -33,7 +38,8 @@ export type Order = {
 
 /**
  * A history or receipt row (SN-FS-PAY-001 F11/F08): the order plus the course title the surface
- * names. The title is a catalogue read, not part of the order's own projection.
+ * names. The title is a catalogue read, not part of the order's own projection; a credit order
+ * carries its package name snapshot instead and answers null here.
  */
 export type OrderView = { order: Order; courseTitle: string | null };
 

@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DEC-REG-001 |
 | Title | Project Decision Register |
-| Version | 3.6 |
+| Version | 3.7 |
 | Status | Approved — 16 November 2026; scope expansion approved 18 December 2026 (SN-CR-011) |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
@@ -240,6 +240,7 @@ impact analysis are in [SN-SIP-001](../09-IMPLEMENTATION-ROADMAP/SN-SIP-001-STUD
 | SN-DEC-039 | Revenue streams first: paid courses, commission, ads, AI credits and sponsorships/partnerships; no affiliate, corporate training or paid design services yet; sponsored rewards later with the funded pool | Approved 18 Dec 2026 | Product Owner |
 | SN-DEC-040 | AI age-gate data (date of birth, guardian consent timestamp) is held in `ai.account_age` and written only through the audited Administrator function `ai.record_age_details`; under-18 accounts are text-only with a lower daily credit ceiling; no behavioural profile is built for minors | Approved 18 Dec 2026 | Product Owner |
 | SN-DEC-041 | Design briefs are answered by routing to Design Studio with a plain explanation, no provider call, no credit charge and no editable-design imitation; until R7 `/studio` shows an honest wait page and the stream `done` event carries `route: { target: '/studio', label: 'Open Design Studio' }` | Recorded 19 Dec 2026 (P15-4) | Technical Lead |
+| SN-DEC-042 | AI credit orders reuse `orders.orders` with a nullable `course_id` and a credit package snapshot (`credit_package_id`, `credit_package_name`, `credit_credits`), exactly one product per order and zero commission; fulfilment credits the platform commission ledger for the paid amount so reconciliation balances; a refund reverses the remaining purchase lot as `refund_reversal` and reverses the commission, never converting credits to withdrawable cash | Recorded 19 Dec 2026 (P15-5) | Technical Lead |
 
 ---
 

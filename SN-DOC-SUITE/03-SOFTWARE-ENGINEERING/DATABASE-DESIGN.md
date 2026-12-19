@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.4 |
+| Version | 1.5 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 18 December 2026 |
+| Date | 19 December 2026 |
 | Related | SN-DDD-001, SN-SAD-001, SN-SEC-003, SN-SRS-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001 |
 
 ---
@@ -848,7 +848,8 @@ Knowledge Library service, and no module writes the other module's tables.
 
 These tables are specified in P15-1 (SN-FS-AI-001, SN-FS-AIC-001, SN-ADR-027…029) and are created by migrations
 in P15-2 (AI platform, migration `20261218110000_ai_platform.sql`), P15-3 (conversation and feedback functions,
-migration `20261218120000_ai_conversations.sql`) and P15-5 (credit packages in the checkout).
+migration `20261218120000_ai_conversations.sql`) and P15-5 (credit packages in the checkout,
+migration `20261219100000_ai_credit_checkout.sql`).
 Exact constraints are implemented in the migration; this section is the design authority. All tables live in schema `ai`, enable and force RLS, and
 close direct writes to guarded security-definer functions with audit where staff action is involved.
 
@@ -958,8 +959,23 @@ numeric(12,4) null; margin_pct numeric(5,2) not null; fx_ngn_per_usd numeric(12,
 identity.accounts(id); created_at timestamptz not null; unique(model_id, effective_from).
 
 Credit balance view: sum of `credit_lots.remaining_credits` where status = `active` and `expires_at > now()` minus
-active holds. Financial credit entries follow the 7-year retention; the purchase order reuses `payments.orders`
+active holds. Financial credit entries follow the 7-year retention; the purchase order reuses `orders.orders`
 with a credit package line, so the existing checkout, webhook verification, receipt and ledger rules apply.
+
+**P15-5 credit checkout (migration `20261219100000_ai_credit_checkout.sql`).** The three default packages are
+activated. `orders.orders` gains nullable `credit_package_id` (FK -> ai.credit_packages), `credit_credits` and
+`credit_package_name`; `course_id` becomes nullable and `orders_product_shape` requires exactly one product
+(course or credit snapshot), with `orders_credit_no_commission` forcing `commission_bps = 0` on a credit order.
+`orders.create_credit_order(p_package, p_idempotency_key, p_correlation)` snapshots the package price, currency,
+credits and name and returns the existing live order for a repeated key. In `payments.fulfil_order`, a credit
+order writes one `purchase` lot (12-month expiry), an order-linked `purchase` entry (idempotency key
+`order:<id>`), the platform `commission` ledger credit equal to the paid amount and the learner's receipt
+notice; failure, mismatch and replay grant nothing. `payments.process_refund` marks the purchase lot
+`reversed`, records only the remaining credits as `refund_reversal` (idempotency key `refund:<refund id>`)
+and reverses the platform commission; paid-out money is never created by credits. Staff reads for Admin,
+Finance and Super Admin are `ai.staff_credit_accounts(limit)`, `ai.staff_credit_entries(limit)` and
+`ai.staff_usage_summary(limit)`; package sales aggregate `orders.orders` through `orders_staff_read`.
+No transfer, cash-out or credit-to-cash function or column exists.
 
 ### 13.4 Conversation and feedback functions (P15-3)
 

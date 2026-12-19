@@ -2,16 +2,17 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { formatMoney } from '@/lib/money';
-import { listMyOrderViews, type OrderState } from '@/modules/orders';
+import { listMyOrderViews, type OrderState, type OrderView } from '@/modules/orders';
 
 export const metadata = { title: 'Purchases' };
 
 /**
- * `/dashboard/purchases` (SN-ORD-001 §4.7, SN-FS-PAY-001 F11 / SN-API-033).
+ * `/dashboard/purchases` (SN-ORD-001 §4.7, SN-FS-PAY-001 F11 / SN-API-033, SN-FS-AIC-001 F15).
  *
  * Chronological orders, newest first, with the status, the amount, the date and a link to each
- * receipt. Pending and failed orders are listed too, with their status: the history is where a
- * learner resumes a checkout that did not finish.
+ * receipt. Course orders and AI credit orders are listed in separate tables so they are separated
+ * in reporting and never mixed into one course total. Pending and failed orders are listed too:
+ * the history is where a learner resumes a checkout that did not finish.
  */
 export const dynamic = 'force-dynamic';
 
@@ -33,11 +34,82 @@ function day(instant: string): string {
   }).format(new Date(instant));
 }
 
+function itemLabel({ order, courseTitle }: OrderView): string {
+  if (order.creditPackageId) {
+    const credits =
+      order.creditCredits === null
+        ? ''
+        : ` — ${order.creditCredits.toLocaleString('en-NG')} credits`;
+    return `${order.creditPackageName ?? 'AI credits'}${credits}`;
+  }
+  return courseTitle ?? 'Course';
+}
+
+function PurchaseTable({
+  rows,
+  label,
+  itemHeading,
+}: {
+  rows: OrderView[];
+  label: string;
+  itemHeading: string;
+}) {
+  return (
+    <div
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+      className="mt-6 overflow-x-auto rounded-card border border-surface-line"
+    >
+      <table className="w-full text-left text-sm">
+        <caption className="sr-only">{label}</caption>
+        <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+          <tr>
+            <th scope="col" className="px-4 py-3">{itemHeading}</th>
+            <th scope="col" className="px-4 py-3">Status</th>
+            <th scope="col" className="px-4 py-3">Amount</th>
+            <th scope="col" className="px-4 py-3">Ordered</th>
+            <th scope="col" className="px-4 py-3">Receipt</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-surface-line">
+          {rows.map((view) => {
+            const { order } = view;
+            return (
+              <tr key={order.reference}>
+                <td className="px-4 py-3">
+                  <span className="font-medium">{itemLabel(view)}</span>
+                  <p className="font-mono text-xs text-ink-muted">{order.reference}</p>
+                </td>
+                <td className="px-4 py-3">{STATE_LABEL[order.state]}</td>
+                <td className="px-4 py-3">
+                  {formatMoney({ amount: order.amountMinor, currency: order.currency })}
+                </td>
+                <td className="px-4 py-3 text-xs text-ink-muted">{day(order.createdAt)}</td>
+                <td className="px-4 py-3">
+                  <Link
+                    className="text-ink-secondary hover:text-ink-primary"
+                    href={`/dashboard/purchases/${encodeURIComponent(order.reference)}`}
+                  >
+                    View
+                  </Link>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export default async function PurchasesPage() {
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/dashboard/purchases');
 
   const views = await listMyOrderViews(actor.id);
+  const creditViews = views.filter(({ order }) => order.creditPackageId !== null);
+  const courseViews = views.filter(({ order }) => order.creditPackageId === null);
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
@@ -46,62 +118,48 @@ export default async function PurchasesPage() {
       </Link>
       <h1 className="mt-4 text-3xl font-semibold tracking-tight">Purchases</h1>
       <p className="mt-2 text-sm text-ink-secondary">
-        Every course you have started buying, newest first, with its status and receipt.
+        Course purchases and AI credit purchases, newest first, with status and receipt. AI credits
+        are usage credits and cannot be transferred or withdrawn.
       </p>
 
       {views.length === 0 ? (
         <section className="mt-8 rounded-card border border-surface-line bg-surface-raised p-10 text-center">
-          <p className="text-lg font-semibold">You have not ordered a course yet</p>
+          <p className="text-lg font-semibold">You have not ordered anything yet</p>
           <p className="mt-2 text-sm text-ink-secondary">
-            A paid course appears here as soon as you start its checkout.
+            A paid course or an AI credit package appears here as soon as you start its checkout.
           </p>
           <Link className="btn-primary mt-5" href="/courses">
             Browse courses
           </Link>
         </section>
       ) : (
-        <div
-          role="region"
-          aria-label="Purchase history table"
-          tabIndex={0}
-          className="mt-6 overflow-x-auto rounded-card border border-surface-line"
-        >
-          <table className="w-full text-left text-sm">
-            <caption className="sr-only">Purchases with course, status, amount and date</caption>
-            <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
-              <tr>
-                <th scope="col" className="px-4 py-3">Course</th>
-                <th scope="col" className="px-4 py-3">Status</th>
-                <th scope="col" className="px-4 py-3">Amount</th>
-                <th scope="col" className="px-4 py-3">Ordered</th>
-                <th scope="col" className="px-4 py-3">Receipt</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-surface-line">
-              {views.map(({ order, courseTitle }) => (
-                <tr key={order.reference}>
-                  <td className="px-4 py-3">
-                    <span className="font-medium">{courseTitle ?? 'Course'}</span>
-                    <p className="font-mono text-xs text-ink-muted">{order.reference}</p>
-                  </td>
-                  <td className="px-4 py-3">{STATE_LABEL[order.state]}</td>
-                  <td className="px-4 py-3">
-                    {formatMoney({ amount: order.amountMinor, currency: order.currency })}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-ink-muted">{day(order.createdAt)}</td>
-                  <td className="px-4 py-3">
-                    <Link
-                      className="text-ink-secondary hover:text-ink-primary"
-                      href={`/dashboard/purchases/${encodeURIComponent(order.reference)}`}
-                    >
-                      View
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <>
+          {courseViews.length > 0 && (
+            <section className="mt-8">
+              <h2 className="text-lg font-semibold">Course purchases</h2>
+              <PurchaseTable
+                rows={courseViews}
+                label="Course purchase history with course, status, amount and date"
+                itemHeading="Course"
+              />
+            </section>
+          )}
+
+          {creditViews.length > 0 && (
+            <section className="mt-10">
+              <h2 className="text-lg font-semibold">AI credit purchases</h2>
+              <p className="mt-1 text-xs text-ink-muted">
+                Receipts are kept here and separated from course orders. Credits expire 12 months
+                after payment.
+              </p>
+              <PurchaseTable
+                rows={creditViews}
+                label="AI credit purchase history with package, status, amount and date"
+                itemHeading="Package"
+              />
+            </section>
+          )}
+        </>
       )}
     </div>
   );

@@ -2,6 +2,9 @@ import { getPool, readAs } from '@/lib/db';
 import type {
   AiControls,
   AiConversationDetail,
+  AiCreditAccountRow,
+  AiCreditAdminEntry,
+  AiCreditSale,
   AiConversationMessage,
   AiConversationRun,
   AiConversationSummary,
@@ -19,6 +22,7 @@ import type {
   AiResult,
   AiRunContext,
   AiRunEstimate,
+  AiUsageCostRow,
   AiUsageSummary,
 } from '../domain/ai';
 import type {
@@ -783,6 +787,109 @@ export const postgresAiRepository: AiRepository = {
             reason: nullableText(record.reason),
             createdAt: iso(record.created_at) ?? new Date(0).toISOString(),
           } satisfies AiCreditEntry;
+        });
+      },
+      actorId,
+    );
+  },
+
+  async listCreditAccounts(actorId) {
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const result = await client.query('select * from ai.staff_credit_accounts(200)');
+        return result.rows.map((row) => {
+          const record = row as Row;
+          return {
+            accountId: text(record.account_id),
+            displayName: nullableText(record.display_name),
+            email: nullableText(record.email),
+            balanceCredits: int(record.balance_credits),
+            heldCredits: int(record.held_credits),
+            liveLots: int(record.live_lots),
+          } satisfies AiCreditAccountRow;
+        });
+      },
+      actorId,
+    );
+  },
+
+  async listCreditEntriesAdmin(actorId) {
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const result = await client.query('select * from ai.staff_credit_entries(300)');
+        return result.rows.map((row) => {
+          const record = row as Row;
+          return {
+            id: text(record.id),
+            accountId: text(record.account_id),
+            displayName: nullableText(record.display_name),
+            email: nullableText(record.email),
+            lotId: nullableText(record.lot_id),
+            kind: text(record.kind),
+            amountCredits: int(record.amount_credits),
+            orderId: nullableText(record.order_id),
+            orderReference: nullableText(record.order_reference),
+            runId: nullableText(record.run_id),
+            reason: nullableText(record.reason),
+            createdAt: iso(record.created_at) ?? new Date(0).toISOString(),
+          } satisfies AiCreditAdminEntry;
+        });
+      },
+      actorId,
+    );
+  },
+
+  async listCreditSales(actorId) {
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const result = await client.query(
+          `select credit_package_id, credit_package_name,
+                  count(*) filter (where state in ('paid', 'fulfilled'))::int as paid_orders,
+                  count(*) filter (where state = 'refunded')::int as refunded_orders,
+                  coalesce(sum(credit_credits) filter (where state in ('paid', 'fulfilled')), 0)::int as credits_sold,
+                  coalesce(sum(amount_minor) filter (where state in ('paid', 'fulfilled')), 0)::bigint as revenue_minor
+           from orders.orders
+           where credit_package_id is not null
+           group by credit_package_id, credit_package_name
+           order by revenue_minor desc, credit_package_name`,
+        );
+        return result.rows.map((row) => {
+          const record = row as Row;
+          return {
+            packageId: text(record.credit_package_id),
+            packageName: text(record.credit_package_name),
+            paidOrders: int(record.paid_orders),
+            refundedOrders: int(record.refunded_orders),
+            creditsSold: int(record.credits_sold),
+            revenueMinor: Number(record.revenue_minor ?? 0),
+          } satisfies AiCreditSale;
+        });
+      },
+      actorId,
+    );
+  },
+
+  async listUsageCost(actorId) {
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const result = await client.query('select * from ai.staff_usage_summary(300)');
+        return result.rows.map((row) => {
+          const record = row as Row;
+          return {
+            day: text(record.day),
+            modelName: text(record.model_name),
+            presetKey: text(record.preset_key),
+            runs: int(record.runs),
+            inputTokens: int(record.input_tokens),
+            outputTokens: int(record.output_tokens),
+            imageUnits: int(record.image_units),
+            providerCostUsdMicros: int(record.provider_cost_usd_micros),
+            creditsCharged: int(record.credits_charged),
+          } satisfies AiUsageCostRow;
         });
       },
       actorId,

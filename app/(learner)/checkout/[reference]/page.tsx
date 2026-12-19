@@ -58,6 +58,11 @@ export default async function CheckoutPage({
   }
 
   const { order, courseTitle } = outcome.view;
+  const isCredit = order.creditPackageId !== null;
+  const productKind = isCredit ? 'AI credits' : 'Course';
+  const productLabel = isCredit
+    ? (order.creditPackageName ?? 'AI credits')
+    : (courseTitle ?? 'This course');
   const error = orderMessage(query.error);
   const settled = order.state === 'paid' || order.state === 'fulfilled';
   const payAgain = order.state === 'created' || order.state === 'pending';
@@ -72,8 +77,13 @@ export default async function CheckoutPage({
       <h1 className="mt-4 text-3xl font-semibold tracking-tight">Checkout</h1>
 
       <section className="mt-6 rounded-card border border-surface-line bg-surface-raised p-6">
-        <p className="text-xs uppercase tracking-wide text-ink-muted">Course</p>
-        <p className="mt-1 text-lg font-semibold">{courseTitle ?? 'This course'}</p>
+        <p className="text-xs uppercase tracking-wide text-ink-muted">{productKind}</p>
+        <p className="mt-1 text-lg font-semibold">{productLabel}</p>
+        {isCredit && order.creditCredits !== null && (
+          <p className="mt-1 text-sm text-ink-secondary">
+            {order.creditCredits.toLocaleString('en-NG')} credits · expire 12 months after payment
+          </p>
+        )}
         <p className="mt-3 text-2xl font-semibold">
           {formatMoney({ amount: order.amountMinor, currency: order.currency })}
         </p>
@@ -96,11 +106,15 @@ export default async function CheckoutPage({
         {order.state === 'expired' && (
           <div className="mt-5">
             <p className="text-sm text-ink-secondary">
-              This checkout expired before the payment completed. Start a new one for the same course.
+              This checkout expired before the payment completed. Start a new one for the same item.
             </p>
             <form action={startNewOrder} className="mt-4">
               <input type="hidden" name="reference" value={order.reference} />
-              <input type="hidden" name="courseId" value={order.courseId} />
+              {isCredit ? (
+                <input type="hidden" name="creditPackageId" value={order.creditPackageId ?? ''} />
+              ) : (
+                <input type="hidden" name="courseId" value={order.courseId ?? ''} />
+              )}
               <button type="submit" className="btn-primary w-full sm:w-auto">
                 Start a new order
               </button>

@@ -56,6 +56,13 @@ export default async function AdminOrderPage({
   }
 
   const { order, courseTitle } = outcome.view;
+  const productLabel = order.creditPackageId
+    ? `${order.creditPackageName ?? 'AI credits'}${
+        order.creditCredits === null
+          ? ''
+          : ` — ${order.creditCredits.toLocaleString('en-NG')} credits`
+      } (AI credits)`
+    : (courseTitle ?? 'Course');
   const timeline = await getOrderTimeline(actor.id, reference);
 
   // Finance's refund read beside the order it belongs to. The eligibility read carries the policy,
@@ -88,7 +95,7 @@ export default async function AdminOrderPage({
         </span>
       </div>
       <p className="mt-1 text-sm text-ink-secondary">
-        {courseTitle ?? 'Course'} · {formatMoney({ amount: order.amountMinor, currency: order.currency })}
+        {productLabel} · {formatMoney({ amount: order.amountMinor, currency: order.currency })}
       </p>
 
       <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2">

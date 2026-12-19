@@ -46,8 +46,8 @@ select public.assert_true(
   (select count(*) = 0 from ai.models) and (select count(*) = 13 from ai.presets),
   'AI1 no placeholder model is seeded and the thirteen approved presets ship seeded');
 select public.assert_true(
-  (select count(*) = 3 from ai.credit_packages where is_active = false),
-  'AI1 the three default packages are seeded inactive until P15-5');
+  (select count(*) = 3 from ai.credit_packages where is_active = true),
+  'AI1 the three default packages are active for checkout since P15-5');
 select public.assert_true(
   (select count(*) = 0 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'ai'
@@ -63,8 +63,8 @@ set role anon;
 set request.jwt.claim.sub = '';
 
 select public.assert_true(
-  (select count(*) = 0 from ai.credit_packages),
-  'AI2 anon sees no inactive credit packages');
+  (select count(*) = 3 from ai.credit_packages),
+  'AI2 anon sees the three active credit packages');
 do $$
 begin
   begin
@@ -229,7 +229,7 @@ begin
   end;
 end $$;
 
-select ai.save_credit_package('00000000-0000-4000-8000-000000000001', 'Starter', 1000, 100000, false, 1);
+select ai.save_credit_package('00000000-0000-4000-8000-000000000001', 'Starter', 1000, 100000, true, 1);
 select ai.set_rate_card(:'model_id', now() - interval '1 day', 1, 2, null, 50, 1600) as rate_id \gset
 select set_config('test.ai_rate', :'rate_id', false);
 select ai.set_fx_rate(1625, now() - interval '1 day');

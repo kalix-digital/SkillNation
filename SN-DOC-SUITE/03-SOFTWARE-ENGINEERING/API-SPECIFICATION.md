@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.6 |
+| Version | 1.7 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 18 December 2026 |
+| Date | 19 December 2026 |
 | Related | SN-SRS-001, SN-SDD-001, SN-DBD-001, SN-SEC-003, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001 |
 
 ---
@@ -281,6 +281,20 @@ explanation and `done` with `runId: null`, `creditsCharged: 0`, `balance` unchan
 design. The hosted database holds the migration (`20261218130000`, ledger 76) with all 13 presets,
 13 prompts and 13 published prompt versions seeded and verified; `feature_ai` remains false.
 
+**P15-5 status (19 December 2026).** SN-API-163 is implemented. `POST /api/v1/ai/credits/purchase`
+takes `packageId` and an optional `idempotencyKey`, never an amount, currency or credit count; the
+guarded function snapshots the package and creates an NGN order through the existing checkout
+(`/checkout/{reference}`). It answers `201` for a new order, `200` for the same live key, `404`
+among other cases while `feature_ai` is off or the package is unknown, `409` for an inactive
+package, `422` for an invalid body and `429` with `Retry-After` after 10 requests per hour per
+account. `GET /api/v1/admin/ai/credits` now also returns all account credit balances, recent
+credit entries, package sales and provider usage/cost rows for Administrator and Finance, read
+through guarded database functions. Migration `20261219100000_ai_credit_checkout.sql` activates
+the three default packages, adds credit-order snapshots to `orders.orders`, extends fulfilment and
+refund reversal for credit lots and adds the staff ledger reads; no transfer, cash-out or
+credit-to-cash endpoint exists. The migration is not yet applied to the hosted database, the site
+is not deployed with this change, and `feature_ai` remains false.
+
 ---
 
 ## 4. REPRESENTATIVE CONTRACTS
@@ -484,6 +498,44 @@ Refusals and failures end with `event: error` or `event: refused` and a plain re
 no credit is charged. `404` covers flag off, wrong owner or unknown conversation; `401` covers unverified account;
 `402` means no spendable credits (with package link); `429` carries `Retry-After` and the limit name; `503` means
 the provider is unavailable or the spend cap is reached.
+
+### 4.11 `POST /api/v1/ai/credits/purchase`
+
+Request (a client-sent amount, currency or credit count is ignored):
+
+```json
+{
+  "packageId": "00000000-0000-4000-8000-000000000001",
+  "idempotencyKey": "9b6e0cf0-0c2f-4a0e-8c3a-1c3c6f6a5b10"
+}
+```
+
+Response `201` (or `200` when the same live key returns the existing order):
+
+```json
+{
+  "data": {
+    "reference": "ord_2f1c6b0d9a5e4f7c8b3a1d6e2c4f8a90",
+    "courseId": null,
+    "creditPackageId": "00000000-0000-4000-8000-000000000001",
+    "creditPackageName": "Starter",
+    "creditCredits": 1000,
+    "amountMinor": 100000,
+    "currency": "NGN",
+    "commissionBps": 0,
+    "state": "created",
+    "expiresAt": "2026-12-19T10:30:00.000Z"
+  }
+}
+```
+
+The learner pays on the existing checkout page; the payment webhook fulfils the order in one
+transaction with a 12-month purchase lot, an order-linked `purchase` credit entry and the platform
+commission ledger credit. A failed or mismatched payment grants nothing; a replay returns
+`settled` and grants nothing twice. A legal refund reverses the remaining credits as
+`refund_reversal`; credits are never paid out as cash. A client-sent amount, currency or credit
+count is ignored. `404` flag off/unknown package, `409` not purchasable, `422` validation, `429`
+rate limited.
 
 ---
 

@@ -82,11 +82,11 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
         className="mt-6 overflow-x-auto rounded-card border border-surface-line"
       >
         <table className="w-full text-left text-sm">
-          <caption className="sr-only">Orders with reference, course, state and amount</caption>
+          <caption className="sr-only">Orders with reference, item, state and amount</caption>
           <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
             <tr>
               <th scope="col" className="px-4 py-3">Reference</th>
-              <th scope="col" className="px-4 py-3">Course</th>
+              <th scope="col" className="px-4 py-3">Item</th>
               <th scope="col" className="px-4 py-3">State</th>
               <th scope="col" className="px-4 py-3">Amount</th>
               <th scope="col" className="px-4 py-3">Created</th>
@@ -100,7 +100,15 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                     {order.reference}
                   </Link>
                 </td>
-                <td className="px-4 py-3">{courseTitle ?? 'Course'}</td>
+                <td className="px-4 py-3">
+                  {order.creditPackageId
+                    ? `${order.creditPackageName ?? 'AI credits'}${
+                        order.creditCredits === null
+                          ? ''
+                          : ` — ${order.creditCredits.toLocaleString('en-NG')} credits`
+                      }`
+                    : (courseTitle ?? 'Course')}
+                </td>
                 <td className="px-4 py-3 capitalize">{order.state}</td>
                 <td className="px-4 py-3">
                   {formatMoney({ amount: order.amountMinor, currency: order.currency })}

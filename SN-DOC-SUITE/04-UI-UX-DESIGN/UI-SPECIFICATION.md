@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-UIS-001 |
 | Title | UI Specification |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Design Lead / Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 18 December 2026 |
+| Date | 19 December 2026 |
 | Related | SN-UXDD-001, SN-DS-001, SN-WF-001, SN-SRS-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001 |
 
 ---

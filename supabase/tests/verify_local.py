@@ -114,6 +114,9 @@ files.append("supabase/tests/ai_conversations.sql")
 # P15-4: the thirteen presets, prompts and role guardrails. Own accounts 146–147; leaves
 # feature_ai false and every seeded preset enabled.
 files.append("supabase/tests/ai_presets.sql")
+# P15-5: credit package checkout, fulfilment, refund reversal and staff ledger view. Own accounts
+# 148–149; leaves feature_ai false and the three packages active.
+files.append("supabase/tests/ai_credit_checkout.sql")
 
 failures = []
 for rel in files:

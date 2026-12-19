@@ -10,11 +10,15 @@ const { verifyPayment } = await import('@/modules/orders/application/verify-paym
 const ACCOUNT = 'account-1';
 const REFERENCE = 'ord_00000000000000000000000000000001';
 const COURSE = '44444444-4444-4444-4444-444444444444';
+const PACKAGE = '00000000-0000-4000-8000-000000000001';
 
 function order(overrides: Partial<Order> = {}): Order {
   return {
     reference: REFERENCE,
     courseId: COURSE,
+    creditPackageId: null,
+    creditPackageName: null,
+    creditCredits: null,
     state: 'created' as OrderState,
     amountMinor: 250000,
     currency: 'NGN',
@@ -33,6 +37,7 @@ function order(overrides: Partial<Order> = {}): Order {
 function fakeRepository(overrides: Partial<Record<keyof OrderRepository, unknown>> = {}) {
   return {
     create: vi.fn(),
+    createCreditOrder: vi.fn(),
     read: vi.fn().mockResolvedValue(overrides.read ?? order()),
     readForVerify: vi.fn().mockResolvedValue(overrides.readForVerify ?? order()),
     list: vi.fn(),
@@ -74,6 +79,31 @@ describe('checkout handoff (SN-API-031, SN-FS-PAY-001 F02/F03)', () => {
       'https://checkout.paystack.test/pending',
     );
     expect(outcome).toMatchObject({ ok: true, state: 'pending', reused: false });
+  });
+
+  it('uses the credit package snapshot for the provider page on a credit order', async () => {
+    const provider = createFakePaymentProvider();
+    const repository = fakeRepository({
+      read: order({
+        courseId: null,
+        creditPackageId: PACKAGE,
+        creditPackageName: 'Starter',
+        creditCredits: 1000,
+        amountMinor: 100000,
+        commissionBps: 0,
+      }),
+      recordInitialised: order({ state: 'pending', checkoutUrl: 'https://pay.test/credit' }),
+    });
+
+    const outcome = await initialisePayment(ACCOUNT, REFERENCE, context, { repository, provider });
+
+    expect(provider.initialiseCalls[0]).toMatchObject({
+      amountMinor: 100000,
+      currency: 'NGN',
+      courseTitle: 'Starter — AI credits',
+    });
+    expect(repository.courseTitle).not.toHaveBeenCalled();
+    expect(outcome).toMatchObject({ ok: true, state: 'pending' });
   });
 
   it('returns the existing checkout page instead of a second provider transaction', async () => {

@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.1 |
+| Version | 2.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -54,8 +54,8 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-SDD-001 | Software Design Description | 1.2 | Draft | Technical Lead |
 | SN-DDD-001 | Domain-Driven Design Model | 1.0 | Draft | Technical Lead |
 | SN-TDD-001 | Test Design Document | 1.1 | Draft | QA Lead |
-| SN-API-001 | API Specification | 1.6 | Draft — P15-4 status note (presets, guardrails, design routing) added 19 Dec 2026 | Technical Lead |
-| SN-DBD-001 | Database Design | 1.4 | Draft — §13.4 conversation and feedback functions recorded 18 Dec 2026 (P15-3) | Technical Lead |
+| SN-API-001 | API Specification | 1.7 | Draft — P15-5 status note and §4.11 credit purchase contract added 19 Dec 2026 | Technical Lead |
+| SN-DBD-001 | Database Design | 1.5 | Draft — §13.3 credit order shape, fulfilment, refund reversal and staff ledger reads recorded 19 Dec 2026 (P15-5) | Technical Lead |
 | SN-ADR-REG-001 | Architecture Decision Register | 2.7 | Approved — 16 Nov 2026; SN-ADR-026 accepted 21 Nov 2026; SN-ADR-027…029 accepted 18 Dec 2026 | Technical Lead |
 
 ### 2.4 UI/UX
@@ -63,7 +63,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
 | SN-UXDD-001 | User Experience Design Document | 1.1 | Draft | Design Lead |
-| SN-UIS-001 | UI Specification | 1.2 | Draft — R6 AI assistant, credits and admin screens added 18 Dec 2026 (P15-1) | Design Lead |
+| SN-UIS-001 | UI Specification | 1.3 | Draft — P15-5 credit checkout, receipts and admin ledger screen built 19 Dec 2026 | Design Lead |
 | SN-DS-001 | Design System | 1.0 | Draft | Design Lead |
 | SN-UJ-001 | User Journeys | 1.0 | Draft | Product Owner |
 | SN-WF-001 | Wireframe Specifications | 1.0 | Draft | Design Lead |
@@ -143,7 +143,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
 | SN-DOC-REG-001 | Document Register | 1.8 | Draft — R6 AI specifications, ADRs and documentation versions added 18 Dec 2026 (P15-1) | Documentation Lead |
-| SN-DEC-REG-001 | Project Decision Register | 3.4 | Approved — 16 Nov 2026; SN-DEC-018 added 23 Nov 2026; SN-DEC-019 approved 2 Dec 2026; SN-DEC-020…039 approved 18 Dec 2026 (SN-CR-011) | Product Owner |
+| SN-DEC-REG-001 | Project Decision Register | 3.7 | Approved — 16 Nov 2026; SN-DEC-018…019 recorded; SN-DEC-020…039 approved 18 Dec 2026 (SN-CR-011); SN-DEC-041…042 recorded 19 Dec 2026 (P15-4, P15-5) | Product Owner |
 | SN-DEC-019 | Waive R2's paid-course criterion to R3 | 0.2 | Approved by the Product Owner, 2 Dec 2026 — R2 criterion 2 is the free course; the paid course moves to R3; valid for R2 only | Product Owner |
 | SN-CR-REG-001 | Change Request Register | 1.4 | Draft — SN-CR-011 approved 18 Dec 2026 | Product Owner |
 | SN-REL-HIST-001 | Release History | 1.15 | Approved by the Product Owner, 20 Nov 2026; R5.0 candidate entry §4.2 and R5 configuration changes added 18 Dec 2026 (candidate not approved) | Technical Lead |

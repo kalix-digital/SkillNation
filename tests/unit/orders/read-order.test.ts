@@ -9,11 +9,15 @@ const { getOrderView, listAllOrderViews, listMyOrderViews } = await import(
 const ACCOUNT = 'account-1';
 const FIRST = '44444444-4444-4444-4444-444444444444';
 const SECOND = '55555555-5555-5555-5555-555555555555';
+const PACKAGE = '00000000-0000-4000-8000-000000000001';
 
 function order(overrides: Partial<Order> = {}): Order {
   return {
     reference: 'ord_00000000000000000000000000000001',
     courseId: FIRST,
+    creditPackageId: null,
+    creditPackageName: null,
+    creditCredits: null,
     state: 'created',
     amountMinor: 100000,
     currency: 'NGN',
@@ -32,6 +36,7 @@ function order(overrides: Partial<Order> = {}): Order {
 function fakeRepository(overrides: Partial<Record<keyof OrderRepository, unknown>> = {}) {
   return {
     create: vi.fn(),
+    createCreditOrder: vi.fn(),
     read: vi.fn().mockResolvedValue(order()),
     readForVerify: vi.fn(),
     list: vi.fn().mockResolvedValue([]),
@@ -67,6 +72,23 @@ describe('one order and its course title (§4.7)', () => {
     await expect(getOrderView(ACCOUNT, 'ord_missing', fake)).resolves.toMatchObject({
       ok: false,
       code: 'not_found',
+    });
+    expect(fake.courseTitle).not.toHaveBeenCalled();
+  });
+
+  it('keeps a credit order titled by its package snapshot and reads no course', async () => {
+    const credit = order({
+      courseId: null,
+      creditPackageId: PACKAGE,
+      creditPackageName: 'Starter',
+      creditCredits: 1000,
+      commissionBps: 0,
+    });
+    const fake = fakeRepository({ read: vi.fn().mockResolvedValue(credit) });
+
+    await expect(getOrderView(ACCOUNT, credit.reference, fake)).resolves.toEqual({
+      ok: true,
+      view: { order: credit, courseTitle: null },
     });
     expect(fake.courseTitle).not.toHaveBeenCalled();
   });

@@ -129,6 +129,51 @@ export type AiUsageSummary = {
   activeRuns: number;
 };
 
+export type AiCreditAccountRow = {
+  accountId: string;
+  displayName: string | null;
+  email: string | null;
+  balanceCredits: number;
+  heldCredits: number;
+  liveLots: number;
+};
+
+export type AiCreditAdminEntry = {
+  id: string;
+  accountId: string;
+  displayName: string | null;
+  email: string | null;
+  lotId: string | null;
+  kind: string;
+  amountCredits: number;
+  orderId: string | null;
+  orderReference: string | null;
+  runId: string | null;
+  reason: string | null;
+  createdAt: string;
+};
+
+export type AiCreditSale = {
+  packageId: string;
+  packageName: string;
+  paidOrders: number;
+  refundedOrders: number;
+  creditsSold: number;
+  revenueMinor: number;
+};
+
+export type AiUsageCostRow = {
+  day: string;
+  modelName: string;
+  presetKey: string;
+  runs: number;
+  inputTokens: number;
+  outputTokens: number;
+  imageUnits: number;
+  providerCostUsdMicros: number;
+  creditsCharged: number;
+};
+
 export type AiReport = {
   id: string;
   runId: string;

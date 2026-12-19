@@ -13,7 +13,7 @@ export const REFUSAL_MESSAGES: Record<OrderRefusalCode, string> = {
   not_found: 'That order does not exist.',
   already_entitled: 'You already have access to this course.',
   course_is_free: 'This course is free, so there is nothing to buy.',
-  not_purchasable: 'This course cannot be purchased at the moment.',
+  not_purchasable: 'This item cannot be purchased at the moment.',
   self_purchase: 'You cannot buy your own course.',
   order_expired: 'This checkout has expired. Start a new order.',
   order_not_payable: 'This order can no longer be paid.',

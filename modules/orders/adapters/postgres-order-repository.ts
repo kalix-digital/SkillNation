@@ -10,7 +10,10 @@ import type {
 
 type OrderRow = {
   reference: string;
-  course_id: string;
+  course_id: string | null;
+  credit_package_id: string | null;
+  credit_credits: number | null;
+  credit_package_name: string | null;
   state: OrderState;
   /** A bigint arrives as a string, so it is converted rather than concatenated. */
   amount_minor: string | number;
@@ -54,6 +57,9 @@ function toOrder(row: OrderRow): Order {
   return {
     reference: row.reference,
     courseId: row.course_id,
+    creditPackageId: row.credit_package_id,
+    creditPackageName: row.credit_package_name,
+    creditCredits: row.credit_credits === null ? null : Number(row.credit_credits),
     state: row.state,
     amountMinor: Number(row.amount_minor),
     currency: row.currency,
@@ -103,6 +109,26 @@ export const postgresOrderRepository: OrderRepository = {
       );
       const row = created.rows[0];
       if (!row) throw new Error('create_order returned no row');
+      return { order: toOrder(row), reused: existing.rowCount !== null && existing.rowCount > 0 };
+    });
+    return result;
+  },
+
+  async createCreditOrder(accountId, packageId, idempotencyKey, correlationId): Promise<CreateResult> {
+    const result = await guarded<CreateResult>(accountId, async (client) => {
+      const existing = await client.query(
+        `select 1 from orders.orders
+         where account_id = $1 and idempotency_key = $2
+           and state in ('created', 'pending') and expires_at > now()`,
+        [accountId, idempotencyKey],
+      );
+
+      const created = await client.query<OrderRow>(
+        `select * from orders.create_credit_order($1, $2, $3)`,
+        [packageId, idempotencyKey, correlationId],
+      );
+      const row = created.rows[0];
+      if (!row) throw new Error('create_credit_order returned no row');
       return { order: toOrder(row), reused: existing.rowCount !== null && existing.rowCount > 0 };
     });
     return result;
@@ -166,6 +192,7 @@ export const postgresOrderRepository: OrderRepository = {
   },
 
   async courseTitle(courseId): Promise<string | null> {
+    if (!courseId) return null;
     return readAs('anon', async (client) => {
       const result = await client.query<{ title: string }>(
         `select title from catalogue.courses where id = $1`,

@@ -62,7 +62,9 @@ export async function initialisePayment(
     };
   }
 
-  const courseTitle = await dependencies.repository.courseTitle(order.courseId);
+  const productTitle = order.creditPackageId
+    ? `${order.creditPackageName ?? 'AI credits'} — AI credits`
+    : ((await dependencies.repository.courseTitle(order.courseId)) ?? 'Course');
 
   try {
     const initialised = await dependencies.provider.initialise({
@@ -70,7 +72,7 @@ export async function initialisePayment(
       amountMinor: order.amountMinor,
       currency: order.currency,
       email: context.email,
-      courseTitle: courseTitle ?? 'Course',
+      courseTitle: productTitle,
       // §4.5: the callback returns the learner to the app's own status page, never to a raw
       // provider confirmation (Q5).
       callbackUrl: `${context.siteUrl}/checkout/${order.reference}`,

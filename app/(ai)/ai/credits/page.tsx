@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { BuyCreditPackage } from '@/components/ai/buy-credit-package';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { aiEnabled } from '@/lib/settings';
 import {
@@ -54,9 +55,9 @@ function daysUntil(iso: string): number {
  * `/ai/credits` (SN-UIS-001 §5.3, SN-FS-AIC-001 §8, SN-API-161/162/164).
  *
  * Balance, live lots with expiry and 30/7-day notices, active holds, the caller's own append-only
- * ledger and the active packages. Buying a package belongs to P15-5, so no Buy control is drawn
- * yet and the page says plainly that purchases are not open. There is no transfer or cash-out
- * control and no cash value is shown.
+ * ledger and the active packages. Buy sends the package id to the purchase route and lands on the
+ * existing checkout page (P15-5). There is no transfer or cash-out control and no cash value is
+ * shown.
  */
 export default async function AiCreditsPage() {
   if (!(await aiEnabled())) notFound();
@@ -188,8 +189,7 @@ export default async function AiCreditsPage() {
         <h2 className="text-lg font-bold text-ink-primary">Packages</h2>
         {packages.length === 0 ? (
           <p className="mt-2 rounded-2xl border border-white/10 bg-surface-raised/60 p-4 text-sm text-ink-secondary">
-            Credit packages are not on sale yet. When they open, you will buy them in Naira through
-            the normal checkout.
+            No credit package is on sale at the moment.
           </p>
         ) : (
           <>
@@ -199,11 +199,17 @@ export default async function AiCreditsPage() {
                   <p className="text-sm font-bold text-ink-primary">{item.name}</p>
                   <p className="mt-1 text-xl font-extrabold text-ink-primary">{credits(item.credits)}</p>
                   <p className="text-xs text-ink-secondary">{naira(item.priceMinor)} · expires 12 months after purchase</p>
+                  <BuyCreditPackage
+                    packageId={item.id}
+                    creditsLabel={credits(item.credits)}
+                    priceLabel={naira(item.priceMinor)}
+                  />
                 </div>
               ))}
             </div>
             <p className="mt-2 text-xs text-ink-muted">
-              Buying credits opens with AI credit checkout in a later release.
+              Buying opens the normal checkout in Naira. Your purchase appears in Purchases and on its
+              own receipt. Credits cannot be transferred or withdrawn.
             </p>
           </>
         )}

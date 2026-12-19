@@ -33,13 +33,18 @@ export async function listMyOrders(
  * course's own row — the order stays the only source of the amount, the status and the reference.
  */
 export function titles(orders: Order[], repository: OrderRepository): Promise<OrderView[]> {
-  const courseIds = [...new Set(orders.map((order) => order.courseId))];
+  const courseIds = [
+    ...new Set(orders.map((order) => order.courseId).filter((id): id is string => id !== null)),
+  ];
 
   return Promise.all(
     courseIds.map(async (courseId) => [courseId, await repository.courseTitle(courseId)] as const),
   ).then((entries) => {
     const byCourse = new Map(entries);
-    return orders.map((order) => ({ order, courseTitle: byCourse.get(order.courseId) ?? null }));
+    return orders.map((order) => ({
+      order,
+      courseTitle: order.courseId ? (byCourse.get(order.courseId) ?? null) : null,
+    }));
   });
 }
 

@@ -28,6 +28,13 @@ export interface OrderRepository {
     idempotencyKey: string,
     correlationId: string,
   ): Promise<CreateResult>;
+  /** P15-5 / SN-API-163: creates or returns the live NGN credit-package order for this key. */
+  createCreditOrder(
+    accountId: string,
+    packageId: string,
+    idempotencyKey: string,
+    correlationId: string,
+  ): Promise<CreateResult>;
   /** F01/F11: reads one owned order, storing the lazy expiry. */
   read(accountId: string, reference: string): Promise<Order | Refusal>;
   /** F07: reads one owned order and refuses it when it has expired. */
@@ -42,7 +49,7 @@ export interface OrderRepository {
   /** SN-FS-ADM-F41: the console's one-order read, guarded by the same staff roles as the list. */
   readAny(accountId: string, reference: string): Promise<Order | Refusal>;
   /** F02: the course title the provider's page needs. */
-  courseTitle(courseId: string): Promise<string | null>;
+  courseTitle(courseId: string | null): Promise<string | null>;
   /** F02: stores the provider's transaction on the order and moves it to pending. */
   recordInitialised(
     accountId: string,

@@ -6,8 +6,12 @@ import type { AiResult } from '@/modules/ai';
 import {
   adjustAiCredits,
   issueAiPromotionalCredits,
+  listAiCreditAccounts,
+  listAiCreditEntriesAdmin,
+  listAiCreditSales,
   listAiPackages,
   listAiRateCard,
+  listAiUsageCost,
   saveAiCreditPackage,
   setAiFxRate,
   setAiRateCard,
@@ -18,7 +22,8 @@ export const dynamic = 'force-dynamic';
 
 /**
  * GET/POST /api/v1/admin/ai/credits (SN-API-168, SN-FS-AIC-001 F11/F12).
- * GET: packages and rate card (Administrator; Finance reads). POST: `action` is
+ * GET: packages, rate card, all account balances, the credit ledger, package sales and provider
+ * usage/cost rows (Administrator; Finance reads). POST: `action` is
  * `savePackage` | `rateCard` | `fxRate` | `promotional` | `adjustment` (Administrator only).
  * There is no cash-out or transfer action.
  */
@@ -26,8 +31,18 @@ export async function GET(request: Request): Promise<Response> {
   try {
     const actor = await getActor(request);
     if (!canReadAiCredits(actor)) return fail(403, 'forbidden', 'Finance or Administrator access only.');
-    const [packages, rateCard] = await Promise.all([listAiPackages(actor.id), listAiRateCard(actor.id)]);
-    return ok({ packages, rateCard }, { nextCursor: null, hasMore: false });
+    const [packages, rateCard, accounts, entries, sales, usage] = await Promise.all([
+      listAiPackages(actor.id),
+      listAiRateCard(actor.id),
+      listAiCreditAccounts(actor.id),
+      listAiCreditEntriesAdmin(actor.id),
+      listAiCreditSales(actor.id),
+      listAiUsageCost(actor.id),
+    ]);
+    return ok(
+      { packages, rateCard, accounts, entries, sales, usage },
+      { nextCursor: null, hasMore: false },
+    );
   } catch {
     return serverError();
   }

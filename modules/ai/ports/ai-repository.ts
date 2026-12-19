@@ -1,6 +1,9 @@
 import type {
   AiControls,
   AiConversationDetail,
+  AiCreditAccountRow,
+  AiCreditAdminEntry,
+  AiCreditSale,
   AiConversationSummary,
   AiCreditEntry,
   AiCreditPackage,
@@ -15,6 +18,7 @@ import type {
   AiResult,
   AiRunContext,
   AiRunEstimate,
+  AiUsageCostRow,
   AiUsageSummary,
 } from '../domain/ai';
 
@@ -118,6 +122,11 @@ export interface AiRepository {
   getMyUsage(actorId: string): Promise<AiUsageSummary>;
   getMyCredits(actorId: string): Promise<AiCreditSummary>;
   listMyCreditEntries(actorId: string, limit: number): Promise<AiCreditEntry[]>;
+  /** P15-5 staff credit ledger view (SN-FS-AIC-001 F12, SN-API-168). */
+  listCreditAccounts(actorId: string): Promise<AiCreditAccountRow[]>;
+  listCreditEntriesAdmin(actorId: string): Promise<AiCreditAdminEntry[]>;
+  listCreditSales(actorId: string): Promise<AiCreditSale[]>;
+  listUsageCost(actorId: string): Promise<AiUsageCostRow[]>;
 
   beginRun(
     actorId: string,

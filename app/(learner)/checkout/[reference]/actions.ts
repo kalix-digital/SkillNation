@@ -6,7 +6,7 @@ import { redirect } from 'next/navigation';
 import type { Actor } from '@/lib/auth/actor';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { getSiteUrl } from '@/lib/site-url';
-import { createOrder, initialisePayment, verifyPayment } from '@/modules/orders';
+import { createCreditOrder, createOrder, initialisePayment, verifyPayment } from '@/modules/orders';
 
 /**
  * The checkout page's controls (SN-ORD-001 §4.7). Each one calls the same use case its API route
@@ -58,9 +58,12 @@ export async function verifyOrder(formData: FormData): Promise<void> {
 export async function startNewOrder(formData: FormData): Promise<void> {
   const reference = String(formData.get('reference') ?? '');
   const courseId = String(formData.get('courseId') ?? '');
+  const creditPackageId = String(formData.get('creditPackageId') ?? '');
   const actor = await signedIn(checkoutHref(reference));
 
-  const outcome = await createOrder(actor.id, { courseId, idempotencyKey: randomUUID() });
+  const outcome = creditPackageId
+    ? await createCreditOrder(actor.id, { packageId: creditPackageId, idempotencyKey: randomUUID() })
+    : await createOrder(actor.id, { courseId, idempotencyKey: randomUUID() });
   if (!outcome.ok) redirect(checkoutHref(reference, { error: outcome.code }));
 
   revalidatePath('/dashboard/purchases');

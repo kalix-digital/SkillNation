@@ -486,6 +486,11 @@ export default async function AdminAiPage({ searchParams }: { searchParams: Sear
             1 credit = ₦1.00 of prepaid AI usage value. Every lot expires 12 months after grant.
             There is no cash-out or transfer path.
           </p>
+          <p className="mt-2 text-sm">
+            <Link href="/admin/ai/credits" className="font-semibold underline hover:text-ink-primary">
+              Open credit ledger, package sales and cost view →
+            </Link>
+          </p>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="text-xs text-ink-muted">

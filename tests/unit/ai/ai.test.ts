@@ -28,6 +28,10 @@ vi.mock('@/modules/ai/adapters/postgres-ai-repository', () => ({
     getMyUsage: vi.fn(),
     getMyCredits: vi.fn(),
     listMyCreditEntries: vi.fn(),
+    listCreditAccounts: vi.fn(),
+    listCreditEntriesAdmin: vi.fn(),
+    listCreditSales: vi.fn(),
+    listUsageCost: vi.fn(),
     beginRun: vi.fn(),
     getRunContext: vi.fn(),
     completeRun: vi.fn(),
@@ -795,5 +799,20 @@ describe('AI jobs and public packages (SN-API-162, SN-FS-AIC-F08)', () => {
     expect(await manage.getMyAiCredits(ACTOR)).toMatchObject({ balance: 10 });
     mockRepo.listMyCreditEntries.mockResolvedValueOnce([]);
     expect(await manage.listMyAiCreditEntries(ACTOR)).toEqual([]);
+  });
+
+  it('delegates the staff credit ledger, sales and cost reads (SN-API-168)', async () => {
+    mockRepo.listCreditAccounts.mockResolvedValueOnce([
+      { accountId: ACTOR, displayName: 'Learner', email: 'learner@example.test', balanceCredits: 1000, heldCredits: 0, liveLots: 1 },
+    ]);
+    expect(await manage.listAiCreditAccounts(ACTOR)).toHaveLength(1);
+    mockRepo.listCreditEntriesAdmin.mockResolvedValueOnce([]);
+    expect(await manage.listAiCreditEntriesAdmin(ACTOR)).toEqual([]);
+    mockRepo.listCreditSales.mockResolvedValueOnce([
+      { packageId: MODEL, packageName: 'Starter', paidOrders: 1, refundedOrders: 0, creditsSold: 1000, revenueMinor: 100000 },
+    ]);
+    expect(await manage.listAiCreditSales(ACTOR)).toMatchObject([{ revenueMinor: 100000 }]);
+    mockRepo.listUsageCost.mockResolvedValueOnce([]);
+    expect(await manage.listAiUsageCost(ACTOR)).toEqual([]);
   });
 });

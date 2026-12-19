@@ -74,8 +74,19 @@ export default async function ReceiptPage({
   }
 
   const { order, courseTitle } = outcome.view;
-  const refundable = order.state === 'paid' || order.state === 'fulfilled' || order.state === 'refunded';
+  const isCredit = order.creditPackageId !== null;
+  // A credit order carries no course refund flow; a legal refund is handled by staff and appears
+  // on this receipt as a reversed purchase. No cash withdrawal or transfer exists.
+  const refundable =
+    !isCredit && (order.state === 'paid' || order.state === 'fulfilled' || order.state === 'refunded');
   const refund = refundable ? await getRefundEligibility(actor.id, order.reference) : null;
+  const productDetail = isCredit
+    ? `${order.creditPackageName ?? 'AI credits'}${
+        order.creditCredits === null
+          ? ''
+          : ` — ${order.creditCredits.toLocaleString('en-NG')} credits`
+      }`
+    : (courseTitle ?? 'Course');
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
@@ -93,7 +104,7 @@ export default async function ReceiptPage({
       <dl className="mt-6 divide-y divide-surface-line rounded-card border border-surface-line bg-surface-raised px-6">
         {[
           { term: 'Reference', detail: <span className="font-mono">{order.reference}</span> },
-          { term: 'Course', detail: courseTitle ?? 'Course' },
+          { term: isCredit ? 'Package' : 'Course', detail: productDetail },
           {
             term: 'Amount',
             detail: formatMoney({ amount: order.amountMinor, currency: order.currency }),
@@ -124,6 +135,14 @@ export default async function ReceiptPage({
         </p>
       )}
 
+      {isCredit && (
+        <p className="mt-4 rounded-card border border-surface-line bg-surface-raised p-4 text-xs text-ink-secondary">
+          AI credits are prepaid usage credits. They expire 12 months after payment, cannot be
+          transferred to another account and cannot be withdrawn as cash. A refund is handled under
+          the law and reverses the unused credits on this receipt.
+        </p>
+      )}
+
       {refundable && (
         <RefundBlock
           reference={order.reference}
@@ -138,8 +157,8 @@ export default async function ReceiptPage({
         {order.state === 'paid' ||
         order.state === 'fulfilled' ||
         order.state === 'refunded' ? (
-          <Link className="btn-primary inline-block" href="/dashboard">
-            Go to my courses
+          <Link className="btn-primary inline-block" href={isCredit ? '/ai/credits' : '/dashboard'}>
+            {isCredit ? 'View AI credits' : 'Go to my courses'}
           </Link>
         ) : (
           <Link className="btn-primary inline-block" href={`/checkout/${order.reference}`}>
