@@ -278,7 +278,8 @@ answered without a provider call or credit charge: the stream sends `delta` with
 explanation and `done` with `runId: null`, `creditsCharged: 0`, `balance` unchanged, `label` and
 `route: { "target": "/studio", "label": "Open Design Studio" }`; no `meta` event is sent. The
 `/studio` page is an honest wait page until R7 (P16), and the answer never imitates an editable
-design.
+design. The hosted database holds the migration (`20261218130000`, ledger 76) with all 13 presets,
+13 prompts and 13 published prompt versions seeded and verified; `feature_ai` remains false.
 
 ---
 
