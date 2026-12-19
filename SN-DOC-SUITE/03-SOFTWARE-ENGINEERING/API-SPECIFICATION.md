@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.5 |
+| Version | 1.6 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -268,6 +268,18 @@ unavailable. The message route calls the provider only through the server `AiPro
 adapter, key from server environment); no live call runs in the tests. Purchase SN-API-163 remains
 P15-5.
 
+**P15-4 status (19 December 2026).** Migration `20261218130000_ai_presets_guardrails.sql` seeds the
+thirteen presets from SN-FS-AI-001 §4.3 (enabled, approved order, default model roles, limits and
+allowed document types) and one published prompt version per preset with its role guardrails and a
+test record. Every preset is still served by the one orchestrator and credit/safety path; the
+platform safety preamble is prepended in server code, so no preset can remove it. No new route is
+added. A design brief sent to the `design` preset (and a design brief sent to `general`) is
+answered without a provider call or credit charge: the stream sends `delta` with the routing
+explanation and `done` with `runId: null`, `creditsCharged: 0`, `balance` unchanged, `label` and
+`route: { "target": "/studio", "label": "Open Design Studio" }`; no `meta` event is sent. The
+`/studio` page is an honest wait page until R7 (P16), and the answer never imitates an editable
+design.
+
 ---
 
 ## 4. REPRESENTATIVE CONTRACTS
@@ -455,6 +467,16 @@ data: {"text":"GDP measures output produced inside a country..."}
 
 event: done
 data: {"runId":"run_01J...","creditsCharged":4,"balance":1246,"label":"AI-generated. Check important facts."}
+```
+
+A design brief routed to Design Studio ends without a provider call or charge:
+
+```text
+ event: delta
+data: {"text":"This is a design brief. SkillNation AI does not make an editable design in chat..."}
+
+event: done
+data: {"runId":null,"creditsCharged":0,"balance":1246,"label":"AI-generated. Check important facts.","route":{"target":"/studio","label":"Open Design Studio"}}
 ```
 
 Refusals and failures end with `event: error` or `event: refused` and a plain reason code; the hold is released and

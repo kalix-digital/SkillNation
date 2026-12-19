@@ -43,8 +43,8 @@ select public.assert_true(
   orders.setting_bool('feature_ai', true) = false,
   'AI1 feature_ai defaults to false');
 select public.assert_true(
-  (select count(*) = 0 from ai.models) and (select count(*) = 0 from ai.presets),
-  'AI1 no placeholder model or preset is seeded');
+  (select count(*) = 0 from ai.models) and (select count(*) = 13 from ai.presets),
+  'AI1 no placeholder model is seeded and the thirteen approved presets ship seeded');
 select public.assert_true(
   (select count(*) = 3 from ai.credit_packages where is_active = false),
   'AI1 the three default packages are seeded inactive until P15-5');
@@ -210,8 +210,8 @@ select public.assert_true(
   (select count(*) = 0 from ai.prompt_versions),
   'AI4 a moderator reads no prompt rows');
 select public.assert_true(
-  (select count(*) = 2 from ai.presets where is_enabled),
-  'AI4 an enabled preset metadata row is readable');
+  (select count(*) = 13 from ai.presets where is_enabled),
+  'AI4 enabled preset metadata rows are readable');
 
 -- ---------------------------------------------------------------- admin controls, packages, rate card
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000134';

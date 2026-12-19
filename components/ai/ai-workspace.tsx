@@ -149,6 +149,7 @@ function AssistantMeta({
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-white/5 pt-2 text-[11px] text-ink-muted">
       <span>{AI_OUTPUT_LABEL}</span>
+      {run && (
       <span className="ml-auto flex items-center gap-1">
         <button
           type="button"
@@ -184,6 +185,7 @@ function AssistantMeta({
           Report
         </button>
       </span>
+      )}
     </div>
   );
 }
@@ -228,6 +230,7 @@ export function AiWorkspace({
   const [renaming, setRenaming] = useState(false);
   const [titleDraft, setTitleDraft] = useState(title);
   const [reportRunId, setReportRunId] = useState<string | null>(null);
+  const [routedLink, setRoutedLink] = useState<{ href: string; label: string } | null>(null);
   const [reportCategory, setReportCategory] = useState('harmful');
   const [reportNote, setReportNote] = useState('');
   const abortRef = useRef<AbortController | null>(null);
@@ -273,6 +276,7 @@ export function AiWorkspace({
     setSending(true);
     setError(null);
     setNotice(null);
+    setRoutedLink(null);
     setMeta(null);
     setStreamingText('');
     const controller = new AbortController();
@@ -318,21 +322,32 @@ export function AiWorkspace({
           assistantText += text;
           setStreamingText(assistantText);
         } else if (event === 'done') {
-          const runId = String(data.runId ?? activeRunRef.current ?? '');
+          const runId = data.runId === null ? null : String(data.runId ?? activeRunRef.current ?? '');
           const charged = Number(data.creditsCharged ?? 0);
           const nextBalance = Number(data.balance ?? 0);
           const notes = Array.isArray(data.notes) ? (data.notes as string[]) : [];
+          const route =
+            data.route && typeof data.route === 'object'
+              ? (data.route as { target?: unknown; label?: unknown })
+              : null;
           const finalText = assistantText || String(data.text ?? '');
           setMessages((current) => [
             ...current,
-            { id: `local-assistant-${runId}`, role: 'assistant', content: finalText, runId },
+            { id: `local-assistant-${runId ?? 'route'}`, role: 'assistant', content: finalText, runId },
           ]);
           setStreamingText('');
           setMeta(null);
           setBalance(nextBalance);
-          setDailyUsed((value) => value + charged);
-          setDailyRuns((value) => value + 1);
-          upsertRun(runId, { status: 'completed', creditsCharged: charged });
+          if (route && typeof route.target === 'string') {
+            setRoutedLink({
+              href: route.target,
+              label: typeof route.label === 'string' ? route.label : 'Open Design Studio',
+            });
+          } else if (runId) {
+            setDailyUsed((value) => value + charged);
+            setDailyRuns((value) => value + 1);
+            upsertRun(runId, { status: 'completed', creditsCharged: charged });
+          }
           if (notes.length > 0) setNotice(notes.join(' '));
           finished = true;
           if (isNew) router.replace(`/ai/c/${convId}`);
@@ -709,6 +724,14 @@ export function AiWorkspace({
               <div key={message.id} className="flex justify-start">
                 <div className="max-w-[95%] rounded-2xl rounded-bl-sm border border-white/10 bg-surface-base/70 px-3 py-2 text-ink-primary sm:max-w-[90%]">
                   <MessageBody content={message.content} />
+                  {message.runId === null && (
+                    <Link
+                      href="/studio"
+                      className="mt-2 inline-block text-xs font-semibold text-violet-accent hover:underline"
+                    >
+                      Open Design Studio
+                    </Link>
+                  )}
                   <AssistantMeta
                     run={run}
                     onFeedback={(rating) => {
@@ -795,7 +818,7 @@ export function AiWorkspace({
           <div ref={endRef} />
         </div>
 
-        {(error || notice) && (
+        {(error || notice || routedLink) && (
           <div className="px-3 pb-2 sm:px-4">
             {error && (
               <div role="alert" className="rounded-xl border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-100">
@@ -823,6 +846,14 @@ export function AiWorkspace({
             {notice && (
               <p role="status" className="rounded-xl border border-emerald-400/20 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-100">
                 {notice}
+              </p>
+            )}
+            {routedLink && (
+              <p role="status" className="rounded-xl border border-violet-accent/30 bg-violet-accent/10 px-3 py-2 text-xs text-ink-primary">
+                Design Studio is not open yet.{' '}
+                <Link href={routedLink.href} className="font-semibold text-violet-accent underline">
+                  {routedLink.label}
+                </Link>
               </p>
             )}
           </div>

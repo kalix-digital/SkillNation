@@ -111,6 +111,9 @@ files.append("supabase/tests/ai_platform.sql")
 # P15-3: AI Assistant conversations, messages, feedback, reports and cancel. Own accounts 141–144;
 # leaves feature_ai false.
 files.append("supabase/tests/ai_conversations.sql")
+# P15-4: the thirteen presets, prompts and role guardrails. Own accounts 146–147; leaves
+# feature_ai false and every seeded preset enabled.
+files.append("supabase/tests/ai_presets.sql")
 
 failures = []
 for rel in files:

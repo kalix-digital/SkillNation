@@ -253,9 +253,10 @@ describe('AI orchestrator pre-call gates (SN-FS-AI-001 F06, F09, SN-BR-423)', ()
     expect(provider.calls).toHaveLength(1);
     expect(provider.calls[0]).toMatchObject({
       modelId: 'gpt-test-mini',
-      systemPrompt: 'You are the SkillNation assistant.',
+      systemPrompt: expect.stringContaining('You are the SkillNation assistant.'),
       maxOutputTokens: 2000,
     });
+    expect(provider.calls[0]?.systemPrompt).toContain('Follow these platform rules');
     expect(provider.calls[0]?.messages).toHaveLength(2);
     expect(mockRepo.completeRun).toHaveBeenCalledWith(ACTOR, RUN, {
       inputTokens: 2000,

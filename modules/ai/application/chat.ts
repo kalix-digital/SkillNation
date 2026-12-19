@@ -4,7 +4,15 @@ import type { AiProvider, AiProviderMessage, AiProviderRequest } from '../ports/
 import type { AiRepository } from '../ports/ai-repository';
 import { estimateHoldCredits, providerCostUsdMicros } from './credit-rules';
 import { callProviderWithRetry, refusalMessage } from './orchestrate-run';
-import { AI_OUTPUT_LABEL, advisoryNotes, classifyInput, classifyOutput, estimateTokens, trimHistory } from './safety';
+import {
+  AI_OUTPUT_LABEL,
+  advisoryNotes,
+  classifyInput,
+  classifyOutput,
+  estimateTokens,
+  trimHistory,
+  withSafetyPreamble,
+} from './safety';
 
 /**
  * Streaming AI Assistant turn (SN-FS-AI-001 §4.2, SN-API-001 §4.10, SN-FS-AI-001 F02, F06, F08,
@@ -202,7 +210,8 @@ export async function completeAssistantTurn(
   const request: AiProviderRequest = {
     provider: prepared.context.provider,
     modelId: prepared.context.modelId,
-    systemPrompt: prepared.context.systemPrompt,
+    // SN-FS-AI-001 §4.4: the platform safety preamble is always applied by the orchestrator.
+    systemPrompt: withSafetyPreamble(prepared.context.systemPrompt),
     messages: [...prepared.history, { role: 'user', content: prepared.content }],
     maxOutputTokens: prepared.context.maxOutputTokens,
   };

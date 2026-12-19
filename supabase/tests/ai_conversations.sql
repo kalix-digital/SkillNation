@@ -84,6 +84,8 @@ select ai.record_age_details('00000000-0000-0000-0000-000000000142', '1995-05-05
 select ai.issue_promotional_credits('00000000-0000-0000-0000-000000000141', 500, 'P15-3 suite grant', 'p153-grant-1');
 select ai.issue_promotional_credits('00000000-0000-0000-0000-000000000142', 100, 'P15-3 suite grant B', 'p153-grant-2');
 reset role;
+-- A seeded preset is disabled for the refusal case below and restored in the cleanup.
+update ai.presets set is_enabled = false where key = 'document';
 
 -- ---------------------------------------------------------------- create and validate
 set role authenticated;
@@ -316,4 +318,4 @@ select public.assert_true(
   orders.setting_bool('feature_ai', true) = false,
   'A13 the suite closes feature_ai');
 reset role;
-update ai.presets set is_enabled = false where key = 'study';
+update ai.presets set is_enabled = true where key in ('study', 'document');

@@ -49,8 +49,25 @@ export {
   providerErrorMessage,
 } from './application/chat';
 export type { ChatDeps, CompletedAssistantTurn, PrepareTurnInput, PreparedAssistantTurn } from './application/chat';
-export { AI_OUTPUT_LABEL, advisoryNotes, classifyInput, classifyOutput, estimateTokens, trimHistory } from './application/safety';
+export {
+  AI_OUTPUT_LABEL,
+  AI_SAFETY_PREAMBLE,
+  advisoryNotes,
+  classifyInput,
+  classifyOutput,
+  estimateTokens,
+  trimHistory,
+  withSafetyPreamble,
+} from './application/safety';
 export type { SafetyCategory, SafetyVerdict } from './application/safety';
+export {
+  DESIGN_ROUTING_LABEL,
+  DESIGN_ROUTING_MESSAGE,
+  DESIGN_ROUTING_TARGET,
+  designRouteFor,
+  isDesignBrief,
+} from './application/routing';
+export type { DesignRoute } from './application/routing';
 export { createOpenAiProvider, resolveAiProvider } from './adapters/openai-provider';
 export type { AssistantTurn, AssistantTurnInput, OrchestratorDeps } from './application/orchestrate-run';
 export { expireDueLots, parseJobDay, refreshUsageDaily, runDailyAiJobs } from './application/jobs';

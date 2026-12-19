@@ -4,6 +4,7 @@ import type { AiProvider, AiProviderOutcome, AiProviderRequest } from '../ports/
 import { isTransientProviderError } from '../ports/ai-provider';
 import type { AiRepository } from '../ports/ai-repository';
 import { providerCostUsdMicros, spendCapMicros } from './credit-rules';
+import { withSafetyPreamble } from './safety';
 
 /**
  * Shared AI orchestrator pre-call flow (SN-FS-AI-001 §4.2, SN-ADR-027, SN-ADR-029).
@@ -99,7 +100,7 @@ export async function runAssistantTurn(
   const request: AiProviderRequest = {
     provider: context.provider,
     modelId: context.modelId,
-    systemPrompt: context.systemPrompt,
+    systemPrompt: withSafetyPreamble(context.systemPrompt),
     messages: [...(input.history ?? []), { role: 'user', content: userText }],
     maxOutputTokens: context.maxOutputTokens,
   };

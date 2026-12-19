@@ -1,9 +1,13 @@
 import { isSameOrigin } from '@/lib/http/origin';
 import { fail, serverError } from '@/lib/http/response';
 import {
+  AI_OUTPUT_LABEL,
   cancelAiRun,
   completeAssistantTurn,
+  designRouteFor,
   getAiConversation,
+  getMyAiUsage,
+  listAiPublicPresets,
   postgresAiRepository,
   prepareAssistantTurn,
   resolveAiProvider,
@@ -55,6 +59,71 @@ export async function POST(request: Request, { params }: Params): Promise<Respon
     const conversation = await getAiConversation(auth.actor.id, id);
     if (!conversation.ok) {
       return aiRouteFailure(conversation) ?? serverError();
+    }
+
+    // Design briefs route to Design Studio, never to a fake editable design (F12, SN-TEST-272).
+    // The answer is a plain explanation saved in the conversation; no provider call and no charge.
+    const route = designRouteFor(conversation.value.presetKey, input.content);
+    if (route) {
+      const text = input.content.trim();
+      if (text.length < 1 || text.length > 32000) {
+        return fail(422, 'validation_failed', text.length < 1 ? 'Write a message before sending.' : 'This message is too long.');
+      }
+      const enabledPresets = await listAiPublicPresets();
+      if (!enabledPresets.some((preset) => preset.key === conversation.value.presetKey)) {
+        return fail(404, 'not_found', 'This assistant is not available.');
+      }
+      const savedUser = await postgresAiRepository.saveMessage(auth.actor.id, {
+        conversationId: id,
+        runId: null,
+        role: 'user',
+        content: text,
+      });
+      const saveFailure = aiRouteFailure(savedUser);
+      if (saveFailure) return saveFailure;
+      if (!savedUser.ok) return serverError();
+      const savedAnswer = await postgresAiRepository.saveMessage(auth.actor.id, {
+        conversationId: id,
+        runId: null,
+        role: 'assistant',
+        content: route.message,
+      });
+      if (!savedAnswer.ok) {
+        console.error('[ai] routed answer could not be saved:', savedAnswer.code);
+      }
+      const usage = await getMyAiUsage(auth.actor.id);
+      const encoderForRoute = new TextEncoder();
+      const routed = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(
+            encoderForRoute.encode(
+              `event: delta\ndata: ${JSON.stringify({ text: route.message })}\n\n`,
+            ),
+          );
+          controller.enqueue(
+            encoderForRoute.encode(
+              `event: done\ndata: ${JSON.stringify({
+                runId: null,
+                creditsCharged: 0,
+                balance: usage.balance,
+                label: AI_OUTPUT_LABEL,
+                notes: [],
+                route: { target: route.target, label: route.label },
+              })}\n\n`,
+            ),
+          );
+          controller.close();
+        },
+      });
+      return new Response(routed, {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/event-stream; charset=utf-8',
+          'Cache-Control': 'no-cache, no-transform',
+          Connection: 'keep-alive',
+          'X-Accel-Buffering': 'no',
+        },
+      });
     }
 
     const provider = resolveAiProvider();
