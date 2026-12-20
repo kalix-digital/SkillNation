@@ -292,8 +292,10 @@ credit entries, package sales and provider usage/cost rows for Administrator and
 through guarded database functions. Migration `20261219100000_ai_credit_checkout.sql` activates
 the three default packages, adds credit-order snapshots to `orders.orders`, extends fulfilment and
 refund reversal for credit lots and adds the staff ledger reads; no transfer, cash-out or
-credit-to-cash endpoint exists. The migration is not yet applied to the hosted database, the site
-is not deployed with this change, and `feature_ai` remains false.
+credit-to-cash endpoint exists. Migration `20261219100000_ai_credit_checkout.sql` is in the hosted
+ledger (ledger 77, latest `20261219100000`; three active packages, credit order columns and
+constraints, and the seven functions verified); the site is not yet deployed with this change,
+and `feature_ai` remains false.
 
 ---
 
