@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.7 |
+| Version | 1.8 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -977,7 +977,7 @@ Finance and Super Admin are `ai.staff_credit_accounts(limit)`, `ai.staff_credit_
 `ai.staff_usage_summary(limit)`; package sales aggregate `orders.orders` through `orders_staff_read`.
 No transfer, cash-out or credit-to-cash function or column exists.
 
-**P15-6 cost dashboard reads (migration `20261220100000_ai_cost_dashboard.sql`, local only).** Two guarded staff
+**P15-6 cost dashboard reads (migration `20261220100000_ai_cost_dashboard.sql`, applied to the hosted database on 20 December 2026).** Two guarded staff
 reads for Admin, Finance and Super Admin: `ai.staff_cost_daily(limit)` aggregates completed `ai.runs` by UTC
 day (runs, provider cost in USD micros and in naira kobo at each run's recorded `fx_ngn_per_usd`, credits
 charged, credit revenue at 100 kobo per credit, margin and the count of negative-margin runs);
@@ -986,7 +986,7 @@ charged, credit revenue at 100 kobo per credit, margin and the count of negative
 credits, cost, FX and margin. Failed and refused runs are excluded; neither read returns message text, prompt
 text or account contact details; `anon` and an authenticated caller without a reader role are refused.
 
-**P15-6 follow-up (migrations `20261220110000_support_agent_role.sql` and `20261220120000_ai_spend_alerts_support.sql`, local only).**
+**P15-6 follow-up (migrations `20261220110000_support_agent_role.sql` and `20261220120000_ai_spend_alerts_support.sql`, applied to the hosted database on 20 December 2026; hosted ledger 80, latest `20261220120000`).**
 `identity.staff_role` gains `support_agent` (no other guard admits it). `ai.require_support()` admits Support
 Agent, Admin and Super Admin. `ai.support_diagnostics(account, ticket, include_content)` returns account
 identity/status, balance, held credits, live lots, the latest 20 credit entries and the latest 20 runs; the

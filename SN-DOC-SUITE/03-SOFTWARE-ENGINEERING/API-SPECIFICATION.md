@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.9 |
+| Version | 1.10 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -299,15 +299,16 @@ and `feature_ai` remains false.
 
 **P15-6 status (20 December 2026).** `GET /api/v1/admin/ai/credits` adds two guarded staff reads for
 Administrator and Finance, `costDaily` and `negativeMarginRuns`, backed by `ai.staff_cost_daily(limit)` and
-`ai.staff_negative_margin_runs(limit)` (migration `20261220100000_ai_cost_dashboard.sql`, local only; hosted
-ledger stays 77). `costDaily` rows carry `day`, `runs`, `providerCostUsdMicros`, `providerCostMinor`,
+`ai.staff_negative_margin_runs(limit)` (migration `20261220100000_ai_cost_dashboard.sql`, applied to the hosted
+database on 20 December 2026; hosted ledger 80, latest `20261220120000`). `costDaily` rows carry `day`, `runs`, `providerCostUsdMicros`, `providerCostMinor`,
 `creditsCharged`, `creditRevenueMinor`, `marginMinor` and `negativeMarginRuns`; `negativeMarginRuns` rows
 carry `runId`, `startedAt`, `modelName`, `presetKey`, `creditsCharged`, `providerCostUsdMicros`,
 `fxNgnPerUsd` and `marginMinor`. Provider cost in naira uses each run's recorded FX rate; credit revenue
 values captured credits at ₦1.00 each. No route or action is added, no message text or account contact
 detail is returned, and no cash-out or transfer action exists.
 
-**P15-6 follow-up status (20 December 2026).** Two local migrations add the remaining AI gate code.
+**P15-6 follow-up status (20 December 2026).** Two migrations add the remaining AI gate code; all three P15-6
+migrations were applied to the hosted database on 20 December 2026 (ledger 80 = 80 files).
 `20261220110000_support_agent_role.sql` adds the `support_agent` staff role. `20261220120000_ai_spend_alerts_support.sql`
 adds: (a) the daily spend alert path — `ai.evaluate_spend_alert` and a completed-run trigger write one
 `admin.audit_log` row (`ai.spend_alert`) plus one in-app notice and one queued `ai_spend_alert@1` email to
@@ -316,8 +317,8 @@ cap refusal in `ai.begin_run` is unchanged; and (b) `GET /api/v1/admin/ai/suppor
 optional `includeContent=true`) backed by `ai.support_diagnostics(account, ticket, include_content)`. The read is
 guarded to Support Agent, Administrator and Super Admin; it returns balance, live lots, recent credit entries
 and recent run status, hides conversation content by default and writes `ai.support_diagnostics` audit on every
-read and `ai.support_content_viewed` when content is requested. No write route or action is added. Hosted
-ledger stays 77 until the three P15-6 migrations are applied.
+read and `ai.support_content_viewed` when content is requested. No write route or action is added. The commits
+are pushed to `main`; no deployment was verified and `feature_ai` remains false.
 
 ---
 

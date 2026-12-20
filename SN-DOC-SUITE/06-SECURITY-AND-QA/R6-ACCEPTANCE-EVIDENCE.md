@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-ACC-004 |
 | Title | R6 AI Acceptance and Release-Gate Evidence |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Evidence complete — AI gate assessed in SN-QG-001 §3.11, not signed; `feature_ai` stays false |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -24,14 +24,15 @@ or QA Lead. `feature_ai` stays false until SN-QG-001 §5.5 is met and the gate i
 
 ## 2. HOSTED STATE (20 DECEMBER 2026)
 
-Recorded at the end of P15-5 and unchanged by P15-6 (no migration was applied to the hosted database, nothing
-was deployed, and no provider call was made):
+Recorded after the three P15-6 migrations were applied to the hosted database on 20 December 2026, at the
+Product Owner's instruction (the commits were pushed to `main`; no provider call was made and no deployment
+was verified):
 
 | Item | Observed |
 |---|---|
-| Migration ledger | 77 migrations, latest `20261219100000` (`ai_credit_checkout`) |
-| P15-6 migrations | `20261220100000_ai_cost_dashboard.sql`, `20261220110000_support_agent_role.sql` and `20261220120000_ai_spend_alerts_support.sql` are local only; hosted ledger stays 77 until applied |
-| Feature flag | `feature_ai = false` |
+| Migration ledger | 80 migrations, latest `20261220120000` (`ai_spend_alerts_support`) |
+| P15-6 migrations | `20261220100000_ai_cost_dashboard.sql`, `20261220110000_support_agent_role.sql` and `20261220120000_ai_spend_alerts_support.sql` applied on 20 December 2026 in separate transactions with their ledger rows |
+| Feature flag | `feature_ai = false`; `ai.daily_spend_cap_usd` = 50 |
 | Credit packages | Three active: Starter 1000 / ₦1,000; Standard 5000 / ₦5,000; Pro 10000 / ₦10,000 |
 | Credit orders / credit entries | 0 credit orders, 0 credit entries |
 | AI runs | 0 runs, so the cost dashboard shows its honest empty state |
@@ -101,7 +102,7 @@ AI suites were run through the focused harness on a fresh database.
 
 ## 5. COST DASHBOARD AND RECONCILIATION (P15-6)
 
-**Migration `20261220100000_ai_cost_dashboard.sql`** (local; not applied hosted) adds two guarded staff reads
+**Migration `20261220100000_ai_cost_dashboard.sql`** (applied to the hosted database on 20 December 2026) adds two guarded staff reads
 for Admin, Finance and Super Admin:
 
 - `ai.staff_cost_daily(limit)` — per UTC day from completed runs: run count, provider cost in USD micros and
@@ -138,8 +139,8 @@ provider account and no live run. Hosted reads return no rows until runs exist.
 
 ### 5.1 Daily spend alerts at 70% and 90% (P15-6 follow-up)
 
-**Migrations `20261220110000_support_agent_role.sql` and `20261220120000_ai_spend_alerts_support.sql`** (local;
-not applied hosted). `ai.evaluate_spend_alert(day, spend_micros, cap_micros)` checks a day's completed provider
+**Migrations `20261220110000_support_agent_role.sql` and `20261220120000_ai_spend_alerts_support.sql`** (applied
+to the hosted database on 20 December 2026). `ai.evaluate_spend_alert(day, spend_micros, cap_micros)` checks a day's completed provider
 spend against `ai.daily_spend_cap_usd` and emits a 70% and a 90% alert once each per UTC day. `ai.check_spend_alerts()`
 computes today's completed spend and calls it. An `after update of status, provider_cost_usd_micros` trigger on
 `ai.runs` calls the check in the same transaction as `ai.complete_run`, so the run that crosses a threshold
@@ -160,7 +161,8 @@ still cannot be configured without a provider account.
 
 ### 5.2 Support diagnostics (P15-6 follow-up)
 
-The new `support_agent` staff role (`20261220110000_support_agent_role.sql`) holds no extra table access.
+The new `support_agent` staff role (`20261220110000_support_agent_role.sql`, applied hosted on 20 December 2026)
+holds no extra table access.
 `ai.support_diagnostics(account, ticket, include_content)` (`20261220120000_ai_spend_alerts_support.sql`) is
 `SECURITY DEFINER`, guarded by `ai.require_support()` (Support Agent, Administrator or Super Admin), and requires
 a ticket reference of 3–120 characters. It returns account identity and status, spendable and held credits, live
@@ -176,8 +178,13 @@ roles and the shared admin guard admits `support_agent`, Administrator and Super
 **Proven by `supabase/tests/ai_spend_alerts_support.sql`:** anon, learner, Finance and Moderator are refused;
 Support Agent and Administrator read; the default read hides conversation content and writes only the
 diagnostics audit row; an empty ticket and an unknown account are refused; an explicit content view returns the
-messages and writes the content-view audit row. **Not verified:** no page was opened in a browser, and the
-hosted database does not yet have the role or functions.
+messages and writes the content-view audit row. **Hosted read-back (20 December 2026):** ledger 80 = 80 files, latest `20261220120000`; `support_agent` is in
+`identity.staff_role`; all seven P15-6 functions are SECURITY DEFINER and not executable by `anon`; the three
+caller functions (`ai.staff_cost_daily`, `ai.staff_negative_margin_runs`, `ai.support_diagnostics`) are
+executable by `authenticated`; the four internal functions (`ai.require_support`, `ai.evaluate_spend_alert`,
+`ai.check_spend_alerts`, `ai.alert_on_completed_run`) are not; trigger `trg_ai_runs_spend_alert` exists on
+`ai.runs`; `feature_ai` is `false`. **Not verified:** no page was opened in a browser, and no deployment was
+verified.
 
 ---
 
@@ -252,9 +259,8 @@ records each §5.5 prerequisite:
 9. AI gate signed in §3.11 — **not signed**.
 
 **Also open before enable:** one capped sandbox smoke run (SN-FS-AI-001 §9); signed-in browser pass over
-`/ai`, `/ai/[id]`, `/ai/credits`, `/admin/ai/credits` and `/admin/ai/support`; hosted apply of
-`20261220100000_ai_cost_dashboard.sql`, `20261220110000_support_agent_role.sql` and
-`20261220120000_ai_spend_alerts_support.sql` and deployment of the P15-2…P15-6 code; hosted backup/restore still
+`/ai`, `/ai/[id]`, `/ai/credits`, `/admin/ai/credits` and `/admin/ai/support`; verification that the P15-2…P15-6
+code is deployed (the commits are pushed to `main`, but no deployment was verified); hosted backup/restore still
 `FAIL` from the §3.6 row.
 
 ---

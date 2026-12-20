@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-QG-001 |
 | Title | Quality Gates |
-| Version | 1.29 |
+| Version | 1.30 |
 | Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows; the 500-concurrency target in §3.4 was approved on 23 November 2026 (SN-DEC-018). Measured 3 December 2026: §3.2's client-bundle inspection is `PASS`, the migration rehearsal is `CONDITIONAL`, and **the hosted project has no recorded backup at all** — that row is a blocker. **The R3 financial gate (§3.3) was signed on 8 December 2026 — see §3.9. The R5 evidence assessment is in §3.10 and is not signed; R5 Privacy Policy and Terms were finalized and published to the hosted CMS on 17 December 2026 (CMS version 2). §5.5 adds the enabling-AI gate for R6 on 18 December 2026 (P15-1); it is not yet met. **The R6 AI evidence assessment (§3.11) was added on 20 December 2026 (P15-6) and is NOT SIGNED; `feature_ai` stays false.** |
 | Owner | QA Lead / Technical Lead |
 | Classification | Internal — Confidential |
@@ -679,8 +679,8 @@ assessed row by row; `feature_ai` stays false and no AI gate sign-off is recorde
 | §5.5 | P15-6 evaluation and cost dashboard evidence complete | PASS | SN-ACC-004 §3–§6: corpus run, abuse suite, cost dashboard reads `ai.staff_cost_daily` / `ai.staff_negative_margin_runs` and controlled reconciliation sample; `npm run build` 0, `npm run typecheck` 0, `npm run lint` 0 errors (7 pre-existing warnings) |
 | §3.1 Functional | R6 acceptance criteria | CONDITIONAL | SN-FS-AI-001 §10: 7 PASS (automated or controlled sample), criterion 1 PARTIAL (no signed-in browser pass, no live run); SN-FS-AIC-001 §11: 6 PASS (automated or controlled sample; live payment not possible). SN-TEST-260…289 mapped in SN-ACC-004 §7: 23 PASS, 262/277/289 PARTIAL, 280 not performed |
 | §3.2 Security | AI abuse controls (T-47, T-48, T-50, T-51) | CONDITIONAL | Unit abuse suite and database suites pass; in-app 70%/90% spend alerts and audited support diagnostics (SN-FS-AI-F20) are implemented and tested; no fresh bundle scan; no live provider call; no browser view of `/admin/ai/support` |
-| §3.6 Data and operations | Hosted migration and backup | CONDITIONAL / FAIL | Hosted ledger 77, latest `20261219100000`; the three P15-6 migrations (`20261220100000_ai_cost_dashboard.sql`, `20261220110000_support_agent_role.sql`, `20261220120000_ai_spend_alerts_support.sql`) are local only and not applied hosted. Hosted backup remains FAIL. `feature_ai` false |
-| §3.7 Documentation | R6 acceptance evidence and traceability | PASS | SN-ACC-004 v1.1, SN-QG-001 v1.29 (§3.11), SN-API-001 v1.9, SN-DBD-001 v1.7, SN-UIS-001 v1.5, SN-RTM-001 v1.5, SN-DEC-REG-001 v3.9 (SN-DEC-044) and SN-DOC-REG-001 v2.4 updated; roadmap P15-6 DONE |
+| §3.6 Data and operations | Hosted migration and backup | CONDITIONAL / FAIL | Hosted ledger 80 = 80 files, latest `20261220120000`; the three P15-6 migrations (`20261220100000_ai_cost_dashboard.sql`, `20261220110000_support_agent_role.sql`, `20261220120000_ai_spend_alerts_support.sql`) were applied on 20 December 2026 and read back (`support_agent` enum, seven functions, trigger `trg_ai_runs_spend_alert`, grants; `feature_ai` false). The commits are pushed to `main`; no deployment was verified. Hosted backup remains FAIL |
+| §3.7 Documentation | R6 acceptance evidence and traceability | PASS | SN-ACC-004 v1.2, SN-QG-001 v1.30 (§3.11), SN-API-001 v1.10, SN-DBD-001 v1.8, SN-UIS-001 v1.5, SN-RTM-001 v1.5, SN-DEC-REG-001 v3.9 (SN-DEC-044) and SN-DOC-REG-001 v2.5 updated; roadmap P15-6 DONE |
 
 **R6 sign-off:** R6 Functional, Security, Financial, Performance, Accessibility, Operations, Documentation and
 Release approval are **unsigned**. `feature_ai` stays false until every §5.5 prerequisite is met and §3.11
