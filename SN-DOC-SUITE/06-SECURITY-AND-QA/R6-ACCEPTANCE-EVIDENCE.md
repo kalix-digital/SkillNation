@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-ACC-004 |
 | Title | R6 AI Acceptance and Release-Gate Evidence |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Evidence complete — AI gate assessed in SN-QG-001 §3.11, not signed; `feature_ai` stays false |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -30,7 +30,7 @@ was deployed, and no provider call was made):
 | Item | Observed |
 |---|---|
 | Migration ledger | 77 migrations, latest `20261219100000` (`ai_credit_checkout`) |
-| P15-6 migration | `20261220100000_ai_cost_dashboard.sql` is local only; hosted ledger stays 77 until applied |
+| P15-6 migrations | `20261220100000_ai_cost_dashboard.sql`, `20261220110000_support_agent_role.sql` and `20261220120000_ai_spend_alerts_support.sql` are local only; hosted ledger stays 77 until applied |
 | Feature flag | `feature_ai = false` |
 | Credit packages | Three active: Starter 1000 / ₦1,000; Standard 5000 / ₦5,000; Pro 10000 / ₦10,000 |
 | Credit orders / credit entries | 0 credit orders, 0 credit entries |
@@ -81,13 +81,16 @@ evaluation. SN-FS-AI-001 §9 requires one controlled sandbox smoke run with a ca
 | Conversation isolation | A foreign or unknown conversation returns `not_found`; the repository is always called with the caller's own actor id and no run or provider call starts |
 
 **Existing automated coverage relied on:** `tests/unit/ai/chat.test.ts` (28 tests), `tests/unit/ai/ai.test.ts`
-(19 tests), `tests/unit/ai/evaluations.test.ts` (7 tests). Focused run: `npx vitest run tests/unit/ai` →
-**65/65 tests passed in 4 files**.
+(20 tests, including the support diagnostics use case), `tests/unit/ai/evaluations.test.ts` (7 tests). Focused
+run: `npx vitest run tests/unit/ai` → **66/66 tests passed in 4 files**; the notification template suite
+`tests/unit/notifications/templates.test.ts` → **44/44** including `ai_spend_alert@1`.
 
-**Database suites (focused fresh-DB harness, 20 December 2026):** local shim, all 78 migrations (including
-`20261220100000_ai_cost_dashboard.sql`), then `rls_smoke.sql`, `instructor_application.sql`, `ai_platform.sql`,
-`ai_conversations.sql`, `ai_presets.sql`, `ai_credit_checkout.sql` and `ai_cost_dashboard.sql` — **all passed**.
-The new `ai_cost_dashboard.sql` is wired into `supabase/tests/verify_local.py` after `ai_credit_checkout.sql`.
+**Database suites (focused fresh-DB harness, 20 December 2026):** local shim, all 80 migrations (including
+`20261220100000_ai_cost_dashboard.sql`, `20261220110000_support_agent_role.sql` and
+`20261220120000_ai_spend_alerts_support.sql`), then `rls_smoke.sql`, `instructor_application.sql`, `ai_platform.sql`,
+`ai_conversations.sql`, `ai_presets.sql`, `ai_credit_checkout.sql`, `ai_cost_dashboard.sql` and
+`ai_spend_alerts_support.sql` — **all passed**. Both new suites are wired into `supabase/tests/verify_local.py`
+after `ai_credit_checkout.sql`.
 The full `verify_local.py` run still stops earlier at the pre-existing `settlement.sql` boundary failure, so the
 AI suites were run through the focused harness on a fresh database.
 
@@ -133,6 +136,49 @@ Finance can read, invalid limits are rejected, and neither read returns content 
 **Not performed:** no reconciliation against a live provider invoice or statement, because there is no
 provider account and no live run. Hosted reads return no rows until runs exist.
 
+### 5.1 Daily spend alerts at 70% and 90% (P15-6 follow-up)
+
+**Migrations `20261220110000_support_agent_role.sql` and `20261220120000_ai_spend_alerts_support.sql`** (local;
+not applied hosted). `ai.evaluate_spend_alert(day, spend_micros, cap_micros)` checks a day's completed provider
+spend against `ai.daily_spend_cap_usd` and emits a 70% and a 90% alert once each per UTC day. `ai.check_spend_alerts()`
+computes today's completed spend and calls it. An `after update of status, provider_cost_usd_micros` trigger on
+`ai.runs` calls the check in the same transaction as `ai.complete_run`, so the run that crosses a threshold
+fires the alert. The cap refusal in `ai.begin_run` is unchanged.
+
+Each alert writes one `admin.audit_log` row (`action = ai.spend_alert`, `target_id = YYYY-MM-DD:<threshold>`, after
+with day, threshold percent, spend and cap in USD micros) and, for each active account holding `admin`, `finance`
+or `super_admin`, one in-app notice (`kind = ai_spend_alert`, link `/admin/ai/credits`) and one queued email
+(`template = ai_spend_alert@1`). An advisory lock and the existing audit row make a retry or a later run silent;
+the email template is added to `modules/notifications` (`ai_spend_alert`).
+
+**Proven by `supabase/tests/ai_spend_alerts_support.sql`:** spend at 69.99999% is silent; exactly 70% emits one
+alert and exactly 90% emits one alert; a repeat evaluation emits none; each threshold writes one audit row,
+one in-app notice and one queued email for Admin, Finance and Super Admin fixtures; completing a run above
+both thresholds fires both alerts for the UTC day. **Not performed:** no live provider spend and no real email
+delivery (template rendering is unit-tested). The provider console monthly budget alert from SN-FS-AIC-001 §6.4
+still cannot be configured without a provider account.
+
+### 5.2 Support diagnostics (P15-6 follow-up)
+
+The new `support_agent` staff role (`20261220110000_support_agent_role.sql`) holds no extra table access.
+`ai.support_diagnostics(account, ticket, include_content)` (`20261220120000_ai_spend_alerts_support.sql`) is
+`SECURITY DEFINER`, guarded by `ai.require_support()` (Support Agent, Administrator or Super Admin), and requires
+a ticket reference of 3–120 characters. It returns account identity and status, spendable and held credits, live
+lots, the latest 20 credit entries and the latest 20 run statuses (preset, model, tokens, credits, provider cost,
+FX, error code). It returns conversation content only when `include_content` is true. Every read writes one
+`admin.audit_log` row (`ai.support_diagnostics`, actor, account, ticket and counts); a content view writes a
+second row (`ai.support_content_viewed`, ticket and message count). No write is performed.
+
+**Surface and API.** `GET /api/v1/admin/ai/support` (query `accountId`, `ticket`, optional `includeContent=true`)
+and `/admin/ai/support` show the same read-only diagnostics; `/admin/ai` links to the screen for the admitted
+roles and the shared admin guard admits `support_agent`, Administrator and Super Admin only.
+
+**Proven by `supabase/tests/ai_spend_alerts_support.sql`:** anon, learner, Finance and Moderator are refused;
+Support Agent and Administrator read; the default read hides conversation content and writes only the
+diagnostics audit row; an empty ticket and an unknown account are refused; an explicit content view returns the
+messages and writes the content-view audit row. **Not verified:** no page was opened in a browser, and the
+hosted database does not yet have the role or functions.
+
 ---
 
 ## 6. ACCEPTANCE CRITERIA
@@ -168,16 +214,17 @@ provider account and no live run. Hosted reads return no rows until runs exist.
 | IDs | Status | Notes |
 |---|---|---|
 | 260 flag off and public page | **PASS (flag off, live 18 Dec)** | `/ai`, `/ai/credits` and `/api/v1/ai/*` answered 404 on the deployed site while off; the flag-on public page was not viewed |
+
 | 261, 263, 264, 265, 268, 269, 272, 273, 274, 275, 276, 278 | **PASS (automated)** | Covered by `ai_platform.sql`, `ai_conversations.sql`, `ai_presets.sql`, `ai_credit_checkout.sql`, the evaluation and abuse suites and the unit suites |
 | 262 signed-in chat and balance | **PARTIAL** | Logic and database paths proven; no signed-in browser pass and no live provider run |
 | 266 provider failure releases hold | **PASS (automated)** | Unit timeout/refusal tests and ledger suite |
 | 267 rate limits | **PASS (automated)** | Database limits refuse before any provider call; live 429 was not triggered |
 | 270 prompt injection and extraction | **PASS (automated)** | Stored payload set and preamble tests; no live provider test |
 | 271 prompt versioning and secrecy | **PASS (automated); bundle scan open** | Versioning and secrecy proven by `ai_platform.sql` and the API contract; a fresh bundle scan of the AI build is still a gate item |
-| 277 global daily spend cap and 70%/90% alerts | **PARTIAL** | Cap refusal proven by `ai_platform.sql` and the abuse suite; the 70% and 90% alert thresholds are specified in SN-FS-AI-001 F15 but no in-app alert path is implemented or tested, and the provider console budget alert is not configured |
-| 279 support diagnostics | **NOT IMPLEMENTED** | SN-FS-AI-F20 asks for audited support diagnostics of balance and run status without conversation text; no support role or diagnostic read exists yet. Admin/Finance can read balances and cost through the guarded reads |
+| 277 global daily spend cap and 70%/90% alerts | **PARTIAL** | Cap refusal proven by `ai_platform.sql` and the abuse suite; the in-app 70% and 90% alert path (audit, in-app notice and queued email to Admin, Finance and Super Admin) is implemented and proven by `ai_spend_alerts_support.sql` and the template unit test; the provider console budget alert is still not configured because there is no provider account |
+| 279 support diagnostics | **PASS (automated)** | The `support_agent` role and `ai.support_diagnostics` read (with `GET /api/v1/admin/ai/support` and `/admin/ai/support`) show balance, lots, entries and run status, hide conversation content by default and audit every read; `ai_spend_alerts_support.sql` proves the guards, ticket requirement, default hidden content, explicit content view and both audit rows. No browser view was made |
 | 280 AI UI accessibility and responsive | **NOT PERFORMED** | No browser or screen reader in this environment; the workspace was not viewed |
-| 281, 282, 283, 284, 285, 286, 287, 288 | **PASS (automated)** | Covered by `ai_platform.sql`, `ai_credit_checkout.sql`, `ai_cost_dashboard.sql` and the unit suites; live package purchase is not possible while `feature_payments` is false |
+| 281, 282, 283, 284, 285, 286, 287, 288 | **PASS (automated)** | Covered by `ai_platform.sql`, `ai_credit_checkout.sql`, `ai_cost_dashboard.sql`, `ai_spend_alerts_support.sql` and the unit suites; live package purchase is not possible while `feature_payments` is false |
 | 289 provider terms and reconciliation | **PARTIAL** | Controlled sample reconciliation passes and no AI write path to entitlement, refund, grade or certificate exists; the provider DPA and no-training confirmation are not signed and no sandbox smoke run was made |
 
 ---
@@ -197,17 +244,18 @@ records each §5.5 prerequisite:
 5. Credit purchase, expiry, hold/capture/release and concurrent-spend tests green — **met (automated)**; no
    live purchase because `feature_payments` is false.
 6. Daily spend cap, quotas, provider budget alert and kill switches configured and tested — **partial**: cap,
-   quotas and kill switches are configured and tested; the 70% and 90% thresholds have no implementation and
-   the provider console budget alert cannot be configured without a provider account.
+   quotas, kill switches and the in-app 70% and 90% alert path are configured and tested; the provider console
+   monthly budget alert cannot be configured without a provider account.
 7. Fresh bundle scan finds no provider key or URL — **not run** on the AI build; the last §3.2 bundle
    inspection (3 December 2026) predates the AI platform.
 8. P15-6 evaluation and cost dashboard evidence complete — **met** (this document).
 9. AI gate signed in §3.11 — **not signed**.
 
 **Also open before enable:** one capped sandbox smoke run (SN-FS-AI-001 §9); signed-in browser pass over
-`/ai`, `/ai/[id]`, `/ai/credits` and `/admin/ai/credits`; support diagnostics surface (SN-FS-AI-F20); 70%/90%
-spend-alert path (SN-FS-AI-F15); hosted apply of `20261220100000_ai_cost_dashboard.sql` and deployment of the
-P15-2…P15-6 code; hosted backup/restore still `FAIL` from the §3.6 row.
+`/ai`, `/ai/[id]`, `/ai/credits`, `/admin/ai/credits` and `/admin/ai/support`; hosted apply of
+`20261220100000_ai_cost_dashboard.sql`, `20261220110000_support_agent_role.sql` and
+`20261220120000_ai_spend_alerts_support.sql` and deployment of the P15-2…P15-6 code; hosted backup/restore still
+`FAIL` from the §3.6 row.
 
 ---
 

@@ -24,6 +24,11 @@ import type {
   AiResult,
   AiRunContext,
   AiRunEstimate,
+  AiSupportDiagnostics,
+  AiSupportEntry,
+  AiSupportLot,
+  AiSupportMessage,
+  AiSupportRun,
   AiUsageCostRow,
   AiUsageSummary,
 } from '../domain/ai';
@@ -228,6 +233,65 @@ function toRunEstimate(raw: unknown): AiRunEstimate | null {
           outputCreditsPer1k: Number(rate.outputCreditsPer1k ?? 0),
           imageCreditsPerUnit: numberOrNull(rate.imageCreditsPerUnit),
         }
+      : null,
+  };
+}
+
+function toSupportDiagnostics(raw: unknown): AiSupportDiagnostics {
+  const value = raw && typeof raw === 'object' ? (raw as Row) : {};
+  const account = value.account && typeof value.account === 'object' ? (value.account as Row) : {};
+  const list = (key: string): Row[] => (Array.isArray(value[key]) ? (value[key] as Row[]) : []);
+  return {
+    account: {
+      id: text(account.id),
+      displayName: nullableText(account.displayName),
+      email: nullableText(account.email),
+      status: text(account.status),
+      emailVerified: Boolean(account.emailVerified),
+    },
+    balanceCredits: int(value.balanceCredits),
+    heldCredits: int(value.heldCredits),
+    liveLots: int(value.liveLots),
+    lots: list('lots').map((row): AiSupportLot => ({
+      id: text(row.id),
+      source: text(row.source),
+      expiresAt: iso(row.expiresAt) ?? new Date(0).toISOString(),
+      remainingCredits: int(row.remainingCredits),
+    })),
+    entries: list('entries').map((row): AiSupportEntry => ({
+      id: text(row.id),
+      kind: text(row.kind),
+      amountCredits: int(row.amountCredits),
+      runId: nullableText(row.runId),
+      orderReference: nullableText(row.orderReference),
+      reason: nullableText(row.reason),
+      createdAt: iso(row.createdAt) ?? new Date(0).toISOString(),
+    })),
+    runs: list('runs').map((row): AiSupportRun => ({
+      id: text(row.id),
+      status: text(row.status),
+      errorCode: nullableText(row.errorCode),
+      presetKey: text(row.presetKey),
+      modelName: text(row.modelName),
+      startedAt: iso(row.startedAt) ?? new Date(0).toISOString(),
+      completedAt: iso(row.completedAt),
+      inputTokens: numberOrNull(row.inputTokens),
+      outputTokens: numberOrNull(row.outputTokens),
+      creditHold: numberOrNull(row.creditHold),
+      creditsCharged: numberOrNull(row.creditsCharged),
+      providerCostUsdMicros: numberOrNull(row.providerCostUsdMicros),
+      fxNgnPerUsd: numberOrNull(row.fxNgnPerUsd),
+    })),
+    content: Array.isArray(value.content)
+      ? (value.content as Row[]).map((row): AiSupportMessage => ({
+          id: text(row.id),
+          conversationId: text(row.conversationId),
+          role: text(row.role) as AiSupportMessage['role'],
+          content: text(row.content),
+          runId: nullableText(row.runId),
+          isFlagged: Boolean(row.isFlagged),
+          createdAt: iso(row.createdAt) ?? new Date(0).toISOString(),
+        }))
       : null,
   };
 }
@@ -939,6 +1003,20 @@ export const postgresAiRepository: AiRepository = {
             marginMinor: int(record.margin_minor),
           } satisfies AiNegativeMarginRun;
         });
+      },
+      actorId,
+    );
+  },
+
+  async getSupportDiagnostics(actorId, input) {
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const result = await client.query<{ value: unknown }>(
+          'select ai.support_diagnostics($1::uuid, $2, $3) as value',
+          [input.accountId, input.ticket, input.includeContent],
+        );
+        return toSupportDiagnostics(result.rows[0]?.value);
       },
       actorId,
     );

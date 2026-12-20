@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DEC-REG-001 |
 | Title | Project Decision Register |
-| Version | 3.8 |
+| Version | 3.9 |
 | Status | Approved — 16 November 2026; scope expansion approved 18 December 2026 (SN-CR-011) |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
@@ -242,6 +242,7 @@ impact analysis are in [SN-SIP-001](../09-IMPLEMENTATION-ROADMAP/SN-SIP-001-STUD
 | SN-DEC-041 | Design briefs are answered by routing to Design Studio with a plain explanation, no provider call, no credit charge and no editable-design imitation; until R7 `/studio` shows an honest wait page and the stream `done` event carries `route: { target: '/studio', label: 'Open Design Studio' }` | Recorded 19 Dec 2026 (P15-4) | Technical Lead |
 | SN-DEC-042 | AI credit orders reuse `orders.orders` with a nullable `course_id` and a credit package snapshot (`credit_package_id`, `credit_package_name`, `credit_credits`), exactly one product per order and zero commission; fulfilment credits the platform commission ledger for the paid amount so reconciliation balances; a refund reverses the remaining purchase lot as `refund_reversal` and reverses the commission, never converting credits to withdrawable cash | Recorded 19 Dec 2026 (P15-5) | Technical Lead |
 | SN-DEC-043 | The AI cost dashboard measures credit revenue as captured credits at ₦1.00 each (100 kobo) and provider cost at each run's recorded FX rate; a completed run is flagged negative-margin when `credit_charged * 1000000 < provider_cost_usd_micros * fx_ngn_per_usd`. Staff reads are `ai.staff_cost_daily` and `ai.staff_negative_margin_runs` behind the Admin/Finance reader guard, with no message text or contact details. The P15-6 evaluation corpus is stored at `tests/ai-evals/corpus.json`; the capped live sandbox smoke run and the 70%/90% spend alerts stay open AI gate items | Recorded 20 Dec 2026 (P15-6) | Technical Lead |
+| SN-DEC-044 | The AI daily spend alert path evaluates completed provider spend when a run records completed cost and, at 70% and 90% of `ai.daily_spend_cap_usd`, writes one `admin.audit_log` row (`ai.spend_alert`), one in-app notice and one queued `ai_spend_alert@1` email to active Admin, Finance and Super Admin accounts, once per UTC day per threshold; the cap refusal is unchanged. Support diagnostics is the read-only `ai.support_diagnostics(account, ticket, include_content)` function and `GET /api/v1/admin/ai/support` behind `support_agent`, Admin and Super Admin; conversation content is hidden by default, and every read and content view writes audit | Recorded 20 Dec 2026 (P15-6 follow-up) | Technical Lead |
 
 ---
 

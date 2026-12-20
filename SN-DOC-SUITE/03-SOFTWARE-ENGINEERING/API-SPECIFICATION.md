@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.8 |
+| Version | 1.9 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -306,6 +306,18 @@ carry `runId`, `startedAt`, `modelName`, `presetKey`, `creditsCharged`, `provide
 `fxNgnPerUsd` and `marginMinor`. Provider cost in naira uses each run's recorded FX rate; credit revenue
 values captured credits at ₦1.00 each. No route or action is added, no message text or account contact
 detail is returned, and no cash-out or transfer action exists.
+
+**P15-6 follow-up status (20 December 2026).** Two local migrations add the remaining AI gate code.
+`20261220110000_support_agent_role.sql` adds the `support_agent` staff role. `20261220120000_ai_spend_alerts_support.sql`
+adds: (a) the daily spend alert path — `ai.evaluate_spend_alert` and a completed-run trigger write one
+`admin.audit_log` row (`ai.spend_alert`) plus one in-app notice and one queued `ai_spend_alert@1` email to
+Admin, Finance and Super Admin at 70% and 90% of `ai.daily_spend_cap_usd`, once per UTC day per threshold; the
+cap refusal in `ai.begin_run` is unchanged; and (b) `GET /api/v1/admin/ai/support` (query `accountId`, `ticket`,
+optional `includeContent=true`) backed by `ai.support_diagnostics(account, ticket, include_content)`. The read is
+guarded to Support Agent, Administrator and Super Admin; it returns balance, live lots, recent credit entries
+and recent run status, hides conversation content by default and writes `ai.support_diagnostics` audit on every
+read and `ai.support_content_viewed` when content is requested. No write route or action is added. Hosted
+ledger stays 77 until the three P15-6 migrations are applied.
 
 ---
 

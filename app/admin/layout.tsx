@@ -1,12 +1,12 @@
 import { redirect } from 'next/navigation';
 import { AdminShell } from '@/components/admin/admin-shell';
-import { canAccess, canFinanceLedger, canManageAi, canReadAiCredits, canReviewAiReports } from '@/lib/admin/guard';
+import { canAccess, canFinanceLedger, canManageAi, canReadAiCredits, canReadAiSupport, canReviewAiReports } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 
 /** Staff shell (SN-UIS-001 s2.4). Every admin page sits behind this guard. */
 export const dynamic = 'force-dynamic';
 
-const STAFF = ['admin', 'course_manager', 'moderator', 'finance', 'super_admin', 'content_manager'];
+const STAFF = ['admin', 'course_manager', 'moderator', 'finance', 'super_admin', 'content_manager', 'support_agent'];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const actor = await getPageActor();
@@ -23,7 +23,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       canTools={canAccess(actor, 'tools')}
       canLibrary={canAccess(actor, 'library')}
       canBlog={canAccess(actor, 'blog')}
-      canAi={canManageAi(actor) || canReadAiCredits(actor) || canReviewAiReports(actor)}
+      canAi={canManageAi(actor) || canReadAiCredits(actor) || canReviewAiReports(actor) || canReadAiSupport(actor)}
     >
       {children}
     </AdminShell>

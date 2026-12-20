@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.6 |
+| Version | 1.7 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -985,6 +985,19 @@ charged, credit revenue at 100 kobo per credit, margin and the count of negative
 `credit_charged * 1000000 < provider_cost_usd_micros * fx_ngn_per_usd` with run id, time, model, preset,
 credits, cost, FX and margin. Failed and refused runs are excluded; neither read returns message text, prompt
 text or account contact details; `anon` and an authenticated caller without a reader role are refused.
+
+**P15-6 follow-up (migrations `20261220110000_support_agent_role.sql` and `20261220120000_ai_spend_alerts_support.sql`, local only).**
+`identity.staff_role` gains `support_agent` (no other guard admits it). `ai.require_support()` admits Support
+Agent, Admin and Super Admin. `ai.support_diagnostics(account, ticket, include_content)` returns account
+identity/status, balance, held credits, live lots, the latest 20 credit entries and the latest 20 runs; the
+latest 50 messages are returned only when `include_content` is true. Every read inserts one `admin.audit_log`
+row (`ai.support_diagnostics`, actor, account, ticket, counts); a content view inserts one
+`ai.support_content_viewed` row (ticket, message count). It performs no write. `ai.evaluate_spend_alert(day,
+spend_micros, cap_micros)` compares completed provider spend with `ai.daily_spend_cap_usd` and, at 70% and 90%
+once per UTC day per threshold, writes one `admin.audit_log` row (`ai.spend_alert`, target `YYYY-MM-DD:<threshold>`)
+plus one `notify.notifications` row and one queued `notify.email_deliveries` row (`ai_spend_alert@1`) for each
+active Admin, Finance and Super Admin account. `ai.check_spend_alerts()` computes today's spend and calls it; an
+after-update trigger on `ai.runs` calls the check when a run records completed provider cost.
 
 ### 13.4 Conversation and feedback functions (P15-3)
 

@@ -28,6 +28,7 @@ const VERSION: Record<EmailTemplate, number> = {
   course_rejected: 1,
   course_changes_requested: 1,
   reconciliation_variance: 1,
+  ai_spend_alert: 1,
 };
 
 function escapeHtml(value: string): string {
@@ -381,6 +382,30 @@ export function renderEmail(template: string, payload: TemplateVariables): Rende
           'The snapshot and the affected rows are on the ledger screen. Nothing was corrected automatically: the report names what disagrees and leaves the ledger as it is.',
         ],
         cta: { label: 'Open the ledger report', path: '/admin/ledger' },
+      });
+    }
+
+    case 'ai_spend_alert': {
+      const missing = missingFields(payload, ['day', 'thresholdPercent', 'spendUsdMicros', 'capUsdMicros']);
+      if (missing.length > 0) {
+        return { ok: false, error: `missing variables: ${missing.join(', ')}`, permanent: true };
+      }
+
+      const day = field(payload, 'day') ?? '';
+      const threshold = field(payload, 'thresholdPercent') ?? '';
+      const spendMicros = Number(field(payload, 'spendUsdMicros') ?? '0');
+      const capMicros = Number(field(payload, 'capUsdMicros') ?? '0');
+      const spend = Number.isFinite(spendMicros) ? `$${(spendMicros / 1_000_000).toFixed(2)}` : 'unknown';
+      const cap = Number.isFinite(capMicros) ? `$${(capMicros / 1_000_000).toFixed(2)}` : 'unknown';
+
+      return layout({
+        subject: `AI daily spend reached ${threshold}% of the cap on ${day}`,
+        heading: 'AI daily spend alert',
+        paragraphs: [
+          `Provider spend on ${day} reached ${threshold}% of the daily cap: ${spend} of ${cap}.`,
+          'New AI calls stop when the daily cap is reached. Raise the cap or review usage on the AI cost screen.',
+        ],
+        cta: { label: 'Open the AI cost screen', path: '/admin/ai/credits' },
       });
     }
 

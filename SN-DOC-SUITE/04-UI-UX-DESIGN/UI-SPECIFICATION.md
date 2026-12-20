@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-UIS-001 |
 | Title | UI Specification |
-| Version | 1.4 |
+| Version | 1.5 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Design Lead / Technical Lead |
 | Classification | Internal — Confidential |
@@ -262,6 +262,7 @@ no outcomes). Every blocked item links directly to the field.
 | `/admin/ai` | AI platform (R6) | Model roles with enable switch and prices; presets with limits and enable switch; prompt version editor with test record, publish and rollback; rate limits, spend cap, under-18 ceiling and kill switches; usage and cost report by day, model and preset |
 | `/admin/ai/credits` | AI credits (R6) | Packages with price and credits; rate card and FX; promotional credit and adjustment form with required reason; all account ledgers; package sales, provider cost and margin report; daily cost, credit revenue and margin table with negative-margin runs flagged; Finance read-only for settings, full read of ledgers and reports |
 | `/admin/ai/reports` | AI safety reports (R6) | Queue of reported responses with run id, category and note; review, action or dismiss with a note; opening conversation content is audited |
+| `/admin/ai/support` | Support diagnostics (R6, P15-6 follow-up) | Read-only ticket form (account id, ticket reference, explicit content checkbox); account status, spendable and held credits, live lots, recent credit entries and recent runs; conversation content hidden unless requested and then shown with an audit note; every read is audited; Support Agent, Administrator and Super Admin only |
 | `/admin/orders` | Orders and payments | Search by reference/email, status, refund action, provider event timeline |
 | `/admin/withdrawals` | Payouts | Queue with bank verification state, approve/reject, payout reference entry |
 | `/admin/ledger` | Financials | Period selector, revenue/commission/payout totals, reconciliation variance |

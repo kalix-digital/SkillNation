@@ -196,6 +196,66 @@ export type AiNegativeMarginRun = {
   marginMinor: number;
 };
 
+export type AiSupportRun = {
+  id: string;
+  status: string;
+  errorCode: string | null;
+  presetKey: string;
+  modelName: string;
+  startedAt: string;
+  completedAt: string | null;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  creditHold: number | null;
+  creditsCharged: number | null;
+  providerCostUsdMicros: number | null;
+  fxNgnPerUsd: number | null;
+};
+
+export type AiSupportLot = {
+  id: string;
+  source: string;
+  expiresAt: string;
+  remainingCredits: number;
+};
+
+export type AiSupportEntry = {
+  id: string;
+  kind: string;
+  amountCredits: number;
+  runId: string | null;
+  orderReference: string | null;
+  reason: string | null;
+  createdAt: string;
+};
+
+export type AiSupportMessage = {
+  id: string;
+  conversationId: string;
+  role: 'user' | 'assistant' | 'system';
+  content: string;
+  runId: string | null;
+  isFlagged: boolean;
+  createdAt: string;
+};
+
+export type AiSupportDiagnostics = {
+  account: {
+    id: string;
+    displayName: string | null;
+    email: string | null;
+    status: string;
+    emailVerified: boolean;
+  };
+  balanceCredits: number;
+  heldCredits: number;
+  liveLots: number;
+  lots: AiSupportLot[];
+  entries: AiSupportEntry[];
+  runs: AiSupportRun[];
+  content: AiSupportMessage[] | null;
+};
+
 export type AiReport = {
   id: string;
   runId: string;

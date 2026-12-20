@@ -8,7 +8,8 @@ export type StaffRole =
   | 'admin'
   | 'finance'
   | 'super_admin'
-  | 'content_manager';
+  | 'content_manager'
+  | 'support_agent';
 export type Actor = {
   id: string;
   email: string;
@@ -87,6 +88,8 @@ const ROLE_CAPABILITIES: Record<StaffRole, string[]> = {
     'blog.manage',
     'settings.read',
   ],
+  // SN-FS-AI-001 §2, SN-FS-AIC-001 §2: read-only support diagnostics with audit; no writes.
+  support_agent: ['settings.read'],
 };
 
 export function capabilitiesFor(roles: StaffRole[], instructorStatus: Actor['instructorStatus']): string[] {

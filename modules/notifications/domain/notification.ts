@@ -24,7 +24,10 @@ export type EmailTemplate =
   | 'course_changes_requested'
   // Finance alert (SN-FS-ADM-001 §6, P11-7 D5). `ledger.run_reconciliation` queues this key directly,
   // so the name here and in that function have to stay in step.
-  | 'reconciliation_variance';
+  | 'reconciliation_variance'
+  // AI daily spend alert at 70% and 90% (SN-FS-AI-001 F15). `ai.evaluate_spend_alert` queues this
+  // key directly, so the name here and in that function have to stay in step.
+  | 'ai_spend_alert';
 
 export type DeliveryStatus = 'queued' | 'sent' | 'delivered' | 'bounced' | 'failed' | 'dead_letter';
 

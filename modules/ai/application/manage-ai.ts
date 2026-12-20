@@ -466,6 +466,37 @@ export const listAiCostDaily = (actorId: string) => postgresAiRepository.listCos
 export const listAiNegativeMarginRuns = (actorId: string) =>
   postgresAiRepository.listNegativeMarginRuns(actorId);
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Guarded support diagnostics read (P15-6 follow-up, SN-FS-AI-001 F20, SN-FS-AIC-001 F14). */
+export async function getAiSupportDiagnostics(
+  actorId: string,
+  body: unknown,
+): Promise<AiResult<Awaited<ReturnType<typeof postgresAiRepository.getSupportDiagnostics>>>> {
+  const input = asRecord(body);
+  const accountId = stringField(input, 'accountId');
+  const ticket = stringField(input, 'ticket');
+  const includeContent = booleanField(input, 'includeContent') ?? false;
+  if (!UUID_PATTERN.test(accountId)) {
+    return { ok: false, code: 'validation_failed', message: 'A valid account id is required.' };
+  }
+  if (ticket.length < 3 || ticket.length > 120) {
+    return { ok: false, code: 'validation_failed', message: 'A ticket reference of 3–120 characters is required.' };
+  }
+  try {
+    return {
+      ok: true,
+      value: await postgresAiRepository.getSupportDiagnostics(actorId, {
+        accountId,
+        ticket,
+        includeContent,
+      }),
+    };
+  } catch (error) {
+    return fromError(error);
+  }
+}
+
 function creditAward(body: unknown): { ok: true; value: { accountId: string; credits: number; reason: string; idempotencyKey: string } } | { ok: false; code: string; message: string } {
   const input = asRecord(body);
   const accountId = stringField(input, 'accountId');

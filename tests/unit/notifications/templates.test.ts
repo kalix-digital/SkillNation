@@ -372,6 +372,28 @@ describe('course moderation templates (SN-FS-CM-001 s10, SN-CMS-001 s5.5)', () =
     }
   });
 
+  it('renders the AI daily spend alert at 70% and 90% and names missing fields', () => {
+    expect(templateKey('ai_spend_alert')).toBe('ai_spend_alert@1');
+    const result = renderEmail('ai_spend_alert@1', {
+      day: '2026-12-20',
+      thresholdPercent: '70',
+      spendUsdMicros: '7000000',
+      capUsdMicros: '10000000',
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.subject).toContain('70%');
+      expect(result.text).toContain('$7.00 of $10.00');
+      expect(result.html).toContain('/admin/ai/credits');
+    }
+    const missing = renderEmail('ai_spend_alert@1', { day: '2026-12-20' });
+    expect(missing.ok).toBe(false);
+    if (!missing.ok) {
+      expect(missing.permanent).toBe(true);
+      expect(missing.error).toContain('thresholdPercent');
+    }
+  });
+
   it('escapes the course title and the reviewer reason', () => {
     const result = renderEmail(
       'course_changes_requested@1',

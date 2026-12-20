@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { canManageAi, canReadAiCredits, canReviewAiReports } from '@/lib/admin/guard';
+import { canManageAi, canReadAiCredits, canReadAiSupport, canReviewAiReports } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import {
   AI_PRESET_KEYS,
@@ -65,7 +65,8 @@ export default async function AdminAiPage({ searchParams }: { searchParams: Sear
   const manage = canManageAi(actor);
   const readCredits = canReadAiCredits(actor);
   const reviewReports = canReviewAiReports(actor);
-  if (!manage && !readCredits && !reviewReports) redirect('/admin?error=forbidden');
+  const readSupport = canReadAiSupport(actor);
+  if (!manage && !readCredits && !reviewReports && !readSupport) redirect('/admin?error=forbidden');
 
   const params = await searchParams;
   const okMessage = typeof params.ok === 'string' ? params.ok : null;
@@ -100,6 +101,21 @@ export default async function AdminAiPage({ searchParams }: { searchParams: Sear
         <p role="alert" className="rounded-lg border border-ember-from/60 bg-surface-raised px-3 py-2 text-sm">
           {errorMessage}
         </p>
+      )}
+
+      {readSupport && (
+        <section className={section}>
+          <h2 className="text-lg font-semibold">Support diagnostics</h2>
+          <p className="mt-1 text-xs text-ink-muted">
+            Read account balance and run status for a support ticket, audited. Conversation content
+            stays hidden unless explicitly requested.
+          </p>
+          <p className="mt-2 text-sm">
+            <Link href="/admin/ai/support" className="font-semibold underline hover:text-ink-primary">
+              Open support diagnostics →
+            </Link>
+          </p>
+        </section>
       )}
 
       {controls && (

@@ -34,6 +34,7 @@ vi.mock('@/modules/ai/adapters/postgres-ai-repository', () => ({
     listUsageCost: vi.fn(),
     listCostDaily: vi.fn(),
     listNegativeMarginRuns: vi.fn(),
+    getSupportDiagnostics: vi.fn(),
     beginRun: vi.fn(),
     getRunContext: vi.fn(),
     completeRun: vi.fn(),
@@ -842,5 +843,47 @@ describe('AI jobs and public packages (SN-API-162, SN-FS-AIC-F08)', () => {
       },
     ]);
     expect(await manage.listAiNegativeMarginRuns(ACTOR)).toMatchObject([{ runId: RUN, marginMinor: -150000 }]);
+  });
+
+  it('validates and delegates the guarded support diagnostics read (SN-FS-AI-001 F20)', async () => {
+    expect(await manage.getAiSupportDiagnostics(ACTOR, { accountId: 'bad', ticket: 'SUP-1' })).toMatchObject({
+      ok: false,
+      code: 'validation_failed',
+    });
+    expect(await manage.getAiSupportDiagnostics(ACTOR, { accountId: ACTOR, ticket: '' })).toMatchObject({
+      ok: false,
+      code: 'validation_failed',
+    });
+    expect(await manage.getAiSupportDiagnostics(ACTOR, { accountId: ACTOR, ticket: 'x' })).toMatchObject({
+      ok: false,
+      code: 'validation_failed',
+    });
+
+    mockRepo.getSupportDiagnostics.mockResolvedValueOnce({
+      account: { id: ACTOR, displayName: 'Learner', email: 'learner@example.test', status: 'active', emailVerified: true },
+      balanceCredits: 40,
+      heldCredits: 5,
+      liveLots: 1,
+      lots: [],
+      entries: [],
+      runs: [],
+      content: null,
+    });
+    expect(
+      await manage.getAiSupportDiagnostics(ACTOR, { accountId: ACTOR, ticket: 'SUP-1001', includeContent: 'true' }),
+    ).toMatchObject({ ok: true, value: { balanceCredits: 40, content: null } });
+    expect(mockRepo.getSupportDiagnostics).toHaveBeenCalledWith(ACTOR, {
+      accountId: ACTOR,
+      ticket: 'SUP-1001',
+      includeContent: true,
+    });
+    mockRepo.getSupportDiagnostics.mockRejectedValueOnce({ code: '42501' });
+    expect(
+      await manage.getAiSupportDiagnostics(ACTOR, { accountId: ACTOR, ticket: 'SUP-1001' }),
+    ).toMatchObject({ ok: false, code: 'forbidden' });
+    mockRepo.getSupportDiagnostics.mockRejectedValueOnce({ code: 'P0002' });
+    expect(
+      await manage.getAiSupportDiagnostics(ACTOR, { accountId: ACTOR, ticket: 'SUP-1001' }),
+    ).toMatchObject({ ok: false, code: 'not_found' });
   });
 });

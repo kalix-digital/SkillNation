@@ -120,6 +120,9 @@ files.append("supabase/tests/ai_credit_checkout.sql")
 # P15-6: cost dashboard reads (daily cost, credit revenue and margin; negative-margin runs). Own
 # account 151; reuses Admin 134 and Finance 135 and leaves feature_ai false.
 files.append("supabase/tests/ai_cost_dashboard.sql")
+# P15-6 follow-up: 70%/90% daily spend alerts and guarded support diagnostics with audit. Own
+# accounts 152–154; reuses Admin 134 and Finance 135 and leaves feature_ai false.
+files.append("supabase/tests/ai_spend_alerts_support.sql")
 
 failures = []
 for rel in files:
