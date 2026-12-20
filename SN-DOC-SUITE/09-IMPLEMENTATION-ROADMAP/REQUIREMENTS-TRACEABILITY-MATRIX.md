@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-RTM-001 |
 | Title | Requirements Traceability Matrix |
-| Version | 1.5 |
+| Version | 1.6 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -282,6 +282,21 @@ baseline requirements.
 | SN-FR-295 | BR-OBJ-05 | SN-MOD-024 | R6 | AI-CREDITS | SN-TEST-289 |
 
 **R6 status:** SN-FR-260…295 are implemented across P15-2…P15-6 and mapped to SN-TEST-260…289 in SN-TC-001 §12. SN-ACC-004 v1.1 records the P15-6 evaluation corpus (70/70), the abuse suite, the cost dashboard, the in-app 70%/90% spend alerts, audited support diagnostics and the acceptance assessment: 23 test cases PASS (automated, controlled sample or live flag-off check), 3 PARTIAL (262, 277, 289), 1 NOT PERFORMED (280); the AI gate is assessed in SN-QG-001 §3.11 and is not signed.
+
+### 4.11 R7 AI Design Studio (SN-MOD-025)
+
+| Requirement | Specification | Test cases | Status |
+|---|---|---|---|
+| SN-FR-300…301 (flag, age/auth gate) | SN-FS-STU-001 §2, §9; SN-DSS-001 §10 | SN-TEST-290, 291 | Specified (P16-1); build P16-2 |
+| SN-FR-302…304 (document, versions, real-text Arabic/RTL renderer) | SN-FS-STU-001 §5; SN-DSS-001 §3–§4 | SN-TEST-292…295 | Specified (P16-1); build P16-3 |
+| SN-FR-305…306 (canvas, exports) | SN-FS-STU-001 §5; SN-DSS-001 §4 | SN-TEST-296…298 | Specified (P16-1); build P16-3 |
+| SN-FR-307 (Mode 1) | SN-FS-STU-001 §4.1; SN-DSS-001 §6 | SN-TEST-299…301 | Specified (P16-1); build P16-4 |
+| SN-FR-308, 313 (Modes 2 and 5) | SN-FS-STU-001 §4.2, §4.5; SN-DSS-001 §6 | SN-TEST-302, 309 | Specified (P16-1); build P16-5 |
+| SN-FR-309…311 (Mode 3, protected regions, diff flags) | SN-FS-STU-001 §4.3; SN-DSS-001 §5 | SN-TEST-303…307 | Specified (P16-1); build P16-7 |
+| SN-FR-312 (Mode 4) | SN-FS-STU-001 §4.4; SN-DSS-001 §6 | SN-TEST-308 | Specified (P16-1); build P16-6 |
+| SN-FR-314…316 (uploads, rights, fonts) | SN-FS-STU-001 §6; SN-DSS-001 §8 | SN-TEST-310…312 | Specified (P16-1); build P16-2/P16-3 |
+| SN-FR-317…320 (credits, AI gates, flags, limits) | SN-FS-STU-001 §7; SN-DSS-001 §10 | SN-TEST-313…315 | Specified (P16-1); build P16-2/P16-4 |
+| SN-FR-321…326 (RLS, retention, audit, label, accessibility, no write path) | SN-FS-STU-001 §5, §8; SN-DSS-001 §9, §12 | SN-TEST-301, 314, 316…318 | Specified (P16-1); build P16-2…P16-8 |
 
 ---
 

@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.8 |
+| Version | 1.9 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -1015,7 +1015,66 @@ executable by `authenticated` only.
 
 ---
 
-## 14. ROW LEVEL SECURITY SUMMARY
+## 14. SCHEMA: R7 AI DESIGN STUDIO (planned for P16-2)
+
+The `studio` schema is defined by SN-DSS-001 §9 and SN-FS-STU-001. Tables have RLS enabled and forced, closed
+direct writes and guarded security-definer functions; none exists until P16-2.
+
+`studio.projects`: id uuid PK; account_id uuid not null FK -> identity.accounts(id); title text not null (1–120);
+mode text not null check in (`create`, `analyse`, `edit`, `reference`, `consult`); design_type text null;
+current_version_id uuid null; status text not null default `active` check in (`active`, `deleted`); created_at /
+updated_at timestamptz not null; deleted_at timestamptz null. Index `(account_id, updated_at desc)`.
+
+`studio.project_versions`: id uuid PK; project_id uuid not null FK -> studio.projects(id); version int not null;
+document jsonb not null (schema v1, no binary bodies; max 2 MB); document_hash text not null; note text null;
+created_by uuid null; created_at timestamptz not null; unique(project_id, version). Append-only.
+
+`studio.assets`: id uuid PK; project_id uuid null FK; account_id uuid not null; kind text not null check in (`upload`,
+`reference`, `generated`, `mask`, `export`); storage_path text not null; sha256 text not null; mime text not null;
+width int null; height int null; bytes bigint not null; source text null (`user`, `ai`, `worker`); rights_attested_at
+timestamptz null; created_at timestamptz not null; deleted_at timestamptz null.
+
+`studio.jobs`: id uuid PK; project_id uuid not null; account_id uuid not null; kind text not null check in (`generate`,
+`analyze`, `edit`, `export`, `render_check`, `purge`); status text not null default `queued` check in (`queued`,
+`dispatched`, `running`, `succeeded`, `failed`, `cancelled`, `expired`); idempotency_key text not null; payload jsonb
+not null (no bytes, no secrets); attempts int not null default 0; max_attempts int not null default 2;
+credit_hold_id uuid null; provider_run_id uuid null; error_code text null; created_at / updated_at timestamptz not
+null; expires_at timestamptz null. Unique(account_id, idempotency_key).
+
+`studio.protected_regions`: id uuid PK; project_id uuid not null; asset_id uuid null; element_id uuid null;
+class text not null check in (`editable`, `protected`, `optional`); shape text not null check in (`rect`, `polygon`);
+geometry jsonb not null (normalised 0–1 coordinates); mask_asset_id uuid null; confirmed_by uuid null;
+created_at timestamptz not null.
+
+`studio.exports`: id uuid PK; project_id uuid not null; version_id uuid not null; format text not null check in (`png`,
+`jpg`, `pdf`); scale int not null check in (1, 2, 3); storage_path text null; width int null; height int null;
+bytes bigint null; status text not null check in (`queued`, `running`, `ready`, `failed`, `expired`); expires_at
+timestamptz not null; created_at timestamptz not null.
+
+`studio.templates`: id uuid PK; title text not null; slug text unique not null; category text not null; preview_asset_id
+uuid null; document jsonb not null; status text not null default `draft` check in (`draft`, `published`, `archived`);
+position int not null default 0; created_by / updated_by uuid null; created_at / updated_at timestamptz not null.
+
+`studio.fonts`: id text PK; family text not null; weight int not null; style text not null; scripts text[] not null;
+file_path text not null; licence text not null check in (`OFL-1.1`, `Apache-2.0`); licence_source_url text not null;
+version text not null; is_enabled boolean not null default false; created_at / updated_at timestamptz not null.
+
+`studio.pricing`: operation text PK check in (`create`, `analyse`, `edit`, `reference`, `consult`, `export`);
+credit_cost int not null check >= 0; is_active boolean not null default true; updated_by uuid null; updated_at
+timestamptz not null; every change audited.
+
+`studio.project_reports`: id uuid PK; project_id uuid not null; reporter_account_id uuid not null; category text not
+null; note text null (<= 1000); status text not null default `open` check in (`open`, `reviewed`, `actioned`,
+`dismissed`); reviewed_by uuid null; reviewed_at timestamptz null; resolution_note text null; created_at / updated_at
+timestamptz not null. No public Studio gallery exists in R7.
+
+Storage: private buckets `studio-assets` and `studio-exports` (SN-DSS-001 §8), objects keyed by owner/project/asset/hash.
+Settings: `feature_studio` false by default in `admin.settings`. Credits use the existing `ai.credit_*` ledger and
+provider runs use `ai.runs`.
+
+---
+
+## 15. ROW LEVEL SECURITY SUMMARY
 
 | Table | Anonymous | Own rows | Staff |
 |---|---|---|---|
@@ -1033,6 +1092,8 @@ executable by `authenticated` only.
 | ai.safety_events / provider_events | none | none | admin/moderator read via report; service writes only |
 | ai.credit_accounts / lots / entries / holds | none | select own ledger, lots and balance | finance/admin select all; credit writes only by guarded functions |
 | ai.credit_packages / rate_card | select active packages via API | none | admin manage; finance read |
+| studio.projects / versions / assets / jobs / exports / protected_regions | none | select own via API; writes only through guarded functions | admin manage templates/fonts/prices; support read audited; moderator report review |
+| studio.templates / fonts / pricing | published templates and approved fonts via API | none | admin manage with audit; finance read pricing and cost |
 | chapters / lessons | none (metadata via course projection) | via entitlement | manage |
 | enrolments / entitlements | none | select own | select all |
 | lesson_progress / course_progress | none | select/insert own | select |
@@ -1055,7 +1116,7 @@ Rules:
 
 ---
 
-## 15. INDEXES AND PERFORMANCE
+## 16. INDEXES AND PERFORMANCE
 
 | Query | Index |
 |---|---|
@@ -1075,7 +1136,7 @@ Any query exceeding budget in staging requires an index review.
 
 ---
 
-## 16. MIGRATIONS
+## 17. MIGRATIONS
 
 1. Migrations are versioned, forward-only, and reviewed like code.
 2. Destructive changes require a two-step migration (add new → backfill → switch reads → drop later).
@@ -1086,7 +1147,7 @@ Any query exceeding budget in staging requires an index review.
 
 ---
 
-## 17. BACKUP AND RETENTION
+## 18. BACKUP AND RETENTION
 
 | Data | Retention | Backup |
 |---|---|---|
@@ -1106,7 +1167,7 @@ Restore drills are scheduled twice a year and recorded in
 
 ---
 
-## 18. APPROVAL
+## 19. APPROVAL
 
 | Name | Role | Signature | Date |
 |---|---|---|---|

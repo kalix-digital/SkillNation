@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-GLS-001 |
 | Title | Glossary |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
-| Date | 18 December 2026 |
+| Date | 20 December 2026 |
 | Related | SN-DDD-001, SN-DOC-REG-001, SN-PRD-001 |
 
 ---
@@ -188,6 +188,24 @@ Establish one definition per term across the suite. Where a term is used in code
 | Kill switch | The feature or model switch that stops AI provider calls on the next request |
 | Safety event | A minimal record that a request or response was blocked, limited or flagged; no message body by default |
 | Under-18 AI mode | Restricted text-only preset access with a lower daily credit ceiling until legal and child-safety review approves more |
+
+### 6.3 Design Studio terms (R7)
+
+| Term | Definition |
+|---|---|
+| Design Studio | The editable graphic-design application with AI assistance (SN-MOD-025), gated by `feature_studio` |
+| Structured design document | The versioned JSON source of truth for a Studio design: canvas, layers, real text, shapes, images, fonts, colours, positions, effects and protection classes (SN-DSS-001 §3) |
+| Real-text renderer | The single HTML/CSS/SVG renderer that draws the design document in the editor and in headless Chromium for previews, exports and QA; text is not rasterised in an editable design |
+| Design version | An immutable snapshot of the design document with a hash and note; restore writes a new version |
+| Reference role | The purpose tagged on an uploaded reference image: layout, colour, typography, photo or decoration |
+| Editable region | An element or area the user authorises for modification in a precision edit |
+| Protected region | An element or area that must remain unchanged in an edit; protected wins over optional on overlap |
+| Optional region | An element or area the system may recommend changing but must not change without explicit user confirmation |
+| Diff flag | A detected unintended pixel change outside the authorised mask, or inside a protected/unapproved optional region, shown before the user accepts an edit |
+| Flattened image | An uploaded design whose text and graphics are merged into one raster; perfect preservation cannot be guaranteed and the Studio shows a limit note |
+| Studio worker | The separate stateless Python container that performs OCR, segmentation, compositing, diff comparison and headless rendering without database or provider credentials (SN-ADR-031) |
+| Studio template | A staff-published starting design copied into a user's project; later template changes never alter existing projects |
+| Golden QA corpus | The stored set of Studio design, image, brief and reference fixtures with expected text, protection classes and pass thresholds (`tests/studio-evals/corpus.json`) |
 
 ---
 

@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-UIS-001 |
 | Title | UI Specification |
-| Version | 1.5 |
+| Version | 1.6 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Design Lead / Technical Lead |
 | Classification | Internal — Confidential |
@@ -166,6 +166,22 @@ A persistent environment badge ("staging") appears when not production. Dense ta
 | States | Empty conversation with starter prompts; streaming with stop control; refused with plain reason; provider error with retry; no credits with package link; rate limited with retry time; flag off → 404 |
 | Mobile | 320 px: conversation list opens as a drawer; composer stays above the keyboard; no horizontal scroll |
 
+### 3.11 AI Design Studio — `/studio`, `/studio/new`, `/studio/[projectId]`, `/studio/templates` (R7, planned)
+
+| Route | Purpose | Key elements |
+|---|---|---|
+| `/studio` | Studio home | Public honest information while `feature_studio` is on and the visitor is signed out; signed-in 18+ users see recent projects, New design, Templates and credit balance; returns 404 while the flag is off; under-18 accounts see a plain not-available message |
+| `/studio/new` | New design | Mode picker (Create from text, Analyse existing, Precision edit, Reference-based, Consultation); brief or upload step; explicit rights attestation before any upload; shows which provider vision step will receive an image |
+| `/studio/[projectId]` | Studio workspace | Top bar: project title, version history/restore, save state, AI-assisted label, credit balance, Export. Left: layer list with lock/hide and protection class. Centre: editable canvas with zoom, fit, rulers/guides and before/after compare. Right: properties (text, font, colour, size, position), mode panel and quality-check/diff-flag report. Modes 1, 3, 4 show clarifying questions, progress stages and cancel |
+| `/studio/templates` | Templates | Published template cards by category with preview, title and Use template; honest empty state when none are published; no fake templates |
+
+**Studio rules:** text and shapes are edited directly on the canvas and in the properties panel; locked/protected layers
+refuse edits with a plain reason; Arabic text renders shaped and right-to-left and is editable; Uploads accept
+PNG/JPEG/WebP only with size and type errors shown inline; every generated design carries a clear "AI-assisted"
+label and unresolved quality warnings stay visible until dismissed by the user; a flattened-image edit shows the limit
+note and lists diff flags before acceptance; no screen exposes a provider key, service key or worker secret; 320 px
+shows the canvas with a drawer for layers and properties and no horizontal scroll.
+
 ## 4. AUTHENTICATION SCREENS
 
 | Route | Fields | Validation | States |
@@ -263,6 +279,7 @@ no outcomes). Every blocked item links directly to the field.
 | `/admin/ai/credits` | AI credits (R6) | Packages with price and credits; rate card and FX; promotional credit and adjustment form with required reason; all account ledgers; package sales, provider cost and margin report; daily cost, credit revenue and margin table with negative-margin runs flagged; Finance read-only for settings, full read of ledgers and reports |
 | `/admin/ai/reports` | AI safety reports (R6) | Queue of reported responses with run id, category and note; review, action or dismiss with a note; opening conversation content is audited |
 | `/admin/ai/support` | Support diagnostics (R6, P15-6 follow-up) | Read-only ticket form (account id, ticket reference, explicit content checkbox); account status, spendable and held credits, live lots, recent credit entries and recent runs; conversation content hidden unless requested and then shown with an audit note; every read is audited; Support Agent, Administrator and Super Admin only |
+| `/admin/studio` | AI Design Studio (R7, planned) | `feature_studio` switch; Studio templates with create/edit/publish/archive/reorder and preview; font registry with licence evidence and enable switch; Studio prices; queue depth, failed jobs and Studio usage/cost report; Finance read-only for prices and cost; every change audited |
 | `/admin/orders` | Orders and payments | Search by reference/email, status, refund action, provider event timeline |
 | `/admin/withdrawals` | Payouts | Queue with bank verification state, approve/reject, payout reference entry |
 | `/admin/ledger` | Financials | Period selector, revenue/commission/payout totals, reconciliation variance |

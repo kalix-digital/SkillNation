@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-SAD-001 |
 | Title | Software Architecture Document |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 18 December 2026 |
+| Date | 20 December 2026 |
 | Related | SN-SRS-001, SN-SDD-001, SN-DDD-001, SN-ADR-REG-001, SN-ENV-001, SN-SIP-001 |
 
 ---
@@ -93,6 +93,7 @@ flowchart LR
 | Job runner | Outbox table + scheduled worker invocation (ADR-010) | Postgres + platform cron | Managed |
 | Observability | Errors, logs, metrics | Error tracking + uptime monitoring | Managed |
 | AI provider | Text, streaming, vision and image generation for SkillNation AI (ADR-027) | OpenAI API primary; Gemini adapter alternative | Managed, server-to-server only |
+| Studio worker (R7, proposed) | Deterministic image processing, OCR, masks, compositing, diff comparison and headless Chromium rendering/export for Design Studio (ADR-031) | Python 3.12 container: OpenCV, Pillow, Tesseract, rembg, Chromium | One job per slot; stateless replicas; no DB or provider key |
 
 ---
 
@@ -115,6 +116,7 @@ flowchart LR
 | `admin` | Console services, moderation queues, settings, audit | settings, audit_log |
 | `analytics` | Reporting queries and exports | read models |
 | `ai` (R6) | Shared AI orchestrator: presets, prompts, conversations, safety, usage metering, cost and prepaid credit ledger | `ai.*` (SN-DBD-001 §13) |
+| `studio` (R7, planned) | Design Studio projects, immutable design-document versions, private assets, jobs, protected regions, exports, templates, fonts and pricing; orchestration of Studio AI calls through `ai` and deterministic work through the Studio worker | `studio.*` (SN-DBD-001 §14) |
 
 **Approved expansion (SN-CR-011, 18 December 2026).** Releases 5–10 add the planned modules SN-MOD-021…030:
 Academies (extends `catalogue`), Free Tools, AI Platform, AI Credits, AI Design Studio, Knowledge Library,
@@ -122,7 +124,10 @@ Community, Opportunities and Engagement (challenges, badges, portfolios, rewards
 monolith: the new modules keep the same schema-per-context and service-interface rules. One AI platform serves all
 assistant presets, AI credits use a separate non-cash credit ledger, and a separately deployed image worker for the
 Design Studio is added only after an approved ADR in P16-1. Detailed architecture, data and API changes are written
-in P14-1…P18-1.
+in P14-1…P18-1. P16-1 drafts that Design Studio design in SN-DSS-001 and SN-ADR-030…033: a structured design
+document with a shared real-text HTML/SVG renderer in the browser editor and headless Chromium (ADR-030), and a
+separate stateless Python image/render worker behind HMAC-signed job dispatch with no database login or provider key
+(ADR-031).
 
 Each module exposes an **application service interface**; other modules call that interface and never query its
 tables directly. Shared read models may be projected explicitly (for example catalogue cards for search).
@@ -210,6 +215,30 @@ sequenceDiagram
 
 Failures at any check stop before the provider call. A provider error, timeout or safety refusal releases the hold in
 full and records a failed or refused run.
+
+### 6.5 Design Studio job (R7, proposed)
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant A as App (studio + ai modules)
+  participant D as DB (studio.* and ai.*)
+  participant W as Studio worker
+  participant S as Private storage
+  B->>A: POST /api/v1/studio/projects/{id}/edit
+  A->>D: check flag, 18+, ownership, limits; validate document/regions; hold credits
+  A->>D: insert studio.jobs queued
+  A->>W: HMAC-signed dispatch with job payload and pre-signed input/output URLs
+  W->>S: read input asset (signed URL)
+  W->>W: OCR, mask, composite, render/diff (no provider call)
+  W->>S: upload output asset (signed URL)
+  W->>A: signed callback (job id, status, output asset, diff flags)
+  A->>D: save version, capture or release credits, update job
+  A-->>B: job status, version, diff flags and quality report
+```
+
+The worker has no database login and no AI provider key. All model calls in create, analyse, edit, reference and
+consult modes run in the app through `modules/ai` before or alongside the worker step.
 
 ---
 

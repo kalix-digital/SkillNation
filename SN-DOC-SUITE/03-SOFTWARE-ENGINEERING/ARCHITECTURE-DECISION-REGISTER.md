@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-ADR-REG-001 |
 | Title | Architecture Decision Register |
-| Version | 2.7 |
-| Status | Approved — 16 November 2026; SN-ADR-026 added 21 November 2026, refined 22 November 2026; SN-ADR-027…029 proposed 18 December 2026 (P15-1) |
+| Version | 2.8 |
+| Status | Approved — 16 November 2026; SN-ADR-026 added 21 November 2026, refined 22 November 2026; SN-ADR-027…029 proposed 18 December 2026 (P15-1); SN-ADR-030…033 proposed 20 December 2026 (P16-1) |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 18 December 2026 |
+| Date | 20 December 2026 |
 | Related | SN-SAD-001, SN-DDD-001, SN-DBD-001, SN-DEC-REG-001, SN-API-001, SN-SEC-001, SN-QG-001 |
 
 ---
@@ -62,6 +62,14 @@ directly: 40 concurrent refreshes of one token answered 29 `200` / 11 `429 over_
 failed refresh to `401 unauthenticated`. The `500`s are unattributed (the temporary diagnostic header is gone and the
 Management API's log endpoint has migrated). What closes the row is a warm-cookie burst that carries the written pair.
 
+**Version 2.8 adds SN-ADR-030, SN-ADR-031, SN-ADR-032 and SN-ADR-033 (20 December 2026, P16-1).** They record
+the Design Studio architecture before P16-2 starts: a structured design document with a real-text renderer shared by
+the editor and headless Chromium (SN-ADR-030); a separate stateless Python image/render worker behind signed job
+dispatch with no database login or provider key (SN-ADR-031); private content-addressed storage and a self-hosted
+font registry with licence evidence (SN-ADR-032); and retention windows with Editable/Protected/Optional regions,
+diff flags and an honest flattened-image limit (SN-ADR-033). All four are **Proposed** and await approval; P16-2
+does not start until they are accepted.
+
 **Version 2.6 adds SN-ADR-027, SN-ADR-028 and SN-ADR-029 (18 December 2026, P15-1).** They record the AI
 architecture for Release 6: the provider adapter and provider choice, prepaid AI credits as non-cash usage units in
 a separate ledger, and the AI safety, data-processing and age controls. All three are **Proposed** and await the
@@ -113,6 +121,10 @@ holding 500 concurrent reads to it is a gate-wording decision, not a property of
 | SN-ADR-027 | AI provider adapter with OpenAI as primary provider | **Proposed 18 Dec 2026** |
 | SN-ADR-028 | Prepaid AI credits as non-cash usage units in a separate ledger | **Proposed 18 Dec 2026** |
 | SN-ADR-029 | AI safety, data processing and age controls | **Proposed 18 Dec 2026** |
+| SN-ADR-030 | Structured design document with a real-text HTML/SVG renderer shared by editor and headless Chromium | **Proposed 20 Dec 2026** |
+| SN-ADR-031 | Stateless Python Studio worker behind signed job dispatch, with no database login or provider key | **Proposed 20 Dec 2026** |
+| SN-ADR-032 | Private content-addressed Studio assets and a self-hosted font registry with licence evidence | **Proposed 20 Dec 2026** |
+| SN-ADR-033 | Studio retention windows, Editable/Protected/Optional regions and diff flags | **Proposed 20 Dec 2026** |
 
 ---
 
@@ -622,6 +634,96 @@ P15-2). Legal and child-safety review remain release gates before `feature_ai` i
 refused; the support and moderation team needs a report queue and scripts; legal review must approve the privacy,
 terms, retention and age wording before launch.
 
+### SN-ADR-030 — Structured design document with a shared real-text renderer (Proposed 20 December 2026)
+
+**Context.** Image models draw words unreliably and cannot keep text editable, especially Arabic and right-to-left
+text. SN-DEC-038 requires editable designs with real text first, a structured design file, layers, real renderer,
+AI assets, Arabic/RTL and PNG/JPG/PDF export. The Studio must show the same layout in the editor and in exports.
+
+**Decision.** The source of truth is a versioned JSON **structured design document** (schema v1, SN-DSS-001 §3)
+with canvas, layers, real Unicode text, shapes, image references, fonts, colours, positions, effects and protection
+classes. One canonical TypeScript renderer turns the document into HTML/CSS with SVG shapes and real text; the
+browser editor renders that same output for editing and compare, and the Python worker renders the identical
+output in pinned headless Chromium for previews, exports and QA. Arabic shaping and bidi come from Chromium/HarfBuzz
+with self-hosted fonts. Text is never rasterised into an asset in an editable document; PDF exports embed fonts and
+keep text as text where the font permits.
+
+**Alternatives rejected.** *Pure raster generation with an image model* — wrong text, no real layers, fails SN-DEC-038
+(rejected). *Separate canvas layout and a second PDF layout* — drift between editor and export (rejected). *Converting
+text to SVG paths* — breaks editing, searchable PDF and accessibility (rejected). *Client-side export only* —
+untrusted output and device limits (rejected).
+
+**Consequences.** The design document schema is validated in TypeScript and the worker; every change needs golden
+render tests; the worker image includes Chromium and approved fonts; render time and memory are worker costs; text
+layout quality depends on font coverage, which becomes a quality-check warning.
+
+### SN-ADR-031 — Stateless Python Studio worker behind signed job dispatch (Proposed 20 December 2026)
+
+**Context.** SN-DEC-027 allows a separate Python worker only for Design Studio image work after an approved ADR.
+OCR, segmentation, compositing, diff comparison and headless rendering need libraries and memory that do not fit
+Vercel functions. The worker must not become a second place holding provider keys or database credentials.
+
+**Decision.** Add a stateless Python 3.12 container (FastAPI; Pillow, OpenCV, NumPy, Tesseract OCR, rembg/ONNX,
+fonttools and headless Chromium) hosted on a container host chosen in P16-2. The Next.js app remains the modular
+monolith and the only service with database access, storage service key and AI provider key. Jobs live in
+`studio.jobs`; the app sends an **HMAC-signed** dispatch request to the worker with pre-signed input and output
+URLs, and the worker calls back a signed app endpoint; a scheduled Next job re-dispatches unacknowledged jobs and
+fails a job after two attempts. Duplicate job ids are idempotent. The worker has no database login, no provider key
+and no long-lived storage secret, serves no users directly, and makes no AI provider calls (all model calls stay in
+`modules/ai`).
+
+**Alternatives rejected.** *Run image work in Next.js/Vercel functions* — memory, binary and duration limits
+(rejected). *Worker polls Postgres directly with a shared database login* — wider credential blast radius and
+schema coupling (rejected). *Introduce a managed workflow SaaS* — extra vendor and cost before need is proven
+(rejected; revisit if queue volume outgrows Postgres).
+
+**Consequences.** One more deployment target, image pipeline and secret (`STUDIO_WORKER_URL`, `STUDIO_WORKER_SECRET`)
+to operate and rotate; callback idempotency and retry are mandatory; worker latency and queue depth need
+alerts; no provider key exists outside the web app.
+
+### SN-ADR-032 — Private content-addressed Studio assets and licensed font registry (Proposed 20 December 2026)
+
+**Context.** Users upload reference images and existing designs; generated images, masks and exports are stored;
+font licences carry legal risk. Design Studio needs a clear rights and storage rule before any upload route exists.
+
+**Decision.** All Studio files live in private Supabase Storage buckets (`studio-assets`, `studio-exports`), keyed
+by account/project/asset and content hash, served only by 5-minute signed URLs. Uploads accept PNG, JPEG and WebP
+only (≤ 20 MB, ≤ 6000 px per side), verified by magic bytes and decode, with metadata stripped. SVG, HTML, PDF,
+GIF, archives and user fonts are refused in R7. Users attest rights to each reference; references are never public.
+Only self-hosted fonts with a recorded redistribution licence (`OFL-1.1` or `Apache-2.0`) may be enabled in the
+`studio.fonts` registry, with licence source and version recorded; a font without evidence cannot be enabled.
+Generated assets may be used in the user's designs and exports; rights in supplied logos, trademarks and text stay
+with the user, as stated in the Terms.
+
+**Alternatives rejected.** *Allow arbitrary uploads including SVG/HTML* — script and phishing risk (rejected).
+*Remote font CDN or system fonts* — licence, availability and determinism risk (rejected). *Public design gallery
+with public assets in R7* — privacy and moderation burden not in scope (rejected; portfolios are R9 and opt-in).
+
+**Consequences.** Font binaries and licence records ship with the repository/bundle; legal review must approve
+Studio terms, upload rights and generated-image wording before launch; a purge job must remove expired exports and
+deleted project objects; storage quotas and upload limits are enforced server-side.
+
+### SN-ADR-033 — Studio retention windows, protected regions and diff flags (Proposed 20 December 2026)
+
+**Context.** Flattened images merge text and graphics, so perfect preservation cannot be guaranteed. The Studio
+must protect specified elements, compare before and after, flag unintended changes and state retention honestly.
+
+**Decision.** Every editable element or region is classified **Editable**, **Protected** or **Optional**; Protected
+wins on overlap and Optional changes only after explicit confirmation. Precision edits composite inside authorised
+Editable masks and the worker compares before/after pixels; any changed pixel cluster above tolerance outside the
+authorised mask, or any change inside Protected or unapproved Optional regions, becomes a **diff flag** shown before
+the user accepts the version. Flattened images always show an honest limit note. Retention: active project content
+stays until owner deletion, account deletion or 12 months after last activity; deletion purges assets and exports
+within 30 days; exports are kept 90 days; worker temporary files are removed at job end or within 24 hours; worker
+logs hold job ids, timings and error codes only, with no image bodies, OCR text or brief text.
+
+**Alternatives rejected.** *Promise pixel-perfect edits on flattened images* — false claim (rejected).
+*Auto-accept every edited image* — hides unintended changes (rejected). *Keep all assets and exports indefinitely*
+— unnecessary personal-data and storage exposure (rejected).
+
+**Consequences.** The Studio needs a purge job, a retention test, diff-fixture tests and legal review of the Studio
+retention and upload wording; a flagged edit adds one user confirmation step.
+
 ---
 
 ## 4. FUTURE REVISIONS TO WATCH
@@ -638,6 +740,10 @@ terms, retention and age wording before launch.
 | AI provider pricing, model retirement or DPA terms change | Switch model role in `ai.models` or move to the second adapter (ADR-027) |
 | AI usage grows beyond prepaid demand or margin falls below target | Revisit package sizes, margin and spend caps (ADR-028) |
 | Evaluation shows tool use or browsing is safe and needed | New ADR before granting tools or network access (ADR-029) |
+| Studio renderer drifts between browser and worker or Chromium limits export quality | Pin the renderer version in the QA corpus; revisit a native layout engine if drift appears (ADR-030) |
+| Studio queue depth or worker latency exceeds container capacity | Add worker replicas behind the same signed dispatch; consider a managed queue (ADR-031) |
+| Font licence or generated-image rights change after legal review | Update the font registry evidence and Studio terms; disable affected fonts (ADR-032) |
+| Protected-region diff flags prove unreliable on a corpus fixture | Tighten masks or mark Mode 3 beta for the affected class; never claim pixel-perfect edits (ADR-033) |
 
 ---
 

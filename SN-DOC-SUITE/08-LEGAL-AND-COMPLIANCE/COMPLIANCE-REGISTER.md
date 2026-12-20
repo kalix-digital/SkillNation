@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-LEG-005 |
 | Title | Compliance Register |
-| Version | 1.5 |
-| Status | Draft — Requires Legal Review; R6 AI compliance items added 18 December 2026 |
+| Version | 1.6 |
+| Status | Draft — Requires Legal Review; R6 AI compliance items added 18 December 2026; R7 Design Studio items drafted 20 December 2026 |
 | Owner | Legal Reviewer |
 | Classification | Internal — Confidential |
-| Date | 18 December 2026 |
+| Date | 20 December 2026 |
 | Related | SN-LEG-001, SN-LEG-002, SN-LEG-003, SN-LEG-004, SN-SEC-001 |
 
 > **Status note:** Obligations listed are the operating assumptions of the project team pending confirmation by
@@ -53,6 +53,7 @@ owner and the review cadence.
 | CMP-11 | Record retention | Retain financial and audit records for the required period | Retention configuration | Finance | Documented |
 | CMP-12 | Electronic transactions | Electronic acceptance of terms and instructor agreements is valid and recorded | Acceptance records | Legal + Technical Lead | Designed |
 | CMP-13 | AI services, transparency and minors | Label AI-generated output; prevent harmful and prohibited use; age limits (13+, guardian consent under 18, under-18 text-only and lower ceiling); child-safety review before enable | Labelling and safety controls; evaluation and abuse evidence; legal and child-safety sign-off | Legal + Product Owner | Pending (R6) — wording drafted in Privacy Policy v1.3 and Terms v1.3; review not complete |
+| CMP-14 | AI Design Studio rights, licensing and retention | Label AI-assisted designs; require rights attestation for uploaded references; use only self-hosted fonts with recorded OFL/Apache licence evidence; place rights in supplied logos, trademarks and text on the user; publish Studio retention (project content 12 months after inactivity or on deletion; purge within 30 days; exports 90 days); refuse Studio to under-18 accounts; legal and child-safety review before enable | Font licence records in `studio.fonts`; upload attestation; Terms §5C and Privacy Policy Studio wording; retention purge job; legal sign-off | Legal + Product Owner | Pending (R7) — wording drafted in Privacy Policy v1.4 and Terms v1.4 (not published; hosted CMS serves v1.2); legal review not complete |
 
 ---
 

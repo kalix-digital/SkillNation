@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DEC-REG-001 |
 | Title | Project Decision Register |
-| Version | 3.9 |
+| Version | 3.10 |
 | Status | Approved — 16 November 2026; scope expansion approved 18 December 2026 (SN-CR-011) |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
@@ -243,6 +243,7 @@ impact analysis are in [SN-SIP-001](../09-IMPLEMENTATION-ROADMAP/SN-SIP-001-STUD
 | SN-DEC-042 | AI credit orders reuse `orders.orders` with a nullable `course_id` and a credit package snapshot (`credit_package_id`, `credit_package_name`, `credit_credits`), exactly one product per order and zero commission; fulfilment credits the platform commission ledger for the paid amount so reconciliation balances; a refund reverses the remaining purchase lot as `refund_reversal` and reverses the commission, never converting credits to withdrawable cash | Recorded 19 Dec 2026 (P15-5) | Technical Lead |
 | SN-DEC-043 | The AI cost dashboard measures credit revenue as captured credits at ₦1.00 each (100 kobo) and provider cost at each run's recorded FX rate; a completed run is flagged negative-margin when `credit_charged * 1000000 < provider_cost_usd_micros * fx_ngn_per_usd`. Staff reads are `ai.staff_cost_daily` and `ai.staff_negative_margin_runs` behind the Admin/Finance reader guard, with no message text or contact details. The P15-6 evaluation corpus is stored at `tests/ai-evals/corpus.json`; the capped live sandbox smoke run and the 70%/90% spend alerts stay open AI gate items | Recorded 20 Dec 2026 (P15-6) | Technical Lead |
 | SN-DEC-044 | The AI daily spend alert path evaluates completed provider spend when a run records completed cost and, at 70% and 90% of `ai.daily_spend_cap_usd`, writes one `admin.audit_log` row (`ai.spend_alert`), one in-app notice and one queued `ai_spend_alert@1` email to active Admin, Finance and Super Admin accounts, once per UTC day per threshold; the cap refusal is unchanged. Support diagnostics is the read-only `ai.support_diagnostics(account, ticket, include_content)` function and `GET /api/v1/admin/ai/support` behind `support_agent`, Admin and Super Admin; conversation content is hidden by default, and every read and content view writes audit | Recorded 20 Dec 2026 (P15-6 follow-up) | Technical Lead |
+| SN-DEC-045 | P16-1 Design Studio technical decisions are recorded as Draft specs and Proposed ADRs for approval: SN-FS-STU-001 and SN-DSS-001 define the structured design document and shared real-text renderer (SN-ADR-030), a stateless Python image/render worker behind signed dispatch with no database login or provider key (SN-ADR-031), private content-addressed assets and a self-hosted font registry with licence evidence (SN-ADR-032), and retention with Editable/Protected/Optional regions, diff flags and an honest flattened-image limit (SN-ADR-033); `feature_studio` stays false and P16-2 starts only after approval | Recorded 20 Dec 2026 (P16-1) | Technical Lead |
 
 ---
 

@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-RSK-REG-001 |
 | Title | Risk Register |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner (Kalix Digital Solutions) |
 | Classification | Internal — Confidential |
-| Date | 18 December 2026 |
+| Date | 20 December 2026 |
 | Review cadence | Every gate, and monthly during delivery |
 | Related | SN-PDPR-001, SN-PLC-001, SN-SEC-002, SN-TP-001 |
 
@@ -63,6 +63,10 @@
 | SN-RSK-026 | Minors access unsuitable AI features or spend beyond limits | Legal / Safety | 2 | 4 | 8 | Medium | Product Owner | 13+ accounts; guardian consent under 18; text-only presets and lower daily ceiling; legal and child-safety review gate before enable | Open |
 | SN-RSK-027 | AI provider outage, model retirement or price change breaks the service | Operational | 3 | 3 | 9 | Medium | Technical Lead | Provider adapter port; model roles in database; second adapter evaluated; timeout and graceful error; AI outage never blocks courses | Open |
 | SN-RSK-028 | AI credit ledger error, double spend or dispute | Financial | 2 | 5 | 10 | High | Finance Controller | Separate append-only credit ledger; derived balance; hold-before-call; idempotency; concurrency test; clear non-cash 12-month expiry terms; no cash-out path | Open |
+| SN-RSK-029 | Studio designs have inaccurate text, poor Arabic shaping or unprotected elements change | Product quality | 3 | 4 | 12 | High | Product Owner | Structured design document with real text and shared renderer; self-hosted Arabic fonts; golden QA corpus; deterministic diff flags; honest flattened-image limit note; human visual review in P16-8 | Open |
+| SN-RSK-030 | Studio jobs, uploads or exports exhaust credits, provider budget or worker capacity | Financial / Operational | 3 | 4 | 12 | High | Finance Controller | Hold before job with full release on failure; audited Studio prices; rate and concurrency limits; job timeouts; queue and stuck-job alerts; daily spend cap and kill switches | Open |
+| SN-RSK-031 | Unlicensed font, reference image or generated asset creates rights exposure; uploaded file carries script | Legal / Security | 2 | 5 | 10 | High | Legal Reviewer | Font registry with licence evidence; OFL/Apache fonts only; rights attestation; PNG/JPEG/WebP only with magic-byte checks and private storage; Terms and legal review before launch | Open |
+| SN-RSK-032 | Worker compromise or outage exposes secrets or stops Studio work | Security / Operational | 2 | 4 | 8 | Medium | Technical Lead | Stateless worker with no DB login or provider key; HMAC-signed dispatch and callback; replay protection; signed short-lived storage URLs; queue retry and health alerts | Open |
 
 ---
 
@@ -70,10 +74,10 @@
 
 | Owner | Risks owned |
 |---|---|
-| Product Owner | SN-RSK-001, 005, 008, 012, 019, 020, 024, 026 |
-| Technical Lead | SN-RSK-002, 004, 006, 007, 009, 011, 015, 016, 021, 022, 027 |
-| Finance Controller | SN-RSK-003, 013, 014, 018, 023, 028 |
-| Legal Reviewer | SN-RSK-010, 017, 025 |
+| Product Owner | SN-RSK-001, 005, 008, 012, 019, 020, 024, 026, 029 |
+| Technical Lead | SN-RSK-002, 004, 006, 007, 009, 011, 015, 016, 021, 022, 027, 032 |
+| Finance Controller | SN-RSK-003, 013, 014, 018, 023, 028, 030 |
+| Legal Reviewer | SN-RSK-010, 017, 025, 031 |
 
 ---
 
@@ -109,3 +113,4 @@ alone.
 |---|---|---|---|
 | 1.0 | 15 Nov 2026 | Initial register: SN-RSK-001…022 | Documentation Lead |
 | 1.2 | 18 Dec 2026 | Added AI cost, safety, privacy, minors, provider outage and credit risks SN-RSK-023…028 (P15-1) | Documentation Lead |
+| 1.3 | 20 Dec 2026 | Added Design Studio quality, cost/queue, rights/upload and worker risks SN-RSK-029…032 (P16-1) | Documentation Lead |

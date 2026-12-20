@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-SEC-003 |
 | Title | Access Control Model |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 18 December 2026 |
+| Date | 20 December 2026 |
 | Related | SN-SEC-001, SN-SEC-002, SN-DBD-001, SN-DDD-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001 |
 
 ---
@@ -191,8 +191,38 @@ canReviewAiReport(actor): actor has ai.report.review
 ```
 
 Knowledge Library, blog and Free Tools permissions remain as in §4.1. No R6 role receives finance, settings-write or
-course-publish rights by default. R6 migrations, policies and RLS tests are listed in SN-DBD-001 §14 and
+course-publish rights by default. R6 migrations, policies and RLS tests are listed in SN-DBD-001 §15 and
 SN-TC-001 §12.
+
+### 4.3 R7 Design Studio permissions and policy functions
+
+| Role | R7 Studio grants | Explicitly denied |
+|---|---|---|
+| Verified active learner aged 18+ | `studio.use` on own projects when `feature_studio` is on and the Studio age rule passes | Other accounts' projects/assets; templates/fonts/pricing; staff reports |
+| Account under 18 | None — refused by the Studio server-side (SN-FR-277) | Every `/studio` page action, upload and API beyond the public description |
+| Moderator | Review a reported Studio project when a report exists; audited content view | Browsing projects or assets without a report |
+| Administrator | `studio.manage` (templates, fonts, pricing, limits, `feature_studio`, queue), content review and disable with audit | No provider key or worker secret view; no cash-out path exists |
+| Finance Manager | Read Studio usage, credit consumption, provider cost and margin | `studio.manage`, template, font, price or flag edits |
+| Support Agent | Read project/job status and credit balance for a ticket, audited | Project content, uploads or brief/OCR text by default |
+| Content Manager / Course Manager / Instructor | None beyond `studio.use` as an 18+ learner | Studio management, pricing, other accounts' content |
+
+```
+canUseStudio(actor):
+  require actor is active and email verified
+  require actor has studio.use
+  require feature_studio is on
+  require actor is 18+ (date of birth on record; unknown age = deny)
+  allow
+
+canManageStudio(actor): actor has studio.manage and actor role is admin
+canViewStudioCost(actor): actor has studio.cost.read (admin or finance)
+canViewStudioReport(actor, project): actor has studio.report.review and a report exists; view audited
+canReadStudioSupport(actor, project): actor has studio.support.read and a ticket; view audited, no content by default
+```
+
+Knowledge Library, blog, Free Tools and AI permissions remain as in §4.1–§4.2. No R7 role receives finance write,
+settings-write or course-publish rights by default. R7 tables and RLS rules are in SN-DBD-001 §14–§15 and test cases
+in SN-TC-001 §13.
 
 ---
 

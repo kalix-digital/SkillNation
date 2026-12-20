@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-ENV-001 |
 | Title | Environment Strategy |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 18 December 2026 |
+| Date | 20 December 2026 |
 | Related | SN-SAD-001, SN-CICD-001, SN-DRB-001, SN-SEC-001 |
 
 ---
@@ -65,6 +65,8 @@ Naming convention: `SN_{ENV}_{PURPOSE}` for provider resources to prevent cross-
 | Error monitoring DSN | Server and client (write-only) | On incident |
 | Analytics key | Client (write-only) | Rarely |
 | AI provider API key (`AI_API_KEY`; `AI_PROVIDER` is non-secret) | Server runtime (`ai` module only) | On incident or provider guidance; separate key per environment |
+| Studio worker URL and HMAC secret (`STUDIO_WORKER_URL`, `STUDIO_WORKER_SECRET`; URL is non-secret) | Server runtime (`studio` module) and the Studio worker callback | On incident or 6 months, with overlap; separate values per environment |
+| Studio worker host credentials | CI/deployment operator only; never in app runtime or repository | On incident |
 
 Rules: secrets never appear in logs, error payloads, client bundles, screenshots or issue trackers. Secret scanning
 runs in CI and on every push.
@@ -135,6 +137,7 @@ No shared accounts. Access reviews occur quarterly and after any team change.
 | Email sending | Daily volume alert; bounce-rate alert |
 | Compute | Function duration alert; error-rate alert |
 | AI provider spend | Monthly provider budget alert at 70% and 90%; application daily spend cap `ai.daily_spend_cap_usd`; prepaid credits only; kill switch `feature_ai` |
+| Studio worker compute and storage | Worker CPU/memory and replica quota per environment; private bucket quota and 90-day export purge; `feature_studio` kill switch; weekly Studio cost review (R7) |
 
 Provider plans are reviewed quarterly against actual usage; upgrades require sponsor approval.
 

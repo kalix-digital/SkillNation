@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.10 |
+| Version | 1.11 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 20 December 2026 |
-| Related | SN-SRS-001, SN-SDD-001, SN-DBD-001, SN-SEC-003, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001 |
+| Related | SN-SRS-001, SN-SDD-001, SN-DBD-001, SN-SEC-003, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001, SN-FS-STU-001, SN-DSS-001 |
 
 ---
 
@@ -319,6 +319,36 @@ guarded to Support Agent, Administrator and Super Admin; it returns balance, liv
 and recent run status, hides conversation content by default and writes `ai.support_diagnostics` audit on every
 read and `ai.support_content_viewed` when content is requested. No write route or action is added. The commits
 are pushed to `main`; no deployment was verified and `feature_ai` remains false.
+
+### 3.12 AI Design Studio (SN-MOD-025) — R7, planned for P16-2…P16-8
+
+**Authority:** SN-FS-STU-001 and SN-DSS-001. Every `/api/v1/studio/*` route answers `404` while `feature_studio`
+is off; Studio use needs a signed-in, active, email-verified account aged 18+. Request bodies never carry a price,
+credit amount, provider key or client-supplied account id. Routes below are **planned**, not implemented in P16-1.
+
+| ID | Method | Path | Caller | Purpose |
+|---|---|---|---|---|
+| SN-API-171 | GET/POST | `/api/v1/studio/projects` | Account 18+ | List own projects (cursor) and create a project |
+| SN-API-172 | GET/PATCH/DELETE | `/api/v1/studio/projects/{id}` | Owner | Read, rename or soft-delete an own project |
+| SN-API-173 | GET/POST | `/api/v1/studio/projects/{id}/versions` | Owner | List immutable versions; save a manual document version; restore a version as a new version |
+| SN-API-174 | POST | `/api/v1/studio/projects/{id}/assets` | Owner | Upload a PNG/JPEG/WebP reference or asset with rights attestation; returns normalised asset metadata and signed URL |
+| SN-API-175 | POST | `/api/v1/studio/projects/{id}/generate` | Owner | Mode 1 or Mode 4 job: brief, optional role-tagged reference ids, options; returns job id and credit hold |
+| SN-API-176 | POST | `/api/v1/studio/projects/{id}/analyze` | Owner | Mode 2 analysis or Mode 5 consultation request; returns job id; no edit |
+| SN-API-177 | POST | `/api/v1/studio/projects/{id}/edit` | Owner | Mode 3 precision-edit job: instruction and protection regions/classes |
+| SN-API-178 | GET | `/api/v1/studio/projects/{id}/jobs/{jobId}` | Owner | Job status, progress stage, error code, quality report, credit outcome and result version id |
+| SN-API-179 | POST | `/api/v1/studio/projects/{id}/jobs/{jobId}/cancel` | Owner | Cancel a queued/running job; release the hold in full |
+| SN-API-180 | PUT | `/api/v1/studio/projects/{id}/regions` | Owner | Save Editable/Protected/Optional regions or element classes |
+| SN-API-181 | POST | `/api/v1/studio/projects/{id}/exports` | Owner | Request PNG/JPG/PDF export of a version at 1×, 2× or 3× scale |
+| SN-API-182 | GET | `/api/v1/studio/projects/{id}/exports/{exportId}` | Owner | Export status and 5-minute signed download URL while kept |
+| SN-API-183 | GET | `/api/v1/studio/templates` | Public while flag on; Account | List published templates by category; template document available to signed-in 18+ accounts |
+| SN-API-184 | GET/POST/PATCH | `/api/v1/admin/studio/templates` | Admin | List, create, edit, publish, archive and reorder templates (`studio.manage`); audited |
+| SN-API-185 | GET/PATCH/POST | `/api/v1/admin/studio` | Admin; Finance read | `feature_studio`, queue, fonts, pricing and cost/usage report; font and price changes audited; Finance read-only |
+
+Internal routes (not public API): `POST /api/internal/jobs/studio` (scheduled dispatch/retry, behind `JOBS_SECRET`)
+and `POST /api/internal/studio/worker/callback` (worker completion, HMAC `STUDIO_WORKER_SECRET`). Responses use the
+shared error shape; `401` unverified, `403` under-18/suspended/forbidden, `404` flag off/unknown/not owner, `409`
+limit or idempotency conflict, `413` upload too large, `422` validation or upload type, `429` with `Retry-After`,
+`503` kill switch/spend cap/worker unavailable. Every Studio API and route is defined by SN-FS-STU-001 §9.
 
 ---
 

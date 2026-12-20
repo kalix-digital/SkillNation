@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-PSC-001 |
 | Title | Product Scope |
-| Version | 2.0 |
+| Version | 2.1 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Kalix Digital Solutions |
 | Classification | Internal — Confidential |
-| Date | 18 December 2026 |
+| Date | 20 December 2026 |
 | Related | SN-PVS-001, SN-PRD-001, SN-RDM-001, SN-REL-001, SN-CR-REG-001, SN-SIP-001 |
 
 ---
@@ -166,6 +166,7 @@ The full mapping is in [SN-SIP-001](../09-IMPLEMENTATION-ROADMAP/SN-SIP-001-STUD
 - Editable / Protected / Optional classifications for precise edits, before-and-after comparison, and honest limits
   for flattened images. Arabic and right-to-left text support.
 - A separately deployed image/AI worker only after an approved ADR; preview QA corpus of test designs.
+- P16-1 drafted [SN-FS-STU-001](../05-FUNCTIONAL-SPECIFICATIONS/AI-DESIGN-STUDIO.md), [SN-DSS-001](../03-SOFTWARE-ENGINEERING/DESIGN-STUDIO-TECHNICAL-SPEC.md) and SN-ADR-030…033 (Proposed, pending approval): structured design document and shared real-text renderer, stateless Python image/render worker behind signed job dispatch, private content-addressed assets and a licensed self-hosted font registry, and retention with Editable/Protected/Optional regions and diff flags.
 
 ### 3.7 Release 8 — Community and Opportunities (SN-MOD-027, SN-MOD-028)
 

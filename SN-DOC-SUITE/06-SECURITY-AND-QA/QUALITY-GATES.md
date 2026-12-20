@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-QG-001 |
 | Title | Quality Gates |
-| Version | 1.30 |
-| Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows; the 500-concurrency target in §3.4 was approved on 23 November 2026 (SN-DEC-018). Measured 3 December 2026: §3.2's client-bundle inspection is `PASS`, the migration rehearsal is `CONDITIONAL`, and **the hosted project has no recorded backup at all** — that row is a blocker. **The R3 financial gate (§3.3) was signed on 8 December 2026 — see §3.9. The R5 evidence assessment is in §3.10 and is not signed; R5 Privacy Policy and Terms were finalized and published to the hosted CMS on 17 December 2026 (CMS version 2). §5.5 adds the enabling-AI gate for R6 on 18 December 2026 (P15-1); it is not yet met. **The R6 AI evidence assessment (§3.11) was added on 20 December 2026 (P15-6) and is NOT SIGNED; `feature_ai` stays false.** |
+| Version | 1.31 |
+| Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows; the 500-concurrency target in §3.4 was approved on 23 November 2026 (SN-DEC-018). Measured 3 December 2026: §3.2's client-bundle inspection is `PASS`, the migration rehearsal is `CONDITIONAL`, and **the hosted project has no recorded backup at all** — that row is a blocker. **The R3 financial gate (§3.3) was signed on 8 December 2026 — see §3.9. The R5 evidence assessment is in §3.10 and is not signed; R5 Privacy Policy and Terms were finalized and published to the hosted CMS on 17 December 2026 (CMS version 2). §5.5 adds the enabling-AI gate for R6 on 18 December 2026 (P15-1); it is not yet met. **The R6 AI evidence assessment (§3.11) was added on 20 December 2026 (P15-6) and is NOT SIGNED; `feature_ai` stays false. §5.6 adds the enabling-Design-Studio gate for R7 on 20 December 2026 (P16-1); it is not yet met and `feature_studio` stays false.** |
 | Owner | QA Lead / Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 20 December 2026 |
@@ -734,6 +734,23 @@ child-safety review signed; safety, prompt-injection and credit-ledger suites gr
 credit purchase, expiry, hold/capture/release and concurrent-spend tests green; daily spend cap, quotas, provider
 budget alert and kill switches configured and tested; fresh bundle scan finds no provider key or URL; P15-6
 evaluation and cost dashboard evidence complete and the AI gate is signed in §3.11.
+
+### 5.6 Enabling AI Design Studio (R7)
+
+All of: SN-FS-STU-001 and SN-DSS-001 approved; SN-ADR-030…033 accepted; `studio` migrations applied and RLS
+verified with closed direct writes; structured design document schema validation; real-text renderer and golden QA
+corpus green, including Arabic/RTL shaping and PNG/JPG/PDF text extraction; editable canvas, undo/redo, compare and
+exports verified in a browser at 320 px and desktop; Mode 1 text-only creation, Mode 2/5 no-edit reports, Mode 4
+role-tagged references and Mode 3 precision editing with Editable/Protected/Optional regions, diff flags and the
+flattened-image limit note proven by automated tests and human visual review; upload type/size/decompression checks
+and private storage proven; font registry licence evidence complete; worker HMAC dispatch, callback replay,
+timeout and idempotency tests green; credit hold/capture/release and concurrent-job limits green with no overdraw or
+cash-out path; legal review of Studio terms, upload rights, generated-image wording and privacy/retention complete;
+child-safety review recorded (under-18 accounts refused); fresh bundle scan and secret scan find no key, worker
+secret or provider URL in the client; one capped provider sandbox run and cost/margin review recorded; hosted backup
+passing; and the R7 release gate signed in §3. Use SN-CHK-001 only where a human action is required.
+
+`feature_studio` stays false until every item is met and the gate is signed.
 
 ---
 

@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-TP-001 |
 | Title | Test Plan |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | QA Lead |
 | Classification | Internal — Confidential |
-| Date | 18 December 2026 |
+| Date | 20 December 2026 |
 | Related | SN-TDD-001, SN-TC-001, SN-QG-001, SN-SRS-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-ACA-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001 |
 
 ---
@@ -111,6 +111,18 @@ release, ceiling rounding and minimum 1 credit, FEFO, concurrency with no overdr
 promotional and adjustment audit, cost-versus-credit reconciliation. Age controls: under-18 text-only and lower
 ceiling enforced server-side. Detailed cases are in SN-TC-001 §12 (SN-TEST-260…289). No live provider call runs in
 the automated suite; the sandbox run must stay within a capped budget and is recorded in the P15-6 gate evidence.
+
+### 4.7 Release 7 — AI Design Studio (P16)
+
+Structured design document schema validation; real-text renderer with Arabic/RTL shaping; editable canvas operations,
+undo/redo, zoom and compare; PNG/JPG/PDF export accuracy and PDF text extraction; Mode 1 text-only creation with
+clarifying questions only for critical facts; Mode 2 analysis and Mode 5 consultation with no edit; Mode 4 role-tagged
+references each affecting only its role; Mode 3 OCR, masks, compositing, Editable/Protected/Optional classes,
+before/after diff flags and the honest flattened-image limit; upload type/size/decompression checks and private
+storage; font registry licence checks; credit hold/capture/release and concurrent-job limit; worker HMAC dispatch,
+callback replay, timeout and idempotency; owner RLS on every `studio.*` table; retention purge job; accessibility and
+320 px. Automated tests use the golden corpus in `tests/studio-evals/corpus.json` with no provider call; a capped
+provider sandbox run and human visual review are gate items. Detailed cases are in SN-TC-001 §13 (SN-TEST-290…318).
 
 ---
 

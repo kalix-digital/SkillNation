@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-LEG-002 |
 | Title | Privacy Policy |
-| Version | 1.3 |
-| Status | Draft — Requires Legal Review; R6 AI wording added 18 December 2026 (not published; hosted CMS still serves v1.2) |
+| Version | 1.4 |
+| Status | Draft — Requires Legal Review; R6 AI wording added 18 December 2026; R7 Design Studio wording added 20 December 2026 (not published; hosted CMS still serves v1.2) |
 | Owner | Legal Reviewer |
 | Classification | Public |
-| Date | 18 December 2026 |
+| Date | 20 December 2026 |
 | Related | SN-LEG-001, SN-LEG-005, SN-SEC-001, SN-DBD-001 |
 
 > **Status note:** Operational privacy policy published to the hosted CMS on 17 December 2026. It is not legal
@@ -160,6 +160,9 @@ commitments consistent with NDPA requirements. A list of providers and processin
 | AI safety events (minimal fields) | 12 months |
 | AI feedback and reports | 24 months |
 | AI credit ledger and purchase records | 7 years (financial records) |
+| Design Studio projects, versions, briefs and instructions | While the account is active, until you delete the project, or 12 months after last activity |
+| Design Studio uploaded references, generated assets, masks and exports | While the project is active; after project deletion purged within 30 days; exports kept 90 days; signed links expire in 5 minutes |
+| Design Studio job records and worker temporary files | Job rows kept with the project; temporary files removed at job end or within 24 hours; worker logs hold job ids, timings and error codes only, with no image, OCR or brief content |
 
 Where a deletion request conflicts with a legal retention obligation, the obligation prevails for the affected
 records only.
@@ -257,6 +260,8 @@ confirmation remains open in SN-LEG-005:
 12. Confirm the AI provider data-processing addendum, processing location, no-training term and retention period, and update the provider list before AI is enabled.
 13. Confirm AI conversation, usage, safety and credit retention periods and data subject deletion handling.
 14. Confirm the age rule wording (13+, guardian consent under 18, under-18 AI limits) and child-safety review outcome before AI is enabled.
+15. Confirm Design Studio upload, reference-image and generated-design processing wording, including provider vision transfer and metadata stripping, and the rights attestation before upload.
+16. Confirm Design Studio retention (project content, assets, exports 90 days, purge 30 days, worker temporary files 24 hours) and the rule that under-18 accounts cannot use Design Studio.
 
 ---
 

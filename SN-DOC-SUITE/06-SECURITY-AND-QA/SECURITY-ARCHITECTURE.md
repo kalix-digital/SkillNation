@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-SEC-001 |
 | Title | Security Architecture |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 18 December 2026 |
+| Date | 20 December 2026 |
 | Related | SN-SRS-001, SN-SEC-002, SN-SEC-003, SN-RSK-REG-001, SN-LEG-002 |
 
 ---
@@ -285,7 +285,27 @@ AI threat detail is in SN-SEC-002 §9.2 (T-47…T-56).
 
 ---
 
-## 16. APPROVAL
+## 16. AI DESIGN STUDIO SECURITY CONTROLS (R7)
+
+| Control | Requirement |
+|---|---|
+| Feature and age gate | `feature_studio` off by default; every Studio API returns 404 while off; only active, email-verified accounts aged 18+ may use the Studio; under-18 accounts are refused server-side |
+| Design document integrity | The structured design document is validated against schema v1; no HTML, scripts, external URLs or CSS expressions; SVG paths limited to a safe subset; fixed renderer CSP |
+| Upload safety | PNG, JPEG and WebP only; magic-byte and decode checks; 20 MB and 6000 px limits; metadata stripped; private buckets; 5-minute signed URLs; no inline display of untrusted files |
+| Worker isolation | Separate stateless container with no database login, no provider key and no long-lived storage key; HMAC-signed dispatch and callback with a 5-minute window; replay protection by job id; idempotent callbacks |
+| Prompt-injection resistance | Text found in uploaded images (OCR) and references is untrusted data; it cannot alter system rules, protection classes or tool permissions; the AI cannot approve its own protected-region edits |
+| Protected regions | Server-enforced Editable/Protected/Optional classes; Protected wins on overlap; Optional needs explicit confirmation; before/after diff flags shown before acceptance; honest limit note for flattened images |
+| Ownership and staff access | Forced RLS by owner on `studio.*`; moderators only through a report; support reads audited; admin template, font, price, limit and flag changes audited |
+| Credit and cost control | Hold before billable Studio jobs; capture on success; full release on failure, refusal or cancellation; audited prices; Studio provider calls pass the R6 AI gates and daily spend cap; both flags stop new work on the next request |
+| Fonts and rights | Self-hosted fonts only with recorded OFL/Apache licence evidence; no user font upload in R7; rights attestation for references; private references |
+| Retention | Project content 12 months after inactivity or on deletion; deletion purge within 30 days; exports 90 days; worker temp files 24 hours; worker logs hold no image, OCR or brief content |
+| Monitoring | Alerts on Studio job failure rate, queue depth, stuck job or hold, diff-flag rate, render/OCR duration and cost per design |
+
+Studio threat detail is in SN-SEC-002 §9.3 (T-57…T-64) and the technical design in SN-DSS-001 §12.
+
+---
+
+## 17. APPROVAL
 
 | Name | Role | Signature | Date |
 |---|---|---|---|

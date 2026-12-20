@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-TC-001 |
 | Title | Test Case Catalogue |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | QA Lead |
 | Classification | Internal — Confidential |
-| Date | 18 December 2026 |
+| Date | 20 December 2026 |
 | Related | SN-TP-001, SN-SRS-001, SN-RTM-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001 |
 
 ---
@@ -304,7 +304,45 @@ implementation time.
 
 ---
 
-## 13. NON-FUNCTIONAL
+## 13. R7 AI DESIGN STUDIO (SN-MOD-025)
+
+### 13.1 Studio platform, modes and protection
+
+| ID | Title | Req | Expected | Level | Rel |
+|---|---|---|---|---|---|
+| SN-TEST-290 | Flag off and Studio public page | SN-FR-300 | `feature_studio` off: every `/api/v1/studio/*` route answers 404 and `/studio` returns 404; flag on: public description shows without project, upload or provider call | L4 | R7 |
+| SN-TEST-291 | Age and authentication gate | SN-FR-301 | Anonymous, suspended, unverified and under-18 accounts are refused on every Studio route and API; a verified 18+ account is admitted | L6 | R7 |
+| SN-TEST-292 | Structured design document validation | SN-FR-302 | Valid schema v1 document saves; unknown fields, HTML/scripts, remote image URLs, over-300 layers or over-2 MB are refused with 422 | L2 | R7 |
+| SN-TEST-293 | Versions and restore | SN-FR-303 | Each generation, edit, manual change and restore writes one immutable version with hash; restore writes a new version and old versions remain unchanged | L2 | R7 |
+| SN-TEST-294 | Real-text renderer | SN-FR-304 | Headline, body, shapes, images and layer order match the document at document size; text stays text in the document and PDF extraction matches it | L2 | R7 |
+| SN-TEST-295 | Arabic and right-to-left rendering | SN-FR-304 | Arabic headline and mixed English/Arabic line render shaped and right-to-left, stay editable and export intact in PNG and PDF; no mirrored or clipped glyphs | L2 | R7 |
+| SN-TEST-296 | Canvas editing operations | SN-FR-305 | Select, move, resize, reorder, group, lock, hide and delete change only the selected layer; locked and protected layers refuse edits | L2 | R7 |
+| SN-TEST-297 | Undo, redo, zoom and compare | SN-FR-305 | Undo returns the prior document state and redo reapplies it; zoom scales view only; compare shows two versions and protected diff results | L2 | R7 |
+| SN-TEST-298 | PNG, JPG and PDF export | SN-FR-306 | Export of a saved version at 1×, 2× and 3× produces correct pixels, embedded PDF fonts and page size; exceed max output size returns 422 | L2 | R7 |
+| SN-TEST-299 | Mode 1 text-only creation | SN-FR-307 | A flyer brief with no upload returns a saved editable version with real text layers, palette, image and layout | L5 | R7 |
+| SN-TEST-300 | Mode 1 clarifying questions | SN-FR-307 | A brief missing only business name/contact asks for those critical facts only; style, font, colour and decoration are decided without questions | L2 | R7 |
+| SN-TEST-301 | Quality check and AI-assisted label | SN-FR-307, SN-FR-324 | Quality report lists spelling, overflow, contrast, image quality and missing fields; unresolved warnings stay visible; every generated design carries the AI-assisted label | L2 | R7 |
+| SN-TEST-302 | Mode 2 analysis does not edit | SN-FR-308 | Uploaded flyer returns a structured report on composition, typography, colour, hierarchy and readability; the stored image and project version are unchanged | L2 | R7 |
+| SN-TEST-303 | Mode 3 authorised edit only | SN-FR-309 | "Change the venue only" changes the venue text region and no other element; Editable classification limits compositing to its mask | L2 | R7 |
+| SN-TEST-304 | Protected elements preserved | SN-FR-309, SN-FR-311 | Logo, organisation name and Arabic text marked Protected are unchanged in output; an edit instruction targeting a Protected element is refused or asks for explicit authorisation | L2 | R7 |
+| SN-TEST-305 | Optional needs confirmation | SN-FR-311 | An Optional decoration suggestion appears as a recommendation and is not applied until the user confirms | L2 | R7 |
+| SN-TEST-306 | Before/after diff flags | SN-FR-310 | Synthetic change outside the authorised mask produces a diff flag shown before acceptance; a clean edit produces none | L2 | R7 |
+| SN-TEST-307 | Flattened-image honest limit | SN-FR-310 | A flattened-image edit shows the limit note and presents flagged results for user acceptance; no screen claims pixel-perfect preservation | L4 | R7 |
+| SN-TEST-308 | Mode 4 role-tagged references | SN-FR-312 | Layout reference affects layout only, colour reference palette only, typography reference type only, photo reference photograph only; reference text/logo is not copied as content | L2 | R7 |
+| SN-TEST-309 | Mode 5 consultation no edit | SN-FR-313 | Consultation request returns explanations and recommendations; project version and image hash are unchanged and no edit job is created | L2 | R7 |
+| SN-TEST-310 | Upload validation and private storage | SN-FR-314 | PNG/JPEG/WebP within limits accepted with metadata stripped; SVG, HTML, PDF, archive, fake extension, over-20 MB and over-6000 px refused; buckets are private and only 5-minute signed URL works | L6 | R7 |
+| SN-TEST-311 | Rights attestation and isolation | SN-FR-315 | Upload without attestation refused; another account's signed URL, project, asset or export is refused; references are never public | L6 | R7 |
+| SN-TEST-312 | Font registry licence | SN-FR-316 | Only enabled fonts with recorded OFL/Apache licence appear; a font without licence evidence cannot be enabled; no user font upload route exists | L6 | R7 |
+| SN-TEST-313 | Credit hold, capture, release and price | SN-FR-317 | Hold placed before job; success captures published price; failure, refusal or cancel releases hold in full; client price/credit ignored; concurrent spend cannot overdraw | L2 | R7 |
+| SN-TEST-314 | AI gates, spend cap, cost records and kill switches | SN-FR-318, SN-FR-319, SN-FR-326 | Studio provider calls pass R6 safety, rate limit and spend cap and record model, tokens, cost, credits and margin; turning either flag off stops new work on next request with audit but owner keeps read access; no entitlement/refund/grade/certificate write path exists | L6 | R7 |
+| SN-TEST-315 | Studio rate, concurrency and size limits | SN-FR-320 | Over-limit reads, generate/edit jobs and exports return 429 with `Retry-After`; second heavy job beyond the limit is refused before work starts; over-size document/export returns 422 | L6 | R7 |
+| SN-TEST-316 | Owner RLS and staff audit | SN-FR-321, SN-FR-323 | Every `studio.*` table has forced RLS and closed direct writes; another account and anonymous reads fail; moderator/support/admin content views and template, font, price, limit and flag changes write audit rows | L6 | R7 |
+| SN-TEST-317 | Retention and purge | SN-FR-322 | Deleted project objects and exports purge within 30 days; exports expire after 90 days and signed link stops; worker temp files are removed at job end or within 24 hours; worker logs hold no image, OCR or brief text | L2 | R7 |
+| SN-TEST-318 | Studio accessibility and responsive | SN-FR-325 | Layer list, canvas actions, properties, dialogs, export and compare are keyboard operable with labels; error/status announced; no horizontal scroll from 320 px | L8 | R7 |
+
+---
+
+## 14. NON-FUNCTIONAL
 
 | ID | Title | Req | Expected | Level | Rel |
 |---|---|---|---|---|---|
@@ -318,7 +356,7 @@ implementation time.
 
 ---
 
-## 14. COVERAGE SUMMARY
+## 15. COVERAGE SUMMARY
 
 | Area | Cases | Primarily automated |
 |---|---|---|
@@ -334,10 +372,11 @@ implementation time.
 | Non-functional | 7 | Partial |
 | R5 productivity | 47 | Mostly |
 | R6 SkillNation AI | 30 | Mostly |
+| R7 AI Design Studio | 29 | Mostly |
 
 ---
 
-## 15. APPROVAL
+## 16. APPROVAL
 
 | Name | Role | Signature | Date |
 |---|---|---|---|

@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-LEG-001 |
 | Title | Terms of Service |
-| Version | 1.3 |
-| Status | Draft — Requires Legal Review; R6 AI and credit wording added 18 December 2026 (not published; hosted CMS still serves v1.2) |
+| Version | 1.4 |
+| Status | Draft — Requires Legal Review; R6 AI and credit wording added 18 December 2026; R7 Design Studio wording added 20 December 2026 (not published; hosted CMS still serves v1.2) |
 | Owner | Legal Reviewer |
 | Classification | Public |
-| Date | 18 December 2026 |
+| Date | 20 December 2026 |
 | Related | SN-LEG-002, SN-LEG-003, SN-LEG-004, SN-LEG-005 |
 
 > **Status note:** Operational terms published to the hosted CMS on 17 December 2026. This is **not legal advice**;
@@ -152,6 +152,39 @@ You may not:
    safety block may interrupt a response; a failed or refused run costs no credits. We may change models,
    presets, limits or free features with notice where required, and may disable AI Services to prevent harm or
    abuse.
+
+---
+
+## 5C. SKILLNATION AI DESIGN STUDIO
+
+1. **Service.** Design Studio is an AI-assisted graphics editor that creates and edits designs as layered documents with
+   real text. Generated designs are labelled AI-assisted and may contain mistakes or layout defects; you must check
+   text, spelling, dates, prices, contact details, logos and Arabic text before you use or print a design. Design
+   Studio does not decide grades, certificates, entitlements, refunds, account status or credit grants.
+2. **Age.** Design Studio is available only to signed-in accounts aged 18 or over. Accounts under 18 are refused
+   Design Studio, uploads and image generation, as stated in §5B.
+3. **Your uploads and rights.** You keep the rights you hold in images, logos, text and references you upload. By
+   uploading you confirm that you own the content or have permission to use it for the design. You grant SkillNation
+   and its AI providers a limited licence to process the upload only to provide the requested analysis, edit or
+   design. Uploads are private and are not shown to other learners. Do not upload another person's private data,
+   unlawful content, or material you do not have the right to use.
+4. **Generated output.** Designs and assets generated for you may be used in your own designs and exports. We do not
+   guarantee that AI-generated output is unique or free of third-party rights, and you are responsible for rights
+   in your logos, trademarks, supplied text and reference images. You must not use Design Studio to copy another
+   designer's work or to mislead, impersonate or infringe.
+5. **Precision editing and protection.** Protected elements are not changed by an authorised edit, and Optional
+   suggestions need your confirmation. On flattened images, perfect preservation cannot be guaranteed; the Studio
+   shows a limit note and flags unintended changes for your review before you accept a result. Review every flagged
+   design before you use it.
+6. **Credits and cost.** Design Studio uses the AI Credits in §5B. Billable operations reserve credits before work,
+   charge on success and release the hold in full on failure, refusal or cancellation. Prices are published in the
+   Studio pricing list and can change for future work only. No cash-out, transfer or resale of credits exists.
+7. **Retention and deletion.** Your projects, references, generated assets and exports are kept as described in the
+   Privacy Policy and the Studio retention rules: deleted projects and their files are purged within 30 days, exports
+   are kept 90 days, and worker temporary files are removed within 24 hours. Credit and purchase records are kept
+   for the financial retention period.
+8. **Acceptable use.** The acceptable-use rules in §5B apply to Design Studio. We may disable Design Studio, a
+   template or a job, or remove content, to prevent harm, infringement or abuse.
 
 ---
 
@@ -319,6 +352,11 @@ the hosted CMS as version 2. Formal legal review must still confirm:
     accounts, and no cash balance exists.
 12. Age wording (13+, guardian consent under 18, child-safety review) is enforceable and consistent with the
     Privacy Policy.
+13. Design Studio wording (§5C) on AI-assisted labels, 18+ access, upload rights and attestation, generated-output
+    rights, precision-editing limits, credits and retention is accurate and enforceable, and aligns with the Privacy
+    Policy and the Studio technical specification.
+14. Font licensing (self-hosted OFL/Apache fonts only) and the rules for uploaded references and user-supplied logos,
+    trademarks and text are confirmed by Legal before Design Studio is enabled.
 
 ---
 

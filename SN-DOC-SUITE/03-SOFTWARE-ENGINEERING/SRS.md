@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-SRS-001 |
 | Title | Software Requirements Specification |
-| Version | 1.4 |
+| Version | 1.5 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 18 December 2026 |
+| Date | 20 December 2026 |
 | Related | SN-PRD-001, SN-SAD-001, SN-DBD-001, SN-API-001, SN-RTM-001, SN-SIP-001, SN-FS-AI-001, SN-FS-AIC-001 |
 
 ---
@@ -312,6 +312,38 @@ the product-level statement and rationale.
 | SN-FR-293 | The system shall stop all AI provider calls on the next request when `feature_ai` or a model switch is turned off, with an audit entry | R6 | T |
 | SN-FR-294 | The system shall never let AI decide entitlement, refunds, grades, certificates, account status, credit grant or credit refund | R6 | I |
 | SN-FR-295 | The system shall reconcile recorded runs, provider charges, credit captures and package sales in the cost and acceptance evidence | R6 | T |
+
+### 3.14 R7 AI Design Studio (SN-MOD-025)
+
+| ID | Requirement | Release | Verify |
+|---|---|---|---|
+| SN-FR-300 | The system shall gate Design Studio with `feature_studio` (off by default) and return 404 on every Studio API while it is off | R7 | T |
+| SN-FR-301 | The system shall restrict Studio use to signed-in, active, email-verified accounts aged 18 or over and refuse under-18 and suspended accounts server-side | R7 | T |
+| SN-FR-302 | The system shall store each design as a versioned structured design document and validate it against schema version 1 on save, generation and export | R7 | T |
+| SN-FR-303 | The system shall keep an immutable version for every generation, edit, manual document change and restore, with hash and note | R7 | T |
+| SN-FR-304 | The system shall render real text with approved fonts, shapes, images and layers accurately, including Arabic and right-to-left text, without rasterising editable text | R7 | T |
+| SN-FR-305 | The system shall provide select, move, resize, reorder, group, lock, hide, delete, undo, redo, zoom and before/after compare on the canvas | R7 | T |
+| SN-FR-306 | The system shall export a saved version to PNG, JPG or PDF at 1×, 2× or 3× scale, embedding PDF fonts and keeping text as text where the font permits | R7 | T |
+| SN-FR-307 | The system shall run Mode 1 from a text brief: interpret, ask only critical missing facts, plan, generate or select assets, compose an editable document, quality-check and deliver | R7 | T |
+| SN-FR-308 | The system shall run Mode 2 and produce a design report without editing the image | R7 | T |
+| SN-FR-309 | The system shall run Mode 3 precision editing with Editable, Protected and Optional classifications and shall change only authorised regions | R7 | T |
+| SN-FR-310 | The system shall compare before and after edits, flag unintended changes outside authorised regions and show an honest limit note for flattened images | R7 | T |
+| SN-FR-311 | The system shall not change Protected elements without explicit authorisation and shall not apply Optional recommendations without confirmation | R7 | T |
+| SN-FR-312 | The system shall run Mode 4 with role-tagged references (layout, colour, typography, photo, decoration) and apply each role only to its purpose | R7 | T |
+| SN-FR-313 | The system shall run Mode 5 consultation without changing the image or project | R7 | T |
+| SN-FR-314 | The system shall accept only PNG, JPEG and WebP uploads within size and pixel limits, verify file signatures, strip metadata and store them privately | R7 | T |
+| SN-FR-315 | The system shall require a rights attestation for uploaded references and never expose one account's Studio files to another account or the public | R7 | T |
+| SN-FR-316 | The system shall offer only approved self-hosted fonts with recorded licence evidence and shall not accept user font uploads in R7 | R7 | T |
+| SN-FR-317 | The system shall hold credits before a billable Studio job, capture on success and release in full on failure, refusal or cancellation, using audited Studio prices | R7 | T |
+| SN-FR-318 | The system shall route Studio provider calls through the shared AI platform, safety checks, spend cap and rate limits, and record provider cost, credits and margin | R7 | T |
+| SN-FR-319 | The system shall stop new Studio work on the next request when `feature_studio` or `feature_ai` is turned off, with an audit entry, while owners keep read access to saved projects | R7 | T |
+| SN-FR-320 | The system shall enforce Studio rate, concurrency and size limits and return 429 with `Retry-After` | R7 | T |
+| SN-FR-321 | The system shall isolate Studio projects, versions, assets, exports and jobs by owner with forced RLS and audit staff access to content | R7 | T |
+| SN-FR-322 | The system shall purge deleted project assets and exports within 30 days, keep exports 90 days and remove worker temporary files within 24 hours | R7 | T |
+| SN-FR-323 | The system shall audit template, font, price, limit and flag changes and staff content views | R7 | T |
+| SN-FR-324 | The system shall label generated designs as AI-assisted and show a quality-check report with unresolved warnings | R7 | T |
+| SN-FR-325 | The system shall make Studio screens keyboard operable and labelled for assistive technology without horizontal scroll from 320 px | R7 | T |
+| SN-FR-326 | The system shall never let Studio write an entitlement, refund, grade, certificate, account status or credit grant outside the credit ledger | R7 | T |
 
 ---
 

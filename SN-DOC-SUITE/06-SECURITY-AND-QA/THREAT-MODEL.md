@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-SEC-002 |
 | Title | Threat Model |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 18 December 2026 |
+| Date | 20 December 2026 |
 | Related | SN-SEC-001, SN-SEC-003, SN-RSK-REG-001, SN-TP-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001 |
 
 ---
@@ -158,6 +158,19 @@ STRIDE: Spoofing, Tampering, Repudiation, Information disclosure, Denial of serv
 | T-55 | Staff prompt, model or credit adjustment made without trace or by a non-admin | Elevation / Repudiation | 2 | 4 | 8 | `ai.manage` Administrator only; Finance read-only; every change audited; prompt publish requires test record |
 | T-56 | AI output is treated as an authoritative decision on grades, refunds, entitlements or professional advice | Tampering / Repudiation | 2 | 4 | 8 | AI has no write path to grades, entitlements, refunds or certificates; labels and disclaimers; human staff own those decisions |
 
+### 9.3 R7 Design Studio threats (SN-MOD-025)
+
+| ID | Threat | STRIDE | L | I | Score | Controls |
+|---|---|---|---|---|---|---|
+| T-57 | Malicious upload: SVG/HTML script, polyglot image, archive or oversized/decompression-bomb file | Tampering / Elevation | 3 | 4 | 12 | Accept PNG/JPEG/WebP only; magic-byte and decode checks; size and pixel limits; metadata strip; private bucket; no inline rendering of uploads; reject SVG/HTML/archive |
+| T-58 | Stored XSS or external-URL fetch through design document text, shapes, images or CSS | Tampering | 2 | 5 | 10 | Strict schema validation; no HTML, scripts, external URLs or CSS expressions; sanitised SVG path subset; fixed CSP; images referenced only by asset id |
+| T-59 | Prompt injection hidden in an uploaded image (OCR text) or reference changes instructions or protection classes | Tampering / Elevation | 3 | 3 | 9 | OCR/reference text treated as untrusted data; AI cannot change protection classes or approve its own edit; server enforces Editable/Protected rules and diff flags |
+| T-60 | Worker secret, storage key or provider key leaks from the worker or public bundle | Info disclosure | 2 | 5 | 10 | Worker has no DB login or provider key; HMAC secret server-only; short-lived pre-signed URLs; bundle and secret scans; worker egress limited |
+| T-61 | Replay or forged worker callback marks a failed job done or charges credits | Tampering / Repudiation | 2 | 4 | 8 | HMAC signature and timestamp window; job-id replay protection; callback idempotency; server state machine; credit capture only on verified success |
+| T-62 | One account reads or edits another's project, asset, export or job | Info disclosure | 2 | 5 | 10 | Owner RLS with forced policies; ownership check in every function and signed URL; RLS tests; support/moderation access audited |
+| T-63 | Studio cost or queue abuse: scripted jobs, oversized canvas/export or stuck worker holds credits or budget | Denial of service / Financial | 3 | 4 | 12 | Hold before job; rate and concurrency limits; job timeouts and retries; worker queue alerts; cancel releases hold; daily spend cap and kill switches |
+| T-64 | Unlicensed font, reference image or generated asset used without rights; protected content altered on a flattened image | Legal / Repudiation | 2 | 4 | 8 | Font registry requires licence evidence; upload rights attestation; references private; Terms place supplied rights on user; Editable/Protected/Optional classes, diff flags and honest limit note; legal review before launch |
+
 ---
 
 ## 10. HIGHEST-PRIORITY THREATS AND REQUIRED PROOF
@@ -174,6 +187,10 @@ STRIDE: Spoofing, Tampering, Repudiation, Information disclosure, Denial of serv
 | T-49 / T-54 harmful output and minor misuse | Safety suite across all prohibited categories; under-18 gate tests; legal/child-safety sign-off before enable |
 | T-50 / T-51 cost abuse and credit integrity | Hold-before-call test, concurrent spend test, spend-cap and rate-limit tests, append-only ledger suite |
 | T-53 provider data handling | Signed DPA, no-training confirmation and retention setting recorded in SN-LEG-005 before enable |
+| T-57 / T-58 upload and design-document injection | Upload fuzz cases (SVG, fake extension, oversized, polyglot) refused; design schema rejects HTML, scripts and remote URLs; CSP test |
+| T-59 / T-64 hidden injection, rights and protected regions | OCR/reference injection fixtures do not change rules; protected-region diff corpus has zero unintended changes; font licence audit and upload attestation recorded |
+| T-60 / T-61 worker key isolation and forged callback | Bundle/secret scan; signed callback replay and bad-signature tests; worker has no provider or DB credential |
+| T-62 / T-63 Studio isolation and cost abuse | Owner RLS suite on every `studio.*` table; concurrent-job limit and hold/release tests; queue and stuck-job alerts |
 
 ---
 

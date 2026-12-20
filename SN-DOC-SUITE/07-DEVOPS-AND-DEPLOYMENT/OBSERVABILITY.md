@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-OBS-001 |
 | Title | Observability and Operations |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 18 December 2026 |
+| Date | 20 December 2026 |
 | Related | SN-SAD-001, SN-DRB-001, SN-SEC-001, SN-CI-CD-001 |
 
 ---
@@ -109,6 +109,20 @@ payload bodies of payment events.
 | Kill switch state | Any switch-off is logged and visible on the operations dashboard |
 | Logs | No prompt or response bodies; only run id, model role, preset, token counts, latency, cost and outcome |
 
+### 4.6 AI Design Studio (R7)
+
+| Metric | Target / alert |
+|---|---|
+| Studio job success rate | < 95% in 30 min → P2 alert |
+| Studio queue depth / oldest queued job | > 20 jobs or > 5 min → P3 alert |
+| Stuck job or credit hold | Any running > 10 min or hold older than job timeout → P2 technical alert |
+| Studio worker dispatch/callback failures | Any burst > 3 in 15 min → P2 alert |
+| Protected-region diff flags | Rate spike (> 3× 7-day baseline) → P3 design-quality review |
+| Render/OCR duration p95 | Generation/edit > 120 s or export > 45 s → P3 review |
+| Studio storage | Bucket growth or export purge lag > 1 day → P3 alert |
+| Studio cost per design | Margin below target for 7 days or provider spend spike → Finance review |
+| Logs | Job ids, kind, timings, error codes and diff counts only; no image bodies, OCR text, brief text or prompts |
+
 ---
 
 ## 5. ALERT ROUTING
@@ -135,6 +149,7 @@ Support staff must be able to answer, without developer help:
 | Did we send the email? | Email delivery record with status and attempts |
 | Why was this course rejected? | Moderation record with reason and reviewer |
 | Why did an AI run fail or charge credits? | Run record with status, tokens, cost, credit hold/capture/release and safety event; no message body by default |
+| Why did a Studio job fail, queue or charge credits? | Studio job record with kind, status, attempt count, error code, credit hold/capture/release and linked AI run; no image, OCR or brief content by default (R7) |
 | What is this learner's AI credit balance? | Credit lots, holds and append-only entries; support read audited |
 | Where is this payout? | Withdrawal record with state history |
 | What changed recently? | Audit log filtered by target |
