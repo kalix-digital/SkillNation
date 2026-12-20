@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.5 |
+| Version | 1.6 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 19 December 2026 |
+| Date | 20 December 2026 |
 | Related | SN-DDD-001, SN-SAD-001, SN-SEC-003, SN-SRS-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001 |
 
 ---
@@ -976,6 +976,15 @@ and reverses the platform commission; paid-out money is never created by credits
 Finance and Super Admin are `ai.staff_credit_accounts(limit)`, `ai.staff_credit_entries(limit)` and
 `ai.staff_usage_summary(limit)`; package sales aggregate `orders.orders` through `orders_staff_read`.
 No transfer, cash-out or credit-to-cash function or column exists.
+
+**P15-6 cost dashboard reads (migration `20261220100000_ai_cost_dashboard.sql`, local only).** Two guarded staff
+reads for Admin, Finance and Super Admin: `ai.staff_cost_daily(limit)` aggregates completed `ai.runs` by UTC
+day (runs, provider cost in USD micros and in naira kobo at each run's recorded `fx_ngn_per_usd`, credits
+charged, credit revenue at 100 kobo per credit, margin and the count of negative-margin runs);
+`ai.staff_negative_margin_runs(limit)` lists completed runs where
+`credit_charged * 1000000 < provider_cost_usd_micros * fx_ngn_per_usd` with run id, time, model, preset,
+credits, cost, FX and margin. Failed and refused runs are excluded; neither read returns message text, prompt
+text or account contact details; `anon` and an authenticated caller without a reader role are refused.
 
 ### 13.4 Conversation and feedback functions (P15-3)
 

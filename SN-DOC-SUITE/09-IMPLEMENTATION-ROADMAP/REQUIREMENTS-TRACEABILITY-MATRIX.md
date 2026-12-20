@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-RTM-001 |
 | Title | Requirements Traceability Matrix |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
-| Date | 18 December 2026 |
+| Date | 20 December 2026 |
 | Related | SN-SRS-001, SN-PRD-001, SN-BRD-001, SN-TC-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001 |
 
 ---
@@ -281,7 +281,7 @@ baseline requirements.
 | SN-FR-294 | BR-OBJ-05 | SN-MOD-023 | R6 | AI-ASSISTANT | SN-TEST-289 |
 | SN-FR-295 | BR-OBJ-05 | SN-MOD-024 | R6 | AI-CREDITS | SN-TEST-289 |
 
-**R6 status:** requirements SN-FR-260…295 are planned from P15-1; tests SN-TEST-260…289 are planned in SN-TC-001 §12 and not yet executed. P15-6 records the AI gate evidence.
+**R6 status:** SN-FR-260…295 are implemented across P15-2…P15-6 and mapped to SN-TEST-260…289 in SN-TC-001 §12. SN-ACC-004 v1.0 records the P15-6 evaluation corpus (70/70), the abuse suite, the cost dashboard and the acceptance assessment: 22 test cases PASS (automated, controlled sample or live flag-off check), 3 PARTIAL (262, 277, 289), 1 NOT IMPLEMENTED (279), 1 NOT PERFORMED (280); the AI gate is assessed in SN-QG-001 §3.11 and is not signed.
 
 ---
 

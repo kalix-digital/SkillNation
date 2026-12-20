@@ -174,6 +174,28 @@ export type AiUsageCostRow = {
   creditsCharged: number;
 };
 
+export type AiCostDay = {
+  day: string;
+  runs: number;
+  providerCostUsdMicros: number;
+  providerCostMinor: number;
+  creditsCharged: number;
+  creditRevenueMinor: number;
+  marginMinor: number;
+  negativeMarginRuns: number;
+};
+
+export type AiNegativeMarginRun = {
+  runId: string;
+  startedAt: string;
+  modelName: string;
+  presetKey: string;
+  creditsCharged: number;
+  providerCostUsdMicros: number;
+  fxNgnPerUsd: number;
+  marginMinor: number;
+};
+
 export type AiReport = {
   id: string;
   runId: string;

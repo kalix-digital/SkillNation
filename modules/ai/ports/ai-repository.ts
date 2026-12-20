@@ -1,3 +1,4 @@
+import type { AiCostDay, AiNegativeMarginRun } from '../domain/ai';
 import type {
   AiControls,
   AiConversationDetail,
@@ -127,6 +128,9 @@ export interface AiRepository {
   listCreditEntriesAdmin(actorId: string): Promise<AiCreditAdminEntry[]>;
   listCreditSales(actorId: string): Promise<AiCreditSale[]>;
   listUsageCost(actorId: string): Promise<AiUsageCostRow[]>;
+  /** P15-6 cost dashboard reads (SN-FS-AI-001 F19, SN-FS-AIC-001 §6.4). */
+  listCostDaily(actorId: string): Promise<AiCostDay[]>;
+  listNegativeMarginRuns(actorId: string): Promise<AiNegativeMarginRun[]>;
 
   beginRun(
     actorId: string,

@@ -6,9 +6,11 @@ import type { AiResult } from '@/modules/ai';
 import {
   adjustAiCredits,
   issueAiPromotionalCredits,
+  listAiCostDaily,
   listAiCreditAccounts,
   listAiCreditEntriesAdmin,
   listAiCreditSales,
+  listAiNegativeMarginRuns,
   listAiPackages,
   listAiRateCard,
   listAiUsageCost,
@@ -22,8 +24,9 @@ export const dynamic = 'force-dynamic';
 
 /**
  * GET/POST /api/v1/admin/ai/credits (SN-API-168, SN-FS-AIC-001 F11/F12).
- * GET: packages, rate card, all account balances, the credit ledger, package sales and provider
- * usage/cost rows (Administrator; Finance reads). POST: `action` is
+ * GET: packages, rate card, all account balances, the credit ledger, package sales, provider
+ * usage/cost rows and the daily cost, credit revenue and margin with negative-margin runs
+ * (Administrator; Finance reads). POST: `action` is
  * `savePackage` | `rateCard` | `fxRate` | `promotional` | `adjustment` (Administrator only).
  * There is no cash-out or transfer action.
  */
@@ -31,16 +34,19 @@ export async function GET(request: Request): Promise<Response> {
   try {
     const actor = await getActor(request);
     if (!canReadAiCredits(actor)) return fail(403, 'forbidden', 'Finance or Administrator access only.');
-    const [packages, rateCard, accounts, entries, sales, usage] = await Promise.all([
-      listAiPackages(actor.id),
-      listAiRateCard(actor.id),
-      listAiCreditAccounts(actor.id),
-      listAiCreditEntriesAdmin(actor.id),
-      listAiCreditSales(actor.id),
-      listAiUsageCost(actor.id),
-    ]);
+    const [packages, rateCard, accounts, entries, sales, usage, costDaily, negativeMarginRuns] =
+      await Promise.all([
+        listAiPackages(actor.id),
+        listAiRateCard(actor.id),
+        listAiCreditAccounts(actor.id),
+        listAiCreditEntriesAdmin(actor.id),
+        listAiCreditSales(actor.id),
+        listAiUsageCost(actor.id),
+        listAiCostDaily(actor.id),
+        listAiNegativeMarginRuns(actor.id),
+      ]);
     return ok(
-      { packages, rateCard, accounts, entries, sales, usage },
+      { packages, rateCard, accounts, entries, sales, usage, costDaily, negativeMarginRuns },
       { nextCursor: null, hasMore: false },
     );
   } catch {

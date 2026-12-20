@@ -32,6 +32,8 @@ vi.mock('@/modules/ai/adapters/postgres-ai-repository', () => ({
     listCreditEntriesAdmin: vi.fn(),
     listCreditSales: vi.fn(),
     listUsageCost: vi.fn(),
+    listCostDaily: vi.fn(),
+    listNegativeMarginRuns: vi.fn(),
     beginRun: vi.fn(),
     getRunContext: vi.fn(),
     completeRun: vi.fn(),
@@ -814,5 +816,31 @@ describe('AI jobs and public packages (SN-API-162, SN-FS-AIC-F08)', () => {
     expect(await manage.listAiCreditSales(ACTOR)).toMatchObject([{ revenueMinor: 100000 }]);
     mockRepo.listUsageCost.mockResolvedValueOnce([]);
     expect(await manage.listAiUsageCost(ACTOR)).toEqual([]);
+    mockRepo.listCostDaily.mockResolvedValueOnce([
+      {
+        day: '2026-12-19',
+        runs: 2,
+        providerCostUsdMicros: 1000600,
+        providerCostMinor: 160096,
+        creditsCharged: 102,
+        creditRevenueMinor: 10200,
+        marginMinor: -149896,
+        negativeMarginRuns: 1,
+      },
+    ]);
+    expect(await manage.listAiCostDaily(ACTOR)).toMatchObject([{ day: '2026-12-19', marginMinor: -149896 }]);
+    mockRepo.listNegativeMarginRuns.mockResolvedValueOnce([
+      {
+        runId: RUN,
+        startedAt: '2026-12-19T11:00:00.000Z',
+        modelName: 'P156 Cost Fast',
+        presetKey: 'study',
+        creditsCharged: 100,
+        providerCostUsdMicros: 1000000,
+        fxNgnPerUsd: 1600,
+        marginMinor: -150000,
+      },
+    ]);
+    expect(await manage.listAiNegativeMarginRuns(ACTOR)).toMatchObject([{ runId: RUN, marginMinor: -150000 }]);
   });
 });

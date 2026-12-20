@@ -117,6 +117,9 @@ files.append("supabase/tests/ai_presets.sql")
 # P15-5: credit package checkout, fulfilment, refund reversal and staff ledger view. Own accounts
 # 148–149; leaves feature_ai false and the three packages active.
 files.append("supabase/tests/ai_credit_checkout.sql")
+# P15-6: cost dashboard reads (daily cost, credit revenue and margin; negative-margin runs). Own
+# account 151; reuses Admin 134 and Finance 135 and leaves feature_ai false.
+files.append("supabase/tests/ai_cost_dashboard.sql")
 
 failures = []
 for rel in files:

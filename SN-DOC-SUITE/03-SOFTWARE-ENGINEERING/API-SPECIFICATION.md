@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.7 |
+| Version | 1.8 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 19 December 2026 |
+| Date | 20 December 2026 |
 | Related | SN-SRS-001, SN-SDD-001, SN-DBD-001, SN-SEC-003, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001 |
 
 ---
@@ -296,6 +296,16 @@ credit-to-cash endpoint exists. Migration `20261219100000_ai_credit_checkout.sql
 ledger (ledger 77, latest `20261219100000`; three active packages, credit order columns and
 constraints, and the seven functions verified); the site is not yet deployed with this change,
 and `feature_ai` remains false.
+
+**P15-6 status (20 December 2026).** `GET /api/v1/admin/ai/credits` adds two guarded staff reads for
+Administrator and Finance, `costDaily` and `negativeMarginRuns`, backed by `ai.staff_cost_daily(limit)` and
+`ai.staff_negative_margin_runs(limit)` (migration `20261220100000_ai_cost_dashboard.sql`, local only; hosted
+ledger stays 77). `costDaily` rows carry `day`, `runs`, `providerCostUsdMicros`, `providerCostMinor`,
+`creditsCharged`, `creditRevenueMinor`, `marginMinor` and `negativeMarginRuns`; `negativeMarginRuns` rows
+carry `runId`, `startedAt`, `modelName`, `presetKey`, `creditsCharged`, `providerCostUsdMicros`,
+`fxNgnPerUsd` and `marginMinor`. Provider cost in naira uses each run's recorded FX rate; credit revenue
+values captured credits at ₦1.00 each. No route or action is added, no message text or account contact
+detail is returned, and no cash-out or transfer action exists.
 
 ---
 

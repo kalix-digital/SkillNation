@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-DEC-REG-001 |
 | Title | Project Decision Register |
-| Version | 3.7 |
+| Version | 3.8 |
 | Status | Approved — 16 November 2026; scope expansion approved 18 December 2026 (SN-CR-011) |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
-| Date | 19 December 2026 |
+| Date | 20 December 2026 |
 | Approval | Project Sponsor (Kalix Digital Solutions) |
 | Related | SN-PDPR-001, SN-ADR-REG-001, SN-ASM-REG-001, SN-CR-REG-001 |
 
@@ -241,6 +241,7 @@ impact analysis are in [SN-SIP-001](../09-IMPLEMENTATION-ROADMAP/SN-SIP-001-STUD
 | SN-DEC-040 | AI age-gate data (date of birth, guardian consent timestamp) is held in `ai.account_age` and written only through the audited Administrator function `ai.record_age_details`; under-18 accounts are text-only with a lower daily credit ceiling; no behavioural profile is built for minors | Approved 18 Dec 2026 | Product Owner |
 | SN-DEC-041 | Design briefs are answered by routing to Design Studio with a plain explanation, no provider call, no credit charge and no editable-design imitation; until R7 `/studio` shows an honest wait page and the stream `done` event carries `route: { target: '/studio', label: 'Open Design Studio' }` | Recorded 19 Dec 2026 (P15-4) | Technical Lead |
 | SN-DEC-042 | AI credit orders reuse `orders.orders` with a nullable `course_id` and a credit package snapshot (`credit_package_id`, `credit_package_name`, `credit_credits`), exactly one product per order and zero commission; fulfilment credits the platform commission ledger for the paid amount so reconciliation balances; a refund reverses the remaining purchase lot as `refund_reversal` and reverses the commission, never converting credits to withdrawable cash | Recorded 19 Dec 2026 (P15-5) | Technical Lead |
+| SN-DEC-043 | The AI cost dashboard measures credit revenue as captured credits at ₦1.00 each (100 kobo) and provider cost at each run's recorded FX rate; a completed run is flagged negative-margin when `credit_charged * 1000000 < provider_cost_usd_micros * fx_ngn_per_usd`. Staff reads are `ai.staff_cost_daily` and `ai.staff_negative_margin_runs` behind the Admin/Finance reader guard, with no message text or contact details. The P15-6 evaluation corpus is stored at `tests/ai-evals/corpus.json`; the capped live sandbox smoke run and the 70%/90% spend alerts stay open AI gate items | Recorded 20 Dec 2026 (P15-6) | Technical Lead |
 
 ---
 

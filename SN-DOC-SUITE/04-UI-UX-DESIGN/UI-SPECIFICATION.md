@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-UIS-001 |
 | Title | UI Specification |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Design Lead / Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 19 December 2026 |
+| Date | 20 December 2026 |
 | Related | SN-UXDD-001, SN-DS-001, SN-WF-001, SN-SRS-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001 |
 
 ---
@@ -260,7 +260,7 @@ no outcomes). Every blocked item links directly to the field.
 | `/admin/library` | Knowledge Library (R5) | Resource list with status, category, type, rights state and download count; create/edit draft, upload file or link, publish, archive, restore, take down with reason; manage categories and tags |
 | `/admin/content/blog` | Blog content (R5) | Post list with status, category, author, dates; create/edit with preview, save draft, schedule, publish, unpublish, archive, version history and rollback |
 | `/admin/ai` | AI platform (R6) | Model roles with enable switch and prices; presets with limits and enable switch; prompt version editor with test record, publish and rollback; rate limits, spend cap, under-18 ceiling and kill switches; usage and cost report by day, model and preset |
-| `/admin/ai/credits` | AI credits (R6) | Packages with price and credits; rate card and FX; promotional credit and adjustment form with required reason; all account ledgers; package sales, provider cost and margin report; Finance read-only for settings, full read of ledgers and reports |
+| `/admin/ai/credits` | AI credits (R6) | Packages with price and credits; rate card and FX; promotional credit and adjustment form with required reason; all account ledgers; package sales, provider cost and margin report; daily cost, credit revenue and margin table with negative-margin runs flagged; Finance read-only for settings, full read of ledgers and reports |
 | `/admin/ai/reports` | AI safety reports (R6) | Queue of reported responses with run id, category and note; review, action or dismiss with a note; opening conversation content is audited |
 | `/admin/orders` | Orders and payments | Search by reference/email, status, refund action, provider event timeline |
 | `/admin/withdrawals` | Payouts | Queue with bank verification state, approve/reject, payout reference entry |

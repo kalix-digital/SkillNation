@@ -462,6 +462,9 @@ export const listAiCreditAccounts = (actorId: string) => postgresAiRepository.li
 export const listAiCreditEntriesAdmin = (actorId: string) => postgresAiRepository.listCreditEntriesAdmin(actorId);
 export const listAiCreditSales = (actorId: string) => postgresAiRepository.listCreditSales(actorId);
 export const listAiUsageCost = (actorId: string) => postgresAiRepository.listUsageCost(actorId);
+export const listAiCostDaily = (actorId: string) => postgresAiRepository.listCostDaily(actorId);
+export const listAiNegativeMarginRuns = (actorId: string) =>
+  postgresAiRepository.listNegativeMarginRuns(actorId);
 
 function creditAward(body: unknown): { ok: true; value: { accountId: string; credits: number; reason: string; idempotencyKey: string } } | { ok: false; code: string; message: string } {
   const input = asRecord(body);

@@ -8,10 +8,12 @@ export {
   getMyAiUsage,
   listActiveAiPackages,
   issueAiPromotionalCredits,
+  listAiCostDaily,
   listAiCreditAccounts,
   listAiCreditEntriesAdmin,
   listAiCreditSales,
   listAiModels,
+  listAiNegativeMarginRuns,
   listAiPackages,
   listAiPresets,
   listAiPrompts,
@@ -81,6 +83,7 @@ export type { AiProvider, AiProviderOutcome, AiProviderRequest, AiProviderUsage 
 export type { AiRepository } from './ports/ai-repository';
 export type {
   AiControls,
+  AiCostDay,
   AiConversationDetail,
   AiCreditAccountRow,
   AiCreditAdminEntry,
@@ -94,6 +97,7 @@ export type {
   AiCreditSummary,
   AiModel,
   AiModelRole,
+  AiNegativeMarginRun,
   AiPreset,
   AiPrompt,
   AiPromptVersion,

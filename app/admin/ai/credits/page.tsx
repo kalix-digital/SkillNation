@@ -4,9 +4,11 @@ import { canManageAi, canReadAiCredits } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { formatMoney } from '@/lib/money';
 import {
+  listAiCostDaily,
   listAiCreditAccounts,
   listAiCreditEntriesAdmin,
   listAiCreditSales,
+  listAiNegativeMarginRuns,
   listAiPackages,
   listAiUsageCost,
 } from '@/modules/ai';
@@ -41,6 +43,12 @@ function credits(value: number): string {
   return new Intl.NumberFormat('en-NG').format(value);
 }
 
+/** Signed naira amount in kobo for a margin figure. */
+function signedMoney(minor: number): string {
+  const sign = minor < 0 ? '−' : '';
+  return `${sign}${formatMoney({ amount: Math.abs(minor), currency: 'NGN' })}`;
+}
+
 function accountLabel(name: string | null, email: string | null): string {
   if (name && email) return `${name} (${email})`;
   return name ?? email ?? 'Account';
@@ -52,13 +60,16 @@ export default async function AdminAiCreditsPage() {
   if (!canReadAiCredits(actor)) redirect('/admin?error=forbidden');
   const manage = canManageAi(actor);
 
-  const [packages, accounts, entries, sales, usage] = await Promise.all([
-    listAiPackages(actor.id),
-    listAiCreditAccounts(actor.id),
-    listAiCreditEntriesAdmin(actor.id),
-    listAiCreditSales(actor.id),
-    listAiUsageCost(actor.id),
-  ]);
+  const [packages, accounts, entries, sales, usage, costDaily, negativeMarginRuns] =
+    await Promise.all([
+      listAiPackages(actor.id),
+      listAiCreditAccounts(actor.id),
+      listAiCreditEntriesAdmin(actor.id),
+      listAiCreditSales(actor.id),
+      listAiUsageCost(actor.id),
+      listAiCostDaily(actor.id),
+      listAiNegativeMarginRuns(actor.id),
+    ]);
 
   return (
     <div className="space-y-8">
@@ -260,6 +271,102 @@ export default async function AdminAiCreditsPage() {
                 <tr>
                   <td colSpan={7} className="px-3 py-4 text-center text-ink-secondary">
                     No AI usage has been recorded yet.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold">Daily cost, credit revenue and margin</h2>
+        <p className="mt-1 text-xs text-ink-muted">
+          Completed runs grouped by UTC day. Provider cost is converted at each run&apos;s recorded FX
+          rate; credit revenue values captured credits at ₦1.00 each (1 credit = ₦1.00 usage value).
+          Margin is credit revenue minus provider cost. Days with negative-margin runs are listed
+          below.
+        </p>
+        <div className="mt-3 overflow-x-auto rounded-card border border-surface-line">
+          <table className="w-full text-sm">
+            <caption className="sr-only">Daily AI provider cost, credit revenue and margin</caption>
+            <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+              <tr>
+                <th scope="col" className={TH}>Day</th>
+                <th scope="col" className={TH}>Runs</th>
+                <th scope="col" className={TH}>Provider cost</th>
+                <th scope="col" className={TH}>Credits charged</th>
+                <th scope="col" className={TH}>Credit revenue</th>
+                <th scope="col" className={TH}>Margin</th>
+                <th scope="col" className={TH}>Negative-margin runs</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-surface-line">
+              {costDaily.map((row) => (
+                <tr key={row.day}>
+                  <td className={TD}>{row.day}</td>
+                  <td className={TD}>{credits(row.runs)}</td>
+                  <td className={TD}>{signedMoney(row.providerCostMinor)}</td>
+                  <td className={TD}>{credits(row.creditsCharged)}</td>
+                  <td className={TD}>{signedMoney(row.creditRevenueMinor)}</td>
+                  <td className={TD}>{signedMoney(row.marginMinor)}</td>
+                  <td className={TD}>{row.negativeMarginRuns}</td>
+                </tr>
+              ))}
+              {costDaily.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="px-3 py-4 text-center text-ink-secondary">
+                    No completed AI runs have been recorded yet.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold">Negative-margin runs</h2>
+        <p className="mt-1 text-xs text-ink-muted">
+          Completed runs whose credit charge is below their provider cost in naira. Flagged for
+          review; no message text or account contact details are shown.
+        </p>
+        <div className="mt-3 overflow-x-auto rounded-card border border-surface-line">
+          <table className="w-full text-sm">
+            <caption className="sr-only">Completed AI runs with negative margin</caption>
+            <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+              <tr>
+                <th scope="col" className={TH}>When</th>
+                <th scope="col" className={TH}>Run</th>
+                <th scope="col" className={TH}>Model</th>
+                <th scope="col" className={TH}>Preset</th>
+                <th scope="col" className={TH}>Credits charged</th>
+                <th scope="col" className={TH}>Provider cost</th>
+                <th scope="col" className={TH}>FX (₦/$)</th>
+                <th scope="col" className={TH}>Margin</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-surface-line">
+              {negativeMarginRuns.map((run) => (
+                <tr key={run.runId}>
+                  <td className={`${TD} whitespace-nowrap text-xs text-ink-muted`}>
+                    {dateTime(run.startedAt)}
+                  </td>
+                  <td className={`${TD} font-mono text-xs`}>{run.runId.slice(0, 8)}</td>
+                  <td className={TD}>{run.modelName}</td>
+                  <td className={TD}>{run.presetKey}</td>
+                  <td className={TD}>{credits(run.creditsCharged)}</td>
+                  <td className={TD}>
+                    ${(run.providerCostUsdMicros / 1_000_000).toFixed(4)}
+                  </td>
+                  <td className={TD}>{run.fxNgnPerUsd}</td>
+                  <td className={TD}>{signedMoney(run.marginMinor)}</td>
+                </tr>
+              ))}
+              {negativeMarginRuns.length === 0 && (
+                <tr>
+                  <td colSpan={8} className="px-3 py-4 text-center text-ink-secondary">
+                    No negative-margin runs recorded.
                   </td>
                 </tr>
               )}

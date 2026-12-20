@@ -1,6 +1,7 @@
 import { getPool, readAs } from '@/lib/db';
 import type {
   AiControls,
+  AiCostDay,
   AiConversationDetail,
   AiCreditAccountRow,
   AiCreditAdminEntry,
@@ -12,6 +13,7 @@ import type {
   AiCreditPackage,
   AiCreditSummary,
   AiModel,
+  AiNegativeMarginRun,
   AiPreset,
   AiPrompt,
   AiPromptVersion,
@@ -890,6 +892,52 @@ export const postgresAiRepository: AiRepository = {
             providerCostUsdMicros: int(record.provider_cost_usd_micros),
             creditsCharged: int(record.credits_charged),
           } satisfies AiUsageCostRow;
+        });
+      },
+      actorId,
+    );
+  },
+
+  async listCostDaily(actorId) {
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const result = await client.query('select * from ai.staff_cost_daily(366)');
+        return result.rows.map((row) => {
+          const record = row as Row;
+          return {
+            day: text(record.day),
+            runs: int(record.runs),
+            providerCostUsdMicros: int(record.provider_cost_usd_micros),
+            providerCostMinor: int(record.provider_cost_minor),
+            creditsCharged: int(record.credits_charged),
+            creditRevenueMinor: int(record.credit_revenue_minor),
+            marginMinor: int(record.margin_minor),
+            negativeMarginRuns: int(record.negative_margin_runs),
+          } satisfies AiCostDay;
+        });
+      },
+      actorId,
+    );
+  },
+
+  async listNegativeMarginRuns(actorId) {
+    return readAs(
+      'authenticated',
+      async (client) => {
+        const result = await client.query('select * from ai.staff_negative_margin_runs(50)');
+        return result.rows.map((row) => {
+          const record = row as Row;
+          return {
+            runId: text(record.run_id),
+            startedAt: iso(record.started_at) ?? new Date(0).toISOString(),
+            modelName: text(record.model_name),
+            presetKey: text(record.preset_key),
+            creditsCharged: int(record.credits_charged),
+            providerCostUsdMicros: int(record.provider_cost_usd_micros),
+            fxNgnPerUsd: Number(record.fx_ngn_per_usd ?? 0),
+            marginMinor: int(record.margin_minor),
+          } satisfies AiNegativeMarginRun;
         });
       },
       actorId,
