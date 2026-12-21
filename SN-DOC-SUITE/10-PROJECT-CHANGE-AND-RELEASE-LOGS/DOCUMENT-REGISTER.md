@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.7 |
+| Version | 2.8 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -182,6 +182,12 @@ implementation roadmap group.
 **Revision 2.6 — 20 December 2026:** P16-1 added SN-FS-STU-001 and SN-DSS-001, recorded SN-ADR-030…033 as Proposed
 and updated the SRS, SAD, API, DBD, UI, security, test, DevOps, legal, risk, glossary and roadmap documents for
 Release 7. No code, migration or hosted change was made.
+
+**Revision 2.8 — 21 December 2026:** P16-3 recorded the renderer, editable canvas, font registry seed and browser
+exports: SN-DSS-001 v1.0 implementation notes, DBD v1.11 (`studio.fonts` seeded with six OFL fonts by
+`20261221090000_studio_fonts.sql`), API v1.13 (SN-API-173 `?versionId=` compare read and locked-layer save guard;
+SN-API-181/182 still planned) and SN-DEC-047. The font migration is local only; nothing was applied to the hosted
+database or deployed.
 
 **Revision 2.7 — 20 December 2026:** P16-2 recorded the approval of SN-FS-STU-001 and SN-DSS-001 and the acceptance
 of SN-ADR-030…033, DBD v1.10 (`studio` schema built), API v1.12 (SN-API-171…174 implemented) and SN-DEC-046. The

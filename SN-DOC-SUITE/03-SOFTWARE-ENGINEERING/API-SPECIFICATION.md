@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.12 |
+| Version | 1.13 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 20 December 2026 |
+| Date | 21 December 2026 |
 | Related | SN-SRS-001, SN-SDD-001, SN-DBD-001, SN-SEC-003, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001, SN-FS-STU-001, SN-DSS-001 |
 
 ---
@@ -320,7 +320,7 @@ and recent run status, hides conversation content by default and writes `ai.supp
 read and `ai.support_content_viewed` when content is requested. No write route or action is added. The commits
 are pushed to `main`; no deployment was verified and `feature_ai` remains false.
 
-### 3.12 AI Design Studio (SN-MOD-025) — R7, P16-2 shell implemented
+### 3.12 AI Design Studio (SN-MOD-025) — R7, P16-2 shell and P16-3 editor implemented
 
 **Authority:** SN-FS-STU-001 and SN-DSS-001 (both approved 20 December 2026). Every `/api/v1/studio/*` route
 answers `404` while `feature_studio` is off; Studio use needs a signed-in, active, email-verified account aged 18+.
@@ -328,8 +328,13 @@ Request bodies never carry a price, credit amount, provider key or client-suppli
 P16-2:** SN-API-171, SN-API-172, SN-API-173, SN-API-174 (upload plus `GET` asset list) with rate limits (reads
 60/min, writes 30/min, uploads 30/hour per account). `POST /api/v1/studio/projects` also accepts `duplicateOf` to
 copy an owned project's current version; `POST /api/v1/studio/projects/{id}/versions` saves a manual document
-version (`{ document, note? }`) or restores one as a new version (`{ versionId, note? }`). SN-API-175…185 remain
-**planned** for P16-3…P16-8.
+version (`{ document, note? }`) or restores one as a new version (`{ versionId, note? }`). **Implemented in P16-3:**
+`GET /api/v1/studio/projects/{id}/versions?versionId=...` returns one owned version with its document for the
+before/after compare view (otherwise the list is unchanged); `POST .../versions` refuses changes to a locked layer
+from the previous version (unlocking it alone is allowed). The editor renders the canonical renderer markup with
+layers, drag/resize, properties, undo/redo, zoom, compare, autosave and browser PNG/JPG/PDF export; there is no
+server-side export route yet. SN-API-175…185 remain **planned** for P16-4…P16-8 (server-side worker exports
+SN-API-181/182 included).
 
 | ID | Method | Path | Caller | Purpose |
 |---|---|---|---|---|

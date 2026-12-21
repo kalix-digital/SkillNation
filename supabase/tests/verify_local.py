@@ -126,6 +126,9 @@ files.append("supabase/tests/ai_spend_alerts_support.sql")
 # P16-2: Studio core (schema, projects, versions, assets, jobs and credit metering). Own accounts
 # 161–166; leaves feature_studio false.
 files.append("supabase/tests/studio_core.sql")
+# P16-3: Studio font registry seed (six approved OFL-1.1 fonts, RLS read-only). Own account 167;
+# leaves feature_studio false.
+files.append("supabase/tests/studio_fonts.sql")
 
 failures = []
 for rel in files:

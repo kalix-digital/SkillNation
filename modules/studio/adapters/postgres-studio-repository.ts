@@ -2,6 +2,7 @@ import { readAs } from '@/lib/db';
 import type {
   StudioAsset,
   StudioDesignDocument,
+  StudioFont,
   StudioProject,
   StudioProjectSummary,
   StudioResult,
@@ -120,6 +121,20 @@ function toAsset(row: Row): StudioAsset {
   };
 }
 
+function toFont(row: Row): StudioFont {
+  return {
+    id: text(row.id),
+    family: text(row.family),
+    weight: num(row.weight),
+    style: text(row.style) === 'italic' ? 'italic' : 'normal',
+    scripts: Array.isArray(row.scripts) ? row.scripts.map((item) => String(item)) : [],
+    filePath: text(row.filePath ?? row.file_path),
+    licence: text(row.licence) === 'Apache-2.0' ? 'Apache-2.0' : 'OFL-1.1',
+    licenceSourceUrl: text(row.licenceSourceUrl ?? row.licence_source_url),
+    version: text(row.version),
+  };
+}
+
 function toTemplate(row: Row): StudioTemplate {
   return {
     id: text(row.id),
@@ -134,7 +149,7 @@ function toTemplate(row: Row): StudioTemplate {
 export function studioError(error: unknown): StudioResult<never> {
   const code = (error as ErrorWithCode | null)?.code;
   const message = error instanceof Error ? error.message : ((error as ErrorWithCode | null)?.message ?? '');
-  if (code === 'P0002') return { ok: false, code: 'not_found', message: 'That Studio item does not exist.' };
+  if (code === 'P0002' || code === 'P0003') return { ok: false, code: 'not_found', message: 'That Studio item does not exist.' };
   if (code === '42501') {
     if (message.startsWith('unauthenticated')) {
       return { ok: false, code: 'unauthenticated', message: 'Sign in to continue.' };
@@ -307,6 +322,40 @@ export const postgresStudioRepository: StudioRepository = {
       );
     } catch (error) {
       return studioError(error);
+    }
+  },
+
+  async getVersion(actorId, projectId, versionId) {
+    try {
+      return await readAs<StudioResult<StudioVersion>>(
+        'authenticated',
+        async (client) => {
+          const result = await client.query<{ value: unknown }>(
+            'select studio.get_version($1, $2) as value',
+            [projectId, versionId],
+          );
+          const row = asObject(result.rows[0]?.value);
+          if (!row.id) return { ok: false, code: 'not_found', message: 'That Studio item does not exist.' };
+          return { ok: true, value: toVersion(row) };
+        },
+        actorId,
+      );
+    } catch (error) {
+      return studioError(error);
+    }
+  },
+
+  async listFonts() {
+    try {
+      return await readAs<StudioFont[]>('authenticated', async (client) => {
+        const result = await client.query<Row>(
+          `select id, family, weight, style, scripts, file_path, licence, licence_source_url, version
+           from studio.fonts where is_enabled order by family, weight`,
+        );
+        return result.rows.map(toFont);
+      });
+    } catch {
+      return [];
     }
   },
 

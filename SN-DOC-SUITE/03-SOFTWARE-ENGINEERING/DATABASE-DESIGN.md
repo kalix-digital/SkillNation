@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.10 |
+| Version | 1.11 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 20 December 2026 |
+| Date | 21 December 2026 |
 | Related | SN-DDD-001, SN-SAD-001, SN-SEC-003, SN-SRS-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001 |
 
 ---
@@ -1079,6 +1079,9 @@ position int not null default 0; created_by / updated_by uuid null; created_at /
 `studio.fonts`: id text PK; family text not null; weight int not null; style text not null; scripts text[] not null;
 file_path text not null; licence text not null check in (`OFL-1.1`, `Apache-2.0`); licence_source_url text not null;
 version text not null; is_enabled boolean not null default false; created_at / updated_at timestamptz not null.
+P16-3 migration `20261221090000_studio_fonts.sql` seeds six enabled OFL-1.1 font rows
+(`inter-400`, `inter-600`, `inter-700`, `noto-sans-arabic-400`, `noto-sans-arabic-700`, `noto-naskh-arabic-700`),
+all with licence source URLs and repository paths under `/fonts/studio/`; clients read enabled rows only.
 
 `studio.pricing`: operation text PK check in (`create`, `analyse`, `edit`, `reference`, `consult`, `export`);
 credit_cost int not null check >= 0; is_active boolean not null default true; updated_by uuid null; updated_at

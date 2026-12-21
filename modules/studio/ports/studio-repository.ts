@@ -1,6 +1,7 @@
 import type {
   StudioAsset,
   StudioDesignDocument,
+  StudioFont,
   StudioMode,
   StudioProject,
   StudioProjectSummary,
@@ -54,7 +55,9 @@ export interface StudioRepository {
     versionId: string,
     note: string | null,
   ): Promise<StudioResult<StudioVersionMeta & { restoredFrom?: number }>>;
+  getVersion(actorId: string, projectId: string, versionId: string): Promise<StudioResult<StudioVersion>>;
   listAssets(actorId: string, projectId: string): Promise<StudioResult<StudioAsset[]>>;
+  listFonts(): Promise<StudioFont[]>;
   createAsset(actorId: string, input: CreateStudioAssetInput): Promise<StudioResult<StudioAsset>>;
   listPublishedTemplates(): Promise<StudioTemplate[]>;
 }

@@ -1,12 +1,13 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { isStudioUuid, postgresStudioRepository } from '../adapters/postgres-studio-repository';
 import { supabaseStudioStorage } from '../adapters/supabase-studio-storage';
-import { STUDIO_MODES, type StudioAsset, type StudioMode, type StudioResult } from '../domain/studio';
+import { STUDIO_MODES, type StudioAsset, type StudioFont, type StudioMode, type StudioResult, type StudioVersion } from '../domain/studio';
 import type { StudioProjectCursor } from '../ports/studio-repository';
 import type { StudioRepository } from '../ports/studio-repository';
 import type { StudioStorage } from '../ports/studio-storage';
 import { validateAssetUpload } from './assets';
 import { validateDesignDocument } from './document';
+import { lockedLayerChanges } from './editing';
 
 /**
  * Studio project, version and asset use cases (SN-API-171…174, SN-FS-STU-001 F02–F04, F15–F16,
@@ -179,6 +180,17 @@ export async function saveStudioVersion(
   }
   const document = validateDesignDocument(input.document);
   if (!document.ok) return document;
+  // Locked layers in the previous version cannot change; unlocking alone is allowed (SN-DSS-001 §4).
+  const current = await repository.getProject(actorId, projectId);
+  if (!current.ok) return current;
+  const locked = lockedLayerChanges(current.value.currentVersion?.document ?? null, document.value);
+  if (locked) {
+    return {
+      ok: false,
+      code: 'validation_failed',
+      message: 'A locked layer cannot be changed. Unlock it first, then edit.',
+    };
+  }
   return repository.saveVersion(actorId, projectId, document.value, note || null);
 }
 
@@ -202,6 +214,44 @@ export async function restoreStudioVersion(
     return { ok: false, code: 'validation_failed', message: 'Version note may be at most 500 characters.' };
   }
   return repository.restoreVersion(actorId, projectId, versionId, note || null);
+}
+
+export async function getStudioVersion(
+  actorId: string,
+  projectId: string,
+  versionId: string,
+  deps: { repository?: StudioRepository } = {},
+): Promise<StudioResult<StudioVersion>> {
+  const repository = deps.repository ?? postgresStudioRepository;
+  if (!isStudioUuid(projectId) || !isStudioUuid(versionId)) {
+    return { ok: false, code: 'not_found', message: 'That Studio item does not exist.' };
+  }
+  return repository.getVersion(actorId, projectId, versionId);
+}
+
+export async function listStudioFonts(
+  deps: { repository?: StudioRepository } = {},
+): Promise<StudioFont[]> {
+  return (deps.repository ?? postgresStudioRepository).listFonts();
+}
+
+/** Signed 5-minute URLs for a project's assets, keyed by asset id (SN-DSS-001 §8). */
+export async function signedStudioAssetUrls(
+  actorId: string,
+  projectId: string,
+  deps: { repository?: StudioRepository; storage?: StudioStorage } = {},
+): Promise<Record<string, string>> {
+  const repository = deps.repository ?? postgresStudioRepository;
+  const storage = deps.storage ?? supabaseStudioStorage;
+  const assets = await listStudioAssets(actorId, projectId, { repository });
+  if (!assets.ok) return {};
+  const entries = await Promise.all(
+    assets.value.map(async (asset) => {
+      const signed = await storage.signedUrl(asset.storagePath, SIGNED_URL_TTL_SECONDS);
+      return signed ? ([asset.id, signed.url] as const) : null;
+    }),
+  );
+  return Object.fromEntries(entries.filter((entry): entry is readonly [string, string] => entry !== null));
 }
 
 export async function listStudioAssets(

@@ -4,7 +4,10 @@ export {
   deleteStudioProject,
   encodeStudioCursor,
   getStudioProject,
+  getStudioVersion,
   listStudioAssets,
+  listStudioFonts,
+  signedStudioAssetUrls,
   listStudioProjects,
   listStudioTemplates,
   listStudioVersions,
@@ -27,9 +30,33 @@ export {
   validateAssetUpload,
 } from './application/assets';
 export type { ValidatedUpload } from './application/assets';
+export {
+  DocumentHistory,
+  addImageLayer,
+  addShapeLayer,
+  addTextLayer,
+  createStarterDocument,
+  deleteLayer,
+  duplicateLayer,
+  getCanvas,
+  getLayers,
+  isLayerEditable,
+  layerBounds,
+  lockedLayerChanges,
+  moveLayer,
+  normaliseLayerOrder,
+  reorderLayer,
+  resizeLayer,
+  updateLayer,
+  withLayers,
+} from './application/editing';
+export type { ReorderDirection, StudioCanvas, StudioLayer } from './application/editing';
+export { STUDIO_RENDER_CSP, renderDocument, renderDocumentPage, safeColour } from './render/render-document';
+export type { RenderOptions, RenderResult } from './render/render-document';
 export type {
   StudioAsset,
   StudioDesignDocument,
+  StudioFont,
   StudioMode,
   StudioPricingRow,
   StudioProject,

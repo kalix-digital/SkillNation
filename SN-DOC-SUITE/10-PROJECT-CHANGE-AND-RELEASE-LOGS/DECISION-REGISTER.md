@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-DEC-REG-001 |
 | Title | Project Decision Register |
-| Version | 3.11 |
+| Version | 3.12 |
 | Status | Approved — 16 November 2026; scope expansion approved 18 December 2026 (SN-CR-011) |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
-| Date | 20 December 2026 |
+| Date | 21 December 2026 |
 | Approval | Project Sponsor (Kalix Digital Solutions) |
 | Related | SN-PDPR-001, SN-ADR-REG-001, SN-ASM-REG-001, SN-CR-REG-001 |
 
@@ -244,6 +244,7 @@ impact analysis are in [SN-SIP-001](../09-IMPLEMENTATION-ROADMAP/SN-SIP-001-STUD
 | SN-DEC-043 | The AI cost dashboard measures credit revenue as captured credits at ₦1.00 each (100 kobo) and provider cost at each run's recorded FX rate; a completed run is flagged negative-margin when `credit_charged * 1000000 < provider_cost_usd_micros * fx_ngn_per_usd`. Staff reads are `ai.staff_cost_daily` and `ai.staff_negative_margin_runs` behind the Admin/Finance reader guard, with no message text or contact details. The P15-6 evaluation corpus is stored at `tests/ai-evals/corpus.json`; the capped live sandbox smoke run and the 70%/90% spend alerts stay open AI gate items | Recorded 20 Dec 2026 (P15-6) | Technical Lead |
 | SN-DEC-044 | The AI daily spend alert path evaluates completed provider spend when a run records completed cost and, at 70% and 90% of `ai.daily_spend_cap_usd`, writes one `admin.audit_log` row (`ai.spend_alert`), one in-app notice and one queued `ai_spend_alert@1` email to active Admin, Finance and Super Admin accounts, once per UTC day per threshold; the cap refusal is unchanged. Support diagnostics is the read-only `ai.support_diagnostics(account, ticket, include_content)` function and `GET /api/v1/admin/ai/support` behind `support_agent`, Admin and Super Admin; conversation content is hidden by default, and every read and content view writes audit | Recorded 20 Dec 2026 (P15-6 follow-up) | Technical Lead |
 | SN-DEC-045 | P16-1 Design Studio technical decisions are recorded as Draft specs and Proposed ADRs for approval: SN-FS-STU-001 and SN-DSS-001 define the structured design document and shared real-text renderer (SN-ADR-030), a stateless Python image/render worker behind signed dispatch with no database login or provider key (SN-ADR-031), private content-addressed assets and a self-hosted font registry with licence evidence (SN-ADR-032), and retention with Editable/Protected/Optional regions, diff flags and an honest flattened-image limit (SN-ADR-033); `feature_studio` stays false and P16-2 starts only after approval | Approved 20 Dec 2026 (P16-2 start) | Technical Lead |
+| SN-DEC-047 | P16-3 fixes the approved self-hosted font set to six OFL-1.1 files (Inter 400/600/700 for Latin; Noto Sans Arabic 400/700 and Noto Naskh Arabic 700 for Arabic) stored in `public/fonts/studio/` and seeded in `studio.fonts` by `20261221090000_studio_fonts.sql`. PNG/JPG export rasterises the canonical renderer markup in the browser at 1×/2×/3× up to 12,000 px per side; PDF export uses the same markup as a browser print page sized to the canvas (px × 0.75 pt). Server-side worker exports (SN-API-181/182, `studio.exports` rows and the `studio-exports` bucket) wait for the worker container host. Undo/redo stores in-memory document states (never screenshots). Locked layers are refused on manual save unless the change only unlocks them; protected layers are read-only in the editor. | Recorded 21 Dec 2026 (P16-3) | Technical Lead |
 | SN-DEC-046 | Studio pricing rows (`create`, `analyse`, `edit`, `reference`, `consult`, `export`) are seeded inactive at zero cost in P16-2; prices are set only through the audited Admin function `studio.save_pricing` and apply to future holds. Studio jobs hold credits in the shared `ai.credit_holds` / `ai.credit_entries` ledger through a nullable `studio_job_id` (exactly one of run or studio job per hold); capture consumes lots first-expired-first-out and release returns the full hold. Studio uploads strip EXIF/XMP and PNG text metadata; JPEG EXIF orientation is stripped with the metadata and oriented display belongs to the P16-3 canvas decoder. `studio.jobs` creation limits are 30/hour, 200/day and one active generation/edit per account | Recorded 20 Dec 2026 (P16-2) | Technical Lead |
 
 ---

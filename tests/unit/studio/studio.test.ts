@@ -68,7 +68,9 @@ function fakeRepo(overrides: Partial<StudioRepository> = {}): StudioRepository {
       ok: true,
       value: { id: VERSION, projectId: PROJECT, version: 2, documentHash: 'a'.repeat(64), note: 'Restored', createdBy: ACTOR, createdAt: '2026-12-20T00:00:00.000Z' },
     }),
+    getVersion: vi.fn().mockResolvedValue({ ok: true, value: { id: VERSION, projectId: PROJECT, version: 1, documentHash: 'a'.repeat(64), note: null, createdBy: ACTOR, createdAt: '2026-12-20T00:00:00.000Z', document: validDoc() } }),
     listAssets: vi.fn().mockResolvedValue({ ok: true, value: [] }),
+    listFonts: vi.fn().mockResolvedValue([]),
     createAsset: vi.fn().mockResolvedValue({
       ok: true,
       value: { id: '44444444-4444-4444-8444-444444444444', projectId: PROJECT, kind: 'reference', storagePath: 'p', sha256: 'a'.repeat(64), mime: 'image/png', width: 10, height: 10, bytes: 1, source: 'user', rightsAttestedAt: '2026-12-20T00:00:00.000Z', createdAt: '2026-12-20T00:00:00.000Z' },

@@ -163,7 +163,18 @@ exists.
   results are listed separately.
 - **Determinism:** rendering uses fixed viewport, device scale factor 1, UTC and the same Chromium version pinned in
   the worker image. PNG is the reference format for QA; JPG uses quality 90; PDF uses print CSS with fonts embedded
-  and page size equal to the canvas in points (px × 0.75).
+  and page size equal to   the canvas in points (px × 0.75).
+
+**Implementation note (P16-3, 21 December 2026).** `modules/studio/render/render-document.ts` is the canonical
+renderer (text, images, SVG shapes, groups, background, opacity, radius, shadow, blur and optional rich-text runs;
+sanitised SVG path commands; fixed CSP page wrapper). The editor at `/studio/[projectId]` renders that markup and
+applies edits with layer geometry, a document-state undo/redo history and autosave through SN-API-173. PNG/JPG
+export rasterises the same markup in the browser at 1×/2×/3× (maximum 12,000 px per side); PDF export opens the
+same markup as a browser print page sized to the canvas, where the browser embeds fonts and keeps text. Server-side
+worker exports (SN-API-181/182 and `studio.exports` rows) remain pending the worker container host. Locked layers
+are read-only in the editor and refused on save unless the change only unlocks them; protected layers are
+read-only in the editor.
+
 
 ---
 
@@ -237,7 +248,10 @@ project assets (quota). PDF, SVG, GIF, animated WebP, HTML and archives are refu
 `Apache-2.0`), licence source URL, version and enabled flag. Only fonts self-hosted from the repository/bundle with
 a recorded licence are served. A font with missing licence evidence cannot be enabled. Candidate families:
 Inter (OFL) for Latin UI/body, and Noto Naskh Arabic and Noto Sans Arabic (OFL) for Arabic; final set is fixed in
-P16-3 and pinned in the QA corpus. System fonts are never relied on. Users cannot upload fonts in R7.
+P16-3 and pinned in the QA corpus. System fonts are never relied on. Users cannot upload fonts in R7. **P16-3 fixed
+set:** Inter 400/600/700 (Latin) and Noto Sans Arabic 400/700 plus Noto Naskh Arabic 700 (Arabic), all OFL-1.1,
+stored as Fontsource WOFF2 files in `public/fonts/studio/` with their OFL licence texts and seeded in `studio.fonts`
+by `20261221090000_studio_fonts.sql`.
 
 **Storage lifecycle.** Deleted project → purge job removes objects within 30 days. Exports expire after 90 days and
 are then removed by the same purge job. Failed uploads or jobs remove temporary objects immediately. Worker temp

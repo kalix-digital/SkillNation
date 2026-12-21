@@ -65,6 +65,18 @@ export type StudioAsset = {
   createdAt: string;
 };
 
+export type StudioFont = {
+  id: string;
+  family: string;
+  weight: number;
+  style: 'normal' | 'italic';
+  scripts: string[];
+  filePath: string;
+  licence: 'OFL-1.1' | 'Apache-2.0';
+  licenceSourceUrl: string;
+  version: string;
+};
+
 export type StudioTemplate = {
   id: string;
   title: string;

@@ -1,14 +1,17 @@
 import { isSameOrigin } from '@/lib/http/origin';
 import { enforceRateLimit, STUDIO_READ_RULE, STUDIO_WRITE_RULE } from '@/lib/rate-limit';
 import { fail, ok, serverError } from '@/lib/http/response';
-import { listStudioVersions, restoreStudioVersion, saveStudioVersion } from '@/modules/studio';
+import { getStudioVersion, listStudioVersions, restoreStudioVersion, saveStudioVersion } from '@/modules/studio';
 import { requireStudioUser, studioRouteFailure } from '../../../respond';
 
 export const dynamic = 'force-dynamic';
 
 type Params = { params: Promise<{ id: string }> };
 
-/** GET /api/v1/studio/projects/{id}/versions (SN-API-173). Own immutable version history. */
+/**
+ * GET /api/v1/studio/projects/{id}/versions (SN-API-173). Own immutable version history.
+ * `?versionId=...` returns one version with its document for the before/after compare view.
+ */
 export async function GET(request: Request, { params }: Params): Promise<Response> {
   try {
     const auth = await requireStudioUser(request);
@@ -19,7 +22,10 @@ export async function GET(request: Request, { params }: Params): Promise<Respons
     );
     if (limited) return limited;
     const { id } = await params;
-    const result = await listStudioVersions(auth.actor.id, id);
+    const versionId = new URL(request.url).searchParams.get('versionId');
+    const result = versionId
+      ? await getStudioVersion(auth.actor.id, id, versionId)
+      : await listStudioVersions(auth.actor.id, id);
     const failure = studioRouteFailure(result);
     if (failure) return failure;
     if (!result.ok) return serverError();
