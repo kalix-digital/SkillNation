@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.9 |
+| Version | 2.10 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -55,8 +55,8 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-DDD-001 | Domain-Driven Design Model | 1.0 | Draft | Technical Lead |
 | SN-TDD-001 | Test Design Document | 1.1 | Draft | QA Lead |
 | SN-DSS-001 | AI Design Studio Technical Specification | 1.0 | Approved — 20 Dec 2026 (P16-2 start); implementation notes through P16-4 (21 Dec 2026) | Technical Lead |
-| SN-API-001 | API Specification | 1.14 | Draft — §3.12 Studio routes SN-API-171…174 (P16-2), 173 compare read (P16-3), SN-API-175/178/179 Mode 1 (P16-4) implemented 20–21 Dec 2026 | Technical Lead |
-| SN-DBD-001 | Database Design | 1.12 | Draft — §14 `studio` schema built in P16-2; `studio.fonts` seed P16-3; `studio.jobs` result columns and job functions P16-4 (21 Dec 2026) | Technical Lead |
+| SN-API-001 | API Specification | 1.15 | Draft — §3.12 Studio routes SN-API-171…174 (P16-2), 173 compare read (P16-3), SN-API-175/176/178/179 Mode 1 and Modes 2/5 (P16-4/P16-5) implemented 20–21 Dec 2026 | Technical Lead |
+| SN-DBD-001 | Database Design | 1.13 | Draft — §14 `studio` schema built in P16-2; `studio.fonts` seed P16-3; `studio.jobs` result columns and job functions P16-4; `studio.analysis_model()` P16-5 (21 Dec 2026) | Technical Lead |
 | SN-ADR-REG-001 | Architecture Decision Register | 2.9 | Approved — 16 Nov 2026; SN-ADR-026 accepted 21 Nov 2026; SN-ADR-027…029 accepted 18 Dec 2026; SN-ADR-030…033 accepted 20 Dec 2026 (P16-2) | Technical Lead |
 
 ### 2.4 UI/UX
@@ -198,6 +198,12 @@ DBD v1.12 (`studio.jobs.result` and `result_version_id`; migration `202612210910
 (SN-API-175 generate, SN-API-178 job status and SN-API-179 cancel implemented; 176, 177 and 180…185 still planned)
 and SN-DEC-048. Raster image generation, worker render checks and `ai.runs` provider cost rows are deferred. The
 migration is local only; nothing was applied to the hosted database or deployed.
+
+**Revision 2.10 — 21 December 2026:** P16-5 recorded Mode 2 analysis and Mode 5 consultation: SN-DSS-001 v1.0
+implementation note, DBD v1.13 (`studio.analysis_model()`; migration `20261221092000_studio_modes25.sql`), API v1.15
+(SN-API-176 analyze implemented; 177 and 180…185 still planned) and SN-DEC-049. OCR/layout worker measurements and
+`ai.runs` provider cost rows are deferred. The migration is local only; nothing was applied to the hosted database
+or deployed.
 
 Total controlled documents: 66 (plus the suite `README.md` index). Note: the suite is delivered at version 1.0 in draft form. The first approval cycle moves each document to
 `Awaiting Approval`, then `Approved`.

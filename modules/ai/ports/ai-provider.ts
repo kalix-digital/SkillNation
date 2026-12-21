@@ -14,6 +14,8 @@ export type AiProviderRequest = {
   systemPrompt: string;
   messages: AiProviderMessage[];
   maxOutputTokens: number;
+  /** Optional short-lived image URLs for vision analysis (Studio Mode 2/5). Never stored. */
+  imageUrls?: string[];
 };
 
 export type AiProviderUsage = {

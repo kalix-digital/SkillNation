@@ -39,6 +39,7 @@ export type EditorAsset = StudioAsset & { signedUrl?: string | null };
 type Props = {
   projectId: string;
   title: string;
+  projectMode: string;
   initialDocument: StudioDesignDocument;
   initialVersionId: string | null;
   initialVersions: VersionRow[];
@@ -47,9 +48,19 @@ type Props = {
   fonts: StudioFont[];
 };
 
-type RightTab = 'create' | 'properties' | 'versions' | 'assets';
+type RightTab = 'create' | 'analyse' | 'consult' | 'properties' | 'versions' | 'assets';
 type GeneratedCheck = { id: string; label: string; status: 'pass' | 'warn' | 'fail'; detail: string };
 type GeneratedReport = { passed: boolean; aiAssisted: true; checks: GeneratedCheck[]; unresolvedWarnings: string[] };
+type ReviewReport = {
+  kind: string;
+  title: string;
+  overview: string;
+  sections: { id: string; label: string; summary: string; strengths: string[]; suggestions: string[] }[];
+  priorities: string[];
+  aiAssisted: true;
+  edited: false;
+  limits: string[];
+};
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
 const INPUT =
@@ -76,9 +87,62 @@ function newId(): string {
   return crypto.randomUUID();
 }
 
+function ReportView({ report }: { report: ReviewReport }) {
+  return (
+    <div className="rounded-xl border border-white/10 p-2">
+      <p className="font-semibold text-ink-primary">{report.title} · AI-assisted</p>
+      <p className="mt-1 text-ink-secondary">{report.overview}</p>
+      <div className="mt-2 space-y-2">
+        {report.sections.map((section) => (
+          <div key={section.id} className="rounded-lg border border-white/10 p-2">
+            <p className="font-semibold text-ink-primary">{section.label}</p>
+            <p className="mt-0.5 text-ink-secondary">{section.summary}</p>
+            {section.strengths.length > 0 ? (
+              <div className="mt-1">
+                <p className="font-semibold text-emerald-200">Strengths</p>
+                <ul className="list-disc pl-4 text-ink-secondary">
+                  {section.strengths.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {section.suggestions.length > 0 ? (
+              <div className="mt-1">
+                <p className="font-semibold text-amber-200">Suggestions</p>
+                <ul className="list-disc pl-4 text-ink-secondary">
+                  {section.suggestions.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+        ))}
+      </div>
+      {report.priorities.length > 0 ? (
+        <div className="mt-2">
+          <p className="font-semibold text-ink-primary">Priorities</p>
+          <ol className="list-decimal pl-4 text-ink-secondary">
+            {report.priorities.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
+      <ul className="mt-2 list-disc pl-4 text-ink-muted">
+        {report.limits.map((limit) => (
+          <li key={limit}>{limit}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function StudioEditor({
   projectId,
   title,
+  projectMode,
   initialDocument,
   initialVersionId,
   initialVersions,
@@ -96,7 +160,9 @@ export function StudioEditor({
   const [canRedo, setCanRedo] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [zoom, setZoom] = useState(0.5);
-  const [rightTab, setRightTab] = useState<RightTab>('properties');
+  const [rightTab, setRightTab] = useState<RightTab>(
+    projectMode === 'create' ? 'create' : projectMode === 'analyse' ? 'analyse' : projectMode === 'consult' ? 'consult' : 'properties',
+  );
   const [versions, setVersions] = useState<VersionRow[]>(initialVersions);
   const [currentVersionId, setCurrentVersionId] = useState<string | null>(initialVersionId);
   const [assets, setAssets] = useState<EditorAsset[]>(initialAssets);
@@ -118,6 +184,16 @@ export function StudioEditor({
   const [genNotice, setGenNotice] = useState<string | null>(null);
   const [genQuestions, setGenQuestions] = useState<{ field: string; question: string }[]>([]);
   const [genReport, setGenReport] = useState<GeneratedReport | null>(null);
+  const [analysisAssetId, setAnalysisAssetId] = useState('');
+  const [analysisFocus, setAnalysisFocus] = useState('');
+  const [analysisBusy, setAnalysisBusy] = useState(false);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
+  const [analysisReport, setAnalysisReport] = useState<ReviewReport | null>(null);
+  const [consultQuestion, setConsultQuestion] = useState('');
+  const [consultAssetId, setConsultAssetId] = useState('');
+  const [consultBusy, setConsultBusy] = useState(false);
+  const [consultError, setConsultError] = useState<string | null>(null);
+  const [consultReport, setConsultReport] = useState<ReviewReport | null>(null);
 
   const dragRef = useRef<{
     id: string;
@@ -550,6 +626,53 @@ export function StudioEditor({
     }
   }
 
+  async function runReview(mode: 'analyse' | 'consult') {
+    if (mode === 'analyse' ? analysisBusy : consultBusy) return;
+    const setBusy = mode === 'analyse' ? setAnalysisBusy : setConsultBusy;
+    const setReviewError = mode === 'analyse' ? setAnalysisError : setConsultError;
+    const setReport = mode === 'analyse' ? setAnalysisReport : setConsultReport;
+    setBusy(true);
+    setReviewError(null);
+    setReport(null);
+    try {
+      const payload =
+        mode === 'analyse'
+          ? { mode, assetId: analysisAssetId || undefined, question: analysisFocus.trim() || undefined }
+          : { mode, assetId: consultAssetId || undefined, question: consultQuestion.trim() };
+      const response = await fetch(`/api/v1/studio/projects/${projectId}/analyze`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'idempotency-key': crypto.randomUUID() },
+        body: JSON.stringify(payload),
+      });
+      const body = (await response.json().catch(() => null)) as {
+        data?: {
+          job?: { status?: string; result?: { report?: ReviewReport } | null };
+          report?: ReviewReport | null;
+        };
+        error?: { message?: string };
+      } | null;
+      if (!response.ok || !body?.data?.job) {
+        setReviewError(body?.error?.message ?? 'The report could not be produced. Please try again.');
+        return;
+      }
+      const report = body.data.report ?? body.data.job.result?.report ?? null;
+      if (body.data.job.status !== 'succeeded' || !report) {
+        setReviewError('The report was not delivered. No credits were charged.');
+        return;
+      }
+      setReport(report);
+    } catch {
+      setReviewError('The report could not be produced. Check your connection and try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const modeTab: RightTab | null =
+    projectMode === 'create' ? 'create' : projectMode === 'analyse' ? 'analyse' : projectMode === 'consult' ? 'consult' : null;
+  const panelTabs: RightTab[] = [...(modeTab ? [modeTab] : []), 'properties', 'versions', 'assets'];
+  const reviewAssets = assets.filter((asset) => asset.kind === 'upload' || asset.kind === 'reference');
+
   const statusLabel =
     saveState === 'saving'
       ? 'Saving…'
@@ -836,7 +959,7 @@ export function StudioEditor({
 
         <aside aria-label="Studio panel" className="rounded-2xl border border-white/10 bg-surface-raised/60 p-3">
           <div className="flex gap-1" role="tablist" aria-label="Studio panel tabs">
-            {(['create', 'properties', 'versions', 'assets'] as RightTab[]).map((tab) => (
+            {panelTabs.map((tab) => (
               <button
                 key={tab}
                 type="button"
@@ -847,7 +970,7 @@ export function StudioEditor({
                   rightTab === tab ? 'bg-surface-overlay text-ink-primary' : 'text-ink-muted hover:text-ink-primary'
                 }`}
               >
-                {tab === 'create' ? 'Create' : tab}
+                {tab === 'create' ? 'Create' : tab === 'analyse' ? 'Analyse' : tab === 'consult' ? 'Consult' : tab}
               </button>
             ))}
           </div>
@@ -936,6 +1059,129 @@ export function StudioEditor({
                   ) : null}
                 </div>
               ) : null}
+            </div>
+          ) : null}
+
+          {rightTab === 'analyse' ? (
+            <div className="mt-3 space-y-3 text-xs">
+              <div>
+                <h2 className="text-sm font-bold text-ink-primary">Analyse an existing design</h2>
+                <p className="mt-1 text-ink-secondary">
+                  Get a professional report on an uploaded flyer, poster or banner. The image is not changed; an edit is a
+                  separate request.
+                </p>
+              </div>
+              {reviewAssets.length === 0 ? (
+                <p className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-2 text-amber-100">
+                  Upload the design image in the Assets tab first.
+                </p>
+              ) : (
+                <>
+                  <label>
+                    <span className={LABEL}>Design image</span>
+                    <select
+                      value={analysisAssetId}
+                      onChange={(event) => setAnalysisAssetId(event.target.value)}
+                      className={INPUT}
+                    >
+                      <option value="">Choose an uploaded image</option>
+                      {reviewAssets.map((asset) => (
+                        <option key={asset.id} value={asset.id}>
+                          {asset.kind} · {asset.mime} · {asset.width ?? '?'} × {asset.height ?? '?'} px
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    <span className={LABEL}>Focus note (optional)</span>
+                    <input
+                      type="text"
+                      maxLength={500}
+                      value={analysisFocus}
+                      onChange={(event) => setAnalysisFocus(event.target.value)}
+                      placeholder="For example: is the headline readable from a distance?"
+                      className={INPUT}
+                    />
+                  </label>
+                  <p className="text-ink-muted">
+                    The chosen image is sent to the AI provider for vision analysis. No change is made to the image or the
+                    project.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void runReview('analyse')}
+                    disabled={analysisBusy || !analysisAssetId}
+                    className="rounded-full bg-[linear-gradient(120deg,#FFA53D_0%,#F05A0B_100%)] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+                  >
+                    {analysisBusy ? 'Analysing…' : 'Analyse design'}
+                  </button>
+                </>
+              )}
+              {analysisError ? (
+                <p role="alert" className="rounded-xl border border-red-400/30 bg-red-500/10 p-2 text-red-100">
+                  {analysisError}
+                </p>
+              ) : null}
+              {analysisReport ? <ReportView report={analysisReport} /> : null}
+            </div>
+          ) : null}
+
+          {rightTab === 'consult' ? (
+            <div className="mt-3 space-y-3 text-xs">
+              <div>
+                <h2 className="text-sm font-bold text-ink-primary">Design consultation</h2>
+                <p className="mt-1 text-ink-secondary">
+                  Ask a design question about an uploaded image or the current project design. You get an explanation and
+                  prioritised recommendations; nothing is changed.
+                </p>
+              </div>
+              <label>
+                <span className={LABEL}>Your question</span>
+                <textarea
+                  rows={4}
+                  minLength={10}
+                  maxLength={1000}
+                  value={consultQuestion}
+                  onChange={(event) => setConsultQuestion(event.target.value)}
+                  placeholder="For example: is this flyer professionally designed, and what should I improve first?"
+                  className={INPUT}
+                  dir="auto"
+                />
+              </label>
+              <p className="text-ink-muted">{consultQuestion.trim().length} / 1000 characters (minimum 10).</p>
+              <label>
+                <span className={LABEL}>What should I look at?</span>
+                <select
+                  value={consultAssetId}
+                  onChange={(event) => setConsultAssetId(event.target.value)}
+                  className={INPUT}
+                >
+                  <option value="">Current project design</option>
+                  {reviewAssets.map((asset) => (
+                    <option key={asset.id} value={asset.id}>
+                      Uploaded image · {asset.mime} · {asset.width ?? '?'} × {asset.height ?? '?'} px
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p className="text-ink-muted">
+                Your question and the chosen image or design details are sent to the AI provider for analysis. Nothing is
+                changed.
+              </p>
+              <button
+                type="button"
+                onClick={() => void runReview('consult')}
+                disabled={consultBusy || consultQuestion.trim().length < 10}
+                className="rounded-full bg-[linear-gradient(120deg,#FFA53D_0%,#F05A0B_100%)] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+              >
+                {consultBusy ? 'Preparing advice…' : 'Get consultation'}
+              </button>
+              {consultError ? (
+                <p role="alert" className="rounded-xl border border-red-400/30 bg-red-500/10 p-2 text-red-100">
+                  {consultError}
+                </p>
+              ) : null}
+              {consultReport ? <ReportView report={consultReport} /> : null}
             </div>
           ) : null}
 

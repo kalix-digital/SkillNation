@@ -80,6 +80,7 @@ export interface StudioRepository {
   ): Promise<StudioResult<StudioJobRecord>>;
   cancelJob(actorId: string, jobId: string): Promise<StudioResult<StudioJobRecord>>;
   getDesignModel(actorId: string): Promise<StudioResult<StudioDesignModel | null>>;
+  getAnalysisModel(actorId: string): Promise<StudioResult<StudioDesignModel | null>>;
 }
 
 export type StudioGetVersion = StudioVersion;

@@ -188,6 +188,18 @@ functions plus `studio.get_job`, `studio.finish_job` and `studio.cancel_job`; mi
 render/overflow/contrast checks and provider cost/margin rows in `ai.runs` are not built yet (SN-DEC-048); the
 quality report states the vector-only visual limit. `feature_studio` and `feature_ai` stay false.
 
+**Implementation note (P16-5, 21 December 2026).** Mode 2 and Mode 5 run in the Next.js app: `modules/studio/application/analyse.ts`
+uses the shared `AiProvider` adapter with optional short-lived signed image URLs (up to four, https only) added to
+the last user message for vision calls; the model comes from `studio.analysis_model()`, which returns the enabled
+`vision` model or, when none is enabled, the enabled `fast_text` model (text-only Mode 5). Mode 2 requires an uploaded
+project image and a `vision` model; Mode 5 answers `question` about an uploaded image or the current project document
+(summary bounded to 12,000 characters). The model JSON is parsed into a bounded structured report (Mode 2: eleven named
+sections, at least six required; Mode 5: up to five free-topic sections) with deterministic limit notes. Jobs use
+`kind = 'analyze'` with payload `{ mode, assetId, question }`, credit holds under `analyse` or `consult`, and the report
+is stored in `studio.jobs.result.report` (max 64 KB) with no `result_version_id`, no version save and no asset or
+document change. OCR/layout worker measurements and provider cost/margin rows in `ai.runs` remain unbuilt (SN-DEC-049).
+`feature_studio` and `feature_ai` stay false.
+
 ---
 
 ## 5. PRECISION EDITING AND PROTECTED REGIONS (SN-ADR-033)

@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.12 |
+| Version | 1.13 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -1062,7 +1062,10 @@ not null (no bytes, no secrets); attempts int not null default 0; max_attempts i
 credit_hold_id uuid null; provider_run_id uuid null; error_code text null; result jsonb null (quality report and
 clarifying questions, object max 64 KB; P16-4); result_version_id uuid null FK -> studio.project_versions(id)
 (P16-4); created_at / updated_at timestamptz not null; expires_at timestamptz null. Unique(account_id,
-idempotency_key).
+idempotency_key). P16-5 migration `20261221092000_studio_modes25.sql` adds the owner-guarded
+`studio.analysis_model()` (stable security definer): it returns the enabled `vision` model, else the enabled
+`fast_text` model, with id, provider, modelId, displayName, maxOutputTokens and role only (no prices or keys).
+Mode 2/5 reports are stored in `studio.jobs.result.report` (max 64 KB) with `result_version_id` null.
 
 `studio.protected_regions`: id uuid PK; project_id uuid not null; asset_id uuid null; element_id uuid null;
 class text not null check in (`editable`, `protected`, `optional`); shape text not null check in (`rect`, `polygon`);

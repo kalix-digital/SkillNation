@@ -137,6 +137,26 @@ export type StudioDesignModel = {
   modelId: string;
   displayName: string;
   maxOutputTokens: number;
+  role?: 'fast_text' | 'vision';
+};
+
+export type StudioReportSection = {
+  id: string;
+  label: string;
+  summary: string;
+  strengths: string[];
+  suggestions: string[];
+};
+
+export type StudioReviewReport = {
+  kind: 'analysis' | 'consultation';
+  title: string;
+  overview: string;
+  sections: StudioReportSection[];
+  priorities: string[];
+  aiAssisted: true;
+  edited: false;
+  limits: string[];
 };
 
 export type StudioQualityCheck = {

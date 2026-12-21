@@ -168,6 +168,7 @@ function toDesignModel(value: unknown): StudioDesignModel | null {
     modelId: text(row.modelId ?? row.model_id),
     displayName: text(row.displayName ?? row.display_name),
     maxOutputTokens: num(row.maxOutputTokens ?? row.max_output_tokens),
+    role: text(row.role) === 'vision' ? 'vision' : 'fast_text',
   };
 }
 
@@ -580,6 +581,21 @@ export const postgresStudioRepository: StudioRepository = {
         'authenticated',
         async (client) => {
           const result = await client.query<{ value: unknown }>('select studio.design_model() as value');
+          return { ok: true, value: toDesignModel(result.rows[0]?.value) };
+        },
+        actorId,
+      );
+    } catch (error) {
+      return studioError(error);
+    }
+  },
+
+  async getAnalysisModel(actorId) {
+    try {
+      return await readAs<StudioResult<StudioDesignModel | null>>(
+        'authenticated',
+        async (client) => {
+          const result = await client.query<{ value: unknown }>('select studio.analysis_model() as value');
           return { ok: true, value: toDesignModel(result.rows[0]?.value) };
         },
         actorId,

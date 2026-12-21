@@ -37,6 +37,17 @@ export type {
   Mode1TextField,
   Mode1TextRole,
 } from './application/generate';
+export {
+  MODE2_MAX_FOCUS,
+  MODE5_MAX_QUESTION,
+  MODE5_MIN_QUESTION,
+  STUDIO_MODE2_SYSTEM_PROMPT,
+  STUDIO_MODE5_SYSTEM_PROMPT,
+  parseStudioReport,
+  reviewStudioProject,
+  summariseDocumentForConsultation,
+} from './application/analyse';
+export type { StudioReviewMode, StudioReviewValue } from './application/analyse';
 export { createAiStudioDesignProvider } from './adapters/ai-design-provider';
 export type {
   StudioDesignProvider,
@@ -88,6 +99,8 @@ export type {
   StudioJobRecord,
   StudioQualityCheck,
   StudioQualityReport,
+  StudioReportSection,
+  StudioReviewReport,
   StudioMode,
   StudioPricingRow,
   StudioProject,

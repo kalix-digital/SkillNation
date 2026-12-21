@@ -30,6 +30,25 @@ export function createOpenAiProvider(env: Record<string, string | undefined> = p
         return { ok: false, code: 'provider_unavailable', retryable: false, latencyMs: 0, providerRequestId: null };
       }
       const baseUrl = (env.AI_PROVIDER_BASE_URL || DEFAULT_BASE_URL).replace(/\/$/, '');
+      const imageUrls = (request.imageUrls ?? [])
+        .filter((url) => typeof url === 'string' && /^https:\/\//i.test(url))
+        .slice(0, 4);
+      const lastUserIndex = request.messages.map((message) => message.role).lastIndexOf('user');
+      const messages = [
+        { role: 'system', content: request.systemPrompt },
+        ...request.messages.map((message, index) => {
+          if (imageUrls.length === 0 || index !== lastUserIndex) {
+            return { role: message.role, content: message.content };
+          }
+          return {
+            role: message.role,
+            content: [
+              { type: 'text', text: message.content },
+              ...imageUrls.map((url) => ({ type: 'image_url', image_url: { url } })),
+            ],
+          };
+        }),
+      ];
       try {
         const response = await fetch(`${baseUrl}/chat/completions`, {
           method: 'POST',
@@ -39,10 +58,7 @@ export function createOpenAiProvider(env: Record<string, string | undefined> = p
           },
           body: JSON.stringify({
             model: request.modelId,
-            messages: [
-              { role: 'system', content: request.systemPrompt },
-              ...request.messages.map((message) => ({ role: message.role, content: message.content })),
-            ],
+            messages,
             max_tokens: request.maxOutputTokens,
           }),
           signal: AbortSignal.timeout(TIMEOUT_MS),

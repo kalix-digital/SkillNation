@@ -32,9 +32,10 @@ const MODE_LABEL: Record<string, string> = {
 };
 
 /**
- * `/studio/[projectId]` (SN-UIS-001 §3.11, SN-FS-STU-001 F02–F05). P16-3 editable canvas:
- * the canonical renderer in a scaled viewport with selection, drag/resize, layers, properties,
- * undo/redo, zoom, before/after compare, version history, asset uploads and PNG/JPG/PDF export.
+ * `/studio/[projectId]` (SN-UIS-001 §3.11, SN-FS-STU-001 F02–F05). P16-5 editor: the canonical
+ * renderer in a scaled viewport with selection, drag/resize, layers, properties, undo/redo, zoom,
+ * before/after compare, version history, asset uploads and PNG/JPG/PDF export, plus the Create
+ * tab (Mode 1), Analyse tab (Mode 2) and Consult tab (Mode 5).
  */
 export default async function StudioProjectPage({ params }: { params: Promise<{ projectId: string }> }) {
   if (!(await studioEnabled())) notFound();
@@ -99,13 +100,14 @@ export default async function StudioProjectPage({ params }: { params: Promise<{ 
           </p>
         </div>
         <span className="rounded-full border border-white/15 px-3 py-1 text-xs font-semibold text-ink-muted">
-          P16-4 editor
+          P16-5 editor
         </span>
       </div>
 
       <StudioEditor
         projectId={project.id}
         title={project.title}
+        projectMode={project.mode}
         initialDocument={initialDocument}
         initialVersionId={project.currentVersionId}
         initialVersions={versions.map((version) => ({

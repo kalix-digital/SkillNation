@@ -6,9 +6,10 @@ import type {
 } from '../ports/studio-design-provider';
 
 /**
- * Production Studio text provider (P16-4). It calls the shared `AiProvider` adapter from
- * `modules/ai` with the shared safety preamble; the model comes from the enabled `ai.models`
- * fast_text row read through `studio.design_model()`.
+ * Production Studio text/vision provider (P16-4/P16-5). It calls the shared `AiProvider` adapter
+ * from `modules/ai` with the shared safety preamble; the model comes from `studio.design_model()`
+ * (fast_text) or `studio.analysis_model()` (vision, falling back to fast_text for text-only calls).
+ * Signed image URLs are passed through for vision models only.
  */
 export function createAiStudioDesignProvider(): StudioDesignProvider {
   return {
@@ -21,6 +22,7 @@ export function createAiStudioDesignProvider(): StudioDesignProvider {
           systemPrompt: withSafetyPreamble(request.systemPrompt),
           messages: [{ role: 'user', content: request.prompt }],
           maxOutputTokens: Math.min(Math.max(256, request.model.maxOutputTokens), 4000),
+          imageUrls: request.imageUrls,
         });
         if (!outcome.ok) {
           return {

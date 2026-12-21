@@ -102,6 +102,7 @@ function fakeRepo(overrides: Partial<StudioRepository> = {}): StudioRepository {
     finishJob: vi.fn().mockResolvedValue({ ok: true, value: { id: '55555555-5555-4555-8555-555555555555', projectId: PROJECT, kind: 'generate', status: 'failed', idempotencyKey: 'key', payload: {}, result: null, resultVersionId: null, errorCode: null, creditHoldId: null, creditOutcome: null, attempts: 0, maxAttempts: 2, createdAt: '2026-12-20T00:00:00.000Z', updatedAt: '2026-12-20T00:00:00.000Z' } }),
     cancelJob: vi.fn().mockResolvedValue({ ok: true, value: { id: '55555555-5555-4555-8555-555555555555', projectId: PROJECT, kind: 'generate', status: 'cancelled', idempotencyKey: 'key', payload: {}, result: null, resultVersionId: null, errorCode: null, creditHoldId: null, creditOutcome: null, attempts: 0, maxAttempts: 2, createdAt: '2026-12-20T00:00:00.000Z', updatedAt: '2026-12-20T00:00:00.000Z' } }),
     getDesignModel: vi.fn().mockResolvedValue({ ok: true, value: null }),
+    getAnalysisModel: vi.fn().mockResolvedValue({ ok: true, value: null }),
     ...overrides,
   };
 }
