@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-ADR-REG-001 |
 | Title | Architecture Decision Register |
-| Version | 2.8 |
-| Status | Approved — 16 November 2026; SN-ADR-026 added 21 November 2026, refined 22 November 2026; SN-ADR-027…029 proposed 18 December 2026 (P15-1); SN-ADR-030…033 proposed 20 December 2026 (P16-1) |
+| Version | 2.9 |
+| Status | Approved — 16 November 2026; SN-ADR-026 added 21 November 2026, refined 22 November 2026; SN-ADR-027…029 proposed 18 December 2026 (P15-1); SN-ADR-030…033 accepted 20 December 2026 (P16-2) |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 20 December 2026 |
@@ -61,6 +61,10 @@ remains unproven at 500 concurrent. The `401`s are consistent with the provider'
 directly: 40 concurrent refreshes of one token answered 29 `200` / 11 `429 over_request_rate_limit`, and the route maps a
 failed refresh to `401 unauthenticated`. The `500`s are unattributed (the temporary diagnostic header is gone and the
 Management API's log endpoint has migrated). What closes the row is a warm-cookie burst that carries the written pair.
+
+**Version 2.9 accepts SN-ADR-030, SN-ADR-031, SN-ADR-032 and SN-ADR-033 (20 December 2026).** The Product Owner
+and Technical Lead approved SN-FS-STU-001 and SN-DSS-001 and accepted all four ADRs when P16-2 started; they are
+binding for Release 7.
 
 **Version 2.8 adds SN-ADR-030, SN-ADR-031, SN-ADR-032 and SN-ADR-033 (20 December 2026, P16-1).** They record
 the Design Studio architecture before P16-2 starts: a structured design document with a real-text renderer shared by
@@ -121,10 +125,10 @@ holding 500 concurrent reads to it is a gate-wording decision, not a property of
 | SN-ADR-027 | AI provider adapter with OpenAI as primary provider | **Proposed 18 Dec 2026** |
 | SN-ADR-028 | Prepaid AI credits as non-cash usage units in a separate ledger | **Proposed 18 Dec 2026** |
 | SN-ADR-029 | AI safety, data processing and age controls | **Proposed 18 Dec 2026** |
-| SN-ADR-030 | Structured design document with a real-text HTML/SVG renderer shared by editor and headless Chromium | **Proposed 20 Dec 2026** |
-| SN-ADR-031 | Stateless Python Studio worker behind signed job dispatch, with no database login or provider key | **Proposed 20 Dec 2026** |
-| SN-ADR-032 | Private content-addressed Studio assets and a self-hosted font registry with licence evidence | **Proposed 20 Dec 2026** |
-| SN-ADR-033 | Studio retention windows, Editable/Protected/Optional regions and diff flags | **Proposed 20 Dec 2026** |
+| SN-ADR-030 | Structured design document with a real-text HTML/SVG renderer shared by editor and headless Chromium | **Accepted 20 Dec 2026** |
+| SN-ADR-031 | Stateless Python Studio worker behind signed job dispatch, with no database login or provider key | **Accepted 20 Dec 2026** |
+| SN-ADR-032 | Private content-addressed Studio assets and a self-hosted font registry with licence evidence | **Accepted 20 Dec 2026** |
+| SN-ADR-033 | Studio retention windows, Editable/Protected/Optional regions and diff flags | **Accepted 20 Dec 2026** |
 
 ---
 

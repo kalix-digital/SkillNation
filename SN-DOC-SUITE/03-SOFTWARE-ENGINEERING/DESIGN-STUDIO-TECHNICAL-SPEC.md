@@ -5,7 +5,7 @@
 | Document ID | SN-DSS-001 |
 | Module ID | SN-MOD-025 |
 | Version | 1.0 |
-| Status | Draft — Pending Product Owner and Technical Lead approval (P16-1) |
+| Status | Approved — 20 December 2026 (Product Owner and Technical Lead, P16-2 start) |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 20 December 2026 |

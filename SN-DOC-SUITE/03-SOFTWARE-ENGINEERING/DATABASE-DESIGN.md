@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.9 |
+| Version | 1.10 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -1015,10 +1015,31 @@ executable by `authenticated` only.
 
 ---
 
-## 14. SCHEMA: R7 AI DESIGN STUDIO (planned for P16-2)
+## 14. SCHEMA: R7 AI DESIGN STUDIO (built in P16-2)
 
-The `studio` schema is defined by SN-DSS-001 §9 and SN-FS-STU-001. Tables have RLS enabled and forced, closed
-direct writes and guarded security-definer functions; none exists until P16-2.
+The `studio` schema is defined by SN-DSS-001 §9 and SN-FS-STU-001. Migration `20261220130000_studio_core.sql`
+(P16-2) creates the schema, all tables below and the guarded security-definer functions; every table has RLS
+enabled and forced and direct writes are closed. `feature_studio` is seeded `false`.
+
+Owner functions (executable by `authenticated`): `studio.create_project`, `studio.list_my_projects`,
+`studio.get_project`, `studio.rename_project`, `studio.delete_project`, `studio.save_version`,
+`studio.restore_version`, `studio.list_versions`, `studio.get_version`, `studio.create_asset`,
+`studio.list_assets`, `studio.delete_asset`, `studio.create_job`, `studio.place_job_hold`,
+`studio.capture_job_hold`, `studio.release_job_hold`, `studio.list_pricing`, `studio.save_pricing` (Admin only,
+audited `studio.pricing_updated`) and `studio.list_published_templates` (also `anon`). Internal helpers
+`studio.require_user`, `studio.require_admin`, `studio.validate_document` and `studio.reject_mutation` are not
+executable by `anon` or `authenticated`.
+
+**Credit hold linkage (P16-2):** `ai.credit_holds` gains a nullable `studio_job_id` and `run_id` becomes nullable;
+constraint `ai_credit_holds_target_check` requires exactly one of the two. Studio holds, captures and releases use
+the shared `ai.credit_entries` ledger (`idempotency_key` `studio:<jobId>` and `studio:<jobId>:lot:<lotId>`), so
+`ai.credit_balance` counts Studio holds with no second ledger.
+
+**Studio pricing seed (P16-2):** the six operations are seeded inactive at zero cost (SN-DEC-046); prices are set
+only through the audited Admin function and apply to future holds. `studio.project_versions` is append-only by
+trigger; every save and restore writes a new version. Assets are stored privately under
+`{accountId}/{projectId}/{assetId}/{sha256}.{ext}`; the upload pipeline verifies the file signature, pixel and
+size limits, strips EXIF/XMP and PNG text metadata, and records rights attestation.
 
 `studio.projects`: id uuid PK; account_id uuid not null FK -> identity.accounts(id); title text not null (1–120);
 mode text not null check in (`create`, `analyse`, `edit`, `reference`, `consult`); design_type text null;

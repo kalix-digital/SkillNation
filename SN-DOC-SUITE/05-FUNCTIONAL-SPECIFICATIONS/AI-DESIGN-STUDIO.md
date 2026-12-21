@@ -5,7 +5,7 @@
 | Document ID | SN-FS-STU-001 |
 | Module ID | SN-MOD-025 |
 | Version | 1.0 |
-| Status | Draft — Pending Product Owner approval (P16-1) |
+| Status | Approved — 20 December 2026 (Product Owner, P16-2 start) |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
 | Date | 20 December 2026 |

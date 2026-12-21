@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.6 |
+| Version | 2.7 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -54,10 +54,10 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-SDD-001 | Software Design Description | 1.2 | Draft | Technical Lead |
 | SN-DDD-001 | Domain-Driven Design Model | 1.0 | Draft | Technical Lead |
 | SN-TDD-001 | Test Design Document | 1.1 | Draft | QA Lead |
-| SN-DSS-001 | AI Design Studio Technical Specification | 1.0 | Draft — R7 (P16-1): design document, renderer, worker, assets, fonts, retention, protected regions and QA corpus; pending approval | Technical Lead |
-| SN-API-001 | API Specification | 1.11 | Draft — P15-6 status and hosted ledger 80 recorded; R7 Studio routes SN-API-171…185 added 20 Dec 2026 (P16-1) | Technical Lead |
-| SN-DBD-001 | Database Design | 1.9 | Draft — §13 AI records and hosted ledger 80; §14 `studio` schema and §15 RLS added 20 Dec 2026 (P16-1) | Technical Lead |
-| SN-ADR-REG-001 | Architecture Decision Register | 2.8 | Approved — 16 Nov 2026; SN-ADR-026 accepted 21 Nov 2026; SN-ADR-027…029 accepted 18 Dec 2026; SN-ADR-030…033 Proposed 20 Dec 2026 (P16-1) | Technical Lead |
+| SN-DSS-001 | AI Design Studio Technical Specification | 1.0 | Approved — 20 Dec 2026 (P16-2 start) | Technical Lead |
+| SN-API-001 | API Specification | 1.12 | Draft — §3.12 Studio shell routes SN-API-171…174 implemented 20 Dec 2026 (P16-2) | Technical Lead |
+| SN-DBD-001 | Database Design | 1.10 | Draft — §14 `studio` schema built in P16-2 (migration `20261220130000_studio_core.sql`) | Technical Lead |
+| SN-ADR-REG-001 | Architecture Decision Register | 2.9 | Approved — 16 Nov 2026; SN-ADR-026 accepted 21 Nov 2026; SN-ADR-027…029 accepted 18 Dec 2026; SN-ADR-030…033 accepted 20 Dec 2026 (P16-2) | Technical Lead |
 
 ### 2.4 UI/UX
 
@@ -82,7 +82,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-FS-CH-001 | Admin Blog and Homepage Hub | 1.0 | Draft — R5 (P14-1) | Product Owner |
 | SN-FS-AI-001 | SkillNation AI Assistant | 1.0 | Approved — R6 (P15-1; approved 18 Dec 2026) | Product Owner |
 | SN-FS-AIC-001 | AI Credits | 1.0 | Approved — R6 (P15-1; approved 18 Dec 2026) | Product Owner |
-| SN-FS-STU-001 | AI Design Studio | 1.0 | Draft — R7 (P16-1; pending Product Owner approval) | Product Owner |
+| SN-FS-STU-001 | AI Design Studio | 1.0 | Approved — 20 Dec 2026 (P16-2 start) | Product Owner |
 | SN-FS-MKT-001 | Marketplace | 1.1 | Draft | Product Owner |
 | SN-FS-REF-001 | Referral System | 1.1 | Draft | Product Owner |
 | SN-FS-PAY-001 | Payment and Financial System | 1.2 | Draft | Finance Controller |
@@ -146,7 +146,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
 | SN-DOC-REG-001 | Document Register | 2.6 | Draft — P16-1 Studio specs, ADRs and updated document versions recorded 20 Dec 2026 | Documentation Lead |
-| SN-DEC-REG-001 | Project Decision Register | 3.10 | Approved — 16 Nov 2026; SN-DEC-018…019 recorded; SN-DEC-020…039 approved 18 Dec 2026 (SN-CR-011); SN-DEC-041…045 recorded 19–20 Dec 2026 (P15-4…P16-1) | Product Owner |
+| SN-DEC-REG-001 | Project Decision Register | 3.11 | Approved — 16 Nov 2026; SN-DEC-018…019 recorded; SN-DEC-020…039 approved 18 Dec 2026 (SN-CR-011); SN-DEC-041…046 recorded 19–20 Dec 2026 (P15-4…P16-2) | Product Owner |
 | SN-DEC-019 | Waive R2's paid-course criterion to R3 | 0.2 | Approved by the Product Owner, 2 Dec 2026 — R2 criterion 2 is the free course; the paid course moves to R3; valid for R2 only | Product Owner |
 | SN-CR-REG-001 | Change Request Register | 1.4 | Draft — SN-CR-011 approved 18 Dec 2026 | Product Owner |
 | SN-REL-HIST-001 | Release History | 1.15 | Approved by the Product Owner, 20 Nov 2026; R5.0 candidate entry §4.2 and R5 configuration changes added 18 Dec 2026 (candidate not approved) | Technical Lead |
@@ -182,6 +182,10 @@ implementation roadmap group.
 **Revision 2.6 — 20 December 2026:** P16-1 added SN-FS-STU-001 and SN-DSS-001, recorded SN-ADR-030…033 as Proposed
 and updated the SRS, SAD, API, DBD, UI, security, test, DevOps, legal, risk, glossary and roadmap documents for
 Release 7. No code, migration or hosted change was made.
+
+**Revision 2.7 — 20 December 2026:** P16-2 recorded the approval of SN-FS-STU-001 and SN-DSS-001 and the acceptance
+of SN-ADR-030…033, DBD v1.10 (`studio` schema built), API v1.12 (SN-API-171…174 implemented) and SN-DEC-046. The
+migration is local only; nothing was applied to the hosted database or deployed.
 
 Total controlled documents: 66 (plus the suite `README.md` index). Note: the suite is delivered at version 1.0 in draft form. The first approval cycle moves each document to
 `Awaiting Approval`, then `Approved`.

@@ -118,3 +118,12 @@ export const AI_READ_RULE: RateLimitRule = { limit: 120, windowSeconds: 60 };
 
 /** SN-API-001 §5.2 / SN-API-163: AI credit package purchase — 10 per hour per account. */
 export const AI_PURCHASE_RULE: RateLimitRule = { limit: 10, windowSeconds: 60 * 60 };
+
+/** SN-DSS-001 §10: Studio reads — 60 per minute per account. */
+export const STUDIO_READ_RULE: RateLimitRule = { limit: 60, windowSeconds: 60 };
+
+/** SN-DSS-001 §10: Studio document edits (create, rename, delete, save, restore) — 30 per minute. */
+export const STUDIO_WRITE_RULE: RateLimitRule = { limit: 30, windowSeconds: 60 };
+
+/** SN-DSS-001 §8: Studio uploads — 30 per hour per account. */
+export const STUDIO_UPLOAD_RULE: RateLimitRule = { limit: 30, windowSeconds: 60 * 60 };

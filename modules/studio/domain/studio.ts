@@ -1,0 +1,91 @@
+/**
+ * AI Design Studio domain types (SN-FS-STU-001, SN-DSS-001 §3, §9; SN-API-001 §3.12).
+ * Type declarations only: the rules live in the application validators and the database functions.
+ */
+
+export type StudioMode = 'create' | 'analyse' | 'edit' | 'reference' | 'consult';
+export const STUDIO_MODES: StudioMode[] = ['create', 'analyse', 'edit', 'reference', 'consult'];
+
+export type StudioResult<T> =
+  | { ok: true; value: T }
+  | { ok: false; code: string; message?: string; fields?: Record<string, string> };
+
+export type StudioDesignDocument = Record<string, unknown>;
+
+export type StudioVersionMeta = {
+  id: string;
+  projectId: string;
+  version: number;
+  documentHash: string;
+  note: string | null;
+  createdBy: string | null;
+  createdAt: string;
+  bytes?: number;
+};
+
+export type StudioVersion = StudioVersionMeta & { document: StudioDesignDocument };
+
+export type StudioProjectSummary = {
+  id: string;
+  title: string;
+  mode: StudioMode;
+  designType: string | null;
+  currentVersionId: string | null;
+  status: 'active' | 'deleted';
+  createdAt: string;
+  updatedAt: string;
+  currentVersion: number | null;
+  versionCount: number;
+};
+
+export type StudioProject = {
+  id: string;
+  title: string;
+  mode: StudioMode;
+  designType: string | null;
+  currentVersionId: string | null;
+  status: 'active' | 'deleted';
+  createdAt: string;
+  updatedAt: string;
+  currentVersion: StudioVersion | null;
+};
+
+export type StudioAsset = {
+  id: string;
+  projectId: string | null;
+  kind: 'upload' | 'reference' | 'generated' | 'mask' | 'export';
+  storagePath: string;
+  sha256: string;
+  mime: 'image/png' | 'image/jpeg' | 'image/webp';
+  width: number | null;
+  height: number | null;
+  bytes: number;
+  source: 'user' | 'ai' | 'worker' | null;
+  rightsAttestedAt: string | null;
+  createdAt: string;
+};
+
+export type StudioTemplate = {
+  id: string;
+  title: string;
+  slug: string;
+  category: string;
+  previewAssetId: string | null;
+  position: number;
+};
+
+export type StudioPricingRow = {
+  operation: string;
+  creditCost: number;
+  isActive: boolean;
+};
+
+export type StudioJob = {
+  id: string;
+  projectId: string;
+  kind: 'generate' | 'analyze' | 'edit' | 'export';
+  status: string;
+  idempotencyKey: string;
+  creditHoldId: string | null;
+  createdAt: string;
+};

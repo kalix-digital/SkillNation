@@ -74,3 +74,12 @@ export function libraryEnabled(): Promise<boolean> {
 export function aiEnabled(): Promise<boolean> {
   return readSettingFlag('feature_ai');
 }
+
+/**
+ * P16-2 / SN-FS-STU-001 F01: `feature_studio` is the Design Studio switch. It is seeded false in
+ * migration 20261220130000_studio_core.sql and stays false until the SN-QG-001 §5.6 gate is met.
+ * Every `/api/v1/studio/*` route and every Studio page answers 404 while it is off.
+ */
+export function studioEnabled(): Promise<boolean> {
+  return readSettingFlag('feature_studio');
+}

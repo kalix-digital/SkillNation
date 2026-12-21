@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.11 |
+| Version | 1.12 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -320,11 +320,16 @@ and recent run status, hides conversation content by default and writes `ai.supp
 read and `ai.support_content_viewed` when content is requested. No write route or action is added. The commits
 are pushed to `main`; no deployment was verified and `feature_ai` remains false.
 
-### 3.12 AI Design Studio (SN-MOD-025) — R7, planned for P16-2…P16-8
+### 3.12 AI Design Studio (SN-MOD-025) — R7, P16-2 shell implemented
 
-**Authority:** SN-FS-STU-001 and SN-DSS-001. Every `/api/v1/studio/*` route answers `404` while `feature_studio`
-is off; Studio use needs a signed-in, active, email-verified account aged 18+. Request bodies never carry a price,
-credit amount, provider key or client-supplied account id. Routes below are **planned**, not implemented in P16-1.
+**Authority:** SN-FS-STU-001 and SN-DSS-001 (both approved 20 December 2026). Every `/api/v1/studio/*` route
+answers `404` while `feature_studio` is off; Studio use needs a signed-in, active, email-verified account aged 18+.
+Request bodies never carry a price, credit amount, provider key or client-supplied account id. **Implemented in
+P16-2:** SN-API-171, SN-API-172, SN-API-173, SN-API-174 (upload plus `GET` asset list) with rate limits (reads
+60/min, writes 30/min, uploads 30/hour per account). `POST /api/v1/studio/projects` also accepts `duplicateOf` to
+copy an owned project's current version; `POST /api/v1/studio/projects/{id}/versions` saves a manual document
+version (`{ document, note? }`) or restores one as a new version (`{ versionId, note? }`). SN-API-175…185 remain
+**planned** for P16-3…P16-8.
 
 | ID | Method | Path | Caller | Purpose |
 |---|---|---|---|---|
