@@ -48,6 +48,15 @@ export function studioRouteFailure(result: StudioResult<unknown>): Response | nu
       return fail(413, 'validation_failed', message);
     case 'storage_unavailable':
       return fail(503, 'provider_unavailable', message);
+    case 'provider_unavailable':
+    case 'provider_error':
+    case 'model_unavailable':
+    case 'invalid_output':
+      return fail(503, 'provider_error', message);
+    case 'refused':
+      return fail(422, 'safety_refused', message);
+    case 'quality_failed':
+      return fail(422, 'validation_failed', message);
     case 'rights_required':
     case 'upload_type_not_allowed':
     case 'image_too_large':

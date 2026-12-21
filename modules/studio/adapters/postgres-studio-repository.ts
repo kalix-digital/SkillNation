@@ -2,7 +2,9 @@ import { readAs } from '@/lib/db';
 import type {
   StudioAsset,
   StudioDesignDocument,
+  StudioDesignModel,
   StudioFont,
+  StudioJobRecord,
   StudioProject,
   StudioProjectSummary,
   StudioResult,
@@ -135,6 +137,40 @@ function toFont(row: Row): StudioFont {
   };
 }
 
+function toJob(value: unknown): StudioJobRecord {
+  const row = asObject(value);
+  return {
+    id: text(row.id),
+    projectId: text(row.projectId ?? row.project_id),
+    kind: text(row.kind) as StudioJobRecord['kind'],
+    status: text(row.status) as StudioJobRecord['status'],
+    idempotencyKey: text(row.idempotencyKey ?? row.idempotency_key),
+    payload: asObject(row.payload),
+    result: row.result && typeof row.result === 'object' && !Array.isArray(row.result) ? asObject(row.result) : null,
+    resultVersionId: nullableText(row.resultVersionId ?? row.result_version_id),
+    errorCode: nullableText(row.errorCode ?? row.error_code),
+    creditHoldId: nullableText(row.creditHoldId ?? row.credit_hold_id),
+    creditOutcome: nullableText(row.creditOutcome ?? row.credit_outcome),
+    attempts: num(row.attempts),
+    maxAttempts: num(row.maxAttempts ?? row.max_attempts),
+    createdAt: iso(row.createdAt ?? row.created_at) ?? new Date(0).toISOString(),
+    updatedAt: iso(row.updatedAt ?? row.updated_at) ?? new Date(0).toISOString(),
+  };
+}
+
+function toDesignModel(value: unknown): StudioDesignModel | null {
+  if (!value || typeof value !== 'object') return null;
+  const row = asObject(value);
+  if (!row.id) return null;
+  return {
+    id: text(row.id),
+    provider: text(row.provider) === 'gemini' ? 'gemini' : 'openai',
+    modelId: text(row.modelId ?? row.model_id),
+    displayName: text(row.displayName ?? row.display_name),
+    maxOutputTokens: num(row.maxOutputTokens ?? row.max_output_tokens),
+  };
+}
+
 function toTemplate(row: Row): StudioTemplate {
   return {
     id: text(row.id),
@@ -174,6 +210,10 @@ export function studioError(error: unknown): StudioResult<never> {
     'concurrency_limit',
     'job_rate_limited',
     'pricing_unavailable',
+    'job_not_queued',
+    'hold_not_found',
+    'hold_released',
+    'model_unavailable',
   ].find((item) => message.startsWith(item));
   if (known) return { ok: false, code: known, message };
   throw error;
@@ -416,6 +456,136 @@ export const postgresStudioRepository: StudioRepository = {
       });
     } catch {
       return [];
+    }
+  },
+
+  async createJob(actorId, projectId, kind, idempotencyKey, payload) {
+    try {
+      return await readAs<StudioResult<{ id: string }>>(
+        'authenticated',
+        async (client) => {
+          const result = await client.query<{ value: unknown }>(
+            'select studio.create_job($1, $2, $3, $4::jsonb) as value',
+            [projectId, kind, idempotencyKey, JSON.stringify(payload)],
+          );
+          const value = asObject(result.rows[0]?.value);
+          if (!value.id) return { ok: false, code: 'not_found', message: 'That Studio item does not exist.' };
+          return { ok: true, value: { id: text(value.id) } };
+        },
+        actorId,
+      );
+    } catch (error) {
+      return studioError(error);
+    }
+  },
+
+  async getJob(actorId, projectId, jobId) {
+    try {
+      return await readAs<StudioResult<StudioJobRecord>>(
+        'authenticated',
+        async (client) => {
+          const result = await client.query<{ value: unknown }>('select studio.get_job($1) as value', [jobId]);
+          const job = toJob(result.rows[0]?.value);
+          if (!job.id || job.projectId !== projectId) {
+            return { ok: false, code: 'not_found', message: 'That Studio item does not exist.' };
+          }
+          return { ok: true, value: job };
+        },
+        actorId,
+      );
+    } catch (error) {
+      return studioError(error);
+    }
+  },
+
+  async placeJobHold(actorId, jobId, operation) {
+    try {
+      return await readAs<StudioResult<{ creditHoldId: string | null }>>(
+        'authenticated',
+        async (client) => {
+          const result = await client.query<{ value: unknown }>(
+            'select studio.place_job_hold($1, $2) as value',
+            [jobId, operation],
+          );
+          const raw = result.rows[0]?.value;
+          return { ok: true, value: { creditHoldId: raw === null || raw === undefined ? null : text(raw) } };
+        },
+        actorId,
+      );
+    } catch (error) {
+      return studioError(error);
+    }
+  },
+
+  async captureJobHold(actorId, jobId) {
+    try {
+      return await readAs<StudioResult<{ creditsCharged: number }>>(
+        'authenticated',
+        async (client) => {
+          const result = await client.query<{ value: unknown }>(
+            'select studio.capture_job_hold($1) as value',
+            [jobId],
+          );
+          return { ok: true, value: { creditsCharged: num(result.rows[0]?.value) } };
+        },
+        actorId,
+      );
+    } catch (error) {
+      return studioError(error);
+    }
+  },
+
+  async finishJob(actorId, jobId, status, input) {
+    try {
+      return await readAs<StudioResult<StudioJobRecord>>(
+        'authenticated',
+        async (client) => {
+          const result = await client.query<{ value: unknown }>(
+            'select studio.finish_job($1, $2, $3, $4::jsonb, $5) as value',
+            [
+              jobId,
+              status,
+              input.versionId ?? null,
+              input.result ? JSON.stringify(input.result) : null,
+              input.errorCode ?? null,
+            ],
+          );
+          return { ok: true, value: toJob(result.rows[0]?.value) };
+        },
+        actorId,
+      );
+    } catch (error) {
+      return studioError(error);
+    }
+  },
+
+  async cancelJob(actorId, jobId) {
+    try {
+      return await readAs<StudioResult<StudioJobRecord>>(
+        'authenticated',
+        async (client) => {
+          const result = await client.query<{ value: unknown }>('select studio.cancel_job($1) as value', [jobId]);
+          return { ok: true, value: toJob(result.rows[0]?.value) };
+        },
+        actorId,
+      );
+    } catch (error) {
+      return studioError(error);
+    }
+  },
+
+  async getDesignModel(actorId) {
+    try {
+      return await readAs<StudioResult<StudioDesignModel | null>>(
+        'authenticated',
+        async (client) => {
+          const result = await client.query<{ value: unknown }>('select studio.design_model() as value');
+          return { ok: true, value: toDesignModel(result.rows[0]?.value) };
+        },
+        actorId,
+      );
+    } catch (error) {
+      return studioError(error);
     }
   },
 };

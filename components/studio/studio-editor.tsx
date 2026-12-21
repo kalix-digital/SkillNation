@@ -47,7 +47,9 @@ type Props = {
   fonts: StudioFont[];
 };
 
-type RightTab = 'properties' | 'versions' | 'assets';
+type RightTab = 'create' | 'properties' | 'versions' | 'assets';
+type GeneratedCheck = { id: string; label: string; status: 'pass' | 'warn' | 'fail'; detail: string };
+type GeneratedReport = { passed: boolean; aiAssisted: true; checks: GeneratedCheck[]; unresolvedWarnings: string[] };
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
 const INPUT =
@@ -110,6 +112,12 @@ export function StudioEditor({
   const [exportBusy, setExportBusy] = useState<ExportFormat | null>(null);
   const [uploadRights, setUploadRights] = useState(false);
   const [uploadBusy, setUploadBusy] = useState(false);
+  const [brief, setBrief] = useState('');
+  const [genBusy, setGenBusy] = useState(false);
+  const [genError, setGenError] = useState<string | null>(null);
+  const [genNotice, setGenNotice] = useState<string | null>(null);
+  const [genQuestions, setGenQuestions] = useState<{ field: string; question: string }[]>([]);
+  const [genReport, setGenReport] = useState<GeneratedReport | null>(null);
 
   const dragRef = useRef<{
     id: string;
@@ -454,6 +462,94 @@ export function StudioEditor({
     }
   }
 
+  async function generateFromBrief() {
+    if (genBusy) return;
+    setGenBusy(true);
+    setGenError(null);
+    setGenNotice(null);
+    setGenQuestions([]);
+    setGenReport(null);
+    try {
+      const response = await fetch(`/api/v1/studio/projects/${projectId}/generate`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'idempotency-key': crypto.randomUUID(),
+        },
+        body: JSON.stringify({ brief }),
+      });
+      const body = (await response.json().catch(() => null)) as {
+        data?: {
+          job?: { status?: string; errorCode?: string | null; resultVersionId?: string | null; result?: { qualityReport?: GeneratedReport; clarifyingQuestions?: { field: string; question: string }[] } | null };
+          clarifyingQuestions?: { field: string; question: string }[];
+          version?: { id?: string } | null;
+          qualityReport?: GeneratedReport | null;
+        };
+        error?: { message?: string };
+      } | null;
+      if (!response.ok || !body?.data?.job) {
+        setGenError(body?.error?.message ?? 'The design could not be created. Please try again.');
+        return;
+      }
+      const questions = body.data.clarifyingQuestions ?? body.data.job.result?.clarifyingQuestions ?? [];
+      if (questions.length > 0) {
+        setGenQuestions(questions);
+        setGenNotice('The brief is missing critical facts. Answer the questions in your brief and generate again.');
+        return;
+      }
+      const report = body.data.qualityReport ?? body.data.job.result?.qualityReport ?? null;
+      if (report) setGenReport(report);
+      const versionId = body.data.version?.id ?? body.data.job.resultVersionId ?? null;
+      if (body.data.job.status !== 'succeeded' || !versionId) {
+        setGenError('The design was not delivered. No credits were charged.');
+        return;
+      }
+      const versionResponse = await fetch(
+        `/api/v1/studio/projects/${projectId}/versions?versionId=${encodeURIComponent(versionId)}`,
+      );
+      const versionBody = (await versionResponse.json().catch(() => null)) as {
+        data?: { document?: StudioDesignDocument };
+      } | null;
+      if (!versionResponse.ok || !versionBody?.data?.document) {
+        setGenError('The generated version could not be loaded. Reload the page to see it.');
+        return;
+      }
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      const nextDocument = versionBody.data.document;
+      historyRef.current = new DocumentHistory(nextDocument);
+      docRef.current = nextDocument;
+      setDoc(nextDocument);
+      setSelectedId(null);
+      setCurrentVersionId(versionId);
+      setDirty(false);
+      setSaveState('idle');
+      syncHistoryFlags();
+      const listResponse = await fetch(`/api/v1/studio/projects/${projectId}/versions`);
+      const listBody = (await listResponse.json().catch(() => null)) as {
+        data?: { id: string; version: number; note: string | null; createdAt: string; documentHash: string }[];
+      } | null;
+      if (listResponse.ok && Array.isArray(listBody?.data)) {
+        setVersions(
+          listBody.data.map((item) => ({
+            id: item.id,
+            version: item.version,
+            note: item.note,
+            createdAt: item.createdAt,
+            documentHash: item.documentHash,
+          })),
+        );
+      }
+      setGenNotice('AI-assisted design created as a new editable version. Check the quality report and edit any layer.');
+    } catch {
+      setGenError('The design could not be created. Check your connection and try again.');
+    } finally {
+      setGenBusy(false);
+    }
+  }
+
   const statusLabel =
     saveState === 'saving'
       ? 'Saving…'
@@ -740,7 +836,7 @@ export function StudioEditor({
 
         <aside aria-label="Studio panel" className="rounded-2xl border border-white/10 bg-surface-raised/60 p-3">
           <div className="flex gap-1" role="tablist" aria-label="Studio panel tabs">
-            {(['properties', 'versions', 'assets'] as RightTab[]).map((tab) => (
+            {(['create', 'properties', 'versions', 'assets'] as RightTab[]).map((tab) => (
               <button
                 key={tab}
                 type="button"
@@ -751,10 +847,97 @@ export function StudioEditor({
                   rightTab === tab ? 'bg-surface-overlay text-ink-primary' : 'text-ink-muted hover:text-ink-primary'
                 }`}
               >
-                {tab}
+                {tab === 'create' ? 'Create' : tab}
               </button>
             ))}
           </div>
+
+          {rightTab === 'create' ? (
+            <div className="mt-3 space-y-3 text-xs">
+              <div>
+                <h2 className="text-sm font-bold text-ink-primary">Create from text</h2>
+                <p className="mt-1 text-ink-secondary">
+                  Describe the design you need. The Studio asks only for critical missing facts, then builds an editable
+                  design with real text and vector shapes. No image upload is needed.
+                </p>
+              </div>
+              <label>
+                <span className={LABEL}>Design brief</span>
+                <textarea
+                  rows={7}
+                  minLength={20}
+                  maxLength={4000}
+                  value={brief}
+                  onChange={(event) => setBrief(event.target.value)}
+                  placeholder="Create a professional Ramadan lecture flyer. Include the organisation name, lecture title, date, time, venue and contact information."
+                  className={INPUT}
+                  dir="auto"
+                />
+              </label>
+              <p className="text-ink-muted">{brief.trim().length} / 4000 characters (minimum 20).</p>
+              <button
+                type="button"
+                onClick={generateFromBrief}
+                disabled={genBusy || brief.trim().length < 20}
+                className="rounded-full bg-[linear-gradient(120deg,#FFA53D_0%,#F05A0B_100%)] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+              >
+                {genBusy ? 'Creating design…' : 'Generate editable design'}
+              </button>
+              {genError ? (
+                <p role="alert" className="rounded-xl border border-red-400/30 bg-red-500/10 p-2 text-red-100">
+                  {genError}
+                </p>
+              ) : null}
+              {genNotice ? (
+                <p role="status" className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-2 text-emerald-100">
+                  {genNotice}
+                </p>
+              ) : null}
+              {genQuestions.length > 0 ? (
+                <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-2 text-amber-100">
+                  <p className="font-semibold">Critical questions</p>
+                  <ul className="mt-1 list-disc pl-4">
+                    {genQuestions.map((item) => (
+                      <li key={`${item.field}-${item.question}`}>{item.question}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {genReport ? (
+                <div className="rounded-xl border border-white/10 p-2">
+                  <p className="font-semibold text-ink-primary">Quality report · AI-assisted</p>
+                  <ul className="mt-1 space-y-1">
+                    {genReport.checks.map((check) => (
+                      <li key={check.id} className="flex gap-2">
+                        <span
+                          className={`mt-0.5 inline-block w-8 shrink-0 rounded-full px-1 text-center text-[10px] font-bold ${
+                            check.status === 'pass'
+                              ? 'bg-emerald-500/20 text-emerald-200'
+                              : check.status === 'warn'
+                                ? 'bg-amber-500/20 text-amber-200'
+                                : 'bg-red-500/20 text-red-200'
+                          }`}
+                        >
+                          {check.status}
+                        </span>
+                        <span className="text-ink-secondary">
+                          <span className="font-semibold text-ink-primary">{check.label}: </span>
+                          {check.detail}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  {genReport.unresolvedWarnings.length > 0 ? (
+                    <ul className="mt-2 list-disc pl-4 text-amber-100">
+                      {genReport.unresolvedWarnings.map((warning) => (
+                        <li key={warning}>{warning}</li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
 
           {rightTab === 'properties' ? (
             <div className="mt-3 space-y-4 text-xs">

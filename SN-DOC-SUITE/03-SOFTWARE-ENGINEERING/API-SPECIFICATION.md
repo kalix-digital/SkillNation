@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.13 |
+| Version | 1.14 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -320,7 +320,7 @@ and recent run status, hides conversation content by default and writes `ai.supp
 read and `ai.support_content_viewed` when content is requested. No write route or action is added. The commits
 are pushed to `main`; no deployment was verified and `feature_ai` remains false.
 
-### 3.12 AI Design Studio (SN-MOD-025) — R7, P16-2 shell and P16-3 editor implemented
+### 3.12 AI Design Studio (SN-MOD-025) — R7, P16-2 shell, P16-3 editor and P16-4 Mode 1 implemented
 
 **Authority:** SN-FS-STU-001 and SN-DSS-001 (both approved 20 December 2026). Every `/api/v1/studio/*` route
 answers `404` while `feature_studio` is off; Studio use needs a signed-in, active, email-verified account aged 18+.
@@ -333,7 +333,14 @@ version (`{ document, note? }`) or restores one as a new version (`{ versionId, 
 before/after compare view (otherwise the list is unchanged); `POST .../versions` refuses changes to a locked layer
 from the previous version (unlocking it alone is allowed). The editor renders the canonical renderer markup with
 layers, drag/resize, properties, undo/redo, zoom, compare, autosave and browser PNG/JPG/PDF export; there is no
-server-side export route yet. SN-API-175…185 remain **planned** for P16-4…P16-8 (server-side worker exports
+server-side export route yet. **Implemented in P16-4:** SN-API-175 `POST /api/v1/studio/projects/{id}/generate`
+(body `{ brief, idempotencyKey? }`, `Idempotency-Key` header accepted; answers `503 provider_unavailable` while
+`feature_ai` is off; 10/min generate limit; `202` with the job record, quality report, result version or
+`clarifyingQuestions` when critical facts are missing), SN-178 `GET .../jobs/{jobId}` (job status, quality report,
+credit outcome, result version id; owner only) and SN-179 `POST .../jobs/{jobId}/cancel` (cancels a queued, dispatched
+or running job and releases the hold in full). Mode 1 jobs run synchronously in the request through the shared
+`AiProvider`; provider cost/margin rows in `ai.runs` and raster image generation wait for the AI sandbox gate and
+worker host (SN-DEC-048). SN-API-176, 177 and 180…185 remain **planned** for P16-5…P16-8 (server-side worker exports
 SN-API-181/182 included).
 
 | ID | Method | Path | Caller | Purpose |

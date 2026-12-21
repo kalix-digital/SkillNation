@@ -17,6 +17,33 @@ export {
   uploadStudioAsset,
 } from './application/projects';
 export {
+  MODE1_MAX_BRIEF,
+  MODE1_MIN_BRIEF,
+  STUDIO_MODE1_SYSTEM_PROMPT,
+  cancelStudioJob,
+  contrastRatio,
+  generateStudioDesign,
+  getStudioJob,
+  parseMode1Interpretation,
+  planMode1Document,
+  qualityCheckDesign,
+  relativeLuminance,
+} from './application/generate';
+export type {
+  Mode1GenerationValue,
+  Mode1Interpretation,
+  Mode1Orientation,
+  Mode1Question,
+  Mode1TextField,
+  Mode1TextRole,
+} from './application/generate';
+export { createAiStudioDesignProvider } from './adapters/ai-design-provider';
+export type {
+  StudioDesignProvider,
+  StudioDesignProviderRequest,
+  StudioDesignProviderResult,
+} from './ports/studio-design-provider';
+export {
   MAX_DOCUMENT_BYTES,
   MAX_LAYERS,
   MAX_TEXT_CHARS,
@@ -56,7 +83,11 @@ export type { RenderOptions, RenderResult } from './render/render-document';
 export type {
   StudioAsset,
   StudioDesignDocument,
+  StudioDesignModel,
   StudioFont,
+  StudioJobRecord,
+  StudioQualityCheck,
+  StudioQualityReport,
   StudioMode,
   StudioPricingRow,
   StudioProject,

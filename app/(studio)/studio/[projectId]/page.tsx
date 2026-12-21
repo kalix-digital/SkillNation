@@ -99,7 +99,7 @@ export default async function StudioProjectPage({ params }: { params: Promise<{ 
           </p>
         </div>
         <span className="rounded-full border border-white/15 px-3 py-1 text-xs font-semibold text-ink-muted">
-          P16-3 editor
+          P16-4 editor
         </span>
       </div>
 

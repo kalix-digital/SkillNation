@@ -127,3 +127,6 @@ export const STUDIO_WRITE_RULE: RateLimitRule = { limit: 30, windowSeconds: 60 }
 
 /** SN-DSS-001 §8: Studio uploads — 30 per hour per account. */
 export const STUDIO_UPLOAD_RULE: RateLimitRule = { limit: 30, windowSeconds: 60 * 60 };
+
+/** SN-DSS-001 §10, SN-FS-STU-001 F21: Studio Mode 1 generation — 10 per minute per account. */
+export const STUDIO_GENERATE_RULE: RateLimitRule = { limit: 10, windowSeconds: 60 };

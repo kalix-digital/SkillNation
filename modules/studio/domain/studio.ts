@@ -92,12 +92,63 @@ export type StudioPricingRow = {
   isActive: boolean;
 };
 
+export type StudioJobKind = 'generate' | 'analyze' | 'edit' | 'export';
+
+export type StudioJobStatus =
+  | 'queued'
+  | 'dispatched'
+  | 'running'
+  | 'succeeded'
+  | 'failed'
+  | 'cancelled'
+  | 'expired';
+
 export type StudioJob = {
   id: string;
   projectId: string;
-  kind: 'generate' | 'analyze' | 'edit' | 'export';
-  status: string;
+  kind: StudioJobKind;
+  status: StudioJobStatus | string;
   idempotencyKey: string;
   creditHoldId: string | null;
   createdAt: string;
+};
+
+export type StudioJobRecord = {
+  id: string;
+  projectId: string;
+  kind: StudioJobKind;
+  status: StudioJobStatus;
+  idempotencyKey: string;
+  payload: Record<string, unknown>;
+  result: Record<string, unknown> | null;
+  resultVersionId: string | null;
+  errorCode: string | null;
+  creditHoldId: string | null;
+  creditOutcome: string | null;
+  attempts: number;
+  maxAttempts: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type StudioDesignModel = {
+  id: string;
+  provider: 'openai' | 'gemini';
+  modelId: string;
+  displayName: string;
+  maxOutputTokens: number;
+};
+
+export type StudioQualityCheck = {
+  id: string;
+  label: string;
+  status: 'pass' | 'warn' | 'fail';
+  detail: string;
+};
+
+export type StudioQualityReport = {
+  passed: boolean;
+  aiAssisted: true;
+  checks: StudioQualityCheck[];
+  unresolvedWarnings: string[];
 };

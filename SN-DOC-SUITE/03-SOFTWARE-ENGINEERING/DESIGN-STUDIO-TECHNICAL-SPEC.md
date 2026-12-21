@@ -176,6 +176,18 @@ are read-only in the editor and refused on save unless the change only unlocks t
 read-only in the editor.
 
 
+
+**Implementation note (P16-4, 21 December 2026).** Mode 1 runs in the Next.js app: `modules/studio/application/generate.ts`
+calls the shared `AiProvider` adapter (`modules/studio/adapters/ai-design-provider.ts`) with the shared safety preamble,
+using the enabled `fast_text` model from `studio.design_model()`. The model JSON is parsed into bounded fields, a
+deterministic planner composes a schema v1 document with real text, approved fonts (Noto for Arabic/RTL, Inter for
+Latin) and editable vector shapes, and a deterministic quality check reports `aiAssisted: true` with unresolved
+warnings. Jobs use the existing `studio.create_job` / `place_job_hold` / `capture_job_hold` / `release_job_hold`
+functions plus `studio.get_job`, `studio.finish_job` and `studio.cancel_job`; missing critical facts fail the job as
+`needs_clarification` with the questions in `result` and release the hold in full. Raster image generation, worker
+render/overflow/contrast checks and provider cost/margin rows in `ai.runs` are not built yet (SN-DEC-048); the
+quality report states the vector-only visual limit. `feature_studio` and `feature_ai` stay false.
+
 ---
 
 ## 5. PRECISION EDITING AND PROTECTED REGIONS (SN-ADR-033)

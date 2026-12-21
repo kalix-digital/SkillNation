@@ -1,7 +1,9 @@
 import type {
   StudioAsset,
   StudioDesignDocument,
+  StudioDesignModel,
   StudioFont,
+  StudioJobRecord,
   StudioMode,
   StudioProject,
   StudioProjectSummary,
@@ -60,6 +62,24 @@ export interface StudioRepository {
   listFonts(): Promise<StudioFont[]>;
   createAsset(actorId: string, input: CreateStudioAssetInput): Promise<StudioResult<StudioAsset>>;
   listPublishedTemplates(): Promise<StudioTemplate[]>;
+  createJob(
+    actorId: string,
+    projectId: string,
+    kind: 'generate' | 'analyze' | 'edit' | 'export',
+    idempotencyKey: string,
+    payload: Record<string, unknown>,
+  ): Promise<StudioResult<{ id: string }>>;
+  getJob(actorId: string, projectId: string, jobId: string): Promise<StudioResult<StudioJobRecord>>;
+  placeJobHold(actorId: string, jobId: string, operation: string): Promise<StudioResult<{ creditHoldId: string | null }>>;
+  captureJobHold(actorId: string, jobId: string): Promise<StudioResult<{ creditsCharged: number }>>;
+  finishJob(
+    actorId: string,
+    jobId: string,
+    status: 'succeeded' | 'failed' | 'cancelled',
+    input: { versionId?: string | null; result?: Record<string, unknown> | null; errorCode?: string | null },
+  ): Promise<StudioResult<StudioJobRecord>>;
+  cancelJob(actorId: string, jobId: string): Promise<StudioResult<StudioJobRecord>>;
+  getDesignModel(actorId: string): Promise<StudioResult<StudioDesignModel | null>>;
 }
 
 export type StudioGetVersion = StudioVersion;
