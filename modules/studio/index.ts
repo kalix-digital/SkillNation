@@ -48,6 +48,27 @@ export {
   summariseDocumentForConsultation,
 } from './application/analyse';
 export type { StudioReviewMode, StudioReviewValue } from './application/analyse';
+export {
+  MODE4_MAX_REFERENCES,
+  MODE4_ROLES,
+  STUDIO_MODE4_SYSTEM_PROMPT,
+  describeReferenceApplication,
+  generateStudioReferenceDesign,
+  parseMode4Interpretation,
+  planMode4Document,
+  qualityCheckMode4,
+} from './application/reference';
+export type {
+  Mode4ColourSignal,
+  Mode4DecorationSignal,
+  Mode4Interpretation,
+  Mode4LayoutSignal,
+  Mode4PhotoSignal,
+  Mode4Reference,
+  Mode4Signals,
+  Mode4TypographySignal,
+  StudioReferenceRole,
+} from './application/reference';
 export { createAiStudioDesignProvider } from './adapters/ai-design-provider';
 export type {
   StudioDesignProvider,

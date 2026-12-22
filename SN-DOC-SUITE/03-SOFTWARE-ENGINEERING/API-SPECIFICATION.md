@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.15 |
+| Version | 1.16 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -320,7 +320,7 @@ and recent run status, hides conversation content by default and writes `ai.supp
 read and `ai.support_content_viewed` when content is requested. No write route or action is added. The commits
 are pushed to `main`; no deployment was verified and `feature_ai` remains false.
 
-### 3.12 AI Design Studio (SN-MOD-025) — R7, P16-2 shell, P16-3 editor, P16-4 Mode 1 and P16-5 Modes 2/5 implemented
+### 3.12 AI Design Studio (SN-MOD-025) — R7, P16-2 shell, P16-3 editor, P16-4 Mode 1, P16-5 Modes 2/5 and P16-6 Mode 4 implemented
 
 **Authority:** SN-FS-STU-001 and SN-DSS-001 (both approved 20 December 2026). Every `/api/v1/studio/*` route
 answers `404` while `feature_studio` is off; Studio use needs a signed-in, active, email-verified account aged 18+.
@@ -347,8 +347,16 @@ analysis sends a 5-minute signed URL of an uploaded project image to the enabled
 `studio.analysis_model()`; Mode 5 consultation answers a design question about an uploaded image (vision) or the
 current project document (text); the report is stored in `studio.jobs.result.report` only, the credit hold uses the
 `analyse` or `consult` price, and no version, asset or document changes. Provider cost/margin rows in `ai.runs` and
-OCR/layout worker measurements wait for the AI sandbox gate and worker host (SN-DEC-049). SN-API-177 and 180…185
-remain **planned** for P16-6…P16-8 (server-side worker exports SN-API-181/182 included).
+OCR/layout worker measurements wait for the AI sandbox gate and worker host (SN-DEC-049). **Implemented in P16-6:**
+SN-API-175 also serves Mode 4 reference-based creation for `reference` projects: the body adds
+`references: [{ assetId, role }]` (one to four uploaded, rights-attested project images, each with one role
+`layout`, `colour`, `typography`, `photo` or `decoration`; one reference per role). The brief and signed reference
+URLs go to the enabled `vision` model from `studio.analysis_model()`; each role affects only its own purpose
+(colour palette, text alignment and margins, approved fonts, decorative shapes, or photo placement guidance),
+reference text and logos are never copied, the credit hold uses the `reference` price, and a version is written.
+Raster image generation, worker colour/grid/font-metric measurements and `ai.runs` cost rows wait for the AI
+sandbox gate and worker host (SN-DEC-050). SN-API-177 and 180…185 remain **planned** for P16-7…P16-8
+(server-side worker exports SN-API-181/182 included).
 
 | ID | Method | Path | Caller | Purpose |
 |---|---|---|---|---|

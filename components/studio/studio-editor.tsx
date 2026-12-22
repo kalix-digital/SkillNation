@@ -48,7 +48,15 @@ type Props = {
   fonts: StudioFont[];
 };
 
-type RightTab = 'create' | 'analyse' | 'consult' | 'properties' | 'versions' | 'assets';
+type RightTab = 'create' | 'reference' | 'analyse' | 'consult' | 'properties' | 'versions' | 'assets';
+type ReferenceRole = 'layout' | 'colour' | 'typography' | 'photo' | 'decoration';
+const REFERENCE_ROLES: { id: ReferenceRole; label: string }[] = [
+  { id: 'layout', label: 'Layout' },
+  { id: 'colour', label: 'Colour' },
+  { id: 'typography', label: 'Typography' },
+  { id: 'photo', label: 'Photo' },
+  { id: 'decoration', label: 'Decoration' },
+];
 type GeneratedCheck = { id: string; label: string; status: 'pass' | 'warn' | 'fail'; detail: string };
 type GeneratedReport = { passed: boolean; aiAssisted: true; checks: GeneratedCheck[]; unresolvedWarnings: string[] };
 type ReviewReport = {
@@ -161,7 +169,15 @@ export function StudioEditor({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [zoom, setZoom] = useState(0.5);
   const [rightTab, setRightTab] = useState<RightTab>(
-    projectMode === 'create' ? 'create' : projectMode === 'analyse' ? 'analyse' : projectMode === 'consult' ? 'consult' : 'properties',
+    projectMode === 'create'
+      ? 'create'
+      : projectMode === 'reference'
+        ? 'reference'
+        : projectMode === 'analyse'
+          ? 'analyse'
+          : projectMode === 'consult'
+            ? 'consult'
+            : 'properties',
   );
   const [versions, setVersions] = useState<VersionRow[]>(initialVersions);
   const [currentVersionId, setCurrentVersionId] = useState<string | null>(initialVersionId);
@@ -179,6 +195,7 @@ export function StudioEditor({
   const [uploadRights, setUploadRights] = useState(false);
   const [uploadBusy, setUploadBusy] = useState(false);
   const [brief, setBrief] = useState('');
+  const [refRoles, setRefRoles] = useState<Record<string, ReferenceRole | ''>>({});
   const [genBusy, setGenBusy] = useState(false);
   const [genError, setGenError] = useState<string | null>(null);
   const [genNotice, setGenNotice] = useState<string | null>(null);
@@ -546,13 +563,18 @@ export function StudioEditor({
     setGenQuestions([]);
     setGenReport(null);
     try {
+      const references = Object.entries(refRoles)
+        .filter((entry): entry is [string, ReferenceRole] => Boolean(entry[1]))
+        .map(([assetId, role]) => ({ assetId, role }));
+      const payload =
+        projectMode === 'reference' ? { brief, references } : { brief };
       const response = await fetch(`/api/v1/studio/projects/${projectId}/generate`, {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
           'idempotency-key': crypto.randomUUID(),
         },
-        body: JSON.stringify({ brief }),
+        body: JSON.stringify(payload),
       });
       const body = (await response.json().catch(() => null)) as {
         data?: {
@@ -669,7 +691,15 @@ export function StudioEditor({
   }
 
   const modeTab: RightTab | null =
-    projectMode === 'create' ? 'create' : projectMode === 'analyse' ? 'analyse' : projectMode === 'consult' ? 'consult' : null;
+    projectMode === 'create'
+      ? 'create'
+      : projectMode === 'reference'
+        ? 'reference'
+        : projectMode === 'analyse'
+          ? 'analyse'
+          : projectMode === 'consult'
+            ? 'consult'
+            : null;
   const panelTabs: RightTab[] = [...(modeTab ? [modeTab] : []), 'properties', 'versions', 'assets'];
   const reviewAssets = assets.filter((asset) => asset.kind === 'upload' || asset.kind === 'reference');
 
@@ -970,7 +1000,15 @@ export function StudioEditor({
                   rightTab === tab ? 'bg-surface-overlay text-ink-primary' : 'text-ink-muted hover:text-ink-primary'
                 }`}
               >
-                {tab === 'create' ? 'Create' : tab === 'analyse' ? 'Analyse' : tab === 'consult' ? 'Consult' : tab}
+                {tab === 'create'
+                  ? 'Create'
+                  : tab === 'reference'
+                    ? 'Reference'
+                    : tab === 'analyse'
+                      ? 'Analyse'
+                      : tab === 'consult'
+                        ? 'Consult'
+                        : tab}
               </button>
             ))}
           </div>
@@ -1005,6 +1043,145 @@ export function StudioEditor({
                 className="rounded-full bg-[linear-gradient(120deg,#FFA53D_0%,#F05A0B_100%)] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
               >
                 {genBusy ? 'Creating design…' : 'Generate editable design'}
+              </button>
+              {genError ? (
+                <p role="alert" className="rounded-xl border border-red-400/30 bg-red-500/10 p-2 text-red-100">
+                  {genError}
+                </p>
+              ) : null}
+              {genNotice ? (
+                <p role="status" className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-2 text-emerald-100">
+                  {genNotice}
+                </p>
+              ) : null}
+              {genQuestions.length > 0 ? (
+                <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-2 text-amber-100">
+                  <p className="font-semibold">Critical questions</p>
+                  <ul className="mt-1 list-disc pl-4">
+                    {genQuestions.map((item) => (
+                      <li key={`${item.field}-${item.question}`}>{item.question}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {genReport ? (
+                <div className="rounded-xl border border-white/10 p-2">
+                  <p className="font-semibold text-ink-primary">Quality report · AI-assisted</p>
+                  <ul className="mt-1 space-y-1">
+                    {genReport.checks.map((check) => (
+                      <li key={check.id} className="flex gap-2">
+                        <span
+                          className={`mt-0.5 inline-block w-8 shrink-0 rounded-full px-1 text-center text-[10px] font-bold ${
+                            check.status === 'pass'
+                              ? 'bg-emerald-500/20 text-emerald-200'
+                              : check.status === 'warn'
+                                ? 'bg-amber-500/20 text-amber-200'
+                                : 'bg-red-500/20 text-red-200'
+                          }`}
+                        >
+                          {check.status}
+                        </span>
+                        <span className="text-ink-secondary">
+                          <span className="font-semibold text-ink-primary">{check.label}: </span>
+                          {check.detail}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  {genReport.unresolvedWarnings.length > 0 ? (
+                    <ul className="mt-2 list-disc pl-4 text-amber-100">
+                      {genReport.unresolvedWarnings.map((warning) => (
+                        <li key={warning}>{warning}</li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
+          {rightTab === 'reference' ? (
+            <div className="mt-3 space-y-3 text-xs">
+              <div>
+                <h2 className="text-sm font-bold text-ink-primary">Create from references</h2>
+                <p className="mt-1 text-ink-secondary">
+                  Upload one or more reference images, give each one a single role, and describe the design. Each role is
+                  applied separately. Text and logos inside a reference are not copied; all text comes from your brief.
+                </p>
+              </div>
+              <label>
+                <span className={LABEL}>Design brief</span>
+                <textarea
+                  rows={6}
+                  minLength={20}
+                  maxLength={4000}
+                  value={brief}
+                  onChange={(event) => setBrief(event.target.value)}
+                  placeholder="Create a professional open day flyer for our centre. Include the organisation name, date, time, venue and contact information."
+                  className={INPUT}
+                  dir="auto"
+                />
+              </label>
+              <p className="text-ink-muted">{brief.trim().length} / 4000 characters (minimum 20).</p>
+              {reviewAssets.length === 0 ? (
+                <p className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-2 text-amber-100">
+                  Upload reference images in the Assets tab first. Confirm you own each image or have permission to use it.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  <p className="font-semibold text-ink-primary">Reference roles</p>
+                  {reviewAssets.map((asset) => {
+                    const value = refRoles[asset.id] ?? '';
+                    return (
+                      <div key={asset.id} className="flex items-center gap-2 rounded-lg border border-white/10 p-2">
+                        <span className="min-w-0 flex-1 truncate text-ink-secondary">{asset.id.slice(0, 8)}</span>
+                        <label className="flex items-center gap-1 text-ink-muted">
+                          Role
+                          <select
+                            value={value}
+                            onChange={(event) =>
+                              setRefRoles((previous) => ({
+                                ...previous,
+                                [asset.id]: event.target.value as ReferenceRole | '',
+                              }))
+                            }
+                            className="rounded-lg border border-white/15 bg-surface-base/70 px-2 py-1 text-xs text-ink-primary"
+                          >
+                            <option value="">Not used</option>
+                            {REFERENCE_ROLES.map((role) => {
+                              const taken = Object.entries(refRoles).some(
+                                ([otherId, otherRole]) => otherId !== asset.id && otherRole === role.id,
+                              );
+                              const selectedCount = Object.values(refRoles).filter(Boolean).length;
+                              const disabled = (taken && value !== role.id) || (value === '' && selectedCount >= 4);
+                              return (
+                                <option key={role.id} value={role.id} disabled={disabled}>
+                                  {role.label}
+                                </option>
+                              );
+                            })}
+                          </select>
+                        </label>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              <p className="rounded-xl border border-white/10 bg-surface-base/40 p-2 text-ink-muted">
+                Before you continue: the brief and the tagged reference images are sent to the AI provider for style
+                guidance. Up to four references can be used.
+              </p>
+              <button
+                type="button"
+                onClick={generateFromBrief}
+                disabled={
+                  genBusy ||
+                  brief.trim().length < 20 ||
+                  Object.values(refRoles).filter(Boolean).length === 0
+                }
+                className="rounded-full bg-[linear-gradient(120deg,#FFA53D_0%,#F05A0B_100%)] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+              >
+                {genBusy ? 'Creating design…' : 'Generate from references'}
               </button>
               {genError ? (
                 <p role="alert" className="rounded-xl border border-red-400/30 bg-red-500/10 p-2 text-red-100">

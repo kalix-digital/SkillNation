@@ -3,7 +3,7 @@ import { isSameOrigin } from '@/lib/http/origin';
 import { enforceRateLimit, STUDIO_GENERATE_RULE } from '@/lib/rate-limit';
 import { fail, ok, serverError } from '@/lib/http/response';
 import { aiEnabled } from '@/lib/settings';
-import { generateStudioDesign } from '@/modules/studio';
+import { generateStudioDesign, generateStudioReferenceDesign } from '@/modules/studio';
 import { requireStudioUser, studioRouteFailure } from '../../../respond';
 
 export const dynamic = 'force-dynamic';
@@ -11,11 +11,12 @@ export const dynamic = 'force-dynamic';
 type Params = { params: Promise<{ id: string }> };
 
 /**
- * POST /api/v1/studio/projects/{id}/generate (SN-API-175, SN-FS-STU-001 F08/F19/F20).
- * Mode 1 text-only creation. Body `{ brief, idempotencyKey? }`; the `Idempotency-Key` header is
- * also accepted. Returns the job record (id, status, credit outcome) with the quality report,
- * result version or clarifying questions. While `feature_ai` is off the route answers 503 and no
- * provider call or credit hold happens.
+ * POST /api/v1/studio/projects/{id}/generate (SN-API-175, SN-FS-STU-001 F08/F13/F19/F20).
+ * Mode 1 text-only creation (body `{ brief, idempotencyKey? }`) and Mode 4 reference-based
+ * creation (`{ brief, references: [{ assetId, role }], idempotencyKey? }`); the
+ * `Idempotency-Key` header is also accepted. Returns the job record (id, status, credit outcome)
+ * with the quality report, result version or clarifying questions. While `feature_ai` is off the
+ * route answers 503 and no provider call or credit hold happens.
  */
 export async function POST(request: Request, { params }: Params): Promise<Response> {
   let body: unknown;
@@ -45,7 +46,15 @@ export async function POST(request: Request, { params }: Params): Promise<Respon
         : headerKey && headerKey.trim()
           ? headerKey
           : randomUUID();
-    const result = await generateStudioDesign(auth.actor.id, id, { brief: input.brief, idempotencyKey }, {});
+    const result =
+      'references' in input
+        ? await generateStudioReferenceDesign(
+            auth.actor.id,
+            id,
+            { brief: input.brief, references: input.references, idempotencyKey },
+            {},
+          )
+        : await generateStudioDesign(auth.actor.id, id, { brief: input.brief, idempotencyKey }, {});
     const failure = studioRouteFailure(result);
     if (failure) return failure;
     if (!result.ok) return serverError();

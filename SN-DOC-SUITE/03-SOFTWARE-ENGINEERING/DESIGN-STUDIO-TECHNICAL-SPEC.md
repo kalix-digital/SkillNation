@@ -200,6 +200,20 @@ is stored in `studio.jobs.result.report` (max 64 KB) with no `result_version_id`
 document change. OCR/layout worker measurements and provider cost/margin rows in `ai.runs` remain unbuilt (SN-DEC-049).
 `feature_studio` and `feature_ai` stay false.
 
+**Implementation note (P16-6, 21 December 2026).** Mode 4 runs in the Next.js app: `modules/studio/application/reference.ts`
+takes the brief and one to four uploaded, rights-attested references, each tagged with exactly one role (`layout`,
+`colour`, `typography`, `photo` or `decoration`; one reference per role). The brief and 5-minute signed image URLs
+(https only, max four) go to the enabled `vision` model from `studio.analysis_model()`. The model returns the brief
+interpretation plus role signals; only signals for the supplied roles are kept, and a colour signal replaces the
+palette only when it has at least two valid hex colours. Composition is deterministic and role-separated: colour
+changes palette and text contrast only; layout changes text alignment and margins only; typography changes approved
+self-hosted fonts only (Noto for Arabic, Inter for Latin); decoration changes decorative vector shapes only (none,
+circle or stripes); photo records placement guidance only. Reference text and logos are never copied; all text comes
+from the brief. Colour palette extraction, layout grid detection and font matching metrics by the worker, raster
+image generation and provider cost/margin rows in `ai.runs` remain unbuilt (SN-DEC-050). Jobs use `kind = 'generate'`
+with payload `{ mode: 'reference', brief, references }`, the `reference` credit price and the existing job functions;
+`feature_studio` and `feature_ai` stay false.
+
 ---
 
 ## 5. PRECISION EDITING AND PROTECTED REGIONS (SN-ADR-033)
