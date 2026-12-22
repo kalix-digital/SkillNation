@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-ACC-005 |
 | Title | R7 Design Studio Acceptance and Release-Gate Evidence |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Evidence complete for P16-8 — R7 gate assessed in SN-QG-001 §5.6, **not signed**; `feature_studio` stays false |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -150,8 +150,25 @@ The full row-by-row assessment is recorded in SN-QG-001 §5.6 (P16-8 assessment,
 - capped provider sandbox run, cost/margin review and Studio provider cost rows;
 - legal review of Studio terms, upload rights, generated-image wording and privacy/retention;
 - child-safety review recorded;
-- fresh bundle scan and secret scan;
-- hosted backup passing;
+- hosted backup passing (re-measured `FAIL` on 22 December 2026: no completed backup);
 
 `feature_studio` and `feature_ai` stay **false**. Nothing was deployed and the deployment was not verified. The P16-8
 commit and this record are local until the owner asks for a push.
+
+---
+
+## 8. FRESH CLIENT-BUNDLE AND SECRET SCAN (22 DECEMBER 2026)
+
+**Scope.** The local production build of HEAD (`npm run build`, 22 December 2026, BUILD_ID `kHEZyZpYoqi8K-fi4XAMy`): every file under `.next/static` and `public`, plus server chunks under `.next/server` as a boundary control. This is a pattern inspection of the local build, not the deployed chunks and not an entropy scan. The scanner is `artifacts/scan-r7-bundle.mjs` (gitignored, read-only).
+
+**Result — PASS.** 316 client files / 17,729,401 bytes scanned; **0 hits** across 12 matchers: JWT-shaped tokens, `sb_secret_`, `sb_publishable_`, `sbp_`, `re_`, `sk-`, `AKIA…`, private-key block, server-only variable names (`SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ACCESS_TOKEN`, `JOBS_SECRET`, `EMAIL_WEBHOOK_SECRET`, `PAYSTACK_SECRET_KEY`, `PAYSTACK_WEBHOOK_SECRET`, `RESEND_API_KEY`, `BANK_ACCOUNT_ENCRYPTION_KEY`, `REFERRAL_HASH_SECRET`, `DATABASE_URL`, `POSTGRES_URL`, `AI_API_KEY`, `STUDIO_WORKER_SECRET`, `STUDIO_WORKER_URL`, `LIBRARY_STORAGE_BUCKET`, `STUDIO_ASSETS_BUCKET`), `service_role` literal, provider URLs (`api.openai.com`, `api.anthropic.com`, `openrouter.ai`, `generativelanguage.googleapis.com`, `api.fireworks.ai`, `api.deepseek.com`, `api.groq.com`, `api.mistral.ai`, `api.together.xyz`) and the worker callback path. No `NEXT_PUBLIC_…` variable names appear in the client output (Next.js inlines the values at build time). The `--self-test` proved all 12 matchers fire on a synthetic sample.
+
+**Boundary control.** `.next/server` (800 files) names server-only variables in server chunks: `SUPABASE_SERVICE_ROLE_KEY=20`, `JOBS_SECRET=5`, `RESEND_API_KEY=1`, `PAYSTACK_SECRET_KEY=2`, `AI_API_KEY=1`; `STUDIO_WORKER_SECRET=0` because no worker dispatch or callback code exists yet. This confirms the secret-bearing code is on the server side of the build.
+
+**Limit.** The deployed bundle was not checked (nothing was deployed), and the `feature_studio` flag is false. Re-run the same scan on the release build before enabling Studio.
+
+---
+
+## 9. HOSTED BACKUP RE-MEASUREMENT (22 DECEMBER 2026)
+
+The Supabase Management API `GET /database/backups` for the hosted project answered `200` with `backups: []`, `physical_backup_data: {}`, `pitr_enabled: false`, `walg_enabled: true`, region `eu-west-1` and no latest backup. No completed backup exists, so the hosted backup row stays **FAIL**; creating a backup and running a restore drill are owner actions on the hosted project.
