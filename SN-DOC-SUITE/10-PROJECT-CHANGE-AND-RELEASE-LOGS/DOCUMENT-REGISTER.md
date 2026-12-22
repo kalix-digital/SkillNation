@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.11 |
+| Version | 2.12 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
-| Date | 21 December 2026 |
+| Date | 22 December 2026 |
 | Related | SN-PLC-001, SN-RTM-001, SN-DEC-REG-001 |
 
 ---
@@ -54,9 +54,9 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-SDD-001 | Software Design Description | 1.2 | Draft | Technical Lead |
 | SN-DDD-001 | Domain-Driven Design Model | 1.0 | Draft | Technical Lead |
 | SN-TDD-001 | Test Design Document | 1.1 | Draft | QA Lead |
-| SN-DSS-001 | AI Design Studio Technical Specification | 1.0 | Approved — 20 Dec 2026 (P16-2 start); implementation notes through P16-6 (21 Dec 2026) | Technical Lead |
-| SN-API-001 | API Specification | 1.16 | Draft — §3.12 Studio routes SN-API-171…174 (P16-2), 173 compare read (P16-3), SN-API-175/176/178/179 Mode 1, Modes 2/5 and Mode 4 (P16-4…P16-6) implemented 20–21 Dec 2026 | Technical Lead |
-| SN-DBD-001 | Database Design | 1.13 | Draft — §14 `studio` schema built in P16-2; `studio.fonts` seed P16-3; `studio.jobs` result columns and job functions P16-4; `studio.analysis_model()` P16-5 (21 Dec 2026) | Technical Lead |
+| SN-DSS-001 | AI Design Studio Technical Specification | 1.0 | Approved — 20 Dec 2026 (P16-2 start); implementation notes through P16-7 (22 Dec 2026) | Technical Lead |
+| SN-API-001 | API Specification | 1.17 | Draft — §3.12 Studio routes SN-API-171…174 (P16-2), 173 compare read (P16-3), SN-API-175/176/178/179 Mode 1, Modes 2/5 and Mode 4 (P16-4…P16-6), SN-API-177/180 Mode 3 and regions (P16-7) implemented 20–22 Dec 2026 | Technical Lead |
+| SN-DBD-001 | Database Design | 1.14 | Draft — §14 `studio` schema built in P16-2; `studio.fonts` seed P16-3; `studio.jobs` result columns and job functions P16-4; `studio.analysis_model()` P16-5; `studio.list_regions()`/`studio.save_regions()` P16-7 (22 Dec 2026) | Technical Lead |
 | SN-ADR-REG-001 | Architecture Decision Register | 2.9 | Approved — 16 Nov 2026; SN-ADR-026 accepted 21 Nov 2026; SN-ADR-027…029 accepted 18 Dec 2026; SN-ADR-030…033 accepted 20 Dec 2026 (P16-2) | Technical Lead |
 
 ### 2.4 UI/UX
@@ -145,8 +145,8 @@ and location. This register is the reference for the consistency audit (Gate G-1
 
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
-| SN-DOC-REG-001 | Document Register | 2.11 | Draft — P16-6 Mode 4 recorded 21 Dec 2026 | Documentation Lead |
-| SN-DEC-REG-001 | Project Decision Register | 3.15 | Approved — 16 Nov 2026; SN-DEC-018…019 recorded; SN-DEC-020…039 approved 18 Dec 2026 (SN-CR-011); SN-DEC-041…050 recorded 19–21 Dec 2026 (P15-4…P16-6) | Product Owner |
+| SN-DOC-REG-001 | Document Register | 2.12 | Draft — P16-7 Mode 3 and protection regions recorded 22 Dec 2026 | Documentation Lead |
+| SN-DEC-REG-001 | Project Decision Register | 3.16 | Approved — 16 Nov 2026; SN-DEC-018…019 recorded; SN-DEC-020…039 approved 18 Dec 2026 (SN-CR-011); SN-DEC-041…051 recorded 19–22 Dec 2026 (P15-4…P16-7) | Product Owner |
 | SN-DEC-019 | Waive R2's paid-course criterion to R3 | 0.2 | Approved by the Product Owner, 2 Dec 2026 — R2 criterion 2 is the free course; the paid course moves to R3; valid for R2 only | Product Owner |
 | SN-CR-REG-001 | Change Request Register | 1.4 | Draft — SN-CR-011 approved 18 Dec 2026 | Product Owner |
 | SN-REL-HIST-001 | Release History | 1.15 | Approved by the Product Owner, 20 Nov 2026; R5.0 candidate entry §4.2 and R5 configuration changes added 18 Dec 2026 (candidate not approved) | Technical Lead |
@@ -209,6 +209,12 @@ or deployed.
 note, API v1.16 (SN-API-175 also serves Mode 4 with role-tagged references; 177 and 180…185 still planned) and
 SN-DEC-050. No new migration: existing job and credit functions are reused. Raster image generation, worker
 style measurements and `ai.runs` provider cost rows are deferred. Nothing was deployed.
+
+**Revision 2.12 — 22 December 2026:** P16-7 recorded Mode 3 precision editing and protected regions: SN-DSS-001 v1.0
+implementation note, DBD v1.14 (`studio.list_regions()` and `studio.save_regions()`; migration
+`20261222090000_studio_mode3.sql`), API v1.17 (SN-API-177 edit and SN-API-180 regions implemented; 181…185 still planned)
+and SN-DEC-051. Worker OCR, segmentation, masks, compositing and the pixel-difference map are deferred. The migration
+is local only; nothing was applied to the hosted database or deployed.
 
 Total controlled documents: 66 (plus the suite `README.md` index). Note: the suite is delivered at version 1.0 in draft form. The first approval cycle moves each document to
 `Awaiting Approval`, then `Approved`.

@@ -56,6 +56,7 @@ export function studioRouteFailure(result: StudioResult<unknown>): Response | nu
     case 'refused':
       return fail(422, 'safety_refused', message);
     case 'quality_failed':
+    case 'flattened_image_unsupported':
       return fail(422, 'validation_failed', message);
     case 'rights_required':
     case 'upload_type_not_allowed':

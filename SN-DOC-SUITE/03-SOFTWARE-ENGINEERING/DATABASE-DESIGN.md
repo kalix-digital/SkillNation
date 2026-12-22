@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.13 |
+| Version | 1.14 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 21 December 2026 |
+| Date | 22 December 2026 |
 | Related | SN-DDD-001, SN-SAD-001, SN-SEC-003, SN-SRS-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001 |
 
 ---
@@ -1065,7 +1065,11 @@ clarifying questions, object max 64 KB; P16-4); result_version_id uuid null FK -
 idempotency_key). P16-5 migration `20261221092000_studio_modes25.sql` adds the owner-guarded
 `studio.analysis_model()` (stable security definer): it returns the enabled `vision` model, else the enabled
 `fast_text` model, with id, provider, modelId, displayName, maxOutputTokens and role only (no prices or keys).
-Mode 2/5 reports are stored in `studio.jobs.result.report` (max 64 KB) with `result_version_id` null.
+Mode 2/5 reports are stored in `studio.jobs.result.report` (max 64 KB) with `result_version_id` null. P16-7 migration
+`20261222090000_studio_mode3.sql` adds owner-guarded security-definer `studio.list_regions(uuid)` (stable) and
+`studio.save_regions(uuid, jsonb)`: it validates up to 100 element class rows and normalised rect/polygon regions
+(0–1 coordinates) whose element and assets belong to the project, replaces the project's `studio.protected_regions` rows
+in one transaction and sets `confirmed_by` to the owner. No table or column changed.
 
 `studio.protected_regions`: id uuid PK; project_id uuid not null; asset_id uuid null; element_id uuid null;
 class text not null check in (`editable`, `protected`, `optional`); shape text not null check in (`rect`, `polygon`);

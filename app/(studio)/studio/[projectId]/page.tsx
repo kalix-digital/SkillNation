@@ -10,7 +10,9 @@ import {
   getStudioProject,
   listStudioAssets,
   listStudioFonts,
+  listStudioRegions,
   listStudioVersions,
+  type StudioRegion,
   signedStudioAssetUrls,
   type StudioAsset,
   type StudioProject,
@@ -32,10 +34,11 @@ const MODE_LABEL: Record<string, string> = {
 };
 
 /**
- * `/studio/[projectId]` (SN-UIS-001 §3.11, SN-FS-STU-001 F02–F05). P16-6 editor: the canonical
+ * `/studio/[projectId]` (SN-UIS-001 §3.11, SN-FS-STU-001 F02–F05). P16-7 editor: the canonical
  * renderer in a scaled viewport with selection, drag/resize, layers, properties, undo/redo, zoom,
  * before/after compare, version history, asset uploads and PNG/JPG/PDF export, plus the Create
- * tab (Mode 1), Reference tab (Mode 4), Analyse tab (Mode 2) and Consult tab (Mode 5).
+ * tab (Mode 1), Reference tab (Mode 4), Analyse tab (Mode 2), Consult tab (Mode 5) and Precision
+ * edit tab (Mode 3, with Editable/Protected/Optional regions).
  */
 export default async function StudioProjectPage({ params }: { params: Promise<{ projectId: string }> }) {
   if (!(await studioEnabled())) notFound();
@@ -69,14 +72,16 @@ export default async function StudioProjectPage({ params }: { params: Promise<{ 
     notFound();
   }
   const project: StudioProject = projectResult.value;
-  const [versionsResult, assetsResult, fonts, assetUrls] = await Promise.all([
+  const [versionsResult, assetsResult, fonts, assetUrls, regionsResult] = await Promise.all([
     listStudioVersions(actor.id, projectId),
     listStudioAssets(actor.id, projectId),
     listStudioFonts(),
     signedStudioAssetUrls(actor.id, projectId),
+    listStudioRegions(actor.id, projectId),
   ]);
   const versions: StudioVersionMeta[] = versionsResult.ok ? versionsResult.value : [];
   const assets: StudioAsset[] = assetsResult.ok ? assetsResult.value : [];
+  const regions: StudioRegion[] = regionsResult.ok ? regionsResult.value : [];
   const initialDocument =
     project.currentVersion?.document ??
     createStarterDocument({ id: project.id, title: project.title, designType: project.designType }, randomUUID);
@@ -100,7 +105,7 @@ export default async function StudioProjectPage({ params }: { params: Promise<{ 
           </p>
         </div>
         <span className="rounded-full border border-white/15 px-3 py-1 text-xs font-semibold text-ink-muted">
-          P16-6 editor
+          P16-7 editor
         </span>
       </div>
 
@@ -119,6 +124,14 @@ export default async function StudioProjectPage({ params }: { params: Promise<{ 
         }))}
         initialAssets={assets.map((asset) => ({ ...asset, signedUrl: assetUrls[asset.id] ?? null }))}
         initialAssetUrls={assetUrls}
+        initialRegions={regions.map((region) => ({
+          id: region.id,
+          elementId: region.elementId,
+          assetId: region.assetId,
+          class: region.class,
+          shape: region.shape,
+          geometry: region.geometry,
+        }))}
         fonts={fonts}
       />
 

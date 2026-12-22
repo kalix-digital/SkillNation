@@ -159,6 +159,31 @@ export type StudioReviewReport = {
   limits: string[];
 };
 
+export type StudioRegionClass = 'editable' | 'protected' | 'optional';
+export type StudioRegionShape = 'rect' | 'polygon';
+
+export type StudioRegion = {
+  id: string;
+  projectId: string;
+  assetId: string | null;
+  elementId: string | null;
+  class: StudioRegionClass;
+  shape: StudioRegionShape;
+  geometry: Record<string, unknown>;
+  maskAssetId: string | null;
+  confirmedBy: string | null;
+  createdAt: string;
+};
+
+export type StudioRegionInput = {
+  assetId?: string | null;
+  elementId?: string | null;
+  class: StudioRegionClass;
+  shape: StudioRegionShape;
+  geometry: Record<string, unknown>;
+  maskAssetId?: string | null;
+};
+
 export type StudioQualityCheck = {
   id: string;
   label: string;

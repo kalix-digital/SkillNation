@@ -7,6 +7,8 @@ import type {
   StudioMode,
   StudioProject,
   StudioProjectSummary,
+  StudioRegion,
+  StudioRegionInput,
   StudioResult,
   StudioTemplate,
   StudioVersion,
@@ -81,6 +83,13 @@ export interface StudioRepository {
   cancelJob(actorId: string, jobId: string): Promise<StudioResult<StudioJobRecord>>;
   getDesignModel(actorId: string): Promise<StudioResult<StudioDesignModel | null>>;
   getAnalysisModel(actorId: string): Promise<StudioResult<StudioDesignModel | null>>;
+  listRegions(actorId: string, projectId: string): Promise<StudioResult<StudioRegion[]>>;
+  saveRegions(
+    actorId: string,
+    projectId: string,
+    regions: StudioRegionInput[],
+  ): Promise<StudioResult<StudioRegion[]>>;
 }
 
 export type StudioGetVersion = StudioVersion;
+export type { StudioRegionInput };

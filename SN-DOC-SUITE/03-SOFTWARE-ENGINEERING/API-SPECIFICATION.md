@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.16 |
+| Version | 1.17 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 21 December 2026 |
+| Date | 22 December 2026 |
 | Related | SN-SRS-001, SN-SDD-001, SN-DBD-001, SN-SEC-003, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001, SN-FS-STU-001, SN-DSS-001 |
 
 ---
@@ -355,8 +355,20 @@ URLs go to the enabled `vision` model from `studio.analysis_model()`; each role 
 (colour palette, text alignment and margins, approved fonts, decorative shapes, or photo placement guidance),
 reference text and logos are never copied, the credit hold uses the `reference` price, and a version is written.
 Raster image generation, worker colour/grid/font-metric measurements and `ai.runs` cost rows wait for the AI
-sandbox gate and worker host (SN-DEC-050). SN-API-177 and 180…185 remain **planned** for P16-7…P16-8
-(server-side worker exports SN-API-181/182 included).
+sandbox gate and worker host (SN-DEC-050). **Implemented in P16-7:** SN-API-177 `POST /api/v1/studio/projects/{id}/edit`
+(body `{ instruction, assetId?, regions?, confirmOptional?, confirmProtected?, idempotencyKey? }`; `Idempotency-Key`
+header accepted; answers `503 provider_unavailable` while `feature_ai` is off; 10/min generate/edit limit; `202` with the
+job record, applied changes, diff flags, optional suggestions, quality report and, for a clean result, the delivered
+version; a flagged result returns `pendingDocument` for acceptance through SN-API-173 with the flags in the version
+note) and SN-API-180 `PUT /api/v1/studio/projects/{id}/regions` (body `{ regions: [{ elementId?, assetId?, class,
+shape, geometry, maskAssetId? }] }`, studio write limit; element class rows and normalised 0–1 rect/polygon regions;
+`studio.list_regions` and `studio.save_regions` replace the project's regions and record `confirmed_by`). Mode 3 uses
+`kind = 'edit'` jobs with the `edit` credit price; Protected wins over Optional and Editable on overlap; Protected or
+locked targets fail with `protected_target` and release the hold, Optional-only plans fail with `confirmation_required`
+and release the hold, and flattened projects with no editable document are refused with `flattened_image_unsupported`
+before any job. The worker OCR, segmentation, masks, compositing and pixel-difference map wait for the worker host and
+AI sandbox gate (SN-DEC-051). SN-API-181…185 remain **planned** for P16-8 (server-side worker exports SN-API-181/182
+included).
 
 | ID | Method | Path | Caller | Purpose |
 |---|---|---|---|---|

@@ -201,6 +201,8 @@ function fakeRepo(options: {
       ok: true,
       value: options.model === undefined ? VISION_MODEL : options.model,
     }),
+    listRegions: vi.fn().mockResolvedValue({ ok: true, value: [] }),
+    saveRegions: vi.fn().mockResolvedValue({ ok: true, value: [] }),
   } as unknown as StudioRepository;
   return { repository, job };
 }

@@ -292,7 +292,7 @@ baseline requirements.
 | SN-FR-305…306 (canvas, exports) | SN-FS-STU-001 §5; SN-DSS-001 §4 | SN-TEST-296…298 | Specified (P16-1); build P16-3 |
 | SN-FR-307 (Mode 1) | SN-FS-STU-001 §4.1; SN-DSS-001 §6 | SN-TEST-299…301 | Specified (P16-1); build P16-4 |
 | SN-FR-308, 313 (Modes 2 and 5) | SN-FS-STU-001 §4.2, §4.5; SN-DSS-001 §6 | SN-TEST-302, 309 | Specified (P16-1); build P16-5 |
-| SN-FR-309…311 (Mode 3, protected regions, diff flags) | SN-FS-STU-001 §4.3; SN-DSS-001 §5 | SN-TEST-303…307 | Specified (P16-1); build P16-7 |
+| SN-FR-309…311 (Mode 3, protected regions, diff flags) | SN-FS-STU-001 §4.3; SN-DSS-001 §5 | SN-TEST-303…307 | Implemented P16-7 (22 Dec 2026; built locally, migration not applied hosted); gate evidence in P16-8 |
 | SN-FR-312 (Mode 4) | SN-FS-STU-001 §4.4; SN-DSS-001 §6 | SN-TEST-308 | Specified (P16-1); build P16-6 |
 | SN-FR-314…316 (uploads, rights, fonts) | SN-FS-STU-001 §6; SN-DSS-001 §8 | SN-TEST-310…312 | Specified (P16-1); build P16-2/P16-3 |
 | SN-FR-317…320 (credits, AI gates, flags, limits) | SN-FS-STU-001 §7; SN-DSS-001 §10 | SN-TEST-313…315 | Specified (P16-1); build P16-2/P16-4 |

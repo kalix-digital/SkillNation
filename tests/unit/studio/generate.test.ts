@@ -143,6 +143,8 @@ function fakeRepo(options: { existing?: StudioJobRecord; projectMode?: string; m
     }),
     getDesignModel: vi.fn().mockResolvedValue({ ok: true, value: options.model === undefined ? MODEL : options.model }),
     getAnalysisModel: vi.fn().mockResolvedValue({ ok: true, value: null }),
+    listRegions: vi.fn().mockResolvedValue({ ok: true, value: [] }),
+    saveRegions: vi.fn().mockResolvedValue({ ok: true, value: [] }),
   };
   return { repository, job, savedVersions, finishCalls };
 }

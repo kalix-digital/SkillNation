@@ -7,6 +7,7 @@ import type {
   StudioJobRecord,
   StudioProject,
   StudioProjectSummary,
+  StudioRegion,
   StudioResult,
   StudioTemplate,
   StudioVersion,
@@ -15,6 +16,7 @@ import type {
 import type {
   CreateStudioAssetInput,
   CreateStudioProjectInput,
+  StudioRegionInput,
   StudioRepository,
 } from '../ports/studio-repository';
 
@@ -169,6 +171,24 @@ function toDesignModel(value: unknown): StudioDesignModel | null {
     displayName: text(row.displayName ?? row.display_name),
     maxOutputTokens: num(row.maxOutputTokens ?? row.max_output_tokens),
     role: text(row.role) === 'vision' ? 'vision' : 'fast_text',
+  };
+}
+
+function toRegion(value: unknown): StudioRegion {
+  const row = asObject(value);
+  const cls = text(row.class);
+  const shape = text(row.shape);
+  return {
+    id: text(row.id),
+    projectId: text(row.projectId ?? row.project_id),
+    assetId: nullableText(row.assetId ?? row.asset_id),
+    elementId: nullableText(row.elementId ?? row.element_id),
+    class: cls === 'protected' || cls === 'optional' ? cls : 'editable',
+    shape: shape === 'polygon' ? 'polygon' : 'rect',
+    geometry: asObject(row.geometry),
+    maskAssetId: nullableText(row.maskAssetId ?? row.mask_asset_id),
+    confirmedBy: nullableText(row.confirmedBy ?? row.confirmed_by),
+    createdAt: iso(row.createdAt ?? row.created_at) ?? new Date(0).toISOString(),
   };
 }
 
@@ -597,6 +617,42 @@ export const postgresStudioRepository: StudioRepository = {
         async (client) => {
           const result = await client.query<{ value: unknown }>('select studio.analysis_model() as value');
           return { ok: true, value: toDesignModel(result.rows[0]?.value) };
+        },
+        actorId,
+      );
+    } catch (error) {
+      return studioError(error);
+    }
+  },
+
+  async listRegions(actorId, projectId) {
+    try {
+      return await readAs<StudioResult<StudioRegion[]>>(
+        'authenticated',
+        async (client) => {
+          const result = await client.query<{ value: unknown }>(
+            'select studio.list_regions($1) as value',
+            [projectId],
+          );
+          return { ok: true, value: asArray(result.rows[0]?.value).map(toRegion) };
+        },
+        actorId,
+      );
+    } catch (error) {
+      return studioError(error);
+    }
+  },
+
+  async saveRegions(actorId, projectId, regions: StudioRegionInput[]) {
+    try {
+      return await readAs<StudioResult<StudioRegion[]>>(
+        'authenticated',
+        async (client) => {
+          const result = await client.query<{ value: unknown }>(
+            'select studio.save_regions($1, $2::jsonb) as value',
+            [projectId, JSON.stringify(regions)],
+          );
+          return { ok: true, value: asArray(result.rows[0]?.value).map(toRegion) };
         },
         actorId,
       );

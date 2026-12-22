@@ -45,10 +45,24 @@ type Props = {
   initialVersions: VersionRow[];
   initialAssets: EditorAsset[];
   initialAssetUrls: Record<string, string>;
+  initialRegions: RegionRow[];
   fonts: StudioFont[];
 };
 
-type RightTab = 'create' | 'reference' | 'analyse' | 'consult' | 'properties' | 'versions' | 'assets';
+type RightTab = 'create' | 'reference' | 'analyse' | 'consult' | 'edit' | 'properties' | 'versions' | 'assets';
+type RegionClass = 'editable' | 'protected' | 'optional';
+type RegionRow = {
+  id: string;
+  elementId: string | null;
+  assetId: string | null;
+  class: RegionClass;
+  shape: 'rect' | 'polygon';
+  geometry: Record<string, unknown>;
+};
+type EditTarget = { elementId: string; name: string; reason: string };
+type EditApplied = { elementId: string; layerName: string; field: string; value: string | number | null };
+type EditFlag = { id: string; kind: string; target: string; fields: string[]; message: string };
+type EditSuggestion = { elementId: string; suggestion: string };
 type ReferenceRole = 'layout' | 'colour' | 'typography' | 'photo' | 'decoration';
 const REFERENCE_ROLES: { id: ReferenceRole; label: string }[] = [
   { id: 'layout', label: 'Layout' },
@@ -156,6 +170,7 @@ export function StudioEditor({
   initialVersions,
   initialAssets,
   initialAssetUrls,
+  initialRegions,
   fonts,
 }: Props) {
   const historyRef = useRef<DocumentHistory>(new DocumentHistory(initialDocument));
@@ -177,7 +192,9 @@ export function StudioEditor({
           ? 'analyse'
           : projectMode === 'consult'
             ? 'consult'
-            : 'properties',
+            : projectMode === 'edit'
+              ? 'edit'
+              : 'properties',
   );
   const [versions, setVersions] = useState<VersionRow[]>(initialVersions);
   const [currentVersionId, setCurrentVersionId] = useState<string | null>(initialVersionId);
@@ -211,6 +228,30 @@ export function StudioEditor({
   const [consultBusy, setConsultBusy] = useState(false);
   const [consultError, setConsultError] = useState<string | null>(null);
   const [consultReport, setConsultReport] = useState<ReviewReport | null>(null);
+  const [regions, setRegions] = useState<RegionRow[]>(initialRegions);
+  const [regionElementId, setRegionElementId] = useState('');
+  const [regionClass, setRegionClass] = useState<RegionClass>('protected');
+  const [regionX, setRegionX] = useState('0.1');
+  const [regionY, setRegionY] = useState('0.1');
+  const [regionW, setRegionW] = useState('0.4');
+  const [regionH, setRegionH] = useState('0.1');
+  const [regionBusy, setRegionBusy] = useState(false);
+  const [regionError, setRegionError] = useState<string | null>(null);
+  const [regionNotice, setRegionNotice] = useState<string | null>(null);
+  const [editInstruction, setEditInstruction] = useState('');
+  const [editAssetId, setEditAssetId] = useState('');
+  const [editBusy, setEditBusy] = useState(false);
+  const [editAccepting, setEditAccepting] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [editNotice, setEditNotice] = useState<string | null>(null);
+  const [editApplied, setEditApplied] = useState<EditApplied[]>([]);
+  const [editSuggestions, setEditSuggestions] = useState<EditSuggestion[]>([]);
+  const [editBlocked, setEditBlocked] = useState<EditTarget[]>([]);
+  const [editFlags, setEditFlags] = useState<EditFlag[]>([]);
+  const [editPending, setEditPending] = useState<StudioDesignDocument | null>(null);
+  const [editReport, setEditReport] = useState<GeneratedReport | null>(null);
+  const [confirmOptional, setConfirmOptional] = useState<Record<string, boolean>>({});
+  const [confirmProtected, setConfirmProtected] = useState<Record<string, boolean>>({});
 
   const dragRef = useRef<{
     id: string;
@@ -690,6 +731,239 @@ export function StudioEditor({
     }
   }
 
+  async function persistRegions(next: RegionRow[]): Promise<boolean> {
+    setRegionError(null);
+    setRegionNotice(null);
+    try {
+      const response = await fetch(`/api/v1/studio/projects/${projectId}/regions`, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          regions: next.map((region) => ({
+            elementId: region.elementId,
+            assetId: region.assetId,
+            class: region.class,
+            shape: region.shape,
+            geometry: region.geometry,
+          })),
+        }),
+      });
+      const body = (await response.json().catch(() => null)) as {
+        data?: { regions?: RegionRow[] };
+        error?: { message?: string };
+      } | null;
+      if (!response.ok || !body?.data?.regions) {
+        setRegionError(body?.error?.message ?? 'The protection regions could not be saved.');
+        return false;
+      }
+      setRegions(
+        body.data.regions.map((region) => ({
+          id: region.id,
+          elementId: region.elementId,
+          assetId: region.assetId,
+          class: region.class,
+          shape: region.shape,
+          geometry: region.geometry,
+        })),
+      );
+      setRegionNotice('Protection regions saved. Protected wins over Optional and Editable on overlap.');
+      return true;
+    } catch {
+      setRegionError('The protection regions could not be saved. Check your connection and try again.');
+      return false;
+    }
+  }
+
+  async function saveRegionFromForm() {
+    if (regionBusy) return;
+    setRegionBusy(true);
+    const next: RegionRow[] = regionElementId
+      ? [
+          ...regions.filter((region) => region.elementId !== regionElementId),
+          {
+            id: 'pending',
+            elementId: regionElementId,
+            assetId: null,
+            class: regionClass,
+            shape: 'rect',
+            geometry: { x: 0, y: 0, width: 1, height: 1 },
+          },
+        ]
+      : [
+          ...regions,
+          {
+            id: 'pending',
+            elementId: null,
+            assetId: null,
+            class: regionClass,
+            shape: 'rect',
+            geometry: { x: Number(regionX), y: Number(regionY), width: Number(regionW), height: Number(regionH) },
+          },
+        ];
+    await persistRegions(next);
+    setRegionBusy(false);
+  }
+
+  async function deleteRegion(regionId: string) {
+    if (regionBusy) return;
+    setRegionBusy(true);
+    await persistRegions(regions.filter((region) => region.id !== regionId));
+    setRegionBusy(false);
+  }
+
+  async function loadVersionIntoEditor(versionId: string): Promise<boolean> {
+    const versionResponse = await fetch(
+      `/api/v1/studio/projects/${projectId}/versions?versionId=${encodeURIComponent(versionId)}`,
+    );
+    const versionBody = (await versionResponse.json().catch(() => null)) as {
+      data?: { document?: StudioDesignDocument };
+    } | null;
+    if (!versionResponse.ok || !versionBody?.data?.document) return false;
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    const nextDocument = versionBody.data.document;
+    historyRef.current = new DocumentHistory(nextDocument);
+    docRef.current = nextDocument;
+    setDoc(nextDocument);
+    setSelectedId(null);
+    setCurrentVersionId(versionId);
+    setDirty(false);
+    setSaveState('idle');
+    syncHistoryFlags();
+    const listResponse = await fetch(`/api/v1/studio/projects/${projectId}/versions`);
+    const listBody = (await listResponse.json().catch(() => null)) as {
+      data?: { id: string; version: number; note: string | null; createdAt: string; documentHash: string }[];
+    } | null;
+    if (listResponse.ok && Array.isArray(listBody?.data)) {
+      setVersions(
+        listBody.data.map((item) => ({
+          id: item.id,
+          version: item.version,
+          note: item.note,
+          createdAt: item.createdAt,
+          documentHash: item.documentHash,
+        })),
+      );
+    }
+    return true;
+  }
+
+  async function runPrecisionEdit() {
+    if (editBusy) return;
+    setEditBusy(true);
+    setEditError(null);
+    setEditNotice(null);
+    setEditApplied([]);
+    setEditSuggestions([]);
+    setEditBlocked([]);
+    setEditFlags([]);
+    setEditPending(null);
+    setEditReport(null);
+    try {
+      const payload = {
+        instruction: editInstruction.trim(),
+        assetId: editAssetId || undefined,
+        confirmOptional: Object.keys(confirmOptional).filter((id) => confirmOptional[id]),
+        confirmProtected: Object.keys(confirmProtected).filter((id) => confirmProtected[id]),
+      };
+      const response = await fetch(`/api/v1/studio/projects/${projectId}/edit`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'idempotency-key': crypto.randomUUID() },
+        body: JSON.stringify(payload),
+      });
+      const body = (await response.json().catch(() => null)) as {
+        data?: {
+          job?: { status?: string; errorCode?: string | null; resultVersionId?: string | null };
+          version?: { id?: string } | null;
+          qualityReport?: GeneratedReport | null;
+          applied?: EditApplied[];
+          optionalSuggestions?: EditSuggestion[];
+          blockedProtected?: EditTarget[];
+          diffFlags?: EditFlag[];
+          pendingDocument?: StudioDesignDocument | null;
+        };
+        error?: { message?: string };
+      } | null;
+      const data = body?.data;
+      const job = data?.job;
+      if (!response.ok || !data || !job) {
+        setEditError(body?.error?.message ?? 'The edit could not be started. Please try again.');
+        return;
+      }
+      setEditApplied(data.applied ?? []);
+      setEditSuggestions(data.optionalSuggestions ?? []);
+      setEditBlocked(data.blockedProtected ?? []);
+      setEditFlags(data.diffFlags ?? []);
+      if (data.qualityReport) setEditReport(data.qualityReport);
+      if (job.status === 'failed') {
+        if (job.errorCode === 'protected_target') {
+          setEditNotice(
+            'A Protected or locked element was targeted. Tick "Authorise protected" for it and run the edit again, or reclassify it as Editable in Protection regions.',
+          );
+          return;
+        }
+        if (job.errorCode === 'confirmation_required') {
+          setEditNotice(
+            'Optional elements were suggested only and not applied. Tick "Confirm optional" for the element and run the edit again.',
+          );
+          return;
+        }
+        setEditError(
+          job.errorCode === 'no_change'
+            ? 'The instruction produced no authorised change. No credits were charged.'
+            : 'The edit was not delivered. No credits were charged.',
+        );
+        return;
+      }
+      if (job.status !== 'succeeded') {
+        setEditError('The edit was not delivered. No credits were charged.');
+        return;
+      }
+      if (data.pendingDocument && (data.diffFlags?.length ?? 0) > 0) {
+        setEditPending(data.pendingDocument);
+        setEditNotice('Changes outside the authorised regions were flagged. Nothing is saved until you accept the flagged result.');
+        return;
+      }
+      const versionId = data.version?.id ?? job.resultVersionId ?? null;
+      if (!versionId) {
+        setEditError('The edit was not saved. Reload the page to check version history.');
+        return;
+      }
+      const loaded = await loadVersionIntoEditor(versionId);
+      if (!loaded) {
+        setEditError('The edited version could not be loaded. Reload the page to see it.');
+        return;
+      }
+      setEditNotice('AI-assisted precision edit saved as a new version. Only authorised Editable layers changed.');
+    } catch {
+      setEditError('The edit could not be completed. Check your connection and try again.');
+    } finally {
+      setEditBusy(false);
+    }
+  }
+
+  async function acceptFlaggedEdit() {
+    if (!editPending || editAccepting) return;
+    setEditAccepting(true);
+    setEditError(null);
+    const flagNote = editFlags.map((flag) => flag.message).join(' ').slice(0, 300);
+    const note = `Accepted Mode 3 edit with ${editFlags.length} diff flag(s): ${flagNote}`.slice(0, 500);
+    const saved = await saveDocument(note, editPending);
+    if (saved) {
+      historyRef.current = new DocumentHistory(editPending);
+      docRef.current = editPending;
+      setDoc(editPending);
+      setSelectedId(null);
+      setDirty(false);
+      syncHistoryFlags();
+      setEditPending(null);
+      setEditNotice('Flagged result accepted and saved as a new version with the diff flags in the version note.');
+    }
+    setEditAccepting(false);
+  }
+
   const modeTab: RightTab | null =
     projectMode === 'create'
       ? 'create'
@@ -699,7 +973,9 @@ export function StudioEditor({
           ? 'analyse'
           : projectMode === 'consult'
             ? 'consult'
-            : null;
+            : projectMode === 'edit'
+              ? 'edit'
+              : null;
   const panelTabs: RightTab[] = [...(modeTab ? [modeTab] : []), 'properties', 'versions', 'assets'];
   const reviewAssets = assets.filter((asset) => asset.kind === 'upload' || asset.kind === 'reference');
 
@@ -1008,10 +1284,294 @@ export function StudioEditor({
                       ? 'Analyse'
                       : tab === 'consult'
                         ? 'Consult'
-                        : tab}
+                        : tab === 'edit'
+                          ? 'Precision edit'
+                          : tab}
               </button>
             ))}
           </div>
+
+          {rightTab === 'edit' ? (
+            <div className="mt-3 space-y-3 text-xs">
+              <div>
+                <h2 className="text-sm font-bold text-ink-primary">Precision edit</h2>
+                <p className="mt-1 text-ink-secondary">
+                  Mark Editable, Protected and Optional elements or regions, then describe the one change you want. Only
+                  Editable elements change; Protected wins on overlap and Optional changes only after you confirm it.
+                </p>
+                <p className="mt-1 rounded-xl border border-amber-400/30 bg-amber-500/10 p-2 text-amber-100">
+                  Flattened images: merged text and graphics cannot always be separated cleanly. This build edits the
+                  structured design document only; OCR, masks, compositing and pixel-diff checks are not available, so
+                  every flagged change is shown before acceptance and pixel-perfect preservation is not claimed.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-white/10 p-2">
+                <p className="font-semibold text-ink-primary">Protection regions</p>
+                <label className="mt-2 block">
+                  <span className={LABEL}>Element</span>
+                  <select
+                    value={regionElementId}
+                    onChange={(event) => setRegionElementId(event.target.value)}
+                    className={INPUT}
+                  >
+                    <option value="">Whole region (rect below)</option>
+                    {layers.map((layer) => (
+                      <option key={layer.id} value={layer.id}>
+                        {String(layer.name ?? layer.id)} ({layer.type})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="mt-2 block">
+                  <span className={LABEL}>Class</span>
+                  <select
+                    value={regionClass}
+                    onChange={(event) => setRegionClass(event.target.value as RegionClass)}
+                    className={INPUT}
+                  >
+                    <option value="editable">Editable</option>
+                    <option value="protected">Protected</option>
+                    <option value="optional">Optional</option>
+                  </select>
+                </label>
+                {!regionElementId ? (
+                  <div className="mt-2 grid grid-cols-4 gap-1">
+                    {[
+                      ['x', regionX, setRegionX],
+                      ['y', regionY, setRegionY],
+                      ['w', regionW, setRegionW],
+                      ['h', regionH, setRegionH],
+                    ].map(([key, value, setter]) => (
+                      <label key={String(key)}>
+                        <span className="block text-[10px] text-ink-muted">{String(key)} (0–1)</span>
+                        <input
+                          type="number"
+                          min={0}
+                          max={1}
+                          step={0.01}
+                          value={String(value)}
+                          onChange={(event) => (setter as (next: string) => void)(event.target.value)}
+                          className={INPUT}
+                        />
+                      </label>
+                    ))}
+                  </div>
+                ) : null}
+                <button type="button" onClick={saveRegionFromForm} disabled={regionBusy} className={`${BTN} mt-2`}>
+                  {regionBusy ? 'Saving…' : 'Save protection region'}
+                </button>
+                {regionError ? (
+                  <p role="alert" className="mt-2 rounded-xl border border-red-400/30 bg-red-500/10 p-2 text-red-100">
+                    {regionError}
+                  </p>
+                ) : null}
+                {regionNotice ? (
+                  <p role="status" className="mt-2 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-2 text-emerald-100">
+                    {regionNotice}
+                  </p>
+                ) : null}
+                {regions.length === 0 ? (
+                  <p className="mt-2 text-ink-muted">
+                    No saved regions yet. Layer protection fields in the Properties tab still apply.
+                  </p>
+                ) : (
+                  <ul className="mt-2 space-y-1">
+                    {regions.map((region) => {
+                      const layer = layers.find((item) => item.id === region.elementId);
+                      return (
+                        <li
+                          key={region.id}
+                          className="flex items-center justify-between gap-2 rounded-lg border border-white/10 p-1.5"
+                        >
+                          <span className="min-w-0 truncate text-ink-secondary">
+                            {region.class} ·{' '}
+                            {region.elementId
+                              ? `element ${String(layer?.name ?? region.elementId)}`
+                              : `${region.shape} ${JSON.stringify(region.geometry)}`}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => deleteRegion(region.id)}
+                            disabled={regionBusy}
+                            className="text-red-200 hover:underline"
+                          >
+                            Remove
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+
+              <label>
+                <span className={LABEL}>Edit instruction</span>
+                <textarea
+                  rows={5}
+                  minLength={10}
+                  maxLength={1000}
+                  value={editInstruction}
+                  onChange={(event) => setEditInstruction(event.target.value)}
+                  placeholder="Change the venue to [new venue]. Do not touch anything else."
+                  className={INPUT}
+                  dir="auto"
+                />
+              </label>
+              <p className="text-ink-muted">{editInstruction.trim().length} / 1000 characters (minimum 10).</p>
+              <label>
+                <span className={LABEL}>Image to help locate the target (optional)</span>
+                <select value={editAssetId} onChange={(event) => setEditAssetId(event.target.value)} className={INPUT}>
+                  <option value="">No image</option>
+                  {reviewAssets.map((asset) => (
+                    <option key={asset.id} value={asset.id}>
+                      {asset.id.slice(0, 8)} · {asset.mime}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {layers.some((layer) => layer.protection === 'protected' || layer.protection === 'optional') ? (
+                <div className="rounded-xl border border-white/10 p-2">
+                  <p className="font-semibold text-ink-primary">Explicit confirmations</p>
+                  {layers
+                    .filter((layer) => layer.protection === 'protected' || layer.protection === 'optional')
+                    .map((layer) => {
+                      const isProtected = layer.protection === 'protected';
+                      const checked = isProtected ? Boolean(confirmProtected[layer.id]) : Boolean(confirmOptional[layer.id]);
+                      return (
+                        <label key={layer.id} className="mt-1 flex items-center gap-2 text-ink-secondary">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={(event) => {
+                              const checkedNext = event.target.checked;
+                              if (isProtected) {
+                                setConfirmProtected((previous) => ({ ...previous, [layer.id]: checkedNext }));
+                              } else {
+                                setConfirmOptional((previous) => ({ ...previous, [layer.id]: checkedNext }));
+                              }
+                            }}
+                          />
+                          <span>
+                            {isProtected ? 'Authorise protected' : 'Confirm optional'}: {String(layer.name ?? layer.id)}
+                          </span>
+                        </label>
+                      );
+                    })}
+                </div>
+              ) : null}
+              <p className="rounded-xl border border-white/10 bg-surface-base/40 p-2 text-ink-muted">
+                Before you continue: the instruction, the design summary (layer ids, text and classes) and any attached
+                image are sent to the AI provider. The AI cannot change protection classes or approve its own Protected
+                edits.
+              </p>
+              <button
+                type="button"
+                onClick={runPrecisionEdit}
+                disabled={editBusy || editInstruction.trim().length < 10}
+                className="rounded-full bg-[linear-gradient(120deg,#FFA53D_0%,#F05A0B_100%)] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+              >
+                {editBusy ? 'Applying edit…' : 'Apply precision edit'}
+              </button>
+              {editError ? (
+                <p role="alert" className="rounded-xl border border-red-400/30 bg-red-500/10 p-2 text-red-100">
+                  {editError}
+                </p>
+              ) : null}
+              {editNotice ? (
+                <p role="status" className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-2 text-amber-100">
+                  {editNotice}
+                </p>
+              ) : null}
+              {editApplied.length > 0 ? (
+                <div className="rounded-xl border border-white/10 p-2">
+                  <p className="font-semibold text-ink-primary">Applied changes</p>
+                  <ul className="mt-1 list-disc pl-4 text-ink-secondary">
+                    {editApplied.map((item) => (
+                      <li key={`${item.elementId}-${item.field}`}>
+                        {item.layerName}: {item.field} changed to {JSON.stringify(item.value)}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {editBlocked.length > 0 ? (
+                <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-2 text-amber-100">
+                  <p className="font-semibold">Needs authorisation</p>
+                  <ul className="mt-1 list-disc pl-4">
+                    {editBlocked.map((item) => (
+                      <li key={item.elementId}>{item.reason}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {editSuggestions.length > 0 ? (
+                <div className="rounded-xl border border-white/10 p-2">
+                  <p className="font-semibold text-ink-primary">Optional suggestions (not applied)</p>
+                  <ul className="mt-1 list-disc pl-4 text-ink-secondary">
+                    {editSuggestions.map((item) => (
+                      <li key={`${item.elementId}-${item.suggestion}`}>{item.suggestion}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {editFlags.length > 0 ? (
+                <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-2 text-amber-100">
+                  <p className="font-semibold">Diff flags ({editFlags.length})</p>
+                  <ul className="mt-1 list-disc pl-4">
+                    {editFlags.map((flag) => (
+                      <li key={flag.id}>{flag.message}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {editPending ? (
+                <button
+                  type="button"
+                  onClick={acceptFlaggedEdit}
+                  disabled={editAccepting}
+                  className={`${BTN} border-amber-400/40 text-amber-100`}
+                >
+                  {editAccepting
+                    ? 'Saving…'
+                    : `Accept flagged result (${editFlags.length} flag${editFlags.length === 1 ? '' : 's'})`}
+                </button>
+              ) : null}
+              {editReport ? (
+                <div className="rounded-xl border border-white/10 p-2">
+                  <p className="font-semibold text-ink-primary">Quality report · AI-assisted</p>
+                  <ul className="mt-1 space-y-1">
+                    {editReport.checks.map((check) => (
+                      <li key={check.id} className="flex gap-2">
+                        <span
+                          className={`mt-0.5 inline-block w-8 shrink-0 rounded-full px-1 text-center text-[10px] font-bold ${
+                            check.status === 'pass'
+                              ? 'bg-emerald-500/20 text-emerald-200'
+                              : check.status === 'warn'
+                                ? 'bg-amber-500/20 text-amber-200'
+                                : 'bg-red-500/20 text-red-200'
+                          }`}
+                        >
+                          {check.status}
+                        </span>
+                        <span className="text-ink-secondary">
+                          <span className="font-semibold text-ink-primary">{check.label}: </span>
+                          {check.detail}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  {editReport.unresolvedWarnings.length > 0 ? (
+                    <ul className="mt-2 list-disc pl-4 text-amber-100">
+                      {editReport.unresolvedWarnings.map((warning) => (
+                        <li key={warning}>{warning}</li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
 
           {rightTab === 'create' ? (
             <div className="mt-3 space-y-3 text-xs">

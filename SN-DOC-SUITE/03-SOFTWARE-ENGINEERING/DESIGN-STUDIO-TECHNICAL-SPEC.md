@@ -214,6 +214,24 @@ image generation and provider cost/margin rows in `ai.runs` remain unbuilt (SN-D
 with payload `{ mode: 'reference', brief, references }`, the `reference` credit price and the existing job functions;
 `feature_studio` and `feature_ai` stay false.
 
+**Implementation note (P16-7, 22 December 2026).** Mode 3 runs in the Next.js app: `modules/studio/application/precision.ts`
+builds the protection graph from each layer's `protection` field and `studio.protected_regions` rows saved by SN-API-180
+(element class rows and normalised rect or polygon regions; Protected wins over Optional and Editable on overlap; locked
+layers are read-only). The instruction and a bounded document summary go to `studio.analysis_model()`, with a 5-minute
+signed image URL (vision model only) when an uploaded rights-attested image is attached to help locate the target. The
+model returns bounded layer changes, optional suggestions and protected requests only; it cannot change protection
+classes. Deterministic apply changes only Editable layers, or Optional/Protected layers the user explicitly confirms
+(`confirmOptional`/`confirmProtected`); Protected or locked targets fail with `protected_target` and release the hold,
+Optional-only plans fail with `confirmation_required` and release the hold, and no-change plans fail with `no_change`.
+Before/after comparison runs on document values and raises a diff flag for any change outside the authorised layers, on
+Protected layers or on unconfirmed Optional layers; a clean result saves a new immutable version and captures the `edit`
+hold, and a flagged result returns `pendingDocument` so the user accepts it through SN-API-173 with the flags recorded
+in the version note. Projects with no editable document (flattened images) are refused with `flattened_image_unsupported`
+before any job or hold; the quality report carries the honest flattened-image limit note. Migration
+`20261222090000_studio_mode3.sql` adds `studio.list_regions(uuid)` and `studio.save_regions(uuid, jsonb)`. The worker
+OCR, segmentation, mask, compositing and pixel-difference map from §5 remain unbuilt (SN-DEC-051). `feature_studio` and
+`feature_ai` stay false.
+
 ---
 
 ## 5. PRECISION EDITING AND PROTECTED REGIONS (SN-ADR-033)

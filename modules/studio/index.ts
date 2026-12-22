@@ -69,6 +69,35 @@ export type {
   Mode4TypographySignal,
   StudioReferenceRole,
 } from './application/reference';
+export {
+  MODE3_CHANGE_FIELDS,
+  MODE3_MAX_CHANGES,
+  MODE3_MAX_INSTRUCTION,
+  MODE3_MAX_REGIONS,
+  MODE3_MIN_INSTRUCTION,
+  STUDIO_MODE3_SYSTEM_PROMPT,
+  applyMode3Edit,
+  detectMode3DiffFlags,
+  editStudioDesign,
+  listStudioRegions,
+  normalizePolygonGeometry,
+  normalizeRectGeometry,
+  parseMode3Plan,
+  parseMode3Regions,
+  qualityCheckMode3,
+  resolveLayerClasses,
+  saveStudioRegions,
+  summariseDocumentForEdit,
+} from './application/precision';
+export type {
+  Mode3AppliedChange,
+  Mode3Change,
+  Mode3ChangeField,
+  Mode3DiffFlag,
+  Mode3EditValue,
+  Mode3Plan,
+  Mode3Target,
+} from './application/precision';
 export { createAiStudioDesignProvider } from './adapters/ai-design-provider';
 export type {
   StudioDesignProvider,
@@ -126,6 +155,10 @@ export type {
   StudioPricingRow,
   StudioProject,
   StudioProjectSummary,
+  StudioRegion,
+  StudioRegionClass,
+  StudioRegionInput,
+  StudioRegionShape,
   StudioResult,
   StudioTemplate,
   StudioVersion,
