@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-ACC-005 |
 | Title | R7 Design Studio Acceptance and Release-Gate Evidence |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Evidence complete for P16-8 — R7 gate assessed in SN-QG-001 §5.6, **not signed**; `feature_studio` stays false |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -26,8 +26,8 @@ stays false until SN-QG-001 §5.6 is met and signed in §3.
 
 | Item | Observed |
 |---|---|
-| Migration ledger | 85 migrations, latest `20261222090000` (`studio_mode3`, P16-7) |
-| P16-8 migration | `20261223090000_studio_templates_admin.sql` is local only; **not applied** to the hosted database |
+| Migration ledger | 86 migrations = 86 files, latest `20261223090000` (`studio_templates_admin`, P16-8) |
+| P16-8 migration | Applied to the hosted database on 22 December 2026 at the owner's instruction, in one transaction with its ledger row (85 → 86); the eight functions were read back as security definer, executable by `authenticated` with no PUBLIC grant |
 | Feature flags | `feature_studio = false`, `feature_ai = false` |
 | Studio pricing | Six operations seeded inactive at zero cost (SN-DEC-046); no price has been activated |
 | Studio data | No Studio projects or jobs were created on the hosted database by P16 builds |
@@ -152,7 +152,6 @@ The full row-by-row assessment is recorded in SN-QG-001 §5.6 (P16-8 assessment,
 - child-safety review recorded;
 - fresh bundle scan and secret scan;
 - hosted backup passing;
-- P16-8 migration applied and read back on the hosted database at the owner's instruction.
 
-`feature_studio` and `feature_ai` stay **false**. Nothing was deployed. The P16-8 commit is local until the
-owner asks for a push.
+`feature_studio` and `feature_ai` stay **false**. Nothing was deployed and the deployment was not verified. The P16-8
+commit and this record are local until the owner asks for a push.

@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.13 |
+| Version | 2.14 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -98,7 +98,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-SEC-003 | Access Control Model | 1.3 | Draft — R6 AI permissions added 18 Dec 2026; R7 Studio permissions and policy functions §4.3 added 20 Dec 2026 (P16-1) | Technical Lead |
 | SN-TP-001 | Test Plan | 1.3 | Draft — R6 scope §4.6 added 18 Dec 2026; R7 Studio scope §4.7 added 20 Dec 2026 (P16-1) | QA Lead |
 | SN-TC-001 | Test Case Catalogue | 1.4 | Draft — R6 cases SN-TEST-260…289 added 18 Dec 2026; R7 cases SN-TEST-290…318 added 20 Dec 2026 (P16-1) | QA Lead |
-| SN-QG-001 | Quality Gates | 1.32 | Approved by the Product Owner, 20 Nov 2026 — §3.8 verdict still not passed; §3.4's 500-concurrency row `PASS` on the target approved 23 Nov 2026; §3.2's bundle inspection `PASS` 3 Dec 2026, the migration rehearsal `CONDITIONAL`, and the backup row `FAIL`; §3.10 R5 and §3.11 R6 assessments added 18–20 Dec 2026, **not signed**; §5.5 enabling-AI gate added 18 Dec 2026 (P15-1); §5.6 enabling-Design-Studio gate added 20 Dec 2026 (P16-1) and assessed 22 Dec 2026 (P16-8), **not signed / not met** | QA Lead |
+| SN-QG-001 | Quality Gates | 1.33 | Approved by the Product Owner, 20 Nov 2026 — §3.8 verdict still not passed; §3.4's 500-concurrency row `PASS` on the target approved 23 Nov 2026; §3.2's bundle inspection `PASS` 3 Dec 2026, the migration rehearsal `CONDITIONAL`, and the backup row `FAIL`; §3.10 R5 and §3.11 R6 assessments added 18–20 Dec 2026, **not signed**; §5.5 enabling-AI gate added 18 Dec 2026 (P15-1); §5.6 enabling-Design-Studio gate added 20 Dec 2026 (P16-1) and assessed 22 Dec 2026 (P16-8), **not signed / not met**; §5.6 hosted ledger 86 with the P16-8 migration read back | QA Lead |
 | SN-A11Y-001 | Accessibility, Responsive and Performance Evidence | 0.10 | Complete — human audit approved; §3.4 row wording synced to SN-QG-001 1.23, 23 Nov 2026 | Technical Lead |
 | SN-A11Y-002 | P8-6 Browser Pass Checklist | 1.4 | Complete — human audit approved | Technical Lead |
 | SN-WEB-001 | Website Audit — function, links, navigation and content | 1.0 | Complete — 16 defects fixed, 8 items open for the Product Owner; the signed-in shells were not audited (no credentials, no local database), 11 December 2026 | Technical Lead |
@@ -106,7 +106,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-ACC-002 | R2 Acceptance Walkthrough Run Sheet | 1.0 | Partial run — Flow A substantially complete plus A.10 (3 December 2026, decided as admin R because no moderator account exists — deviation D10); **Flow B complete** (B.1 run 3 December 2026 as a learner — deviation D11); Flow C complete except C.5 and C.7–C.8 (blocked, no moderator account); Flow D run 3 December 2026 (D.1 admin half, D.3–D.10 PASS; D.2 blocked); D.11 reinstatement applied to the hosted database and re-verified on the deployment 3 December 2026 (PASS; deviation D7 closed). B.6, B.9, B.11, B.12 and C.12 run 3 December 2026 once A1 was approved (deviations D8, D9). A2's address was already verified, so the earlier "unverified" blocker was wrong (deviation D12); the reapply instant counts from the submission, 67 s before the decision (D13, closed the same day: the migration is applied to the hosted database, ledger 36 → 37, and the deployment's refusal now reports the decision instant). Criteria: 1 PARTIAL, 2 PARTIAL (free half), 3 PASS, 4 PARTIAL, 5 PARTIAL, 6 PASS | Technical Lead |
 | SN-ACC-003 | R5 Acceptance and Release-Gate Evidence | 1.0 | Evidence complete — hosted seed-free check, live route checks, acceptance assessment and R5 privacy/legal review; release gate assessed in SN-QG-001 §3.10 and not signed, 18 Dec 2026 | Technical Lead |
 | SN-ACC-004 | R6 AI Acceptance and Release-Gate Evidence | 1.2 | Evidence complete — evaluation corpus 70/70, abuse suite, cost dashboard and reconciliation sample, in-app 70%/90% spend alerts, audited support diagnostics and acceptance assessment; hosted ledger 80 with the three P15-6 migrations read back, 20 Dec 2026; AI gate assessed in SN-QG-001 §3.11 and not signed | Technical Lead |
-| SN-ACC-005 | R7 Design Studio Acceptance and Release-Gate Evidence | 1.0 | Evidence complete for P16-8 — templates and admin Studio, QA corpus 34 automated cases with 6 pending, acceptance assessment and cost review recorded as not complete; R7 gate assessed in SN-QG-001 §5.6 and not signed, 22 Dec 2026 | Technical Lead |
+| SN-ACC-005 | R7 Design Studio Acceptance and Release-Gate Evidence | 1.1 | Evidence complete for P16-8 — templates and admin Studio, QA corpus 34 automated cases with 6 pending, acceptance assessment and cost review recorded as not complete; R7 gate assessed in SN-QG-001 §5.6 and not signed; P16-8 migration applied to the hosted database (ledger 86) and read back, 22 Dec 2026 | Technical Lead |
 
 ### 2.7 DevOps
 
@@ -223,6 +223,10 @@ Studio functions; migration `20261223090000_studio_templates_admin.sql`), API v1
 SN-API-181/182 still planned), SN-QG-001 v1.32 (§5.6 assessment, not signed), SN-RTM-001 and SN-DEC-052. The QA corpus
 holds 34 automated cases and 6 pending cases; the cost review is not complete. The P16-8 migration is not applied to
 the hosted database and nothing was deployed.
+
+**Revision 2.14 — 22 December 2026:** Recorded the P16-8 hosted migration apply and read-back (at the owner's
+instruction, ledger 85 → 86, latest `20261223090000`; eight security-definer functions read back, `feature_studio`
+false): SN-ACC-005 v1.1, SN-QG-001 v1.33 and roadmap/log/state. Nothing was deployed.
 
 Total controlled documents: 66 (plus the suite `README.md` index). Note: the suite is delivered at version 1.0 in draft form. The first approval cycle moves each document to
 `Awaiting Approval`, then `Approved`.

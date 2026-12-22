@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-QG-001 |
 | Title | Quality Gates |
-| Version | 1.32 |
+| Version | 1.33 |
 | Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows; the 500-concurrency target in §3.4 was approved on 23 November 2026 (SN-DEC-018). Measured 3 December 2026: §3.2's client-bundle inspection is `PASS`, the migration rehearsal is `CONDITIONAL`, and **the hosted project has no recorded backup at all** — that row is a blocker. **The R3 financial gate (§3.3) was signed on 8 December 2026 — see §3.9. The R5 evidence assessment is in §3.10 and is not signed; R5 Privacy Policy and Terms were finalized and published to the hosted CMS on 17 December 2026 (CMS version 2). §5.5 adds the enabling-AI gate for R6 on 18 December 2026 (P15-1); it is not yet met. **The R6 AI evidence assessment (§3.11) was added on 20 December 2026 (P15-6) and is NOT SIGNED; `feature_ai` stays false. §5.6 adds the enabling-Design-Studio gate for R7 on 20 December 2026 (P16-1); it is not yet met and `feature_studio` stays false. **The R7 Design Studio evidence assessment was added to §5.6 on 22 December 2026 (P16-8) and is NOT SIGNED; `feature_studio` stays false.** |
 | Owner | QA Lead / Technical Lead |
 | Classification | Internal — Confidential |
@@ -760,7 +760,7 @@ false and no R7 sign-off is recorded.
 | Gate | Item | Status | Evidence or gap |
 |---|---|---|---|
 | §5.6 | SN-FS-STU-001 and SN-DSS-001 approved; SN-ADR-030…033 accepted | PASS | Approved and accepted 20 December 2026 (P16-1) |
-| §5.6 | Studio migrations applied and RLS verified with closed direct writes | CONDITIONAL | Fresh-database harness (all migrations through `20261223090000_studio_templates_admin.sql` with the 2 contrib skips, `rls_smoke.sql` and the six Studio SQL suites) **0 failures**; hosted ledger 85 = 85 files through P16-7 (`20261222090000`); the P16-8 migration is **not applied hosted** |
+| §5.6 | Studio migrations applied and RLS verified with closed direct writes | CONDITIONAL | Fresh-database harness (all migrations through `20261223090000_studio_templates_admin.sql` with the 2 contrib skips, `rls_smoke.sql` and the six Studio SQL suites) **0 failures**; hosted ledger **86 = 86 files**, latest `20261223090000`; the P16-8 migration was applied on 22 December 2026 in one transaction with its ledger row and read back (eight security-definer functions, `authenticated` execute, no PUBLIC grant; `feature_studio` false; 0 templates; 6 inactive prices); no deployment was verified |
 | §5.6 | Structured document schema validation; real-text renderer and golden QA corpus green, including Arabic/RTL and PNG/JPG/PDF text extraction | CONDITIONAL | `tests/studio-evals/corpus.json` v1: 34 automated cases pass (corpus runner 35/35), including Arabic real text with `direction:rtl`, mixed direction, overflow, missing font, Mode 3 protected-region diff flags and 300-element stress. Six pending cases need the Chromium worker, a browser or a human reviewer: golden PNG SSIM, JPG/PDF text extraction, worker timeout, duplicate callback, purge, human visual review |
 | §5.6 | Editable canvas, undo/redo, compare and exports verified in a browser at 320 px and desktop | OPEN | No browser view was taken in this environment; exports are browser-only or await the worker container |
 | §5.6 | Modes 1…5 and Mode 3 protection proven by automated tests and human visual review | CONDITIONAL | Automated: Studio vitest 129/129 and the SQL suites cover Modes 1…5, protected regions, diff flags and the flattened-image limit note. Human visual review is **not performed**; worker OCR/segmentation/masks/compositing/pixel-diff map are not built |
@@ -773,7 +773,7 @@ false and no R7 sign-off is recorded.
 | §5.6 | One capped provider sandbox run and cost/margin review recorded | OPEN | No provider account and no live or sandbox call; Studio pricing is seeded inactive at zero (SN-DEC-046); Studio jobs do not write `ai.runs` cost/margin rows (SN-DEC-048…051), so SN-ACC-005 §6 records the cost review as **NOT COMPLETE** |
 | §5.6 | Hosted backup passing | OPEN | Hosted backup remains FAIL (SN-QG-001 §3.6) |
 | §5.6 | P16-8 templates, admin Studio management, QA corpus, acceptance and cost review | PASS / CONDITIONAL | Templates (SN-API-183, SN-API-171 `templateId`), admin Studio (SN-API-184/185, `/admin/studio`), QA corpus runner and SQL suite pass; cost review is open as above; acceptance SN-ACC-005 criteria: 3 PASS automated, 4 CONDITIONAL, 1 NOT COMPLETE (cost) |
-| §3.7 Documentation | R7 acceptance evidence and traceability | PASS | SN-ACC-005 v1.0, SN-QG-001 v1.32 (§5.6), SN-API-001 v1.18, SN-DBD-001 v1.15, SN-DSS-001 implementation note, SN-RTM-001, SN-DEC-REG-001 v3.17 (SN-DEC-052) and SN-DOC-REG-001 v2.13 updated; roadmap P16-8 DONE |
+| §3.7 Documentation | R7 acceptance evidence and traceability | PASS | SN-ACC-005 v1.1, SN-QG-001 v1.33 (§5.6), SN-API-001 v1.18, SN-DBD-001 v1.15, SN-DSS-001 implementation note, SN-RTM-001, SN-DEC-REG-001 v3.17 (SN-DEC-052) and SN-DOC-REG-001 v2.14 updated; roadmap P16-8 DONE |
 
 **R7 sign-off:** R7 Functional, Security, Performance, Accessibility, Operations, Documentation and Release
 approval are **unsigned**. `feature_studio` stays false until every §5.6 item is met and a signature is
