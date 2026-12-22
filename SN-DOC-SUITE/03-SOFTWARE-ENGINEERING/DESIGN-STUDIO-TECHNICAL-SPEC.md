@@ -232,6 +232,27 @@ before any job or hold; the quality report carries the honest flattened-image li
 OCR, segmentation, mask, compositing and pixel-difference map from §5 remain unbuilt (SN-DEC-051). `feature_studio` and
 `feature_ai` stay false.
 
+**Implementation note (P16-8, 22 December 2026).** Templates and Admin Studio management run in the Next.js
+app: `modules/studio/application/templates.ts` adds `SN-API-183` (published template list; `?templateId=`
+document for a signed-in 18+ account), template use through `SN-API-171` `POST /api/v1/studio/projects` with
+`templateId`, `SN-API-184` Administrator template list/create/edit/publish/archive/reorder and `SN-API-185`
+Administrator/Finance overview, flag, font and price management. Migration
+`20261223090000_studio_templates_admin.sql` adds owner functions `studio.get_published_template(uuid)` and
+`studio.use_template(uuid, text)` (copies a published template into a new owned project as immutable
+version 1), Administrator functions `studio.admin_list_templates()`, `studio.save_template(...)` (audited
+`studio.template_saved`, slug uniqueness), `studio.set_feature_studio(boolean)` (audited
+`studio.feature_flag_updated`), `studio.set_font_enabled(text, boolean)` (licence evidence required, audited
+`studio.font_updated`) and staff read functions `studio.admin_studio_overview()` and
+`studio.admin_list_pricing()` (Administrator, Finance, Super Administrator; writes stay Administrator-only).
+`/admin/studio` shows the switch, template editor, font registry, prices, queue, failed jobs and usage/cost;
+Finance reads read-only. Provider cost and margin are reported `null` with a limit note because Studio jobs
+do not yet write `ai.runs` cost rows (SN-DEC-048…052). The QA corpus `tests/studio-evals/corpus.json` v1 holds
+34 automated cases and 6 pending cases; `tests/unit/studio/qa-corpus.test.ts` runs them deterministically.
+`supabase/tests/studio_templates_admin.sql` covers templates, admin writes, Finance read-only, audits and
+licence evidence. Server-side worker exports (SN-API-181/182), the worker container, human visual review,
+the capped provider sandbox run and the cost/margin review remain open; the R7 gate (SN-QG-001 §5.6) is
+assessed in SN-ACC-005 and is **not signed**. `feature_studio` and `feature_ai` stay false.
+
 ---
 
 ## 5. PRECISION EDITING AND PROTECTED REGIONS (SN-ADR-033)

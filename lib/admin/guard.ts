@@ -19,7 +19,8 @@ export type AdminArea =
   | 'ai'
   | 'ai_credits'
   | 'ai_reports'
-  | 'ai_support';
+  | 'ai_support'
+  | 'studio';
 
 /**
  * Which staff role may do what, per the SN-FS-ADM role table. Kept beside the routes rather than
@@ -73,6 +74,9 @@ const AREA_ROLES: Record<AdminArea, StaffRole[]> = {
   // P15-6 follow-up / SN-FS-AI-001 F20, SN-FS-AIC-001 F14: Support Agent reads balance and run
   // status with audit; Admin and Super Admin may also read. No other role reads support diagnostics.
   ai_support: ['support_agent', 'admin', 'super_admin'],
+  // P16-8 / SN-FS-STU-001 §2, SN-UIS-001 §8: Administrator manages Studio templates, fonts,
+  // prices and the flag; Finance Manager and Super Administrator read the overview read-only.
+  studio: ['admin', 'finance', 'super_admin'],
 };
 
 export function canAccess(actor: Actor | null, area: AdminArea): actor is Actor {
@@ -100,6 +104,10 @@ export function canWrite(actor: Actor | null, area: Exclude<AdminArea, 'audit'>)
   }
   // P15-2 / SN-SEC-003 §4.2: only an Administrator holds `ai.manage` and `ai.credit.adjust`.
   if (area === 'ai' || area === 'ai_credits' || area === 'ai_reports' || area === 'ai_support') {
+    return actor.roles.includes('admin');
+  }
+  // P16-8 / SN-FS-STU-001 §2: only an Administrator writes Studio templates, fonts, prices or the flag.
+  if (area === 'studio') {
     return actor.roles.includes('admin');
   }
   return true;
@@ -237,4 +245,14 @@ export function canReadAiSupport(actor: Actor | null): actor is Actor {
 /** P15-2 / SN-FS-AI-001 §7.4: only an Administrator opens or closes `feature_ai`. */
 export function canSwitchAiVisibility(actor: Actor | null): actor is Actor {
   return canManageAi(actor);
+}
+
+/** P16-8 / SN-FS-STU-001 §2: `studio.manage` belongs to the Administrator alone. */
+export function canManageStudio(actor: Actor | null): actor is Actor {
+  return actor !== null && actor.roles.includes('admin');
+}
+
+/** P16-8 / SN-FS-STU-001 §2: Administrator, Finance Manager and Super Administrator read the Studio overview. */
+export function canReadStudioAdmin(actor: Actor | null): actor is Actor {
+  return actor !== null && actor.roles.some((role) => role === 'admin' || role === 'finance' || role === 'super_admin');
 }

@@ -55,6 +55,8 @@ export function studioRouteFailure(result: StudioResult<unknown>): Response | nu
       return fail(503, 'provider_error', message);
     case 'refused':
       return fail(422, 'safety_refused', message);
+    case 'conflict':
+      return fail(409, 'conflict', message);
     case 'quality_failed':
     case 'flattened_image_unsupported':
       return fail(422, 'validation_failed', message);

@@ -76,6 +76,13 @@ function fakeRepo(overrides: Partial<StudioRepository> = {}): StudioRepository {
       value: { id: '44444444-4444-4444-8444-444444444444', projectId: PROJECT, kind: 'reference', storagePath: 'p', sha256: 'a'.repeat(64), mime: 'image/png', width: 10, height: 10, bytes: 1, source: 'user', rightsAttestedAt: '2026-12-20T00:00:00.000Z', createdAt: '2026-12-20T00:00:00.000Z' },
     }),
     listPublishedTemplates: vi.fn().mockResolvedValue([]),
+    getPublishedTemplate: vi.fn(),
+    adminListTemplates: vi.fn(),
+    saveTemplate: vi.fn(),
+    adminOverview: vi.fn(),
+    setFeatureStudio: vi.fn(),
+    setFontEnabled: vi.fn(),
+    savePricing: vi.fn(),
     createJob: vi.fn().mockResolvedValue({ ok: true, value: { id: '55555555-5555-4555-8555-555555555555' } }),
     getJob: vi.fn().mockResolvedValue({
       ok: true,
@@ -211,7 +218,7 @@ describe('studio project use cases', () => {
     expect(await projects.createStudioProject(ACTOR, { title: 'Valid', mode: 'create', duplicateOf: 'bad' }, { repository: repo })).toMatchObject({ ok: false });
     const ok = await projects.createStudioProject(ACTOR, { title: 'Valid', mode: 'create', designType: 'event_flyer' }, { repository: repo });
     expect(ok).toEqual({ ok: true, value: { id: PROJECT } });
-    expect(repo.createProject).toHaveBeenCalledWith(ACTOR, { title: 'Valid', mode: 'create', designType: 'event_flyer', duplicateOf: null });
+    expect(repo.createProject).toHaveBeenCalledWith(ACTOR, { title: 'Valid', mode: 'create', designType: 'event_flyer', duplicateOf: null, templateId: null });
   });
 
   it('paginates projects with an opaque cursor', async () => {

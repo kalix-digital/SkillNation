@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { AdminShell } from '@/components/admin/admin-shell';
-import { canAccess, canFinanceLedger, canManageAi, canReadAiCredits, canReadAiSupport, canReviewAiReports } from '@/lib/admin/guard';
+import { canAccess, canFinanceLedger, canManageAi, canReadAiCredits, canReadAiSupport, canReadStudioAdmin, canReviewAiReports } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 
 /** Staff shell (SN-UIS-001 s2.4). Every admin page sits behind this guard. */
@@ -24,6 +24,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       canLibrary={canAccess(actor, 'library')}
       canBlog={canAccess(actor, 'blog')}
       canAi={canManageAi(actor) || canReadAiCredits(actor) || canReviewAiReports(actor) || canReadAiSupport(actor)}
+      canStudio={canReadStudioAdmin(actor)}
     >
       {children}
     </AdminShell>

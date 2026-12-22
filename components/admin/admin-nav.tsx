@@ -28,6 +28,8 @@ const NAV = [
   { href: '/admin/content/blog', label: 'Blog', icon: 'blog', blog: true },
   // P15-2 / SN-FS-AI-001 F14: SkillNation AI console; Finance reads credits, Moderator reads reports.
   { href: '/admin/ai', label: 'AI', icon: 'ai', ai: true },
+  // P16-8 / SN-FS-STU-001 §2, SN-UIS-001 §8: Design Studio console; Finance reads read-only.
+  { href: '/admin/studio', label: 'Studio', icon: 'studio', studio: true },
   { href: '/admin/pages', label: 'Pages', icon: 'pages' },
   { href: '/admin/audit', label: 'Audit', icon: 'audit' },
 ] as const;
@@ -100,6 +102,13 @@ function Icon({ name }: { name: IconName }) {
       </svg>
     );
   }
+  if (name === 'studio') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 5.5h15v13h-15v-13Zm3 3h9m-9 3.5h6m-6 3h4" />
+      </svg>
+    );
+  }
   if (name === 'pages') {
     return (
       <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -168,6 +177,7 @@ export function AdminSidebarNav({
   canLibrary = false,
   canBlog = false,
   canAi = false,
+  canStudio = false,
 }: {
   onNavigate?: () => void;
   compact?: boolean;
@@ -177,6 +187,7 @@ export function AdminSidebarNav({
   canLibrary?: boolean;
   canBlog?: boolean;
   canAi?: boolean;
+  canStudio?: boolean;
 }) {
   const pathname = usePathname() || '';
   const items = NAV.filter(
@@ -186,7 +197,8 @@ export function AdminSidebarNav({
       (!('tool' in item) || canTools) &&
       (!('library' in item) || canLibrary) &&
       (!('blog' in item) || canBlog) &&
-      (!('ai' in item) || canAi),
+      (!('ai' in item) || canAi) &&
+      (!('studio' in item) || canStudio),
   );
   return (
     <nav aria-label="Admin" className="mt-2 flex flex-1 flex-col gap-1 px-2">
@@ -223,6 +235,7 @@ export function AdminMobileDrawer({
   canLibrary = false,
   canBlog = false,
   canAi = false,
+  canStudio = false,
 }: {
   actorLabel: string;
   environmentBadge?: string | null;
@@ -232,6 +245,7 @@ export function AdminMobileDrawer({
   canLibrary?: boolean;
   canBlog?: boolean;
   canAi?: boolean;
+  canStudio?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const panelRef = useDialogFocus(open);
@@ -331,6 +345,7 @@ export function AdminMobileDrawer({
                 canLibrary={canLibrary}
                 canBlog={canBlog}
                 canAi={canAi}
+                canStudio={canStudio}
               />
               <div className="border-t border-surface-line/60 px-4 py-4 text-xs text-ink-muted">
                 <p className="truncate">{actorLabel}</p>

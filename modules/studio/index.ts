@@ -17,6 +17,18 @@ export {
   uploadStudioAsset,
 } from './application/projects';
 export {
+  STUDIO_PRICING_OPERATIONS,
+  TEMPLATE_SLUG_PATTERN,
+  getAdminStudioOverview,
+  getStudioTemplateDocument,
+  listAdminStudioTemplates,
+  saveAdminStudioTemplate,
+  saveStudioPricing,
+  setStudioFeatureFlag,
+  setStudioFontEnabled,
+  starterTemplateDocument,
+} from './application/templates';
+export {
   MODE1_MAX_BRIEF,
   MODE1_MIN_BRIEF,
   STUDIO_MODE1_SYSTEM_PROMPT,
@@ -142,6 +154,11 @@ export type { ReorderDirection, StudioCanvas, StudioLayer } from './application/
 export { STUDIO_RENDER_CSP, renderDocument, renderDocumentPage, safeColour } from './render/render-document';
 export type { RenderOptions, RenderResult } from './render/render-document';
 export type {
+  StudioAdminFont,
+  StudioAdminOverview,
+  StudioAdminQueue,
+  StudioAdminTemplate,
+  StudioAdminUsage,
   StudioAsset,
   StudioDesignDocument,
   StudioDesignModel,
@@ -161,6 +178,8 @@ export type {
   StudioRegionShape,
   StudioResult,
   StudioTemplate,
+  StudioTemplateDocument,
+  StudioTemplateStatus,
   StudioVersion,
   StudioVersionMeta,
 } from './domain/studio';

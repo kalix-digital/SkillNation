@@ -19,6 +19,7 @@ export function AdminShell({
   canLibrary = false,
   canBlog = false,
   canAi = false,
+  canStudio = false,
   children,
 }: {
   actorLabel: string;
@@ -34,6 +35,8 @@ export function AdminShell({
   canBlog?: boolean;
   /** The actor may open the AI console (P15-2, SN-FS-AI-001 F14). */
   canAi?: boolean;
+  /** The actor may read or manage the Studio console (P16-8, SN-FS-STU-001 §2). */
+  canStudio?: boolean;
   children: ReactNode;
 }) {
   // Rendered once, in the header, from `md`; the aside carried a second copy of the same badge (RWD-07).
@@ -65,10 +68,10 @@ export function AdminShell({
           </Link>
         </div>
         <div className="hidden flex-1 lg:flex lg:flex-col">
-          <AdminSidebarNav canFinance={canFinance} canAcademies={canAcademies} canTools={canTools} canLibrary={canLibrary} canBlog={canBlog} canAi={canAi} />
+          <AdminSidebarNav canFinance={canFinance} canAcademies={canAcademies} canTools={canTools} canLibrary={canLibrary} canBlog={canBlog} canAi={canAi} canStudio={canStudio} />
         </div>
         <div className="flex flex-1 flex-col lg:hidden">
-          <AdminSidebarNav compact canFinance={canFinance} canAcademies={canAcademies} canTools={canTools} canLibrary={canLibrary} canBlog={canBlog} canAi={canAi} />
+          <AdminSidebarNav compact canFinance={canFinance} canAcademies={canAcademies} canTools={canTools} canLibrary={canLibrary} canBlog={canBlog} canAi={canAi} canStudio={canStudio} />
         </div>
         <div className="hidden border-t border-surface-line/60 px-4 py-4 text-xs text-ink-muted lg:block">
           <p className="truncate" title={actorLabel}>
@@ -101,6 +104,7 @@ export function AdminShell({
               canTools={canTools}
               canLibrary={canLibrary}
               canBlog={canBlog}
+              canStudio={canStudio}
             />
             <Link href="/admin" className="text-lg font-extrabold tracking-tight md:hidden">
               SkillNation<span className="text-ember-from">.</span> admin

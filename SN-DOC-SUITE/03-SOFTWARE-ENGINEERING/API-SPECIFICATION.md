@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.17 |
+| Version | 1.18 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -320,7 +320,7 @@ and recent run status, hides conversation content by default and writes `ai.supp
 read and `ai.support_content_viewed` when content is requested. No write route or action is added. The commits
 are pushed to `main`; no deployment was verified and `feature_ai` remains false.
 
-### 3.12 AI Design Studio (SN-MOD-025) — R7, P16-2 shell, P16-3 editor, P16-4 Mode 1, P16-5 Modes 2/5 and P16-6 Mode 4 implemented
+### 3.12 AI Design Studio (SN-MOD-025) — R7, P16-2 shell, P16-3 editor, P16-4 Mode 1, P16-5 Modes 2/5, P16-6 Mode 4, P16-7 Mode 3 and P16-8 templates/admin implemented
 
 **Authority:** SN-FS-STU-001 and SN-DSS-001 (both approved 20 December 2026). Every `/api/v1/studio/*` route
 answers `404` while `feature_studio` is off; Studio use needs a signed-in, active, email-verified account aged 18+.
@@ -367,8 +367,23 @@ shape, geometry, maskAssetId? }] }`, studio write limit; element class rows and 
 locked targets fail with `protected_target` and release the hold, Optional-only plans fail with `confirmation_required`
 and release the hold, and flattened projects with no editable document are refused with `flattened_image_unsupported`
 before any job. The worker OCR, segmentation, masks, compositing and pixel-difference map wait for the worker host and
-AI sandbox gate (SN-DEC-051). SN-API-181…185 remain **planned** for P16-8 (server-side worker exports SN-API-181/182
-included).
+AI sandbox gate (SN-DEC-051). **Implemented in P16-8:** SN-API-183 `GET /api/v1/studio/templates` lists published templates publicly while
+the flag is on (honest empty state, no documents); with `?templateId=...` a signed-in active email-verified
+18+ account receives one published template document (`studio.get_published_template`). Using a template is
+`POST /api/v1/studio/projects` (SN-API-171) with `title`, `mode` and `templateId` (`duplicateOf` and
+`templateId` are mutually exclusive); `studio.use_template` copies the document into a new owned project as
+immutable version 1, so later template edits never change existing projects. SN-API-184
+`GET/POST/PATCH /api/v1/admin/studio/templates` lets an Administrator list, create, edit, publish, archive
+and reorder templates (`studio.admin_list_templates`, `studio.save_template`; validated schema v1 document,
+slug uniqueness conflict `409`, audited `studio.template_saved`). SN-API-185 `GET/PATCH/POST
+/api/v1/admin/studio` gives an Administrator, Finance Manager or Super Administrator read access to the
+overview (`studio.admin_studio_overview`: `feature_studio`, fonts with licence evidence, all prices, queue
+depth by status, latest failed jobs, usage by kind/status and credits held/captured/released; provider cost
+and margin are reported `null` with an honest note because Studio jobs do not yet write `ai.runs`); PATCH
+`{ featureStudio }` or `{ fontId, enabled }` and POST `{ operation, creditCost, isActive }` are
+Administrator-only and audited (`studio.feature_flag_updated`, `studio.font_updated`,
+`studio.pricing_updated`). Finance has no write path. SN-API-181/182 server-side worker exports remain
+**planned** for the worker container host.
 
 | ID | Method | Path | Caller | Purpose |
 |---|---|---|---|---|
@@ -384,9 +399,9 @@ included).
 | SN-API-180 | PUT | `/api/v1/studio/projects/{id}/regions` | Owner | Save Editable/Protected/Optional regions or element classes |
 | SN-API-181 | POST | `/api/v1/studio/projects/{id}/exports` | Owner | Request PNG/JPG/PDF export of a version at 1×, 2× or 3× scale |
 | SN-API-182 | GET | `/api/v1/studio/projects/{id}/exports/{exportId}` | Owner | Export status and 5-minute signed download URL while kept |
-| SN-API-183 | GET | `/api/v1/studio/templates` | Public while flag on; Account | List published templates by category; template document available to signed-in 18+ accounts |
-| SN-API-184 | GET/POST/PATCH | `/api/v1/admin/studio/templates` | Admin | List, create, edit, publish, archive and reorder templates (`studio.manage`); audited |
-| SN-API-185 | GET/PATCH/POST | `/api/v1/admin/studio` | Admin; Finance read | `feature_studio`, queue, fonts, pricing and cost/usage report; font and price changes audited; Finance read-only |
+| SN-API-183 | GET | `/api/v1/studio/templates` | Public while flag on; Account | List published templates by category; `?templateId=` returns one template document to a signed-in 18+ account; use a template through SN-API-171 `templateId` |
+| SN-API-184 | GET/POST/PATCH | `/api/v1/admin/studio/templates` | Admin | List, create, edit, publish, archive and reorder templates (`studio.manage`); audited `studio.template_saved` |
+| SN-API-185 | GET/PATCH/POST | `/api/v1/admin/studio` | Admin; Finance read | `feature_studio`, queue, fonts, pricing and cost/usage report; font, price and flag changes audited; Finance read-only; provider cost/margin reported `null` with a limit note until Studio cost rows exist |
 
 Internal routes (not public API): `POST /api/internal/jobs/studio` (scheduled dispatch/retry, behind `JOBS_SECRET`)
 and `POST /api/internal/studio/worker/callback` (worker completion, HMAC `STUDIO_WORKER_SECRET`). Responses use the

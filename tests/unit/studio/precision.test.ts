@@ -260,6 +260,13 @@ function fakeRepo(
     listFonts: vi.fn().mockResolvedValue(FONTS),
     createAsset: vi.fn(),
     listPublishedTemplates: vi.fn(),
+    getPublishedTemplate: vi.fn(),
+    adminListTemplates: vi.fn(),
+    saveTemplate: vi.fn(),
+    adminOverview: vi.fn(),
+    setFeatureStudio: vi.fn(),
+    setFontEnabled: vi.fn(),
+    savePricing: vi.fn(),
     createJob: vi.fn().mockResolvedValue({ ok: true, value: { id: JOB } }),
     getJob: vi.fn().mockImplementation(async () => ({ ok: true, value: { ...job } })),
     placeJobHold: vi.fn().mockImplementation(async () => {

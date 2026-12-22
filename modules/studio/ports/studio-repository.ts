@@ -1,4 +1,6 @@
 import type {
+  StudioAdminOverview,
+  StudioAdminTemplate,
   StudioAsset,
   StudioDesignDocument,
   StudioDesignModel,
@@ -11,6 +13,7 @@ import type {
   StudioRegionInput,
   StudioResult,
   StudioTemplate,
+  StudioTemplateDocument,
   StudioVersion,
   StudioVersionMeta,
 } from '../domain/studio';
@@ -22,6 +25,18 @@ export type CreateStudioProjectInput = {
   mode: StudioMode;
   designType: string | null;
   duplicateOf: string | null;
+  templateId: string | null;
+};
+
+export type SaveStudioTemplateInput = {
+  id: string | null;
+  title: string;
+  slug: string;
+  category: string;
+  document: StudioDesignDocument;
+  status: 'draft' | 'published' | 'archived';
+  position: number;
+  previewAssetId: string | null;
 };
 
 export type CreateStudioAssetInput = {
@@ -64,6 +79,18 @@ export interface StudioRepository {
   listFonts(): Promise<StudioFont[]>;
   createAsset(actorId: string, input: CreateStudioAssetInput): Promise<StudioResult<StudioAsset>>;
   listPublishedTemplates(): Promise<StudioTemplate[]>;
+  getPublishedTemplate(actorId: string, id: string): Promise<StudioResult<StudioTemplateDocument>>;
+  adminListTemplates(actorId: string): Promise<StudioResult<StudioAdminTemplate[]>>;
+  saveTemplate(actorId: string, input: SaveStudioTemplateInput): Promise<StudioResult<StudioAdminTemplate>>;
+  adminOverview(actorId: string): Promise<StudioResult<StudioAdminOverview>>;
+  setFeatureStudio(actorId: string, enabled: boolean): Promise<StudioResult<void>>;
+  setFontEnabled(actorId: string, fontId: string, enabled: boolean): Promise<StudioResult<void>>;
+  savePricing(
+    actorId: string,
+    operation: string,
+    creditCost: number,
+    isActive: boolean,
+  ): Promise<StudioResult<void>>;
   createJob(
     actorId: string,
     projectId: string,

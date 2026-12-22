@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { UseTemplateButton } from '@/components/studio/use-template-button';
+import { getPageActor } from '@/lib/auth/page-actor';
 import { studioEnabled } from '@/lib/settings';
 import { listStudioTemplates } from '@/modules/studio';
 
@@ -11,12 +13,13 @@ export const metadata: Metadata = {
 };
 
 /**
- * `/studio/templates` (SN-UIS-001 §3.11). Published templates by category with an honest empty
- * state; no fake templates. Template management arrives with P16-8.
+ * `/studio/templates` (SN-UIS-001 §3.11, SN-API-183). Published templates by category with an
+ * honest empty state; signed-in users can use a template. No fake templates.
  */
 export default async function StudioTemplatesPage() {
   if (!(await studioEnabled())) notFound();
-  const templates = await listStudioTemplates();
+  const [templates, actor] = await Promise.all([listStudioTemplates(), getPageActor()]);
+  const categories = [...new Set(templates.map((template) => template.category))];
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
@@ -36,15 +39,41 @@ export default async function StudioTemplatesPage() {
           No templates are published yet. This page will list them when the first set is ready.
         </div>
       ) : (
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {templates.map((template) => (
-            <li key={template.id} className="rounded-2xl border border-white/10 bg-surface-raised/60 p-4">
-              <p className="text-xs uppercase tracking-wide text-ink-muted">{template.category}</p>
-              <h2 className="mt-1 text-sm font-bold text-ink-primary">{template.title}</h2>
-              <p className="mt-2 text-xs text-ink-muted">Template use is enabled with the template tools in P16-8.</p>
-            </li>
+        <div className="mt-6 space-y-8">
+          {!actor && (
+            <p className="text-sm text-ink-secondary">
+              <Link href="/login?next=/studio/templates" className="font-semibold underline hover:text-ink-primary">
+                Sign in
+              </Link>{' '}
+              to use a template in your own project.
+            </p>
+          )}
+          {categories.map((category) => (
+            <section key={category} aria-labelledby={`template-category-${category}`}>
+              <h2
+                id={`template-category-${category}`}
+                className="text-sm font-semibold uppercase tracking-wide text-ink-muted"
+              >
+                {category}
+              </h2>
+              <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {templates
+                  .filter((template) => template.category === category)
+                  .map((template) => (
+                    <li key={template.id} className="rounded-2xl border border-white/10 bg-surface-raised/60 p-4">
+                      <p className="text-xs uppercase tracking-wide text-ink-muted">{template.category}</p>
+                      <h3 className="mt-1 text-sm font-bold text-ink-primary">{template.title}</h3>
+                      {actor ? (
+                        <UseTemplateButton templateId={template.id} templateTitle={template.title} />
+                      ) : (
+                        <p className="mt-2 text-xs text-ink-muted">Sign in to use this template.</p>
+                      )}
+                    </li>
+                  ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );

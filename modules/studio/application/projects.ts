@@ -90,6 +90,7 @@ export async function createStudioProject(
   const mode = stringField(input, 'mode');
   const designType = stringField(input, 'designType');
   const duplicateOf = stringField(input, 'duplicateOf');
+  const templateId = stringField(input, 'templateId');
   if (title.length < 1 || title.length > 120) {
     return { ok: false, code: 'validation_failed', message: 'Project title must be 1 to 120 characters.' };
   }
@@ -102,11 +103,18 @@ export async function createStudioProject(
   if (duplicateOf !== '' && !isStudioUuid(duplicateOf)) {
     return { ok: false, code: 'validation_failed', message: 'duplicateOf must be a project id.' };
   }
+  if (templateId !== '' && !isStudioUuid(templateId)) {
+    return { ok: false, code: 'validation_failed', message: 'templateId must be a template id.' };
+  }
+  if (duplicateOf !== '' && templateId !== '') {
+    return { ok: false, code: 'validation_failed', message: 'Choose either duplicateOf or templateId, not both.' };
+  }
   return repository.createProject(actorId, {
     title,
     mode: mode as StudioMode,
     designType: designType || null,
     duplicateOf: duplicateOf || null,
+    templateId: templateId || null,
   });
 }
 

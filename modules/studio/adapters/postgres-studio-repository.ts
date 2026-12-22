@@ -1,5 +1,10 @@
 import { readAs } from '@/lib/db';
 import type {
+  StudioAdminFont,
+  StudioAdminOverview,
+  StudioAdminQueue,
+  StudioAdminTemplate,
+  StudioAdminUsage,
   StudioAsset,
   StudioDesignDocument,
   StudioDesignModel,
@@ -10,12 +15,15 @@ import type {
   StudioRegion,
   StudioResult,
   StudioTemplate,
+  StudioTemplateDocument,
+  StudioTemplateStatus,
   StudioVersion,
   StudioVersionMeta,
 } from '../domain/studio';
 import type {
   CreateStudioAssetInput,
   CreateStudioProjectInput,
+  SaveStudioTemplateInput,
   StudioRegionInput,
   StudioRepository,
 } from '../ports/studio-repository';
@@ -203,6 +211,80 @@ function toTemplate(row: Row): StudioTemplate {
   };
 }
 
+function toTemplateDocument(row: Row): StudioTemplateDocument {
+  return {
+    ...toTemplate(row),
+    document: asObject(row.document) as StudioDesignDocument,
+    createdAt: iso(row.createdAt ?? row.created_at) ?? new Date(0).toISOString(),
+    updatedAt: iso(row.updatedAt ?? row.updated_at) ?? new Date(0).toISOString(),
+  };
+}
+
+function toAdminTemplate(row: Row): StudioAdminTemplate {
+  const status = text(row.status);
+  return {
+    ...toTemplateDocument(row),
+    status: status === 'published' || status === 'archived' ? (status as StudioTemplateStatus) : 'draft',
+  };
+}
+
+function toAdminFont(row: Row): StudioAdminFont {
+  return {
+    ...toFont(row),
+    isEnabled: row.isEnabled === true || row.is_enabled === true,
+  };
+}
+
+function toPricingRow(row: Row) {
+  return {
+    operation: text(row.operation),
+    creditCost: num(row.creditCost ?? row.credit_cost),
+    isActive: row.isActive === true || row.is_active === true,
+  };
+}
+
+function toQueue(value: unknown): StudioAdminQueue {
+  const raw = asObject(value);
+  return {
+    total: num(raw.total),
+    queued: num(raw.queued),
+    dispatched: num(raw.dispatched),
+    running: num(raw.running),
+    succeeded: num(raw.succeeded),
+    failed: num(raw.failed),
+    cancelled: num(raw.cancelled),
+    expired: num(raw.expired),
+  };
+}
+
+function toUsage(value: unknown): StudioAdminUsage {
+  const raw = asObject(value);
+  return {
+    jobsByKind: asArray(raw.jobsByKind).map((item) => ({
+      kind: text(item.kind),
+      status: text(item.status),
+      count: num(item.count),
+    })),
+    creditsHeld: num(raw.creditsHeld),
+    creditsCaptured: num(raw.creditsCaptured),
+    creditsReleased: num(raw.creditsReleased),
+    providerCostMicros: null,
+    providerMarginMinor: null,
+    costNote: text(raw.costNote),
+  };
+}
+
+function toAdminOverview(value: unknown): StudioAdminOverview {
+  const raw = asObject(value);
+  return {
+    featureStudio: raw.featureStudio === true,
+    fonts: asArray(raw.fonts).map(toAdminFont),
+    pricing: asArray(raw.pricing).map(toPricingRow),
+    queue: toQueue(raw.queue),
+    usage: toUsage(raw.usage),
+  };
+}
+
 export function studioError(error: unknown): StudioResult<never> {
   const code = (error as ErrorWithCode | null)?.code;
   const message = error instanceof Error ? error.message : ((error as ErrorWithCode | null)?.message ?? '');
@@ -215,6 +297,9 @@ export function studioError(error: unknown): StudioResult<never> {
   }
   if (code === '22023') {
     return { ok: false, code: 'validation_failed', message };
+  }
+  if (code === 'P0001' && message.startsWith('conflict')) {
+    return { ok: false, code: 'conflict', message };
   }
   const known = [
     'feature_disabled',
@@ -264,10 +349,15 @@ export const postgresStudioRepository: StudioRepository = {
       return await readAs<StudioResult<{ id: string }>>(
         'authenticated',
         async (client) => {
-          const result = await client.query<{ id: string }>(
-            'select studio.create_project($1, $2, $3, $4) as id',
-            [input.title, input.mode, input.designType, input.duplicateOf],
-          );
+          const result = input.templateId
+            ? await client.query<{ id: string }>(
+                'select studio.use_template($1, $2) as id',
+                [input.templateId, input.title],
+              )
+            : await client.query<{ id: string }>(
+                'select studio.create_project($1, $2, $3, $4) as id',
+                [input.title, input.mode, input.designType, input.duplicateOf],
+              );
           return { ok: true, value: { id: result.rows[0]?.id ?? '' } };
         },
         actorId,
@@ -477,6 +567,118 @@ export const postgresStudioRepository: StudioRepository = {
       });
     } catch {
       return [];
+    }
+  },
+
+  async getPublishedTemplate(actorId, id) {
+    try {
+      return await readAs<StudioResult<StudioTemplateDocument>>(
+        'authenticated',
+        async (client) => {
+          const result = await client.query<{ value: unknown }>(
+            'select studio.get_published_template($1) as value',
+            [id],
+          );
+          return { ok: true, value: toTemplateDocument(asObject(result.rows[0]?.value)) };
+        },
+        actorId,
+      );
+    } catch (error) {
+      return studioError(error);
+    }
+  },
+
+  async adminListTemplates(actorId) {
+    try {
+      return await readAs<StudioResult<StudioAdminTemplate[]>>(
+        'authenticated',
+        async (client) => {
+          const result = await client.query<{ value: unknown }>(
+            'select studio.admin_list_templates() as value',
+          );
+          return { ok: true, value: asArray(result.rows[0]?.value).map(toAdminTemplate) };
+        },
+        actorId,
+      );
+    } catch (error) {
+      return studioError(error);
+    }
+  },
+
+  async saveTemplate(actorId, input: SaveStudioTemplateInput) {
+    try {
+      return await readAs<StudioResult<StudioAdminTemplate>>(
+        'authenticated',
+        async (client) => {
+          const result = await client.query<{ value: unknown }>(
+            'select studio.save_template($1, $2, $3, $4, $5::jsonb, $6, $7, $8) as value',
+            [
+              input.id,
+              input.title,
+              input.slug,
+              input.category,
+              JSON.stringify(input.document),
+              input.status,
+              input.position,
+              input.previewAssetId,
+            ],
+          );
+          return { ok: true, value: toAdminTemplate(asObject(result.rows[0]?.value)) };
+        },
+        actorId,
+      );
+    } catch (error) {
+      return studioError(error);
+    }
+  },
+
+  async adminOverview(actorId) {
+    try {
+      return await readAs<StudioResult<StudioAdminOverview>>(
+        'authenticated',
+        async (client) => {
+          const result = await client.query<{ value: unknown }>(
+            'select studio.admin_studio_overview() as value',
+          );
+          return { ok: true, value: toAdminOverview(result.rows[0]?.value) };
+        },
+        actorId,
+      );
+    } catch (error) {
+      return studioError(error);
+    }
+  },
+
+  async setFeatureStudio(actorId, enabled) {
+    try {
+      await readAs<void>('authenticated', async (client) => {
+        await client.query('select studio.set_feature_studio($1)', [enabled]);
+      }, actorId);
+      return { ok: true, value: undefined };
+    } catch (error) {
+      return studioError(error);
+    }
+  },
+
+  async setFontEnabled(actorId, fontId, enabled) {
+    try {
+      await readAs<void>('authenticated', async (client) => {
+        await client.query('select studio.set_font_enabled($1, $2)', [fontId, enabled]);
+      }, actorId);
+      return { ok: true, value: undefined };
+    } catch (error) {
+      return studioError(error);
+    }
+  },
+
+  async savePricing(actorId, operation, creditCost, isActive) {
+    try {
+      await readAs<void>('authenticated', async (client) => {
+        await client.query('select studio.save_pricing($1, $2, $3)', [operation, creditCost, isActive]);
+      }, actorId);
+      return { ok: true, value: undefined };
+    } catch (error) {
+      return studioError(error);
     }
   },
 

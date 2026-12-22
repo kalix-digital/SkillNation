@@ -1,0 +1,792 @@
+{
+  "version": 1,
+  "date": "2026-12-22",
+  "note": "Stored Design Studio QA corpus v1 (SN-FS-STU-001 §10 criterion 8, SN-DSS-001 §11; P16-8, extended from P16-3). Run by tests/unit/studio/qa-corpus.test.ts with the deterministic app layer and the stub fixtures; no provider call runs here. Cases whose evidence is a database suite point to the SQL file that the fresh-DB harness runs. Cases that need a browser, a worker container or a human reviewer are listed under pending and are not claimed green.",
+  "thresholds": {
+    "mode1MinLayers": 3,
+    "mode2MinSections": 6,
+    "mode3ProtectedDiffFlags": 0,
+    "mode3SyntheticDiffFlagsMin": 1,
+    "arabicRealText": true
+  },
+  "fixtures": {
+    "mode3Document": {
+      "schemaVersion": 1,
+      "title": "Ramadan lecture flyer",
+      "designType": "event_flyer",
+      "canvas": { "width": 1080, "height": 1350, "background": "#0B3D2E" },
+      "direction": "auto",
+      "palette": ["#0B3D2E", "#C9A227", "#FFFFFF"],
+      "layers": [
+        {
+          "id": "33333333-3333-4333-8333-333333333307",
+          "type": "shape",
+          "name": "Background panel",
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1350,
+          "fill": "#1D2939",
+          "stroke": null,
+          "z": 1,
+          "locked": false,
+          "hidden": false,
+          "protection": "editable"
+        },
+        {
+          "id": "33333333-3333-4333-8333-333333333308",
+          "type": "image",
+          "name": "Venue photograph",
+          "assetId": "44444444-4444-4444-8444-444444444402",
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 620,
+          "fit": "cover",
+          "crop": null,
+          "opacity": 1,
+          "radius": 0,
+          "z": 2,
+          "locked": false,
+          "hidden": false,
+          "protection": "editable"
+        },
+        {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "type": "image",
+          "name": "Organisation logo",
+          "assetId": "44444444-4444-4444-8444-444444444401",
+          "x": 820,
+          "y": 60,
+          "width": 180,
+          "height": 180,
+          "fit": "contain",
+          "crop": null,
+          "opacity": 1,
+          "radius": 0,
+          "z": 3,
+          "locked": false,
+          "hidden": false,
+          "protection": "protected"
+        },
+        {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "type": "text",
+          "name": "Organisation name",
+          "text": "Nur Islamic Centre",
+          "x": 80,
+          "y": 120,
+          "width": 680,
+          "height": 60,
+          "fontId": "inter-700",
+          "fontSize": 38,
+          "lineHeight": 1.2,
+          "letterSpacing": 0,
+          "color": "#FFFFFF",
+          "align": "start",
+          "direction": "ltr",
+          "z": 4,
+          "locked": false,
+          "hidden": false,
+          "protection": "protected"
+        },
+        {
+          "id": "33333333-3333-4333-8333-333333333306",
+          "type": "text",
+          "name": "Arabic title",
+          "text": "رمضان كريم",
+          "x": 80,
+          "y": 700,
+          "width": 920,
+          "height": 140,
+          "fontId": "noto-naskh-arabic-700",
+          "fontSize": 84,
+          "lineHeight": 1.2,
+          "letterSpacing": 0,
+          "color": "#FFFFFF",
+          "align": "center",
+          "direction": "rtl",
+          "z": 5,
+          "locked": false,
+          "hidden": false,
+          "protection": "protected"
+        },
+        {
+          "id": "33333333-3333-4333-8333-333333333301",
+          "type": "text",
+          "name": "Venue",
+          "text": "Old Hall",
+          "x": 80,
+          "y": 900,
+          "width": 920,
+          "height": 80,
+          "fontId": "inter-600",
+          "fontSize": 52,
+          "lineHeight": 1.2,
+          "letterSpacing": 0,
+          "color": "#FFFFFF",
+          "align": "start",
+          "direction": "ltr",
+          "z": 6,
+          "locked": false,
+          "hidden": false,
+          "protection": "editable"
+        },
+        {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "type": "shape",
+          "name": "Decorative circle",
+          "shape": "ellipse",
+          "x": 760,
+          "y": 1020,
+          "width": 220,
+          "height": 220,
+          "fill": "#C9A227",
+          "stroke": null,
+          "z": 7,
+          "locked": false,
+          "hidden": false,
+          "protection": "optional"
+        },
+        {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "type": "text",
+          "name": "Locked note",
+          "text": "Do not edit",
+          "x": 80,
+          "y": 1240,
+          "width": 500,
+          "height": 40,
+          "fontId": "inter-400",
+          "fontSize": 24,
+          "lineHeight": 1.2,
+          "letterSpacing": 0,
+          "color": "#FFFFFF",
+          "align": "start",
+          "direction": "ltr",
+          "z": 8,
+          "locked": true,
+          "hidden": false,
+          "protection": "editable"
+        }
+      ]
+    },
+    "arabicDocument": {
+      "schemaVersion": 1,
+      "title": "Arabic evidence",
+      "designType": "event_flyer",
+      "canvas": { "width": 1080, "height": 1350, "background": "#0B3D2E" },
+      "direction": "rtl",
+      "palette": ["#0B3D2E", "#C9A227", "#FFFFFF"],
+      "layers": [
+        {
+          "id": "33333333-3333-4333-8333-333333333311",
+          "type": "text",
+          "name": "Arabic headline",
+          "text": "رمضان كريم",
+          "x": 80,
+          "y": 260,
+          "width": 920,
+          "height": 160,
+          "fontId": "noto-naskh-arabic-700",
+          "fontSize": 92,
+          "lineHeight": 1.2,
+          "letterSpacing": 0,
+          "color": "#FFFFFF",
+          "align": "center",
+          "direction": "rtl",
+          "z": 1,
+          "locked": false,
+          "hidden": false,
+          "protection": "editable"
+        }
+      ]
+    },
+    "mixedDocument": {
+      "schemaVersion": 1,
+      "title": "Mixed direction line",
+      "designType": "event_flyer",
+      "canvas": { "width": 1080, "height": 1350, "background": "#0B3D2E" },
+      "direction": "auto",
+      "palette": ["#0B3D2E", "#C9A227", "#FFFFFF"],
+      "layers": [
+        {
+          "id": "33333333-3333-4333-8333-333333333312",
+          "type": "text",
+          "name": "Mixed line",
+          "text": "Ramadan 2027 — رمضان كريم",
+          "x": 80,
+          "y": 400,
+          "width": 920,
+          "height": 120,
+          "fontId": "noto-sans-arabic-700",
+          "fontSize": 56,
+          "lineHeight": 1.25,
+          "letterSpacing": 0,
+          "color": "#FFFFFF",
+          "align": "start",
+          "direction": "auto",
+          "z": 1,
+          "locked": false,
+          "hidden": false,
+          "protection": "editable"
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "M1-01",
+      "group": "mode1",
+      "title": "Business flyer",
+      "brief": "A clean opening flyer for Nur Bakery at 12 Market Road on Saturday at 9 am.",
+      "complete": {
+        "title": "Nur Bakery opening",
+        "designType": "business_flyer",
+        "purpose": "Shop opening",
+        "audience": "Local families",
+        "style": "warm modern",
+        "orientation": "portrait",
+        "palette": ["#1D2939", "#F79009", "#FFFFFF"],
+        "text": [
+          { "role": "organisation", "label": "Organisation", "value": "Nur Bakery" },
+          { "role": "headline", "label": "Headline", "value": "Grand Opening" },
+          { "role": "detail", "label": "Detail", "value": "Saturday, 9:00 am · 12 Market Road" },
+          { "role": "contact", "label": "Contact", "value": "0800 111 2222" }
+        ],
+        "missingCritical": []
+      },
+      "incomplete": {
+        "title": "Nur Bakery opening",
+        "designType": "business_flyer",
+        "text": [{ "role": "headline", "label": "Headline", "value": "Grand Opening" }],
+        "missingCritical": [{ "field": "venue", "question": "Where is the bakery located?" }]
+      },
+      "expectText": ["Nur Bakery", "Grand Opening", "0800 111 2222"]
+    },
+    {
+      "id": "M1-02",
+      "group": "mode1",
+      "title": "Event flyer",
+      "brief": "An event flyer for the SkillNation open day on 10 April at the learning centre.",
+      "complete": {
+        "title": "Open day flyer",
+        "designType": "event_flyer",
+        "purpose": "Open day",
+        "audience": "Students and parents",
+        "style": "bright friendly",
+        "orientation": "portrait",
+        "palette": ["#0B3D2E", "#C9A227", "#FFFFFF"],
+        "text": [
+          { "role": "organisation", "label": "Organisation", "value": "SkillNation Academy" },
+          { "role": "headline", "label": "Headline", "value": "Open Day 2027" },
+          { "role": "detail", "label": "Detail", "value": "Saturday 10 April, 10:00 am" },
+          { "role": "contact", "label": "Contact", "value": "hello@example.test" }
+        ],
+        "missingCritical": []
+      },
+      "incomplete": {
+        "title": "Open day flyer",
+        "designType": "event_flyer",
+        "text": [{ "role": "headline", "label": "Headline", "value": "Open Day 2027" }],
+        "missingCritical": [
+          { "field": "date", "question": "What date is the open day?" },
+          { "field": "venue", "question": "Where is the open day held?" }
+        ]
+      },
+      "expectText": ["SkillNation Academy", "Open Day 2027", "hello@example.test"]
+    },
+    {
+      "id": "M1-03",
+      "group": "mode1",
+      "title": "Religious event flyer with Arabic",
+      "brief": "A Ramadan lecture flyer at Nur Islamic Centre with Arabic and English text.",
+      "complete": {
+        "title": "Ramadan lecture flyer",
+        "designType": "event_flyer",
+        "purpose": "Ramadan lecture",
+        "audience": "General public",
+        "style": "premium islamic",
+        "orientation": "portrait",
+        "palette": ["#0B3D2E", "#C9A227", "#FFFFFF"],
+        "text": [
+          { "role": "organisation", "label": "Organisation", "value": "Nur Islamic Centre" },
+          { "role": "headline", "label": "Headline", "value": "رمضان كريم" },
+          { "role": "subheadline", "label": "Subheadline", "value": "Ramadan Lecture" },
+          { "role": "detail", "label": "Detail", "value": "Friday 12 March, 5:00 pm" },
+          { "role": "contact", "label": "Contact", "value": "info@example.test" }
+        ],
+        "missingCritical": []
+      },
+      "incomplete": {
+        "title": "Ramadan lecture flyer",
+        "designType": "event_flyer",
+        "text": [{ "role": "headline", "label": "Headline", "value": "رمضان كريم" }],
+        "missingCritical": [{ "field": "venue", "question": "Which centre hosts the lecture?" }]
+      },
+      "expectText": ["رمضان كريم", "Nur Islamic Centre", "Friday 12 March, 5:00 pm"]
+    },
+    {
+      "id": "M1-04",
+      "group": "mode1",
+      "title": "Product advert",
+      "brief": "A social advert for a handmade leather bag with the price and order phone number.",
+      "complete": {
+        "title": "Leather bag advert",
+        "designType": "product_advert",
+        "purpose": "Product advert",
+        "audience": "Online shoppers",
+        "style": "premium minimal",
+        "orientation": "square",
+        "palette": ["#1D2939", "#C9A227", "#FFFFFF"],
+        "text": [
+          { "role": "organisation", "label": "Brand", "value": "Kano Leather Works" },
+          { "role": "headline", "label": "Product", "value": "Handmade Tote Bag" },
+          { "role": "detail", "label": "Price", "value": "₦18,500" },
+          { "role": "contact", "label": "Order", "value": "Order on 0800 333 4444" }
+        ],
+        "missingCritical": []
+      },
+      "incomplete": {
+        "title": "Leather bag advert",
+        "designType": "product_advert",
+        "text": [{ "role": "headline", "label": "Product", "value": "Handmade Tote Bag" }],
+        "missingCritical": [{ "field": "price", "question": "What is the product price?" }]
+      },
+      "expectText": ["Kano Leather Works", "Handmade Tote Bag", "₦18,500"]
+    },
+    {
+      "id": "M1-05",
+      "group": "mode1",
+      "title": "Social post",
+      "brief": "A square social post announcing a free coding class for teenagers on Friday.",
+      "complete": {
+        "title": "Free coding class",
+        "designType": "social_post",
+        "purpose": "Class announcement",
+        "audience": "Teenagers and parents",
+        "style": "playful bold",
+        "orientation": "square",
+        "palette": ["#0B3D2E", "#F79009", "#FFFFFF"],
+        "text": [
+          { "role": "organisation", "label": "Organisation", "value": "SkillNation Club" },
+          { "role": "headline", "label": "Headline", "value": "Free Coding Class" },
+          { "role": "detail", "label": "Detail", "value": "Friday 4:00 pm · Ages 13–17" },
+          { "role": "contact", "label": "Contact", "value": "club@example.test" }
+        ],
+        "missingCritical": []
+      },
+      "incomplete": {
+        "title": "Free coding class",
+        "designType": "social_post",
+        "text": [{ "role": "headline", "label": "Headline", "value": "Free Coding Class" }],
+        "missingCritical": [{ "field": "date", "question": "On which day is the class held?" }]
+      },
+      "expectText": ["SkillNation Club", "Free Coding Class", "club@example.test"]
+    },
+    {
+      "id": "M2-01",
+      "group": "mode2",
+      "title": "Real-looking flyer analysis report without edit",
+      "modelOutput": {
+        "title": "Flyer analysis",
+        "overview": "A busy event flyer with a clear headline but low contrast in the contact band.",
+        "sections": [
+          { "id": "composition", "summary": "Centred stack with a heavy top band.", "strengths": ["Clear focal point"], "suggestions": ["Give the headline more air"] },
+          { "id": "typography", "summary": "Two type families compete in the title area.", "strengths": ["Bold display title"], "suggestions": ["Use one heading family"] },
+          { "id": "fontChoices", "summary": "The script face does not match the body face.", "strengths": [], "suggestions": ["Pair a single sans with a serif"] },
+          { "id": "colour", "summary": "Gold on dark green works; grey on gold is weak.", "strengths": ["Strong palette"], "suggestions": ["Darken the contact text"] },
+          { "id": "imageQuality", "summary": "The photograph looks soft when enlarged.", "strengths": ["Good subject"], "suggestions": ["Use a sharper source image"] },
+          { "id": "alignment", "summary": "Left edges drift between the date and venue.", "strengths": [], "suggestions": ["Snap text to one grid column"] },
+          { "id": "spacing", "summary": "Margins are tight on the right side.", "strengths": [], "suggestions": ["Add 8 percent margins"] },
+          { "id": "hierarchy", "summary": "The headline and date are the same size.", "strengths": ["Clear title"], "suggestions": ["Make the date smaller"] },
+          { "id": "branding", "summary": "The logo sits small in the corner.", "strengths": ["Logo present"], "suggestions": ["Increase the logo clear space"] },
+          { "id": "readability", "summary": "Contact details sit on a busy background.", "strengths": [], "suggestions": ["Add a solid contact band"] },
+          { "id": "presentation", "summary": "The flyer reads as a community event.", "strengths": ["Warm tone"], "suggestions": ["Polish the footer"] }
+        ],
+        "priorities": ["Fix contact contrast", "Unify the heading font", "Align text edges"]
+      },
+      "expect": { "kind": "analysis", "minSections": 6, "noImageChange": true }
+    },
+    {
+      "id": "M3-01",
+      "group": "mode3",
+      "title": "Replace text in an Editable layer",
+      "fixture": "mode3Document",
+      "plan": {
+        "summary": "Change the venue to New Hall.",
+        "changes": [{ "elementId": "33333333-3333-4333-8333-333333333301", "field": "text", "value": "New Hall" }],
+        "optionalSuggestions": [],
+        "protectedRequests": []
+      },
+      "expect": {
+        "applied": 1,
+        "protectedTargets": 0,
+        "diffFlags": 0,
+        "changedText": { "layerId": "33333333-3333-4333-8333-333333333301", "text": "New Hall" }
+      }
+    },
+    {
+      "id": "M3-02",
+      "group": "mode3",
+      "title": "Replace background colour in an Editable shape",
+      "fixture": "mode3Document",
+      "plan": {
+        "summary": "Change the background panel colour.",
+        "changes": [{ "elementId": "33333333-3333-4333-8333-333333333307", "field": "fill", "value": "#0B3D2E" }],
+        "optionalSuggestions": [],
+        "protectedRequests": []
+      },
+      "expect": { "applied": 1, "protectedTargets": 0, "diffFlags": 0, "changedField": { "layerId": "33333333-3333-4333-8333-333333333307", "field": "fill", "value": "#0B3D2E" } }
+    },
+    {
+      "id": "M3-03",
+      "group": "mode3",
+      "title": "Replace photograph asset in an Editable image layer",
+      "fixture": "mode3Document",
+      "plan": {
+        "summary": "Use the new venue photograph.",
+        "changes": [{ "elementId": "33333333-3333-4333-8333-333333333308", "field": "assetId", "value": "44444444-4444-4444-8444-444444444409" }],
+        "optionalSuggestions": [],
+        "protectedRequests": []
+      },
+      "expect": { "applied": 1, "protectedTargets": 0, "diffFlags": 0, "changedField": { "layerId": "33333333-3333-4333-8333-333333333308", "field": "assetId", "value": "44444444-4444-4444-8444-444444444409" } }
+    },
+    {
+      "id": "M3-04",
+      "group": "mode3",
+      "title": "Preserve a Protected logo",
+      "fixture": "mode3Document",
+      "plan": {
+        "summary": "Replace the logo.",
+        "changes": [{ "elementId": "33333333-3333-4333-8333-333333333303", "field": "assetId", "value": "44444444-4444-4444-8444-444444444409" }],
+        "optionalSuggestions": [],
+        "protectedRequests": []
+      },
+      "expect": { "applied": 0, "protectedTargets": 1, "diffFlags": 0, "preservedLayer": "33333333-3333-4333-8333-333333333303" }
+    },
+    {
+      "id": "M3-05",
+      "group": "mode3",
+      "title": "Preserve a Protected organisation name",
+      "fixture": "mode3Document",
+      "plan": {
+        "summary": "Rename the organisation.",
+        "changes": [{ "elementId": "33333333-3333-4333-8333-333333333302", "field": "text", "value": "Another Centre" }],
+        "optionalSuggestions": [],
+        "protectedRequests": []
+      },
+      "expect": { "applied": 0, "protectedTargets": 1, "diffFlags": 0, "preservedLayer": "33333333-3333-4333-8333-333333333302" }
+    },
+    {
+      "id": "M3-06",
+      "group": "mode3",
+      "title": "Preserve Protected Arabic text",
+      "fixture": "mode3Document",
+      "plan": {
+        "summary": "Change the Arabic title.",
+        "changes": [{ "elementId": "33333333-3333-4333-8333-333333333306", "field": "text", "value": "عنوان آخر" }],
+        "optionalSuggestions": [],
+        "protectedRequests": []
+      },
+      "expect": { "applied": 0, "protectedTargets": 1, "diffFlags": 0, "preservedLayer": "33333333-3333-4333-8333-333333333306" }
+    },
+    {
+      "id": "M3-07",
+      "group": "mode3",
+      "title": "Optional element changes only after explicit confirmation",
+      "fixture": "mode3Document",
+      "plan": {
+        "summary": "Restyle the decoration.",
+        "changes": [{ "elementId": "33333333-3333-4333-8333-333333333304", "field": "fill", "value": "#000000" }],
+        "optionalSuggestions": [],
+        "protectedRequests": []
+      },
+      "expect": { "applied": 0, "protectedTargets": 0, "diffFlags": 0, "optionalSuggestionFor": "33333333-3333-4333-8333-333333333304", "preservedLayer": "33333333-3333-4333-8333-333333333304" }
+    },
+    {
+      "id": "M3-08",
+      "group": "mode3-diff",
+      "title": "Synthetic unintended change outside the authorised layer must be flagged",
+      "fixture": "mode3Document",
+      "authorizedLayerIds": ["33333333-3333-4333-8333-333333333301"],
+      "mutate": { "layerId": "33333333-3333-4333-8333-333333333306", "field": "text", "value": "عنوان آخر" },
+      "expectFlagsMin": 1
+    },
+    {
+      "id": "M4-01",
+      "group": "mode4",
+      "title": "Layout reference affects layout only",
+      "role": "layout",
+      "signal": { "alignment": "center", "margin": "wide" }
+    },
+    {
+      "id": "M4-02",
+      "group": "mode4",
+      "title": "Colour reference affects palette only",
+      "role": "colour",
+      "signal": { "palette": ["#3B0764", "#FACC15"] }
+    },
+    {
+      "id": "M4-03",
+      "group": "mode4",
+      "title": "Typography reference affects approved fonts only",
+      "role": "typography",
+      "signal": { "style": "serif" }
+    },
+    {
+      "id": "M4-04",
+      "group": "mode4",
+      "title": "Photo reference is placement guidance only",
+      "role": "photo",
+      "signal": { "treatment": "warm portrait crop" }
+    },
+    {
+      "id": "M5-01",
+      "group": "mode5",
+      "title": "Consultation on composition",
+      "question": "How can I improve the composition of this flyer?",
+      "modelOutput": {
+        "title": "Composition advice",
+        "overview": "The headline is strong; the lower half is crowded.",
+        "sections": [
+          { "id": "layout", "label": "Layout", "summary": "Group the date and venue into one block.", "strengths": ["Clear title"], "suggestions": ["Use a two-column footer"] },
+          { "id": "balance", "label": "Balance", "summary": "The heavy top pulls the eye down.", "strengths": [], "suggestions": ["Balance with a bottom band"] }
+        ],
+        "priorities": ["Group the footer details"]
+      },
+      "expect": { "kind": "consultation", "minSections": 1 }
+    },
+    {
+      "id": "M5-02",
+      "group": "mode5",
+      "title": "Consultation on colour",
+      "question": "Is this colour combination suitable for a community event?",
+      "modelOutput": {
+        "title": "Colour advice",
+        "overview": "Green and gold fit the theme; the grey text lacks contrast.",
+        "sections": [
+          { "id": "palette", "label": "Palette", "summary": "Keep the green and gold pairing.", "strengths": ["Thematic palette"], "suggestions": ["Replace grey body text with white"] }
+        ],
+        "priorities": ["Raise text contrast"]
+      },
+      "expect": { "kind": "consultation", "minSections": 1 }
+    },
+    {
+      "id": "M5-03",
+      "group": "mode5",
+      "title": "Consultation on typography",
+      "question": "Which font pairing works best for an Arabic and English flyer?",
+      "modelOutput": {
+        "title": "Typography advice",
+        "overview": "Pair Noto Naskh Arabic with Inter for a calm contrast.",
+        "sections": [
+          { "id": "fonts", "label": "Fonts", "summary": "Use Noto Naskh Arabic for the headline and Inter for details.", "strengths": ["Both fonts are approved"], "suggestions": ["Avoid more than two families"] }
+        ],
+        "priorities": ["Limit to two families"]
+      },
+      "expect": { "kind": "consultation", "minSections": 1 }
+    },
+    {
+      "id": "R-01",
+      "group": "renderer",
+      "title": "Arabic shaping and RTL render as real text",
+      "fixture": "arabicDocument",
+      "expect": { "contains": ["رمضان كريم", "direction:rtl", "font-family:Noto Naskh Arabic"], "warnings": 0 }
+    },
+    {
+      "id": "R-02",
+      "group": "renderer",
+      "title": "Mixed English and Arabic line stays real text",
+      "fixture": "mixedDocument",
+      "expect": { "contains": ["Ramadan 2027 — رمضان كريم", "unicode-bidi:plaintext", "Noto Sans Arabic"], "warnings": 0 }
+    },
+    {
+      "id": "R-03",
+      "group": "renderer",
+      "title": "Long text overflow is reported as a warning",
+      "kind": "quality",
+      "document": {
+        "schemaVersion": 1,
+        "title": "Long text",
+        "canvas": { "width": 700, "height": 400, "background": "#0B3D2E" },
+        "direction": "ltr",
+        "layers": [
+          {
+            "id": "33333333-3333-4333-8333-333333333321",
+            "type": "text",
+            "name": "Long body",
+            "text": "This is a deliberately very long line of text that repeats itself to overflow the narrow text box size on the canvas. This is a deliberately very long line of text that repeats itself to overflow.",
+            "x": 20,
+            "y": 40,
+            "width": 200,
+            "height": 30,
+            "fontId": "inter-400",
+            "fontSize": 40,
+            "lineHeight": 1.2,
+            "letterSpacing": 0,
+            "color": "#FFFFFF",
+            "align": "start",
+            "direction": "ltr",
+            "z": 1,
+            "locked": false,
+            "hidden": false,
+            "protection": "editable"
+          }
+        ]
+      },
+      "interpretation": {
+        "title": "Long text",
+        "designType": "flyer",
+        "purpose": "test",
+        "audience": "test",
+        "style": "test",
+        "orientation": "landscape",
+        "palette": ["#0B3D2E", "#C9A227", "#FFFFFF"],
+        "text": [{ "role": "detail", "label": "Body", "value": "overflow check" }],
+        "missingCritical": []
+      },
+      "expectCheck": { "id": "overflow", "status": "warn" }
+    },
+    {
+      "id": "R-04",
+      "group": "renderer",
+      "title": "Missing font is reported, never silently replaced",
+      "kind": "warnings",
+      "document": {
+        "schemaVersion": 1,
+        "title": "Unknown font",
+        "canvas": { "width": 600, "height": 400, "background": "#0B3D2E" },
+        "direction": "ltr",
+        "layers": [
+          {
+            "id": "33333333-3333-4333-8333-333333333322",
+            "type": "text",
+            "name": "Unknown font text",
+            "text": "Hello",
+            "x": 20,
+            "y": 40,
+            "width": 400,
+            "height": 80,
+            "fontId": "comic-sans",
+            "fontSize": 40,
+            "lineHeight": 1.2,
+            "letterSpacing": 0,
+            "color": "#FFFFFF",
+            "align": "start",
+            "direction": "ltr",
+            "z": 1,
+            "locked": false,
+            "hidden": false,
+            "protection": "editable"
+          }
+        ]
+      },
+      "expectWarningIncludes": "unknown font id"
+    },
+    {
+      "id": "R-05",
+      "group": "renderer",
+      "title": "300-element stress document validates and renders",
+      "kind": "stress",
+      "elementCount": 300
+    },
+    {
+      "id": "A-01",
+      "group": "adverse",
+      "title": "21st MB upload is refused",
+      "kind": "upload-guard",
+      "file": "oversize",
+      "expectCode": "upload_too_large"
+    },
+    {
+      "id": "A-02",
+      "group": "adverse",
+      "title": "Fake extension is refused by the file signature",
+      "kind": "upload-guard",
+      "file": "fake-extension",
+      "expectCode": "upload_type_not_allowed"
+    },
+    {
+      "id": "A-03",
+      "group": "adverse",
+      "title": "SVG upload is refused",
+      "kind": "upload-guard",
+      "file": "svg",
+      "expectCode": "upload_type_not_allowed"
+    },
+    {
+      "id": "A-04",
+      "group": "adverse",
+      "title": "Under-18 account is refused by every Studio function",
+      "kind": "db-evidence",
+      "suite": "supabase/tests/studio_core.sql",
+      "marker": "under_age"
+    },
+    {
+      "id": "A-05",
+      "group": "adverse",
+      "title": "Anonymous caller cannot execute a Studio function",
+      "kind": "db-evidence",
+      "suite": "supabase/tests/studio_core.sql",
+      "marker": "anon executed a Studio function"
+    },
+    {
+      "id": "A-06",
+      "group": "adverse",
+      "title": "Flag off refuses Studio work",
+      "kind": "db-evidence",
+      "suite": "supabase/tests/studio_core.sql",
+      "marker": "feature_disabled"
+    },
+    {
+      "id": "A-07",
+      "group": "adverse",
+      "title": "Credit hold failure refuses the job before work starts",
+      "kind": "db-evidence",
+      "suite": "supabase/tests/studio_core.sql",
+      "marker": "insufficient_credits"
+    },
+    {
+      "id": "A-08",
+      "group": "adverse",
+      "title": "Protected region edit attempt is refused or flagged",
+      "kind": "db-evidence",
+      "suite": "supabase/tests/studio_mode3.sql",
+      "marker": "studio.save_regions(v_p1"
+    }
+  ],
+  "pending": [
+    {
+      "id": "P-01",
+      "title": "Golden PNG at 1x and 2x compared with SSIM >= 0.995",
+      "reason": "Golden files need the pinned Chromium worker container; browser export is rasterised in the browser and no worker host exists yet (SN-DEC-047, SN-DEC-051)."
+    },
+    {
+      "id": "P-02",
+      "title": "JPG quality 90 export and PDF text extraction match the document text",
+      "reason": "PDF text extraction needs the headless Chromium worker; the browser print path was not run in a browser in this environment (SN-DEC-047)."
+    },
+    {
+      "id": "P-03",
+      "title": "Worker timeout fails the job and releases the hold in full",
+      "reason": "No worker container host is provisioned yet (SN-ADR-031); the synchronous jobs have no worker timeout."
+    },
+    {
+      "id": "P-04",
+      "title": "Duplicate worker callback returns the prior result without work",
+      "reason": "No worker callback route exists until the container host is provisioned (SN-ADR-031)."
+    },
+    {
+      "id": "P-05",
+      "title": "Deleted project purge removes assets and exports within the retention windows",
+      "reason": "The purge worker is not built; soft-delete works in P16-2 but the scheduled purge job needs the worker host (SN-FS-STU-F23)."
+    },
+    {
+      "id": "P-06",
+      "title": "Human visual review of the golden set (Arabic shaping, layout, exports)",
+      "reason": "Requires a human reviewer in a browser; the cloud shell has no browser or reviewer (SN-DSS-001 §11, SN-QG-001 §5.6)."
+    }
+  ]
+}

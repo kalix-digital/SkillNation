@@ -287,16 +287,16 @@ baseline requirements.
 
 | Requirement | Specification | Test cases | Status |
 |---|---|---|---|
-| SN-FR-300…301 (flag, age/auth gate) | SN-FS-STU-001 §2, §9; SN-DSS-001 §10 | SN-TEST-290, 291 | Specified (P16-1); build P16-2 |
-| SN-FR-302…304 (document, versions, real-text Arabic/RTL renderer) | SN-FS-STU-001 §5; SN-DSS-001 §3–§4 | SN-TEST-292…295 | Specified (P16-1); build P16-3 |
-| SN-FR-305…306 (canvas, exports) | SN-FS-STU-001 §5; SN-DSS-001 §4 | SN-TEST-296…298 | Specified (P16-1); build P16-3 |
-| SN-FR-307 (Mode 1) | SN-FS-STU-001 §4.1; SN-DSS-001 §6 | SN-TEST-299…301 | Specified (P16-1); build P16-4 |
-| SN-FR-308, 313 (Modes 2 and 5) | SN-FS-STU-001 §4.2, §4.5; SN-DSS-001 §6 | SN-TEST-302, 309 | Specified (P16-1); build P16-5 |
-| SN-FR-309…311 (Mode 3, protected regions, diff flags) | SN-FS-STU-001 §4.3; SN-DSS-001 §5 | SN-TEST-303…307 | Implemented P16-7 (22 Dec 2026; built locally, migration not applied hosted); gate evidence in P16-8 |
-| SN-FR-312 (Mode 4) | SN-FS-STU-001 §4.4; SN-DSS-001 §6 | SN-TEST-308 | Specified (P16-1); build P16-6 |
-| SN-FR-314…316 (uploads, rights, fonts) | SN-FS-STU-001 §6; SN-DSS-001 §8 | SN-TEST-310…312 | Specified (P16-1); build P16-2/P16-3 |
-| SN-FR-317…320 (credits, AI gates, flags, limits) | SN-FS-STU-001 §7; SN-DSS-001 §10 | SN-TEST-313…315 | Specified (P16-1); build P16-2/P16-4 |
-| SN-FR-321…326 (RLS, retention, audit, label, accessibility, no write path) | SN-FS-STU-001 §5, §8; SN-DSS-001 §9, §12 | SN-TEST-301, 314, 316…318 | Specified (P16-1); build P16-2…P16-8 |
+| SN-FR-300…301 (flag, age/auth gate) | SN-FS-STU-001 §2, §9; SN-DSS-001 §10 | SN-TEST-290, 291 | Implemented P16-2/P16-8 (`studio_templates_admin.sql`, `studio_core.sql`); automated evidence in SN-ACC-005, R7 gate not signed |
+| SN-FR-302…304 (document, versions, real-text Arabic/RTL renderer) | SN-FS-STU-001 §5; SN-DSS-001 §3–§4 | SN-TEST-292…295 | Implemented P16-3; renderer unit/corpus evidence, no browser view or golden export (SN-ACC-005) |
+| SN-FR-305…306 (canvas, exports) | SN-FS-STU-001 §5; SN-DSS-001 §4 | SN-TEST-296…298 | Implemented P16-3 with browser exports; server-side worker exports SN-API-181/182 still planned (SN-ACC-005) |
+| SN-FR-307 (Mode 1) | SN-FS-STU-001 §4.1; SN-DSS-001 §6 | SN-TEST-299…301 | Implemented P16-4; `generate.test.ts` and corpus M1-01…05 (SN-ACC-005) |
+| SN-FR-308, 313 (Modes 2 and 5) | SN-FS-STU-001 §4.2, §4.5; SN-DSS-001 §6 | SN-TEST-302, 309 | Implemented P16-5; `analyse.test.ts` and corpus M2-01, M5-01…03 (SN-ACC-005) |
+| SN-FR-309…311 (Mode 3, protected regions, diff flags) | SN-FS-STU-001 §4.3; SN-DSS-001 §5 | SN-TEST-303…307 | Implemented P16-7 (migration applied hosted, ledger 85); `precision.test.ts`, corpus M3-01…08 and `studio_mode3.sql`; document-level diff only, worker pixel diff not built |
+| SN-FR-312 (Mode 4) | SN-FS-STU-001 §4.4; SN-DSS-001 §6 | SN-TEST-308 | Implemented P16-6; `reference.test.ts` and corpus M4-01…04 (SN-ACC-005) |
+| SN-FR-314…316 (uploads, rights, fonts) | SN-FS-STU-001 §6; SN-DSS-001 §8 | SN-TEST-310…312 | Implemented P16-2/P16-3/P16-8; upload guards, corpus adverse A-01…03, `studio_fonts.sql` and licence-checked font switch |
+| SN-FR-317…320 (credits, AI gates, flags, limits) | SN-FS-STU-001 §7; SN-DSS-001 §10 | SN-TEST-313…315 | Implemented P16-2/P16-4/P16-8; hold/capture/release suites and admin overview; provider cost rows and rate-limit browser proof remain open (SN-ACC-005) |
+| SN-FR-321…326 (RLS, retention, audit, label, accessibility, no write path) | SN-FS-STU-001 §5, §8; SN-DSS-001 §9, §12 | SN-TEST-301, 314, 316…318 | Implemented P16-2…P16-8; RLS/audit SQL suites pass; purge worker, browser accessibility pass and human review remain open (SN-ACC-005) |
 
 ---
 

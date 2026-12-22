@@ -420,6 +420,13 @@ function mockRepo(overrides: Record<string, unknown> = {}): StudioRepository {
     listFonts: vi.fn().mockResolvedValue(FONTS),
     createAsset: vi.fn(),
     listPublishedTemplates: vi.fn().mockResolvedValue([]),
+    getPublishedTemplate: vi.fn(),
+    adminListTemplates: vi.fn(),
+    saveTemplate: vi.fn(),
+    adminOverview: vi.fn(),
+    setFeatureStudio: vi.fn(),
+    setFontEnabled: vi.fn(),
+    savePricing: vi.fn(),
     ...overrides,
   } as unknown as StudioRepository;
 }

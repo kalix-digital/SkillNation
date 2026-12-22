@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.14 |
+| Version | 1.15 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -1026,7 +1026,13 @@ Owner functions (executable by `authenticated`): `studio.create_project`, `studi
 `studio.restore_version`, `studio.list_versions`, `studio.get_version`, `studio.create_asset`,
 `studio.list_assets`, `studio.delete_asset`, `studio.create_job`, `studio.place_job_hold`,
 `studio.capture_job_hold`, `studio.release_job_hold`, `studio.list_pricing`, `studio.save_pricing` (Admin only,
-audited `studio.pricing_updated`) and `studio.list_published_templates` (also `anon`). Internal helpers
+audited `studio.pricing_updated`), `studio.list_published_templates` (also `anon`),
+`studio.get_published_template` and `studio.use_template` (P16-8, owner 18+; the second copies a published
+template into a new project as version 1), `studio.admin_list_templates` and `studio.save_template` (P16-8,
+Admin only, audited `studio.template_saved`), `studio.admin_studio_overview` and `studio.admin_list_pricing`
+(P16-8, Admin/Finance/Super Admin read), `studio.set_feature_studio` (P16-8, Admin only, audited
+`studio.feature_flag_updated`) and `studio.set_font_enabled` (P16-8, Admin only, licence evidence required,
+audited `studio.font_updated`). Internal helpers
 `studio.require_user`, `studio.require_admin`, `studio.validate_document` and `studio.reject_mutation` are not
 executable by `anon` or `authenticated`.
 
@@ -1106,6 +1112,13 @@ Settings: `feature_studio` false by default in `admin.settings`. Credits use the
 provider runs use `ai.runs`.
 
 ---
+
+P16-8 migration `20261223090000_studio_templates_admin.sql` adds the template and admin functions listed
+above; no table or column changes were needed. `studio.templates` stays read-only to clients (published rows
+public, admin rows via staff policy) and every template write goes through the audited `studio.save_template`
+function. `studio.admin_studio_overview()` returns the flag, fonts, prices, queue counts, ten latest failed
+jobs and usage totals (credits held, captured and released from the shared `ai.credit_*` ledger by Studio job
+id); provider cost and margin are `null` with a limit note because Studio jobs do not yet write `ai.runs` rows.
 
 ## 15. ROW LEVEL SECURITY SUMMARY
 

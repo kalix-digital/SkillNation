@@ -92,6 +92,47 @@ export type StudioPricingRow = {
   isActive: boolean;
 };
 
+export type StudioTemplateDocument = StudioTemplate & {
+  document: StudioDesignDocument;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type StudioTemplateStatus = 'draft' | 'published' | 'archived';
+
+export type StudioAdminTemplate = StudioTemplateDocument & { status: StudioTemplateStatus };
+
+export type StudioAdminFont = StudioFont & { isEnabled: boolean };
+
+export type StudioAdminQueue = {
+  total: number;
+  queued: number;
+  dispatched: number;
+  running: number;
+  succeeded: number;
+  failed: number;
+  cancelled: number;
+  expired: number;
+};
+
+export type StudioAdminUsage = {
+  jobsByKind: { kind: string; status: string; count: number }[];
+  creditsHeld: number;
+  creditsCaptured: number;
+  creditsReleased: number;
+  providerCostMicros: null;
+  providerMarginMinor: null;
+  costNote: string;
+};
+
+export type StudioAdminOverview = {
+  featureStudio: boolean;
+  fonts: StudioAdminFont[];
+  pricing: StudioPricingRow[];
+  queue: StudioAdminQueue;
+  usage: StudioAdminUsage;
+};
+
 export type StudioJobKind = 'generate' | 'analyze' | 'edit' | 'export';
 
 export type StudioJobStatus =
