@@ -10,6 +10,7 @@ const KIND_LABEL: Record<string, string> = {
   purchase: 'Purchase',
   promotional: 'Promotional credit',
   adjustment_credit: 'Adjustment credit',
+  daily_free: 'Daily free credit',
   hold: 'Hold',
   capture: 'Usage',
   release: 'Hold released',
@@ -77,7 +78,8 @@ export default async function MyWalletPage() {
             <h2 className="text-lg font-bold text-ink-primary">Recent credit activity</h2>
             {entries.length === 0 ? (
               <p className="mt-2 rounded-2xl border border-white/10 bg-surface-raised/70 p-4 text-sm text-ink-secondary">
-                No credit activity yet. A purchase, promotional grant or AI usage appears here.
+                No credit activity yet. A daily free credit, a purchase, a promotional grant or AI usage
+                appears here.
               </p>
             ) : (
               <ul className="mt-3 divide-y divide-white/5 rounded-2xl border border-white/10 bg-surface-raised/70">

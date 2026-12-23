@@ -120,7 +120,7 @@ export default async function AiCreditsPage() {
         <div className="rounded-2xl border border-white/10 bg-surface-raised/60 p-4">
           <p className="text-xs uppercase tracking-wide text-ink-muted">Live lots</p>
           <p className="mt-1 text-2xl font-bold text-ink-primary">{liveLots.length}</p>
-          <p className="text-xs text-ink-muted">Each lot lasts 12 months from grant</p>
+          <p className="text-xs text-ink-muted">Purchased lots last 12 months; daily free lots expire at the end of the day</p>
         </div>
         <div className="rounded-2xl border border-white/10 bg-surface-raised/60 p-4">
           <p className="text-xs uppercase tracking-wide text-ink-muted">Active holds</p>
@@ -165,7 +165,7 @@ export default async function AiCreditsPage() {
               <tbody>
                 {summary.lots.map((lot) => (
                   <tr key={lot.id} className="border-t border-white/5 text-ink-secondary">
-                    <td className="px-3 py-2 capitalize">{lot.source.replace('_', ' ')}</td>
+                    <td className="px-3 py-2 capitalize">{lot.source === 'daily_free' ? 'Daily free' : lot.source}</td>
                     <td className="px-3 py-2">{dateText(lot.grantedAt)}</td>
                     <td className="px-3 py-2">{dateText(lot.expiresAt)}</td>
                     <td className="px-3 py-2 text-ink-primary">
