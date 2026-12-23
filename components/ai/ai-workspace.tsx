@@ -149,6 +149,11 @@ function AssistantMeta({
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-white/5 pt-2 text-[11px] text-ink-muted">
       <span>{AI_OUTPUT_LABEL}</span>
+      {run?.creditsCharged !== null && run?.creditsCharged !== undefined && (
+        <span className="rounded-full border border-white/10 px-2 py-0.5 text-ink-secondary">
+          {formatNumber(run.creditsCharged)} credits used
+        </span>
+      )}
       {run && (
       <span className="ml-auto flex items-center gap-1">
         <button
