@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-ACC-005 |
 | Title | R7 Design Studio Acceptance and Release-Gate Evidence |
-| Version | 1.2 |
-| Status | Evidence complete for P16-8 — R7 gate assessed in SN-QG-001 §5.6, **not signed**; `feature_studio` stays false |
+| Version | 1.3 |
+| Status | Evidence complete for P16-8 plus the live browser review of 22–23 December 2026 (§10) — R7 gate assessed in SN-QG-001 §5.6, **not signed**; the browser review found defects D1–D4; `feature_studio` is false again after a temporary ON for the review only |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 22 December 2026 |
+| Date | 23 December 2026 |
 | Related | SN-REL-001, SN-QG-001 §5.6, SN-FS-STU-001, SN-DSS-001, SN-API-001 §3.12, SN-DBD-001 §14, SN-ACC-004 |
 
 ---
@@ -28,11 +28,11 @@ stays false until SN-QG-001 §5.6 is met and signed in §3.
 |---|---|
 | Migration ledger | 86 migrations = 86 files, latest `20261223090000` (`studio_templates_admin`, P16-8) |
 | P16-8 migration | Applied to the hosted database on 22 December 2026 at the owner's instruction, in one transaction with its ledger row (85 → 86); the eight functions were read back as security definer, executable by `authenticated` with no PUBLIC grant |
-| Feature flags | `feature_studio = false`, `feature_ai = false` |
+| Feature flags | `feature_studio = false`, `feature_ai = false` — read back from the hosted database after the browser review on 23 December 2026. `feature_studio` was ON from 22 December 12:56 UTC to 23 December 07:17 UTC for the browser review only; both changes are in `admin.audit_log` (`studio.feature_flag_updated`) |
 | Studio pricing | Six operations seeded inactive at zero cost (SN-DEC-046); no price has been activated |
-| Studio data | No Studio projects or jobs were created on the hosted database by P16 builds |
+| Studio data | P16 builds created no Studio rows. After the browser review of 22–23 December 2026: 1 template `r7-review-starter-flyer` (archived), 5 review projects all `status = deleted` (soft-deleted through the UI), 6 versions and 1 protected region on a deleted review project, 0 Studio jobs. `ai.account_age` holds one review row for the test learner `899fc455-b55c-4d56-bc69-78587264d9f6` (date of birth 1990-01-01, no guardian consent), written through the audited `ai.record_age_details` function by the Admin account (`ai.age_details_recorded`) |
 | Provider | No provider account, no live or sandbox call, no Studio cost/margin rows in `ai.runs` |
-| Deployment | Nothing deployed; no browser view of any Studio or admin Studio screen was taken |
+| Deployment | **Corrected 23 December 2026:** the live URL `https://skillnation-v1.vercel.app` serves the P16-8 build. `/admin/studio`, `/studio/templates`, `/studio/new` and `/studio/[projectId]` were opened there on 22–23 December 2026 (earlier entries that say "nothing deployed" were true of the work check at that time, not of the live URL now). The Vercel deployment ID and commit were not read, and no separate deploy was run by the agent |
 
 ---
 
@@ -172,3 +172,63 @@ commit and this record are local until the owner asks for a push.
 ## 9. HOSTED BACKUP RE-MEASUREMENT (22 DECEMBER 2026)
 
 The Supabase Management API `GET /database/backups` for the hosted project answered `200` with `backups: []`, `physical_backup_data: {}`, `pitr_enabled: false`, `walg_enabled: true`, region `eu-west-1` and no latest backup. No completed backup exists, so the hosted backup row stays **FAIL**; creating a backup and running a restore drill are owner actions on the hosted project.
+
+---
+
+## 10. LIVE BROWSER AND VISUAL REVIEW (22–23 DECEMBER 2026)
+
+**Scope and method.** This is an agent-driven browser and visual review of the live site, not a human reviewer
+sign-off. The owner supplied `sample_user` (not committed) and asked for the browser checks and other necessary
+review; the legal review was left for the owner. The work used headless Chromium (`@sparticuz/chromium` via
+`puppeteer-core`) at 1440×1000 and 320×900 against `https://skillnation-v1.vercel.app`. Screenshots and JSON
+reports are in the gitignored `artifacts/r7/` folder; the scripts are `artifacts/r7-review-*.mjs` (gitignored).
+No credentials are recorded here.
+
+**Accounts and setup.** Signed in through `/login` as the Admin from `sample_user` (`kalix581@me.mail.co`) and as
+the verified learner `isiaqmudathir5@gmail.com` from `sample_user`. Both accounts had no `ai.account_age` row, so
+`/studio` refused both with "An age record is required". The learner's age record (date of birth 1990-01-01, no
+guardian consent) was written for this review through the audited `ai.record_age_details` function acting as the
+Admin (`ai.age_details_recorded`); `/studio` then opened. The Admin opened `/admin/studio`, switched
+`feature_studio` ON (audit `studio.feature_flag_updated`, 22 December 2026 12:56 UTC), created and published the
+template "R7 review starter flyer" (slug `r7-review-starter-flyer`, audit `studio.template_saved`), archived the
+template and switched `feature_studio` OFF (audit, 23 December 2026 07:17 UTC). Hosted read-back after the
+review: `feature_ai = false`, `feature_studio = false`, template `archived`, all review projects `status = deleted`,
+0 jobs. `feature_ai` was never switched on.
+
+| # | Check | Result | What was observed |
+|---|---|---|---|
+| B1 | Flag off: Studio is dark | **PASS** | `/studio`, `/studio/templates`, `/studio/new` answer 404 and `GET /api/v1/studio/templates` answers 404 `not_found` while `feature_studio` is OFF; `/admin/studio` still opens and shows the switch OFF. Re-checked after switching OFF again at the end |
+| B2 | Admin Studio screen at 1440 and 320 | **PASS** | `/admin/studio` opens in both states, no horizontal overflow (0 px) and no page errors at 1440 or 320. Switch saves ("Studio feature setting saved"); template create/publish/archive and reorder forms work; six fonts show OFL-1.1 source links; six prices show inactive at 0; queue and usage show 0 jobs and "provider cost and margin: not recorded". The archived review template remains listed in the Admin screen as `archived` |
+| B3 | Studio pages at 1440 and 320 | **PASS** | Signed-in learner: `/studio` ("Recent projects", New design, Templates, 0 credits), `/studio/templates` (published template, Use template) and `/studio/new` (five modes: Create from text, Analyse existing, Precision edit, Reference-based, Consultation) open with no horizontal overflow (0 px) at 1440 and 320. Client console showed only prefetch 404s from the learner sidebar (defect D5), not from the Studio code. Signed-out `/studio` and `/studio/templates` showed the public description |
+| B4 | Template use → project | **PASS** | "Use template" on `/studio/templates` created a project and opened `/studio/<id>` titled "R7 review starter flyer", mode Create from text, flyer, version 1 ("Created from template: R7 review starter flyer"), canvas 1080 × 1350 px with a Headline text layer |
+| B5 | Editable canvas and Arabic/RTL text | **PASS** | Added a text layer, set name "R7 Arabic line", text `مرحبا بكم في سكنيشن`, font Noto Sans Arabic 700, 56 px, centre, direction rtl, box x=90 y=330 w=900 h=120; the layer saved (`Saved`, version 2). DOM read-back: `dir="rtl"`, computed `direction: rtl`, font-family `"Noto Sans Arabic", sans-serif`; the Arabic glyphs render shaped right-to-left in the canvas screenshot |
+| B6 | Drag, resize handle, undo, redo | **PASS** | Added a rectangle and dragged its canvas overlay by 60 × 30 screen px at 50% zoom: x 200 → 320, y 200 → 260. Undo restored the pre-drag placement (x 108, y 270); Redo restored x 320, y 260. The resize handle was present on the editable selected layer |
+| B7 | Save a design that has a rectangle | **FAIL — D1** | After adding a default rectangle, "Save version" returned **422** and the editor showed "Save failed" with the error "Unknown layer field: strokeWidth". A text-only design saved correctly as version 2 ("Manual save"). The same validation error blocks export on a design with a rectangle because export saves first |
+| B8 | Version history, compare, restore | **PASS** | Text-only project: Versions tab listed Version 2 (current, "Manual save") and Version 1 ("Created from template"); Compare Version 1 showed "Before and after compare" with Before Version 1 and After current (headline plus the Arabic line); "Restore as new version" created Version 3 "Restored from version 1" and the canvas returned to 1 layer. No restore button appeared for the current version |
+| B9 | PDF print view and text retention | **PASS** | PDF opened the standalone print page with `@page{size:810.00pt 1012.50pt;margin:0;}` and real text. Chromium `Page.printToPDF` produced a 9,352-byte PDF; `pypdf` extracted `Your headline` and the Arabic string in shaped presentation forms (`ﻣﺮﺣﺒﺎ ﺑﻜﻢ ﻓﻲ ﺳﻜﻨﻴﺸﻦ`), so the Arabic is real, searchable text, not an image |
+| B10 | PNG and JPG export (1× and 2×) | **FAIL — D2** | Clicking PNG (1×) and JPG (2×) on a saved text-only design produced no file and showed the error "The design could not be drawn for export." (the `loadImage` failure of the SVG/foreignObject render). Reproduced in a separate run (PNG and JPG, no download, no console error). Root cause not established; observed in this Chromium build |
+| B11 | Editor layout at 320 px | **FAIL — D3** | `/studio/<id>` at 320 px has horizontal overflow of 83 px (`scrollWidth 403` against 320); the screenshot shows the toolbar, alerts, layer list and canvas cut off at the right edge. 1440 px has no horizontal overflow (0 px) |
+| B12 | Mode 3 Precision edit tab and protection regions | **PARTIAL — D4** | Created a project in Precision edit mode: the Precision edit tab is selected by default and the flattened-image limit note is shown. Save protection region for the Headline element returned **422** "The region element is not in the current design." while no version existed yet, even though the element was listed. After saving the starter version first, the same Protected region saved ("Protection regions saved. Protected wins over Optional and Editable on overlap.") and was listed as `protected · element Headline`. Screenshot recorded |
+| B13 | Modes 1, 2, 4, 5 provider actions | **NOT PERFORMED** | Only the Create tab UI was viewed. No generation, analysis, consultation or reference run was made: 0 credits, pricing inactive at zero, `feature_ai` false and no provider account. No claim about live provider behaviour |
+| B14 | Image upload in the browser | **NOT PERFORMED** | No image was uploaded in this review; upload guards remain covered by the unit and SQL suites only |
+| B15 | Human visual review and child-safety review | **NOT PERFORMED** | The review above was done by the coding agent (not a human reviewer). The child-safety review, legal review and gate signatures are still human actions; the owner said the legal review will be handled later |
+
+**Defects recorded by this review.**
+
+- **D1 — rectangle save fails.** Adding a default rectangle and saving returns 422 `Unknown layer field: strokeWidth`
+  (API `POST /api/v1/studio/projects/{id}/versions`; the editor validates with the database document validator).
+  Blocks saving and exporting any design that contains a rectangle.
+- **D2 — PNG/JPG raster export fails.** "The design could not be drawn for export."; no download. PDF works.
+- **D3 — editor overflows at 320 px.** 83 px horizontal overflow on the project page.
+- **D4 — Mode 3 region save before the first version.** The element is offered but the API refuses it with 422
+  "The region element is not in the current design." until the project has a saved version.
+- **D5 — learner sidebar prefetch 404s (pre-existing, outside Studio).** Signed-in Studio pages prefetched
+  `/my-quiz-results`, `/my-wallet` and `/account-security` and received 404 (`?_rsc=…`), which also logs console
+  errors. Recorded because it appeared while reviewing Studio.
+
+**Gate impact.** The browser/visual review item in SN-QG-001 §5.6 moves from OPEN to **FAIL/PARTIAL** because of
+D1–D4 (D5 outside Studio). The canvas, Arabic RTL rendering, drag, undo/redo, compare, restore, PDF text retention
+and the Mode 3 region flow after a first save are now evidenced in a live browser. The R7 gate remains **NOT
+SIGNED**; `feature_studio` is OFF again and `feature_ai` stays false. The open gate items that need humans or an
+account (worker container, capped provider sandbox run and cost/margin review, legal review, child-safety review,
+human visual review, hosted backup) are unchanged.
