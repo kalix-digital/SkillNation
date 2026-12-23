@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.16 |
+| Version | 2.17 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -98,7 +98,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-SEC-003 | Access Control Model | 1.3 | Draft — R6 AI permissions added 18 Dec 2026; R7 Studio permissions and policy functions §4.3 added 20 Dec 2026 (P16-1) | Technical Lead |
 | SN-TP-001 | Test Plan | 1.3 | Draft — R6 scope §4.6 added 18 Dec 2026; R7 Studio scope §4.7 added 20 Dec 2026 (P16-1) | QA Lead |
 | SN-TC-001 | Test Case Catalogue | 1.4 | Draft — R6 cases SN-TEST-260…289 added 18 Dec 2026; R7 cases SN-TEST-290…318 added 20 Dec 2026 (P16-1) | QA Lead |
-| SN-QG-001 | Quality Gates | 1.35 | Approved by the Product Owner, 20 Nov 2026 — §3.8 verdict still not passed; §3.4's 500-concurrency row `PASS` on the target approved 23 Nov 2026; §3.2's bundle inspection `PASS` 3 Dec 2026, the migration rehearsal `CONDITIONAL`, and the backup row `FAIL`; §3.10 R5 and §3.11 R6 assessments added 18–20 Dec 2026, **not signed**; §5.5 enabling-AI gate added 18 Dec 2026 (P15-1); §5.6 enabling-Design-Studio gate added 20 Dec 2026 (P16-1) and assessed 22 Dec 2026 (P16-8), **not signed / not met**; §5.6 hosted ledger 86 with the P16-8 migration read back; R7 bundle/secret scan PASS and backup re-measured FAIL 22 Dec 2026 | QA Lead |
+| SN-QG-001 | Quality Gates | 1.36 | Approved by the Product Owner, 20 Nov 2026 — §3.8 verdict still not passed; §3.4's 500-concurrency row `PASS` on the target approved 23 Nov 2026; §3.2's bundle inspection `PASS` 3 Dec 2026, the migration rehearsal `CONDITIONAL`, and the backup row `FAIL`; §3.10 R5 and §3.11 R6 assessments added 18–20 Dec 2026, **not signed**; §5.5 enabling-AI gate added 18 Dec 2026 (P15-1); §5.6 enabling-Design-Studio gate added 20 Dec 2026 and assessed 22 Dec 2026 (P16-8), **not signed / not met**; D1–D5 fixed and re-tested 23 Dec 2026 (browser item PASS by agent re-test; human visual review open); §5.6 hosted ledger 87 with the R7 fix migration read back; R7 bundle/secret scan PASS and backup re-measured FAIL 22 Dec 2026 | QA Lead |
 | SN-A11Y-001 | Accessibility, Responsive and Performance Evidence | 0.10 | Complete — human audit approved; §3.4 row wording synced to SN-QG-001 1.23, 23 Nov 2026 | Technical Lead |
 | SN-A11Y-002 | P8-6 Browser Pass Checklist | 1.4 | Complete — human audit approved | Technical Lead |
 | SN-WEB-001 | Website Audit — function, links, navigation and content | 1.0 | Complete — 16 defects fixed, 8 items open for the Product Owner; the signed-in shells were not audited (no credentials, no local database), 11 December 2026 | Technical Lead |
@@ -106,7 +106,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-ACC-002 | R2 Acceptance Walkthrough Run Sheet | 1.0 | Partial run — Flow A substantially complete plus A.10 (3 December 2026, decided as admin R because no moderator account exists — deviation D10); **Flow B complete** (B.1 run 3 December 2026 as a learner — deviation D11); Flow C complete except C.5 and C.7–C.8 (blocked, no moderator account); Flow D run 3 December 2026 (D.1 admin half, D.3–D.10 PASS; D.2 blocked); D.11 reinstatement applied to the hosted database and re-verified on the deployment 3 December 2026 (PASS; deviation D7 closed). B.6, B.9, B.11, B.12 and C.12 run 3 December 2026 once A1 was approved (deviations D8, D9). A2's address was already verified, so the earlier "unverified" blocker was wrong (deviation D12); the reapply instant counts from the submission, 67 s before the decision (D13, closed the same day: the migration is applied to the hosted database, ledger 36 → 37, and the deployment's refusal now reports the decision instant). Criteria: 1 PARTIAL, 2 PARTIAL (free half), 3 PASS, 4 PARTIAL, 5 PARTIAL, 6 PASS | Technical Lead |
 | SN-ACC-003 | R5 Acceptance and Release-Gate Evidence | 1.0 | Evidence complete — hosted seed-free check, live route checks, acceptance assessment and R5 privacy/legal review; release gate assessed in SN-QG-001 §3.10 and not signed, 18 Dec 2026 | Technical Lead |
 | SN-ACC-004 | R6 AI Acceptance and Release-Gate Evidence | 1.2 | Evidence complete — evaluation corpus 70/70, abuse suite, cost dashboard and reconciliation sample, in-app 70%/90% spend alerts, audited support diagnostics and acceptance assessment; hosted ledger 80 with the three P15-6 migrations read back, 20 Dec 2026; AI gate assessed in SN-QG-001 §3.11 and not signed | Technical Lead |
-| SN-ACC-005 | R7 Design Studio Acceptance and Release-Gate Evidence | 1.3 | Evidence complete for P16-8 — templates and admin Studio, QA corpus 34 automated cases with 6 pending, acceptance assessment and cost review recorded as not complete; R7 gate assessed in SN-QG-001 §5.6 and not signed; P16-8 migration applied to the hosted database (ledger 86) and read back; fresh client-bundle and secret scan PASS (0 hits) and hosted backup re-measured FAIL, 22 Dec 2026 | Technical Lead |
+| SN-ACC-005 | R7 Design Studio Acceptance and Release-Gate Evidence | 1.4 | Evidence complete for P16-8, the live browser review of 22–23 Dec 2026 (§10) and the fix re-test of 23 Dec 2026 (§10.1) — defects D1–D5 fixed and re-tested on the live URL (rectangle save, PNG/JPG export, 0 px overflow at 320 px, Mode 3 region save before first version, learner sidebar routes); P16-8 migration (ledger 86) and R7 fix migration `20261223100000` (ledger 87) applied and read back; R7 gate assessed in SN-QG-001 §5.6 and **not signed**; human visual, legal, child-safety, worker, provider sandbox/cost and hosted backup items remain open | Technical Lead |
 
 ### 2.7 DevOps
 
@@ -239,6 +239,8 @@ switch ON only for the review and OFF again): SN-ACC-005 v1.3 (§10; hosted revi
 SN-QG-001 v1.35 (§5.6 browser item **FAIL** with defects D1–D4 and D5 outside Studio), roadmap log and resume state.
 The live URL serves the P16-8 build; the earlier "nothing deployed" notes are corrected in SN-ACC-005 §2. The R7 gate
 remains NOT SIGNED; `feature_studio` and `feature_ai` are false; the legal review was left for the owner.
+
+**Revision 2.17 — 23 December 2026:** Recorded the fix of R7 review defects D1–D5 (commit `5bca9d5`), hosted migration `20261223100000_studio_fix_layer_fields.sql` (ledger 86 → 87, validator accepts `strokeWidth`) and the live re-test of 23 December 2026: SN-ACC-005 v1.4 (§2, §10.1), SN-QG-001 v1.36 (§5.6 browser item **PASS (agent re-test)**, human visual review still open), roadmap, log and resume state. Tests: typecheck 0, focused vitest 23/23, build 0. R7 gate remains **NOT SIGNED**; `feature_studio` and `feature_ai` are false.
 
 Total controlled documents: 66 (plus the suite `README.md` index). Note: the suite is delivered at version 1.0 in draft form. The first approval cycle moves each document to
 `Awaiting Approval`, then `Approved`.
