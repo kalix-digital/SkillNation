@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-RTM-001 |
 | Title | Requirements Traceability Matrix |
-| Version | 1.6 |
+| Version | 1.7 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -297,6 +297,22 @@ baseline requirements.
 | SN-FR-314…316 (uploads, rights, fonts) | SN-FS-STU-001 §6; SN-DSS-001 §8 | SN-TEST-310…312 | Implemented P16-2/P16-3/P16-8; upload guards, corpus adverse A-01…03, `studio_fonts.sql` and licence-checked font switch |
 | SN-FR-317…320 (credits, AI gates, flags, limits) | SN-FS-STU-001 §7; SN-DSS-001 §10 | SN-TEST-313…315 | Implemented P16-2/P16-4/P16-8; hold/capture/release suites and admin overview; provider cost rows and rate-limit browser proof remain open (SN-ACC-005) |
 | SN-FR-321…326 (RLS, retention, audit, label, accessibility, no write path) | SN-FS-STU-001 §5, §8; SN-DSS-001 §9, §12 | SN-TEST-301, 314, 316…318 | Implemented P16-2…P16-8; RLS/audit SQL suites pass; purge worker, browser accessibility pass and human review remain open (SN-ACC-005) |
+
+### 4.12 R8 Community and Opportunities (SN-MOD-027, SN-MOD-028)
+
+| Requirement | Specification | Test cases | Status |
+|---|---|---|---|
+| SN-FR-330…333 (flags, public read, 18+ writes, no global feed) | SN-FS-COM-001 §1, §2, §3; SN-FS-OPP-001 §1, §2 | SN-TEST-319…322 | Planned P17-2/P17-3/P17-4 |
+| SN-FR-334…338 (groups, posts, comments, reactions, follows) | SN-FS-COM-001 §3, §4; SN-DBD-001 §15.1 | SN-TEST-323…327 | Planned P17-2/P17-3 |
+| SN-FR-339…344 (guidelines, reports, moderation, notifications, appeals, limits) | SN-FS-COM-001 §5–§9; SN-LEG-006 §3–§5 | SN-TEST-328…334 | Planned P17-2/P17-3/P17-5 |
+| SN-FR-345…349 (role, RLS, retention, audit, no write path, accessibility) | SN-FS-COM-001 §8–§10; SN-SEC-003 §4.4; SN-DBD-001 §15 | SN-TEST-335…339 | Planned P17-2/P17-3/P17-5 |
+| SN-FR-350…353 (opportunity flags, pages, admin publishing, verification) | SN-FS-OPP-001 §1–§3; SN-DBD-001 §15.2 | SN-TEST-340…342 | Planned P17-4 |
+| SN-FR-354…361 (expiry, links, trust notice, filters, reports, role split, clicks) | SN-FS-OPP-001 §4–§6; SN-LEG-006 §6 | SN-TEST-343…347 | Planned P17-4 |
+| SN-FR-362…365 (RLS, retention, no write path, accessibility) | SN-FS-OPP-001 §7–§9; SN-SEC-003 §4.4 | SN-TEST-348 | Planned P17-4/P17-5 |
+
+**R8 status:** R8 requirements SN-FR-330…365 are drafted in SN-FS-COM-001 and SN-FS-OPP-001 and mapped to
+SN-TEST-319…348 in SN-TC-001 §14. No R8 code or migration exists yet; P17-2 does not start until the specs,
+guidelines and moderation policy are approved.
 
 ---
 

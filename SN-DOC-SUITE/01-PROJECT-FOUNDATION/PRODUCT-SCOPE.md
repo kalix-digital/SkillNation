@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-PSC-001 |
 | Title | Product Scope |
-| Version | 2.1 |
+| Version | 2.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Kalix Digital Solutions |
 | Classification | Internal — Confidential |
-| Date | 20 December 2026 |
+| Date | 23 December 2026 |
 | Related | SN-PVS-001, SN-PRD-001, SN-RDM-001, SN-REL-001, SN-CR-REG-001, SN-SIP-001 |
 
 ---
@@ -176,6 +176,7 @@ The full mapping is in [SN-SIP-001](../09-IMPLEMENTATION-ROADMAP/SN-SIP-001-STUD
 - Opportunities: jobs, scholarships, internships, grants, competitions, fellowships and programmes with expiry
   dates, verification status, reporting and external application links. Admins publish and verify first; verified
   partners follow later (SN-DEC-037).
+- P17-1 drafted [SN-FS-COM-001](../05-FUNCTIONAL-SPECIFICATIONS/COMMUNITY.md) and [SN-FS-OPP-001](../05-FUNCTIONAL-SPECIFICATIONS/OPPORTUNITIES.md) (Draft, pending approval) and [SN-LEG-006](../08-LEGAL-AND-COMPLIANCE/COMMUNITY-GUIDELINES-AND-MODERATION-POLICY.md) (Community Guidelines and Moderation Policy): moderated interest groups only with no global feed, 18+ posting (under-18 read-only), text-only posts and comments, reporting with auto-hide at three reporters, recorded moderation and appeals to a different Administrator; and a staff-verified, admin-published Opportunities board with expiry dates, https-only external apply links, trust notices, reporting and no application collection.
 
 ### 3.8 Release 9 — Challenges, Portfolios and Rewards (SN-MOD-029, SN-MOD-030)
 

@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-UIS-001 |
 | Title | UI Specification |
-| Version | 1.6 |
+| Version | 1.7 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Design Lead / Technical Lead |
 | Classification | Internal — Confidential |
@@ -181,6 +181,24 @@ PNG/JPEG/WebP only with size and type errors shown inline; every generated desig
 label and unresolved quality warnings stay visible until dismissed by the user; a flattened-image edit shows the limit
 note and lists diff flags before acceptance; no screen exposes a provider key, service key or worker secret; 320 px
 shows the canvas with a drawer for layers and properties and no horizontal scroll.
+
+### 3.12 Community and Opportunities — `/communities`, `/communities/[slug]`, `/communities/[slug]/posts/[postId]`, `/opportunities`, `/opportunities/[slug]` (R8, planned)
+
+| Route | Purpose | Key elements |
+|---|---|---|
+| `/communities` | Group directory | Purpose category filter chips, group cards with real member and post counts, honest empty state, guidelines link, no global post feed |
+| `/communities/[slug]` | Group page | Purpose, rules note, Follow toggle, composer for eligible 18+ members (guidelines acceptance inline before first post), posts newest first with Helpful reaction and Report control; under-18 accounts see a plain "Posting is for adults (18+) for now" note and no composer |
+| `/communities/[slug]/posts/[postId]` | Post page | Full post, edit within 30 minutes, soft delete, comments with one-level replies, Helpful reaction, Report dialog |
+| `/community-guidelines` | Guidelines page | Public plain-language summary of SN-LEG-006 with link to report |
+| `/opportunities` | Opportunity board | Trust notice, filters (category, type, remote, closing soon), listing cards with organisation, location, type and deadline, honest empty state |
+| `/opportunities/[slug]` | Listing detail | Title, organisation, location, eligibility, deadline, verification date, trust notice, external-apply notice and "Apply on external site" button, Report control; expired state with no apply button |
+| `/admin/community` | Admin console | Groups (create/edit; publish/archive Administrator only), categories, report queue with urgent first, hide/remove/restore/warn/mute/ban/resolve actions with reason, restrictions list, guidelines versions, overview counts; `community_moderator` sees queue and actions only |
+| `/admin/opportunities` | Admin console | Listings by state, create/edit, verification form with required evidence, publish/unpublish/archive, report queue, click counts, audit history |
+
+**Community and Opportunities rules:** reports use a dialog with a category list, optional detail (≤ 500 chars) and
+confirmation; reporter identity is never shown to authors; a hidden item shows the author a plain notice with the
+reason and an appeal link; all write controls are hidden for signed-out, under-18, muted or banned accounts and the
+server still refuses them; 320 px shows cards in one column with no horizontal scroll.
 
 ## 4. AUTHENTICATION SCREENS
 

@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-SEC-001 |
 | Title | Security Architecture |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 20 December 2026 |
-| Related | SN-SRS-001, SN-SEC-002, SN-SEC-003, SN-RSK-REG-001, SN-LEG-002 |
+| Related | SN-SRS-001, SN-SEC-002, SN-SEC-003, SN-RSK-REG-001, SN-LEG-002, SN-FS-COM-001, SN-FS-OPP-001, SN-LEG-006 |
 
 ---
 
@@ -305,7 +305,29 @@ Studio threat detail is in SN-SEC-002 §9.3 (T-57…T-64) and the technical desi
 
 ---
 
-## 17. APPROVAL
+## 17. COMMUNITY AND OPPORTUNITIES SECURITY CONTROLS (R8)
+
+| Control | Requirement |
+|---|---|
+| Feature and age gate | `feature_community` and `feature_opportunities` off by default; all routes and APIs 404 while off; Community writes require active, email-verified accounts aged 18+ from `ai.account_age`; under-18 accounts are read-only and refused server-side |
+| Text-only content | Posts and comments are plain text with a Markdown-lite subset; no HTML, scripts, embeds, link previews or uploads in R8; output escaped; strict length limits; fixed CSP |
+| No global feed | Every Community read is scoped to one published group; no cross-group or all-site post query; no trending or algorithmic ranking |
+| Moderation and auto-hide | Any signed-in account can report; one open report per account per item; three distinct reporters auto-hide the item pending review; reason category and note required for every action |
+| Staff least privilege and audit | `community_moderator` has Community moderation only; group publish/archive and guidelines need Administrator; no self-moderation or self-appeal; every action writes append-only `community.moderation_actions` and `admin.audit_log` |
+| Reporter and author privacy | Reporter identity and moderation notes are staff-only; authors see the reason and an appeal path only; support access to reports is audited |
+| RLS and closed writes | Forced RLS with closed direct writes on every `community.*` and `opportunity.*` table; owner and staff functions are security-definer with fixed search_path and explicit caller checks |
+| Opportunity integrity | Admin-first publishing only; stored verification record (verifier, method, evidence note, date) required before publish; material edits return to review; expired listings leave the public list and lose the apply link |
+| External links and scams | Apply links must be `https`, no shorteners or non-HTTP schemes; external-apply trust notice shown before leaving; no paid placement; no application, CV or payment collection |
+| Expiry job | Idempotent scheduled expiry job at least every 15 minutes plus read-time expiry check; audit entry with actor "system" |
+| Rate limits and abuse | Per-account limits in SN-FS-COM-001 §9 and SN-FS-OPP-001 §8 enforced in database functions and at the API edge; 429 with `Retry-After`; duplicate posts and link-only spam refused |
+| Retention and privacy | Removed Community content purged 90 days after removal; reports/actions/listing records 24 months; click counters aggregate only; account deletion anonymises posts |
+| Monitoring | Alerts on report queue age (urgent > 24 h), auto-hide rate, moderator action spikes, opportunity report rate, expiry job failures and report 5xx rate |
+
+Community and Opportunity threat detail is in SN-SEC-002 §9.4 (T-65…T-70); role rules are in SN-SEC-003 §4.4.
+
+---
+
+## 18. APPROVAL
 
 | Name | Role | Signature | Date |
 |---|---|---|---|

@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-SRS-001 |
 | Title | Software Requirements Specification |
-| Version | 1.5 |
+| Version | 1.6 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 20 December 2026 |
-| Related | SN-PRD-001, SN-SAD-001, SN-DBD-001, SN-API-001, SN-RTM-001, SN-SIP-001, SN-FS-AI-001, SN-FS-AIC-001 |
+| Related | SN-PRD-001, SN-SAD-001, SN-DBD-001, SN-API-001, SN-RTM-001, SN-SIP-001, SN-FS-AI-001, SN-FS-AIC-001, SN-FS-STU-001, SN-FS-COM-001, SN-FS-OPP-001 |
 
 ---
 
@@ -344,6 +344,51 @@ the product-level statement and rationale.
 | SN-FR-324 | The system shall label generated designs as AI-assisted and show a quality-check report with unresolved warnings | R7 | T |
 | SN-FR-325 | The system shall make Studio screens keyboard operable and labelled for assistive technology without horizontal scroll from 320 px | R7 | T |
 | SN-FR-326 | The system shall never let Studio write an entitlement, refund, grade, certificate, account status or credit grant outside the credit ledger | R7 | T |
+
+### 3.15 R8 Community and Opportunities (SN-MOD-027, SN-MOD-028)
+
+The requirements below come from SN-CR-011 and SN-DEC-021 and are drafted in SN-FS-COM-001 and SN-FS-OPP-001.
+Community is moderated interest groups only (no global feed, adults 18+ write access); Opportunities is a
+staff-verified, admin-published listing board with an expiry job and no application collection.
+
+| ID | Requirement | Release | Verify |
+|---|---|---|---|
+| SN-FR-330 | The system shall gate all Community routes and APIs with `feature_community` (off by default) and return 404 while it is off | R8 | T |
+| SN-FR-331 | The system shall let anyone read published groups, posts and comments and require sign-in for every Community write | R8 | T |
+| SN-FR-332 | The system shall allow only active, email-verified accounts aged 18 or over to post, comment, react, follow or report in Community; under-18 accounts are read-only | R8 | T |
+| SN-FR-333 | The system shall limit Community content to moderated interest groups with no global post feed, cross-group listing, trending list or algorithmic ranking | R8 | T |
+| SN-FR-334 | The system shall let Administrator and Content Manager roles create and edit groups and purpose categories, and only Administrator roles publish or archive groups, with every change audited | R8 | T |
+| SN-FR-335 | The system shall accept text-only posts (10–5,000 characters, optional title) in a published group, allow author edit for 30 minutes and soft delete at any time, and refuse raw HTML and uploads | R8 | T |
+| SN-FR-336 | The system shall accept text-only comments (1–2,000 characters) with at most one level of reply and author soft delete | R8 | T |
+| SN-FR-337 | The system shall provide one Helpful reaction per account per post or comment as a toggle, with real counts and no self-reaction | R8 | T |
+| SN-FR-338 | The system shall let signed-in 18+ accounts follow a published group and notify followers in-app on a new post | R8 | T |
+| SN-FR-339 | The system shall record one-time acceptance of the current Community Guidelines version before the first write and require acceptance again after a version change | R8 | T |
+| SN-FR-340 | The system shall let any signed-in account report a post or comment with a category and optional detail, keep one open report per account per item, and hide an item after reports from three different accounts pending review | R8 | T |
+| SN-FR-341 | The system shall provide a moderation queue and audited actions (hide, remove, restore, warn, mute, ban, resolve) for `community_moderator`, Administrator and Super Administrator roles, with a required reason and no self-moderation | R8 | T |
+| SN-FR-342 | The system shall send in-app notifications for replies, followed-group posts, moderation decisions, report outcomes and appeal outcomes, and shall not expose reporter identity to authors | R8 | T |
+| SN-FR-343 | The system shall let an author appeal a removal or Community restriction once within 14 days to an Administrator who was not the original decision maker, with the outcome recorded and notified | R8 | T |
+| SN-FR-344 | The system shall enforce server-side rate limits and duplicate checks for Community writes and return 429 with `Retry-After` | R8 | T |
+| SN-FR-345 | The system shall support the `community_moderator` role with Community moderation rights only, denying finance, settings, user-role, course, Library, blog, tool and Studio writes | R8 | T |
+| SN-FR-346 | The system shall enforce forced RLS on every `community.*` table with closed direct writes and guarded owner and staff functions | R8 | T |
+| SN-FR-347 | The system shall apply the Community retention rules (removed content 90 days, reports and actions 24 months, anonymised posts on account deletion) | R8 | T |
+| SN-FR-348 | The system shall audit every staff group, category, guideline and moderation change and provide an Administrator-only overview with real counts | R8 | T |
+| SN-FR-349 | The system shall never let Community write an entitlement, grade, certificate, account status, role, credit balance or course record; Community pages shall be keyboard operable, labelled and free of horizontal scroll from 320 px | R8 | T |
+| SN-FR-350 | The system shall gate all Opportunities routes and APIs with `feature_opportunities` (off by default) and return 404 while it is off | R8 | T |
+| SN-FR-351 | The system shall provide a public board at `/opportunities` and detail pages at `/opportunities/[slug]` showing only published, unexpired listings with real counts and an honest empty state | R8 | T |
+| SN-FR-352 | The system shall allow only Administrator and Super Administrator roles to create, verify, publish, edit, unpublish, restore or archive listings, with every change audited | R8 | T |
+| SN-FR-353 | The system shall require a stored verification record (verifier, method, evidence note, date) before publishing and return a materially edited listing to review | R8 | T |
+| SN-FR-354 | The system shall require an expiry timestamp in the future and at most 180 days after publishing and show expired listings without an apply link and outside the board list | R8 | T |
+| SN-FR-355 | The system shall run an idempotent expiry job at least every 15 minutes that moves due listings to `expired` with an audit entry, and server-side reads shall treat a listing past `expires_at` as expired before the job runs | R8 | T |
+| SN-FR-356 | The system shall accept only `https` apply links, reject URL shorteners and non-HTTP schemes, and show the external-apply trust notice before a learner leaves the site | R8 | T |
+| SN-FR-357 | The system shall show a trust notice on the board and on every listing detail page (no fee to apply, SkillNation is not the employer, verify the organisation) | R8 | T |
+| SN-FR-358 | The system shall provide category, type, remote and closing-soon filters using real data only, with no promoted, sponsored or recommended slots | R8 | T |
+| SN-FR-359 | The system shall let signed-in accounts report a listing, keep one open report per account per listing, auto-hide after three different reporters, and notify the reporter of the outcome only | R8 | T |
+| SN-FR-360 | The system shall let `community_moderator` roles review opportunity reports and hide or restore listings, while final edit or removal requires an Administrator | R8 | T |
+| SN-FR-361 | The system shall record aggregate apply-link clicks with no account, email or IP stored, shown to staff only | R8 | T |
+| SN-FR-362 | The system shall enforce forced RLS on every `opportunity.*` table with closed direct writes, guarded staff functions and staff-only reports and verification records | R8 | T |
+| SN-FR-363 | The system shall apply the Opportunities retention rules (listings, verification records and reports 24 months; aggregates only for clicks) | R8 | T |
+| SN-FR-364 | The system shall never let Opportunities write an entitlement, grade, certificate, account status, role, credit balance, order or payment record, and never collect applications, CVs or payments | R8 | T |
+| SN-FR-365 | The system shall make Opportunities pages keyboard operable, labelled for assistive technology and free of horizontal scroll from 320 px | R8 | T |
 
 ---
 

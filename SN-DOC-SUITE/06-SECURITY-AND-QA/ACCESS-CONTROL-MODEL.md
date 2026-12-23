@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-SEC-003 |
 | Title | Access Control Model |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 20 December 2026 |
-| Related | SN-SEC-001, SN-SEC-002, SN-DBD-001, SN-DDD-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001 |
+| Related | SN-SEC-001, SN-SEC-002, SN-DBD-001, SN-DDD-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001, SN-FS-STU-001, SN-FS-COM-001, SN-FS-OPP-001 |
 
 ---
 
@@ -42,7 +42,7 @@ A single account may hold all three simultaneously. They are never collapsed int
 | `finance` | Staff role assignment; labelled Finance Manager in the admin UI (SN-DEC-032) | No |
 | `super_admin` | Staff role assignment (restricted) | No |
 | `content_manager` | Staff role assignment (R5, SN-DEC-032); owns academies, Free Tools, Library and blog content | No |
-| `community_moderator` | Staff role assignment (planned R8, SN-DEC-032); community moderation only | No |
+| `community_moderator` | Staff role assignment (R8, SN-DEC-032); community moderation only; specified in §4.4 | No |
 | `support_agent` | Staff role assignment (planned with the support phase, SN-DEC-032); read-only diagnostics | No |
 
 ---
@@ -148,7 +148,7 @@ finance or settings-write rights by default.
 | `course_manager` | existing | Existing course rights plus `academy.manage`, `category.manage`, `tool.manage` | Library and blog writes unless separately granted |
 | `moderator` | existing | Existing moderation rights; read-only view of Academy, Tools, Library and blog admin lists | Any content publish/manage permission |
 | `finance` (Finance Manager) | existing | Existing finance rights; no R5 content writes | Academy, Tools, Library, blog management |
-| `community_moderator` | R8 | Community moderation queue and member actions only (specified in P17-1) | Finance, settings, user roles, course publishing, Library/blog/tool writes |
+| `community_moderator` | R8 | Community moderation queue and actions (hide, remove, restore, warn, mute, ban, resolve reports), opportunity report review; read-only member context | Finance, settings, user roles, course publishing, Library/blog/tool/Studio writes, group publish/archive, guideline changes, listing edits |
 | `support_agent` | Support phase | Read-only account and order diagnostics with audit trail; no writes | Finance, settings, content or role changes |
 
 Policy functions for R5 follow the same pattern as §5:
@@ -223,6 +223,53 @@ canReadStudioSupport(actor, project): actor has studio.support.read and a ticket
 Knowledge Library, blog, Free Tools and AI permissions remain as in §4.1–§4.2. No R7 role receives finance write,
 settings-write or course-publish rights by default. R7 tables and RLS rules are in SN-DBD-001 §14–§15 and test cases
 in SN-TC-001 §13.
+
+### 4.4 R8 Community and Opportunities permissions and policy functions
+
+Permissions added in R8: `community.read`, `community.write`, `community.report`,
+`community.moderate`, `community.group.edit`, `community.group.publish`, `community.guidelines.manage`,
+`opportunity.read`, `opportunity.report`, `opportunity.report.review`, `opportunity.manage`.
+
+| Role | Grants | Explicitly denied |
+|---|---|---|
+| `student` (verified, 18+) | `community.read`, `community.write` (after guidelines acceptance), `community.report`, `opportunity.read`, `opportunity.report` | Any moderation, group, guideline or listing action |
+| `student` (under 18) | `community.read`, `community.report`, `opportunity.read`, `opportunity.report` | `community.write`; server returns `community_adults_only` |
+| `content_manager` | `community.read`, `community.write`, `community.report`, `community.group.edit`, `opportunity.read`, `opportunity.report` | `community.moderate`, `community.group.publish`, `community.guidelines.manage`, `opportunity.manage` |
+| `community_moderator` | `community.read`, `community.write`, `community.report`, `community.moderate`, `opportunity.read`, `opportunity.report`, `opportunity.report.review` | `community.group.edit`, `community.group.publish`, `community.guidelines.manage`, `opportunity.manage`, finance, settings, `user.manage`, course publish/moderate, Library/blog/tool/Studio writes |
+| `moderator` (generic) | No Community or Opportunity write permissions; read-only published content | All R8 writes |
+| `admin`, `super_admin` | `community.moderate`, `community.group.edit`, `community.group.publish`, `community.guidelines.manage`, `opportunity.manage`, `opportunity.report.review`, appeal decisions | Finance and payment actions remain under `finance`/`super_admin` rules |
+| `finance`, `support_agent` | No R8 write permissions; support reads audited | All R8 writes |
+
+Policy functions (pure checks called by database functions and API handlers):
+
+```
+canWriteCommunity(actor, group):
+  require group.state == 'published'
+  require actor is active, email verified, not restricted
+  require isAdult(actor) from ai.account_age
+  require acceptedCurrentGuidelines(actor)
+  allow
+
+canModerateCommunity(actor, item):
+  require actor has community.moderate or is admin
+  require item.author_id != actor.id
+  allow
+
+canAppealCommunity(actor, decision, appeal):
+  require actor is admin
+  require actor.id != decision.moderator_id
+  require appeal within 14 days of decision
+  allow
+
+canPublishOpportunity(actor, listing):
+  require actor has opportunity.manage (admin/super_admin)
+  require listing.verifications has current content_version row
+  require listing.expires_at > now() and <= published_at + 180 days
+  require listing.apply_url is https and not a shortener
+  allow
+```
+
+R8 tables, RLS and functions are drafted in SN-DBD-001 §15; tests are in SN-TC-001 §14.
 
 ---
 

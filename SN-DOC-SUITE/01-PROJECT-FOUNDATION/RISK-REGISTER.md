@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-RSK-REG-001 |
 | Title | Risk Register |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner (Kalix Digital Solutions) |
 | Classification | Internal — Confidential |
-| Date | 20 December 2026 |
+| Date | 23 December 2026 |
 | Review cadence | Every gate, and monthly during delivery |
 | Related | SN-PDPR-001, SN-PLC-001, SN-SEC-002, SN-TP-001 |
 
@@ -67,6 +67,10 @@
 | SN-RSK-030 | Studio jobs, uploads or exports exhaust credits, provider budget or worker capacity | Financial / Operational | 3 | 4 | 12 | High | Finance Controller | Hold before job with full release on failure; audited Studio prices; rate and concurrency limits; job timeouts; queue and stuck-job alerts; daily spend cap and kill switches | Open |
 | SN-RSK-031 | Unlicensed font, reference image or generated asset creates rights exposure; uploaded file carries script | Legal / Security | 2 | 5 | 10 | High | Legal Reviewer | Font registry with licence evidence; OFL/Apache fonts only; rights attestation; PNG/JPEG/WebP only with magic-byte checks and private storage; Terms and legal review before launch | Open |
 | SN-RSK-032 | Worker compromise or outage exposes secrets or stops Studio work | Security / Operational | 2 | 4 | 8 | Medium | Technical Lead | Stateless worker with no DB login or provider key; HMAC-signed dispatch and callback; replay protection; signed short-lived storage URLs; queue retry and health alerts | Open |
+| SN-RSK-033 | Community abuse: harassment, hate, spam, scam or doxxing posts harm members or the brand | Safety / Reputation | 3 | 4 | 12 | High | Community Moderator lead | Moderated groups only with no global feed; 18+ verified writers; text-only posts with limits; report flow with auto-hide at three reporters; trained moderators with reasons and audit; rate limits; clear guidelines | Open |
+| SN-RSK-034 | Moderation load exceeds staff capacity, queue ages or decisions are inconsistent | Operational / Legal | 3 | 3 | 9 | Medium | Product Owner | Report categories, urgent-first queue, response targets, auto-hide, appeal to a different Administrator, moderator code and 6-month practice review; template reasons; measure queue age and action rates | Open |
+| SN-RSK-035 | Minors reach unsafe content or post in Community; child-safety duty breached | Safety / Legal | 2 | 5 | 10 | High | Legal Reviewer | Under-18 accounts read-only in Community, refused server-side; age from existing audited record; report tool open to under-18 accounts; auto-hide; legal and child-safety review before enabling `feature_community` | Open |
+| SN-RSK-036 | Fake, scam or expired opportunity misleads a learner and causes financial loss or harm | Safety / Legal / Reputation | 3 | 5 | 15 | High | Product Owner | Admin-first publishing only; verification record with independent source before publish; https-only apply links; expiry job plus read-time expiry; trust notice; three-report auto-hide; block repeat-reported organisations; legal review before launch | Open |
 
 ---
 
@@ -114,3 +118,4 @@ alone.
 | 1.0 | 15 Nov 2026 | Initial register: SN-RSK-001…022 | Documentation Lead |
 | 1.2 | 18 Dec 2026 | Added AI cost, safety, privacy, minors, provider outage and credit risks SN-RSK-023…028 (P15-1) | Documentation Lead |
 | 1.3 | 20 Dec 2026 | Added Design Studio quality, cost/queue, rights/upload and worker risks SN-RSK-029…032 (P16-1) | Documentation Lead |
+| 1.4 | 23 Dec 2026 | Added Community abuse, moderation load, minors/safety and opportunity scam risks SN-RSK-033…036 (P17-1) | Documentation Lead |

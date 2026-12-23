@@ -4,17 +4,19 @@
 |---|---|
 | Document ID | SN-LEG-001 |
 | Title | Terms of Service |
-| Version | 1.4 |
-| Status | Draft — Requires Legal Review; R6 AI and credit wording added 18 December 2026; R7 Design Studio wording added 20 December 2026 (not published; hosted CMS still serves v1.2) |
+| Version | 1.5 |
+| Status | Draft — Requires Legal Review; R6 AI and credit wording added 18 December 2026; R7 Design Studio wording added 20 December 2026; R8 Community and Opportunities wording added 23 December 2026 (not published; hosted CMS still serves v1.2) |
 | Owner | Legal Reviewer |
 | Classification | Public |
-| Date | 20 December 2026 |
+| Date | 23 December 2026 |
 | Related | SN-LEG-002, SN-LEG-003, SN-LEG-004, SN-LEG-005 |
 
 > **Status note:** Operational terms published to the hosted CMS on 17 December 2026. This is **not legal advice**;
 > formal review and signature by a qualified Nigerian legal practitioner remain open in SN-LEG-005. Contact routes use
 > the live Contact page; no placeholder text remains.
 >
+> **Revision 1.5 (23 December 2026, P17-1):** added section 5D for Community (moderated interest groups, 18+ posting, guidelines acceptance, reporting, moderation and appeals) and Opportunities (staff-verified listings, external applications, no fees to apply, trust notices). Draft only; legal review open; not published.
+
 > **Revision 1.1 (18 December 2026, P14-7):** added Release 5 clauses for Free Tools, Knowledge Library, blog and
 > copyright notice-and-action.
 >
@@ -185,6 +187,20 @@ You may not:
    for the financial retention period.
 8. **Acceptable use.** The acceptable-use rules in §5B apply to Design Studio. We may disable Design Studio, a
    template or a job, or remove content, to prevent harm, infringement or abuse.
+
+---
+
+## 5D. COMMUNITY AND OPPORTUNITIES
+
+1. **Community is moderated interest groups.** SkillNation Community is limited to staff-managed interest groups with purpose categories, guidelines and moderation. It is not an open social network. We do not provide a site-wide feed, trending list, direct messaging or user-created groups in Release 8.
+2. **Who may post.** You must be at least 18 years old and have an active, email-verified account to post, comment, react or follow a group in Community. Accounts under 18 can read and report content. We may restrict, mute or remove Community access for breaches of the Community Guidelines and Moderation Policy (SN-LEG-006), which form part of these terms. Community restrictions do not change your account, course access or credits.
+3. **Your content.** You keep ownership of the text you post in Community. You give SkillNation a non-exclusive, worldwide, royalty-free licence to store, display, moderate, remove and back up your Community content for operating the service and keeping it safe. You must have the right to post what you write and must not post other people's private data, unlawful content or content that breaks the guidelines.
+4. **Reporting and moderation.** Any signed-in account can report a post, comment or opportunity listing. Content reported by three different accounts is hidden pending human review. Moderators may hide, remove, restore, warn, mute, ban or resolve reports, with a recorded reason. We do not reveal reporter identity to the author. You may appeal a removal or Community restriction once within 14 days; an Administrator who did not make the original decision will review it.
+5. **Content removal and retention.** We may remove content that breaks these terms or the guidelines, or where required by law. Removed content is kept for 90 days for appeals and audit and then purged; reports and moderation records are kept for 24 months. Details are in the Privacy Policy.
+6. **Opportunities are verified external listings.** SkillNation Opportunities lists jobs, internships, scholarships, grants, fellowships, competitions, volunteering and training offers that staff have verified from an independent source. SkillNation is not the employer, funder or agent, does not take applications or CVs, and receives no fee from applicants. Applying happens on the organisation's own website. Every listing shows an expiry date; expired listings are removed from the board and show no apply link.
+7. **No fee to apply.** Never pay a fee, buy training as a condition, send money, bank details or identity documents to apply for an opportunity you found on SkillNation. Report any listing that asks for this. SkillNation is not responsible for the acts or omissions of organisations that publish opportunities, and does not guarantee any job, funding, visa or selection.
+8. **Reporting opportunities.** You can report a listing that is a scam, fake, expired, misleading or discriminatory. A listing reported by three different accounts is hidden pending review. We may remove listings and block organisations that repeatedly receive reports.
+9. **Automated checks.** We use rate limits, duplicate checks and an optional keyword filter to prevent spam and abuse. Moderation decisions are made by people; we do not use automated decision-making that produces legal or similarly significant effects.
 
 ---
 

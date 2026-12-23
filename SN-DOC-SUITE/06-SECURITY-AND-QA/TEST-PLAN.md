@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-TP-001 |
 | Title | Test Plan |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | QA Lead |
 | Classification | Internal — Confidential |
@@ -123,6 +123,23 @@ storage; font registry licence checks; credit hold/capture/release and concurren
 callback replay, timeout and idempotency; owner RLS on every `studio.*` table; retention purge job; accessibility and
 320 px. Automated tests use the golden corpus in `tests/studio-evals/corpus.json` with no provider call; a capped
 provider sandbox run and human visual review are gate items. Detailed cases are in SN-TC-001 §13 (SN-TEST-290…318).
+
+### 4.8 R8 Community and Opportunities (SN-MOD-027, SN-MOD-028)
+
+| Area | What is tested | Level |
+|---|---|---|
+| Flags and access | 404 on every route/API while `feature_community` or `feature_opportunities` is off; public read; sign-in required for writes; under-18 read-only refusal; moderator and admin role boundaries | L1, L6 |
+| Community content | Post create/edit window/soft delete and length limits; Markdown-lite escaping; no HTML or uploads; one-level comments; Helpful toggle; group follow; no cross-group feed query exists | L1, L2, L6 |
+| Guidelines and reports | Acceptance record per version; one open report per account per item; three-reporter auto-hide; reporter identity hidden; outcome notice only | L1, L2 |
+| Moderation and appeals | Queue ordering and urgent flags; every action with reason; append-only audit; no self-moderation; appeal to a different Administrator; mute/ban enforcement | L1, L2, L6 |
+| Opportunities | Admin-first publish only; verification record required; material edit returns to review; `https`-only links and shortener refusal; expiry limits; expiry job idempotency and read-time expiry; trust notice; three-reporter auto-hide; moderator hide/restore vs admin edit | L1, L2, L6 |
+| Abuse and limits | Per-account rate limits and duplicate checks return 429 with `Retry-After`; muted/banned/under-18 refusals; report flooding | L2, L6 |
+| RLS and retention | Forced RLS, closed direct writes, owner isolation; purge job timings; account-deletion anonymisation; aggregate-only click counters | L2, L5 |
+| Accessibility and responsive | Keyboard-only report, reaction, composer and filter flows; labels; 320 px no horizontal scroll | L8 |
+
+Test data must include accounts aged 17 and 18, an unverified account, a muted account, a banned account, a
+`community_moderator` and a second Administrator for appeals. No real personal data or real scam links are used.
+
 
 ---
 

@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-GLS-001 |
 | Title | Glossary |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -206,6 +206,21 @@ Establish one definition per term across the suite. Where a term is used in code
 | Studio worker | The separate stateless Python container that performs OCR, segmentation, compositing, diff comparison and headless rendering without database or provider credentials (SN-ADR-031) |
 | Studio template | A staff-published starting design copied into a user's project; later template changes never alter existing projects |
 | Golden QA corpus | The stored set of Studio design, image, brief and reference fixtures with expected text, protection classes and pass thresholds (`tests/studio-evals/corpus.json`) |
+
+## 6.4 Community and Opportunities terms (R8)
+
+| Term | Definition |
+|---|---|
+| Moderated interest group | A staff-managed Community group with a purpose, rules and moderation; the only place posts can live in R8 |
+| Global feed | A list of posts from all groups on one surface; excluded by SN-DEC-021 and not built |
+| Helpful | The single positive reaction in R8; one per account per post or comment, as a toggle |
+| Auto-hide | Automatic hiding of a post, comment or listing after reports from three different accounts, pending human review |
+| Community restriction | A mute or ban from Community writes that never changes account, course or credit access |
+| Community Moderator | The `community_moderator` staff role with Community moderation and opportunity report review only (SN-DEC-032, SN-SEC-003 §4.4) |
+| Opportunity listing | A staff-verified external job, scholarship, grant, fellowship, competition, volunteering or training offer with an expiry date and apply link |
+| Verification record | The staff record of who verified a listing, how, the evidence note and the date; required before publish |
+| Expiry job | The idempotent scheduled job that marks opportunities past their expiry date as expired |
+| Trust notice | The plain warning on opportunity pages that SkillNation is not the employer, never charges applicants and asks learners to verify details |
 
 ---
 

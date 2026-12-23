@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-SEC-002 |
 | Title | Threat Model |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 20 December 2026 |
-| Related | SN-SEC-001, SN-SEC-003, SN-RSK-REG-001, SN-TP-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001 |
+| Related | SN-SEC-001, SN-SEC-003, SN-RSK-REG-001, SN-TP-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-COM-001, SN-FS-OPP-001 |
 
 ---
 
@@ -170,6 +170,19 @@ STRIDE: Spoofing, Tampering, Repudiation, Information disclosure, Denial of serv
 | T-62 | One account reads or edits another's project, asset, export or job | Info disclosure | 2 | 5 | 10 | Owner RLS with forced policies; ownership check in every function and signed URL; RLS tests; support/moderation access audited |
 | T-63 | Studio cost or queue abuse: scripted jobs, oversized canvas/export or stuck worker holds credits or budget | Denial of service / Financial | 3 | 4 | 12 | Hold before job; rate and concurrency limits; job timeouts and retries; worker queue alerts; cancel releases hold; daily spend cap and kill switches |
 | T-64 | Unlicensed font, reference image or generated asset used without rights; protected content altered on a flattened image | Legal / Repudiation | 2 | 4 | 8 | Font registry requires licence evidence; upload rights attestation; references private; Terms place supplied rights on user; Editable/Protected/Optional classes, diff flags and honest limit note; legal review before launch |
+
+---
+
+### 9.4 R8 Community and Opportunities threats (SN-MOD-027, SN-MOD-028)
+
+| ID | Threat | STRIDE | L | I | Score | Controls |
+|---|---|---|---|---|---|---|
+| T-65 | Stored XSS, script or spam post via crafted text, links or HTML in a post, comment or listing | Tampering | 2 | 4 | 8 | Plain text only with Markdown-lite subset; no HTML, embeds, link previews or uploads in R8; strict length limits; output escaping; CSP; server-side keyword filter and rate limits |
+| T-66 | Throwaway accounts, ban evasion or coordinated trolling flood groups | Spoofing / Denial of service | 3 | 3 | 9 | Email-verified accounts only; 18+ gate; per-account rate limits and duplicate checks; mute/ban and report auto-hide; audit trail |
+| T-67 | Under-18 accounts post or read unsafe content; minors exposed to grooming or harmful material | Elevation / Info disclosure | 2 | 5 | 10 | Under-18 accounts read-only in R8, refused server-side; 18+ check in `community.require_member`; report tool open to all signed-in accounts including under-18; auto-hide at three reporters; child-safety review before launch |
+| T-68 | Reporter identity or moderation notes leak to the reported author, or reporters face retaliation | Info disclosure | 2 | 4 | 8 | Reporter identity and notes staff-only; RLS closed on reports and actions; API never returns reporter fields to authors; audit of staff access |
+| T-69 | A moderator or compromised staff account removes content unfairly, harasses a member or hides an appeal | Repudiation / Elevation | 2 | 4 | 8 | `community_moderator` least privilege; required reason category and note; no self-moderation; appeal to a different Administrator; append-only moderation actions and `admin.audit_log`; role removal possible by Administrator |
+| T-70 | Fake, scam or expired opportunity misleads a learner (fee request, fake employer, stale apply link) | Spoofing / Info disclosure | 3 | 4 | 12 | Admin-first publishing only; stored verification record with evidence before publish; `https`-only apply links and no shorteners; expiry job plus read-time expiry check; trust notice; three-report auto-hide; report queue |
 
 ---
 

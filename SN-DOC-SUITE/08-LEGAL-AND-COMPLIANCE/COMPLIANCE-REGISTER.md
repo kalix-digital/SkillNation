@@ -4,15 +4,17 @@
 |---|---|
 | Document ID | SN-LEG-005 |
 | Title | Compliance Register |
-| Version | 1.6 |
-| Status | Draft — Requires Legal Review; R6 AI compliance items added 18 December 2026; R7 Design Studio items drafted 20 December 2026 |
+| Version | 1.7 |
+| Status | Draft — Requires Legal Review; R6 AI compliance items added 18 December 2026; R7 Design Studio items drafted 20 December 2026; R8 Community and Opportunities items drafted 23 December 2026 |
 | Owner | Legal Reviewer |
 | Classification | Internal — Confidential |
-| Date | 20 December 2026 |
+| Date | 23 December 2026 |
 | Related | SN-LEG-001, SN-LEG-002, SN-LEG-003, SN-LEG-004, SN-SEC-001 |
 
 > **Status note:** Obligations listed are the operating assumptions of the project team pending confirmation by
 > qualified Nigerian counsel. This document does not constitute legal advice.
+>
+> **Revision 1.7 (23 December 2026, P17-1):** recorded the Release 8 Community and Opportunities privacy/legal review: user-generated text content, reporting and moderation records, appeals, under-18 read-only Community access, child-safety review before launch, opportunity verification and scam prevention, and retention rules. Drafted in SN-LEG-006 and Privacy Policy v1.5 / Terms v1.5; Product Owner approval and formal Legal Reviewer sign-off remain pending. No code or migration exists.
 >
 > **Revision 1.3 (18 December 2026, P14-7):** recorded the Release 5 privacy/legal review: copyright status for the
 > Knowledge Library and blog, Free Tools device-only processing, Library aggregate counters, blog bookmarks and
@@ -54,6 +56,8 @@ owner and the review cadence.
 | CMP-12 | Electronic transactions | Electronic acceptance of terms and instructor agreements is valid and recorded | Acceptance records | Legal + Technical Lead | Designed |
 | CMP-13 | AI services, transparency and minors | Label AI-generated output; prevent harmful and prohibited use; age limits (13+, guardian consent under 18, under-18 text-only and lower ceiling); child-safety review before enable | Labelling and safety controls; evaluation and abuse evidence; legal and child-safety sign-off | Legal + Product Owner | Pending (R6) — wording drafted in Privacy Policy v1.3 and Terms v1.3; review not complete |
 | CMP-14 | AI Design Studio rights, licensing and retention | Label AI-assisted designs; require rights attestation for uploaded references; use only self-hosted fonts with recorded OFL/Apache licence evidence; place rights in supplied logos, trademarks and text on the user; publish Studio retention (project content 12 months after inactivity or on deletion; purge within 30 days; exports 90 days); refuse Studio to under-18 accounts; legal and child-safety review before enable | Font licence records in `studio.fonts`; upload attestation; Terms §5C and Privacy Policy Studio wording; retention purge job; legal sign-off | Legal + Product Owner | Pending (R7) — wording drafted in Privacy Policy v1.4 and Terms v1.4 (not published; hosted CMS serves v1.2); legal review not complete |
+| CMP-15 | Community user content, moderation and child safety | Operate moderated interest groups only (no global feed); under-18 accounts are read-only and refused server-side; provide clear Community Guidelines and Moderation Policy, a report flow with auto-hide at three reporters, recorded reasons, appeals to a different decision maker, and a child-safety review before launch; retain moderation records per the retention schedule | Published SN-LEG-006 and Terms §5D; Privacy Policy v1.5; RLS and audit tests; moderation queue and appeal records; legal and child-safety sign-off | Legal + Product Owner | Pending (R8) — guidelines, moderation policy and wording drafted in SN-LEG-006 v1.0, Terms v1.5 and Privacy Policy v1.5 (not published); legal and child-safety review not complete |
+| CMP-16 | Opportunities verification, scams and external applications | Publish only staff-verified listings with a recorded verification source; refuse fee-to-apply and scam offers; remove expired listings and their apply links; show trust notices; never collect applications, CVs or payments; handle reports and block repeat-reported organisations | Verification records; expiry job and audit; trust notices in UI; Terms §5D and Privacy Policy v1.5; report queue evidence; legal sign-off | Legal + Product Owner | Pending (R8) — rules drafted in SN-LEG-006 §6, Terms §5D and SN-FS-OPP-001; legal review not complete |
 
 ---
 

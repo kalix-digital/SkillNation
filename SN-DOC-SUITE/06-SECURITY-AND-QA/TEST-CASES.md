@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-TC-001 |
 | Title | Test Case Catalogue |
-| Version | 1.4 |
+| Version | 1.5 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | QA Lead |
 | Classification | Internal — Confidential |
 | Date | 20 December 2026 |
-| Related | SN-TP-001, SN-SRS-001, SN-RTM-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001 |
+| Related | SN-TP-001, SN-SRS-001, SN-RTM-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-COM-001, SN-FS-OPP-001, SN-LEG-006 |
 
 ---
 
@@ -342,7 +342,44 @@ implementation time.
 
 ---
 
-## 14. NON-FUNCTIONAL
+## 14. R8 COMMUNITY AND OPPORTUNITIES (SN-MOD-027, SN-MOD-028)
+
+| ID | Title | Req | Expected | Level | Rel |
+|---|---|---|---|---|---|
+| SN-TEST-319 | Feature flag off and signed-out read | SN-FR-330, 331 | Community routes/APIs return 404 while flag is off; when on, anonymous visitors can read groups, posts, comments; write actions ask for sign-in | L1 | R8 |
+| SN-TEST-320 | Sign-in and verification required for writes | SN-FR-331 | Signed-out, unverified and suspended accounts are refused every Community write server-side, not only in the UI | L6 | R8 |
+| SN-TEST-321 | Adult-only Community posting | SN-FR-332 | 17-year-old account can read and report but posting, commenting, reacting or following returns 403 community_adults_only; 18+ verified account succeeds; no composer shows for the 17-year-old | L1 | R8 |
+| SN-TEST-322 | No global feed or ranking | SN-FR-333 | No API or page returns posts across groups; every read is scoped by group; no trending or recommended endpoint exists | L6 | R8 |
+| SN-TEST-323 | Group and category management | SN-FR-334 | Content Manager can edit groups but not publish; Administrator creates, publishes and archives a group with audit rows; archived group hides posts and refuses new posts | L2 | R8 |
+| SN-TEST-324 | Post validation, edit window and delete | SN-FR-335 | Post below 10 or over 5,000 chars refused; HTML/script is shown as text; no upload field or endpoint; author edit works inside 30 minutes and fails after; soft delete hides the post at once | L1 | R8 |
+| SN-TEST-325 | Comments and one-level replies | SN-FR-336 | Comment 1–2,000 chars; reply nests one level; reply to a reply attaches to top-level parent; parent on another post refused; author soft delete works | L1 | R8 |
+| SN-TEST-326 | Helpful reaction toggle | SN-FR-337 | One Helpful per account per item toggles; count is real; self-reaction refused; duplicate reaction cannot increase count | L1 | R8 |
+| SN-TEST-327 | Group follow and notification | SN-FR-338 | Follow toggles and updates real count; new post notifies followers in-app only; unfollow stops notification | L2 | R8 |
+| SN-TEST-328 | Guidelines acceptance by version | SN-FR-339 | First write without acceptance refused; accept records account, version and time; next write succeeds; new guidelines version requires new acceptance | L1 | R8 |
+| SN-TEST-329 | Reports and three-reporter auto-hide | SN-FR-340 | Any signed-in account including a 17-year-old can report; one open report per account per item; third distinct reporter hides item pending review; duplicate reports by the same account do not count twice | L1 | R8 |
+| SN-TEST-330 | Moderation queue actions and reasons | SN-FR-341 | Moderator sees open reports urgent first; hide, remove, restore, warn, mute and resolve require reason category and note; each writes moderation_actions and admin.audit_log rows | L2 | R8 |
+| SN-TEST-331 | No self-moderation and conflict routing | SN-FR-341 | A moderator cannot act on their own post or on a report they filed; the action is refused and the report stays open for another moderator or Administrator | L1 | R8 |
+| SN-TEST-332 | Notifications and reporter privacy | SN-FR-342 | Reply, decision and report-outcome notifications arrive in-app; API responses to the author never contain reporter identity or moderator notes; reporter sees outcome only | L1 | R8 |
+| SN-TEST-333 | Appeals to a different Administrator | SN-FR-343 | Author can appeal once within 14 days; same Administrator is refused; another Administrator records and notifies the outcome; the original decision stays in force until the appeal decision | L2 | R8 |
+| SN-TEST-334 | Community rate limits and duplicates | SN-FR-344 | Post, comment, reaction, follow, report and acceptance limits return 429 with Retry-After; duplicate post within 10 minutes refused; client cannot bypass limits | L6 | R8 |
+| SN-TEST-335 | Community Moderator least privilege | SN-FR-345 | community_moderator can moderate reports but is denied group publish/archive, guideline changes, finance, settings, user roles, course publish, Library/blog/tool/Studio writes and opportunity listing edits | L6 | R8 |
+| SN-TEST-336 | Community RLS and owner isolation | SN-FR-346 | Every community.* table has forced RLS and closed direct writes; another account cannot read draft groups, reports, moderation notes or restrictions; owner functions enforce caller | L6 | R8 |
+| SN-TEST-337 | Community retention and deletion | SN-FR-347 | Removed content purged after 90 days by the purge job (clock test); reports and actions removed at 24 months; account deletion anonymises display name and avatar on posts | L2 | R8 |
+| SN-TEST-338 | Community audit and overview | SN-FR-348 | Group, category, guideline and moderation changes write audit rows; Administrator overview shows real counts; moderator cannot open the Administrator-only overview | L2 | R8 |
+| SN-TEST-339 | No external write path and accessibility | SN-FR-349 | Community has no write path to entitlements, grades, certificates, account status, roles, credits or courses; keyboard-only report, reaction and composer flows work; 320 px has no horizontal scroll | L6, L8 | R8 |
+| SN-TEST-340 | Opportunity flag and public pages | SN-FR-350, 351 | Routes/APIs return 404 while feature_opportunities is off; when on, /opportunities lists only published unexpired listings with real counts; empty state is honest; detail page loads | L1 | R8 |
+| SN-TEST-341 | Admin-first listing management | SN-FR-352 | Only Administrator/Super Administrator can create, edit, publish, unpublish or archive; every change writes audit rows; other staff can only read | L6 | R8 |
+| SN-TEST-342 | Verification required before publish | SN-FR-353 | Publish without a current verification record is refused; saving a verification with evidence allows publish; material edit returns listing to review and hides it | L1 | R8 |
+| SN-TEST-343 | Expiry limits and expired display | SN-FR-354 | Expiry in the past or more than 180 days after publish is refused; expired listing shows Expired and no apply button and leaves the board list even before the job runs | L1 | R8 |
+| SN-TEST-344 | Expiry job idempotency and read-time expiry | SN-FR-355 | Expiry job moves due listings to expired with actor system audit; second run makes no change; a listing past expires_at is treated as expired on read before the job runs | L2 | R8 |
+| SN-TEST-345 | Apply link rules and trust notice | SN-FR-356, 357 | Non-https, javascript:, data: and shortener links are refused; external-apply notice shows before leaving; trust notice appears on board and detail pages | L1, L6 | R8 |
+| SN-TEST-346 | Filters and real data only | SN-FR-358 | Category, type, remote and closing-soon filters return correct real results; no promoted, sponsored or recommended slot exists in UI or API | L1, L2 | R8 |
+| SN-TEST-347 | Opportunity reports and role split | SN-FR-359, 360 | Signed-in account reports with category and optional detail; one open report per account per listing; three distinct reporters auto-hide pending review; reporter gets outcome only; community_moderator can hide or restore but final edit/removal needs Administrator | L1, L2, L6 | R8 |
+| SN-TEST-348 | Opportunity privacy, retention, isolation and accessibility | SN-FR-361, 362, 363, 364, 365 | Apply clicks stored only as daily aggregates; forced RLS and staff-only reports/verification; 24-month retention rules; no write path to accounts, credits, orders, entitlements, grades or certificates and no application or payment collection; keyboard-only flows and 320 px no horizontal scroll | L2, L6, L8 | R8 |
+
+---
+
+## 15. NON-FUNCTIONAL
 
 | ID | Title | Req | Expected | Level | Rel |
 |---|---|---|---|---|---|
@@ -356,7 +393,7 @@ implementation time.
 
 ---
 
-## 15. COVERAGE SUMMARY
+## 16. COVERAGE SUMMARY
 
 | Area | Cases | Primarily automated |
 |---|---|---|
@@ -373,10 +410,11 @@ implementation time.
 | R5 productivity | 47 | Mostly |
 | R6 SkillNation AI | 30 | Mostly |
 | R7 AI Design Studio | 29 | Mostly |
+| R8 Community and Opportunities | 30 | Mostly |
 
 ---
 
-## 16. APPROVAL
+## 17. APPROVAL
 
 | Name | Role | Signature | Date |
 |---|---|---|---|

@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.19 |
+| Version | 1.20 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 23 December 2026 |
-| Related | SN-SRS-001, SN-SDD-001, SN-DBD-001, SN-SEC-003, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001, SN-FS-STU-001, SN-DSS-001 |
+| Related | SN-SRS-001, SN-SDD-001, SN-DBD-001, SN-SEC-003, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001, SN-FS-STU-001, SN-DSS-001, SN-FS-COM-001, SN-FS-OPP-001 |
 
 ---
 
@@ -422,6 +422,50 @@ shared error shape; `401` unverified, `403` under-18/suspended/forbidden, `404` 
 limit or idempotency conflict, `413` upload too large, `422` validation or upload type, `429` with `Retry-After`,
 `503` kill switch/spend cap/worker unavailable. Every Studio API and route is defined by SN-FS-STU-001 §9.
 
+### 3.13 Community and Opportunities (SN-MOD-027, SN-MOD-028) — R8, planned
+
+All routes answer `404` while `feature_community` (Community routes) or `feature_opportunities` (Opportunity
+routes) is off. Community writes require a signed-in, active, email-verified account aged 18 or over and
+accepted guidelines; under-18 accounts receive `403 community_adults_only`. Staff routes require the named role.
+Error format and auth follow §2. Opportunity routes are public reads or signed-in reports; all listing writes are
+Administrator-only.
+
+Community endpoints (SN-MOD-027):
+
+| API ID | Method and path | Purpose | Auth |
+|---|---|---|---|
+| SN-API-186 | `GET /api/v1/community/groups` | List published groups and categories | Public |
+| SN-API-187 | `GET /api/v1/community/groups/{slug}` | Group detail with posts page (`cursor`) | Public |
+| SN-API-188 | `GET /api/v1/community/groups/{slug}/posts/{postId}` | Post with comments | Public |
+| SN-API-189 | `POST /api/v1/community/groups/{slug}/posts` | Create post (title optional, body 10–5,000) | Learner 18+ |
+| SN-API-190 | `PATCH /api/v1/community/posts/{postId}` | Edit own post within 30 minutes | Author |
+| SN-API-191 | `DELETE /api/v1/community/posts/{postId}` | Soft delete own post | Author |
+| SN-API-192 | `POST /api/v1/community/posts/{postId}/comments` | Add comment or reply (`parentId` optional) | Learner 18+ |
+| SN-API-193 | `DELETE /api/v1/community/comments/{commentId}` | Soft delete own comment | Author |
+| SN-API-194 | `POST /api/v1/community/reactions` | Toggle Helpful on a post or comment | Learner 18+ |
+| SN-API-195 | `POST /api/v1/community/groups/{slug}/follow` | Toggle group follow | Learner 18+ |
+| SN-API-196 | `POST /api/v1/community/reports` | Report a post or comment (`targetType`, `targetId`, `category`, `detail?`) | Signed-in, any verified age |
+| SN-API-197 | `POST /api/v1/community/guidelines/accept` | Accept the current guidelines version | Learner 18+ |
+| SN-API-198 | `GET /api/v1/admin/community/overview` | Staff overview: groups, queue counts, restrictions | Moderator/Admin |
+| SN-API-199 | `POST /api/v1/admin/community/reports/{reportId}/actions` | Hide, remove, restore, warn, mute, ban, resolve with reason | `community_moderator`/Admin |
+| SN-API-200 | `POST /api/v1/admin/community/appeals/{appealId}/decide` | Decide an appeal (different Administrator) | Admin |
+| SN-API-201 | `POST /api/v1/admin/community/groups` and `PATCH /api/v1/admin/community/groups/{id}` | Create/edit group; publish/archive | Admin (Content Manager edit only) |
+
+Opportunity endpoints (SN-MOD-028):
+
+| API ID | Method and path | Purpose | Auth |
+|---|---|---|---|
+| SN-API-202 | `GET /api/v1/opportunities` | List published, unexpired listings with filters (`category`, `type`, `remote`, `closingSoon`, `cursor`) | Public |
+| SN-API-203 | `GET /api/v1/opportunities/{slug}` | Listing detail; expired listing returns state `expired` and no apply link | Public |
+| SN-API-204 | `POST /api/v1/opportunities/{slug}/report` | Report a listing | Signed-in verified |
+| SN-API-205 | `POST /api/v1/opportunities/{slug}/click` | Count an apply-link click (aggregate only) | Public |
+| SN-API-206 | `GET /api/v1/admin/opportunities/overview` | Admin list by state with report queue and click counts | Admin/Moderator reports |
+| SN-API-207 | `POST /api/v1/admin/opportunities/listings` and `PATCH /api/v1/admin/opportunities/listings/{id}` | Create/edit listing; save verification | Admin |
+| SN-API-208 | `POST /api/v1/admin/opportunities/listings/{id}/publish` | Publish (requires verified content and future expiry) | Admin |
+| SN-API-209 | `POST /api/v1/admin/opportunities/listings/{id}/unpublish` and `/archive` | Unpublish or archive with reason | Admin |
+| SN-API-210 | `POST /api/v1/admin/opportunities/reports/{reportId}/actions` | Restore or keep hidden; dismiss report | `community_moderator`/Admin |
+
+
 ---
 
 ## 4. REPRESENTATIVE CONTRACTS
@@ -702,6 +746,22 @@ rate limited.
 | `GET /api/v1/ai/presets` and `/api/v1/ai/credits/packages` | 60 requests per minute per IP |
 | Provider calls | Global daily spend cap `ai.daily_spend_cap_usd` checked before each call; calls refused with `503` once reached |
 | Admin AI writes | 120 requests per minute per staff account |
+
+### 5.3 R8 Community and Opportunities limits
+
+| Endpoint group | Limit |
+|---|---|
+| Community posts | 5 per 10 minutes and 20 per UTC day per account |
+| Community comments | 15 per 10 minutes and 60 per UTC day per account |
+| Community reactions, follows | 60 per 10 minutes per account |
+| Community reports | 20 per UTC day per account |
+| Guidelines acceptance | 10 per hour per account |
+| Public Community and Opportunity reads | 120 per minute per IP |
+| Opportunity reports | 20 per UTC day per account |
+| Staff community/opportunity writes | 120 per minute per staff account |
+
+All over-limit responses return `429` with `Retry-After`.
+
 
 ---
 

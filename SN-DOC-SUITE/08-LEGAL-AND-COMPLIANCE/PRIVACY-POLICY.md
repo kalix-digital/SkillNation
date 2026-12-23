@@ -4,17 +4,19 @@
 |---|---|
 | Document ID | SN-LEG-002 |
 | Title | Privacy Policy |
-| Version | 1.4 |
-| Status | Draft — Requires Legal Review; R6 AI wording added 18 December 2026; R7 Design Studio wording added 20 December 2026 (not published; hosted CMS still serves v1.2) |
+| Version | 1.5 |
+| Status | Draft — Requires Legal Review; R6 AI wording added 18 December 2026; R7 Design Studio wording added 20 December 2026; R8 Community and Opportunities wording added 23 December 2026 (not published; hosted CMS still serves v1.2) |
 | Owner | Legal Reviewer |
 | Classification | Public |
-| Date | 20 December 2026 |
+| Date | 23 December 2026 |
 | Related | SN-LEG-001, SN-LEG-005, SN-SEC-001, SN-DBD-001 |
 
 > **Status note:** Operational privacy policy published to the hosted CMS on 17 December 2026. It is not legal
 > advice. Nigeria's Nigeria Data Protection Act (NDPA) 2023 and subsidiary regulations remain the working framework;
 > formal Legal Reviewer signature and any registration obligations with the Nigeria Data Protection Commission stay
 > open in the Compliance Register. Contact routes use the live Contact page; no placeholder text remains.
+>
+> **Revision 1.5 (23 December 2026, P17-1):** added Release 8 processing notes for Community (posts, comments, reactions, group follows, reports, moderation records, guideline acceptance and restrictions; under-18 accounts are read-only in Community) and Opportunities (verified listing data, reports, aggregate click counters). Draft only; legal review open; not published.
 >
 > **Revision 1.1 (18 December 2026, P14-7):** added Release 5 processing notes for Free Tools (device-only inputs),
 > Knowledge Library aggregate download counters, blog bookmarks and content-management audit.
@@ -73,6 +75,18 @@ We do not collect card numbers; payment details are handled by the payment provi
 | AI credit records | Package purchased, credit lots, expiry dates, holds, charges, promotional credits, order and receipt reference | You and your use of the service | Yes for credit administration and financial records |
 | Provider data | The active request content sent to the AI provider to generate a response | Automatic on an AI run | Yes to provide the AI service |
 
+**Release 8 additions (Community and Opportunities):**
+
+| Category | Examples | Source | Required |
+|---|---|---|---|
+| Community content | Posts, comments, reactions, group follows and the display name and avatar shown with them | You | Yes when you post, comment, react or follow in Community |
+| Community reports and moderation records | Report category, detail, item snapshot, reporter account, moderator actions, reason, note, states, mute or ban records and appeals | You and staff activity | Yes for safety, moderation and audit |
+| Community guideline acceptance | Account, guidelines version accepted and time | Your action | Yes before the first Community write; evidence of consent |
+| Community notification data | Reply, moderation decision, report outcome and appeal outcome notices | Automatic on Community activity | Yes for the service |
+| Opportunity listings and verification records | Staff-reviewed listing details and verification notes | Staff activity and public organisation information | Yes for listing integrity and audit |
+| Opportunity reports | Reporter account, category, detail and time | You and staff activity | Yes for safety and moderation |
+| Opportunity click counters | Daily aggregate number of apply-link clicks per listing; no account, email or IP stored | Automatic on a click | Not personal data |
+
 ---
 
 ## 4. LAWFUL BASES
@@ -94,6 +108,10 @@ We do not collect card numbers; payment details are handled by the payment provi
 | SkillNation AI delivery | Contract (generate the response you request) |
 | AI safety, abuse prevention and age protection | Legitimate interests; legal obligation where applicable (child protection) |
 | AI usage metering, credits and cost records | Contract; legal obligation for financial records |
+
+| Community safety, moderation and abuse prevention | Legitimate interests; legal obligation where applicable (child protection) |
+| Community guideline acceptance records | Contract; legitimate interests (evidence of consent) |
+| Opportunity verification, reporting and click counters | Legitimate interests (preventing scams and fraud) |
 
 ---
 
@@ -166,6 +184,14 @@ commitments consistent with NDPA requirements. A list of providers and processin
 
 Where a deletion request conflicts with a legal retention obligation, the obligation prevails for the affected
 records only.
+
+| Community posts and comments | Kept while the group is published or archived; author deletion soft-deletes immediately |
+| Removed or soft-deleted Community content | Public view removed at once; row purged 90 days after removal |
+| Community reports and moderation actions | 24 months from the report or action, then anonymised or purged; legal hold applies |
+| Community guideline acceptance records | While the account is active and 12 months after deletion |
+| Community restrictions (mute or ban) | Kept 24 months after the end date or removal |
+| Opportunity listings, verification records and reports | 24 months after expiry or archive, then purged; aggregates may remain |
+| Opportunity apply-link counters | Daily aggregate only; no personal data |
 
 ---
 

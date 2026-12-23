@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.18 |
+| Version | 2.19 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -30,9 +30,9 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-PCH-001 | Project Charter | 1.0 | Draft | Sponsor |
 | SN-PLC-001 | Project Lifecycle and Governance Plan | 1.0 | Draft | Sponsor |
 | SN-PVS-001 | Product Vision | 2.0 | Draft — Studio Vision pillars and tagline approved 18 Dec 2026 (SN-CR-011) | Product Owner |
-| SN-PSC-001 | Product Scope | 2.1 | Draft — Releases 5–10 approved 18 Dec 2026 (SN-CR-011); P16-1 Studio specs and ADRs noted 20 Dec 2026 | Product Owner |
+| SN-PSC-001 | Product Scope | 2.2 | Draft — Releases 5–10 approved 18 Dec 2026 (SN-CR-011); P16-1 Studio specs and ADRs noted 20 Dec 2026 | Product Owner; P17-1 Community and Opportunities specs, guidelines and moderation policy noted 23 Dec 2026 |
 | SN-STR-001 | Stakeholder Register | 1.0 | Draft | Product Owner |
-| SN-RSK-REG-001 | Risk Register | 1.3 | Draft — R6 AI risks SN-RSK-023…028 added 18 Dec 2026 (P15-1); Studio risks SN-RSK-029…032 added 20 Dec 2026 (P16-1) | Product Owner |
+| SN-RSK-REG-001 | Risk Register | 1.4 | Draft — R6 AI risks SN-RSK-023…028 added 18 Dec 2026 (P15-1); Studio risks SN-RSK-029…032 added 20 Dec 2026 (P16-1) | Product Owner; R8 Community abuse, moderation load, minors/safety and opportunity scam risks SN-RSK-033…036 added 23 Dec 2026 (P17-1) |
 | SN-ASM-REG-001 | Assumptions Register | 1.2 | Draft | Product Owner |
 
 ### 2.2 Product and business
@@ -49,14 +49,14 @@ and location. This register is the reference for the consistency audit (Gate G-1
 
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
-| SN-SRS-001 | Software Requirements Specification | 1.5 | Draft — R6 requirements SN-FR-260…295 added 18 Dec 2026 (P15-1); R7 requirements SN-FR-300…326 added 20 Dec 2026 (P16-1) | Technical Lead |
+| SN-SRS-001 | Software Requirements Specification | 1.6 | Draft — R6 requirements SN-FR-260…295 added 18 Dec 2026 (P15-1); R7 requirements SN-FR-300…326 added 20 Dec 2026 (P16-1) | Technical Lead; R8 requirements SN-FR-330…365 added 23 Dec 2026 (P17-1) |
 | SN-SAD-001 | Software Architecture Document | 1.4 | Draft — R6 AI provider and runtime flow added 18 Dec 2026 (P15-1); R7 Studio worker, module and job flow added 20 Dec 2026 (P16-1) | Technical Lead |
 | SN-SDD-001 | Software Design Description | 1.2 | Draft | Technical Lead |
 | SN-DDD-001 | Domain-Driven Design Model | 1.0 | Draft | Technical Lead |
 | SN-TDD-001 | Test Design Document | 1.1 | Draft | QA Lead |
 | SN-DSS-001 | AI Design Studio Technical Specification | 1.0 | Approved — 20 Dec 2026 (P16-2 start); implementation notes through P16-8 (22 Dec 2026) | Technical Lead |
-| SN-API-001 | API Specification | 1.19 | Draft — §3.12 Studio routes SN-API-171…174 (P16-2), 173 compare read (P16-3), SN-API-175/176/178/179 Mode 1, Modes 2/5 and Mode 4 (P16-4…P16-6), SN-API-177/180 Mode 3 and regions (P16-7), SN-API-183/184/185 templates and admin Studio plus SN-API-171 `templateId` (P16-8) implemented 20–22 Dec 2026; P15-7 daily free credits in SN-API-160/161/169 (23 Dec 2026); SN-API-181/182 planned | Technical Lead |
-| SN-DBD-001 | Database Design | 1.16 | Draft — §14 `studio` schema built in P16-2; `studio.fonts` seed P16-3; `studio.jobs` result columns and job functions P16-4; `studio.analysis_model()` P16-5; `studio.list_regions()`/`studio.save_regions()` P16-7; template and admin Studio functions P16-8 (22 Dec 2026); §13.3 `daily_free` source/kind, daily expiry rule and `ai.daily_free_credits` P15-7 (23 Dec 2026) | Technical Lead |
+| SN-API-001 | API Specification | 1.20 | Draft — §3.12 Studio routes SN-API-171…174 (P16-2), 173 compare read (P16-3), SN-API-175/176/178/179 Mode 1, Modes 2/5 and Mode 4 (P16-4…P16-6), SN-API-177/180 Mode 3 and regions (P16-7), SN-API-183/184/185 templates and admin Studio plus SN-API-171 `templateId` (P16-8) implemented 20–22 Dec 2026; P15-7 daily free credits in SN-API-160/161/169 (23 Dec 2026); SN-API-181/182 planned | Technical Lead; R8 Community and Opportunities routes SN-API-186…210 drafted 23 Dec 2026 (P17-1) |
+| SN-DBD-001 | Database Design | 1.17 | Draft — §14 `studio` schema built in P16-2; `studio.fonts` seed P16-3; `studio.jobs` result columns and job functions P16-4; `studio.analysis_model()` P16-5; `studio.list_regions()`/`studio.save_regions()` P16-7; template and admin Studio functions P16-8 (22 Dec 2026); §13.3 `daily_free` source/kind, daily expiry rule and `ai.daily_free_credits` P15-7 (23 Dec 2026) | Technical Lead; §15 R8 `community` and `opportunity` schemas drafted 23 Dec 2026 (P17-1) |
 | SN-ADR-REG-001 | Architecture Decision Register | 2.9 | Approved — 16 Nov 2026; SN-ADR-026 accepted 21 Nov 2026; SN-ADR-027…029 accepted 18 Dec 2026; SN-ADR-030…033 accepted 20 Dec 2026 (P16-2) | Technical Lead |
 
 ### 2.4 UI/UX
@@ -64,7 +64,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
 | SN-UXDD-001 | User Experience Design Document | 1.1 | Draft | Design Lead |
-| SN-UIS-001 | UI Specification | 1.6 | Draft — P15-6 tables on `/admin/ai/credits` and `/admin/ai/support`; R7 Studio screens §3.11 and `/admin/studio` added 20 Dec 2026 (P16-1) | Design Lead |
+| SN-UIS-001 | UI Specification | 1.7 | Draft — P15-6 tables on `/admin/ai/credits` and `/admin/ai/support`; R7 Studio screens §3.11 and `/admin/studio` added 20 Dec 2026 (P16-1) | Design Lead; R8 Community and Opportunities screens §3.12 added 23 Dec 2026 (P17-1) |
 | SN-DS-001 | Design System | 1.0 | Draft | Design Lead |
 | SN-UJ-001 | User Journeys | 1.0 | Draft | Product Owner |
 | SN-WF-001 | Wireframe Specifications | 1.0 | Draft | Design Lead |
@@ -83,6 +83,8 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-FS-AI-001 | SkillNation AI Assistant | 1.0 | Approved — R6 (P15-1; approved 18 Dec 2026) | Product Owner |
 | SN-FS-AIC-001 | AI Credits | 1.1 | Approved — R6 (P15-1; approved 18 Dec 2026; amended 23 Dec 2026 for P15-7 daily free credits) | Product Owner |
 | SN-FS-STU-001 | AI Design Studio | 1.0 | Approved — 20 Dec 2026 (P16-2 start) | Product Owner |
+| SN-FS-COM-001 | Community (Moderated Interest Groups) | 1.0 | Draft — R8 (P17-1, pending approval) | Product Owner |
+| SN-FS-OPP-001 | Opportunities (Verified Listings) | 1.0 | Draft — R8 (P17-1, pending approval) | Product Owner |
 | SN-FS-MKT-001 | Marketplace | 1.1 | Draft | Product Owner |
 | SN-FS-REF-001 | Referral System | 1.1 | Draft | Product Owner |
 | SN-FS-PAY-001 | Payment and Financial System | 1.2 | Draft | Finance Controller |
@@ -93,11 +95,11 @@ and location. This register is the reference for the consistency audit (Gate G-1
 
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
-| SN-SEC-001 | Security Architecture | 1.3 | Draft — R6 AI security controls §15 added 18 Dec 2026; R7 Studio controls §16 added 20 Dec 2026 (P16-1) | Technical Lead |
-| SN-SEC-002 | Threat Model | 1.3 | Draft — R6 AI threats T-47…T-56 added 18 Dec 2026; R7 Studio threats T-57…T-64 added 20 Dec 2026 (P16-1) | Technical Lead |
-| SN-SEC-003 | Access Control Model | 1.3 | Draft — R6 AI permissions added 18 Dec 2026; R7 Studio permissions and policy functions §4.3 added 20 Dec 2026 (P16-1) | Technical Lead |
-| SN-TP-001 | Test Plan | 1.3 | Draft — R6 scope §4.6 added 18 Dec 2026; R7 Studio scope §4.7 added 20 Dec 2026 (P16-1) | QA Lead |
-| SN-TC-001 | Test Case Catalogue | 1.4 | Draft — R6 cases SN-TEST-260…289 added 18 Dec 2026; R7 cases SN-TEST-290…318 added 20 Dec 2026 (P16-1) | QA Lead |
+| SN-SEC-001 | Security Architecture | 1.4 | Draft — R6 AI security controls §15 added 18 Dec 2026; R7 Studio controls §16 added 20 Dec 2026 (P16-1) | Technical Lead; R8 Community and Opportunities security controls §17 added 23 Dec 2026 (P17-1) |
+| SN-SEC-002 | Threat Model | 1.4 | Draft — R6 AI threats T-47…T-56 added 18 Dec 2026; R7 Studio threats T-57…T-64 added 20 Dec 2026 (P16-1) | Technical Lead; R8 threats T-65…T-70 added 23 Dec 2026 (P17-1) |
+| SN-SEC-003 | Access Control Model | 1.4 | Draft — R6 AI permissions added 18 Dec 2026; R7 Studio permissions and policy functions §4.3 added 20 Dec 2026 (P16-1) | Technical Lead; R8 Community/opportunity permissions, `community_moderator` grants and policy functions §4.4 added 23 Dec 2026 (P17-1) |
+| SN-TP-001 | Test Plan | 1.4 | Draft — R6 scope §4.6 added 18 Dec 2026; R7 Studio scope §4.7 added 20 Dec 2026 (P16-1) | QA Lead; R8 scope §4.8 added 23 Dec 2026 (P17-1) |
+| SN-TC-001 | Test Case Catalogue | 1.5 | Draft — R6 cases SN-TEST-260…289 added 18 Dec 2026; R7 cases SN-TEST-290…318 added 20 Dec 2026 (P16-1) | QA Lead; R8 cases SN-TEST-319…348 added 23 Dec 2026 (P17-1) |
 | SN-QG-001 | Quality Gates | 1.36 | Approved by the Product Owner, 20 Nov 2026 — §3.8 verdict still not passed; §3.4's 500-concurrency row `PASS` on the target approved 23 Nov 2026; §3.2's bundle inspection `PASS` 3 Dec 2026, the migration rehearsal `CONDITIONAL`, and the backup row `FAIL`; §3.10 R5 and §3.11 R6 assessments added 18–20 Dec 2026, **not signed**; §5.5 enabling-AI gate added 18 Dec 2026 (P15-1); §5.6 enabling-Design-Studio gate added 20 Dec 2026 and assessed 22 Dec 2026 (P16-8), **not signed / not met**; D1–D5 fixed and re-tested 23 Dec 2026 (browser item PASS by agent re-test; human visual review open); §5.6 hosted ledger 87 with the R7 fix migration read back; R7 bundle/secret scan PASS and backup re-measured FAIL 22 Dec 2026 | QA Lead |
 | SN-A11Y-001 | Accessibility, Responsive and Performance Evidence | 0.10 | Complete — human audit approved; §3.4 row wording synced to SN-QG-001 1.23, 23 Nov 2026 | Technical Lead |
 | SN-A11Y-002 | P8-6 Browser Pass Checklist | 1.4 | Complete — human audit approved | Technical Lead |
@@ -123,11 +125,12 @@ and location. This register is the reference for the consistency audit (Gate G-1
 
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
-| SN-LEG-001 | Terms of Service | 1.4 | Draft — Requires Legal Review; R6 AI wording added 18 Dec 2026; R7 Design Studio §5C added 20 Dec 2026 (P16-1, not published; hosted CMS serves v1.2) | Legal Reviewer |
-| SN-LEG-002 | Privacy Policy | 1.4 | Draft — Requires Legal Review; R6 AI wording added 18 Dec 2026; R7 Design Studio retention, uploads and rights wording added 20 Dec 2026 (P16-1, not published; hosted CMS serves v1.2) | Legal Reviewer |
+| SN-LEG-001 | Terms of Service | 1.5 | Draft — Requires Legal Review; R6 AI wording added 18 Dec 2026; R7 Design Studio §5C added 20 Dec 2026 (P16-1, not published; hosted CMS serves v1.2) | Legal Reviewer; R8 Community and Opportunities §5D added 23 Dec 2026 (P17-1, not published; hosted CMS serves v1.2) |
+| SN-LEG-002 | Privacy Policy | 1.5 | Draft — Requires Legal Review; R6 AI wording added 18 Dec 2026; R7 Design Studio retention, uploads and rights wording added 20 Dec 2026 (P16-1, not published; hosted CMS serves v1.2) | Legal Reviewer; R8 Community and Opportunities data, lawful bases and retention wording added 23 Dec 2026 (P17-1, not published; hosted CMS serves v1.2) |
 | SN-LEG-003 | Instructor Agreement | 1.2 | Draft — Requires Legal Review | Legal Reviewer |
 | SN-LEG-004 | Refund and Cancellation Policy | 1.1 | Draft — Requires Legal Review | Legal Reviewer |
-| SN-LEG-005 | Compliance Register | 1.6 | Draft — Requires Legal Review; R6 AI items added 18 Dec 2026; R7 Design Studio rights, font and retention item CMP-14 added 20 Dec 2026 (P16-1) | Legal Reviewer |
+| SN-LEG-005 | Compliance Register | 1.7 | Draft — Requires Legal Review; R6 AI items added 18 Dec 2026; R7 Design Studio rights, font and retention item CMP-14 added 20 Dec 2026 (P16-1) | Legal Reviewer; R8 Community content/moderation/child safety and Opportunities verification/scam items CMP-15 and CMP-16 added 23 Dec 2026 (P17-1) |
+| SN-LEG-006 | Community Guidelines and Moderation Policy | 1.0 | Draft — Requires Legal Review; R8 (P17-1, not published) | Legal Reviewer |
 
 ### 2.9 Implementation roadmap
 
@@ -137,7 +140,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-IMP-001 | Implementation Plan | 1.0 | Draft | Technical Lead |
 | SN-REL-001 | Release Plan | 1.1 | Draft — Releases 5–10 added 18 Dec 2026 | Product Owner |
 | SN-SIP-001 | Studio Vision Integration Plan | 1.1 | Approved 18 Dec 2026 (SN-CR-011) | Product Owner |
-| SN-RTM-001 | Requirements Traceability Matrix | 1.6 | Draft — R6 status updated 20 Dec 2026; R7 Studio trace SN-FR-300…326 added 20 Dec 2026 (P16-1) | Documentation Lead |
+| SN-RTM-001 | Requirements Traceability Matrix | 1.7 | Draft — R6 status updated 20 Dec 2026; R7 Studio trace SN-FR-300…326 added 20 Dec 2026 (P16-1) | Documentation Lead; R8 trace §4.12 added 23 Dec 2026 (P17-1) |
 | SN-EST-001 | Effort and Resource Model | 1.0 | Draft | Technical Lead |
 | SN-DOD-001 | Definition of Ready and Done | 1.0 | Draft | Technical Lead |
 | SN-IAP-001 | P10-1 Instructor Application and Review Queue Plan | 0.1 | Draft — awaiting Product Owner approval | Technical Lead |
@@ -152,7 +155,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-CR-REG-001 | Change Request Register | 1.4 | Draft — SN-CR-011 approved 18 Dec 2026 | Product Owner |
 | SN-REL-HIST-001 | Release History | 1.15 | Approved by the Product Owner, 20 Nov 2026; R5.0 candidate entry §4.2 and R5 configuration changes added 18 Dec 2026 (candidate not approved) | Technical Lead |
 | SN-TD-REG-001 | Technical Debt Register | 1.1 | Draft | Technical Lead |
-| SN-GLS-001 | Glossary | 1.3 | Draft — R6 AI terms §6.2 added 18 Dec 2026; R7 Studio terms §6.3 added 20 Dec 2026 (P16-1) | Documentation Lead |
+| SN-GLS-001 | Glossary | 1.4 | Draft — R6 AI terms §6.2 added 18 Dec 2026; R7 Studio terms §6.3 added 20 Dec 2026 (P16-1) | Documentation Lead; R8 Community and Opportunities terms §6.4 added 23 Dec 2026 (P17-1) |
 
 ---
 
@@ -244,7 +247,9 @@ remains NOT SIGNED; `feature_studio` and `feature_ai` are false; the legal revie
 
 **Revision 2.18 — 23 December 2026:** Recorded P15-7 daily free AI credits (SN-DEC-053): SN-FS-AIC-001 v1.1 (§4, §5, F16, SN-BR-453), SN-DBD-001 v1.16 (§13.3), SN-API-001 v1.19 (§3.11 SN-API-160/161/169), road map P15-7, log and resume state. Migration `20261223110000_ai_daily_free_credits.sql` was applied to the hosted database on 23 December 2026 at the owner's instruction (ledger 88, latest `20261223110000`) and the grant was read back; the repository/UI code changes are not deployed and remain uncommitted.
 
-Total controlled documents: 66 (plus the suite `README.md` index). Note: the suite is delivered at version 1.0 in draft form. The first approval cycle moves each document to
+**Revision 2.19 — 23 December 2026:** P17-1 drafted SN-FS-COM-001 Community and SN-FS-OPP-001 Opportunities (v1.0, pending approval) and SN-LEG-006 Community Guidelines and Moderation Policy (v1.0, pending Legal Review), recorded SN-DEC-054, and updated PRODUCT-SCOPE v2.2, SRS v1.6 (SN-FR-330…365, §3.15), DBD v1.17 (§15 R8 `community`/`opportunity` schemas; §16 RLS; renamed later sections), API v1.20 (§3.13 SN-API-186…210, §5.3 limits), UI v1.7 (§3.12), SEC-001 v1.4 (§17), SEC-002 v1.4 (§9.4 T-65…T-70), SEC-003 v1.4 (R8 permissions and `community_moderator` grants, §4.4), TP v1.4 (§4.8), TC v1.5 (§14 SN-TEST-319…348), RTM v1.7 (§4.12), RISK v1.4 (SN-RSK-033…036), Terms v1.5 (§5D), Privacy v1.5, Compliance v1.7 (CMP-15, CMP-16), Glossary v1.4 (§6.4), roadmap P17/P17-1, execution log and resume state. Docs only: no code, migration, hosted or deployment change; legal and child-safety review and Product Owner approval remain open.
+
+Total controlled documents: 69 (plus the suite `README.md` index). Note: the suite is delivered at version 1.0 in draft form. The first approval cycle moves each document to
 `Awaiting Approval`, then `Approved`.
 
 ---

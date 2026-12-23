@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.16 |
+| Version | 1.17 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 23 December 2026 |
-| Related | SN-DDD-001, SN-SAD-001, SN-SEC-003, SN-SRS-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001 |
+| Related | SN-DDD-001, SN-SAD-001, SN-SEC-003, SN-SRS-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001, SN-FS-STU-001, SN-FS-COM-001, SN-FS-OPP-001 |
 
 ---
 
@@ -1134,7 +1134,75 @@ function. `studio.admin_studio_overview()` returns the flag, fonts, prices, queu
 jobs and usage totals (credits held, captured and released from the shared `ai.credit_*` ledger by Studio job
 id); provider cost and margin are `null` with a limit note because Studio jobs do not yet write `ai.runs` rows.
 
-## 15. ROW LEVEL SECURITY SUMMARY
+## 15. SCHEMA: R8 COMMUNITY AND OPPORTUNITIES (planned, P17-2 and P17-4)
+
+The `community` and `opportunity` schemas are planned for P17-2 and P17-4 from SN-FS-COM-001, SN-FS-OPP-001 and
+SN-LEG-006. No migration exists yet. Both schemas use RLS enabled and forced on every table, closed direct writes
+for every client role, owner reads through guarded security-definer functions, staff writes through audited
+security-definer functions, and the seeded settings `feature_community = false` and `feature_opportunities = false`.
+
+### 15.1 `community` schema (SN-MOD-027)
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `community.categories` | id, name, slug, sort_order, archived_at | Staff-managed purpose categories |
+| `community.groups` | id, slug, title, category_id, description, purpose, rules, state (draft/published/archived), created_by, published_at, archived_at | Staff create/edit; Administrator publishes or archives |
+| `community.guidelines` | id, version, title, body_md, published_at, published_by | Published guideline versions; acceptance records point to a version |
+| `community.guideline_acceptances` | account_id, guidelines_id, accepted_at | One row per account per version; required before first write |
+| `community.posts` | id, group_id, author_id, title, body, created_at, edited_at, deleted_at, hidden_at, removed_at, removed_reason | Group-scoped; no cross-group feed query; soft delete and removal timestamps |
+| `community.comments` | id, post_id, author_id, parent_id, body, created_at, deleted_at, hidden_at, removed_at, removed_reason | One-level replies; parent must be on the same post |
+| `community.reactions` | id, post_id, comment_id, account_id, kind ('helpful'), created_at | Exactly one of post or comment; unique per account and target; no self-reaction |
+| `community.follows` | account_id, group_id, created_at | Group follows only; no people-following in R8 |
+| `community.reports` | id, reporter_id, target_type (post/comment), target_id, category, detail, state (open/actioned/dismissed), resolved_by, resolved_at, created_at | One open report per account per target; staff-only reporter identity; partial unique index for the open state |
+| `community.moderation_actions` | id, report_id, moderator_id, target_type, target_id, action (hide/remove/restore/warn/mute/ban/resolve), reason_category, note, previous_state, new_state, created_at, ends_at | Append-only; mirrors a row in `admin.audit_log` |
+| `community.restrictions` | id, account_id, kind (mute/ban), reason, starts_at, ends_at, created_by, ended_by, ended_at | Mute and ban records; account and course access unchanged |
+
+### 15.2 `opportunity` schema (SN-MOD-028)
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `opportunity.categories` | id, name, slug, sort_order, archived_at | Staff-managed categories |
+| `opportunity.listings` | id, slug, title, organisation, category_id, type, description, location, remote, eligibility, reward_text, expires_at, apply_url, state (draft/verified/published/expired/unpublished/archived), content_version, created_by, published_at, archived_at, unpublished_reason | Admin-first publishing; expired listings leave the public list and lose the apply link |
+| `opportunity.verifications` | id, listing_id, content_version, verified_by, method, evidence_note, verified_at | Required for the current content version before publish |
+| `opportunity.reports` | id, reporter_id, listing_id, category, detail, state (open/actioned/dismissed), resolved_by, resolved_at, created_at | One open report per account per listing; auto-hide at three distinct reporters |
+| `opportunity.clicks` | listing_id, day (date), count | Aggregate daily counter only; no account, email or IP |
+
+### 15.3 Functions and jobs (planned)
+
+Owner/learner functions: `community.list_groups()`, `community.get_group(text)`, `community.list_posts(uuid,
+int, timestamptz)`, `community.get_post(uuid)`, `community.create_post(...)`, `community.edit_post(...)`,
+`community.delete_post(uuid)`, `community.create_comment(...)`, `community.delete_comment(uuid)`,
+`community.toggle_reaction(...)`, `community.toggle_follow(uuid)`, `community.report_item(...)`,
+`community.accept_guidelines(text)`.
+
+Moderator/Administrator functions: `community.moderate_report(...)`, `community.warn_author(...)`,
+`community.mute_author(...)`, `community.ban_author(...)`, `community.restore_item(...)`,
+`community.appeal_decision(...)` (Administrator only, different actor check), `community.save_group(...)` and
+`community.publish_group(uuid)` (Administrator only), `community.save_guidelines(...)` (Administrator only),
+`community.admin_overview()` (Administrator only).
+
+Opportunity functions and jobs: `opportunity.list_public(...)`, `opportunity.get_public(text)`,
+`opportunity.report_listing(uuid, text, text)`, `opportunity.record_click(uuid)` (aggregate increment only),
+`opportunity.save_listing(...)` and `opportunity.save_verification(...)` (Administrator only),
+`opportunity.publish_listing(uuid)` (requires a current verification and future expiry; Administrator only),
+`opportunity.unpublish_listing(uuid, text)`, `opportunity.archive_listing(uuid)`, `opportunity.expire_due()`
+(idempotent scheduled job, at least every 15 minutes), `opportunity.admin_overview()`.
+
+Helpers: `community.require_member(uuid)` checks `feature_community`, active account, verified email, not
+restricted and 18+ from `ai.account_age` (the existing audited record; no second age intake form);
+`community.require_moderator(uuid)` requires a `community_moderator`, `admin` or `super_admin` role assignment;
+`opportunity.require_admin(uuid)` requires `admin` or `super_admin`. All rate limits in SN-FS-COM-001 §9 and
+SN-FS-OPP-001 §8 are enforced inside these functions with `admin.rate_limits` counters.
+
+### 15.4 Retention
+
+Removed or soft-deleted Community content is purged 90 days after removal; reports and moderation actions are
+kept 24 months then purged or anonymised; guideline acceptances are kept while the account is active and 12
+months after deletion. Opportunity listings, verifications and reports are kept 24 months after expiry or
+archive then purged; click counters stay aggregate. A scheduled purge job and the Privacy Policy wording
+(SN-LEG-002 v1.5) cover both schemas.
+
+## 16. ROW LEVEL SECURITY SUMMARY
 
 | Table | Anonymous | Own rows | Staff |
 |---|---|---|---|
@@ -1166,6 +1234,11 @@ id); provider cost and margin are `null` with a limit note because Studio jobs d
 | certificates | select via verification view only | select own | select |
 | notifications | none | select/update own | insert via service |
 | settings / audit_log | none | none | select (admin), insert via service |
+| community groups/categories | select published | none | manage (Administrator; Content Manager edits, Administrator publishes/archives) |
+| community posts/comments/reactions/follows/guideline acceptances | select public rows only through the guarded read functions | own rows and reads through guarded functions | moderate (community_moderator, Administrator) |
+| community reports/moderation_actions/restrictions | none | none (own reports visible to reporter) | select/act (community_moderator, Administrator); audit (Administrator) |
+| opportunity listings | select published and unexpired | none | manage (Administrator); moderator reports only |
+| opportunity verification/reports/clicks | none | none | select (Administrator, community_moderator reports); aggregate clicks (staff) |
 
 Rules:
 
@@ -1176,7 +1249,7 @@ Rules:
 
 ---
 
-## 16. INDEXES AND PERFORMANCE
+## 17. INDEXES AND PERFORMANCE
 
 | Query | Index |
 |---|---|
@@ -1196,7 +1269,7 @@ Any query exceeding budget in staging requires an index review.
 
 ---
 
-## 17. MIGRATIONS
+## 18. MIGRATIONS
 
 1. Migrations are versioned, forward-only, and reviewed like code.
 2. Destructive changes require a two-step migration (add new → backfill → switch reads → drop later).
@@ -1207,7 +1280,7 @@ Any query exceeding budget in staging requires an index review.
 
 ---
 
-## 18. BACKUP AND RETENTION
+## 19. BACKUP AND RETENTION
 
 | Data | Retention | Backup |
 |---|---|---|
@@ -1227,7 +1300,7 @@ Restore drills are scheduled twice a year and recorded in
 
 ---
 
-## 19. APPROVAL
+## 20. APPROVAL
 
 | Name | Role | Signature | Date |
 |---|---|---|---|
