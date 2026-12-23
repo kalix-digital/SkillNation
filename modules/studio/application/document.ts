@@ -56,6 +56,7 @@ const LAYER_KEYS = new Set([
   'shape',
   'fill',
   'stroke',
+  'strokeWidth',
   'shadow',
   'blur',
   'path',

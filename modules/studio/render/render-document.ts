@@ -315,7 +315,7 @@ export function renderDocument(document: StudioDesignDocument, options: RenderOp
     .join('\n');
 
   const html =
-    `<style data-sn-studio>${style}</style>` +
+    `<style data-sn-studio="1">${style}</style>` +
     `<div class="sn-st-doc" data-sn-studio-doc="1" style="width:${width}px;height:${height}px;background:${background}">${inner}</div>`;
 
   return { html, warnings, width, height };

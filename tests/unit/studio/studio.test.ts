@@ -7,6 +7,7 @@ import {
   validateAssetUpload,
 } from '@/modules/studio/application/assets';
 import { validateDesignDocument } from '@/modules/studio/application/document';
+import { addShapeLayer } from '@/modules/studio/application/editing';
 import * as projects from '@/modules/studio/application/projects';
 
 const ACTOR = '00000000-0000-0000-0000-000000000161';
@@ -120,6 +121,16 @@ describe('studio design document validation', () => {
   it('accepts a valid schema v1 document', () => {
     const result = validateDesignDocument(validDoc());
     expect(result.ok).toBe(true);
+  });
+
+  it('accepts a design with a default rectangle layer and saves it', async () => {
+    const withRectangle = addShapeLayer(validDoc(), () => '33333333-3333-4333-8333-333333333332', 'rect');
+    const result = validateDesignDocument(withRectangle);
+    expect(result.ok).toBe(true);
+    const repo = fakeRepo();
+    const saved = await projects.saveStudioVersion(ACTOR, PROJECT, { document: withRectangle, note: 'With rectangle' }, { repository: repo });
+    expect(saved.ok).toBe(true);
+    expect(repo.saveVersion).toHaveBeenCalledWith(ACTOR, PROJECT, withRectangle, 'With rectangle');
   });
 
   it('refuses unknown fields, scripts, remote URLs and schema mismatch', () => {

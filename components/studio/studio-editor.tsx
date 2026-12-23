@@ -777,6 +777,18 @@ export function StudioEditor({
   async function saveRegionFromForm() {
     if (regionBusy) return;
     setRegionBusy(true);
+    if (regionElementId && (!currentVersionId || dirty)) {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      commitCurrent();
+      const saved = await saveDocument('Saved before protection regions', docRef.current);
+      if (!saved) {
+        setRegionBusy(false);
+        return;
+      }
+    }
     const next: RegionRow[] = regionElementId
       ? [
           ...regions.filter((region) => region.elementId !== regionElementId),
@@ -991,7 +1003,7 @@ export function StudioEditor({
             : 'Not saved yet';
 
   return (
-    <div className="mt-6">
+    <div className="mt-6 min-w-0">
       <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-surface-raised/60 p-3">
         <button type="button" onClick={undo} disabled={!canUndo} className={BTN} title="Undo (Ctrl+Z)">
           Undo
@@ -1090,8 +1102,8 @@ export function StudioEditor({
         </ul>
       ) : null}
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-[210px_minmax(0,1fr)_300px]">
-        <aside aria-label="Layers" className="rounded-2xl border border-white/10 bg-surface-raised/60 p-3">
+      <div className="mt-4 grid min-w-0 gap-4 xl:grid-cols-[210px_minmax(0,1fr)_300px]">
+        <aside aria-label="Layers" className="min-w-0 rounded-2xl border border-white/10 bg-surface-raised/60 p-3">
           <h2 className="text-sm font-bold text-ink-primary">Layers</h2>
           <div className="mt-2 flex flex-wrap gap-1">
             <button type="button" className={BTN} onClick={() => commit(addTextLayer(docRef.current, newId))}>
@@ -1263,8 +1275,8 @@ export function StudioEditor({
           </p>
         </section>
 
-        <aside aria-label="Studio panel" className="rounded-2xl border border-white/10 bg-surface-raised/60 p-3">
-          <div className="flex gap-1" role="tablist" aria-label="Studio panel tabs">
+        <aside aria-label="Studio panel" className="min-w-0 rounded-2xl border border-white/10 bg-surface-raised/60 p-3">
+          <div className="flex flex-wrap gap-1" role="tablist" aria-label="Studio panel tabs">
             {panelTabs.map((tab) => (
               <button
                 key={tab}

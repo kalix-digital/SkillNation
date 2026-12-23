@@ -230,6 +230,12 @@ begin
     and (select document = v_doc1 from studio.project_versions where id = v_v1),
     'P16-2 restore_version writes a new version and leaves earlier versions unchanged');
 
+  -- P16-8 R7 review fix D1: a shape layer with strokeWidth saves
+  perform studio.save_version(v_p1, '{"schemaVersion":1,"canvas":{"width":1080,"height":1350},"layers":[{"id":"00000000-0000-4000-8000-000000000001","type":"shape","shape":"rect","fill":"#C9A227","stroke":null,"strokeWidth":0,"radius":0,"protection":"editable"}]}'::jsonb, 'Rectangle');
+  perform public.assert_true(
+    (select document -> 'layers' -> 0 ->> 'strokeWidth' = '0' from studio.project_versions where project_id = v_p1 order by version desc limit 1),
+    'P16-8 R7 fix D1 a rectangle layer with strokeWidth saves');
+
   -- invalid documents are refused
   begin
     perform studio.save_version(v_p1, '{"schemaVersion":1,"canvas":{"width":1080,"height":1350},"layers":[],"extra":true}'::jsonb, null);

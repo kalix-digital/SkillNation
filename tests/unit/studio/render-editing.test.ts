@@ -386,6 +386,8 @@ describe('studio canonical renderer', () => {
   it('wraps the snippet in a CSP page with print size in points', () => {
     const page = renderDocumentPage(baseDoc(), { fonts: FONTS, print: true, title: 'My <flyer>' });
     expect(page.html).toContain(`Content-Security-Policy" content="${STUDIO_RENDER_CSP}"`);
+    expect(page.html).toContain('<style data-sn-studio="1">');
+    expect(page.html).not.toContain('<style data-sn-studio>');
     expect(page.html).toContain('@page{size:810.00pt 1012.50pt;margin:0;}');
     expect(page.html).toContain('<title>My &lt;flyer&gt;</title>');
     expect(page.html).toContain('<!doctype html>');
