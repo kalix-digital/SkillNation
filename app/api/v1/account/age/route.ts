@@ -15,7 +15,7 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const { dateOfBirth, guardianConsent } = (body ?? {}) as Record<string, unknown>;
-  if (typeof dateOfBirth !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(dateOfBirth)) {
+  if (typeof dateOfBirth !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) {
     return fail(422, 'validation_failed', 'Enter a valid date of birth.', {
       dateOfBirth: 'Invalid date.',
     });
