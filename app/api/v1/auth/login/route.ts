@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readAccountStatus } from '@/lib/auth/account-status';
+import { readAccountDateOfBirth, readAccountEmailVerified, readAccountStatus } from '@/lib/auth/account-status';
 import { signIn, signOut } from '@/lib/auth/supabase';
 import { setSessionCookies } from '@/lib/auth/session';
 import { fail, serverError } from '@/lib/http/response';
@@ -40,7 +40,9 @@ export async function POST(request: Request): Promise<Response> {
   try {
     const result = await signIn(normalisedEmail, password);
     if (!result.ok) {
-      return fail(result.error.status, 'unauthenticated', result.error.message);
+      const code =
+        result.error.code === 'email_unverified' ? 'email_unverified' : 'unauthenticated';
+      return fail(result.error.status, code, result.error.message);
     }
 
     // Supabase issues a session for any valid credential, so the account state is checked before the
@@ -57,8 +59,19 @@ export async function POST(request: Request): Promise<Response> {
       );
     }
 
+    const emailVerified = await readAccountEmailVerified(result.value.userId);
+    const dateOfBirth = emailVerified ? await readAccountDateOfBirth(result.value.userId) : null;
+    const redirectTo = !emailVerified
+      ? '/confirm-email'
+      : dateOfBirth
+        ? null
+        : '/onboarding';
+
     const response = NextResponse.json({
-      data: { actor: { id: result.value.userId, email: normalisedEmail } },
+      data: {
+        actor: { id: result.value.userId, email: normalisedEmail },
+        redirectTo,
+      },
     });
     // SN-ADR-026 s1/s3: the session is a pair, so the access token is written beside the refresh
     // token and the next request spends no provider call.

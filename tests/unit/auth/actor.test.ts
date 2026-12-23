@@ -21,6 +21,7 @@ const activeRow = {
   roles: ['moderator'],
   instructor_status: 'approved' as const,
   email_verified_at: new Date('2026-01-01T00:00:00Z'),
+  date_of_birth: null,
 };
 
 let rows: (typeof activeRow)[];

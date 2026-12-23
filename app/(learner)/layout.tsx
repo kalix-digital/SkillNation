@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation';
 import { LearnerShell } from '@/components/shells/learner-shell';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { aiEnabled } from '@/lib/settings';
@@ -16,6 +17,9 @@ export default async function LearnerLayout({ children }: { children: React.Reac
   if (!actor) {
     // Pages handle redirect with the correct next destination.
     return <>{children}</>;
+  }
+  if (!actor.emailVerified) {
+    redirect('/confirm-email');
   }
 
   const [unreadCount, showAi] = await Promise.all([

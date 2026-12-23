@@ -50,7 +50,7 @@ function failure(status: number, payload: SupabasePayload): AuthFailure {
     },
     email_not_confirmed: {
       status: 403,
-      code: 'forbidden',
+      code: 'email_unverified',
       message: 'Verify your email address before signing in.',
     },
     user_already_exists: {
@@ -141,7 +141,7 @@ export async function signIn(email: string, password: string): Promise<AuthResul
   if (!result.ok) return result;
   const session = toSession(result.value);
   if (!session) {
-    return { ok: false, error: { status: 403, code: 'forbidden', message: 'Verify your email address before signing in.' } };
+    return { ok: false, error: { status: 403, code: 'email_unverified', message: 'Verify your email address before signing in.' } };
   }
   return { ok: true, value: session };
 }

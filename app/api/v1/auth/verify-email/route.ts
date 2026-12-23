@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { verifyTokenHash } from '@/lib/auth/supabase';
 import { setSessionCookies } from '@/lib/auth/session';
+import { readAccountDateOfBirth } from '@/lib/auth/account-status';
 import { fail, serverError } from '@/lib/http/response';
 
 export const dynamic = 'force-dynamic';
@@ -26,7 +27,10 @@ export async function POST(request: Request): Promise<Response> {
     if (!result.ok) {
       return fail(422, 'validation_failed', 'This verification link has expired. Request a new one.');
     }
-    const response = NextResponse.json({ data: { verified: true } });
+    const dateOfBirth = await readAccountDateOfBirth(result.value.userId);
+    const response = NextResponse.json({
+      data: { verified: true, redirectTo: dateOfBirth ? '/' : '/onboarding' },
+    });
     return setSessionCookies(response, result.value);
   } catch {
     return serverError();

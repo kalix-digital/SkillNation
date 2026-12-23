@@ -12,6 +12,7 @@ export type ApiErrorCode =
   | 'rate_limited'
   | 'forbidden'
   | 'unauthenticated'
+  | 'email_unverified'
   | 'internal_error'
   // Domain codes named in SN-API-001 s2.1 and SN-FS-SM s7.
   | 'course_not_found'

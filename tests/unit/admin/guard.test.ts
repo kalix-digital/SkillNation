@@ -13,6 +13,7 @@ function actor(roles: StaffRole[]): Actor {
     bio: null,
     locale: 'en-NG',
     emailVerified: true,
+    dateOfBirth: null,
   };
 }
 

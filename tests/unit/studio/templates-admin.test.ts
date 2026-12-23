@@ -105,6 +105,7 @@ function actor(roles: Actor['roles']): Actor {
     bio: null,
     locale: 'en',
     emailVerified: true,
+    dateOfBirth: null,
   };
 }
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -24,9 +25,11 @@ const VERIFIED_FEATURES: { icon: AuthIconName; tone: string; title: string }[] =
 
 function VerifyRunner() {
   const params = useSearchParams();
+  const router = useRouter();
   const tokenHash = params.get('token_hash') ?? '';
   const [state, setState] = useState<'pending' | 'done' | 'error'>('pending');
   const [message, setMessage] = useState('');
+  const [redirectTo, setRedirectTo] = useState('/onboarding');
 
   useEffect(() => {
     if (!tokenHash) {
@@ -43,6 +46,8 @@ function VerifyRunner() {
       });
       if (cancelled) return;
       if (response.ok) {
+        const body = (await response.json().catch(() => ({}))) as { data?: { redirectTo?: string } };
+        setRedirectTo(body.data?.redirectTo || '/onboarding');
         setState('done');
         return;
       }
@@ -153,7 +158,7 @@ function VerifyRunner() {
           </ul>
 
           <Link
-            href="/courses"
+            href={redirectTo}
             className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(95deg,#FF7A18_0%,#C026D3_55%,#7C3AED_100%)] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-violet-accent/25"
           >
             Start Learning Now

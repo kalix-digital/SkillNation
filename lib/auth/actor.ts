@@ -20,6 +20,7 @@ export type Actor = {
   bio: string | null;
   locale: string;
   emailVerified: boolean;
+  dateOfBirth: string | null;
 };
 
 /**
@@ -114,6 +115,7 @@ type ActorRow = {
   roles: StaffRole[] | null;
   instructor_status: Actor['instructorStatus'];
   email_verified_at: Date | null;
+  date_of_birth: string | null;
 };
 
 /**
@@ -164,7 +166,9 @@ export async function getActor(request: Request): Promise<Actor | null> {
                 (select ip.status::text from instructor.instructor_profiles ip
                   where ip.account_id = $1) as instructor_status,
                 (select a.email_verified_at from identity.accounts a
-                  where a.id = $1) as email_verified_at
+                  where a.id = $1) as email_verified_at,
+                (select ag.date_of_birth::text from ai.account_age ag
+                  where ag.account_id = $1) as date_of_birth
          from identity.profiles p
          where p.account_id = $1`,
         [userId],
@@ -190,5 +194,6 @@ export async function getActor(request: Request): Promise<Actor | null> {
     bio: row?.bio ?? null,
     locale: row?.locale ?? 'en-NG',
     emailVerified: row?.email_verified_at != null,
+    dateOfBirth: row?.date_of_birth ?? null,
   };
 }

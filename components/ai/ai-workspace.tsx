@@ -825,8 +825,7 @@ export function AiWorkspace({
                 <p>{error.message}</p>
                 {error.code === 'age_verification_required' && (
                   <p className="mt-1 text-xs text-rose-200/80">
-                    Date of birth is recorded by an Administrator. Contact support to add it to your
-                    account.
+                    Add your date of birth in your profile to use AI.
                   </p>
                 )}
                 {error.code === 'guardian_consent_required' && (

@@ -39,8 +39,13 @@ export function LoginForm() {
     });
 
     if (response.ok) {
+      const body = (await response.json().catch(() => ({}))) as { data?: { redirectTo?: string | null } };
       const next = new URLSearchParams(window.location.search).get('next');
-      router.push(next && next.startsWith('/') && !next.startsWith('//') ? next : '/');
+      const target =
+        next && next.startsWith('/') && !next.startsWith('//')
+          ? next
+          : body.data?.redirectTo || '/';
+      router.push(target);
       router.refresh();
       return;
     }
@@ -50,6 +55,11 @@ export function LoginForm() {
     // reader goes to the page that explains the state instead of reading a line under the form.
     if (body.error?.code === 'account_inactive') {
       router.push('/account-suspended');
+      return;
+    }
+    if (body.error?.code === 'email_unverified') {
+      const email = String(form.get('email') ?? '').trim();
+      router.push(`/confirm-email?email=${encodeURIComponent(email)}`);
       return;
     }
     setMessage(body.error?.message ?? 'Unable to sign in.');
