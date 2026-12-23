@@ -38,6 +38,10 @@ insert into identity.role_assignments (account_id, role) values
   ('00000000-0000-0000-0000-000000000134', 'admin'),
   ('00000000-0000-0000-0000-000000000135', 'finance');
 
+-- The legacy credit arithmetic below assumes no daily free grant; AI14 covers the daily free
+-- credits feature separately at the end of this suite (P15-7).
+update admin.settings set value = '0'::jsonb where key = 'ai.daily_free_credits';
+
 -- ---------------------------------------------------------------- flag, seeds, no cash-out path
 select public.assert_true(
   orders.setting_bool('feature_ai', true) = false,
@@ -677,6 +681,85 @@ select public.assert_true(
   and (select count(*) = 1 from ai.credit_entries where lot_id = :'lot1'::uuid and kind = 'expiry')
   and ai.credit_balance('00000000-0000-0000-0000-000000000131') = 70,
   'AI12 the expiry job appends one expiry entry and removes the lot from spendable balance');
+
+-- ---------------------------------------------------------------- daily free credits (P15-7)
+reset role;
+select public.assert_true(
+  (select (value #>> '{}')::int = 5 from admin.settings where key = 'ai.daily_free_credits')
+  or (select value is not null from admin.settings where key = 'ai.daily_free_credits'),
+  'AI14 ai.daily_free_credits exists as a setting');
+select ai.set_control('ai.daily_free_credits', '5'::jsonb);
+reset role;
+-- A daily_free lot cannot carry a 12-month expiry.
+do $$
+begin
+  begin
+    insert into ai.credit_lots (account_id, source, granted_at, expires_at, granted_credits, remaining_credits)
+    values ('00000000-0000-0000-0000-000000000132', 'daily_free', now(), now() + interval '12 months', 5, 5);
+    raise exception 'ASSERT FAILED: a daily free lot carried a 12-month expiry';
+  exception when check_violation then null;
+  end;
+end $$;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000134';
+select ai.set_control('ai.daily_free_credits', '5'::jsonb);
+select public.assert_true(
+  (select (value #>> '{}')::int = 5 from admin.settings where key = 'ai.daily_free_credits')
+  and (select count(*) >= 1 from admin.audit_log
+        where action = 'setting.ai_control' and target_id = 'ai.daily_free_credits'),
+  'AI14 an administrator sets and audits the daily free credit amount');
+-- Learner B claims today's free credits; a repeat claim is idempotent.
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000132';
+select ai.claim_daily_free_credits() as free_lot \gset
+select set_config('test.ai_free_lot', :'free_lot', false);
+select ai.claim_daily_free_credits() as free_lot_again \gset
+select public.assert_true(
+  :'free_lot' = :'free_lot_again'
+  and (select count(*) = 1 from ai.credit_lots
+        where account_id = '00000000-0000-0000-0000-000000000132' and source = 'daily_free')
+  and (select count(*) = 1 from ai.credit_entries
+        where account_id = '00000000-0000-0000-0000-000000000132' and kind = 'daily_free')
+  and ai.my_credit_balance() = 5,
+  'AI14 a learner claims 5 daily free credits once per UTC day');
+select public.assert_true(
+  (select expires_at = date_trunc('day', granted_at, 'UTC') + interval '1 day'
+     and granted_credits = 5 and remaining_credits = 5
+     from ai.credit_lots where id = :'free_lot'::uuid),
+  'AI14 the daily free lot expires at the end of its UTC day');
+-- The free credits fund a run and are captured from.
+select ai.begin_run(:'conv_b', 5, null) as free_run \gset
+select set_config('test.ai_free_run', :'free_run', false);
+select ai.complete_run(:'free_run', 1000, 0, 0, 300, 100, null) as free_charged \gset
+select public.assert_true(
+  :'free_charged' >= 1
+  and (select remaining_credits < 5 from ai.credit_lots where id = :'free_lot'::uuid)
+  and (select count(*) = 1 from ai.credit_entries where lot_id = :'free_lot'::uuid and kind = 'capture'),
+  'AI14 a run uses the daily free lot and captures from it');
+-- Yesterday's free lot expires; today's lot stays: unused free credits renew, not accumulate.
+reset role;
+insert into ai.credit_lots (account_id, source, source_reference, granted_at, expires_at,
+  granted_credits, remaining_credits, status)
+values ('00000000-0000-0000-0000-000000000132', 'daily_free', 'previous-day',
+        date_trunc('day', now(), 'UTC') - interval '1 day' + interval '6 hours',
+        date_trunc('day', now(), 'UTC'), 5, 5, 'active');
+select ai.expire_due_lots() as free_expired \gset
+select public.assert_true(
+  (select count(*) = 1 from ai.credit_lots
+    where account_id = '00000000-0000-0000-0000-000000000132' and source = 'daily_free'
+      and status = 'expired' and remaining_credits = 0)
+  and (select count(*) = 1 from ai.credit_lots
+    where account_id = '00000000-0000-0000-0000-000000000132' and source = 'daily_free' and status = 'active')
+  and (select count(*) >= 1 from ai.credit_entries
+    where account_id = '00000000-0000-0000-0000-000000000132' and kind = 'expiry'),
+  'AI14 the daily expiry job clears yesterday free lot and keeps today lot');
+-- A zero setting disables the grant.
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000134';
+select ai.set_control('ai.daily_free_credits', '0'::jsonb);
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000132';
+select public.assert_true(
+  ai.claim_daily_free_credits() is null,
+  'AI14 a zero daily free amount disables the grant');
 
 -- ---------------------------------------------------------------- cleanup: close the flag
 set role authenticated;

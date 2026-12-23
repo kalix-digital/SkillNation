@@ -51,6 +51,7 @@ const section = 'rounded-xl border border-surface-line/60 bg-surface-raised p-4'
 const CONTROL_ROWS: { key: string; label: string; step: string }[] = [
   { key: 'dailySpendCapUsd', label: 'Global daily spend cap (USD)', step: '0.01' },
   { key: 'under18DailyCredits', label: 'Under-18 daily credit ceiling', step: '1' },
+  { key: 'dailyFreeCredits', label: 'Daily free credits per account', step: '1' },
   { key: 'marginPct', label: 'Default margin (%)', step: '0.01' },
   { key: 'fxNgnPerUsd', label: 'FX (NGN per USD)', step: '0.01' },
   { key: 'ratePerMinute', label: 'Requests per minute', step: '1' },
@@ -146,7 +147,9 @@ export default async function AdminAiPage({ searchParams }: { searchParams: Sear
                   ? controls.dailySpendCapUsd
                   : row.key === 'under18DailyCredits'
                     ? controls.under18DailyCredits
-                    : row.key === 'marginPct'
+                    : row.key === 'dailyFreeCredits'
+                      ? controls.dailyFreeCredits
+                      : row.key === 'marginPct'
                       ? controls.marginPct
                       : row.key === 'fxNgnPerUsd'
                         ? controls.fxNgnPerUsd

@@ -181,7 +181,7 @@ describe('AI safety classifier (SN-FS-AI-001 §7.1, §7.2)', () => {
     const design = routing.designRouteFor('design', 'Hello');
     expect(design).toMatchObject({ target: '/studio', label: 'Open Design Studio' });
     expect(design?.message).toContain('does not make an editable design in chat');
-    expect(design?.message).toContain('not open yet');
+    expect(design?.message).toContain('now open');
     expect(routing.designRouteFor('general', 'Make a poster for my event')).toMatchObject({
       target: '/studio',
     });

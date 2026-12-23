@@ -23,6 +23,7 @@ const KIND_LABEL: Record<string, string> = {
   purchase: 'Purchase',
   promotional: 'Promotional credit',
   adjustment_credit: 'Adjustment credit',
+  daily_free: 'Daily free credit',
   hold: 'Hold',
   capture: 'Usage',
   release: 'Hold released',
@@ -75,7 +76,7 @@ export default async function AiCreditsPage() {
     );
   }
 
-  let summary: AiCreditSummary = { balance: 0, lots: [], holds: [] };
+  let summary: AiCreditSummary = { balance: 0, dailyFreeCredits: 0, lots: [], holds: [] };
   let entries: AiCreditEntry[] = [];
   let packages: AiCreditPackage[] = [];
   try {
@@ -103,6 +104,12 @@ export default async function AiCreditsPage() {
         AI credits are prepaid usage credits: 1 credit is ₦1.00 of AI usage value. They are not cash,
         cannot be transferred to another account and cannot be withdrawn.
       </p>
+      {summary.dailyFreeCredits > 0 && (
+        <p className="mt-2 text-sm text-ink-secondary">
+          Daily free credits: every account gets {credits(summary.dailyFreeCredits)} each day (UTC).
+          Free credits expire at the end of that day and renew the next day.
+        </p>
+      )}
 
       <section className="mt-6 grid gap-3 sm:grid-cols-3">
         <div className="rounded-2xl border border-white/10 bg-surface-raised/60 p-4">
@@ -139,7 +146,8 @@ export default async function AiCreditsPage() {
         <h2 className="text-lg font-bold text-ink-primary">Credit lots</h2>
         {summary.lots.length === 0 ? (
           <p className="mt-2 rounded-2xl border border-white/10 bg-surface-raised/60 p-4 text-sm text-ink-secondary">
-            You have no credit lots yet. Credits appear here after a purchase or a promotional grant.
+            You have no credit lots yet. Credits appear here after a daily free credit, a purchase or a
+            promotional grant.
           </p>
         ) : (
           <div className="mt-3 overflow-x-auto rounded-2xl border border-white/10">
@@ -157,7 +165,7 @@ export default async function AiCreditsPage() {
               <tbody>
                 {summary.lots.map((lot) => (
                   <tr key={lot.id} className="border-t border-white/5 text-ink-secondary">
-                    <td className="px-3 py-2 capitalize">{lot.source}</td>
+                    <td className="px-3 py-2 capitalize">{lot.source.replace('_', ' ')}</td>
                     <td className="px-3 py-2">{dateText(lot.grantedAt)}</td>
                     <td className="px-3 py-2">{dateText(lot.expiresAt)}</td>
                     <td className="px-3 py-2 text-ink-primary">

@@ -2,8 +2,8 @@
  * Design-brief routing for SkillNation AI (SN-FS-AI-001 §4.3, F12, SN-BR-427, SN-TEST-272).
  *
  * A design brief is routed to Design Studio, never answered with a fake editable design or file.
- * Until Design Studio opens in R7 the answer is a plain explanation of what it will do and the
- * `/studio` wait page; no provider call is made and no credits are charged.
+ * Design Studio is open, so the answer explains what it does and links to it; no provider call is
+ * made and no credits are charged.
  */
 
 export const DESIGN_ROUTING_TARGET = '/studio';
@@ -11,8 +11,8 @@ export const DESIGN_ROUTING_LABEL = 'Open Design Studio';
 export const DESIGN_ROUTING_MESSAGE =
   'This is a design brief. SkillNation AI does not make an editable design in chat. ' +
   'Design Studio is the SkillNation tool for editable designs with real text, such as flyers, ' +
-  'posters, logos and social images. Design Studio is not open yet; it arrives in Release 7. ' +
-  'Open the Design Studio page to see what it will do.';
+  'posters, logos and social images. Design Studio is now open. ' +
+  'Open Design Studio to create an editable design.';
 
 const VISUAL_ARTIFACTS =
   /\b(flyer|flyers|poster|posters|logo|logos|banner|banners|business cards?|invitations?|brochures?|leaflets?|infographics?|book covers?|album covers?|social media (post|image|graphic)|social (post|image|graphic)|instagram (post|story)|facebook post|thumbnails?|cover (image|art)|ad creatives?|adverts?|advertisements?|mockups?|brand design|design briefs?|design studio)\b/;

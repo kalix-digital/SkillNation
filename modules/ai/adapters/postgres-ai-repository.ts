@@ -545,6 +545,7 @@ export const postgresAiRepository: AiRepository = {
           featureAi: map.get('feature_ai') === true || map.get('feature_ai') === 'true',
           dailySpendCapUsd: numeric('ai.daily_spend_cap_usd', 50),
           under18DailyCredits: numeric('ai.under18_daily_credits', 50),
+          dailyFreeCredits: numeric('ai.daily_free_credits', 5),
           marginPct: numeric('ai.margin_pct', 50),
           fxNgnPerUsd: numeric('ai.fx_ngn_per_usd', 1600),
           ratePerMinute: numeric('ai.rate_per_minute', 10),
@@ -759,6 +760,8 @@ export const postgresAiRepository: AiRepository = {
     return readAs(
       'authenticated',
       async (client) => {
+        // Claim today's free credits so the workspace balance includes them (SN-DEC-053).
+        await client.query('select ai.claim_daily_free_credits()');
         const balance = await client.query<{ balance: number }>('select ai.my_credit_balance() as balance');
         const runs = await client.query(
           `select count(*)::int as runs, coalesce(sum(credit_charged), 0)::int as credits
@@ -786,7 +789,12 @@ export const postgresAiRepository: AiRepository = {
     return readAs(
       'authenticated',
       async (client) => {
+        // Claim today's free credits before reading the balance and lots (SN-DEC-053).
+        await client.query('select ai.claim_daily_free_credits()');
         const balance = await client.query<{ balance: number }>('select ai.my_credit_balance() as balance');
+        const freeSetting = await client.query<{ amount: number }>(
+          "select ai.setting_numeric('ai.daily_free_credits', 5)::int as amount",
+        );
         const lots = await client.query(
           `select id, source, granted_at, expires_at, granted_credits, remaining_credits, status
            from ai.credit_lots
@@ -803,6 +811,7 @@ export const postgresAiRepository: AiRepository = {
         );
         return {
           balance: int(balance.rows[0]?.balance),
+          dailyFreeCredits: int(freeSetting.rows[0]?.amount),
           lots: lots.rows.map((row) => {
             const record = row as Row;
             return {

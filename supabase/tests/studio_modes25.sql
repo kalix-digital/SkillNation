@@ -6,6 +6,9 @@
 -- the hold in full, owner-only job reads and grants. Leaves feature_studio false and pricing
 -- inactive. Own accounts 181 (owner), 182 (other). Usage: psql -v ON_ERROR_STOP=1 -f supabase/tests/studio_modes25.sql
 
+-- Studio hold arithmetic assumes no daily free grant (P15-7); AI14 in ai_platform.sql covers it.
+update admin.settings set value = '0'::jsonb where key = 'ai.daily_free_credits';
+
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-000000000181', 'studio-mode25@example.test', '{"display_name":"Studio Mode25"}'),
   ('00000000-0000-0000-0000-000000000182', 'studio-mode25-other@example.test', '{"display_name":"Studio Mode25 Other"}');

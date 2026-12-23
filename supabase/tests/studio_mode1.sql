@@ -7,6 +7,9 @@
 -- feature_studio false and pricing inactive.
 -- Own accounts 171 (owner), 172 (other), 173 (admin). Usage: psql -v ON_ERROR_STOP=1 -f supabase/tests/studio_mode1.sql
 
+-- Studio hold arithmetic assumes no daily free grant (P15-7); AI14 in ai_platform.sql covers it.
+update admin.settings set value = '0'::jsonb where key = 'ai.daily_free_credits';
+
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-000000000171', 'studio-mode1@example.test', '{"display_name":"Studio Mode1"}'),
   ('00000000-0000-0000-0000-000000000172', 'studio-mode1-other@example.test', '{"display_name":"Studio Mode1 Other"}');

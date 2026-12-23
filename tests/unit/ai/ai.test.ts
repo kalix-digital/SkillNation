@@ -656,6 +656,11 @@ describe('AI admin use cases (SN-API-165…170)', () => {
       ok: true,
       value: { key: 'ai.margin_pct', value: 55 },
     });
+    mockRepo.setControl.mockResolvedValueOnce(undefined);
+    expect(await manage.setAiControl(ACTOR, { key: 'dailyFreeCredits', value: 5 })).toEqual({
+      ok: true,
+      value: { key: 'ai.daily_free_credits', value: 5 },
+    });
 
     expect(await manage.saveAiCreditPackage(ACTOR, { name: 'x', credits: 0, priceMinor: 100 })).toMatchObject({
       code: 'validation_failed',

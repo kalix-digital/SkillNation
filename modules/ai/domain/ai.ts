@@ -66,6 +66,7 @@ export type AiControls = {
   featureAi: boolean;
   dailySpendCapUsd: number;
   under18DailyCredits: number;
+  dailyFreeCredits: number;
   marginPct: number;
   fxNgnPerUsd: number;
   ratePerMinute: number;
@@ -98,7 +99,7 @@ export type AiRateCardRow = {
 
 export type AiCreditLot = {
   id: string;
-  source: 'purchase' | 'promotional' | 'adjustment';
+  source: 'purchase' | 'promotional' | 'adjustment' | 'daily_free';
   grantedAt: string;
   expiresAt: string;
   grantedCredits: number;
@@ -118,6 +119,7 @@ export type AiCreditEntry = {
 
 export type AiCreditSummary = {
   balance: number;
+  dailyFreeCredits: number;
   lots: AiCreditLot[];
   holds: { runId: string; amountCredits: number; createdAt: string }[];
 };

@@ -10,6 +10,9 @@
 -- Usage: psql -v ON_ERROR_STOP=1 -f supabase/tests/ai_credit_checkout.sql
 
 -- ---------------------------------------------------------------- fixtures
+-- Legacy balance arithmetic assumes no daily free grant (P15-7); AI14 in ai_platform.sql covers it.
+update admin.settings set value = '0'::jsonb where key = 'ai.daily_free_credits';
+
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-000000000148', 'ai-p155-a@example.test', '{"display_name":"AI P155 Learner A"}'),
   ('00000000-0000-0000-0000-000000000149', 'ai-p155-b@example.test', '{"display_name":"AI P155 Learner B"}');

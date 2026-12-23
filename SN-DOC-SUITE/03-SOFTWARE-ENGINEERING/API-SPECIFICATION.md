@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.18 |
+| Version | 1.19 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 22 December 2026 |
+| Date | 23 December 2026 |
 | Related | SN-SRS-001, SN-SDD-001, SN-DBD-001, SN-SEC-003, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001, SN-FS-STU-001, SN-DSS-001 |
 
 ---
@@ -238,8 +238,8 @@ prompt, price or credit amount from the client. User routes require a signed-in,
 | SN-API-157 | POST | `/api/v1/ai/runs/{id}/cancel` | Owner | Stop an active run; release unused hold |
 | SN-API-158 | POST | `/api/v1/ai/runs/{id}/feedback` | Owner | Thumbs up or down with optional comment |
 | SN-API-159 | POST | `/api/v1/ai/runs/{id}/report` | Owner | Report a response; creates a review queue item |
-| SN-API-160 | GET | `/api/v1/ai/usage` | Account | Own quota, remaining daily allowance and credit balance |
-| SN-API-161 | GET | `/api/v1/ai/credits` | Account | Own balance, live lots with expiry and active holds |
+| SN-API-160 | GET | `/api/v1/ai/usage` | Account | Own quota, remaining daily allowance and credit balance (claims today's daily free credits first, P15-7) |
+| SN-API-161 | GET | `/api/v1/ai/credits` | Account | Own balance, live lots with expiry, active holds and `dailyFreeCredits` (claims today's daily free credits first, P15-7) |
 | SN-API-162 | GET | `/api/v1/ai/credits/packages` | Public | Active credit packages with NGN price and credits |
 | SN-API-163 | POST | `/api/v1/ai/credits/purchase` | Account, rate limited | Create an NGN order for a credit package through the existing checkout (SN-API-100 path) |
 | SN-API-164 | GET | `/api/v1/ai/credits/ledger` | Account | Own append-only credit entries, cursor paginated |
@@ -247,7 +247,7 @@ prompt, price or credit amount from the client. User routes require a signed-in,
 | SN-API-166 | CRUD | `/api/v1/admin/ai/presets` | Admin | List, edit limits and enable/disable presets (`ai.manage`) |
 | SN-API-167 | GET/POST | `/api/v1/admin/ai/prompts` | Admin | List prompts and versions; save draft, publish, archive or roll back (`ai.manage`) |
 | SN-API-168 | CRUD/POST | `/api/v1/admin/ai/credits` | Admin; Finance read | Manage packages and rate card; issue promotional credits or adjustments with a reason; read all ledgers and cost/margin reports |
-| SN-API-169 | PATCH | `/api/v1/admin/ai/controls` | Admin | Set spend cap, under-18 ceiling, rate limits and kill switches (`ai.manage`) |
+| SN-API-169 | PATCH | `/api/v1/admin/ai/controls` | Admin | Set spend cap, under-18 ceiling, daily free credits amount (`dailyFreeCredits`), rate limits and kill switches (`ai.manage`) |
 | SN-API-170 | GET/POST | `/api/v1/admin/ai/reports` | Moderator/Admin | Safety report queue; mark reviewed, actioned or dismissed with note |
 
 **P15-2 status (18 December 2026).** SN-API-160, 161, 162, 164 and 165…170 are implemented with
@@ -319,6 +319,19 @@ guarded to Support Agent, Administrator and Super Admin; it returns balance, liv
 and recent run status, hides conversation content by default and writes `ai.support_diagnostics` audit on every
 read and `ai.support_content_viewed` when content is requested. No write route or action is added. The commits
 are pushed to `main`; no deployment was verified and `feature_ai` remains false.
+
+**P15-7 status (23 December 2026).** Daily free AI credits (SN-FS-AIC-001 §4, SN-DEC-053). Migration
+`20261223110000_ai_daily_free_credits.sql` adds the Administrator control `ai.daily_free_credits` (default 5,
+0–1000, 0 disables), the `daily_free` lot source and entry kind, the end-of-UTC-day expiry rule for daily free
+lots, the owner function `ai.claim_daily_free_credits()` and the internal grant called by `ai.begin_run` and
+`studio.place_job_hold` before the hold check. No new route: `GET /api/v1/ai/usage` and `GET /api/v1/ai/credits`
+claim today's free credits before reading the balance, and the credits response adds `dailyFreeCredits` plus the
+`daily_free` lot and entry kinds. `PATCH /api/v1/admin/ai/controls` accepts `dailyFreeCredits`. The grant is
+idempotent per account per UTC day; free credits expire at the end of the day and renew the next day. No
+transfer, cash-out or withdrawal path is added. Migration `20261223110000_ai_daily_free_credits.sql` was applied
+to the hosted database on 23 December 2026 at the owner's instruction (ledger 88, latest `20261223110000`); the
+application code for the credits response and screens is not deployed yet, so the live API and pages do not
+return `dailyFreeCredits` until the next deployment.
 
 ### 3.12 AI Design Studio (SN-MOD-025) — R7, P16-2 shell, P16-3 editor, P16-4 Mode 1, P16-5 Modes 2/5, P16-6 Mode 4, P16-7 Mode 3 and P16-8 templates/admin implemented
 

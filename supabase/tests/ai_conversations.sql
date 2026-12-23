@@ -11,6 +11,9 @@
 -- Usage: psql -v ON_ERROR_STOP=1 -f supabase/tests/ai_conversations.sql
 
 -- ---------------------------------------------------------------- fixtures
+-- Legacy hold arithmetic assumes no daily free grant (P15-7); AI14 in ai_platform.sql covers it.
+update admin.settings set value = '0'::jsonb where key = 'ai.daily_free_credits';
+
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-000000000141', 'ai-p153-a@example.test', '{"display_name":"AI P153 A"}'),
   ('00000000-0000-0000-0000-000000000142', 'ai-p153-b@example.test', '{"display_name":"AI P153 B"}'),

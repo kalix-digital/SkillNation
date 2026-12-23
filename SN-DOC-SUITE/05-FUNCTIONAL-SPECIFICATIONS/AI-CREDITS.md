@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-FS-AIC-001 |
 | Module ID | SN-MOD-024 |
-| Version | 1.0 |
-| Status | Approved — 18 December 2026 |
+| Version | 1.1 |
+| Status | Approved — 18 December 2026; amended 23 December 2026 (P15-7 daily free credits) |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
-| Date | 18 December 2026 |
-| Release | R6 (P15-2, P15-5) |
+| Date | 23 December 2026 |
+| Release | R6 (P15-2, P15-5, P15-7) |
 | Related | SN-CR-011, SN-SIP-001, SN-DEC-022, SN-FS-AI-001, SN-ADR-028, SN-FS-PAY-001, SN-DBD-001 §13 |
 
 ---
@@ -54,6 +54,7 @@ balance is derived from entries and lots.
 | Credit unit | **1 credit = ₦1.00 of prepaid AI usage value** (100 kobo). Displayed with the naira symbol and credit count, e.g. "1,250 credits (₦1,250)" |
 | Packages | Sold in whole naira through the existing checkout. Default packages: Starter 1,000 credits for ₦1,000; Standard 5,000 for ₦5,000; Pro 10,000 for ₦10,000. Administrators may edit price or size with audit; no package may imply cash value |
 | Bonus | No bonus credits are added silently to a purchase. Promotional credits are a separate lot with their own expiry and audit |
+| Daily free credits | Every active account receives **5 free credits once per UTC day** (SN-DEC-053). The amount is the audited Administrator control `ai.daily_free_credits`; `0` disables the grant. The grant is lazy and idempotent per account per UTC day (`daily_free:<account>:<UTC date>`): it is claimed when the learner reads their balance or starts an AI run or Studio job. Each daily lot expires at the end of its UTC day, so unused free credits do not carry over and the next day starts with a fresh 5. Daily free credits are usage credits only: no cash value, no transfer, no withdrawal |
 | Expiry | Every lot expires **12 months after it is granted** (purchase or promotion). Expiry is shown before purchase and in the balance panel |
 | Refunds | Credits are not refundable in cash except where law requires. A failed or reversed purchase returns or reverses the credit lot; unused expired credits are not refunded |
 | Cash value | None. No cash-out path exists in any API, console screen or ledger entry. Support scripts state this |
@@ -70,6 +71,7 @@ balance is derived from entries and lots.
 |---|---|---|
 | `purchase` | credit | Verified payment for a credit package fulfils |
 | `promotional` | credit | Administrator issues a promotional lot, with reason |
+| `daily_free` | credit | The account's daily free credits are granted (once per UTC day) |
 | `adjustment_credit` | credit | Administrator corrects an error, with reason and audit |
 | `hold` | reservation | Before a provider call |
 | `capture` | debit | After the run, for the actual cost |
@@ -84,7 +86,9 @@ optional reason. No update or delete is permitted.
 ### 5.2 Lots and balance
 
 - Purchase or promotion creates a `credit_lot` with `granted_at`, `expires_at = granted_at + 12 months`,
-  `remaining` and source entry.
+  `remaining` and source entry. A daily free `credit_lot` has source `daily_free` and
+  `expires_at = end of its UTC day` (start of the next UTC day), so it renews every day instead of
+  lasting 12 months.
 - Balance = sum of remaining credits in lots that are live and not expired, minus active holds.
 - Debit uses **first-expiry-first-out**: the lot that expires soonest is consumed first.
 - Expiry runs as a daily job that writes `expiry` entries for the remaining amount of each expired lot. Expiry
@@ -173,6 +177,7 @@ card review.
 | SN-FS-AIC-F13 | A learner sees expiry notices in the balance panel at 30 and 7 days and an in-app notice | R6 |
 | SN-FS-AIC-F14 | Support can read an account's balance and entries for a ticket, audited, without changing them | R6 |
 | SN-FS-AIC-F15 | An order for a credit package appears in the learner's purchases with a receipt and is separated from course orders in reporting | R6 |
+| SN-FS-AIC-F16 | Every active account receives the daily free credits once per UTC day on first use (balance read, AI run or Studio job); the daily lot expires at the end of that UTC day and renews the next day; unused free credits expire through the daily expiry job; the Administrator controls the amount with audit and `0` disables it | R6 (P15-7) |
 
 ---
 
@@ -202,6 +207,7 @@ card review.
 | SN-BR-450 | The cost margin, FX rate and rate card are configuration with audit; changes apply to future runs only |
 | SN-BR-451 | Purchases use the existing order and payment verification path; fulfilment writes the credit lot in the same transaction as the order is marked fulfilled |
 | SN-BR-452 | A daily spend cap and per-user quotas stop provider calls before overspend |
+| SN-BR-453 | Daily free credits are a separate `daily_free` lot of 5 credits per active account per UTC day (control `ai.daily_free_credits`); the lot expires at the end of that UTC day, does not carry over, cannot be transferred or withdrawn and is consumed first under first-expiry-first-out |
 
 ---
 

@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.17 |
+| Version | 2.18 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -55,8 +55,8 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-DDD-001 | Domain-Driven Design Model | 1.0 | Draft | Technical Lead |
 | SN-TDD-001 | Test Design Document | 1.1 | Draft | QA Lead |
 | SN-DSS-001 | AI Design Studio Technical Specification | 1.0 | Approved — 20 Dec 2026 (P16-2 start); implementation notes through P16-8 (22 Dec 2026) | Technical Lead |
-| SN-API-001 | API Specification | 1.18 | Draft — §3.12 Studio routes SN-API-171…174 (P16-2), 173 compare read (P16-3), SN-API-175/176/178/179 Mode 1, Modes 2/5 and Mode 4 (P16-4…P16-6), SN-API-177/180 Mode 3 and regions (P16-7), SN-API-183/184/185 templates and admin Studio plus SN-API-171 `templateId` (P16-8) implemented 20–22 Dec 2026; SN-API-181/182 planned | Technical Lead |
-| SN-DBD-001 | Database Design | 1.14 | Draft — §14 `studio` schema built in P16-2; `studio.fonts` seed P16-3; `studio.jobs` result columns and job functions P16-4; `studio.analysis_model()` P16-5; `studio.list_regions()`/`studio.save_regions()` P16-7; template and admin Studio functions P16-8 (22 Dec 2026) | Technical Lead |
+| SN-API-001 | API Specification | 1.19 | Draft — §3.12 Studio routes SN-API-171…174 (P16-2), 173 compare read (P16-3), SN-API-175/176/178/179 Mode 1, Modes 2/5 and Mode 4 (P16-4…P16-6), SN-API-177/180 Mode 3 and regions (P16-7), SN-API-183/184/185 templates and admin Studio plus SN-API-171 `templateId` (P16-8) implemented 20–22 Dec 2026; P15-7 daily free credits in SN-API-160/161/169 (23 Dec 2026); SN-API-181/182 planned | Technical Lead |
+| SN-DBD-001 | Database Design | 1.16 | Draft — §14 `studio` schema built in P16-2; `studio.fonts` seed P16-3; `studio.jobs` result columns and job functions P16-4; `studio.analysis_model()` P16-5; `studio.list_regions()`/`studio.save_regions()` P16-7; template and admin Studio functions P16-8 (22 Dec 2026); §13.3 `daily_free` source/kind, daily expiry rule and `ai.daily_free_credits` P15-7 (23 Dec 2026) | Technical Lead |
 | SN-ADR-REG-001 | Architecture Decision Register | 2.9 | Approved — 16 Nov 2026; SN-ADR-026 accepted 21 Nov 2026; SN-ADR-027…029 accepted 18 Dec 2026; SN-ADR-030…033 accepted 20 Dec 2026 (P16-2) | Technical Lead |
 
 ### 2.4 UI/UX
@@ -81,7 +81,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-FS-LIB-001 | Knowledge Library | 1.0 | Draft — R5 (P14-1) | Product Owner |
 | SN-FS-CH-001 | Admin Blog and Homepage Hub | 1.0 | Draft — R5 (P14-1) | Product Owner |
 | SN-FS-AI-001 | SkillNation AI Assistant | 1.0 | Approved — R6 (P15-1; approved 18 Dec 2026) | Product Owner |
-| SN-FS-AIC-001 | AI Credits | 1.0 | Approved — R6 (P15-1; approved 18 Dec 2026) | Product Owner |
+| SN-FS-AIC-001 | AI Credits | 1.1 | Approved — R6 (P15-1; approved 18 Dec 2026; amended 23 Dec 2026 for P15-7 daily free credits) | Product Owner |
 | SN-FS-STU-001 | AI Design Studio | 1.0 | Approved — 20 Dec 2026 (P16-2 start) | Product Owner |
 | SN-FS-MKT-001 | Marketplace | 1.1 | Draft | Product Owner |
 | SN-FS-REF-001 | Referral System | 1.1 | Draft | Product Owner |
@@ -147,7 +147,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
 | SN-DOC-REG-001 | Document Register | 2.12 | Draft — P16-7 Mode 3 and protection regions recorded 22 Dec 2026 | Documentation Lead |
-| SN-DEC-REG-001 | Project Decision Register | 3.16 | Approved — 16 Nov 2026; SN-DEC-018…019 recorded; SN-DEC-020…039 approved 18 Dec 2026 (SN-CR-011); SN-DEC-041…051 recorded 19–22 Dec 2026 (P15-4…P16-7) | Product Owner |
+| SN-DEC-REG-001 | Project Decision Register | 3.18 | Approved — 16 Nov 2026; SN-DEC-018…019 recorded; SN-DEC-020…039 approved 18 Dec 2026 (SN-CR-011); SN-DEC-041…052 recorded 19–22 Dec 2026 (P15-4…P16-8); SN-DEC-053 daily free credits recorded 23 Dec 2026 (P15-7) | Product Owner |
 | SN-DEC-019 | Waive R2's paid-course criterion to R3 | 0.2 | Approved by the Product Owner, 2 Dec 2026 — R2 criterion 2 is the free course; the paid course moves to R3; valid for R2 only | Product Owner |
 | SN-CR-REG-001 | Change Request Register | 1.4 | Draft — SN-CR-011 approved 18 Dec 2026 | Product Owner |
 | SN-REL-HIST-001 | Release History | 1.15 | Approved by the Product Owner, 20 Nov 2026; R5.0 candidate entry §4.2 and R5 configuration changes added 18 Dec 2026 (candidate not approved) | Technical Lead |
@@ -241,6 +241,8 @@ The live URL serves the P16-8 build; the earlier "nothing deployed" notes are co
 remains NOT SIGNED; `feature_studio` and `feature_ai` are false; the legal review was left for the owner.
 
 **Revision 2.17 — 23 December 2026:** Recorded the fix of R7 review defects D1–D5 (commit `5bca9d5`), hosted migration `20261223100000_studio_fix_layer_fields.sql` (ledger 86 → 87, validator accepts `strokeWidth`) and the live re-test of 23 December 2026: SN-ACC-005 v1.4 (§2, §10.1), SN-QG-001 v1.36 (§5.6 browser item **PASS (agent re-test)**, human visual review still open), roadmap, log and resume state. Tests: typecheck 0, focused vitest 23/23, build 0. R7 gate remains **NOT SIGNED**; `feature_studio` and `feature_ai` are false.
+
+**Revision 2.18 — 23 December 2026:** Recorded P15-7 daily free AI credits (SN-DEC-053): SN-FS-AIC-001 v1.1 (§4, §5, F16, SN-BR-453), SN-DBD-001 v1.16 (§13.3), SN-API-001 v1.19 (§3.11 SN-API-160/161/169), road map P15-7, log and resume state. Migration `20261223110000_ai_daily_free_credits.sql` was applied to the hosted database on 23 December 2026 at the owner's instruction (ledger 88, latest `20261223110000`) and the grant was read back; the repository/UI code changes are not deployed and remain uncommitted.
 
 Total controlled documents: 66 (plus the suite `README.md` index). Note: the suite is delivered at version 1.0 in draft form. The first approval cycle moves each document to
 `Awaiting Approval`, then `Approved`.

@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.15 |
+| Version | 1.16 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 22 December 2026 |
+| Date | 23 December 2026 |
 | Related | SN-DDD-001, SN-SAD-001, SN-SEC-003, SN-SRS-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001 |
 
 ---
@@ -880,7 +880,8 @@ guardian_consent_at timestamptz null; updated_at timestamptz not null. Stores th
 SN-FS-AI-001 §7.4 (SN-DEC-040); written only by the audited `ai.record_age_details` function.
 
 `ai.settings` (single row or keys in `admin.settings`): `feature_ai` false by default; `ai.daily_spend_cap_usd`;
-`ai.under18_daily_credits`; `ai.fx_ngn_per_usd`; `ai.margin_pct` default 50; rate-limit limits. Use `admin.settings`
+`ai.under18_daily_credits`; `ai.daily_free_credits` default 5; `ai.fx_ngn_per_usd`; `ai.margin_pct` default 50;
+rate-limit limits. Use `admin.settings`
 for feature flags and policy values (ADR-018); no new settings table is required.
 
 ### 13.2 Conversations and runs
@@ -931,15 +932,16 @@ null; payload_summary jsonb null (no prompt/response body); created_at timestamp
 column.
 
 `ai.credit_lots`: id uuid PK; account_id uuid not null FK -> ai.credit_accounts(account_id); source text not null check
-in (`purchase`, `promotional`, `adjustment`); source_reference text null; granted_at timestamptz not null;
-expires_at timestamptz not null (granted_at + interval '12 months'); granted_credits int not null check (> 0);
+in (`purchase`, `promotional`, `adjustment`, `daily_free`); source_reference text null; granted_at timestamptz not null;
+expires_at timestamptz not null (granted_at + interval '12 months', or for `daily_free`
+date_trunc('day', granted_at, 'UTC') + interval '1 day'); granted_credits int not null check (> 0);
 remaining_credits int not null check (>= 0 and <= granted_credits); status text not null default `active` check in
 (`active`, `expired`, `reversed`); created_at timestamptz not null. Index:
 `idx_ai_credit_lots_spend(account_id, status, expires_at)`.
 
 `ai.credit_entries` (append-only): id uuid PK; account_id uuid not null FK -> ai.credit_accounts(account_id);
 lot_id uuid null FK -> ai.credit_lots(id); kind text not null check in (`purchase`, `promotional`, `adjustment_credit`,
-`hold`, `capture`, `release`, `expiry`, `refund_reversal`); amount_credits int not null check (> 0); idempotency_key
+`daily_free`, `hold`, `capture`, `release`, `expiry`, `refund_reversal`); amount_credits int not null check (> 0); idempotency_key
 text not null; run_id uuid null FK -> ai.runs(id); order_id uuid null FK -> orders.orders(id); actor_id uuid null FK ->
 identity.accounts(id); reason text null; created_at timestamptz not null default now(); unique(idempotency_key, kind).
 No update or delete grants; corrections are new entries.
@@ -976,6 +978,18 @@ and reverses the platform commission; paid-out money is never created by credits
 Finance and Super Admin are `ai.staff_credit_accounts(limit)`, `ai.staff_credit_entries(limit)` and
 `ai.staff_usage_summary(limit)`; package sales aggregate `orders.orders` through `orders_staff_read`.
 No transfer, cash-out or credit-to-cash function or column exists.
+
+**P15-7 daily free credits (migration `20261223110000_ai_daily_free_credits.sql`).** Adds the setting
+`ai.daily_free_credits` default `5`, the `daily_free` lot source and entry kind, and the expiry rule above for
+daily free lots (end of the UTC day of grant). `ai.grant_daily_free_credits(account)` (internal, security
+definer) writes one lot and one entry keyed `daily_free:<account>:<UTC date>` under the account credit lock, so
+a repeat call on the same day returns the same lot; `ai.claim_daily_free_credits()` is the owner function granted
+to `authenticated`. `ai.begin_run` and `studio.place_job_hold` call the grant before the hold check, and the
+credit reads claim it first. `ai.set_control` accepts `ai.daily_free_credits` as a whole number 0–1000 with
+audit. The existing daily expiry job (`ai.expire_due_lots`) expires an unused daily lot at its day end.
+
+
+
 
 **P15-6 cost dashboard reads (migration `20261220100000_ai_cost_dashboard.sql`, applied to the hosted database on 20 December 2026).** Two guarded staff
 reads for Admin, Finance and Super Admin: `ai.staff_cost_daily(limit)` aggregates completed `ai.runs` by UTC

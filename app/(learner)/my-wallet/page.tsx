@@ -33,7 +33,7 @@ export default async function MyWalletPage() {
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/my-wallet');
 
-  let summary: AiCreditSummary = { balance: 0, lots: [], holds: [] };
+  let summary: AiCreditSummary = { balance: 0, dailyFreeCredits: 0, lots: [], holds: [] };
   let entries: AiCreditEntry[] = [];
   let unavailable = false;
   try {

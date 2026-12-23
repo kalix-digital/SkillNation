@@ -850,7 +850,7 @@ export function AiWorkspace({
             )}
             {routedLink && (
               <p role="status" className="rounded-xl border border-violet-accent/30 bg-violet-accent/10 px-3 py-2 text-xs text-ink-primary">
-                Design Studio is not open yet.{' '}
+                Design Studio is open.{' '}
                 <Link href={routedLink.href} className="font-semibold text-violet-accent underline">
                   {routedLink.label}
                 </Link>
