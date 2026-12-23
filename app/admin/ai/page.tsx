@@ -51,7 +51,8 @@ const section = 'rounded-xl border border-surface-line/60 bg-surface-raised p-4'
 const CONTROL_ROWS: { key: string; label: string; step: string }[] = [
   { key: 'dailySpendCapUsd', label: 'Global daily spend cap (USD)', step: '0.01' },
   { key: 'under18DailyCredits', label: 'Under-18 daily credit ceiling', step: '1' },
-  { key: 'dailyFreeCredits', label: 'Daily free credits per account', step: '1' },
+  { key: 'dailyFreeCredits', label: 'Daily free credits per account (1 credit = 1 second)', step: '1' },
+  { key: 'holdSeconds', label: 'Hold per AI request (credits = seconds)', step: '1' },
   { key: 'marginPct', label: 'Default margin (%)', step: '0.01' },
   { key: 'fxNgnPerUsd', label: 'FX (NGN per USD)', step: '0.01' },
   { key: 'ratePerMinute', label: 'Requests per minute', step: '1' },
@@ -149,7 +150,9 @@ export default async function AdminAiPage({ searchParams }: { searchParams: Sear
                     ? controls.under18DailyCredits
                     : row.key === 'dailyFreeCredits'
                       ? controls.dailyFreeCredits
-                      : row.key === 'marginPct'
+                      : row.key === 'holdSeconds'
+                        ? controls.holdSeconds
+                        : row.key === 'marginPct'
                       ? controls.marginPct
                       : row.key === 'fxNgnPerUsd'
                         ? controls.fxNgnPerUsd
@@ -502,8 +505,8 @@ export default async function AdminAiPage({ searchParams }: { searchParams: Sear
         <section className={section}>
           <h2 className="text-lg font-semibold">AI credits</h2>
           <p className="mt-1 text-xs text-ink-muted">
-            1 credit = ₦1.00 of prepaid AI usage value. Every lot expires 12 months after grant.
-            There is no cash-out or transfer path.
+            1 credit = 1 second of AI answer time and ₦1.00 of prepaid AI usage value. Every lot
+            expires 12 months after grant. There is no cash-out or transfer path.
           </p>
           <p className="mt-2 text-sm">
             <Link href="/admin/ai/credits" className="font-semibold underline hover:text-ink-primary">

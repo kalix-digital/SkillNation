@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { BuyCreditPackage } from '@/components/ai/buy-credit-package';
+import { formatCreditTime } from '@/lib/ai/credit-time';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { aiEnabled } from '@/lib/settings';
 import {
@@ -101,12 +102,14 @@ export default async function AiCreditsPage() {
       </nav>
       <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">AI Credits</h1>
       <p className="mt-1 text-sm text-ink-secondary">
-        AI credits are prepaid usage credits: 1 credit is ₦1.00 of AI usage value. They are not cash,
-        cannot be transferred to another account and cannot be withdrawn.
+        AI credits are prepaid time credits: 1 credit = 1 second of AI answer time and 1 credit is
+        ₦1.00 of AI usage value. They are not cash, cannot be transferred to another account and
+        cannot be withdrawn.
       </p>
       {summary.dailyFreeCredits > 0 && (
         <p className="mt-2 text-sm text-ink-secondary">
-          Daily free credits: every account gets {credits(summary.dailyFreeCredits)} each day (UTC).
+          Daily free credits: every account gets {credits(summary.dailyFreeCredits)} (
+          {formatCreditTime(summary.dailyFreeCredits)}) each day (UTC).
           Free credits expire at the end of that day and renew the next day.
         </p>
       )}
@@ -115,7 +118,7 @@ export default async function AiCreditsPage() {
         <div className="rounded-2xl border border-white/10 bg-surface-raised/60 p-4">
           <p className="text-xs uppercase tracking-wide text-ink-muted">Balance</p>
           <p className="mt-1 text-2xl font-bold text-ink-primary">{credits(summary.balance)}</p>
-          <p className="text-xs text-ink-muted">After active holds</p>
+          <p className="text-xs text-ink-muted">{formatCreditTime(summary.balance)} of AI time after active holds</p>
         </div>
         <div className="rounded-2xl border border-white/10 bg-surface-raised/60 p-4">
           <p className="text-xs uppercase tracking-wide text-ink-muted">Live lots</p>
@@ -206,6 +209,7 @@ export default async function AiCreditsPage() {
                 <div key={item.id} className="rounded-2xl border border-white/10 bg-surface-raised/60 p-4">
                   <p className="text-sm font-bold text-ink-primary">{item.name}</p>
                   <p className="mt-1 text-xl font-extrabold text-ink-primary">{credits(item.credits)}</p>
+                  <p className="text-xs text-ink-muted">{formatCreditTime(item.credits)} of AI time</p>
                   <p className="text-xs text-ink-secondary">{naira(item.priceMinor)} · expires 12 months after purchase</p>
                   <BuyCreditPackage
                     packageId={item.id}

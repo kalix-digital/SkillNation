@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | SN-FS-AIC-001 |
 | Module ID | SN-MOD-024 |
-| Version | 1.1 |
-| Status | Approved — 18 December 2026; amended 23 December 2026 (P15-7 daily free credits) |
+| Version | 1.2 |
+| Status | Approved — 18 December 2026; amended 23 December 2026 (P15-7 daily free credits, P15-8 time-based billing) |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
 | Date | 23 December 2026 |
-| Release | R6 (P15-2, P15-5, P15-7) |
+| Release | R6 (P15-2, P15-5, P15-7, P15-8) |
 | Related | SN-CR-011, SN-SIP-001, SN-DEC-022, SN-FS-AI-001, SN-ADR-028, SN-FS-PAY-001, SN-DBD-001 §13 |
 
 ---
@@ -51,10 +51,10 @@ balance is derived from entries and lots.
 
 | Rule | Value |
 |---|---|
-| Credit unit | **1 credit = ₦1.00 of prepaid AI usage value** (100 kobo). Displayed with the naira symbol and credit count, e.g. "1,250 credits (₦1,250)" |
+| Credit unit | **1 credit = 1 second of AI answer time and ₦1.00 of prepaid AI usage value** (100 kobo) (SN-DEC-055). Displayed with the naira symbol, the credit count and the time, e.g. "1,250 credits (20m 50s, ₦1,250)" |
 | Packages | Sold in whole naira through the existing checkout. Default packages: Starter 1,000 credits for ₦1,000; Standard 5,000 for ₦5,000; Pro 10,000 for ₦10,000. Administrators may edit price or size with audit; no package may imply cash value |
 | Bonus | No bonus credits are added silently to a purchase. Promotional credits are a separate lot with their own expiry and audit |
-| Daily free credits | Every active account receives **5 free credits once per UTC day** (SN-DEC-053). The amount is the audited Administrator control `ai.daily_free_credits`; `0` disables the grant. The grant is lazy and idempotent per account per UTC day (`daily_free:<account>:<UTC date>`): it is claimed when the learner reads their balance or starts an AI run or Studio job. Each daily lot expires at the end of its UTC day, so unused free credits do not carry over and the next day starts with a fresh 5. Daily free credits are usage credits only: no cash value, no transfer, no withdrawal |
+| Daily free credits | Every active account receives **300 free credits (5 minutes of AI time) once per UTC day** (SN-DEC-053, SN-DEC-055). The amount is the audited Administrator control `ai.daily_free_credits` (default 300, whole number 0–86400, `0` disables the grant) and the Administrator can change it at any time. The grant is lazy and idempotent per account per UTC day (`daily_free:<account>:<UTC date>`): it is claimed when the learner reads their balance or starts an AI run or Studio job. Each daily lot expires at the end of its UTC day, so unused free credits do not carry over and the next day starts with the new amount. Daily free credits are usage credits only: no cash value, no transfer, no withdrawal |
 | Expiry | Every lot expires **12 months after it is granted** (purchase or promotion). Expiry is shown before purchase and in the balance panel |
 | Refunds | Credits are not refundable in cash except where law requires. A failed or reversed purchase returns or reverses the credit lot; unused expired credits are not refunded |
 | Cash value | None. No cash-out path exists in any API, console screen or ledger entry. Support scripts state this |
@@ -98,14 +98,18 @@ optional reason. No update or delete is permitted.
 
 ### 5.3 Reserve and capture
 
-1. Before the provider call, estimate the maximum cost from the model's per-token price, the prompt size and the
-   preset's maximum output tokens. Place a hold for that amount (minimum 1 credit if the estimate is positive).
-2. After the provider reports actual usage, convert to credits with the rate card and round **up** to a whole
-   credit; minimum 1 credit for a completed run.
+1. Before the provider call, place a time hold of `ai.hold_seconds` credits (default **60 credits = 1 minute**;
+   audited Administrator control, 1–3600). No hold, no provider call.
+2. After the provider reports the answer, charge the actual answer time in whole credits:
+   `credit_cost = max(1, ceil(answer_latency_ms / 1000))` (1 credit = 1 second). A 45-second answer costs
+   45 credits; a 1-minute answer costs 60 credits; a 1-hour answer costs 3,600 credits. The minimum for a
+   completed run is 1 credit.
 3. Capture the actual amount and release the rest of the hold in one transaction. If the actual is higher than
    the hold, capture the hold and record the excess only if the balance can cover it; otherwise the run is
    flagged for review and the excess is absorbed by the platform, not charged as a negative balance.
 4. Provider timeout, error or safety refusal releases the hold in full. No capture entry is written.
+5. Snapshots of the model's token prices, provider cost in USD micros, token counts, FX rate and margin are
+   still recorded for cost and margin reports; they do not set the credit charge.
 
 ---
 
@@ -117,33 +121,31 @@ Every run stores provider cost in **USD micros** (1 USD = 1,000,000 micros) from
 image unit price at the time of the run. Daily `ai.usage_daily` aggregates runs, tokens, provider cost and credits
 by day, model and preset.
 
-### 6.2 Credit rate formula
+### 6.2 Credit charge formula
 
-The credit charge uses the published rate card, fixed at run start:
+AI Assistant runs are charged by answer time:
 
 ```
-credit_cost = ceil( provider_cost_usd × fx_rate_ngn_per_usd × (1 + margin_pct) × credits_per_naira )
+credit_cost = max(1, ceil(answer_latency_ms / 1000))
 ```
 
-with `credits_per_naira = 1` because 1 credit = ₦1.00. Defaults: `margin_pct = 50%`, `fx_rate_ngn_per_usd` set by
-Finance in `ai.fx_rates` and reviewed weekly. A rate card row stores input credits per 1,000 tokens, output credits
-per 1,000 tokens and image credits per unit, so the charge can be computed from token counts without a live FX
-lookup.
+1 credit = 1 second. The rate card, FX rate and margin remain configuration for cost and margin reporting, not for
+the AI Assistant charge. Defaults: `margin_pct = 50%`, `fx_rate_ngn_per_usd` set by Finance in `ai.fx_rates` and
+reviewed weekly. The published rate card row still records input credits per 1,000 tokens, output credits per
+1,000 tokens and image credits per unit for reference and reporting.
 
 ### 6.3 Worked example (illustrative, not a price promise)
 
-Assume a model at **$0.15 per million input tokens** and **$0.60 per million output tokens**, FX **₦1,600/USD** and
-the default **50% margin**.
-
 | Item | Calculation | Result |
 |---|---|---|
-| Input 2,000 tokens | 2,000 ÷ 1,000,000 × $0.15 × ₦1,600 × 1.5 | ₦0.72 |
-| Output 500 tokens | 500 ÷ 1,000,000 × $0.60 × ₦1,600 × 1.5 | ₦0.72 |
-| Credit charge | ₦1.44 rounded up to whole credits, minimum 1 | **2 credits** |
+| Answer takes 12.4 seconds | 12,400 ms ÷ 1,000, rounded up | **13 credits** |
+| Answer takes 60 seconds | 60,000 ms ÷ 1,000 | **60 credits** |
+| Answer takes 1 hour | 3,600,000 ms ÷ 1,000 | **3,600 credits (₦3,600)** |
+| Answer takes 300 ms | rounded up, minimum 1 | **1 credit** |
 
-Provider prices, FX and margin are configuration, not code. Changes are audited with effective time. The Finance
-Manager reviews actual margin monthly; a sustained margin below the target or an FX move above 10% triggers a rate
-card review.
+Provider prices, FX and margin are recorded per run in `ai.runs` for cost and margin reports. Changes are audited
+with effective time. The Finance Manager reviews actual margin monthly; the time-based charge is set by the
+Administrator through the credit package prices and the daily free amount.
 
 ### 6.4 Cost controls
 
@@ -166,7 +168,7 @@ card review.
 | SN-FS-AIC-F02 | A learner can buy a package in NGN through the existing checkout; fulfilment grants one lot expiring 12 months after payment | R6 |
 | SN-FS-AIC-F03 | A failed, cancelled or unpaid order grants no credits; a duplicate webhook grants once by order reference | R6 |
 | SN-FS-AIC-F04 | Before a provider call the orchestrator places a hold; no hold means no provider call | R6 |
-| SN-FS-AIC-F05 | A completed run captures actual credits rounded up to a whole credit and releases the unused hold in one transaction | R6 |
+| SN-FS-AIC-F05 | A completed run captures credits for the answer time (1 credit = 1 second), rounded up to a whole second with a minimum of 1 credit, and releases the unused hold in one transaction | R6 (P15-8) |
 | SN-FS-AIC-F06 | A failed or refused run releases the hold in full with zero credits charged | R6 |
 | SN-FS-AIC-F07 | Consumption follows first-expiry-first-out across lots | R6 |
 | SN-FS-AIC-F08 | A daily job expires lots at 12 months by appending expiry entries; expired credits cannot be spent | R6 |
@@ -177,7 +179,7 @@ card review.
 | SN-FS-AIC-F13 | A learner sees expiry notices in the balance panel at 30 and 7 days and an in-app notice | R6 |
 | SN-FS-AIC-F14 | Support can read an account's balance and entries for a ticket, audited, without changing them | R6 |
 | SN-FS-AIC-F15 | An order for a credit package appears in the learner's purchases with a receipt and is separated from course orders in reporting | R6 |
-| SN-FS-AIC-F16 | Every active account receives the daily free credits once per UTC day on first use (balance read, AI run or Studio job); the daily lot expires at the end of that UTC day and renews the next day; unused free credits expire through the daily expiry job; the Administrator controls the amount with audit and `0` disables it | R6 (P15-7) |
+| SN-FS-AIC-F16 | Every active account receives the daily free credits (default 300 credits = 5 minutes) once per UTC day on first use (balance read, AI run or Studio job); the daily lot expires at the end of that UTC day and renews the next day; unused free credits expire through the daily expiry job; the Administrator controls the amount with audit (0–86400) and `0` disables it | R6 (P15-7, P15-8) |
 
 ---
 
@@ -195,26 +197,27 @@ card review.
 
 | ID | Rule |
 |---|---|
-| SN-BR-441 | 1 credit = ₦1.00 of prepaid AI usage value; credits have no cash value and no cash-out path |
+| SN-BR-441 | 1 credit = 1 second of AI answer time and ₦1.00 of prepaid AI usage value; credits have no cash value and no cash-out path |
 | SN-BR-442 | Credits are non-transferable between accounts and cannot be used to buy courses, tips or rewards |
 | SN-BR-443 | Every credit lot expires 12 months after grant; expiry is written as an append-only debit |
 | SN-BR-444 | Credits are refunded in cash only where law requires; a reversed purchase reverses its lot |
-| SN-BR-445 | A hold is placed before a provider call and released in full when the call fails or is refused |
-| SN-BR-446 | Capture rounds up to a whole credit with a minimum of 1 credit per completed run |
+| SN-BR-445 | A time hold of `ai.hold_seconds` credits (default 60 = 1 minute) is placed before a provider call and released in full when the call fails or is refused |
+| SN-BR-446 | Capture rounds answer time up to a whole second with a minimum of 1 credit per completed run (1 credit = 1 second) |
 | SN-BR-447 | First-expiry-first-out consumption; no negative spendable balance |
 | SN-BR-448 | Credit entries are append-only with an idempotency key; corrections are new entries with audit and reason |
 | SN-BR-449 | Promotional credits are a separate audited lot with no cash value and the same 12-month maximum life |
 | SN-BR-450 | The cost margin, FX rate and rate card are configuration with audit; changes apply to future runs only |
 | SN-BR-451 | Purchases use the existing order and payment verification path; fulfilment writes the credit lot in the same transaction as the order is marked fulfilled |
 | SN-BR-452 | A daily spend cap and per-user quotas stop provider calls before overspend |
-| SN-BR-453 | Daily free credits are a separate `daily_free` lot of 5 credits per active account per UTC day (control `ai.daily_free_credits`); the lot expires at the end of that UTC day, does not carry over, cannot be transferred or withdrawn and is consumed first under first-expiry-first-out |
+| SN-BR-453 | Daily free credits are a separate `daily_free` lot of 300 credits (5 minutes) per active account per UTC day (control `ai.daily_free_credits`, default 300, 0–86400); the lot expires at the end of that UTC day, does not carry over, cannot be transferred or withdrawn and is consumed first under first-expiry-first-out |
+| SN-BR-454 | Token counts, provider prices, FX rate and margin are recorded for cost and margin reports but do not set the AI Assistant credit charge; the charge uses answer latency only |
 
 ---
 
 ## 10. TEST APPROACH
 
-- Unit tests on credit arithmetic (ceil rounding, minimum 1 credit, FEFO lot selection, hold/capture/release,
-  expiry, reversal).
+- Unit tests on credit arithmetic (time charge rounding, minimum 1 credit, FEFO lot selection,
+  hold/capture/release, expiry, reversal).
 - Database suites prove append-only ledger refusals, derived balance, idempotent fulfilment by order reference,
   no negative balance, hold-before-provider order, expiry job and RLS for owner, staff and anonymous.
 - Concurrency test: two simultaneous runs against one balance cannot both spend the same credits.
@@ -227,8 +230,8 @@ card review.
 
 1. A learner buys a package, pays through the existing checkout and receives one lot with a 12-month expiry in
    one transaction with order fulfilment.
-2. A completed AI run captures real credits from actual token usage; a failed run charges zero and returns the
-   hold.
+2. A completed AI run captures credits from the answer time in whole seconds (1 credit = 1 second, minimum 1); a
+   failed run charges zero and returns the hold.
 3. Two concurrent runs cannot overdraw a balance.
 4. Expired credits cannot be spent and the expiry entry is append-only.
 5. No screen, API or ledger entry allows cash-out or transfer.

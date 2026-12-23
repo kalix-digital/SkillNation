@@ -529,24 +529,24 @@ begin
   end;
 end $$;
 
--- Complete the run: 2,000 input + 500 output at 1/2 credits per 1k = 3 credits, unused 7 released.
+-- Complete the run: 800 ms = 1 second = 1 credit (time-based billing), unused 9 released.
 select ai.complete_run(:'run_id', 2000, 500, 0, 800, 1000, 'req_1') as charged \gset
 select public.assert_true(
-  :'charged' = '3'
-  and (select status = 'completed' and credit_charged = 3 and input_tokens = 2000 and output_tokens = 500
+  :'charged' = '1'
+  and (select status = 'completed' and credit_charged = 1 and input_tokens = 2000 and output_tokens = 500
           and provider_cost_usd_micros = 1000 from ai.runs where id = :'run_id'::uuid)
   and (select state = 'captured' and settled_at is not null from ai.credit_holds where run_id = :'run_id'::uuid)
-  and (select count(*) = 1 from ai.credit_entries where run_id = :'run_id'::uuid and kind = 'release' and amount_credits = 7)
-  and ai.my_credit_balance() = 167,
-  'AI9 complete_run captures 3 credits, releases the unused 7 and derives the new balance');
+  and (select count(*) = 1 from ai.credit_entries where run_id = :'run_id'::uuid and kind = 'release' and amount_credits = 9)
+  and ai.my_credit_balance() = 169,
+  'AI9 complete_run captures 1 credit, releases the unused 9 and derives the new balance');
 
--- FEFO continued: run2 (4 credits) consumes lot1 before lot2.
+-- FEFO continued: run2 (600 ms = 1 credit) also consumes lot1 before lot2.
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000131';
 select ai.begin_run(:'conv_a', 5, null) as run2 \gset
 select set_config('test.ai_run2', :'run2', false);
 select ai.complete_run(:'run2', 3000, 500, 0, 600, 500, 'req_2');
 select public.assert_true(
-  (select remaining_credits = 93 from ai.credit_lots where id = :'lot1'::uuid)
+  (select remaining_credits = 98 from ai.credit_lots where id = :'lot1'::uuid)
   and (select remaining_credits = 50 from ai.credit_lots where id = :'lot2'::uuid),
   'AI9 consumption takes the soonest-expiring lot first');
 
@@ -557,13 +557,13 @@ select ai.cancel_run(:'run3');
 select public.assert_true(
   (select status = 'cancelled' and credit_charged = 0 from ai.runs where id = :'run3'::uuid)
   and (select state = 'released' from ai.credit_holds where run_id = :'run3'::uuid)
-  and ai.my_credit_balance() = 163,
+  and ai.my_credit_balance() = 168,
   'AI9 a cancelled run releases its hold in full and charges zero');
 
 -- Minimum one credit for a completed run with no rate card (no model rate row for image model).
 select public.assert_true(
-  ai.my_credit_balance() = 163,
-  'AI9 balance after two captures and one release is 163');
+  ai.my_credit_balance() = 168,
+  'AI9 balance after two captures and one release is 168');
 
 -- Rate limit: two runs exist in the last minute (run2, run3); allow only two per minute.
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000134';

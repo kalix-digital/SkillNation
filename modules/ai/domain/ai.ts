@@ -67,6 +67,7 @@ export type AiControls = {
   dailySpendCapUsd: number;
   under18DailyCredits: number;
   dailyFreeCredits: number;
+  holdSeconds: number;
   marginPct: number;
   fxNgnPerUsd: number;
   ratePerMinute: number;
@@ -328,6 +329,7 @@ export type AiRunEstimate = {
   maxInputTokens: number;
   maxOutputTokens: number;
   estimatedInputTokens: number;
+  holdSeconds: number;
   inputUsdPerMillion: number;
   outputUsdPerMillion: number;
   imageUsdPerUnit: number | null;

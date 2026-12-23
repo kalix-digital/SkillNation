@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.17 |
+| Version | 1.18 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -988,6 +988,14 @@ to `authenticated`. `ai.begin_run` and `studio.place_job_hold` call the grant be
 credit reads claim it first. `ai.set_control` accepts `ai.daily_free_credits` as a whole number 0–1000 with
 audit. The existing daily expiry job (`ai.expire_due_lots`) expires an unused daily lot at its day end.
 
+**P15-8 time-based AI credit billing (migration `20261224100000_ai_time_credits.sql`).** 1 credit = 1 second of AI
+answer time. `ai.complete_run` now sets `credit_charged = greatest(1, ceil(latency_ms / 1000))` instead of using
+tokens or the rate card; token counts, provider cost in USD micros, FX and margin are still recorded for cost and
+margin reports. `ai.run_estimate` returns `holdSeconds` from the new audited setting `ai.hold_seconds` (default 60,
+whole number 1–3600). `ai.daily_free_credits` default becomes 300 (5 minutes) and the control range becomes
+0–86400; the daily free grant no longer needs a migration for each new amount because the Administrator edits the
+control. `ai.set_control` accepts `ai.hold_seconds` and the wider daily free range with audit. The shipped default
+`ai.daily_free_credits = 5` is moved to `300` by the migration.
 
 
 

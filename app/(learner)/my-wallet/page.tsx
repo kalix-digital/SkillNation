@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { formatCreditTime } from '@/lib/ai/credit-time';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { getMyAiCredits, listMyAiCreditEntries, type AiCreditEntry, type AiCreditSummary } from '@/modules/ai';
 
@@ -61,7 +62,7 @@ export default async function MyWalletPage() {
             <div className="rounded-2xl border border-white/10 bg-surface-raised/70 p-5">
               <p className="text-xs uppercase tracking-wide text-ink-muted">AI credit balance</p>
               <p className="mt-1 text-3xl font-extrabold tracking-tight text-ink-primary">{credits(summary.balance)}</p>
-              <p className="mt-1 text-xs text-ink-muted">After active holds</p>
+              <p className="mt-1 text-xs text-ink-muted">{formatCreditTime(summary.balance)} of AI time after active holds</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-surface-raised/70 p-5">
               <p className="text-xs uppercase tracking-wide text-ink-muted">Receipts</p>

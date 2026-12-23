@@ -49,6 +49,7 @@ const CONTROL_KEYS: Record<string, string> = {
   dailySpendCapUsd: 'ai.daily_spend_cap_usd',
   under18DailyCredits: 'ai.under18_daily_credits',
   dailyFreeCredits: 'ai.daily_free_credits',
+  holdSeconds: 'ai.hold_seconds',
   marginPct: 'ai.margin_pct',
   fxNgnPerUsd: 'ai.fx_ngn_per_usd',
   ratePerMinute: 'ai.rate_per_minute',

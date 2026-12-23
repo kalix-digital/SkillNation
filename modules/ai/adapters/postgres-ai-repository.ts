@@ -222,6 +222,7 @@ function toRunEstimate(raw: unknown): AiRunEstimate | null {
     maxInputTokens: int(value.maxInputTokens),
     maxOutputTokens: int(value.maxOutputTokens),
     estimatedInputTokens: int(value.estimatedInputTokens),
+    holdSeconds: int(value.holdSeconds) || 60,
     inputUsdPerMillion: Number(value.inputUsdPerMillion ?? 0),
     outputUsdPerMillion: Number(value.outputUsdPerMillion ?? 0),
     imageUsdPerUnit: numberOrNull(value.imageUsdPerUnit),
@@ -545,7 +546,8 @@ export const postgresAiRepository: AiRepository = {
           featureAi: map.get('feature_ai') === true || map.get('feature_ai') === 'true',
           dailySpendCapUsd: numeric('ai.daily_spend_cap_usd', 50),
           under18DailyCredits: numeric('ai.under18_daily_credits', 50),
-          dailyFreeCredits: numeric('ai.daily_free_credits', 5),
+          dailyFreeCredits: numeric('ai.daily_free_credits', 300),
+          holdSeconds: numeric('ai.hold_seconds', 60),
           marginPct: numeric('ai.margin_pct', 50),
           fxNgnPerUsd: numeric('ai.fx_ngn_per_usd', 1600),
           ratePerMinute: numeric('ai.rate_per_minute', 10),
@@ -793,7 +795,7 @@ export const postgresAiRepository: AiRepository = {
         await client.query('select ai.claim_daily_free_credits()');
         const balance = await client.query<{ balance: number }>('select ai.my_credit_balance() as balance');
         const freeSetting = await client.query<{ amount: number }>(
-          "select ai.setting_numeric('ai.daily_free_credits', 5)::int as amount",
+          "select ai.setting_numeric('ai.daily_free_credits', 300)::int as amount",
         );
         const lots = await client.query(
           `select id, source, granted_at, expires_at, granted_credits, remaining_credits, status

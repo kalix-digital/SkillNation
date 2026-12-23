@@ -2,7 +2,7 @@ import { postgresAiRepository } from '../adapters/postgres-ai-repository';
 import type { AiResult, AiRunContext, AiRunEstimate } from '../domain/ai';
 import type { AiProvider, AiProviderMessage, AiProviderRequest } from '../ports/ai-provider';
 import type { AiRepository } from '../ports/ai-repository';
-import { estimateHoldCredits, providerCostUsdMicros } from './credit-rules';
+import { providerCostUsdMicros } from './credit-rules';
 import { callProviderWithRetry, refusalMessage } from './orchestrate-run';
 import {
   AI_OUTPUT_LABEL,
@@ -142,22 +142,8 @@ export async function prepareAssistantTurn(
     return { ok: false, code: 'safety_refused', message: verdict.message };
   }
 
-  // Step 6: the hold estimate. No hold, no provider call (the database checks the balance).
-  const creditHold = Math.max(
-    1,
-    estimateHoldCredits(
-      {
-        inputUsdPerMillion: estimate.inputUsdPerMillion,
-        outputUsdPerMillion: estimate.outputUsdPerMillion,
-        imageUsdPerUnit: estimate.imageUsdPerUnit,
-      },
-      totalInputTokens,
-      estimate.maxOutputTokens,
-      estimate.fxNgnPerUsd,
-      estimate.marginPct,
-      estimate.rateCard,
-    ),
-  );
+  // Step 6: the time hold. 1 credit = 1 second of answer time (SN-DEC-055).
+  const creditHold = Math.max(1, estimate.holdSeconds || 60);
 
   const started = await repository.beginRun(input.actorId, {
     conversationId: input.conversationId,

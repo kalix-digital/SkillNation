@@ -3,10 +3,10 @@ import type { AiModelRole } from '../domain/ai';
 /**
  * Pure credit arithmetic and age rules (SN-FS-AIC-001 §5.3, §6.2, SN-FS-AI-001 §7.4).
  *
- * 1 credit = ₦1.00 of prepaid AI usage value. Provider cost is recorded in USD micros. The
- * database re-computes the charge inside `ai.complete_run`; these helpers build the hold estimate
- * and the provider-cost record, and they are unit-tested so the rounding and FEFO rules are
- * covered without a live provider call.
+ * 1 credit = 1 second of AI answer time and ₦1.00 of prepaid AI usage value (SN-DEC-055).
+ * The database computes the charge inside `ai.complete_run` from the answer latency; these
+ * helpers cover the time charge, the provider-cost record and the FEFO rules without a live
+ * provider call.
  */
 
 export type ModelPrice = {
@@ -15,17 +15,17 @@ export type ModelPrice = {
   imageUsdPerUnit: number | null;
 };
 
-export type RateCard = {
-  inputCreditsPer1k: number;
-  outputCreditsPer1k: number;
-  imageCreditsPerUnit: number | null;
-};
-
 export type TokenUsage = {
   inputTokens: number;
   outputTokens: number;
   imageUnits: number;
 };
+
+/** Time-based charge: 1 credit = 1 second of answer time, rounded up, minimum 1 (SN-DEC-055). */
+export function creditsForLatencyMs(latencyMs: number): number {
+  if (!Number.isFinite(latencyMs) || latencyMs <= 0) return 1;
+  return Math.max(1, Math.ceil(latencyMs / 1000));
+}
 
 /** Rounded up to a whole credit, with a minimum of 1 credit for a positive charge. */
 export function ceilCredits(rawCredits: number): number {
@@ -44,46 +44,6 @@ export function providerCostUsdMicros(model: ModelPrice, usage: TokenUsage): num
 /** Daily spend cap in micros (USD × 1,000,000). */
 export function spendCapMicros(dailySpendCapUsd: number): number {
   return Math.round(dailySpendCapUsd * 1_000_000);
-}
-
-/** Actual credit charge from a published rate card, rounded up, minimum 1. */
-export function creditsFromRateCard(usage: TokenUsage, rate: RateCard): number {
-  const input = (usage.inputTokens / 1000) * rate.inputCreditsPer1k;
-  const output = (usage.outputTokens / 1000) * rate.outputCreditsPer1k;
-  const images = usage.imageUnits * (rate.imageCreditsPerUnit ?? 0);
-  return ceilCredits(input + output + images);
-}
-
-/**
- * Credit charge from provider prices when no rate card row exists yet:
- * ceil(provider_cost_usd × fx × (1 + margin_pct / 100)).
- */
-export function creditsFromProviderCost(
-  model: ModelPrice,
-  usage: TokenUsage,
-  fxNgnPerUsd: number,
-  marginPct: number,
-): number {
-  const providerUsd = providerCostUsdMicros(model, usage) / 1_000_000;
-  return ceilCredits(providerUsd * fxNgnPerUsd * (1 + marginPct / 100));
-}
-
-/**
- * Hold estimate: maximum credits for the prompt plus the preset's maximum output. Minimum 1.
- * The estimate uses the worst case (full output) so the hold can cover the completed run.
- */
-export function estimateHoldCredits(
-  model: ModelPrice,
-  inputTokens: number,
-  maxOutputTokens: number,
-  fxNgnPerUsd: number,
-  marginPct: number,
-  rate?: RateCard | null,
-): number {
-  const usage: TokenUsage = { inputTokens, outputTokens: maxOutputTokens, imageUnits: 0 };
-  return rate
-    ? creditsFromRateCard(usage, rate)
-    : creditsFromProviderCost(model, usage, fxNgnPerUsd, marginPct);
 }
 
 export type LotSlice = { id: string; remainingCredits: number; expiresAt: string };

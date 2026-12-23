@@ -260,9 +260,9 @@ select public.assert_true(
   (select ai.my_credit_balance() = 2000),
   'P15-5 the learner balance equals the two purchased lots');
 
--- Consumption reconciles against the purchased lots: a completed run captures 3 credits from the
--- earliest-expiring purchase lot and releases the unused hold, so purchase minus usage equals the
--- remaining balance.
+-- Consumption reconciles against the purchased lots: a completed run with 800 ms latency captures
+-- 1 time credit from the earliest-expiring purchase lot and releases the unused hold, so purchase
+-- minus usage equals the remaining balance.
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000134';
 select ai.set_control('feature_ai', 'true'::jsonb);
 select ai.record_age_details('00000000-0000-0000-0000-000000000148', '1990-01-01', false);
@@ -271,16 +271,16 @@ select ai.create_conversation('general', 'P15-5 credit use') as p155_conv \gset
 select ai.begin_run(:'p155_conv'::uuid, 5, null) as p155_run \gset
 select ai.complete_run(:'p155_run'::uuid, 2000, 500, 0, 800, 1000, 'req_p155') as p155_charged \gset
 select public.assert_true(
-  :'p155_charged' = '3'
-  and (select ai.my_credit_balance() = 1997)
-  and (select remaining_credits = 997 from ai.credit_lots l
+  :'p155_charged' = '1'
+  and (select ai.my_credit_balance() = 1999)
+  and (select remaining_credits = 999 from ai.credit_lots l
        join orders.orders o on o.reference = l.source_reference
        where o.idempotency_key = 'credit-order-key-one')
   and (select count(*) = 1 from ai.credit_entries
-       where run_id = :'p155_run'::uuid and kind = 'capture' and amount_credits = 3)
+       where run_id = :'p155_run'::uuid and kind = 'capture' and amount_credits = 1)
   and (select count(*) = 1 from ai.credit_entries
-       where run_id = :'p155_run'::uuid and kind = 'release' and amount_credits = 2),
-  'P15-5 consumption captures 3 purchased credits and releases the unused hold');
+       where run_id = :'p155_run'::uuid and kind = 'release' and amount_credits = 4),
+  'P15-5 consumption captures 1 purchased credit and releases the unused hold');
 
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000134';
 select ai.set_control('feature_ai', 'false'::jsonb);

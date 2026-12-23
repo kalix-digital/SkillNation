@@ -34,7 +34,7 @@ export {
   setAiModelEnabled,
   setAiRateCard,
 } from './application/manage-ai';
-export { estimateHoldCredits, ageCategory, allocateFefo, ceilCredits, creditsFromProviderCost, creditsFromRateCard, isTextPreset, providerCostUsdMicros, spendCapMicros } from './application/credit-rules';
+export { ageCategory, allocateFefo, ceilCredits, creditsForLatencyMs, isTextPreset, providerCostUsdMicros, spendCapMicros } from './application/credit-rules';
 export { callProviderWithRetry, refusalMessage, runAssistantTurn, spendCapReached } from './application/orchestrate-run';
 export {
   cancelAiRun,

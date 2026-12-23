@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.19 |
+| Version | 2.20 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -55,8 +55,8 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-DDD-001 | Domain-Driven Design Model | 1.0 | Draft | Technical Lead |
 | SN-TDD-001 | Test Design Document | 1.1 | Draft | QA Lead |
 | SN-DSS-001 | AI Design Studio Technical Specification | 1.0 | Approved — 20 Dec 2026 (P16-2 start); implementation notes through P16-8 (22 Dec 2026) | Technical Lead |
-| SN-API-001 | API Specification | 1.20 | Draft — §3.12 Studio routes SN-API-171…174 (P16-2), 173 compare read (P16-3), SN-API-175/176/178/179 Mode 1, Modes 2/5 and Mode 4 (P16-4…P16-6), SN-API-177/180 Mode 3 and regions (P16-7), SN-API-183/184/185 templates and admin Studio plus SN-API-171 `templateId` (P16-8) implemented 20–22 Dec 2026; P15-7 daily free credits in SN-API-160/161/169 (23 Dec 2026); SN-API-181/182 planned | Technical Lead; R8 Community and Opportunities routes SN-API-186…210 drafted 23 Dec 2026 (P17-1) |
-| SN-DBD-001 | Database Design | 1.17 | Draft — §14 `studio` schema built in P16-2; `studio.fonts` seed P16-3; `studio.jobs` result columns and job functions P16-4; `studio.analysis_model()` P16-5; `studio.list_regions()`/`studio.save_regions()` P16-7; template and admin Studio functions P16-8 (22 Dec 2026); §13.3 `daily_free` source/kind, daily expiry rule and `ai.daily_free_credits` P15-7 (23 Dec 2026) | Technical Lead; §15 R8 `community` and `opportunity` schemas drafted 23 Dec 2026 (P17-1) |
+| SN-API-001 | API Specification | 1.21 | Draft — §3.12 Studio routes SN-API-171…174 (P16-2), 173 compare read (P16-3), SN-API-175/176/178/179 Mode 1, Modes 2/5 and Mode 4 (P16-4…P16-6), SN-API-177/180 Mode 3 and regions (P16-7), SN-API-183/184/185 templates and admin Studio plus SN-API-171 `templateId` (P16-8) implemented 20–22 Dec 2026; P15-7 daily free credits in SN-API-160/161/169 (23 Dec 2026); P15-8 time-based credits and `holdSeconds` (23 Dec 2026); SN-API-181/182 planned | Technical Lead; R8 Community and Opportunities routes SN-API-186…210 drafted 23 Dec 2026 (P17-1) |
+| SN-DBD-001 | Database Design | 1.18 | Draft — §14 `studio` schema built in P16-2; `studio.fonts` seed P16-3; `studio.jobs` result columns and job functions P16-4; `studio.analysis_model()` P16-5; `studio.list_regions()`/`studio.save_regions()` P16-7; template and admin Studio functions P16-8 (22 Dec 2026); §13.3 `daily_free` source/kind, daily expiry rule and `ai.daily_free_credits` P15-7 (23 Dec 2026); P15-8 time-based `ai.complete_run`, `ai.run_estimate` `holdSeconds`, `ai.hold_seconds` and 300-credit daily free default (23 Dec 2026) | Technical Lead; §15 R8 `community` and `opportunity` schemas drafted 23 Dec 2026 (P17-1) |
 | SN-ADR-REG-001 | Architecture Decision Register | 2.9 | Approved — 16 Nov 2026; SN-ADR-026 accepted 21 Nov 2026; SN-ADR-027…029 accepted 18 Dec 2026; SN-ADR-030…033 accepted 20 Dec 2026 (P16-2) | Technical Lead |
 
 ### 2.4 UI/UX
@@ -81,7 +81,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-FS-LIB-001 | Knowledge Library | 1.0 | Draft — R5 (P14-1) | Product Owner |
 | SN-FS-CH-001 | Admin Blog and Homepage Hub | 1.0 | Draft — R5 (P14-1) | Product Owner |
 | SN-FS-AI-001 | SkillNation AI Assistant | 1.0 | Approved — R6 (P15-1; approved 18 Dec 2026) | Product Owner |
-| SN-FS-AIC-001 | AI Credits | 1.1 | Approved — R6 (P15-1; approved 18 Dec 2026; amended 23 Dec 2026 for P15-7 daily free credits) | Product Owner |
+| SN-FS-AIC-001 | AI Credits | 1.2 | Approved — R6 (P15-1; approved 18 Dec 2026; amended 23 Dec 2026 for P15-7 daily free credits and P15-8 time-based billing) | Product Owner |
 | SN-FS-STU-001 | AI Design Studio | 1.0 | Approved — 20 Dec 2026 (P16-2 start) | Product Owner |
 | SN-FS-COM-001 | Community (Moderated Interest Groups) | 1.0 | Draft — R8 (P17-1, pending approval) | Product Owner |
 | SN-FS-OPP-001 | Opportunities (Verified Listings) | 1.0 | Draft — R8 (P17-1, pending approval) | Product Owner |
@@ -248,6 +248,8 @@ remains NOT SIGNED; `feature_studio` and `feature_ai` are false; the legal revie
 **Revision 2.18 — 23 December 2026:** Recorded P15-7 daily free AI credits (SN-DEC-053): SN-FS-AIC-001 v1.1 (§4, §5, F16, SN-BR-453), SN-DBD-001 v1.16 (§13.3), SN-API-001 v1.19 (§3.11 SN-API-160/161/169), road map P15-7, log and resume state. Migration `20261223110000_ai_daily_free_credits.sql` was applied to the hosted database on 23 December 2026 at the owner's instruction (ledger 88, latest `20261223110000`) and the grant was read back; the repository/UI code changes are not deployed and remain uncommitted.
 
 **Revision 2.19 — 23 December 2026:** P17-1 drafted SN-FS-COM-001 Community and SN-FS-OPP-001 Opportunities (v1.0, pending approval) and SN-LEG-006 Community Guidelines and Moderation Policy (v1.0, pending Legal Review), recorded SN-DEC-054, and updated PRODUCT-SCOPE v2.2, SRS v1.6 (SN-FR-330…365, §3.15), DBD v1.17 (§15 R8 `community`/`opportunity` schemas; §16 RLS; renamed later sections), API v1.20 (§3.13 SN-API-186…210, §5.3 limits), UI v1.7 (§3.12), SEC-001 v1.4 (§17), SEC-002 v1.4 (§9.4 T-65…T-70), SEC-003 v1.4 (R8 permissions and `community_moderator` grants, §4.4), TP v1.4 (§4.8), TC v1.5 (§14 SN-TEST-319…348), RTM v1.7 (§4.12), RISK v1.4 (SN-RSK-033…036), Terms v1.5 (§5D), Privacy v1.5, Compliance v1.7 (CMP-15, CMP-16), Glossary v1.4 (§6.4), roadmap P17/P17-1, execution log and resume state. Docs only: no code, migration, hosted or deployment change; legal and child-safety review and Product Owner approval remain open.
+
+**Revision 2.20 — 23 December 2026:** Recorded P15-8 time-based AI credit billing (SN-DEC-055): 1 credit = 1 second of answer time, `ai.complete_run` charges by latency, `ai.hold_seconds` default 60, daily free default 300 (control 0–86400), `ai.run_estimate` adds `holdSeconds`, and the interface shows time next to credits. Updated SN-FS-AIC-001 v1.2 (§4, §5.3, §6.2, §6.3, F05, F16, SN-BR-441/445/446/453/454, §10, §11), SN-DBD-001 v1.18 (§13.3), SN-API-001 v1.21 (§3.11), SN-DEC-055, roadmap P15-8, execution log and resume state. Migration `20261224100000_ai_time_credits.sql` is local only: not applied to the hosted database and not deployed; R7 gate remains NOT SIGNED.
 
 Total controlled documents: 69 (plus the suite `README.md` index). Note: the suite is delivered at version 1.0 in draft form. The first approval cycle moves each document to
 `Awaiting Approval`, then `Approved`.

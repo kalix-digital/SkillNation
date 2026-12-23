@@ -48,6 +48,7 @@ const estimate = {
   maxInputTokens: 16000,
   maxOutputTokens: 2000,
   estimatedInputTokens: 10,
+  holdSeconds: 60,
   inputUsdPerMillion: 0.15,
   outputUsdPerMillion: 0.6,
   imageUsdPerUnit: null,

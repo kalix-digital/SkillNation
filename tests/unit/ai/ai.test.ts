@@ -106,22 +106,14 @@ describe('AI credit arithmetic (SN-FS-AIC-001 §5.3, §6.2)', () => {
     ).toBe(0);
   });
 
-  it('matches the worked example: $0.15/$0.60, FX 1600, 50% margin gives 2 credits', () => {
-    const model = { inputUsdPerMillion: 0.15, outputUsdPerMillion: 0.6, imageUsdPerUnit: null };
-    const usage = { inputTokens: 2000, outputTokens: 500, imageUnits: 0 };
-    expect(rules.creditsFromProviderCost(model, usage, 1600, 50)).toBe(2);
-    expect(rules.creditsFromRateCard(usage, {
-      inputCreditsPer1k: 1,
-      outputCreditsPer1k: 2,
-      imageCreditsPerUnit: null,
-    })).toBe(3);
-    expect(rules.estimateHoldCredits(model, 2000, 2000, 1600, 50)).toBeGreaterThanOrEqual(1);
-    expect(rules.estimateHoldCredits(model, 0, 0, 1600, 50)).toBe(0);
-    expect(rules.estimateHoldCredits(model, 1000, 1000, 1600, 50, {
-      inputCreditsPer1k: 1,
-      outputCreditsPer1k: 2,
-      imageCreditsPerUnit: 5,
-    })).toBe(3);
+  it('charges time: 1 credit = 1 second, rounded up, minimum 1', () => {
+    expect(rules.creditsForLatencyMs(0)).toBe(1);
+    expect(rules.creditsForLatencyMs(120)).toBe(1);
+    expect(rules.creditsForLatencyMs(1000)).toBe(1);
+    expect(rules.creditsForLatencyMs(1001)).toBe(2);
+    expect(rules.creditsForLatencyMs(60_000)).toBe(60);
+    expect(rules.creditsForLatencyMs(3_600_000)).toBe(3600);
+    expect(rules.creditsForLatencyMs(Number.NaN)).toBe(1);
   });
 
   it('allocates first-expiry-first-out and refuses an overdraft', () => {

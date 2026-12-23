@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -332,6 +332,17 @@ transfer, cash-out or withdrawal path is added. Migration `20261223110000_ai_dai
 to the hosted database on 23 December 2026 at the owner's instruction (ledger 88, latest `20261223110000`); the
 application code for the credits response and screens is not deployed yet, so the live API and pages do not
 return `dailyFreeCredits` until the next deployment.
+
+**P15-8 status (23 December 2026).** Time-based AI credit billing (SN-FS-AIC-001 v1.2, SN-DEC-055). Migration
+`20261224100000_ai_time_credits.sql` sets 1 credit = 1 second of answer time: `ai.complete_run` charges
+`greatest(1, ceil(latency_ms / 1000))` credits, `ai.run_estimate` adds `holdSeconds` from `ai.hold_seconds`
+(default 60), and `ai.daily_free_credits` defaults to 300 (control range 0–86400). `ai.set_control` and
+`PATCH /api/v1/admin/ai/controls` accept `holdSeconds`; the daily free amount remains the Administrator control
+`dailyFreeCredits` and can be changed at any time. `POST /api/v1/ai/conversations/{id}/messages` and
+`GET /api/v1/ai/credits` keep their shapes: `done.creditsCharged` is now the answer seconds (minimum 1),
+`meta.creditHold` is the time hold, and the credits response keeps `dailyFreeCredits`, lots and entries. Token
+counts and provider cost are still recorded on the run for cost and margin reports. No new route, transfer or
+cash-out path is added. The migration is not applied to the hosted database and the code is not deployed yet.
 
 ### 3.12 AI Design Studio (SN-MOD-025) — R7, P16-2 shell, P16-3 editor, P16-4 Mode 1, P16-5 Modes 2/5, P16-6 Mode 4, P16-7 Mode 3 and P16-8 templates/admin implemented
 

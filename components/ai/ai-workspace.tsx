@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { formatCreditTime } from '@/lib/ai/credit-time';
 import { AI_OUTPUT_LABEL } from '@/modules/ai/application/safety';
 import type {
   AiConversationDetail,
@@ -151,7 +152,7 @@ function AssistantMeta({
       <span>{AI_OUTPUT_LABEL}</span>
       {run?.creditsCharged !== null && run?.creditsCharged !== undefined && (
         <span className="rounded-full border border-white/10 px-2 py-0.5 text-ink-secondary">
-          {formatNumber(run.creditsCharged)} credits used
+          {formatNumber(run.creditsCharged)} credits ({formatCreditTime(run.creditsCharged)}) used
         </span>
       )}
       {run && (
@@ -588,15 +589,15 @@ export function AiWorkspace({
             <h1 className="truncate text-base font-bold text-ink-primary sm:text-lg">{displayTitle}</h1>
             <p className="truncate text-xs text-ink-muted">
               {(conversationPreset?.name ?? activePreset?.name ?? 'SkillNation AI')}
-              {meta ? ` · working (hold ${formatNumber(meta.creditHold)} credits)` : ''}
+              {meta ? ` · working (hold ${formatNumber(meta.creditHold)} credits / ${formatCreditTime(meta.creditHold)})` : ''}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="rounded-full border border-white/10 px-2.5 py-1 text-ink-secondary">
-              Balance: <strong className="text-ink-primary">{formatNumber(balance)} credits</strong>
+              Balance: <strong className="text-ink-primary">{formatNumber(balance)} credits ({formatCreditTime(balance)})</strong>
             </span>
             <span className="rounded-full border border-white/10 px-2.5 py-1 text-ink-secondary">
-              Today: {formatNumber(dailyUsed)} credits · {formatNumber(dailyRuns)} runs
+              Today: {formatNumber(dailyUsed)} credits ({formatCreditTime(dailyUsed)}) · {formatNumber(dailyRuns)} runs
             </span>
             <Link
               href="/ai/credits"
@@ -814,7 +815,7 @@ export function AiWorkspace({
                 )}
                 {meta && (
                   <p className="mt-1 text-[11px] text-ink-muted" role="status" aria-live="polite">
-                    Generating an answer. Hold: {formatNumber(meta.creditHold)} credits.
+                    Generating an answer. Hold: {formatNumber(meta.creditHold)} credits ({formatCreditTime(meta.creditHold)}).
                   </p>
                 )}
               </div>
