@@ -17,6 +17,8 @@ const activeRow = {
   display_name: 'Ada',
   bio: null,
   locale: 'en-NG',
+  country_code: 'NG',
+  timezone: 'Africa/Lagos',
   status: 'active',
   roles: ['moderator'],
   instructor_status: 'approved' as const,
@@ -73,6 +75,8 @@ describe('getActor with the session helper (SN-ADR-026 s3, s5)', () => {
       accessToken: 'fresh-token',
       roles: ['moderator'],
       instructorStatus: 'approved',
+      countryCode: 'NG',
+      timezone: 'Africa/Lagos',
       emailVerified: true,
     });
   });

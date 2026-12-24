@@ -5,6 +5,7 @@ import { ExportPanel } from '@/components/profile/export-panel';
 import { PasswordForm } from '@/components/profile/password-form';
 import { ProfileForm } from '@/components/profile/profile-form';
 import { DateOfBirthForm } from '@/components/profile/date-of-birth-form';
+import { RegionForm } from '@/components/profile/region-form';
 import { getPageActor } from '@/lib/auth/page-actor';
 
 export const metadata = { title: 'Profile and settings' };
@@ -50,6 +51,8 @@ export default async function ProfilePage() {
       <ProfileForm initialDisplayName={actor.displayName} initialBio={actor.bio ?? ''} initialLocale={actor.locale} />
 
       <DateOfBirthForm initialDateOfBirth={actor.dateOfBirth} />
+
+      <RegionForm initialCountryCode={actor.countryCode} initialTimezone={actor.timezone} />
 
       <PasswordForm />
 

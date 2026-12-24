@@ -3,6 +3,8 @@ import { notFound, redirect } from 'next/navigation';
 import { RefundBlock } from '@/components/learning/refund-block';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { formatMoney } from '@/lib/money';
+import { formatInstant } from '@/lib/time/format';
+import { pageTimeZone } from '@/lib/time/server';
 import { getOrderView, type OrderState } from '@/modules/orders';
 import { getRefundEligibility } from '@/modules/refunds';
 
@@ -33,14 +35,13 @@ const STATE_LABEL: Record<OrderState, string> = {
   abandoned: 'Abandoned',
 };
 
-function stamp(instant: string): string {
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(instant));
+function stamp(instant: string, timeZone: string | null): string {
+  return formatInstant(
+    instant,
+    { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' },
+    'en-GB',
+    timeZone,
+  );
 }
 
 export default async function ReceiptPage({
@@ -59,6 +60,7 @@ export default async function ReceiptPage({
   if (!actor) {
     redirect(`/login?next=${encodeURIComponent(`/dashboard/purchases/${reference}`)}`);
   }
+  const timeZone = await pageTimeZone();
 
   const outcome = await getOrderView(actor.id, reference);
   if (!outcome.ok) {
@@ -110,9 +112,9 @@ export default async function ReceiptPage({
             detail: formatMoney({ amount: order.amountMinor, currency: order.currency }),
           },
           { term: 'Status', detail: STATE_LABEL[order.state] },
-          { term: 'Ordered', detail: stamp(order.createdAt) },
+          { term: 'Ordered', detail: stamp(order.createdAt, timeZone) },
           ...(order.method ? [{ term: 'Method', detail: order.method }] : []),
-          ...(order.paidAt ? [{ term: 'Paid', detail: stamp(order.paidAt) }] : []),
+          ...(order.paidAt ? [{ term: 'Paid', detail: stamp(order.paidAt, timeZone) }] : []),
           ...(order.providerReference
             ? [
                 {

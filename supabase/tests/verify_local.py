@@ -133,6 +133,8 @@ files.append("supabase/tests/studio_fonts.sql")
 # moderation, restrictions, appeals and rate limits). Own accounts 171–181; leaves
 # feature_community false.
 files.append("supabase/tests/community_core.sql")
+# P20-1: learner country/time zone and one-device account binding. Own accounts 191–194.
+files.append("supabase/tests/identity_region_device.sql")
 
 failures = []
 for rel in files:

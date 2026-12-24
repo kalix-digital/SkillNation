@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 import { canManageAi, canReadAiCredits } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { formatMoney } from '@/lib/money';
+import { formatInstant } from '@/lib/time/format';
+import { pageTimeZone } from '@/lib/time/server';
 import {
   listAiCostDaily,
   listAiCreditAccounts,
@@ -29,14 +31,13 @@ export const dynamic = 'force-dynamic';
 const TH = 'px-3 py-2 text-left';
 const TD = 'px-3 py-2';
 
-function dateTime(iso: string): string {
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(iso));
+function dateTime(iso: string, timeZone: string | null): string {
+  return formatInstant(
+    iso,
+    { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' },
+    'en-GB',
+    timeZone,
+  );
 }
 
 function credits(value: number): string {
@@ -58,6 +59,7 @@ export default async function AdminAiCreditsPage() {
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/admin/ai/credits');
   if (!canReadAiCredits(actor)) redirect('/admin?error=forbidden');
+  const timeZone = await pageTimeZone();
   const manage = canManageAi(actor);
 
   const [packages, accounts, entries, sales, usage, costDaily, negativeMarginRuns] =
@@ -195,7 +197,7 @@ export default async function AdminAiCreditsPage() {
               {entries.map((entry) => (
                 <tr key={entry.id}>
                   <td className={`${TD} whitespace-nowrap text-xs text-ink-muted`}>
-                    {dateTime(entry.createdAt)}
+                    {dateTime(entry.createdAt, timeZone)}
                   </td>
                   <td className={TD}>{accountLabel(entry.displayName, entry.email)}</td>
                   <td className={`${TD} capitalize`}>{entry.kind.replace(/_/g, ' ')}</td>
@@ -350,7 +352,7 @@ export default async function AdminAiCreditsPage() {
               {negativeMarginRuns.map((run) => (
                 <tr key={run.runId}>
                   <td className={`${TD} whitespace-nowrap text-xs text-ink-muted`}>
-                    {dateTime(run.startedAt)}
+                    {dateTime(run.startedAt, timeZone)}
                   </td>
                   <td className={`${TD} font-mono text-xs`}>{run.runId.slice(0, 8)}</td>
                   <td className={TD}>{run.modelName}</td>

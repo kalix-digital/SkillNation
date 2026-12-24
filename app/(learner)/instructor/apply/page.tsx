@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 import { ApplyForm } from '@/components/instructor/apply-form';
 import { ResendVerification } from '@/components/auth/resend-verification';
 import { getPageActor } from '@/lib/auth/page-actor';
+import { formatInstant } from '@/lib/time/format';
+import { pageTimeZone } from '@/lib/time/server';
 import { getMyApplication } from '@/modules/instructor';
 
 export const metadata = { title: 'Apply to teach' };
@@ -13,6 +15,7 @@ export const dynamic = 'force-dynamic';
 export default async function ApplyPage() {
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/instructor/apply');
+  const timeZone = await pageTimeZone();
 
   // An approved instructor has nothing to apply for; the request is answered by their profile.
   if (actor.instructorStatus === 'approved') redirect('/instructor');
@@ -32,11 +35,7 @@ export default async function ApplyPage() {
         <h1 className="mt-4 text-3xl font-semibold tracking-tight">You cannot apply yet</h1>
         <p className="mt-3 text-sm text-ink-secondary">
           Your last application was not approved. You can apply again after{' '}
-          {new Intl.DateTimeFormat('en-GB', {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-          }).format(new Date(status.reapplyAfter))}
+          {formatInstant(status.reapplyAfter, { day: 'numeric', month: 'long', year: 'numeric' }, 'en-GB', timeZone)}
           . Until then, {' '}
           <Link className="text-ember-from hover:underline" href="/courses">
             keep learning

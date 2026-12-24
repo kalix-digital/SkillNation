@@ -5,6 +5,8 @@ import { BuyCreditPackage } from '@/components/ai/buy-credit-package';
 import { formatCreditTime } from '@/lib/ai/credit-time';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { aiEnabled } from '@/lib/settings';
+import { formatInstant } from '@/lib/time/format';
+import { pageTimeZone } from '@/lib/time/server';
 import {
   getMyAiCredits,
   listActiveAiPackages,
@@ -45,8 +47,8 @@ function naira(minor: number): string {
   }).format(minor / 100);
 }
 
-function dateText(iso: string): string {
-  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
+function dateText(iso: string, timeZone: string | null): string {
+  return formatInstant(iso, { day: 'numeric', month: 'short', year: 'numeric' }, 'en-GB', timeZone);
 }
 
 function daysUntil(iso: string): number {
@@ -65,6 +67,7 @@ export default async function AiCreditsPage() {
   if (!(await aiEnabled())) notFound();
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/ai/credits');
+  const timeZone = await pageTimeZone();
   if (!actor.emailVerified) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
@@ -138,7 +141,7 @@ export default async function AiCreditsPage() {
             .filter((lot) => daysUntil(lot.expiresAt) <= 30)
             .map((lot) => (
               <p key={lot.id}>
-                {credits(lot.remainingCredits)} expire on {dateText(lot.expiresAt)} (
+                {credits(lot.remainingCredits)} expire on {dateText(lot.expiresAt, timeZone)} (
                 {Math.max(0, daysUntil(lot.expiresAt))} day(s)). Use them before they expire.
               </p>
             ))}
@@ -169,8 +172,8 @@ export default async function AiCreditsPage() {
                 {summary.lots.map((lot) => (
                   <tr key={lot.id} className="border-t border-white/5 text-ink-secondary">
                     <td className="px-3 py-2 capitalize">{lot.source === 'daily_free' ? 'Daily free' : lot.source}</td>
-                    <td className="px-3 py-2">{dateText(lot.grantedAt)}</td>
-                    <td className="px-3 py-2">{dateText(lot.expiresAt)}</td>
+                    <td className="px-3 py-2">{dateText(lot.grantedAt, timeZone)}</td>
+                    <td className="px-3 py-2">{dateText(lot.expiresAt, timeZone)}</td>
                     <td className="px-3 py-2 text-ink-primary">
                       {credits(lot.remainingCredits)} of {credits(lot.grantedCredits)}
                     </td>
@@ -189,7 +192,7 @@ export default async function AiCreditsPage() {
           <ul className="mt-2 space-y-1 rounded-2xl border border-white/10 bg-surface-raised/60 p-4 text-sm text-ink-secondary">
             {summary.holds.map((hold) => (
               <li key={hold.runId}>
-                {credits(hold.amountCredits)} held since {dateText(hold.createdAt)} for a run in progress.
+                {credits(hold.amountCredits)} held since {dateText(hold.createdAt, timeZone)} for a run in progress.
               </li>
             ))}
           </ul>
@@ -248,7 +251,7 @@ export default async function AiCreditsPage() {
               <tbody>
                 {entries.map((entry) => (
                   <tr key={entry.id} className="border-t border-white/5 text-ink-secondary">
-                    <td className="px-3 py-2">{dateText(entry.createdAt)}</td>
+                    <td className="px-3 py-2">{dateText(entry.createdAt, timeZone)}</td>
                     <td className="px-3 py-2">{KIND_LABEL[entry.kind] ?? entry.kind}</td>
                     <td className="px-3 py-2 text-ink-primary">{credits(entry.amountCredits)}</td>
                     <td className="px-3 py-2">{entry.reason ?? '—'}</td>

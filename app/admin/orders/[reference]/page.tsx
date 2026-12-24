@@ -4,6 +4,8 @@ import { AdminRefundPanel } from '@/components/admin/refund-panel';
 import { canAccess, canFinanceRefunds } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { formatMoney } from '@/lib/money';
+import { formatInstant } from '@/lib/time/format';
+import { pageTimeZone } from '@/lib/time/server';
 import { getAnyOrderView } from '@/modules/orders';
 import { getOrderTimeline } from '@/modules/payments';
 import { getRefundEligibility, listFinanceRefunds } from '@/modules/refunds';
@@ -24,14 +26,13 @@ export const dynamic = 'force-dynamic';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-function stamp(instant: string): string {
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(instant));
+function stamp(instant: string, timeZone: string | null): string {
+  return formatInstant(
+    instant,
+    { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' },
+    'en-GB',
+    timeZone,
+  );
 }
 
 export default async function AdminOrderPage({
@@ -48,6 +49,7 @@ export default async function AdminOrderPage({
   const actor = await getPageActor();
   if (!actor) redirect(`/login?next=/admin/orders/${reference}`);
   if (!canAccess(actor, 'orders')) redirect('/admin?error=forbidden');
+  const timeZone = await pageTimeZone();
 
   const outcome = await getAnyOrderView(actor.id, reference);
   if (!outcome.ok) {
@@ -113,7 +115,7 @@ export default async function AdminOrderPage({
         </div>
         <div>
           <dt className="text-xs uppercase tracking-wide text-ink-muted">Paid</dt>
-          <dd>{order.paidAt ? stamp(order.paidAt) : '—'}</dd>
+          <dd>{order.paidAt ? stamp(order.paidAt, timeZone) : '—'}</dd>
         </div>
       </dl>
 
@@ -156,12 +158,12 @@ export default async function AdminOrderPage({
           <tbody className="divide-y divide-surface-line">
             {timeline.events.map((event, index) => (
               <tr key={`${event.receivedAt}-${index}`}>
-                <td className="px-4 py-3 text-xs text-ink-muted">{stamp(event.receivedAt)}</td>
+                <td className="px-4 py-3 text-xs text-ink-muted">{stamp(event.receivedAt, timeZone)}</td>
                 <td className="px-4 py-3 font-mono text-xs">{event.eventType}</td>
                 <td className="px-4 py-3">{event.signatureValid ? 'valid' : 'invalid'}</td>
                 <td className="px-4 py-3 capitalize">{event.outcome.replace(/_/g, ' ')}</td>
                 <td className="px-4 py-3 text-xs text-ink-muted">
-                  {event.processedAt ? stamp(event.processedAt) : 'not processed'}
+                  {event.processedAt ? stamp(event.processedAt, timeZone) : 'not processed'}
                 </td>
               </tr>
             ))}
@@ -211,7 +213,7 @@ export default async function AdminOrderPage({
                 <td className="px-4 py-3">
                   {formatMoney({ amount: entry.amountMinor, currency: entry.currency })}
                 </td>
-                <td className="px-4 py-3 text-xs text-ink-muted">{stamp(entry.createdAt)}</td>
+                <td className="px-4 py-3 text-xs text-ink-muted">{stamp(entry.createdAt, timeZone)}</td>
               </tr>
             ))}
             {timeline.entries.length === 0 && (

@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getPageActor } from '@/lib/auth/page-actor';
+import { formatInstant } from '@/lib/time/format';
+import { pageTimeZone } from '@/lib/time/server';
 import { getOwnedCourses, listOwnStudents } from '@/modules/instructor';
 
 export const metadata = { title: 'Students' };
@@ -10,10 +12,8 @@ export const dynamic = 'force-dynamic';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-function day(iso: string): string {
-  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(
-    new Date(iso),
-  );
+function day(iso: string, timeZone: string | null): string {
+  return formatInstant(iso, { day: 'numeric', month: 'short', year: 'numeric' }, 'en-GB', timeZone);
 }
 
 export default async function InstructorStudentsPage({ searchParams }: { searchParams: SearchParams }) {
@@ -23,6 +23,7 @@ export default async function InstructorStudentsPage({ searchParams }: { searchP
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/instructor/students');
   if (actor.instructorStatus !== 'approved') redirect('/instructor');
+  const timeZone = await pageTimeZone();
 
   const coursesOutcome = await getOwnedCourses(actor.id);
   const courses = coursesOutcome.ok ? coursesOutcome.value : [];
@@ -111,9 +112,9 @@ export default async function InstructorStudentsPage({ searchParams }: { searchP
                     <span className="text-xs text-ink-secondary">{student.percent}%</span>
                   </div>
                 </td>
-                <td className="px-4 py-3">{day(student.enrolledAt)}</td>
+                <td className="px-4 py-3">{day(student.enrolledAt, timeZone)}</td>
                 <td className="px-4 py-3">
-                  {student.completedAt ? day(student.completedAt) : '—'}
+                  {student.completedAt ? day(student.completedAt, timeZone) : '—'}
                 </td>
               </tr>
             ))}

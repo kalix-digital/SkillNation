@@ -458,6 +458,14 @@ request first (SN-PLC-001).
 
 ---
 
+### P20 — Identity hardening (owner request, 24 December 2026)
+
+| Step | Scope | Acceptance | Status |
+|---|---|---|---|
+| P20-1 | Learner country and time zone recorded during onboarding; dates shown in that zone; one account = one device, one device = one account (SN-DEC-057) | Tests pass; country and time zone saved and used for display; a second account or a second device is refused | DONE — 24 December 2026 (local only; migration `20261224140000_identity_region_device.sql` not applied to the hosted database and nothing deployed). `identity.profiles.timezone` (IANA name) added beside `country_code` with format checks; `identity.record_own_region(country, timezone)` validates, requires a verified active account and writes the audit entry `identity.region_recorded`. New `identity.device_bindings` table (one row per account, unique device hash, forced RLS, closed direct writes, own-row select only) with `identity.bind_device(hash, user_agent)` and audited Admin `identity.admin_reset_device(account)`. Binding runs at login, email verification and password reset; registration refuses a hash already bound to another account; refusals revoke the fresh session and answer `device_in_use`, `device_mismatch` or `device_required`. The browser sends the stable fingerprint (`sn1|platform|language|cores|memory|screen width|height|depth|touch points`) as `x-sn-device`; the server stores only its SHA-256 hash. Fingerprint is a heuristic, not tamper-proof (SN-DEC-057). Onboarding asks country (full ISO list) and time zone (detected, editable) beside date of birth; profile `/profile` adds a region form; `POST /api/v1/account/region` (SN-API-211) saves it and sets the `sn_tz` cookie used by server-rendered learner, instructor and admin pages. SQL suite `supabase/tests/identity_region_device.sql` (accounts 191–194) added to `verify_local.py`; unit suite `tests/unit/auth/device-region.test.ts`. Evidence: fresh local Postgres (all migrations with the 2 contrib skips, `rls_smoke.sql`, `identity_region_device.sql`) **ALL OK** (95 files); `npm run typecheck` **0**; focused vitest `tests/unit/auth tests/unit/lib tests/unit/admin/guard.test.ts tests/unit/studio/templates-admin.test.ts` **236/236**; `npm run build` **0**. Not verified: hosted apply, deployment, browser view of onboarding and profile forms; full `verify_local.py` still stops at the pre-existing date-sensitive `settlement.sql` failure before the new suite. Docs: SN-DBD-001 v1.20, SN-API-001 v1.23, SN-FS-SM-001 v1.2, SN-DEC-057, DECISION-REGISTER v3.22, DOCUMENT-REGISTER v2.22, this row, EXECUTION-LOG and RESUME-STATE. R7 gate remains **NOT SIGNED**; hosted `feature_ai` and `feature_studio` true, `feature_community` false. |
+
+---
+
 ## 8. HANDOFF PROTOCOL
 
 ### 8.1 Starting a session

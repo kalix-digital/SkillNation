@@ -19,6 +19,8 @@ export type Actor = {
   displayName: string;
   bio: string | null;
   locale: string;
+  countryCode: string | null;
+  timezone: string | null;
   emailVerified: boolean;
   dateOfBirth: string | null;
 };
@@ -111,6 +113,8 @@ type ActorRow = {
   display_name: string | null;
   bio: string | null;
   locale: string | null;
+  country_code: string | null;
+  timezone: string | null;
   status: string | null;
   roles: StaffRole[] | null;
   instructor_status: Actor['instructorStatus'];
@@ -159,6 +163,8 @@ export async function getActor(request: Request): Promise<Actor | null> {
         `select p.display_name,
                 p.bio,
                 p.locale,
+                p.country_code::text as country_code,
+                p.timezone,
                 (select a.status::text from identity.accounts a
                   where a.id = $1) as status,
                 (select array_agg(r.role::text) from identity.role_assignments r
@@ -193,6 +199,8 @@ export async function getActor(request: Request): Promise<Actor | null> {
     displayName: row?.display_name ?? '',
     bio: row?.bio ?? null,
     locale: row?.locale ?? 'en-NG',
+    countryCode: row?.country_code ?? null,
+    timezone: row?.timezone ?? null,
     emailVerified: row?.email_verified_at != null,
     dateOfBirth: row?.date_of_birth ?? null,
   };

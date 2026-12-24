@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useState } from 'react';
+import { deviceFingerprint } from '@/lib/device';
 import { focusFirstInvalid } from '../forms/field-error';
 import { AuthField, AuthSubmit } from './auth-field';
 
@@ -34,7 +35,7 @@ export function LoginForm() {
     const form = new FormData(event.currentTarget);
     const response = await fetch('/api/v1/auth/login', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-sn-device': deviceFingerprint() },
       body: JSON.stringify({ email: form.get('email'), password: form.get('password') }),
     });
 

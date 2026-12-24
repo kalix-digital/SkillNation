@@ -1,6 +1,8 @@
 import { redirect } from 'next/navigation';
 import { canManageStudio, canReadStudioAdmin } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
+import { formatInstant } from '@/lib/time/format';
+import { pageTimeZone } from '@/lib/time/server';
 import {
   getAdminStudioOverview,
   listAdminStudioTemplates,
@@ -38,20 +40,20 @@ const section = 'rounded-xl border border-surface-line/60 bg-surface-raised p-4'
 const th = 'px-3 py-2 text-left';
 const td = 'px-3 py-2';
 
-function dateTime(iso: string): string {
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(iso));
+function dateTime(iso: string, timeZone: string | null): string {
+  return formatInstant(
+    iso,
+    { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' },
+    'en-GB',
+    timeZone,
+  );
 }
 
 export default async function AdminStudioPage({ searchParams }: { searchParams: SearchParams }) {
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/admin/studio');
   if (!canReadStudioAdmin(actor)) redirect('/admin?error=forbidden');
+  const timeZone = await pageTimeZone();
   const manage = canManageStudio(actor);
 
   const params = await searchParams;
@@ -136,7 +138,7 @@ export default async function AdminStudioPage({ searchParams }: { searchParams: 
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <p className="text-sm font-semibold">{template.title}</p>
                       <p className="text-xs text-ink-muted">
-                        {template.status} · position {template.position} · updated {dateTime(template.updatedAt)}
+                        {template.status} · position {template.position} · updated {dateTime(template.updatedAt, timeZone)}
                       </p>
                     </div>
                     {manage && (

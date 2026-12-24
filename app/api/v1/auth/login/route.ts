@@ -1,7 +1,15 @@
 import { NextResponse } from 'next/server';
-import { readAccountDateOfBirth, readAccountEmailVerified, readAccountStatus } from '@/lib/auth/account-status';
+import {
+  readAccountDateOfBirth,
+  readAccountEmailVerified,
+  readAccountRegion,
+  readAccountStatus,
+} from '@/lib/auth/account-status';
+import { requestDeviceHash, requestUserAgent } from '@/lib/auth/device';
+import { readAs } from '@/lib/db';
 import { signIn, signOut } from '@/lib/auth/supabase';
 import { setSessionCookies } from '@/lib/auth/session';
+import { setTimezoneCookie } from '@/lib/time/server';
 import { fail, serverError } from '@/lib/http/response';
 import { AUTH_RULE, clientAddress, enforceRateLimit } from '@/lib/rate-limit';
 
@@ -59,11 +67,59 @@ export async function POST(request: Request): Promise<Response> {
       );
     }
 
+    // SN-DEC-057: one account uses one device and one device holds one account. The browser sends
+    // a stable fingerprint in `x-sn-device`; the database stores only its SHA-256 digest. A refusal
+    // revokes the provider session Supabase just created.
+    const deviceHash = requestDeviceHash(request);
+    if (!deviceHash) {
+      await signOut(result.value.accessToken).catch(() => {
+        // Revocation failure must not turn a refusal into a success.
+      });
+      return fail(
+        422,
+        'validation_failed',
+        'This browser could not be identified. Enable JavaScript and try again.',
+      );
+    }
+    try {
+      await readAs(
+        'authenticated',
+        async (client) => {
+          await client.query('select identity.bind_device($1::text, $2::text)', [
+            deviceHash,
+            requestUserAgent(request),
+          ]);
+        },
+        result.value.userId,
+      );
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '';
+      await signOut(result.value.accessToken).catch(() => {
+        // Revocation failure must not turn a refusal into a success.
+      });
+      if (message.includes('device_in_use')) {
+        return fail(403, 'device_in_use', 'This device is already used by another account.');
+      }
+      if (message.includes('device_mismatch')) {
+        return fail(
+          403,
+          'device_mismatch',
+          'This account is already used on another device. Use that device, or contact support to move it.',
+        );
+      }
+      if (message.includes('email_unverified')) {
+        return fail(403, 'email_unverified', 'Verify your email address before signing in.');
+      }
+      throw error;
+    }
+
     const emailVerified = await readAccountEmailVerified(result.value.userId);
     const dateOfBirth = emailVerified ? await readAccountDateOfBirth(result.value.userId) : null;
+    const region = emailVerified ? await readAccountRegion(result.value.userId) : null;
+    const profileComplete = Boolean(dateOfBirth && region?.countryCode && region?.timezone);
     const redirectTo = !emailVerified
       ? '/confirm-email'
-      : dateOfBirth
+      : profileComplete
         ? null
         : '/onboarding';
 
@@ -75,7 +131,9 @@ export async function POST(request: Request): Promise<Response> {
     });
     // SN-ADR-026 s1/s3: the session is a pair, so the access token is written beside the refresh
     // token and the next request spends no provider call.
-    return setSessionCookies(response, result.value);
+    setSessionCookies(response, result.value);
+    if (region?.timezone) setTimezoneCookie(response, region.timezone);
+    return response;
   } catch (error) {
     console.error('[login] unhandled:', error instanceof Error ? `${error.name}: ${error.message}` : error);
     return serverError();

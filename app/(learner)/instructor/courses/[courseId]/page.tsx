@@ -5,6 +5,8 @@ import { CourseMetadataForm } from '@/components/instructor/course-metadata-form
 import { LessonEditor } from '@/components/instructor/lesson-editor';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { canAuthorCourses } from '@/lib/instructor/guard';
+import { formatInstant } from '@/lib/time/format';
+import { pageTimeZone } from '@/lib/time/server';
 import { listCategories } from '@/modules/admin';
 import { courseReadiness, getAuthoringCourse } from '@/modules/authoring';
 import { isUuid } from '@/modules/learning';
@@ -47,11 +49,9 @@ function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-function shortDate(iso: string | null): string {
+function shortDate(iso: string | null, timeZone: string | null): string {
   if (!iso) return '—';
-  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(
-    new Date(iso),
-  );
+  return formatInstant(iso, { day: 'numeric', month: 'short', year: 'numeric' }, 'en-GB', timeZone);
 }
 
 export default async function InstructorCourseEditorPage({
@@ -69,6 +69,7 @@ export default async function InstructorCourseEditorPage({
   const actor = await getPageActor();
   if (!actor) redirect(`/login?next=/instructor/courses/${courseId}`);
   if (!canAuthorCourses(actor)) redirect('/instructor');
+  const timeZone = await pageTimeZone();
 
   const course = isUuid(courseId) ? await getAuthoringCourse(actor.id, courseId) : null;
   if (!course) notFound();
@@ -162,7 +163,7 @@ export default async function InstructorCourseEditorPage({
           <p className="mt-4 text-sm text-ink-secondary">
             {course.moderation === 'pending' ? (
               <>
-                With the reviewers since {shortDate(review?.submittedAt ?? null)}. The course stays
+                With the reviewers since {shortDate(review?.submittedAt ?? null, timeZone)}. The course stays
                 read-only until the decision.
               </>
             ) : course.moderation === 'approved' ? (
@@ -180,7 +181,7 @@ export default async function InstructorCourseEditorPage({
               {history.map((entry) => (
                 <li key={`${entry.decidedAt}-${entry.decision}`}>
                   <p className="font-medium capitalize">
-                    {entry.decision.replace('_', ' ')} · {shortDate(entry.decidedAt)}
+                    {entry.decision.replace('_', ' ')} · {shortDate(entry.decidedAt, timeZone)}
                   </p>
                   {entry.reason && <p className="text-ink-secondary">{entry.reason}</p>}
                 </li>

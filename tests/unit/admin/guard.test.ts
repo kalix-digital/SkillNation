@@ -14,6 +14,8 @@ function actor(roles: StaffRole[]): Actor {
     locale: 'en-NG',
     emailVerified: true,
     dateOfBirth: null,
+    countryCode: null,
+    timezone: null,
   };
 }
 

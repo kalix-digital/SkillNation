@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { deviceFingerprint } from '@/lib/device';
 import { focusFirstInvalid } from '../forms/field-error';
 import { AuthField, AuthSubmit } from './auth-field';
 import { VerifyEmailPanel } from './verify-email-panel';
@@ -62,7 +63,7 @@ export function RegisterForm() {
 
     const response = await fetch('/api/v1/auth/register', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-sn-device': deviceFingerprint() },
       body: JSON.stringify({
         displayName: form.get('displayName'),
         email,

@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { AuthPillLink, AuthShell } from '@/components/auth/auth-shell';
 import { AuthIcon, type AuthIconName } from '@/components/auth/auth-icons';
+import { deviceFingerprint } from '@/lib/device';
 
 /**
  * `/verify` — the link in the verification email lands here, drawn to the Product Owner's
@@ -41,7 +42,7 @@ function VerifyRunner() {
     (async () => {
       const response = await fetch('/api/v1/auth/verify-email', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-sn-device': deviceFingerprint() },
         body: JSON.stringify({ tokenHash }),
       });
       if (cancelled) return;

@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.22 |
+| Version | 1.23 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 23 December 2026 |
+| Date | 24 December 2026 |
 | Related | SN-SRS-001, SN-SDD-001, SN-DBD-001, SN-SEC-003, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001, SN-FS-STU-001, SN-DSS-001, SN-FS-COM-001, SN-FS-OPP-001 |
 
 ---
@@ -88,6 +88,9 @@ components. The API is designed so that a mobile application in Release 10 can u
 | SN-API-008 | GET | `/api/v1/me` | Session | Current actor, capabilities, instructor status |
 | SN-API-009 | PATCH | `/api/v1/me` | Session | Update profile |
 | SN-API-010 | POST | `/api/v1/me/password` | Session | Change password |
+| SN-API-211 | POST | `/api/v1/account/region` | Session, verified | Save profile country (`country`) and time zone (`timezone`) through `identity.record_own_region`; sets the `sn_tz` cookie; answers `422` (`validation_failed`) with an `invalid_country` or `invalid_timezone` field message when a value is not valid (P20-1, SN-DEC-057) |
+
+**Device binding (P20-1, SN-DEC-057).** Session-creating flows (`SN-API-001`, `SN-API-002`, `SN-API-004`, `SN-API-007`) require the `x-sn-device` header that carries the browser fingerprint; the server stores only its SHA-256 hash. They answer `422` (`validation_failed`) when the header is missing, `403` (`device_in_use`) when the device is bound to another account, and `403` (`device_mismatch`) when the account is bound to another device; registration checks the hash before the account is created. A refused session is revoked at once. Login, email verification and region save set the `sn_tz` HttpOnly cookie so server-rendered dates use the profile time zone.
 
 ### 3.2 Catalogue (SN-MOD-001, SN-MOD-005)
 

@@ -27,6 +27,29 @@ export async function readAccountDateOfBirth(accountId: string): Promise<string 
   return result.rows[0]?.date_of_birth ?? null;
 }
 
+export async function readAccountRegion(
+  accountId: string,
+): Promise<{ countryCode: string | null; timezone: string | null }> {
+  const result = await getPool().query<{ country_code: string | null; timezone: string | null }>(
+    `select country_code::text as country_code, timezone from identity.profiles
+     where account_id = $1`,
+    [accountId],
+  );
+  return {
+    countryCode: result.rows[0]?.country_code?.trim() ?? null,
+    timezone: result.rows[0]?.timezone ?? null,
+  };
+}
+
+/** Reads which account owns a device fingerprint hash (SN-DEC-057). */
+export async function readDeviceBindingAccount(deviceHash: string): Promise<string | null> {
+  const result = await getPool().query<{ account_id: string }>(
+    `select account_id from identity.device_bindings where device_hash = $1`,
+    [deviceHash],
+  );
+  return result.rows[0]?.account_id ?? null;
+}
+
 export async function readAccountEmailVerified(accountId: string): Promise<boolean> {
   const result = await getPool().query<{ email_verified_at: Date | null }>(
     `select email_verified_at from identity.accounts where id = $1 and deleted_at is null`,

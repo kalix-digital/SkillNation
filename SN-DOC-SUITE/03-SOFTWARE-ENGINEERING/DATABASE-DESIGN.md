@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.19 |
+| Version | 1.20 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 23 December 2026 |
+| Date | 24 December 2026 |
 | Related | SN-DDD-001, SN-SAD-001, SN-SEC-003, SN-SRS-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001, SN-FS-STU-001, SN-FS-COM-001, SN-FS-OPP-001 |
 
 ---
@@ -90,7 +90,10 @@ Indexes: `unique(email)`, `idx_accounts_status(status)`.
 | bio | text | null, ≤ 1000 chars |
 | avatar_path | text | null |
 | locale | text | not null default 'en-NG' |
-| country_code | char(2) | null |
+| country_code | char(2) | null, ISO 3166-1 alpha-2 uppercase (`identity_profiles_country_code_check`) |
+| timezone | text | null, IANA time zone name (`identity_profiles_timezone_check`), P20-1 |
+
+Country and time zone are recorded during onboarding beside date of birth and can be changed on the profile page through `identity.record_own_region(country, timezone)` (verified active account, format checks, audit `identity.region_recorded`, SN-DEC-057). Server-rendered dates use the profile time zone from the `sn_tz` cookie; stored instants stay UTC.
 
 ### 3.3 `identity.role_assignments`
 
@@ -126,6 +129,18 @@ Unique: `(account_id, role)`. Index: `idx_roles_role(role)`.
 | token_hash | text | unique |
 | expires_at | timestamptz | not null |
 | consumed_at | timestamptz | null |
+
+### 3.6 `identity.device_bindings` (P20-1, SN-DEC-057)
+
+| Column | Type | Constraints |
+|---|---|---|
+| account_id | uuid | PK, FK → accounts(id) ON DELETE CASCADE |
+| device_hash | text | not null, unique (SHA-256 hex of the browser fingerprint) |
+| user_agent | text | null, ≤ 300 chars |
+| first_seen_at | timestamptz | not null default now() |
+| last_seen_at | timestamptz | not null default now() |
+
+Forced RLS with a select-own-row policy only; direct insert, update and delete are closed for clients. `identity.bind_device(hash, user_agent)` (authenticated) binds the account to a device, raising `device_in_use` when another account holds the hash, `device_mismatch` when the account holds another hash, `device_required` for a malformed hash and `email_unverified` for an unverified account; a repeat with the same hash only updates `last_seen_at`. `identity.admin_reset_device(account)` (Admin/Super Admin, audited `identity.device_reset`) clears a binding for lockout support.
 
 ---
 

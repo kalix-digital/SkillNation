@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { readDeviceBindingAccount } from '@/lib/auth/account-status';
+import { requestDeviceHash } from '@/lib/auth/device';
 import { signUp } from '@/lib/auth/supabase';
 import { fail, serverError, type ApiErrorCode } from '@/lib/http/response';
 import { AUTH_RULE, clientAddress, enforceRateLimit } from '@/lib/rate-limit';
@@ -42,6 +44,25 @@ export async function POST(request: Request): Promise<Response> {
     AUTH_RULE,
   );
   if (limited) return limited;
+
+  // SN-DEC-057: a device that is already bound to an account cannot be used to register another.
+  const deviceHash = requestDeviceHash(request);
+  if (!deviceHash) {
+    return fail(
+      422,
+      'validation_failed',
+      'This browser could not be identified. Enable JavaScript and try again.',
+    );
+  }
+  try {
+    const boundAccount = await readDeviceBindingAccount(deviceHash);
+    if (boundAccount) {
+      return fail(403, 'device_in_use', 'This device is already used by another account.');
+    }
+  } catch (error) {
+    console.error('[register] device check failed:', error instanceof Error ? error.message : error);
+    return serverError();
+  }
 
   try {
     const result = await signUp(

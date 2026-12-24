@@ -4,6 +4,8 @@ import { ReferralCode } from '@/components/learner/referral-code';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { getSiteUrl } from '@/lib/site-url';
 import { referralsEnabled } from '@/lib/settings';
+import { formatInstant } from '@/lib/time/format';
+import { pageTimeZone } from '@/lib/time/server';
 import { getMyReferralSummary, listMyReferrals, listMyUnlocks } from '@/modules/referrals';
 
 export const metadata = { title: 'Referrals' };
@@ -23,15 +25,14 @@ const STATE_LABEL: Record<string, string> = {
   revoked: 'Not counted',
 };
 
-function stamp(iso: string): string {
-  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(
-    new Date(iso),
-  );
+function stamp(iso: string, timeZone: string | null): string {
+  return formatInstant(iso, { day: 'numeric', month: 'short', year: 'numeric' }, 'en-GB', timeZone);
 }
 
 export default async function ReferralsPage() {
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/referrals');
+  const timeZone = await pageTimeZone();
 
   if (!(await referralsEnabled())) {
     return (
@@ -152,7 +153,7 @@ export default async function ReferralsPage() {
                   >
                     <span>
                       {referral.courseTitle ?? 'Any course'}{' '}
-                      <span className="text-ink-muted">· {stamp(referral.createdAt)}</span>
+                      <span className="text-ink-muted">· {stamp(referral.createdAt, timeZone)}</span>
                     </span>
                     <span className="text-ink-secondary">
                       {STATE_LABEL[referral.state] ?? referral.state}

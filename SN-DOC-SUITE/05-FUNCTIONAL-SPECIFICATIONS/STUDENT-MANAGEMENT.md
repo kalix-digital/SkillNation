@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-FS-SM-001 |
 | Module ID | SN-MOD-003 |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Product Owner |
 | Classification | Internal — Confidential |
-| Date | 15 November 2026 |
+| Date | 24 December 2026 |
 | Related | SN-SRS-001, SN-FS-CM-001, SN-FS-MKT-001, SN-DBD-001 |
 
 ---
@@ -36,7 +36,8 @@ access rights (entitlements live with enrolment, but the policy is defined in th
 
 | Entity | Key fields |
 |---|---|
-| Learner profile | Account reference, display name, avatar, bio, locale, timezone |
+| Learner profile | Account reference, display name, avatar, bio, locale, country code and IANA time zone (P20-1, SN-DEC-057) |
+| Device binding | One device hash per active account, bound at login, verification and reset (identity, P20-1, SN-DEC-057) |
 | Enrolment | Account, course, status, source, enrolled_at, last_activity_at |
 | Lesson progress | Account, lesson, course, completed_at, position_seconds |
 | Course progress projection | Account, course, completed_lessons, total_lessons, percent, completed_at |
@@ -55,7 +56,7 @@ access rights (entitlements live with enrolment, but the policy is defined in th
 | SN-FS-SM-F04 | Mark lesson complete | Idempotent upsert; recomputes course progress; emits `LessonCompleted` | R1 |
 | SN-FS-SM-F05 | Save playback position | Upserts `position_seconds`; throttled client writes (≤ 1 per 15 s) | R1 |
 | SN-FS-SM-F06 | Resume learning | Resolves the most recent incomplete lesson across courses | R1 |
-| SN-FS-SM-F07 | Profile management | Update display name, bio, avatar, locale; avatar type/size validated | R1 |
+| SN-FS-SM-F07 | Profile management | Update display name, bio, avatar, locale, and country and time zone (P20-1, SN-DEC-057); avatar type/size validated. Country (full ISO list) and time zone (detected, editable) are asked during onboarding beside date of birth; dates shown to the learner use the profile time zone. One account runs on one device and one device carries one account; a second account on the same device or a second device on the same account is refused | R1 |
 | SN-FS-SM-F08 | Learning history | Chronological list of lessons completed with course and date | R1 |
 | SN-FS-SM-F09 | Purchase history | Order list with reference, amount, status, receipt link | R3 |
 | SN-FS-SM-F10 | Referral summary | Referral code, clicks, registrations, qualified count, unlocks (delegated to SN-MOD-008) | R4 |

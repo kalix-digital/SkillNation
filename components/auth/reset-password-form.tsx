@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { deviceFingerprint } from '@/lib/device';
 import { AuthField, AuthSubmit } from './auth-field';
 import { AuthIcon } from './auth-icons';
 
@@ -36,7 +37,7 @@ export function ResetPasswordForm() {
     setFields({});
     const response = await fetch('/api/v1/auth/reset-password', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-sn-device': deviceFingerprint() },
       body: JSON.stringify({ tokenHash, password }),
     });
     if (response.ok) {

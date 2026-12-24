@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { canReadAiSupport } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
+import { formatInstant } from '@/lib/time/format';
+import { pageTimeZone } from '@/lib/time/server';
 import { getAiSupportDiagnostics } from '@/modules/ai';
 
 export const metadata = { title: 'Support diagnostics · AI · Admin' };
@@ -24,15 +26,14 @@ const input = 'mt-1 w-full rounded border border-line-strong bg-surface-raised p
 const button =
   'rounded-full border border-line-strong px-3 py-1.5 text-xs font-semibold hover:border-ember-from';
 
-function dateTime(iso: string | null): string {
+function dateTime(iso: string | null, timeZone: string | null): string {
   if (!iso) return '—';
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(iso));
+  return formatInstant(
+    iso,
+    { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' },
+    'en-GB',
+    timeZone,
+  );
 }
 
 function credits(value: number): string {
@@ -43,6 +44,7 @@ export default async function AdminAiSupportPage({ searchParams }: { searchParam
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/admin/ai/support');
   if (!canReadAiSupport(actor)) redirect('/admin?error=forbidden');
+  const timeZone = await pageTimeZone();
 
   const params = await searchParams;
   const first = (key: string): string => {
@@ -145,7 +147,7 @@ export default async function AdminAiSupportPage({ searchParams }: { searchParam
                 <tbody className="divide-y divide-surface-line">
                   {diagnostics.lots.map((lot) => (
                     <tr key={lot.id}>
-                      <td className={TD}>{dateTime(lot.expiresAt)}</td>
+                      <td className={TD}>{dateTime(lot.expiresAt, timeZone)}</td>
                       <td className={`${TD} capitalize`}>{lot.source}</td>
                       <td className={TD}>{credits(lot.remainingCredits)}</td>
                     </tr>
@@ -179,7 +181,7 @@ export default async function AdminAiSupportPage({ searchParams }: { searchParam
                 <tbody className="divide-y divide-surface-line">
                   {diagnostics.entries.map((entry) => (
                     <tr key={entry.id}>
-                      <td className={`${TD} whitespace-nowrap text-xs text-ink-muted`}>{dateTime(entry.createdAt)}</td>
+                      <td className={`${TD} whitespace-nowrap text-xs text-ink-muted`}>{dateTime(entry.createdAt, timeZone)}</td>
                       <td className={`${TD} capitalize`}>{entry.kind.replace(/_/g, ' ')}</td>
                       <td className={TD}>{credits(entry.amountCredits)}</td>
                       <td className={`${TD} font-mono text-xs`}>
@@ -222,7 +224,7 @@ export default async function AdminAiSupportPage({ searchParams }: { searchParam
                 <tbody className="divide-y divide-surface-line">
                   {diagnostics.runs.map((run) => (
                     <tr key={run.id}>
-                      <td className={`${TD} whitespace-nowrap text-xs text-ink-muted`}>{dateTime(run.startedAt)}</td>
+                      <td className={`${TD} whitespace-nowrap text-xs text-ink-muted`}>{dateTime(run.startedAt, timeZone)}</td>
                       <td className={`${TD} font-mono text-xs`}>{run.id.slice(0, 8)}</td>
                       <td className={TD}>
                         {run.status}
@@ -264,7 +266,7 @@ export default async function AdminAiSupportPage({ searchParams }: { searchParam
                 {diagnostics.content.map((message) => (
                   <li key={message.id} className="rounded-card border border-surface-line p-3 text-sm">
                     <p className="text-xs text-ink-muted">
-                      {message.role} · {dateTime(message.createdAt)} · conversation {message.conversationId.slice(0, 8)}
+                      {message.role} · {dateTime(message.createdAt, timeZone)} · conversation {message.conversationId.slice(0, 8)}
                       {message.isFlagged ? ' · flagged' : ''}
                     </p>
                     <p className="mt-1 whitespace-pre-wrap">{message.content}</p>

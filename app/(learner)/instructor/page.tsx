@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { InstructorOverview } from '@/components/instructor/overview';
 import { getPageActor } from '@/lib/auth/page-actor';
+import { formatInstant } from '@/lib/time/format';
+import { pageTimeZone } from '@/lib/time/server';
 import {
   getMyAnalytics,
   getMyApplication,
@@ -28,10 +30,8 @@ const STATE_LABEL: Record<ApplicationState, string> = {
   rejected: 'Not approved',
 };
 
-function day(iso: string): string {
-  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(
-    new Date(iso),
-  );
+function day(iso: string, timeZone: string | null): string {
+  return formatInstant(iso, { day: 'numeric', month: 'long', year: 'numeric' }, 'en-GB', timeZone);
 }
 
 export default async function InstructorStatusPage({ searchParams }: { searchParams: SearchParams }) {
@@ -40,6 +40,7 @@ export default async function InstructorStatusPage({ searchParams }: { searchPar
 
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/instructor');
+  const timeZone = await pageTimeZone();
 
   if (actor.instructorStatus === 'approved') {
     const [analytics, courses, earnings] = await Promise.all([
@@ -102,7 +103,7 @@ export default async function InstructorStatusPage({ searchParams }: { searchPar
             <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
               <div>
                 <dt className="text-xs text-ink-muted">Submitted</dt>
-                <dd>{day(application.submittedAt)}</dd>
+                <dd>{day(application.submittedAt, timeZone)}</dd>
               </div>
               <div>
                 <dt className="text-xs text-ink-muted">Revision</dt>
@@ -117,7 +118,7 @@ export default async function InstructorStatusPage({ searchParams }: { searchPar
               {application.decidedAt && (
                 <div>
                   <dt className="text-xs text-ink-muted">Decided</dt>
-                  <dd>{day(application.decidedAt)}</dd>
+                  <dd>{day(application.decidedAt, timeZone)}</dd>
                 </div>
               )}
             </dl>
@@ -144,7 +145,7 @@ export default async function InstructorStatusPage({ searchParams }: { searchPar
               )}
               {application.state === 'rejected' && status?.reapplyAfter && (
                 <p className="text-sm text-ink-secondary">
-                  You can apply again after {day(status.reapplyAfter)}.
+                  You can apply again after {day(status.reapplyAfter, timeZone)}.
                 </p>
               )}
             </div>
@@ -174,8 +175,8 @@ export default async function InstructorStatusPage({ searchParams }: { searchPar
                       <tr key={revision.id}>
                         <td className="px-4 py-3">{revision.revision}</td>
                         <td className="px-4 py-3">{STATE_LABEL[revision.state]}</td>
-                        <td className="px-4 py-3">{day(revision.submittedAt)}</td>
-                        <td className="px-4 py-3">{revision.decidedAt ? day(revision.decidedAt) : '—'}</td>
+                        <td className="px-4 py-3">{day(revision.submittedAt, timeZone)}</td>
+                        <td className="px-4 py-3">{revision.decidedAt ? day(revision.decidedAt, timeZone) : '—'}</td>
                       </tr>
                     ))}
                   </tbody>

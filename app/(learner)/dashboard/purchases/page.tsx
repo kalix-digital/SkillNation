@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { formatMoney } from '@/lib/money';
+import { formatInstant } from '@/lib/time/format';
+import { pageTimeZone } from '@/lib/time/server';
 import { listMyOrderViews, type OrderState, type OrderView } from '@/modules/orders';
 
 export const metadata = { title: 'Purchases' };
@@ -26,12 +28,8 @@ const STATE_LABEL: Record<OrderState, string> = {
   abandoned: 'Abandoned',
 };
 
-function day(instant: string): string {
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date(instant));
+function day(instant: string, timeZone: string | null): string {
+  return formatInstant(instant, { day: 'numeric', month: 'short', year: 'numeric' }, 'en-GB', timeZone);
 }
 
 function itemLabel({ order, courseTitle }: OrderView): string {
@@ -49,10 +47,12 @@ function PurchaseTable({
   rows,
   label,
   itemHeading,
+  timeZone,
 }: {
   rows: OrderView[];
   label: string;
   itemHeading: string;
+  timeZone: string | null;
 }) {
   return (
     <div
@@ -85,7 +85,7 @@ function PurchaseTable({
                 <td className="px-4 py-3">
                   {formatMoney({ amount: order.amountMinor, currency: order.currency })}
                 </td>
-                <td className="px-4 py-3 text-xs text-ink-muted">{day(order.createdAt)}</td>
+                <td className="px-4 py-3 text-xs text-ink-muted">{day(order.createdAt, timeZone)}</td>
                 <td className="px-4 py-3">
                   <Link
                     className="text-ink-secondary hover:text-ink-primary"
@@ -106,6 +106,7 @@ function PurchaseTable({
 export default async function PurchasesPage() {
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/dashboard/purchases');
+  const timeZone = await pageTimeZone();
 
   const views = await listMyOrderViews(actor.id);
   const creditViews = views.filter(({ order }) => order.creditPackageId !== null);
@@ -141,6 +142,7 @@ export default async function PurchasesPage() {
                 rows={courseViews}
                 label="Course purchase history with course, status, amount and date"
                 itemHeading="Course"
+                timeZone={timeZone}
               />
             </section>
           )}
@@ -156,6 +158,7 @@ export default async function PurchasesPage() {
                 rows={creditViews}
                 label="AI credit purchase history with package, status, amount and date"
                 itemHeading="Package"
+                timeZone={timeZone}
               />
             </section>
           )}

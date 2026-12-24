@@ -82,7 +82,13 @@ export type ApiErrorCode =
   | 'under18_restricted'
   | 'preset_disabled'
   | 'provider_error'
-  | 'cancelled';
+  | 'cancelled'
+  // P20-1: one account on one device (SN-DEC-057).
+  | 'device_required'
+  | 'device_in_use'
+  | 'device_mismatch'
+  | 'invalid_country'
+  | 'invalid_timezone';
 
 export function ok<T>(data: T, page?: PageInfo, init?: ResponseInit): Response {
   const body = page ? { data, page } : { data };

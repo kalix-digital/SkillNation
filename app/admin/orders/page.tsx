@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 import { canAccess } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { formatMoney } from '@/lib/money';
+import { formatInstant } from '@/lib/time/format';
+import { pageTimeZone } from '@/lib/time/server';
 import { listAllOrderViews, type OrderState } from '@/modules/orders';
 
 export const metadata = { title: 'Orders · Admin' };
@@ -29,14 +31,13 @@ const FILTERS: Array<OrderState | 'all'> = [
   'abandoned',
 ];
 
-function stamp(instant: string): string {
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(instant));
+function stamp(instant: string, timeZone: string | null): string {
+  return formatInstant(
+    instant,
+    { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' },
+    'en-GB',
+    timeZone,
+  );
 }
 
 export default async function AdminOrdersPage({ searchParams }: { searchParams: SearchParams }) {
@@ -46,6 +47,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/admin/orders');
   if (!canAccess(actor, 'orders')) redirect('/admin?error=forbidden');
+  const timeZone = await pageTimeZone();
 
   const views = await listAllOrderViews(actor.id);
   const orders = state === 'all' ? views : views.filter(({ order }) => order.state === state);
@@ -113,7 +115,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                 <td className="px-4 py-3">
                   {formatMoney({ amount: order.amountMinor, currency: order.currency })}
                 </td>
-                <td className="px-4 py-3 text-xs text-ink-muted">{stamp(order.createdAt)}</td>
+                <td className="px-4 py-3 text-xs text-ink-muted">{stamp(order.createdAt, timeZone)}</td>
               </tr>
             ))}
             {orders.length === 0 && (

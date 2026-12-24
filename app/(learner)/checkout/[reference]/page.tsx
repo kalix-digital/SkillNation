@@ -3,6 +3,8 @@ import { notFound, redirect } from 'next/navigation';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { formatMoney } from '@/lib/money';
 import { orderMessage } from '@/lib/orders/messages';
+import { formatInstant } from '@/lib/time/format';
+import { pageTimeZone } from '@/lib/time/server';
 import { getOrderView, type ProviderStatus } from '@/modules/orders';
 import { payOrder, startNewOrder, verifyOrder } from './actions';
 
@@ -40,6 +42,7 @@ export default async function CheckoutPage({
 
   const actor = await getPageActor();
   if (!actor) redirect(`/login?next=${encodeURIComponent(`/checkout/${reference}`)}`);
+  const timeZone = await pageTimeZone();
 
   const outcome = await getOrderView(actor.id, reference);
   if (!outcome.ok) {
@@ -170,8 +173,8 @@ export default async function CheckoutPage({
 
         <p className="mt-5 text-xs text-ink-muted">
           {order.state === 'pending'
-            ? `We are waiting for the provider to confirm this payment. The checkout stays open until ${when(order.expiresAt)}.`
-            : `Complete the payment on the provider's page before ${when(order.expiresAt)}.`}
+            ? `We are waiting for the provider to confirm this payment. The checkout stays open until ${when(order.expiresAt, timeZone)}.`
+            : `Complete the payment on the provider's page before ${when(order.expiresAt, timeZone)}.`}
         </p>
       </section>
     </div>
@@ -179,11 +182,11 @@ export default async function CheckoutPage({
 }
 
 /** The expiry instant, so the learner knows how long the checkout stays open. */
-function when(instant: string): string {
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(instant));
+function when(instant: string, timeZone: string | null): string {
+  return formatInstant(
+    instant,
+    { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' },
+    'en-GB',
+    timeZone,
+  );
 }

@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { studioEnabled } from '@/lib/settings';
+import { formatInstant } from '@/lib/time/format';
+import { pageTimeZone } from '@/lib/time/server';
 import { getMyAiCredits } from '@/modules/ai';
 import { listStudioProjects, type StudioProjectSummary } from '@/modules/studio';
 
@@ -86,6 +88,7 @@ export default async function StudioHomePage() {
   if (!(await studioEnabled())) notFound();
   const actor = await getPageActor();
   if (!actor) return <PublicStudioPage />;
+  const timeZone = await pageTimeZone();
   if (!actor.emailVerified) {
     return <NotAvailable message="Verify your email address before using Design Studio. Open the link in your verification email, then return to this page." />;
   }
@@ -169,7 +172,7 @@ export default async function StudioHomePage() {
                   {project.currentVersion !== null ? ` · current v${project.currentVersion}` : ''}
                 </p>
                 <p className="mt-1 text-xs text-ink-muted">
-                  Updated {new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(project.updatedAt))}
+                  Updated {formatInstant(project.updatedAt, { day: 'numeric', month: 'short', year: 'numeric' }, 'en-GB', timeZone)}
                 </p>
               </li>
             ))}

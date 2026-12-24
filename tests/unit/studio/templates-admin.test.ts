@@ -106,6 +106,8 @@ function actor(roles: Actor['roles']): Actor {
     locale: 'en',
     emailVerified: true,
     dateOfBirth: null,
+    countryCode: null,
+    timezone: null,
   };
 }
 

@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { formatCreditTime } from '@/lib/ai/credit-time';
 import { getPageActor } from '@/lib/auth/page-actor';
+import { formatInstant } from '@/lib/time/format';
+import { pageTimeZone } from '@/lib/time/server';
 import { getMyAiCredits, listMyAiCreditEntries, type AiCreditEntry, type AiCreditSummary } from '@/modules/ai';
 
 export const metadata = { title: 'My Wallet' };
@@ -23,8 +25,8 @@ function credits(value: number): string {
   return `${new Intl.NumberFormat('en-NG').format(value)} credits`;
 }
 
-function dateText(iso: string): string {
-  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
+function dateText(iso: string, timeZone: string | null): string {
+  return formatInstant(iso, { day: 'numeric', month: 'short', year: 'numeric' }, 'en-GB', timeZone);
 }
 
 /**
@@ -34,6 +36,7 @@ function dateText(iso: string): string {
 export default async function MyWalletPage() {
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/my-wallet');
+  const timeZone = await pageTimeZone();
 
   let summary: AiCreditSummary = { balance: 0, dailyFreeCredits: 0, lots: [], holds: [] };
   let entries: AiCreditEntry[] = [];
@@ -88,7 +91,7 @@ export default async function MyWalletPage() {
                   <li key={entry.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
                     <span className="text-ink-primary">
                       {KIND_LABEL[entry.kind] ?? entry.kind}
-                      <span className="ml-2 text-xs text-ink-muted">{dateText(entry.createdAt)}</span>
+                      <span className="ml-2 text-xs text-ink-muted">{dateText(entry.createdAt, timeZone)}</span>
                     </span>
                     <span className="text-ink-secondary">{credits(entry.amountCredits)}</span>
                   </li>
