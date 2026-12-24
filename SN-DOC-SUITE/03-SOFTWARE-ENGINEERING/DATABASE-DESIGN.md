@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.18 |
+| Version | 1.19 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -1142,28 +1142,32 @@ function. `studio.admin_studio_overview()` returns the flag, fonts, prices, queu
 jobs and usage totals (credits held, captured and released from the shared `ai.credit_*` ledger by Studio job
 id); provider cost and margin are `null` with a limit note because Studio jobs do not yet write `ai.runs` rows.
 
-## 15. SCHEMA: R8 COMMUNITY AND OPPORTUNITIES (planned, P17-2 and P17-4)
+## 15. SCHEMA: R8 COMMUNITY AND OPPORTUNITIES (`community` built in P17-2; `opportunity` planned for P17-4)
 
-The `community` and `opportunity` schemas are planned for P17-2 and P17-4 from SN-FS-COM-001, SN-FS-OPP-001 and
-SN-LEG-006. No migration exists yet. Both schemas use RLS enabled and forced on every table, closed direct writes
-for every client role, owner reads through guarded security-definer functions, staff writes through audited
-security-definer functions, and the seeded settings `feature_community = false` and `feature_opportunities = false`.
+The `community` schema is built in P17-2 by `20261224110000_community_moderator_role.sql` (adds the
+`community_moderator` staff role) and `20261224120000_community_core.sql` from SN-FS-COM-001 and SN-LEG-006. The
+`opportunity` schema is still planned for P17-4. Both specs remain Draft pending Product Owner approval; P17-2 was
+started on the owner's direction on 23 December 2026. Both schemas use RLS enabled and forced on every table, closed
+direct writes for every client role, owner reads and writes through guarded security-definer functions, staff
+writes through audited security-definer functions, and the seeded settings `feature_community = false` (seeded by
+P17-2) and `feature_opportunities = false` (P17-4).
 
-### 15.1 `community` schema (SN-MOD-027)
+### 15.1 `community` schema (SN-MOD-027, built in P17-2)
 
 | Table | Key columns | Notes |
 |---|---|---|
-| `community.categories` | id, name, slug, sort_order, archived_at | Staff-managed purpose categories |
-| `community.groups` | id, slug, title, category_id, description, purpose, rules, state (draft/published/archived), created_by, published_at, archived_at | Staff create/edit; Administrator publishes or archives |
-| `community.guidelines` | id, version, title, body_md, published_at, published_by | Published guideline versions; acceptance records point to a version |
-| `community.guideline_acceptances` | account_id, guidelines_id, accepted_at | One row per account per version; required before first write |
-| `community.posts` | id, group_id, author_id, title, body, created_at, edited_at, deleted_at, hidden_at, removed_at, removed_reason | Group-scoped; no cross-group feed query; soft delete and removal timestamps |
-| `community.comments` | id, post_id, author_id, parent_id, body, created_at, deleted_at, hidden_at, removed_at, removed_reason | One-level replies; parent must be on the same post |
-| `community.reactions` | id, post_id, comment_id, account_id, kind ('helpful'), created_at | Exactly one of post or comment; unique per account and target; no self-reaction |
-| `community.follows` | account_id, group_id, created_at | Group follows only; no people-following in R8 |
-| `community.reports` | id, reporter_id, target_type (post/comment), target_id, category, detail, state (open/actioned/dismissed), resolved_by, resolved_at, created_at | One open report per account per target; staff-only reporter identity; partial unique index for the open state |
-| `community.moderation_actions` | id, report_id, moderator_id, target_type, target_id, action (hide/remove/restore/warn/mute/ban/resolve), reason_category, note, previous_state, new_state, created_at, ends_at | Append-only; mirrors a row in `admin.audit_log` |
-| `community.restrictions` | id, account_id, kind (mute/ban), reason, starts_at, ends_at, created_by, ended_by, ended_at | Mute and ban records; account and course access unchanged |
+| `community.categories` | id, name, slug, sort_order, archived_at, created_at, updated_at | Six purpose categories seeded active; staff-managed; no client writes |
+| `community.groups` | id, slug, title, category_id, description, purpose, rules, state (draft/published/archived), created_by, updated_by, published_at, archived_at, created_at, updated_at | Staff create/edit; Administrator publishes or archives; published groups are public |
+| `community.guidelines` | id, version, title, body_md, is_current, published_at, published_by, created_at | Published versions; one current version by partial unique index; no client writes |
+| `community.guideline_acceptances` | account_id, guidelines_id, accepted_at | One row per account per version; required before the next write after a new current version |
+| `community.posts` | id, group_id, author_id, title, body, created_at, edited_at, deleted_at, hidden_at, removed_at, removed_reason | Group-scoped; no cross-group feed query; 30-minute edit window; soft delete and removal timestamps; body 10–5,000 characters; no raw HTML |
+| `community.comments` | id, post_id, author_id, parent_id, body, created_at, deleted_at, hidden_at, removed_at, removed_reason | One-level replies; replies to replies attach to the top-level parent; parent must be on the same post; no raw HTML |
+| `community.reactions` | id, post_id, comment_id, account_id, kind ('helpful'), created_at | Exactly one of post or comment; unique per account and target; no self-reaction; toggle only |
+| `community.follows` | account_id, group_id, created_at | Group follows only; no people-following in R8; unique per account and group |
+| `community.reports` | id, reporter_id, target_type (post/comment), target_id, category, detail, state (open/actioned/dismissed), urgent, resolved_by, resolved_at, created_at, updated_at | One open report per account per target (partial unique index); staff-only reporter identity; third distinct open reporter auto-hides the item and marks reports urgent; any verified account including under-18 may report |
+| `community.moderation_actions` | id, report_id, moderator_id, target_type (post/comment/account/report), target_id, action (hide/remove/restore/warn/mute/ban/resolve), reason_category, note, previous_state, new_state, created_at, ends_at | Append-only (update and delete refused by trigger); `moderator_id` is null for the automatic three-reporter hide; every action mirrors a row in `admin.audit_log` |
+| `community.restrictions` | id, account_id, kind (mute/ban), reason, moderation_action_id, starts_at, ends_at, created_by, ended_by, ended_at | Mute (24 h, 7 days or 30 days) and indefinite ban records; account and course access unchanged; ended by appeal or Administrator |
+| `community.appeals` | id, account_id, moderation_action_id, reason, state (open/upheld/overturned), decided_by, decided_at, outcome_note, created_at | One appeal per learner per action within 14 days; decided by an Administrator who is not the original decision maker |
 
 ### 15.2 `opportunity` schema (SN-MOD-028)
 
@@ -1175,19 +1179,40 @@ security-definer functions, and the seeded settings `feature_community = false` 
 | `opportunity.reports` | id, reporter_id, listing_id, category, detail, state (open/actioned/dismissed), resolved_by, resolved_at, created_at | One open report per account per listing; auto-hide at three distinct reporters |
 | `opportunity.clicks` | listing_id, day (date), count | Aggregate daily counter only; no account, email or IP |
 
-### 15.3 Functions and jobs (planned)
+### 15.3 Functions and jobs (`community` built; `opportunity` planned)
 
-Owner/learner functions: `community.list_groups()`, `community.get_group(text)`, `community.list_posts(uuid,
-int, timestamptz)`, `community.get_post(uuid)`, `community.create_post(...)`, `community.edit_post(...)`,
-`community.delete_post(uuid)`, `community.create_comment(...)`, `community.delete_comment(uuid)`,
-`community.toggle_reaction(...)`, `community.toggle_follow(uuid)`, `community.report_item(...)`,
-`community.accept_guidelines(text)`.
+Public read functions (executable by `anon` and `authenticated`, gated by `feature_community`):
+`community.list_groups()`, `community.get_group(text)`, `community.list_posts(uuid, int, timestamptz)`, and
+`community.get_post(uuid)`. Reads return only published groups and visible rows; `list_posts` always requires one
+group ID and no cross-group or global feed function exists. `get_post` shows a hidden item only to its author.
 
-Moderator/Administrator functions: `community.moderate_report(...)`, `community.warn_author(...)`,
-`community.mute_author(...)`, `community.ban_author(...)`, `community.restore_item(...)`,
-`community.appeal_decision(...)` (Administrator only, different actor check), `community.save_group(...)` and
-`community.publish_group(uuid)` (Administrator only), `community.save_guidelines(...)` (Administrator only),
-`community.admin_overview()` (Administrator only).
+Owner/learner functions (executable by `authenticated`): `community.accept_guidelines(text)`,
+`community.create_post(uuid, text, text)`, `community.edit_post(uuid, text, text)`,
+`community.delete_post(uuid)`, `community.create_comment(uuid, text, uuid)`, `community.delete_comment(uuid)`,
+`community.toggle_reaction(uuid, uuid)`, `community.toggle_follow(uuid)`, `community.report_item(text, uuid, text, text)`,
+and `community.create_appeal(uuid, text)`. Writes require the feature flag, active verified account, 18+ age from
+`ai.account_age`, no active restriction and current guideline acceptance. `report_item` requires the flag and a
+verified account of any age. Rate limits use `ops.rate_limit_counters` and raise `rate_limited:<retry seconds>`.
+
+Moderator/Administrator functions: `community.moderate_report(uuid, text, text, text, int, text, boolean)`,
+`community.warn_author(uuid, text, text)`, `community.mute_author(uuid, int, text, text)`,
+`community.ban_author(uuid, text, text, boolean)` (Administrator, or second-reviewer confirmation through a report),
+`community.restore_item(text, uuid, text, text)`, `community.end_restriction(uuid, text)` (Administrator),
+`community.appeal_decision(uuid, text, text)` (Administrator not the original decision maker),
+`community.save_category(uuid, text, text, int)` and `community.archive_category(uuid)` (Content Manager or
+Administrator), `community.save_group(uuid, text, text, uuid, text, text, text)` and
+`community.archive_group(uuid)` (Content Manager or Administrator), `community.publish_group(uuid)` (Administrator),
+`community.save_guidelines(text, text, text)` (Administrator), and `community.admin_overview()` (moderators and
+Administrators). Moderators cannot act on their own content or on a report they filed. Every moderation,
+category, group, guideline and appeal action writes `admin.audit_log`; `admin.record_audit` accepts
+`community_moderator`.
+
+Helpers: `community.require_account()` checks the flag, active account and verified email;
+`community.require_member(uuid)` also checks 18+ from `ai.account_age` (no second age form) and no active
+restriction; `community.require_moderator()` requires `community_moderator`, `admin` or `super_admin`;
+`community.require_admin()` requires `admin` or `super_admin`; `community.require_group_editor()` requires
+`content_manager`, `admin` or `super_admin`. Internal helpers (`setting_bool`, `current_guidelines_id`, `notify`,
+`check_rate`, `require_guidelines`, `validate_body`) have no client execute grant.
 
 Opportunity functions and jobs: `opportunity.list_public(...)`, `opportunity.get_public(text)`,
 `opportunity.report_listing(uuid, text, text)`, `opportunity.record_click(uuid)` (aggregate increment only),
@@ -1242,9 +1267,9 @@ archive then purged; click counters stay aggregate. A scheduled purge job and th
 | certificates | select via verification view only | select own | select |
 | notifications | none | select/update own | insert via service |
 | settings / audit_log | none | none | select (admin), insert via service |
-| community groups/categories | select published | none | manage (Administrator; Content Manager edits, Administrator publishes/archives) |
-| community posts/comments/reactions/follows/guideline acceptances | select public rows only through the guarded read functions | own rows and reads through guarded functions | moderate (community_moderator, Administrator) |
-| community reports/moderation_actions/restrictions | none | none (own reports visible to reporter) | select/act (community_moderator, Administrator); audit (Administrator) |
+| community categories/groups/guidelines | select active categories, published groups and guidelines | none | manage (Content Manager edits categories/groups; Administrator publishes/archives, saves guidelines) |
+| community posts/comments/reactions/follows/guideline acceptances | none (public rows only through the guarded read functions) | own guideline acceptance rows; own reads and all writes through guarded functions | moderate (community_moderator, Administrator) |
+| community reports/moderation_actions/restrictions/appeals | none | own report rows visible to reporter; reads and actions through guarded functions | select/act (community_moderator, Administrator); appeals and restrictions ended by Administrator |
 | opportunity listings | select published and unexpired | none | manage (Administrator); moderator reports only |
 | opportunity verification/reports/clicks | none | none | select (Administrator, community_moderator reports); aggregate clicks (staff) |
 

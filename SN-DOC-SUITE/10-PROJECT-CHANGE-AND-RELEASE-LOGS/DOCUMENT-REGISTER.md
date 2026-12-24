@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.20 |
+| Version | 2.21 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -55,8 +55,8 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-DDD-001 | Domain-Driven Design Model | 1.0 | Draft | Technical Lead |
 | SN-TDD-001 | Test Design Document | 1.1 | Draft | QA Lead |
 | SN-DSS-001 | AI Design Studio Technical Specification | 1.0 | Approved — 20 Dec 2026 (P16-2 start); implementation notes through P16-8 (22 Dec 2026) | Technical Lead |
-| SN-API-001 | API Specification | 1.21 | Draft — §3.12 Studio routes SN-API-171…174 (P16-2), 173 compare read (P16-3), SN-API-175/176/178/179 Mode 1, Modes 2/5 and Mode 4 (P16-4…P16-6), SN-API-177/180 Mode 3 and regions (P16-7), SN-API-183/184/185 templates and admin Studio plus SN-API-171 `templateId` (P16-8) implemented 20–22 Dec 2026; P15-7 daily free credits in SN-API-160/161/169 (23 Dec 2026); P15-8 time-based credits and `holdSeconds` (23 Dec 2026); SN-API-181/182 planned | Technical Lead; R8 Community and Opportunities routes SN-API-186…210 drafted 23 Dec 2026 (P17-1) |
-| SN-DBD-001 | Database Design | 1.18 | Draft — §14 `studio` schema built in P16-2; `studio.fonts` seed P16-3; `studio.jobs` result columns and job functions P16-4; `studio.analysis_model()` P16-5; `studio.list_regions()`/`studio.save_regions()` P16-7; template and admin Studio functions P16-8 (22 Dec 2026); §13.3 `daily_free` source/kind, daily expiry rule and `ai.daily_free_credits` P15-7 (23 Dec 2026); P15-8 time-based `ai.complete_run`, `ai.run_estimate` `holdSeconds`, `ai.hold_seconds` and 300-credit daily free default (23 Dec 2026) | Technical Lead; §15 R8 `community` and `opportunity` schemas drafted 23 Dec 2026 (P17-1) |
+| SN-API-001 | API Specification | 1.22 | Draft — §3.12 Studio routes SN-API-171…174 (P16-2), 173 compare read (P16-3), SN-API-175/176/178/179 Mode 1, Modes 2/5 and Mode 4 (P16-4…P16-6), SN-API-177/180 Mode 3 and regions (P16-7), SN-API-183/184/185 templates and admin Studio plus SN-API-171 `templateId` (P16-8) implemented 20–22 Dec 2026; P15-7 daily free credits in SN-API-160/161/169 (23 Dec 2026); P15-8 time-based credits and `holdSeconds` (23 Dec 2026); §3.13 notes P17-2 community database functions applied locally 23 Dec 2026 while HTTP routes SN-API-186…201 stay planned for P17-3; SN-API-181/182 planned | Technical Lead; R8 Community and Opportunities routes SN-API-186…210 drafted 23 Dec 2026 (P17-1) |
+| SN-DBD-001 | Database Design | 1.19 | Draft — §14 `studio` schema built in P16-2; `studio.fonts` seed P16-3; `studio.jobs` result columns and job functions P16-4; `studio.analysis_model()` P16-5; `studio.list_regions()`/`studio.save_regions()` P16-7; template and admin Studio functions P16-8 (22 Dec 2026); §13.3 `daily_free` source/kind, daily expiry rule and `ai.daily_free_credits` P15-7 (23 Dec 2026); P15-8 time-based `ai.complete_run`, `ai.run_estimate` `holdSeconds`, `ai.hold_seconds` and 300-credit daily free default (23 Dec 2026); §15 `community` schema, forced RLS and functions built locally in P17-2 (23 Dec 2026) | Technical Lead; §15 R8 `community` schema, RLS and functions built in P17-2 23 Dec 2026; `opportunity` still planned for P17-4; specs remain Draft pending approval |
 | SN-ADR-REG-001 | Architecture Decision Register | 2.9 | Approved — 16 Nov 2026; SN-ADR-026 accepted 21 Nov 2026; SN-ADR-027…029 accepted 18 Dec 2026; SN-ADR-030…033 accepted 20 Dec 2026 (P16-2) | Technical Lead |
 
 ### 2.4 UI/UX
@@ -83,7 +83,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-FS-AI-001 | SkillNation AI Assistant | 1.0 | Approved — R6 (P15-1; approved 18 Dec 2026) | Product Owner |
 | SN-FS-AIC-001 | AI Credits | 1.2 | Approved — R6 (P15-1; approved 18 Dec 2026; amended 23 Dec 2026 for P15-7 daily free credits and P15-8 time-based billing) | Product Owner |
 | SN-FS-STU-001 | AI Design Studio | 1.0 | Approved — 20 Dec 2026 (P16-2 start) | Product Owner |
-| SN-FS-COM-001 | Community (Moderated Interest Groups) | 1.0 | Draft — R8 (P17-1, pending approval) | Product Owner |
+| SN-FS-COM-001 | Community (Moderated Interest Groups) | 1.0 | Draft — R8 (P17-1, pending approval; P17-2 database core built locally 23 Dec 2026 on the direction to start, approval and legal/child-safety review still open) | Product Owner |
 | SN-FS-OPP-001 | Opportunities (Verified Listings) | 1.0 | Draft — R8 (P17-1, pending approval) | Product Owner |
 | SN-FS-MKT-001 | Marketplace | 1.1 | Draft | Product Owner |
 | SN-FS-REF-001 | Referral System | 1.1 | Draft | Product Owner |
@@ -149,8 +149,8 @@ and location. This register is the reference for the consistency audit (Gate G-1
 
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
-| SN-DOC-REG-001 | Document Register | 2.12 | Draft — P16-7 Mode 3 and protection regions recorded 22 Dec 2026 | Documentation Lead |
-| SN-DEC-REG-001 | Project Decision Register | 3.18 | Approved — 16 Nov 2026; SN-DEC-018…019 recorded; SN-DEC-020…039 approved 18 Dec 2026 (SN-CR-011); SN-DEC-041…052 recorded 19–22 Dec 2026 (P15-4…P16-8); SN-DEC-053 daily free credits recorded 23 Dec 2026 (P15-7) | Product Owner |
+| SN-DOC-REG-001 | Document Register | 2.21 | Draft — P17-2 community schema and RLS recorded 23 Dec 2026 | Documentation Lead |
+| SN-DEC-REG-001 | Project Decision Register | 3.21 | Approved — 16 Nov 2026; SN-DEC-018…019 recorded; SN-DEC-020…039 approved 18 Dec 2026 (SN-CR-011); SN-DEC-041…052 recorded 19–22 Dec 2026 (P15-4…P16-8); SN-DEC-053…056 recorded 23 Dec 2026 (P15-7, P15-8, P17-1, P17-2) | Product Owner |
 | SN-DEC-019 | Waive R2's paid-course criterion to R3 | 0.2 | Approved by the Product Owner, 2 Dec 2026 — R2 criterion 2 is the free course; the paid course moves to R3; valid for R2 only | Product Owner |
 | SN-CR-REG-001 | Change Request Register | 1.4 | Draft — SN-CR-011 approved 18 Dec 2026 | Product Owner |
 | SN-REL-HIST-001 | Release History | 1.15 | Approved by the Product Owner, 20 Nov 2026; R5.0 candidate entry §4.2 and R5 configuration changes added 18 Dec 2026 (candidate not approved) | Technical Lead |
@@ -250,6 +250,8 @@ remains NOT SIGNED; `feature_studio` and `feature_ai` are false; the legal revie
 **Revision 2.19 — 23 December 2026:** P17-1 drafted SN-FS-COM-001 Community and SN-FS-OPP-001 Opportunities (v1.0, pending approval) and SN-LEG-006 Community Guidelines and Moderation Policy (v1.0, pending Legal Review), recorded SN-DEC-054, and updated PRODUCT-SCOPE v2.2, SRS v1.6 (SN-FR-330…365, §3.15), DBD v1.17 (§15 R8 `community`/`opportunity` schemas; §16 RLS; renamed later sections), API v1.20 (§3.13 SN-API-186…210, §5.3 limits), UI v1.7 (§3.12), SEC-001 v1.4 (§17), SEC-002 v1.4 (§9.4 T-65…T-70), SEC-003 v1.4 (R8 permissions and `community_moderator` grants, §4.4), TP v1.4 (§4.8), TC v1.5 (§14 SN-TEST-319…348), RTM v1.7 (§4.12), RISK v1.4 (SN-RSK-033…036), Terms v1.5 (§5D), Privacy v1.5, Compliance v1.7 (CMP-15, CMP-16), Glossary v1.4 (§6.4), roadmap P17/P17-1, execution log and resume state. Docs only: no code, migration, hosted or deployment change; legal and child-safety review and Product Owner approval remain open.
 
 **Revision 2.20 — 23 December 2026:** Recorded P15-8 time-based AI credit billing (SN-DEC-055): 1 credit = 1 second of answer time, `ai.complete_run` charges by latency, `ai.hold_seconds` default 60, daily free default 300 (control 0–86400), `ai.run_estimate` adds `holdSeconds`, and the interface shows time next to credits. Updated SN-FS-AIC-001 v1.2 (§4, §5.3, §6.2, §6.3, F05, F16, SN-BR-441/445/446/453/454, §10, §11), SN-DBD-001 v1.18 (§13.3), SN-API-001 v1.21 (§3.11), SN-DEC-055, roadmap P15-8, execution log and resume state. Migration `20261224100000_ai_time_credits.sql` is local only: not applied to the hosted database and not deployed; R7 gate remains NOT SIGNED.
+
+**Revision 2.21 — 23 December 2026:** Recorded P17-2 Community database core built locally on the direction to start while SN-FS-COM-001 and SN-FS-OPP-001 remain Draft pending approval: new migrations `20261224110000_community_moderator_role.sql` and `20261224120000_community_core.sql` (12 tables, forced RLS, closed direct writes, guarded public/learner/moderator functions, reports with three-reporter auto-hide, appeals, rate limits, `feature_community` false), SQL suite `community_core.sql` wired into `verify_local.py`, recorded SN-DEC-056, updated SN-DBD-001 v1.19 (§15 `community` schema/functions, §16 RLS rows), SN-API-001 v1.22 (§3.13 status; HTTP routes remain planned for P17-3), roadmap P17-2, execution log and resume state. Local only: not applied to the hosted database and not deployed; full `verify_local.py` stops at the pre-existing date-sensitive `settlement.sql` failure before the new suite, and the new suite passes on a fresh database. R7 gate remains NOT SIGNED.
 
 Total controlled documents: 69 (plus the suite `README.md` index). Note: the suite is delivered at version 1.0 in draft form. The first approval cycle moves each document to
 `Awaiting Approval`, then `Approved`.

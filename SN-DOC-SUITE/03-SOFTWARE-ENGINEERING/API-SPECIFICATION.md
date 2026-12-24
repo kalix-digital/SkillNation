@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.21 |
+| Version | 1.22 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -434,6 +434,18 @@ limit or idempotency conflict, `413` upload too large, `422` validation or uploa
 `503` kill switch/spend cap/worker unavailable. Every Studio API and route is defined by SN-FS-STU-001 §9.
 
 ### 3.13 Community and Opportunities (SN-MOD-027, SN-MOD-028) — R8, planned
+
+**P17-2 status (23 December 2026).** The `community` schema, forced RLS and guarded database functions exist
+locally in `20261224110000_community_moderator_role.sql` and `20261224120000_community_core.sql` with
+`feature_community` seeded false; they are applied to the hosted database (ledger 93, latest `20261224120000`). No HTTP route is added by P17-2.
+The routes below remain planned for P17-3. Database functions behind them are `community.list_groups` (186),
+`community.get_group` with `community.list_posts` (187), `community.get_post` (188), `community.create_post`
+(189), `community.edit_post` (190), `community.delete_post` (191), `community.create_comment` (192),
+`community.delete_comment` (193), `community.toggle_reaction` (194), `community.toggle_follow` (195),
+`community.report_item` (196), `community.accept_guidelines` (197), `community.admin_overview` (198),
+`community.moderate_report`/`require`/`mute_author`/`ban_author`/`restore_item` (199), `community.appeal_decision`
+(200), and `community.save_group`/`publish_group`/`archive_group` (201). There is no cross-group feed function.
+SN-FS-COM-001 and SN-FS-OPP-001 remain Draft pending Product Owner approval.
 
 All routes answer `404` while `feature_community` (Community routes) or `feature_opportunities` (Opportunity
 routes) is off. Community writes require a signed-in, active, email-verified account aged 18 or over and

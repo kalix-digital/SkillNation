@@ -129,6 +129,10 @@ files.append("supabase/tests/studio_core.sql")
 # P16-3: Studio font registry seed (six approved OFL-1.1 fonts, RLS read-only). Own account 167;
 # leaves feature_studio false.
 files.append("supabase/tests/studio_fonts.sql")
+# P17-2: Community core (schema, RLS, groups, posts, comments, reactions, follows, reports,
+# moderation, restrictions, appeals and rate limits). Own accounts 171–181; leaves
+# feature_community false.
+files.append("supabase/tests/community_core.sql")
 
 failures = []
 for rel in files:
