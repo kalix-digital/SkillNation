@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.24 |
+| Version | 1.25 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -437,6 +437,20 @@ limit or idempotency conflict, `413` upload too large, `422` validation or uploa
 `503` kill switch/spend cap/worker unavailable. Every Studio API and route is defined by SN-FS-STU-001 §9.
 
 ### 3.13 Community and Opportunities (SN-MOD-027, SN-MOD-028) — R8, planned
+
+**P17-4 status (25 December 2026).** The Opportunity routes SN-API-202…210 are implemented: public reads
+SN-API-202 (`GET /api/v1/opportunities` with `category`, `type`, `remote`, `closingSoon`, `cursor`, `limit`) and
+SN-API-203 (`GET /api/v1/opportunities/{slug}`, expired listing answers state `expired` and no apply link),
+signed-in report SN-API-204, public aggregate click counter SN-API-205, and staff routes under
+`/api/v1/admin/opportunities/*`: overview SN-API-206, create/edit listings SN-207 (`POST /listings`,
+`PATCH /listings/{id}`), verification SN-207 (`POST /listings/{id}/verify`), publish SN-208,
+unpublish/archive SN-209 and report actions SN-210. Every route answers 404 while `feature_opportunities` is
+off. Pages `/opportunities`, `/opportunities/[slug]`, `/opportunities/[slug]/apply` (external-apply notice
+with the trust notice) and `/admin/opportunities` are built. Category management has no HTTP route and is done
+by server actions on `/admin/opportunities`; `opportunity.expire_due()` is the idempotent scheduled expiry job
+(execute for `service_role` only, no HTTP route). The new migration `20261226090000_opportunity_core.sql` was applied to the hosted database on 25 December 2026
+(hosted ledger 96, latest `20261226090000`); nothing is deployed. SN-FS-OPP-001 remains Draft pending
+Product Owner approval.
 
 **P17-3 status (25 December 2026).** The Community routes SN-API-186…201 are implemented: 12 public and
 learner routes under `/api/v1/community/*` and 5 staff routes under `/api/v1/admin/community/*`, all answering

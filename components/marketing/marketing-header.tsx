@@ -32,6 +32,7 @@ export function MarketingHeader({
   showTools = false,
   showLibrary = false,
   showCommunity = false,
+  showOpportunities = false,
 }: {
   actor: MarketingActor;
   /** SN-UIS-001 §2.1: show the Academies link only while `feature_academies` is on. */
@@ -42,6 +43,8 @@ export function MarketingHeader({
   showLibrary?: boolean;
   /** P17-3 / SN-UIS-001 §3.12: show the Community link only while `feature_community` is on. */
   showCommunity?: boolean;
+  /** P17-4 / SN-FS-OPP-001 §1: show the Opportunities link only while `feature_opportunities` is on. */
+  showOpportunities?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const panelRef = useDialogFocus(open);
@@ -85,6 +88,7 @@ export function MarketingHeader({
     ...(showTools ? [{ href: '/tools', label: 'Tools' } as const] : []),
     ...(showLibrary ? [{ href: '/library', label: 'Library' } as const] : []),
     ...(showCommunity ? [{ href: '/communities', label: 'Community' } as const] : []),
+    ...(showOpportunities ? [{ href: '/opportunities', label: 'Opportunities' } as const] : []),
     LINKS[2],
   ];
 

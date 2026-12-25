@@ -187,6 +187,7 @@ export function LearnerSidebarNav({
   instructor = false,
   showAi = false,
   showCommunity = false,
+  showOpportunities = false,
   displayName,
   email,
   unreadCount = 0,
@@ -197,6 +198,8 @@ export function LearnerSidebarNav({
   showAi?: boolean;
   /** P17-3 / SN-UIS-001 §3.12: the sidebar adds Community only while `feature_community` is on. */
   showCommunity?: boolean;
+  /** P17-4 / SN-FS-OPP-001 §1: the sidebar adds Opportunities only while `feature_opportunities` is on. */
+  showOpportunities?: boolean;
   displayName: string;
   email: string;
   unreadCount?: number;
@@ -206,6 +209,7 @@ export function LearnerSidebarNav({
     NAV[0] as NavItem,
     ...(showAi ? [{ href: '/ai', label: 'AI Assistant', icon: 'ai' } as NavItem] : []),
     ...(showCommunity ? [{ href: '/communities', label: 'Community', icon: 'community' } as NavItem] : []),
+    ...(showOpportunities ? [{ href: '/opportunities', label: 'Opportunities', icon: 'courses' } as NavItem] : []),
     ...NAV.slice(1),
   ];
   const items: NavItem[] = instructor

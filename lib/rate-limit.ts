@@ -157,3 +157,15 @@ export const COMMUNITY_WRITE_RULE: RateLimitRule = { limit: 30, windowSeconds: 6
 
 /** SN-API-001 §5: Admin Community console actions — 60 per minute per account. */
 export const COMMUNITY_ADMIN_RULE: RateLimitRule = { limit: 60, windowSeconds: 60 };
+
+/** SN-API-001 §5.3, SN-FS-OPP-001 §8: Opportunities public reads — 120 per minute per IP. */
+export const OPPORTUNITY_READ_RULE: RateLimitRule = { limit: 120, windowSeconds: 60 };
+
+/** SN-FS-OPP-001 §8: report a listing — 20 per UTC day per account (also enforced in the database). */
+export const OPPORTUNITY_REPORT_RULE: RateLimitRule = { limit: 20, windowSeconds: 86400 };
+
+/** SN-FS-OPP-001 §5.5: apply-link click counter — 60 per minute per IP. */
+export const OPPORTUNITY_CLICK_RULE: RateLimitRule = { limit: 60, windowSeconds: 60 };
+
+/** SN-API-001 §5.3: staff opportunity writes — 120 per minute per staff account. */
+export const OPPORTUNITY_ADMIN_RULE: RateLimitRule = { limit: 120, windowSeconds: 60 };

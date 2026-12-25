@@ -32,6 +32,7 @@ const NAV = [
   { href: '/admin/studio', label: 'Studio', icon: 'studio', studio: true },
   // P17-3 / SN-FS-COM-001 §2, §7.1, SN-UIS-001 §8: Community console for moderators and Administrators.
   { href: '/admin/community', label: 'Community', icon: 'community', community: true },
+  { href: '/admin/opportunities', label: 'Opportunities', icon: 'studio', opportunities: true },
   { href: '/admin/pages', label: 'Pages', icon: 'pages' },
   { href: '/admin/audit', label: 'Audit', icon: 'audit' },
 ] as const;
@@ -188,6 +189,7 @@ export function AdminSidebarNav({
   canAi = false,
   canStudio = false,
   canCommunity = false,
+  canOpportunities = false,
 }: {
   onNavigate?: () => void;
   compact?: boolean;
@@ -199,6 +201,7 @@ export function AdminSidebarNav({
   canAi?: boolean;
   canStudio?: boolean;
   canCommunity?: boolean;
+  canOpportunities?: boolean;
 }) {
   const pathname = usePathname() || '';
   const items = NAV.filter(
@@ -210,7 +213,8 @@ export function AdminSidebarNav({
       (!('blog' in item) || canBlog) &&
       (!('ai' in item) || canAi) &&
       (!('studio' in item) || canStudio) &&
-      (!('community' in item) || canCommunity),
+      (!('community' in item) || canCommunity) &&
+      (!('opportunities' in item) || canOpportunities),
   );
   return (
     <nav aria-label="Admin" className="mt-2 flex flex-1 flex-col gap-1 px-2">
@@ -249,6 +253,7 @@ export function AdminMobileDrawer({
   canAi = false,
   canStudio = false,
   canCommunity = false,
+  canOpportunities = false,
 }: {
   actorLabel: string;
   environmentBadge?: string | null;
@@ -260,6 +265,7 @@ export function AdminMobileDrawer({
   canAi?: boolean;
   canStudio?: boolean;
   canCommunity?: boolean;
+  canOpportunities?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const panelRef = useDialogFocus(open);
@@ -361,6 +367,7 @@ export function AdminMobileDrawer({
                 canAi={canAi}
                 canStudio={canStudio}
                 canCommunity={canCommunity}
+                canOpportunities={canOpportunities}
               />
               <div className="border-t border-surface-line/60 px-4 py-4 text-xs text-ink-muted">
                 <p className="truncate">{actorLabel}</p>

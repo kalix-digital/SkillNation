@@ -35,6 +35,7 @@ export function LearnerShell({
   unreadCount = 0,
   showAi = false,
   showCommunity = false,
+  showOpportunities = false,
   children,
 }: {
   actor: Actor;
@@ -42,6 +43,8 @@ export function LearnerShell({
   showAi?: boolean;
   /** P17-3 / SN-UIS-001 §3.12: the sidebar adds Community only while `feature_community` is on. */
   showCommunity?: boolean;
+  /** P17-4 / SN-FS-OPP-001 §1: the sidebar adds Opportunities only while `feature_opportunities` is on. */
+  showOpportunities?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname() || '';
@@ -168,6 +171,7 @@ export function LearnerShell({
             instructor={actor.instructorStatus === 'approved'}
             showAi={showAi}
             showCommunity={showCommunity}
+            showOpportunities={showOpportunities}
             displayName={actor.displayName}
             email={actor.email}
             unreadCount={unreadCount}

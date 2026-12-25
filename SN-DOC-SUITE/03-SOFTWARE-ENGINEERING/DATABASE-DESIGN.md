@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.21 |
+| Version | 1.22 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -1157,15 +1157,15 @@ function. `studio.admin_studio_overview()` returns the flag, fonts, prices, queu
 jobs and usage totals (credits held, captured and released from the shared `ai.credit_*` ledger by Studio job
 id); provider cost and margin are `null` with a limit note because Studio jobs do not yet write `ai.runs` rows.
 
-## 15. SCHEMA: R8 COMMUNITY AND OPPORTUNITIES (`community` built in P17-2; `opportunity` planned for P17-4)
+## 15. SCHEMA: R8 COMMUNITY AND OPPORTUNITIES (`community` built in P17-2; `opportunity` built in P17-4)
 
 The `community` schema is built in P17-2 by `20261224110000_community_moderator_role.sql` (adds the
 `community_moderator` staff role) and `20261224120000_community_core.sql` from SN-FS-COM-001 and SN-LEG-006. The
-`opportunity` schema is still planned for P17-4. Both specs remain Draft pending Product Owner approval; P17-2 was
-started on the owner's direction on 23 December 2026. Both schemas use RLS enabled and forced on every table, closed
-direct writes for every client role, owner reads and writes through guarded security-definer functions, staff
-writes through audited security-definer functions, and the seeded settings `feature_community = false` (seeded by
-P17-2) and `feature_opportunities = false` (P17-4).
+`opportunity` schema is built in P17-4 by `20261226090000_opportunity_core.sql`. Both specs remain Draft pending
+Product Owner approval; P17-2 and P17-4 were started on the owner's direction on 23 and 25 December 2026. Both
+schemas use RLS enabled and forced on every table, closed direct writes for every client role, owner reads and
+writes through guarded security-definer functions, staff writes through audited security-definer functions, and
+the seeded settings `feature_community = false` (seeded by P17-2) and `feature_opportunities = false` (P17-4).
 
 ### 15.1 `community` schema (SN-MOD-027, built in P17-2)
 
@@ -1191,7 +1191,7 @@ P17-2) and `feature_opportunities = false` (P17-4).
 | `opportunity.categories` | id, name, slug, sort_order, archived_at | Staff-managed categories |
 | `opportunity.listings` | id, slug, title, organisation, category_id, type, description, location, remote, eligibility, reward_text, expires_at, apply_url, state (draft/verified/published/expired/unpublished/archived), content_version, created_by, published_at, archived_at, unpublished_reason | Admin-first publishing; expired listings leave the public list and lose the apply link |
 | `opportunity.verifications` | id, listing_id, content_version, verified_by, method, evidence_note, verified_at | Required for the current content version before publish |
-| `opportunity.reports` | id, reporter_id, listing_id, category, detail, state (open/actioned/dismissed), resolved_by, resolved_at, created_at | One open report per account per listing; auto-hide at three distinct reporters |
+| `opportunity.reports` | id, reporter_id, listing_id, category, detail, state (open/actioned/dismissed), resolved_by, resolved_at, resolution_note, created_at, updated_at | One open report per account per listing; auto-hide at three distinct reporters; reporter identity is staff-only |
 | `opportunity.clicks` | listing_id, day (date), count | Aggregate daily counter only; no account, email or IP |
 
 ### 15.3 Functions and jobs (`community` built; `opportunity` planned)
@@ -1233,12 +1233,23 @@ restriction; `community.require_moderator()` requires `community_moderator`, `ad
 `content_manager`, `admin` or `super_admin`. Internal helpers (`setting_bool`, `current_guidelines_id`, `notify`,
 `check_rate`, `require_guidelines`, `validate_body`) have no client execute grant.
 
-Opportunity functions and jobs: `opportunity.list_public(...)`, `opportunity.get_public(text)`,
-`opportunity.report_listing(uuid, text, text)`, `opportunity.record_click(uuid)` (aggregate increment only),
-`opportunity.save_listing(...)` and `opportunity.save_verification(...)` (Administrator only),
-`opportunity.publish_listing(uuid)` (requires a current verification and future expiry; Administrator only),
-`opportunity.unpublish_listing(uuid, text)`, `opportunity.archive_listing(uuid)`, `opportunity.expire_due()`
-(idempotent scheduled job, at least every 15 minutes), `opportunity.admin_overview()`.
+Opportunity functions and jobs (built in P17-4 by `20261226090000_opportunity_core.sql`, applied to the hosted
+database on 25 December 2026): public reads `opportunity.list_public(text, text, boolean, boolean, timestamptz,
+int)` (filters, cursor on `published_at`, real counts, active categories) and `opportunity.get_public(text)` (a
+past-expiry listing returns state `expired` and `applyUrl` null on every read), `opportunity.report_listing(uuid,
+text, text)` (verified account of any age, one open report per account, 20 per UTC day, three-reporter
+auto-hide), `opportunity.record_click(uuid)` (aggregate daily increment only, false for expired listings),
+Administrator-only `opportunity.save_listing(uuid, text, text, text, text, text, text, text, boolean, text, text,
+timestamptz, text)` (a material edit of a published or expired listing bumps `content_version` and returns it to
+`verified`), `opportunity.save_verification(uuid, text, text)`, `opportunity.publish_listing(uuid)` (requires a
+verification for the current content version, a valid https apply link, a future expiry at most 180 days ahead
+and no other hidden listing from the same organisation under review), `opportunity.unpublish_listing(uuid,
+text)`, `opportunity.archive_listing(uuid)`, `opportunity.save_category(uuid, text, text, int)`,
+`opportunity.archive_category(uuid)`, moderator/Administrator `opportunity.moderate_report(uuid, text, text)`
+(`dismiss`, `hide`, `restore`; `remove` is Administrator-only), `opportunity.expire_due()` (idempotent scheduled
+job, execute for `service_role` only, moves due listings to `expired` and writes an audit row with actor
+`system`), and `opportunity.admin_overview()` (reports, listings by state, verification records, click totals,
+categories and recent audit rows).
 
 Helpers: `community.require_member(uuid)` checks `feature_community`, active account, verified email, not
 restricted and 18+ from `ai.account_age` (the existing audited record; no second age intake form);

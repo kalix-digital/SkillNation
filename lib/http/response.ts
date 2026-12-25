@@ -101,7 +101,10 @@ export type ApiErrorCode =
   | 'second_review_required'
   | 'different_admin_required'
   | 'appeal_window_closed'
-  | 'guideline_version_mismatch';
+  | 'guideline_version_mismatch'
+  // P17-4: Opportunities refusals (SN-FS-OPP-001 §3, §4, §6).
+  | 'verification_required'
+  | 'organisation_under_review';
 
 export function ok<T>(data: T, page?: PageInfo, init?: ResponseInit): Response {
   const body = page ? { data, page } : { data };

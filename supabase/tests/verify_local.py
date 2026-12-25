@@ -136,6 +136,9 @@ files.append("supabase/tests/community_core.sql")
 # P17-3: Community viewer state (own follow, guideline acceptance and Helpful reactions). Reuses
 # the P17-2 fixtures; leaves feature_community false.
 files.append("supabase/tests/community_viewer_state.sql")
+# P17-4: Opportunities core (schema, RLS, verification, expiry job, reports and click counters).
+# Own accounts 201–209; leaves feature_opportunities false.
+files.append("supabase/tests/opportunity_core.sql")
 # P20-1: learner country/time zone and one-device account binding. Own accounts 191–194.
 files.append("supabase/tests/identity_region_device.sql")
 

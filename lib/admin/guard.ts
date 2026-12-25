@@ -21,7 +21,8 @@ export type AdminArea =
   | 'ai_reports'
   | 'ai_support'
   | 'studio'
-  | 'community';
+  | 'community'
+  | 'opportunities';
 
 /**
  * Which staff role may do what, per the SN-FS-ADM role table. Kept beside the routes rather than
@@ -82,6 +83,10 @@ const AREA_ROLES: Record<AdminArea, StaffRole[]> = {
   // Administrator open the Community console. Group, category and guideline edits are narrower
   // (canManageCommunity, or canEditCommunityGroups for Content Manager) and mirroed in the database.
   community: ['community_moderator', 'admin', 'super_admin'],
+  // P17-4 / SN-FS-OPP-001 §2, §9: community_moderator, Administrator and Super Administrator
+  // open the Opportunities console. Listing edits and publishing are Administrator-only
+  // (canManageOpportunities); moderators handle reports only.
+  opportunities: ['community_moderator', 'admin', 'super_admin'],
 };
 
 export function canAccess(actor: Actor | null, area: AdminArea): actor is Actor {
@@ -117,6 +122,13 @@ export function canWrite(actor: Actor | null, area: Exclude<AdminArea, 'audit'>)
   }
   // P17-3 / SN-FS-COM-001 §7.1: every role that opens the Community console moderates reports.
   if (area === 'community') {
+    return actor.roles.some(
+      (role) => role === 'community_moderator' || role === 'admin' || role === 'super_admin',
+    );
+  }
+  // P17-4 / SN-FS-OPP-001 §2: every role that opens the Opportunities console moderates reports;
+  // listing edits are narrowed by canManageOpportunities.
+  if (area === 'opportunities') {
     return actor.roles.some(
       (role) => role === 'community_moderator' || role === 'admin' || role === 'super_admin',
     );
@@ -280,5 +292,15 @@ export function canEditCommunityGroups(actor: Actor | null): actor is Actor {
 
 /** P17-3 / SN-FS-COM-001 §3, §7.1: only an Administrator publishes or archives groups and ends a ban. */
 export function canManageCommunity(actor: Actor | null): actor is Actor {
+  return actor !== null && actor.roles.some((role) => role === 'admin' || role === 'super_admin');
+}
+
+/** P17-4 / SN-FS-OPP-001 §2: community_moderator, Administrator and Super Administrator review opportunity reports. */
+export function canModerateOpportunities(actor: Actor | null): actor is Actor {
+  return actor !== null && actor.roles.some((role) => role === 'community_moderator' || role === 'admin' || role === 'super_admin');
+}
+
+/** P17-4 / SN-FS-OPP-001 §2, §3: only an Administrator and Super Administrator create, verify, publish, edit, unpublish, restore or archive a listing. */
+export function canManageOpportunities(actor: Actor | null): actor is Actor {
   return actor !== null && actor.roles.some((role) => role === 'admin' || role === 'super_admin');
 }

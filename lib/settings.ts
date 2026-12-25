@@ -92,3 +92,12 @@ export function studioEnabled(): Promise<boolean> {
 export function communityEnabled(): Promise<boolean> {
   return readSettingFlag('feature_community');
 }
+
+/**
+ * P17-4 / SN-FS-OPP-001 §1: `feature_opportunities` is the Opportunities switch. It is seeded
+ * false in migration 20261226090000_opportunity_core.sql. Every `/opportunities` page and
+ * `/api/v1/opportunities/*` route answers 404 while it is off. A failed read answers false.
+ */
+export function opportunitiesEnabled(): Promise<boolean> {
+  return readSettingFlag('feature_opportunities');
+}
