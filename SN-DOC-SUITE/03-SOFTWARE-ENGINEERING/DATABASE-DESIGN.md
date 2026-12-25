@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 24 December 2026 |
+| Date | 25 December 2026 |
 | Related | SN-DDD-001, SN-SAD-001, SN-SEC-003, SN-SRS-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001, SN-FS-STU-001, SN-FS-COM-001, SN-FS-OPP-001 |
 
 ---
@@ -1200,6 +1200,10 @@ Public read functions (executable by `anon` and `authenticated`, gated by `featu
 `community.list_groups()`, `community.get_group(text)`, `community.list_posts(uuid, int, timestamptz)`, and
 `community.get_post(uuid)`. Reads return only published groups and visible rows; `list_posts` always requires one
 group ID and no cross-group or global feed function exists. `get_post` shows a hidden item only to its author.
+P17-3 adds `community.viewer_state(uuid, uuid)` in `20261225100000_community_viewer_state.sql`: executable by
+`authenticated` only (no `anon` grant), gated by `feature_community`, and it returns only the caller's own
+follow, guideline acceptance, reacted post and reacted comment IDs for one group and post. It is read-only and
+writes no audit row. The migration was applied to the hosted database on 25 December 2026 at the owner's instruction (hosted ledger 95, latest `20261225100000`); the code is not deployed yet and `feature_community` stays false.
 
 Owner/learner functions (executable by `authenticated`): `community.accept_guidelines(text)`,
 `community.create_post(uuid, text, text)`, `community.edit_post(uuid, text, text)`,

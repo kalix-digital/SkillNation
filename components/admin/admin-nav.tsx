@@ -30,6 +30,8 @@ const NAV = [
   { href: '/admin/ai', label: 'AI', icon: 'ai', ai: true },
   // P16-8 / SN-FS-STU-001 §2, SN-UIS-001 §8: Design Studio console; Finance reads read-only.
   { href: '/admin/studio', label: 'Studio', icon: 'studio', studio: true },
+  // P17-3 / SN-FS-COM-001 §2, §7.1, SN-UIS-001 §8: Community console for moderators and Administrators.
+  { href: '/admin/community', label: 'Community', icon: 'community', community: true },
   { href: '/admin/pages', label: 'Pages', icon: 'pages' },
   { href: '/admin/audit', label: 'Audit', icon: 'audit' },
 ] as const;
@@ -109,6 +111,13 @@ function Icon({ name }: { name: IconName }) {
       </svg>
     );
   }
+  if (name === 'community') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M8.5 11.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.5 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM2.5 19v-.8a4.5 4.5 0 0 1 4.5-4.5h3a4.5 4.5 0 0 1 4.5 4.5v.8M16.5 14h.8a3.7 3.7 0 0 1 3.7 3.7v1.3" />
+      </svg>
+    );
+  }
   if (name === 'pages') {
     return (
       <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -178,6 +187,7 @@ export function AdminSidebarNav({
   canBlog = false,
   canAi = false,
   canStudio = false,
+  canCommunity = false,
 }: {
   onNavigate?: () => void;
   compact?: boolean;
@@ -188,6 +198,7 @@ export function AdminSidebarNav({
   canBlog?: boolean;
   canAi?: boolean;
   canStudio?: boolean;
+  canCommunity?: boolean;
 }) {
   const pathname = usePathname() || '';
   const items = NAV.filter(
@@ -198,7 +209,8 @@ export function AdminSidebarNav({
       (!('library' in item) || canLibrary) &&
       (!('blog' in item) || canBlog) &&
       (!('ai' in item) || canAi) &&
-      (!('studio' in item) || canStudio),
+      (!('studio' in item) || canStudio) &&
+      (!('community' in item) || canCommunity),
   );
   return (
     <nav aria-label="Admin" className="mt-2 flex flex-1 flex-col gap-1 px-2">
@@ -236,6 +248,7 @@ export function AdminMobileDrawer({
   canBlog = false,
   canAi = false,
   canStudio = false,
+  canCommunity = false,
 }: {
   actorLabel: string;
   environmentBadge?: string | null;
@@ -246,6 +259,7 @@ export function AdminMobileDrawer({
   canBlog?: boolean;
   canAi?: boolean;
   canStudio?: boolean;
+  canCommunity?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const panelRef = useDialogFocus(open);
@@ -346,6 +360,7 @@ export function AdminMobileDrawer({
                 canBlog={canBlog}
                 canAi={canAi}
                 canStudio={canStudio}
+                canCommunity={canCommunity}
               />
               <div className="border-t border-surface-line/60 px-4 py-4 text-xs text-ink-muted">
                 <p className="truncate">{actorLabel}</p>

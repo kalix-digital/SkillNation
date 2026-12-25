@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { LearnerShell } from '@/components/shells/learner-shell';
 import { getPageActor } from '@/lib/auth/page-actor';
-import { aiEnabled } from '@/lib/settings';
+import { aiEnabled, communityEnabled } from '@/lib/settings';
 import { listMyNotifications } from '@/modules/notifications';
 
 export const dynamic = 'force-dynamic';
@@ -22,11 +22,12 @@ export default async function LearnerLayout({ children }: { children: React.Reac
     redirect('/confirm-email');
   }
 
-  const [unreadCount, showAi] = await Promise.all([
+  const [unreadCount, showAi, showCommunity] = await Promise.all([
     listMyNotifications(actor.id, 1)
       .then((page) => page.unreadCount)
       .catch(() => 0),
     aiEnabled(),
+    communityEnabled(),
   ]);
 
   return (
@@ -37,7 +38,7 @@ export default async function LearnerLayout({ children }: { children: React.Reac
             "try{var v=localStorage.getItem('skillnation-sidebar-collapsed');if(v==='1'){var a=document.querySelectorAll('aside');for(var i=0;i<a.length;i++){a[i].classList.add('sn-sidebar-collapsed');}}}catch(e){}",
         }}
       />
-      <LearnerShell actor={actor} unreadCount={unreadCount} showAi={showAi}>
+      <LearnerShell actor={actor} unreadCount={unreadCount} showAi={showAi} showCommunity={showCommunity}>
         {children}
       </LearnerShell>
     </>

@@ -2,7 +2,7 @@ import { MarketingHeader } from '@/components/marketing/marketing-header';
 import { SiteFooter } from '@/components/marketing/site-footer';
 import { LearnerShell } from '@/components/shells/learner-shell';
 import { getPageActor } from '@/lib/auth/page-actor';
-import { academiesEnabled, aiEnabled, libraryEnabled, toolsEnabled } from '@/lib/settings';
+import { academiesEnabled, aiEnabled, communityEnabled, libraryEnabled, toolsEnabled } from '@/lib/settings';
 import { listMyNotifications } from '@/modules/notifications';
 
 export const dynamic = 'force-dynamic';
@@ -16,17 +16,18 @@ export const dynamic = 'force-dynamic';
  */
 export default async function AiLayout({ children }: { children: React.ReactNode }) {
   const actor = await getPageActor();
-  const [academiesOpen, toolsOpen, libraryOpen, showAi] = await Promise.all([
+  const [academiesOpen, toolsOpen, libraryOpen, showAi, showCommunity] = await Promise.all([
     academiesEnabled(),
     toolsEnabled(),
     libraryEnabled(),
     aiEnabled(),
+    communityEnabled(),
   ]);
 
   if (!actor) {
     return (
       <div className="min-h-screen">
-        <MarketingHeader actor={null} showAcademies={academiesOpen} showTools={toolsOpen} showLibrary={libraryOpen} />
+        <MarketingHeader actor={null} showAcademies={academiesOpen} showTools={toolsOpen} showLibrary={libraryOpen} showCommunity={showCommunity} />
         <main id="main-content">{children}</main>
         <SiteFooter />
       </div>
@@ -45,7 +46,7 @@ export default async function AiLayout({ children }: { children: React.ReactNode
             "try{var v=localStorage.getItem('skillnation-sidebar-collapsed');if(v==='1'){var a=document.querySelectorAll('aside');for(var i=0;i<a.length;i++){a[i].classList.add('sn-sidebar-collapsed');}}}catch(e){}",
         }}
       />
-      <LearnerShell actor={actor} unreadCount={unreadCount} showAi={showAi}>
+      <LearnerShell actor={actor} unreadCount={unreadCount} showAi={showAi} showCommunity={showCommunity}>
         {children}
       </LearnerShell>
     </>

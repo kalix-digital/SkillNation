@@ -20,7 +20,8 @@ export type AdminArea =
   | 'ai_credits'
   | 'ai_reports'
   | 'ai_support'
-  | 'studio';
+  | 'studio'
+  | 'community';
 
 /**
  * Which staff role may do what, per the SN-FS-ADM role table. Kept beside the routes rather than
@@ -77,6 +78,10 @@ const AREA_ROLES: Record<AdminArea, StaffRole[]> = {
   // P16-8 / SN-FS-STU-001 §2, SN-UIS-001 §8: Administrator manages Studio templates, fonts,
   // prices and the flag; Finance Manager and Super Administrator read the overview read-only.
   studio: ['admin', 'finance', 'super_admin'],
+  // P17-3 / SN-FS-COM-001 §2, §7.1, SN-UIS-001 §8: community_moderator, Administrator and Super
+  // Administrator open the Community console. Group, category and guideline edits are narrower
+  // (canManageCommunity, or canEditCommunityGroups for Content Manager) and mirroed in the database.
+  community: ['community_moderator', 'admin', 'super_admin'],
 };
 
 export function canAccess(actor: Actor | null, area: AdminArea): actor is Actor {
@@ -109,6 +114,12 @@ export function canWrite(actor: Actor | null, area: Exclude<AdminArea, 'audit'>)
   // P16-8 / SN-FS-STU-001 §2: only an Administrator writes Studio templates, fonts, prices or the flag.
   if (area === 'studio') {
     return actor.roles.includes('admin');
+  }
+  // P17-3 / SN-FS-COM-001 §7.1: every role that opens the Community console moderates reports.
+  if (area === 'community') {
+    return actor.roles.some(
+      (role) => role === 'community_moderator' || role === 'admin' || role === 'super_admin',
+    );
   }
   return true;
 }
@@ -255,4 +266,19 @@ export function canManageStudio(actor: Actor | null): actor is Actor {
 /** P16-8 / SN-FS-STU-001 §2: Administrator, Finance Manager and Super Administrator read the Studio overview. */
 export function canReadStudioAdmin(actor: Actor | null): actor is Actor {
   return actor !== null && actor.roles.some((role) => role === 'admin' || role === 'finance' || role === 'super_admin');
+}
+
+/** P17-3 / SN-FS-COM-001 §7.1: community_moderator, Administrator and Super Administrator moderate reports. */
+export function canModerateCommunity(actor: Actor | null): actor is Actor {
+  return actor !== null && actor.roles.some((role) => role === 'community_moderator' || role === 'admin' || role === 'super_admin');
+}
+
+/** P17-3 / SN-FS-COM-001 §3: Administrator and Content Manager edit groups, categories and guidelines; only an Administrator publishes or archives a group. */
+export function canEditCommunityGroups(actor: Actor | null): actor is Actor {
+  return actor !== null && actor.roles.some((role) => role === 'content_manager' || role === 'admin' || role === 'super_admin');
+}
+
+/** P17-3 / SN-FS-COM-001 §3, §7.1: only an Administrator publishes or archives groups and ends a ban. */
+export function canManageCommunity(actor: Actor | null): actor is Actor {
+  return actor !== null && actor.roles.some((role) => role === 'admin' || role === 'super_admin');
 }

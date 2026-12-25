@@ -34,11 +34,14 @@ export function LearnerShell({
   actor,
   unreadCount = 0,
   showAi = false,
+  showCommunity = false,
   children,
 }: {
   actor: Actor;
   unreadCount?: number;
   showAi?: boolean;
+  /** P17-3 / SN-UIS-001 §3.12: the sidebar adds Community only while `feature_community` is on. */
+  showCommunity?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname() || '';
@@ -164,6 +167,7 @@ export function LearnerShell({
             compact={railOnly}
             instructor={actor.instructorStatus === 'approved'}
             showAi={showAi}
+            showCommunity={showCommunity}
             displayName={actor.displayName}
             email={actor.email}
             unreadCount={unreadCount}

@@ -88,7 +88,20 @@ export type ApiErrorCode =
   | 'device_in_use'
   | 'device_mismatch'
   | 'invalid_country'
-  | 'invalid_timezone';
+  | 'invalid_timezone'
+  // P17-3: Community refusals (SN-FS-COM-001 §5, §9).
+  | 'community_adults_only'
+  | 'community_restricted'
+  | 'guidelines_acceptance_required'
+  | 'group_not_published'
+  | 'duplicate_post'
+  | 'edit_window_closed'
+  | 'self_reaction'
+  | 'self_moderation'
+  | 'second_review_required'
+  | 'different_admin_required'
+  | 'appeal_window_closed'
+  | 'guideline_version_mismatch';
 
 export function ok<T>(data: T, page?: PageInfo, init?: ResponseInit): Response {
   const body = page ? { data, page } : { data };

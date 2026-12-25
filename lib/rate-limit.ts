@@ -130,3 +130,30 @@ export const STUDIO_UPLOAD_RULE: RateLimitRule = { limit: 30, windowSeconds: 60 
 
 /** SN-DSS-001 §10, SN-FS-STU-001 F21: Studio Mode 1 generation — 10 per minute per account. */
 export const STUDIO_GENERATE_RULE: RateLimitRule = { limit: 10, windowSeconds: 60 };
+
+/** SN-FS-COM-001 §9: Community public reads — 120 per minute per IP. */
+export const COMMUNITY_READ_RULE: RateLimitRule = { limit: 120, windowSeconds: 60 };
+
+/** SN-FS-COM-001 §9: new post — 5 per 10 minutes per account (the UTC-day cap stays in the database). */
+export const COMMUNITY_POST_RULE: RateLimitRule = { limit: 5, windowSeconds: 600 };
+
+/** SN-FS-COM-001 §9: comment — 15 per 10 minutes per account. */
+export const COMMUNITY_COMMENT_RULE: RateLimitRule = { limit: 15, windowSeconds: 600 };
+
+/** SN-FS-COM-001 §9: reaction — 60 per 10 minutes per account. */
+export const COMMUNITY_REACTION_RULE: RateLimitRule = { limit: 60, windowSeconds: 600 };
+
+/** SN-FS-COM-001 §9: follow toggle — 60 per 10 minutes per account. */
+export const COMMUNITY_FOLLOW_RULE: RateLimitRule = { limit: 60, windowSeconds: 600 };
+
+/** SN-FS-COM-001 §9: report — 20 per UTC day per account. */
+export const COMMUNITY_REPORT_RULE: RateLimitRule = { limit: 20, windowSeconds: 86400 };
+
+/** SN-FS-COM-001 §9: guideline acceptance — 10 per hour per account. */
+export const COMMUNITY_GUIDELINES_RULE: RateLimitRule = { limit: 10, windowSeconds: 3600 };
+
+/** SN-API-001 §5: Community write routes in general — 30 per minute per account. */
+export const COMMUNITY_WRITE_RULE: RateLimitRule = { limit: 30, windowSeconds: 60 };
+
+/** SN-API-001 §5: Admin Community console actions — 60 per minute per account. */
+export const COMMUNITY_ADMIN_RULE: RateLimitRule = { limit: 60, windowSeconds: 60 };

@@ -20,6 +20,7 @@ export function AdminShell({
   canBlog = false,
   canAi = false,
   canStudio = false,
+  canCommunity = false,
   children,
 }: {
   actorLabel: string;
@@ -37,6 +38,8 @@ export function AdminShell({
   canAi?: boolean;
   /** The actor may read or manage the Studio console (P16-8, SN-FS-STU-001 §2). */
   canStudio?: boolean;
+  /** The actor moderates Community (P17-3, SN-FS-COM-001 §2, §7.1). */
+  canCommunity?: boolean;
   children: ReactNode;
 }) {
   // Rendered once, in the header, from `md`; the aside carried a second copy of the same badge (RWD-07).
@@ -68,10 +71,10 @@ export function AdminShell({
           </Link>
         </div>
         <div className="hidden flex-1 lg:flex lg:flex-col">
-          <AdminSidebarNav canFinance={canFinance} canAcademies={canAcademies} canTools={canTools} canLibrary={canLibrary} canBlog={canBlog} canAi={canAi} canStudio={canStudio} />
+          <AdminSidebarNav canFinance={canFinance} canAcademies={canAcademies} canTools={canTools} canLibrary={canLibrary} canBlog={canBlog} canAi={canAi} canStudio={canStudio} canCommunity={canCommunity} />
         </div>
         <div className="flex flex-1 flex-col lg:hidden">
-          <AdminSidebarNav compact canFinance={canFinance} canAcademies={canAcademies} canTools={canTools} canLibrary={canLibrary} canBlog={canBlog} canAi={canAi} canStudio={canStudio} />
+          <AdminSidebarNav compact canFinance={canFinance} canAcademies={canAcademies} canTools={canTools} canLibrary={canLibrary} canBlog={canBlog} canAi={canAi} canStudio={canStudio} canCommunity={canCommunity} />
         </div>
         <div className="hidden border-t border-surface-line/60 px-4 py-4 text-xs text-ink-muted lg:block">
           <p className="truncate" title={actorLabel}>
@@ -105,6 +108,7 @@ export function AdminShell({
               canLibrary={canLibrary}
               canBlog={canBlog}
               canStudio={canStudio}
+              canCommunity={canCommunity}
             />
             <Link href="/admin" className="text-lg font-extrabold tracking-tight md:hidden">
               SkillNation<span className="text-ember-from">.</span> admin

@@ -20,6 +20,7 @@ type IconName =
   | 'profile'
   | 'security'
   | 'logout'
+  | 'community'
   | 'premium';
 
 type NavItem = { href: string; label: string; icon: IconName; badge?: number };
@@ -146,6 +147,12 @@ function Icon({ name, className = 'h-5 w-5' }: { name: IconName; className?: str
           <path strokeLinecap="round" strokeLinejoin="round" d="M15 7V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2M11 12h10m-3-3 3 3-3 3" />
         </svg>
       );
+    case 'community':
+      return (
+        <svg {...props}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M8.5 11.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.5 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM2.5 19v-.8a4.5 4.5 0 0 1 4.5-4.5h3a4.5 4.5 0 0 1 4.5 4.5v.8M16.5 14h.8a3.7 3.7 0 0 1 3.7 3.7v1.3" />
+        </svg>
+      );
     case 'premium':
       return (
         <svg {...props}>
@@ -179,6 +186,7 @@ export function LearnerSidebarNav({
   compact = false,
   instructor = false,
   showAi = false,
+  showCommunity = false,
   displayName,
   email,
   unreadCount = 0,
@@ -187,14 +195,19 @@ export function LearnerSidebarNav({
   instructor?: boolean;
   /** SN-UIS-001 §3.10: the sidebar adds AI only while `feature_ai` is on. */
   showAi?: boolean;
+  /** P17-3 / SN-UIS-001 §3.12: the sidebar adds Community only while `feature_community` is on. */
+  showCommunity?: boolean;
   displayName: string;
   email: string;
   unreadCount?: number;
 }) {
   const pathname = usePathname() || '';
-  const baseNav: NavItem[] = showAi
-    ? [NAV[0] as NavItem, { href: '/ai', label: 'AI Assistant', icon: 'ai' }, ...NAV.slice(1)]
-    : NAV;
+  const baseNav: NavItem[] = [
+    NAV[0] as NavItem,
+    ...(showAi ? [{ href: '/ai', label: 'AI Assistant', icon: 'ai' } as NavItem] : []),
+    ...(showCommunity ? [{ href: '/communities', label: 'Community', icon: 'community' } as NavItem] : []),
+    ...NAV.slice(1),
+  ];
   const items: NavItem[] = instructor
     ? [
         { href: '/instructor', label: 'Instructor', icon: 'dashboard' },

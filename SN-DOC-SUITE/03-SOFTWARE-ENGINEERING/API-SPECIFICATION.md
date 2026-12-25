@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.23 |
+| Version | 1.24 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 24 December 2026 |
+| Date | 25 December 2026 |
 | Related | SN-SRS-001, SN-SDD-001, SN-DBD-001, SN-SEC-003, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001, SN-FS-STU-001, SN-DSS-001, SN-FS-COM-001, SN-FS-OPP-001 |
 
 ---
@@ -438,10 +438,23 @@ limit or idempotency conflict, `413` upload too large, `422` validation or uploa
 
 ### 3.13 Community and Opportunities (SN-MOD-027, SN-MOD-028) — R8, planned
 
+**P17-3 status (25 December 2026).** The Community routes SN-API-186…201 are implemented: 12 public and
+learner routes under `/api/v1/community/*` and 5 staff routes under `/api/v1/admin/community/*`, all answering
+404 while `feature_community` is off. The pages `/communities`, `/communities/[slug]`,
+`/communities/[slug]/posts/[postId]`, `/community-guidelines` and `/admin/community` are built.
+`community.viewer_state(uuid, uuid)` (authenticated only, in `20261225100000_community_viewer_state.sql`)
+returns the caller's own follow, guideline acceptance and Helpful reaction state for one group and post, so
+the pages show true state without opening direct table reads. SN-API-201 covers group create/edit and
+publish/archive; purpose-category and guideline-version management has no HTTP route and is done by server
+actions on `/admin/community` that call the audited staff functions. Learner appeals still go through the
+Contact page (`community.create_appeal` has no HTTP route). These routes are not deployed yet;
+the new migration was applied to the hosted database on 25 December 2026 at the owner's instruction (ledger 95). SN-FS-COM-001 and
+SN-FS-OPP-001 remain Draft pending Product Owner approval.
+
 **P17-2 status (23 December 2026).** The `community` schema, forced RLS and guarded database functions exist
 locally in `20261224110000_community_moderator_role.sql` and `20261224120000_community_core.sql` with
 `feature_community` seeded false; they are applied to the hosted database (ledger 93, latest `20261224120000`). No HTTP route is added by P17-2.
-The routes below remain planned for P17-3. Database functions behind them are `community.list_groups` (186),
+Database functions behind the routes are `community.list_groups` (186),
 `community.get_group` with `community.list_posts` (187), `community.get_post` (188), `community.create_post`
 (189), `community.edit_post` (190), `community.delete_post` (191), `community.create_comment` (192),
 `community.delete_comment` (193), `community.toggle_reaction` (194), `community.toggle_follow` (195),

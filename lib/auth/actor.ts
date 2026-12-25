@@ -9,7 +9,8 @@ export type StaffRole =
   | 'finance'
   | 'super_admin'
   | 'content_manager'
-  | 'support_agent';
+  | 'support_agent'
+  | 'community_moderator';
 export type Actor = {
   id: string;
   email: string;
@@ -93,6 +94,9 @@ const ROLE_CAPABILITIES: Record<StaffRole, string[]> = {
   ],
   // SN-FS-AI-001 §2, SN-FS-AIC-001 §2: read-only support diagnostics with audit; no writes.
   support_agent: ['settings.read'],
+  // SN-FS-COM-001 §2, SN-SEC-003 §4.4: Community moderation only; no finance, settings, role,
+  // course, Library, blog, tool or Studio write rights.
+  community_moderator: ['course.read_public', 'course.learn', 'community.moderate'],
 };
 
 export function capabilitiesFor(roles: StaffRole[], instructorStatus: Actor['instructorStatus']): string[] {

@@ -83,3 +83,12 @@ export function aiEnabled(): Promise<boolean> {
 export function studioEnabled(): Promise<boolean> {
   return readSettingFlag('feature_studio');
 }
+
+/**
+ * P17-3 / SN-FS-COM-001 §1: `feature_community` is the Community switch. It is seeded false in
+ * migration 20261224120000_community_core.sql. Every `/communities` page and `/api/v1/community/*`
+ * route answers 404 while it is off. A failed read answers false.
+ */
+export function communityEnabled(): Promise<boolean> {
+  return readSettingFlag('feature_community');
+}
