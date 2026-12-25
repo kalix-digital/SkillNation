@@ -139,6 +139,9 @@ files.append("supabase/tests/community_viewer_state.sql")
 # P17-4: Opportunities core (schema, RLS, verification, expiry job, reports and click counters).
 # Own accounts 201–209; leaves feature_opportunities false.
 files.append("supabase/tests/opportunity_core.sql")
+# P17-5: R8 abuse tests, rate limits, audit rows and retention purge jobs. Own accounts 221–234;
+# leaves feature_community and feature_opportunities false.
+files.append("supabase/tests/r8_abuse_audit.sql")
 # P20-1: learner country/time zone and one-device account binding. Own accounts 191–194.
 files.append("supabase/tests/identity_region_device.sql")
 

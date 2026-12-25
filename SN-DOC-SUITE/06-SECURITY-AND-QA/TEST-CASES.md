@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-TC-001 |
 | Title | Test Case Catalogue |
-| Version | 1.5 |
+| Version | 1.6 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | QA Lead |
 | Classification | Internal — Confidential |
-| Date | 20 December 2026 |
+| Date | 25 December 2026 |
 | Related | SN-TP-001, SN-SRS-001, SN-RTM-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-COM-001, SN-FS-OPP-001, SN-LEG-006 |
 
 ---
@@ -365,7 +365,7 @@ implementation time.
 | SN-TEST-335 | Community Moderator least privilege | SN-FR-345 | community_moderator can moderate reports but is denied group publish/archive, guideline changes, finance, settings, user roles, course publish, Library/blog/tool/Studio writes and opportunity listing edits | L6 | R8 |
 | SN-TEST-336 | Community RLS and owner isolation | SN-FR-346 | Every community.* table has forced RLS and closed direct writes; another account cannot read draft groups, reports, moderation notes or restrictions; owner functions enforce caller | L6 | R8 |
 | SN-TEST-337 | Community retention and deletion | SN-FR-347 | Removed content purged after 90 days by the purge job (clock test); reports and actions removed at 24 months; account deletion anonymises display name and avatar on posts | L2 | R8 |
-| SN-TEST-338 | Community audit and overview | SN-FR-348 | Group, category, guideline and moderation changes write audit rows; Administrator overview shows real counts; moderator cannot open the Administrator-only overview | L2 | R8 |
+| SN-TEST-338 | Community audit and overview | SN-FR-348 | Group, category, guideline and moderation changes write audit rows; the staff overview shows real counts to `community_moderator` and Administrators (SN-API-198, SN-DEC-061); appeal decisions, guideline changes and group publish/archive stay Administrator-only | L2 | R8 |
 | SN-TEST-339 | No external write path and accessibility | SN-FR-349 | Community has no write path to entitlements, grades, certificates, account status, roles, credits or courses; keyboard-only report, reaction and composer flows work; 320 px has no horizontal scroll | L6, L8 | R8 |
 | SN-TEST-340 | Opportunity flag and public pages | SN-FR-350, 351 | Routes/APIs return 404 while feature_opportunities is off; when on, /opportunities lists only published unexpired listings with real counts; empty state is honest; detail page loads | L1 | R8 |
 | SN-TEST-341 | Admin-first listing management | SN-FR-352 | Only Administrator/Super Administrator can create, edit, publish, unpublish or archive; every change writes audit rows; other staff can only read | L6 | R8 |

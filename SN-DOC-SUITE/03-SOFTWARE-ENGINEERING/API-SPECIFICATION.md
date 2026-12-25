@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.25 |
+| Version | 1.26 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -437,6 +437,13 @@ limit or idempotency conflict, `413` upload too large, `422` validation or uploa
 `503` kill switch/spend cap/worker unavailable. Every Studio API and route is defined by SN-FS-STU-001 §9.
 
 ### 3.13 Community and Opportunities (SN-MOD-027, SN-MOD-028) — R8, planned
+
+**P17-5 status (25 December 2026).** No new route. The retention jobs `community.purge_due()` and
+`opportunity.purge_due()` (execute for `service_role` only, no HTTP route) are added by
+`20261226100000_r8_retention_purge.sql`, applied to the hosted database on 25 December 2026 (ledger 97,
+latest `20261226100000`); nothing deployed. SN-API-198's staff overview stays open to `community_moderator` and Administrators (SN-DEC-061). The
+abuse, rate-limit, audit and acceptance evidence is recorded in SN-ACC-006; SN-FS-COM-001 and SN-FS-OPP-001
+remain Draft pending Product Owner approval.
 
 **P17-4 status (25 December 2026).** The Opportunity routes SN-API-202…210 are implemented: public reads
 SN-API-202 (`GET /api/v1/opportunities` with `category`, `type`, `remote`, `closingSoon`, `cursor`, `limit`) and

@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.22 |
+| Version | 1.23 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -1194,7 +1194,7 @@ the seeded settings `feature_community = false` (seeded by P17-2) and `feature_o
 | `opportunity.reports` | id, reporter_id, listing_id, category, detail, state (open/actioned/dismissed), resolved_by, resolved_at, resolution_note, created_at, updated_at | One open report per account per listing; auto-hide at three distinct reporters; reporter identity is staff-only |
 | `opportunity.clicks` | listing_id, day (date), count | Aggregate daily counter only; no account, email or IP |
 
-### 15.3 Functions and jobs (`community` built; `opportunity` planned)
+### 15.3 Functions and jobs (`community` and `opportunity` built)
 
 Public read functions (executable by `anon` and `authenticated`, gated by `feature_community`):
 `community.list_groups()`, `community.get_group(text)`, `community.list_posts(uuid, int, timestamptz)`, and
@@ -1251,6 +1251,14 @@ job, execute for `service_role` only, moves due listings to `expired` and writes
 `system`), and `opportunity.admin_overview()` (reports, listings by state, verification records, click totals,
 categories and recent audit rows).
 
+Retention jobs added in P17-5 by `20261226100000_r8_retention_purge.sql` (applied to the hosted database
+on 25 December 2026, ledger 97, latest `20261226100000`; execute for `service_role` only, no HTTP route): `community.purge_due()` deletes soft-deleted or removed posts and
+comments after 90 days, reports and moderation actions after 24 months, and guideline acceptances accepted more
+than 12 months earlier for accounts that are not active; `opportunity.purge_due()` deletes expired, archived or
+unpublished listings 24 months past `expires_at`, `archived_at` or the last update (with their verifications,
+reports and clicks) and reports older than 24 months. The append-only trigger on `community.moderation_actions`
+allows delete only inside `community.purge_due()` through the transaction-local setting `community.purge`.
+
 Helpers: `community.require_member(uuid)` checks `feature_community`, active account, verified email, not
 restricted and 18+ from `ai.account_age` (the existing audited record; no second age intake form);
 `community.require_moderator(uuid)` requires a `community_moderator`, `admin` or `super_admin` role assignment;
@@ -1262,8 +1270,10 @@ SN-FS-OPP-001 §8 are enforced inside these functions with `admin.rate_limits` c
 Removed or soft-deleted Community content is purged 90 days after removal; reports and moderation actions are
 kept 24 months then purged or anonymised; guideline acceptances are kept while the account is active and 12
 months after deletion. Opportunity listings, verifications and reports are kept 24 months after expiry or
-archive then purged; click counters stay aggregate. A scheduled purge job and the Privacy Policy wording
-(SN-LEG-002 v1.5) cover both schemas.
+archive then purged; click counters stay aggregate. The `community.purge_due()` and `opportunity.purge_due()` jobs
+(P17-5, applied to the hosted database on 25 December 2026, ledger 97) enforce these rules; the Privacy Policy wording (SN-LEG-002 v1.5) covers
+both schemas. Account deletion does not yet anonymise Community posts because no account deletion flow exists
+(SN-ACC-006 §7, open gap).
 
 ## 16. ROW LEVEL SECURITY SUMMARY
 

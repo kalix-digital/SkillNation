@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-QG-001 |
 | Title | Quality Gates |
-| Version | 1.36 |
-| Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows; the 500-concurrency target in §3.4 was approved on 23 November 2026 (SN-DEC-018). Measured 3 December 2026: §3.2's client-bundle inspection is `PASS`, the migration rehearsal is `CONDITIONAL`, and **the hosted project has no recorded backup at all** — that row is a blocker. **The R3 financial gate (§3.3) was signed on 8 December 2026 — see §3.9. The R5 evidence assessment is in §3.10 and is not signed; R5 Privacy Policy and Terms were finalized and published to the hosted CMS on 17 December 2026 (CMS version 2). §5.5 adds the enabling-AI gate for R6 on 18 December 2026 (P15-1); it is not yet met. **The R6 AI evidence assessment (§3.11) was added on 20 December 2026 (P15-6) and is NOT SIGNED; `feature_ai` stays false. §5.6 adds the enabling-Design-Studio gate for R7 on 20 December 2026 (P16-1); it is not yet met and `feature_studio` stays false. **The R7 Design Studio evidence assessment was added to §5.6 on 22 December 2026 (P16-8) and is NOT SIGNED; `feature_studio` stays false. The R7 client-bundle and secret scan was run on the 22 December build with zero hits (SN-ACC-005 §8); the hosted backup re-check still shows no backup. **The live browser review of 22–23 December 2026 (SN-ACC-005 §10) found defects D1 (rectangle save 422), D2 (PNG/JPG export failed), D3 (editor overflow 83 px at 320 px), D4 (Mode 3 region save before the first version 422) and D5 (learner sidebar prefetch 404s). Fix commit `5bca9d5` and migration `20261223100000` (hosted ledger 87) fixed all five; the live re-test of 23 December 2026 (SN-ACC-005 §10.1) passed: rectangle save, PNG and JPG downloads, 0 px overflow at 320 px, element region saved as version 1 plus protected region, and all three learner routes return 200 with no prefetch 404. The agent browser item is PASS; human visual review is still open. The R7 gate stays NOT SIGNED; `feature_studio` is OFF again (ON only for the review and re-test), `feature_ai` stays false.** |
+| Version | 1.37 |
+| Status | Approved by the Product Owner (20 November 2026) — the §3.8 verdict still reads not passed for the open rows; the 500-concurrency target in §3.4 was approved on 23 November 2026 (SN-DEC-018). Measured 3 December 2026: §3.2's client-bundle inspection is `PASS`, the migration rehearsal is `CONDITIONAL`, and **the hosted project has no recorded backup at all** — that row is a blocker. **The R3 financial gate (§3.3) was signed on 8 December 2026 — see §3.9. The R5 evidence assessment is in §3.10 and is not signed; R5 Privacy Policy and Terms were finalized and published to the hosted CMS on 17 December 2026 (CMS version 2). §5.5 adds the enabling-AI gate for R6 on 18 December 2026 (P15-1); it is not yet met. **The R6 AI evidence assessment (§3.11) was added on 20 December 2026 (P15-6) and is NOT SIGNED; `feature_ai` stays false. §5.6 adds the enabling-Design-Studio gate for R7 on 20 December 2026 (P16-1); it is not yet met and `feature_studio` stays false. **The R7 Design Studio evidence assessment was added to §5.6 on 22 December 2026 (P16-8) and is NOT SIGNED; `feature_studio` stays false. The R7 client-bundle and secret scan was run on the 22 December build with zero hits (SN-ACC-005 §8); the hosted backup re-check still shows no backup. **The live browser review of 22–23 December 2026 (SN-ACC-005 §10) found defects D1 (rectangle save 422), D2 (PNG/JPG export failed), D3 (editor overflow 83 px at 320 px), D4 (Mode 3 region save before the first version 422) and D5 (learner sidebar prefetch 404s). Fix commit `5bca9d5` and migration `20261223100000` (hosted ledger 87) fixed all five; the live re-test of 23 December 2026 (SN-ACC-005 §10.1) passed: rectangle save, PNG and JPG downloads, 0 px overflow at 320 px, element region saved as version 1 plus protected region, and all three learner routes return 200 with no prefetch 404. The agent browser item is PASS; human visual review is still open. The R7 gate stays NOT SIGNED; `feature_studio` is OFF again (ON only for the review and re-test), `feature_ai` stays false. **The R8 Community and Opportunities evidence assessment was added to §5.7 on 25 December 2026 (P17-5) and is NOT SIGNED; `feature_community` and `feature_opportunities` stay false.** |
 | Owner | QA Lead / Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 20 December 2026 |
@@ -783,6 +783,40 @@ and re-test of 23 December 2026 (SN-ACC-005 §10.1) moved the agent browser item
 at 320 px and working rectangle save and PNG/JPG exports. Human visual review, legal review, child-safety
 review, worker dispatch, capped provider sandbox/cost review and hosted backup remain open. `feature_studio`
 is OFF again.
+
+---
+
+### 5.7 Enabling Community and Opportunities (R8)
+
+All of: SN-FS-COM-001, SN-FS-OPP-001 and SN-LEG-006 approved; legal and child-safety review recorded; `community`
+and `opportunity` migrations applied and RLS verified with closed direct writes; abuse tests, rate limits, audit
+rows and retention purge green with zero open S1/S2 defects; least-privilege role split verified; SN-FS-COM-001
+§12 and SN-FS-OPP-001 §11 acceptance criteria demonstrated; keyboard-only and 320 px checks passed; scheduled
+expiry and purge jobs running on the hosted database; hosted backup passing; and the R8 release gate signed in §3.
+
+`feature_community` and `feature_opportunities` stay false until every item is met and the gate is signed.
+
+**P17-5 assessment (25 December 2026).** Evidence: [SN-ACC-006](R8-COMMUNITY-OPPORTUNITIES-ACCEPTANCE-EVIDENCE.md)
+and the P17 entries in EXECUTION-LOG. Status vocabulary matches §3.8. **Overall verdict: NOT SIGNED / NOT PASSED** —
+the automated abuse, rate-limit, audit and retention evidence is complete; open items below keep both flags false
+and no R8 sign-off is recorded.
+
+| Gate | Item | Status | Evidence or gap |
+|---|---|---|---|
+| §5.7 | SN-FS-COM-001, SN-FS-OPP-001 and SN-LEG-006 approved | OPEN | All three remain Draft pending Product Owner approval; P17 work proceeded on the owner's direction (SN-DEC-056, 059, 060, 061) |
+| §5.7 | Community and Opportunity migrations applied and RLS verified with closed direct writes | CONDITIONAL | Hosted ledger **97 = 97 files**, latest `20261226100000`; P17-3, P17-4 and P17-5 migrations applied in one transaction with their ledger rows and read back; fresh-database harness through `r8_abuse_audit.sql` **ALL OK (101 files)**; both flags false |
+| §5.7 | Abuse tests, rate limits and duplicate checks green | PASS (automated) | `supabase/tests/r8_abuse_audit.sql` proves all six Community limits, the Opportunity report limit, under-18, unverified and muted refusals, self-moderation and duplicate posts; `tests/unit/community/abuse.test.ts` and `tests/unit/opportunity/abuse.test.ts` (**19/19**) prove edge rule values, hashed bucket keys and 429 `Retry-After` mapping; `community_core.sql` and `opportunity_core.sql` cover auto-hide, appeals and report limits. No live HTTP 429 checked |
+| §5.7 | Audit rows for every staff change and append-only moderation actions | PASS (automated) | `r8_abuse_audit.sql` asserts Community and Opportunity audit rows for category, group, guideline, moderation, verification and state changes; `community_core.sql` covers append-only `moderation_actions`; the purge function is the only delete path (SN-DEC-061) |
+| §5.7 | Least-privilege role split (`community_moderator`, Content Manager, Finance, Support, generic Moderator) | PASS (automated) | `r8_abuse_audit.sql` refuses group publish, guideline and category writes, listing edits and staff overview reads to the non-listed roles; `community_moderator` reviews reports only and opens the shared staff overview (SN-DEC-061) |
+| §5.7 | Retention purge jobs (90 days content, 24 months reports/actions, 24 months listings) | CONDITIONAL | `community.purge_due()` and `opportunity.purge_due()` built and proven in `r8_abuse_audit.sql` (exact counts, recent rows kept, idempotent second run, `service_role` only). **Account-deletion anonymisation is OPEN** (no account deletion flow exists); hosted schedule is OPEN |
+| §5.7 | SN-FS-COM-001 §12 and SN-FS-OPP-001 §11 acceptance criteria demonstrated | CONDITIONAL | Automated database and unit evidence covers criteria 1–8 of §12 and 1–7 of §11 (SN-ACC-006 §9); keyboard-only and 320 px checks are **NOT PERFORMED** (no browser) |
+| §5.7 | Legal review and child-safety review recorded | OPEN | Not started for R8; SN-LEG-006 and the Community age policy need Legal Reviewer and child-safety sign-off |
+| §5.7 | Keyboard-only, 320 px and contrast checks on the Community and Opportunities pages | OPEN | No browser is available in the cloud shell; no page was viewed; deployment of the P17-3…P17-5 builds is also not done |
+| §5.7 | Hosted backup passing | FAIL | Last measurement 22 December 2026: no completed backup exists (SN-ACC-005 §9); not re-measured for R8 |
+
+**R8 sign-off:** R8 Functional, Security, Performance, Accessibility, Operations, Documentation and Release
+approval are **unsigned**. `feature_community` and `feature_opportunities` stay **false** until every §5.7 item is
+met and a signature is recorded in §3.
 
 ---
 
