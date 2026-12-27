@@ -100,7 +100,7 @@ export function AdminShell({
       </aside>
 
       <div className="flex min-h-screen flex-col md:pl-16 lg:pl-[260px]">
-        <header className="sticky top-0 z-10 border-b border-white/10 bg-surface-base/95 backdrop-blur">
+        <header className="sticky top-0 z-30 border-b border-white/10 bg-surface-base/95 backdrop-blur">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
             <AdminMobileDrawer
               actorLabel={actorLabel}

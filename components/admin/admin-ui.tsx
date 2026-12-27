@@ -26,7 +26,7 @@ export function AdminPageHeader({
         aria-hidden="true"
         className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(255,122,24,0.4)_0%,rgba(10,10,15,0)_70%)]"
       />
-      <div className="relative z-10 flex flex-wrap items-start justify-between gap-5">
+      <div className="relative flex flex-wrap items-start justify-between gap-5">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-accent">{eyebrow}</p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h1>
