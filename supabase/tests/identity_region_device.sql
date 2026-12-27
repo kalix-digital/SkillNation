@@ -113,16 +113,8 @@ begin
 end $$;
 
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000192';
-do $$
-begin
-  begin
-    perform identity.bind_device(repeat('a', 64), 'Device B');
-    raise exception 'ASSERT FAILED: a second account used the same device';
-  exception when others then
-    if sqlerrm not like 'device_in_use%' then raise; end if;
-  end;
-end $$;
-select identity.bind_device(repeat('b', 64), 'Device B');
+-- A second account may now share the same device.
+select identity.bind_device(repeat('a', 64), 'Device B');
 
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000193';
 do $$

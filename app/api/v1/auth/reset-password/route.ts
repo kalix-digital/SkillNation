@@ -67,9 +67,6 @@ export async function POST(request: Request): Promise<Response> {
     } catch (error) {
       const message = error instanceof Error ? error.message : '';
       await signOut(verified.value.accessToken).catch(() => undefined);
-      if (message.includes('device_in_use')) {
-        return fail(403, 'device_in_use', 'This device is already used by another account.');
-      }
       if (message.includes('device_mismatch')) {
         return fail(
           403,
