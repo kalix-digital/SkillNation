@@ -93,7 +93,7 @@ export function MarketingHeader({
   ];
 
   return (
-    <header className="border-b border-white/5 bg-surface-base/95 backdrop-blur">
+    <header className="relative z-30 border-b border-white/5 bg-surface-base/95 backdrop-blur">
       <div className="mx-auto flex max-w-page items-center gap-4 px-5 py-4 sm:px-8">
         <Brand />
 
