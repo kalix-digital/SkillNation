@@ -223,7 +223,7 @@ export function LearnerSidebarNav({
       { href: '/instructor/students', label: 'Students', icon: 'referrals' },
       { href: '/instructor/earnings', label: 'Earnings', icon: 'wallet' },
       { href: '/instructor/withdrawals', label: 'Withdrawals', icon: 'purchases' },
-      { href: '/dashboard', label: 'Students Dashboard', icon: 'dashboard' },
+      { href: '/dashboard', label: 'Switch to learner', icon: 'dashboard' },
     ];
   } else {
     items = [...baseNav];
