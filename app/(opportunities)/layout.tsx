@@ -53,22 +53,14 @@ export default async function OpportunitiesLayout({ children }: { children: Reac
     .catch(() => 0);
 
   return (
-    <>
-      <script
-        dangerouslySetInnerHTML={{
-          __html:
-            "try{var v=localStorage.getItem('skillnation-sidebar-collapsed');if(v==='1'){var a=document.querySelectorAll('aside');for(var i=0;i<a.length;i++){a[i].classList.add('sn-sidebar-collapsed');}}}catch(e){}",
-        }}
-      />
-      <LearnerShell
-        actor={actor}
-        unreadCount={unreadCount}
-        showAi={showAi}
-        showCommunity={showCommunity}
-        showOpportunities={showOpportunities}
-      >
-        {children}
-      </LearnerShell>
-    </>
+    <LearnerShell
+      actor={actor}
+      unreadCount={unreadCount}
+      showAi={showAi}
+      showCommunity={showCommunity}
+      showOpportunities={showOpportunities}
+    >
+      {children}
+    </LearnerShell>
   );
 }
