@@ -116,7 +116,7 @@ export function LearnerShell({
 
       <div className="flex min-h-screen flex-col">
         <header className="sticky top-0 z-[35] isolate border-b border-surface-line/60 bg-surface-base shadow-[0_1px_0_0_rgba(0,0,0,0.35)]">
-          <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
+          <div className="relative mx-auto flex h-16 max-w-6xl items-center px-3 sm:px-6">
             <button
               type="button"
               onClick={() => setDrawerOpen((value) => !value)}
@@ -133,7 +133,11 @@ export function LearnerShell({
                 )}
               </svg>
             </button>
-            <span className="sr-only">Learner pages</span>
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+              <Link href="/dashboard" aria-label="SkillNation dashboard">
+                <Logo />
+              </Link>
+            </div>
             <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
               <NotificationBell />
               <AvatarMenu displayName={actor.displayName} email={actor.email} />
