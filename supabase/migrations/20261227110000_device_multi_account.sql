@@ -10,6 +10,8 @@
 
 alter table identity.device_bindings
   drop constraint if exists identity_device_bindings_device_hash_key;
+alter table identity.device_bindings
+  drop constraint if exists device_bindings_device_hash_key;
 
 create or replace function identity.bind_device(
   p_device_hash text,
