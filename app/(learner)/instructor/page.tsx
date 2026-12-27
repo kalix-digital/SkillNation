@@ -30,6 +30,13 @@ const STATE_LABEL: Record<ApplicationState, string> = {
   rejected: 'Not approved',
 };
 
+const STATE_BADGE: Record<ApplicationState, string> = {
+  submitted: 'bg-[#38C6F4]/20 text-[#7DD3FC]',
+  changes_requested: 'bg-[#FBBF24]/20 text-[#FCD34D]',
+  approved: 'bg-[#34D399]/20 text-[#6EE7B7]',
+  rejected: 'bg-red-500/20 text-red-300',
+};
+
 function day(iso: string, timeZone: string | null): string {
   return formatInstant(iso, { day: 'numeric', month: 'long', year: 'numeric' }, 'en-GB', timeZone);
 }
@@ -69,26 +76,62 @@ export default async function InstructorStatusPage({ searchParams }: { searchPar
   const application = status?.application ?? null;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
-      <Link className="text-sm text-ink-secondary hover:text-ink-primary" href="/dashboard">
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
+      <Link
+        href="/dashboard"
+        className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-surface-raised/70 px-4 py-2 text-xs font-semibold text-ink-secondary transition-colors hover:text-ink-primary"
+      >
         ← Back to dashboard
       </Link>
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight">Teaching on SkillNation</h1>
 
-      {ok && <p className="mt-3 text-sm text-ember-from">{ok}</p>}
+      <section className="relative mt-4 overflow-hidden rounded-3xl border border-white/10 bg-[linear-gradient(115deg,#0D0F1D_0%,#1C1038_52%,#2E1A5E_100%)] p-6 sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(255,122,24,0.4)_0%,rgba(10,10,15,0)_70%)]"
+        />
+        <div className="relative z-10">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-accent">Instructor</p>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Teaching on SkillNation</h1>
+          <p className="mt-2 max-w-lg text-sm leading-relaxed text-white/75">
+            Share your skills, build courses and earn from your work. Your application status appears
+            here.
+          </p>
+        </div>
+      </section>
+
+      {ok && (
+        <p role="status" className="mt-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+          {ok}
+        </p>
+      )}
 
       {!application && (
-        <section className="mt-6 rounded-card border border-surface-line bg-surface-raised p-6">
-          <h2 className="text-xl font-semibold tracking-tight">You have not applied yet</h2>
-          <p className="mt-2 text-sm text-ink-secondary">
+        <section className="mt-6 rounded-2xl border border-white/10 bg-surface-raised/80 p-6 sm:p-8">
+          <span
+            aria-hidden="true"
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-violet-accent/15 text-violet-accent"
+          >
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 3 4.5 7v10L12 21l7.5-4V7L12 3Z" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v8m-3-4 3-3 3 3" />
+            </svg>
+          </span>
+          <h2 className="mt-4 text-xl font-extrabold tracking-tight">You have not applied yet</h2>
+          <p className="mt-2 max-w-lg text-sm leading-relaxed text-ink-secondary">
             Instructor applications ask for your areas of expertise, a biography, optional portfolio
             links and an identity reference. A moderator or administrator reads every application.
           </p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Link className="btn-primary !py-2.5" href="/instructor/apply">
-              Apply to teach
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Link
+              className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(120deg,#FFA53D_0%,#F05A0B_100%)] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-black/25 transition-transform duration-200 hover:-translate-y-0.5"
+              href="/instructor/apply"
+            >
+              Apply to teach <span aria-hidden="true">→</span>
             </Link>
-            <Link className="btn-ghost !py-2.5" href="/teach">
+            <Link
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-surface-raised px-6 py-3 text-sm font-semibold text-ink-primary transition-colors hover:bg-surface-overlay"
+              href="/teach"
+            >
               What teaching involves
             </Link>
           </div>
@@ -97,49 +140,63 @@ export default async function InstructorStatusPage({ searchParams }: { searchPar
 
       {application && (
         <>
-          <section className="mt-6 rounded-card border border-surface-line bg-surface-raised p-6">
-            <p className="text-xs uppercase tracking-wide text-ink-muted">Application status</p>
-            <p className="mt-1 text-2xl font-semibold tracking-tight">{STATE_LABEL[application.state]}</p>
-            <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
+          <section className="mt-6 rounded-2xl border border-white/10 bg-surface-raised/80 p-6 sm:p-8">
+            <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <dt className="text-xs text-ink-muted">Submitted</dt>
-                <dd>{day(application.submittedAt, timeZone)}</dd>
+                <p className="text-xs uppercase tracking-wide text-ink-muted">Application status</p>
+                <p className="mt-1 text-2xl font-extrabold tracking-tight">{STATE_LABEL[application.state]}</p>
               </div>
-              <div>
-                <dt className="text-xs text-ink-muted">Revision</dt>
-                <dd>{application.revision}</dd>
+              <span className={`rounded-full px-3 py-1 text-xs font-bold ${STATE_BADGE[application.state]}`}>
+                Revision {application.revision}
+              </span>
+            </div>
+
+            <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-3">
+              <div className="rounded-xl border border-white/10 bg-surface-base/50 p-4">
+                <dt className="text-xs uppercase tracking-wide text-ink-muted">Submitted</dt>
+                <dd className="mt-1 font-semibold">{day(application.submittedAt, timeZone)}</dd>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-surface-base/50 p-4">
+                <dt className="text-xs uppercase tracking-wide text-ink-muted">Revision</dt>
+                <dd className="mt-1 font-semibold">{application.revision}</dd>
               </div>
               {(application.state === 'submitted' || application.state === 'changes_requested') && status && (
-                <div>
-                  <dt className="text-xs text-ink-muted">Expected response</dt>
-                  <dd>Within {status.expectedResponseDays} days</dd>
+                <div className="rounded-xl border border-white/10 bg-surface-base/50 p-4">
+                  <dt className="text-xs uppercase tracking-wide text-ink-muted">Expected response</dt>
+                  <dd className="mt-1 font-semibold">Within {status.expectedResponseDays} days</dd>
                 </div>
               )}
               {application.decidedAt && (
-                <div>
-                  <dt className="text-xs text-ink-muted">Decided</dt>
-                  <dd>{day(application.decidedAt, timeZone)}</dd>
+                <div className="rounded-xl border border-white/10 bg-surface-base/50 p-4">
+                  <dt className="text-xs uppercase tracking-wide text-ink-muted">Decided</dt>
+                  <dd className="mt-1 font-semibold">{day(application.decidedAt, timeZone)}</dd>
                 </div>
               )}
             </dl>
 
             {application.decisionReason && (
-              <div className="mt-5 rounded-xl border border-surface-line bg-surface-base p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Reviewer note</p>
+              <div className="mt-5 rounded-xl border border-ember-from/30 bg-ember-from/5 p-4">
+                <p className="text-xs font-semibold uppercase tracking-wide text-ember-from">Reviewer note</p>
                 <p className="mt-1 whitespace-pre-line text-sm text-ink-secondary">
                   {application.decisionReason}
                 </p>
               </div>
             )}
 
-            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="mt-5 flex flex-wrap items-center gap-3">
               {application.state === 'changes_requested' && (
-                <Link className="btn-primary !py-2.5" href="/instructor/apply">
+                <Link
+                  className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(120deg,#FFA53D_0%,#F05A0B_100%)] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-black/25 transition-transform duration-200 hover:-translate-y-0.5"
+                  href="/instructor/apply"
+                >
                   Update your application
                 </Link>
               )}
               {application.state === 'approved' && status?.profileSlug && (
-                <Link className="btn-primary !py-2.5" href={`/instructors/${status.profileSlug}`}>
+                <Link
+                  className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(120deg,#FFA53D_0%,#F05A0B_100%)] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-black/25 transition-transform duration-200 hover:-translate-y-0.5"
+                  href={`/instructors/${status.profileSlug}`}
+                >
                   View your public profile
                 </Link>
               )}
@@ -152,17 +209,20 @@ export default async function InstructorStatusPage({ searchParams }: { searchPar
           </section>
 
           {status && status.history.length > 1 && (
-            <section className="mt-10">
-              <h2 className="text-xl font-semibold tracking-tight">Your revisions</h2>
+            <section className="mt-8">
+              <h2 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight">
+                <span aria-hidden="true" className="h-1.5 w-8 rounded-full bg-ember-gradient" />
+                Your revisions
+              </h2>
               <div
                 role="region"
                 aria-label="Application revisions"
                 tabIndex={0}
-                className="mt-4 overflow-x-auto rounded-card border border-surface-line"
+                className="mt-4 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80"
               >
                 <table className="w-full text-left text-sm">
                   <caption className="sr-only">Every revision of your instructor application</caption>
-                  <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+                  <thead className="border-b border-white/10 text-xs uppercase tracking-wide text-ink-muted">
                     <tr>
                       <th scope="col" className="px-4 py-3">Revision</th>
                       <th scope="col" className="px-4 py-3">State</th>
@@ -170,13 +230,19 @@ export default async function InstructorStatusPage({ searchParams }: { searchPar
                       <th scope="col" className="px-4 py-3">Decided</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-surface-line">
+                  <tbody className="divide-y divide-white/5">
                     {status.history.map((revision) => (
                       <tr key={revision.id}>
-                        <td className="px-4 py-3">{revision.revision}</td>
-                        <td className="px-4 py-3">{STATE_LABEL[revision.state]}</td>
-                        <td className="px-4 py-3">{day(revision.submittedAt, timeZone)}</td>
-                        <td className="px-4 py-3">{revision.decidedAt ? day(revision.decidedAt, timeZone) : '—'}</td>
+                        <td className="px-4 py-3 font-semibold">{revision.revision}</td>
+                        <td className="px-4 py-3">
+                          <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${STATE_BADGE[revision.state]}`}>
+                            {STATE_LABEL[revision.state]}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-ink-secondary">{day(revision.submittedAt, timeZone)}</td>
+                        <td className="px-4 py-3 text-ink-secondary">
+                          {revision.decidedAt ? day(revision.decidedAt, timeZone) : '—'}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

@@ -37,8 +37,10 @@ export const dynamic = 'force-dynamic';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-const FIELD = 'mt-1 w-full rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm';
-const LABEL = 'text-xs font-medium text-ink-secondary';
+const FIELD =
+  'mt-1 w-full rounded-xl border border-line-strong bg-surface-base px-4 py-2.5 text-sm text-ink-primary';
+const LABEL = 'text-xs font-semibold uppercase tracking-wide text-ink-muted';
+const CARD = 'rounded-2xl border border-white/10 bg-surface-raised/80 p-5';
 
 const METADATA_STATES = ['draft', 'unpublished', 'published', 'submitted'];
 // F18/D12: a published course accepts structural edits, but saving one sends it back for review.
@@ -52,6 +54,20 @@ function first(value: string | string[] | undefined): string | undefined {
 function shortDate(iso: string | null, timeZone: string | null): string {
   if (!iso) return '—';
   return formatInstant(iso, { day: 'numeric', month: 'short', year: 'numeric' }, 'en-GB', timeZone);
+}
+
+function lifecycleBadge(lifecycle: string): string {
+  if (lifecycle === 'published') return 'bg-[#34D399]/20 text-[#6EE7B7]';
+  if (lifecycle === 'submitted') return 'bg-[#FBBF24]/20 text-[#FCD34D]';
+  return 'bg-white/10 text-ink-secondary';
+}
+
+function moderationBadge(moderation: string): string {
+  if (moderation === 'approved') return 'bg-[#34D399]/20 text-[#6EE7B7]';
+  if (moderation === 'pending') return 'bg-[#38C6F4]/20 text-[#7DD3FC]';
+  if (moderation === 'changes_requested') return 'bg-[#FBBF24]/20 text-[#FCD34D]';
+  if (moderation === 'rejected') return 'bg-red-500/20 text-red-300';
+  return 'bg-white/10 text-ink-muted';
 }
 
 export default async function InstructorCourseEditorPage({
@@ -87,40 +103,61 @@ export default async function InstructorCourseEditorPage({
   const lessonCount = course.chapters.reduce((total, chapter) => total + chapter.lessons.length, 0);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-      <Link href="/instructor/courses" className="text-sm text-ink-secondary hover:text-ink-primary">
+    <div className="mx-auto max-w-[1180px] px-4 py-6 sm:px-6 sm:py-8">
+      <Link
+        href="/instructor/courses"
+        className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-surface-raised/70 px-4 py-2 text-xs font-semibold text-ink-secondary transition-colors hover:text-ink-primary"
+      >
         ← Your courses
       </Link>
 
-      <div className="mt-2 flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">{course.title}</h1>
-        <span className="rounded-full border border-surface-line px-3 py-1 text-xs capitalize text-ink-secondary">
-          {course.lifecycle}
-        </span>
-        <span className="rounded-full border border-surface-line px-3 py-1 text-xs capitalize text-ink-secondary">
-          {course.moderation === 'none' ? 'Not submitted' : course.moderation}
-        </span>
-      </div>
-      <p className="mt-1 text-xs text-ink-muted">
-        {course.categoryName} · {course.level} · {course.language} · {course.chapters.length} chapters ·{' '}
-        {lessonCount} lessons
-      </p>
+      <section className="relative mt-4 overflow-hidden rounded-3xl border border-white/10 bg-[linear-gradient(115deg,#0D0F1D_0%,#1C1038_52%,#2E1A5E_100%)] p-6 sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(255,122,24,0.4)_0%,rgba(10,10,15,0)_70%)]"
+        />
+        <div className="relative z-10">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-accent">Course editor</p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{course.title}</h1>
+            <span className={`rounded-full px-3 py-1 text-[10px] font-bold capitalize ${lifecycleBadge(course.lifecycle)}`}>
+              {course.lifecycle}
+            </span>
+            <span
+              className={`rounded-full px-3 py-1 text-[10px] font-bold capitalize ${moderationBadge(course.moderation)}`}
+            >
+              {course.moderation === 'none' ? 'Not submitted' : course.moderation.replace('_', ' ')}
+            </span>
+          </div>
+          <p className="mt-2 text-xs text-white/65">
+            {course.categoryName} · {course.level} · {course.language} · {course.chapters.length} chapters ·{' '}
+            {lessonCount} lessons
+          </p>
+        </div>
+      </section>
 
-      {ok && <p className="mt-3 text-sm text-ember-from">{ok}</p>}
+      {ok && (
+        <p role="status" className="mt-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+          {ok}
+        </p>
+      )}
       {error && (
-        <p role="alert" className="mt-3 text-sm text-ink-secondary">
+        <p role="alert" className="mt-4 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           {error}
         </p>
       )}
 
-      <section aria-labelledby="readiness" className="mt-6 rounded-card border border-surface-line p-5">
+      <section aria-labelledby="readiness" className={`mt-6 ${CARD}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="readiness" className="text-lg font-semibold">
+          <h2 id="readiness" className="flex items-center gap-2 text-xl font-extrabold tracking-tight">
+            <span aria-hidden="true" className="h-1.5 w-7 rounded-full bg-ember-gradient" />
             Ready to submit
           </h2>
           <span
-            className={`rounded-full px-3 py-1 text-xs ${
-              readiness.ready ? 'bg-surface-raised text-ink-secondary' : 'border border-surface-line text-ink-muted'
+            className={`rounded-full px-3 py-1 text-xs font-bold ${
+              readiness.ready
+                ? 'bg-[#34D399]/20 text-[#6EE7B7]'
+                : 'border border-white/15 text-ink-muted'
             }`}
           >
             {readiness.ready
@@ -129,13 +166,25 @@ export default async function InstructorCourseEditorPage({
           </span>
         </div>
 
-        <ul className="mt-3 grid gap-1 text-sm">
+        <ul className="mt-4 grid gap-2 text-sm">
           {readiness.items.map((item) => (
-            <li key={item.id} className="flex gap-2">
-              <span aria-hidden="true" className={item.ready ? 'text-ember-from' : 'text-ink-muted'}>
+            <li
+              key={item.id}
+              className={`flex gap-3 rounded-xl border px-3 py-2.5 ${
+                item.ready
+                  ? 'border-[#34D399]/25 bg-[#34D399]/5'
+                  : 'border-white/10 bg-surface-base/50'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                  item.ready ? 'bg-[#34D399] text-[#06281C]' : 'border border-white/20 text-ink-muted'
+                }`}
+              >
                 {item.ready ? '✓' : '○'}
               </span>
-              <span className={item.ready ? 'text-ink-secondary' : ''}>
+              <span className={item.ready ? 'text-ink-secondary' : 'text-ink-primary'}>
                 {item.label}
                 {!item.ready && item.detail && (
                   <span className="block text-xs text-ink-muted">{item.detail}</span>
@@ -146,9 +195,13 @@ export default async function InstructorCourseEditorPage({
         </ul>
 
         {course.lifecycle === 'draft' && (
-          <form action={submitOwnedCourse} className="mt-4 flex flex-wrap items-center gap-3">
+          <form action={submitOwnedCourse} className="mt-5 flex flex-wrap items-center gap-3">
             <input type="hidden" name="courseId" value={course.id} />
-            <button type="submit" className="btn-primary !py-2.5" disabled={!readiness.ready}>
+            <button
+              type="submit"
+              className="inline-flex items-center justify-center rounded-full bg-[linear-gradient(120deg,#FFA53D_0%,#F05A0B_100%)] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-black/25 transition-transform duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={!readiness.ready}
+            >
               Submit for review
             </button>
             <p className="text-xs text-ink-muted">
@@ -160,7 +213,7 @@ export default async function InstructorCourseEditorPage({
         )}
 
         {course.lifecycle === 'submitted' && (
-          <p className="mt-4 text-sm text-ink-secondary">
+          <p className="mt-5 rounded-xl border border-white/10 bg-surface-base/50 px-4 py-3 text-sm text-ink-secondary">
             {course.moderation === 'pending' ? (
               <>
                 With the reviewers since {shortDate(review?.submittedAt ?? null, timeZone)}. The course stays
@@ -175,20 +228,20 @@ export default async function InstructorCourseEditorPage({
         )}
 
         {history.length > 0 && (
-          <div className="mt-4 rounded border border-surface-line/60 p-4 text-sm">
-            <h3 className="text-sm font-medium">Review history</h3>
-            <ul className="mt-2 space-y-2">
+          <div className="mt-5 rounded-xl border border-white/10 bg-surface-base/50 p-4 text-sm">
+            <h3 className="text-sm font-bold">Review history</h3>
+            <ul className="mt-3 space-y-3">
               {history.map((entry) => (
-                <li key={`${entry.decidedAt}-${entry.decision}`}>
-                  <p className="font-medium capitalize">
+                <li key={`${entry.decidedAt}-${entry.decision}`} className="border-l-2 border-violet-accent/40 pl-3">
+                  <p className="font-semibold capitalize">
                     {entry.decision.replace('_', ' ')} · {shortDate(entry.decidedAt, timeZone)}
                   </p>
-                  {entry.reason && <p className="text-ink-secondary">{entry.reason}</p>}
+                  {entry.reason && <p className="mt-0.5 text-ink-secondary">{entry.reason}</p>}
                 </li>
               ))}
             </ul>
             {returned && (
-              <p className="mt-2 text-xs text-ink-muted">
+              <p className="mt-3 text-xs text-ink-muted">
                 Fix the points above and submit again — there is no cooling period.
               </p>
             )}
@@ -196,9 +249,12 @@ export default async function InstructorCourseEditorPage({
         )}
       </section>
 
-      <section className="mt-10">
-        <h2 className="text-lg font-semibold">Details</h2>
-        <p className="mt-1 text-sm text-ink-secondary">
+      <section className="mt-8">
+        <h2 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight">
+          <span aria-hidden="true" className="h-1.5 w-8 rounded-full bg-ember-gradient" />
+          Details
+        </h2>
+        <p className="mt-2 text-sm text-ink-secondary">
           Metadata can be corrected after publication; the curriculum below cannot.
         </p>
         <CourseMetadataForm
@@ -208,15 +264,25 @@ export default async function InstructorCourseEditorPage({
         />
       </section>
 
-      <section className="mt-10">
-        <h2 className="text-lg font-semibold">Curriculum</h2>
-        <p className="mt-1 text-sm text-ink-secondary">
+      <section className="mt-8">
+        <h2 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight">
+          <span aria-hidden="true" className="h-1.5 w-8 rounded-full bg-ember-gradient" />
+          Curriculum
+        </h2>
+        <p className="mt-2 text-sm text-ink-secondary">
           {canEditCurriculum
             ? 'Add chapters in teaching order, then lessons inside them. Deleting a chapter also deletes its lessons.'
             : `A ${course.lifecycle} course keeps its curriculum: unpublish it to add, rename or remove chapters and lessons.`}
+        </p>
 
         {canEditCurriculum && (
-          <p className={reReviewOnSave ? 'mt-2 text-sm font-medium text-ink-primary' : 'mt-2 text-sm text-ink-muted'}>
+          <p
+            className={
+              reReviewOnSave
+                ? 'mt-2 rounded-xl border border-[#FBBF24]/30 bg-[#FBBF24]/10 px-4 py-3 text-sm text-[#FCD34D]'
+                : 'mt-2 text-sm text-ink-muted'
+            }
+          >
             {reReviewOnSave
               ? 'This course is published: saving a structural change here sends it back for review and takes it out of the catalogue until it is approved and published again. Metadata edits do not.'
               : course.lifecycle === 'submitted'
@@ -224,10 +290,9 @@ export default async function InstructorCourseEditorPage({
                 : 'Structural changes are saved as you make them.'}
           </p>
         )}
-        </p>
 
         {course.chapters.map((chapter) => (
-          <article key={chapter.id} className="mt-5 rounded-card border border-surface-line p-5">
+          <article key={chapter.id} className={`mt-5 ${CARD}`}>
             <div className="flex flex-wrap items-end gap-3">
               <form action={renameOwnedChapter} className="flex flex-1 flex-wrap items-end gap-2">
                 <input type="hidden" name="courseId" value={course.id} />
@@ -245,7 +310,10 @@ export default async function InstructorCourseEditorPage({
                   />
                 </label>
                 {canEditCurriculum && (
-                  <button type="submit" className="btn-ghost !py-2">
+                  <button
+                    type="submit"
+                    className="rounded-full border border-white/15 bg-surface-raised px-4 py-2.5 text-xs font-semibold text-ink-primary transition-colors hover:bg-surface-overlay"
+                  >
                     Rename
                   </button>
                 )}
@@ -257,7 +325,11 @@ export default async function InstructorCourseEditorPage({
                     <input type="hidden" name="courseId" value={course.id} />
                     <input type="hidden" name="chapterId" value={chapter.id} />
                     <input type="hidden" name="direction" value="up" />
-                    <button type="submit" className="btn-ghost !px-3 !py-2 text-xs" aria-label={`Move ${chapter.title} up`}>
+                    <button
+                      type="submit"
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-surface-raised text-sm text-ink-primary transition-colors hover:bg-surface-overlay"
+                      aria-label={`Move ${chapter.title} up`}
+                    >
                       ↑
                     </button>
                   </form>
@@ -267,7 +339,7 @@ export default async function InstructorCourseEditorPage({
                     <input type="hidden" name="direction" value="down" />
                     <button
                       type="submit"
-                      className="btn-ghost !px-3 !py-2 text-xs"
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-surface-raised text-sm text-ink-primary transition-colors hover:bg-surface-overlay"
                       aria-label={`Move ${chapter.title} down`}
                     >
                       ↓
@@ -279,20 +351,24 @@ export default async function InstructorCourseEditorPage({
 
             <div className="mt-4">
               {chapter.lessons.length === 0 && (
-                <p className="text-sm text-ink-muted">No lessons in this chapter yet.</p>
+                <p className="rounded-xl border border-dashed border-white/10 px-4 py-4 text-sm text-ink-muted">
+                  No lessons in this chapter yet.
+                </p>
               )}
 
               {chapter.lessons.map((lesson) => (
-                <details key={lesson.id} className="mt-2 rounded border border-surface-line/60 px-3 py-2">
-                  <summary className="cursor-pointer text-sm">
+                <details key={lesson.id} className="mt-2 rounded-xl border border-white/10 bg-surface-base/50 px-4 py-3">
+                  <summary className="cursor-pointer text-sm font-medium">
                     <span className="text-ink-muted">{lesson.position}.</span> {lesson.title}
-                    <span className="ml-2 text-xs capitalize text-ink-muted">{lesson.type}</span>
+                    <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-secondary">
+                      {lesson.type}
+                    </span>
                   </summary>
 
                   <LessonEditor courseId={course.id} lesson={lesson} editable={canEditCurriculum} />
 
                   {canDelete && (
-                    <details className="mt-3">
+                    <details className="mt-4">
                       <summary className="cursor-pointer text-xs text-ink-muted">Delete lesson</summary>
                       <form action={removeOwnedLesson} className="mt-2 flex flex-wrap items-end gap-2">
                         <input type="hidden" name="courseId" value={course.id} />
@@ -307,7 +383,10 @@ export default async function InstructorCourseEditorPage({
                             className={`${FIELD} w-40`}
                           />
                         </label>
-                        <button type="submit" className="btn-ghost !py-2 text-xs">
+                        <button
+                          type="submit"
+                          className="rounded-full border border-red-500/40 px-4 py-2.5 text-xs font-semibold text-red-300 transition-colors hover:bg-red-500/10"
+                        >
                           Delete lesson
                         </button>
                       </form>
@@ -318,13 +397,16 @@ export default async function InstructorCourseEditorPage({
             </div>
 
             {canEditCurriculum && (
-              <details className="mt-4">
-                <summary className="cursor-pointer text-sm text-ink-secondary">Add lesson</summary>
+              <details className="mt-4 rounded-xl border border-white/10 bg-surface-base/50 px-4 py-3">
+                <summary className="cursor-pointer text-sm font-semibold text-ink-secondary">Add lesson</summary>
                 <form action={addOwnedLesson} className="mt-3">
                   <input type="hidden" name="courseId" value={course.id} />
                   <input type="hidden" name="chapterId" value={chapter.id} />
                   <LessonFields />
-                  <button type="submit" className="btn-primary mt-3 !py-2 text-sm">
+                  <button
+                    type="submit"
+                    className="mt-4 inline-flex items-center justify-center rounded-full bg-[linear-gradient(120deg,#8B5CF6_0%,#6D28D9_100%)] px-5 py-2.5 text-xs font-bold text-white"
+                  >
                     Add lesson
                   </button>
                 </form>
@@ -347,7 +429,10 @@ export default async function InstructorCourseEditorPage({
                       className={`${FIELD} w-40`}
                     />
                   </label>
-                  <button type="submit" className="btn-ghost !py-2 text-xs">
+                  <button
+                    type="submit"
+                    className="rounded-full border border-red-500/40 px-4 py-2.5 text-xs font-semibold text-red-300 transition-colors hover:bg-red-500/10"
+                  >
                     Delete chapter and its lessons
                   </button>
                 </form>
@@ -357,13 +442,19 @@ export default async function InstructorCourseEditorPage({
         ))}
 
         {canEditCurriculum && (
-          <form action={addOwnedChapter} className="mt-6 flex flex-wrap items-end gap-2">
+          <form
+            action={addOwnedChapter}
+            className="mt-6 flex flex-wrap items-end gap-3 rounded-2xl border border-white/10 bg-surface-raised/80 p-5"
+          >
             <input type="hidden" name="courseId" value={course.id} />
             <label className="min-w-56 flex-1">
               <span className={LABEL}>New chapter title</span>
               <input name="title" required minLength={2} maxLength={120} className={FIELD} />
             </label>
-            <button type="submit" className="btn-primary !py-2">
+            <button
+              type="submit"
+              className="inline-flex items-center justify-center rounded-full bg-[linear-gradient(120deg,#FFA53D_0%,#F05A0B_100%)] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-black/25 transition-transform duration-200 hover:-translate-y-0.5"
+            >
               Add chapter
             </button>
           </form>

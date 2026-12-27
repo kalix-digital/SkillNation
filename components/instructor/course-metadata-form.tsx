@@ -3,8 +3,9 @@
 import type { AuthoringCourse } from '@/modules/authoring';
 import { SaveIndicator, useAutosave } from './autosave';
 
-const FIELD = 'mt-1 w-full rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm';
-const LABEL = 'text-xs font-medium text-ink-secondary';
+const FIELD =
+  'mt-1 w-full rounded-xl border border-line-strong bg-surface-base px-4 py-2.5 text-sm text-ink-primary';
+const LABEL = 'text-xs font-semibold uppercase tracking-wide text-ink-muted';
 
 /** Textareas hold one item per line, matching the API's list shape (SN-FS-CM §7). */
 function patchFor(name: string, value: string): Record<string, unknown> {
@@ -55,7 +56,7 @@ export function CourseMetadataForm({
         if (typeof target.value !== 'string') return;
         save(patchFor(target.name, target.value));
       }}
-      className="mt-4 rounded-card border border-surface-line p-5"
+      className="mt-4 rounded-2xl border border-white/10 bg-surface-raised/80 p-5 sm:p-6"
     >
       <fieldset disabled={!editable} className="grid gap-4 sm:grid-cols-2">
         <label className="sm:col-span-2">
@@ -155,9 +156,9 @@ export function CourseMetadataForm({
 
       <fieldset
         disabled={!editable}
-        className="mt-5 grid gap-3 rounded-xl border border-surface-line/70 p-4"
+        className="mt-5 grid gap-3 rounded-2xl border border-white/10 bg-surface-base/50 p-4"
       >
-        <legend className="px-1 text-xs font-medium text-ink-secondary">
+        <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-ink-muted">
           Assessment and certificate (optional)
         </legend>
         <label className="flex items-start gap-3 text-sm">
@@ -204,7 +205,7 @@ export function CourseMetadataForm({
         </label>
       </fieldset>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-ink-muted">
           Changes save as you type{editable ? '' : ' — this course can no longer be edited'}.
         </p>
