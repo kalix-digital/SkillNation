@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.25 |
+| Version | 2.26 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
-| Date | 25 December 2026 |
+| Date | 27 December 2026 |
 | Related | SN-PLC-001, SN-RTM-001, SN-DEC-REG-001 |
 
 ---
@@ -141,6 +141,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-IMP-001 | Implementation Plan | 1.0 | Draft | Technical Lead |
 | SN-REL-001 | Release Plan | 1.1 | Draft — Releases 5–10 added 18 Dec 2026 | Product Owner |
 | SN-SIP-001 | Studio Vision Integration Plan | 1.1 | Approved 18 Dec 2026 (SN-CR-011) | Product Owner |
+| SN-MOB-001 | React Native Mobile App — Monorepo Plan | 0.1 | Planned — not started; deferred until the website is stable (27 Dec 2026) | Technical Lead |
 | SN-RTM-001 | Requirements Traceability Matrix | 1.8 | Draft — R6 status updated 20 Dec 2026; R7 Studio trace SN-FR-300…326 added 20 Dec 2026 (P16-1); R8 trace §4.12 status updated 25 Dec 2026 (P17-5) | Documentation Lead; R8 trace §4.12 added 23 Dec 2026 (P17-1); R8 status updated 25 Dec 2026 |
 | SN-EST-001 | Effort and Resource Model | 1.0 | Draft | Technical Lead |
 | SN-DOD-001 | Definition of Ready and Done | 1.0 | Draft | Technical Lead |
@@ -150,8 +151,8 @@ and location. This register is the reference for the consistency audit (Gate G-1
 
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
-| SN-DOC-REG-001 | Document Register | 2.24 | Draft — P17-3 Community and P17-4 Opportunities recorded 25 Dec 2026 | Documentation Lead |
-| SN-DEC-REG-001 | Project Decision Register | 3.25 | Approved — 16 Nov 2026; SN-DEC-018…019 recorded; SN-DEC-020…039 approved 18 Dec 2026 (SN-CR-011); SN-DEC-041…052 recorded 19–22 Dec 2026 (P15-4…P16-8); SN-DEC-053…056 recorded 23 Dec 2026 (P15-7, P15-8, P17-1, P17-2); SN-DEC-057…060 recorded 24–25 Dec 2026 (P20-1, AI quota errors, P17-3, P17-4); SN-DEC-061 recorded 25 Dec 2026 (P17-5) | Product Owner |
+| SN-DOC-REG-001 | Document Register | 2.26 | Draft — P17-5 recorded 25 Dec 2026; SN-MOB-001 mobile app plan recorded 27 Dec 2026 | Documentation Lead |
+| SN-DEC-REG-001 | Project Decision Register | 3.26 | Approved — 16 Nov 2026; SN-DEC-018…019 recorded; SN-DEC-020…039 approved 18 Dec 2026 (SN-CR-011); SN-DEC-041…052 recorded 19–22 Dec 2026 (P15-4…P16-8); SN-DEC-053…056 recorded 23 Dec 2026 (P15-7, P15-8, P17-1, P17-2); SN-DEC-057…060 recorded 24–25 Dec 2026 (P20-1, AI quota errors, P17-3, P17-4); SN-DEC-061 recorded 25 Dec 2026 (P17-5); SN-DEC-062 recorded 27 Dec 2026 (mobile app plan) | Product Owner |
 | SN-DEC-019 | Waive R2's paid-course criterion to R3 | 0.2 | Approved by the Product Owner, 2 Dec 2026 — R2 criterion 2 is the free course; the paid course moves to R3; valid for R2 only | Product Owner |
 | SN-CR-REG-001 | Change Request Register | 1.4 | Draft — SN-CR-011 approved 18 Dec 2026 | Product Owner |
 | SN-REL-HIST-001 | Release History | 1.15 | Approved by the Product Owner, 20 Nov 2026; R5.0 candidate entry §4.2 and R5 configuration changes added 18 Dec 2026 (candidate not approved) | Technical Lead |
@@ -164,7 +165,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 
 | Status | Count |
 |---|---|
-| Draft | 59 |
+| Draft | 60 |
 | Draft — Requires Legal Review | 5 |
 | In review | 0 |
 | Awaiting approval | 0 |
@@ -262,7 +263,9 @@ remains NOT SIGNED; `feature_studio` and `feature_ai` are false; the legal revie
 
 **Revision 2.25 — 25 December 2026:** Recorded P17-5 abuse tests, rate limits, audit, retention purge and acceptance (SN-DEC-061): new migration `20261226100000_r8_retention_purge.sql` (`community.purge_due()`, `opportunity.purge_due()`, local only), SQL suite `r8_abuse_audit.sql` wired into `verify_local.py`, unit abuse suites `tests/unit/community/abuse.test.ts` and `tests/unit/opportunity/abuse.test.ts` (19/19), and new SN-ACC-006 (R8 evidence, gate **not signed**). Updated SN-API-001 v1.26 (§3.13 P17-5 status), SN-DBD-001 v1.23 (§15.3, §15.4), SN-TC-001 v1.6 (SN-TEST-338 clarified), SN-QG-001 v1.37 (§5.7 R8 assessment), SN-RTM-001 v1.8 (§4.12), SN-DEC-061, DECISION-REGISTER v3.25, roadmap P17-5, execution log and resume state. Checks: fresh-database harness **ALL OK (101 files)**, `npx tsc --noEmit` **0**, focused vitest **19/19**. `feature_community` and `feature_opportunities` stay false; the P17-5 migration is not applied to the hosted database (ledger stays 96) and nothing is deployed.
 
-Total controlled documents: 70 (plus the suite `README.md` index). Note: the suite is delivered at version 1.0 in draft form. The first approval cycle moves each document to
+**Revision 2.26 — 27 December 2026:** Recorded the React Native mobile app plan (SN-MOB-001 v0.1, **PLANNED — not started**) and SN-DEC-062. The plan is deferred until the website is stable and the Product Owner is satisfied with it. It proposes a low-risk npm-workspaces layout (root stays the Next.js web app, add `apps/mobile` and `packages/shared`), a pure-TypeScript shared package, token auth for mobile, and moving needed server actions to API routes. No code, dependency, migration or repository change; native mobile apps stay `DEFERRED-R10` (P19). Updated DOCUMENT-REGISTER v2.26, DECISION-REGISTER v3.26, AI-EXECUTION-ROADMAP P19 note, EXECUTION-LOG and RESUME-STATE.
+
+Total controlled documents: 71 (plus the suite `README.md` index). Note: the suite is delivered at version 1.0 in draft form. The first approval cycle moves each document to
 `Awaiting Approval`, then `Approved`.
 
 ---

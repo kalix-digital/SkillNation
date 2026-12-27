@@ -456,6 +456,11 @@ Corporate accounts, subscriptions, native mobile apps, multi-currency and intern
 promotional services, cohort analytics, manual assignment grading. All `DEFERRED-R10`; each requires its own change
 request first (SN-PLC-001).
 
+**Mobile app plan recorded 27 December 2026 (not started):** [SN-MOB-001](SN-MOB-001-MOBILE-APP-PLAN.md) v0.1 and
+SN-DEC-062 record a proposed React Native app in a monorepo, to start only after the website is stable and the
+Product Owner is satisfied. No code or repository change. The plan stays `PLANNED`; it does not change the
+`DEFERRED-R10` state.
+
 ---
 
 ### P20 — Identity hardening (owner request, 24 December 2026)
