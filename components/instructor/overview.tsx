@@ -131,7 +131,7 @@ export function InstructorOverview({
                 href="/dashboard"
                 className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
               >
-                Switch to learning
+                Students Dashboard
               </Link>
             </div>
           </div>

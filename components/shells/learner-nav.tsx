@@ -185,6 +185,7 @@ function initialsFor(name: string, email: string): string {
 export function LearnerSidebarNav({
   compact = false,
   instructor = false,
+  isAdmin = false,
   showAi = false,
   showCommunity = false,
   showOpportunities = false,
@@ -194,6 +195,7 @@ export function LearnerSidebarNav({
 }: {
   compact?: boolean;
   instructor?: boolean;
+  isAdmin?: boolean;
   /** SN-UIS-001 §3.10: the sidebar adds AI only while `feature_ai` is on. */
   showAi?: boolean;
   /** P17-3 / SN-UIS-001 §3.12: the sidebar adds Community only while `feature_community` is on. */
@@ -205,6 +207,7 @@ export function LearnerSidebarNav({
   unreadCount?: number;
 }) {
   const pathname = usePathname() || '';
+  const inInstructorPortal = pathname.startsWith('/instructor');
   const baseNav: NavItem[] = [
     NAV[0] as NavItem,
     ...(showAi ? [{ href: '/ai', label: 'AI Assistant', icon: 'ai' } as NavItem] : []),
@@ -212,16 +215,28 @@ export function LearnerSidebarNav({
     ...(showOpportunities ? [{ href: '/opportunities', label: 'Opportunities', icon: 'courses' } as NavItem] : []),
     ...NAV.slice(1),
   ];
-  const items: NavItem[] = instructor
-    ? [
-        { href: '/instructor', label: 'Instructor', icon: 'dashboard' },
-        { href: '/instructor/courses', label: 'Courses', icon: 'courses' },
-        { href: '/instructor/students', label: 'Students', icon: 'referrals' },
-        { href: '/instructor/earnings', label: 'Earnings', icon: 'wallet' },
-        { href: '/instructor/withdrawals', label: 'Withdrawals', icon: 'purchases' },
-        ...baseNav,
-      ]
-    : baseNav;
+  let items: NavItem[];
+  if (inInstructorPortal) {
+    items = [
+      { href: '/instructor', label: 'Overview', icon: 'dashboard' },
+      { href: '/instructor/courses', label: 'Courses', icon: 'courses' },
+      { href: '/instructor/students', label: 'Students', icon: 'referrals' },
+      { href: '/instructor/earnings', label: 'Earnings', icon: 'wallet' },
+      { href: '/instructor/withdrawals', label: 'Withdrawals', icon: 'purchases' },
+      { href: '/dashboard', label: 'Students Dashboard', icon: 'dashboard' },
+    ];
+  } else {
+    items = [...baseNav];
+    if (instructor) {
+      items = [{ href: '/instructor', label: 'Instructor Portal', icon: 'dashboard' }, ...items];
+    }
+    if (isAdmin) {
+      items = [{ href: '/admin', label: 'Admin Console', icon: 'dashboard' }, ...items];
+    }
+    if (!instructor) {
+      items = [...items, { href: '/instructor', label: 'Apply to teach', icon: 'courses' }];
+    }
+  }
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface-raised">
@@ -251,7 +266,7 @@ export function LearnerSidebarNav({
                 <path d="M12 2.5 14.3 4l2.7-.2.9 2.6 2.3 1.5-.9 2.6.9 2.6-2.3 1.5-.9 2.6-2.7-.2L12 19.5 9.7 18l-2.7.2-.9-2.6L3.8 14l.9-2.6L9.7 4 12 2.5Z" />
               </svg>
             </span>
-            <span className="block text-xs text-ink-secondary">Student</span>
+            <span className="block text-xs text-ink-secondary">{inInstructorPortal ? 'Instructor' : 'Student'}</span>
           </span>
           <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 shrink-0 text-ink-muted" fill="none" stroke="currentColor" strokeWidth="2">
             <path strokeLinecap="round" strokeLinejoin="round" d="m6 9 6 6 6-6" />
@@ -259,7 +274,7 @@ export function LearnerSidebarNav({
         </Link>
       )}
 
-      <nav aria-label={instructor ? 'Instructor' : 'Learner'} className="mt-3 min-h-0 flex-1 overflow-y-auto px-2 pb-2">
+      <nav aria-label={inInstructorPortal ? 'Instructor' : 'Learner'} className="mt-3 min-h-0 flex-1 overflow-y-auto px-2 pb-2">
         {items.map((item) => {
           const active = activeFor(pathname, item);
           const badge = item.label === 'Notifications' ? unreadCount : 0;
@@ -291,7 +306,7 @@ export function LearnerSidebarNav({
         })}
       </nav>
 
-      {!compact && (
+      {!compact && !inInstructorPortal && (
         <div className="mx-3 mb-3 shrink-0 rounded-2xl border border-violet-accent/30 bg-[linear-gradient(160deg,#3B0764_0%,#1B1035_100%)] p-4 text-center">
           <span aria-hidden="true" className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#FBBF24]/15 text-[#FBBF24]">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -321,9 +336,11 @@ export function LearnerSidebarNav({
 function LogoutLink({ compact }: { compact: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   async function signOut() {
     setBusy(true);
+    setConfirmOpen(false);
     try {
       await fetch('/api/v1/auth/logout', { method: 'POST' });
     } finally {
@@ -333,10 +350,11 @@ function LogoutLink({ compact }: { compact: boolean }) {
   }
 
   return (
-    <button
-      type="button"
-      onClick={() => void signOut()}
-      disabled={busy}
+    <>
+      <button
+        type="button"
+        onClick={() => setConfirmOpen(true)}
+        disabled={busy}
       title={compact ? 'Logout' : undefined}
       className={`m-2 flex w-[calc(100%-1rem)] items-center rounded-xl px-3 py-2.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-overlay/70 hover:text-ink-primary disabled:opacity-60 ${
         compact ? 'justify-center' : 'gap-3'
@@ -345,5 +363,23 @@ function LogoutLink({ compact }: { compact: boolean }) {
       <Icon name="logout" />
       <span className={compact ? 'sr-only' : ''}>{busy ? 'Logging out…' : 'Logout'}</span>
     </button>
+
+      {confirmOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-label="Confirm logout">
+          <div className="w-full max-w-sm rounded-2xl border border-surface-line bg-surface-raised p-6 shadow-2xl">
+            <h2 className="text-lg font-bold text-ink-primary">Log out?</h2>
+            <p className="mt-2 text-sm text-ink-secondary">Are you sure you want to log out?</p>
+            <div className="mt-4 flex justify-end gap-2">
+              <button type="button" className="btn-ghost !py-2" onClick={() => setConfirmOpen(false)}>
+                Cancel
+              </button>
+              <button type="button" className="btn-primary !py-2" onClick={() => void signOut()} disabled={busy}>
+                {busy ? 'Logging out…' : 'Log out'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

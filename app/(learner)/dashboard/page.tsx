@@ -120,6 +120,33 @@ export default async function DashboardPage() {
         </div>
       )}
 
+      {(actor.instructorStatus === 'approved' ||
+        actor.roles.includes('admin') ||
+        actor.roles.includes('super_admin')) && (
+        <div className="mb-5 flex flex-wrap items-center gap-3 rounded-card border border-white/10 bg-surface-raised px-4 py-3 text-sm text-ink-secondary">
+          <span className="font-semibold text-ink-primary">You are also a {actor.instructorStatus === 'approved' ? 'instructor' : 'administrator'}.</span>
+          {actor.instructorStatus === 'approved' && (
+            <Link href="/instructor" className="text-ember-from hover:underline">
+              Open Instructor portal →
+            </Link>
+          )}
+          {(actor.roles.includes('admin') || actor.roles.includes('super_admin')) && (
+            <Link href="/admin" className="text-ember-from hover:underline">
+              Open Admin console →
+            </Link>
+          )}
+        </div>
+      )}
+
+      {actor.instructorStatus !== 'approved' && (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-card border border-white/10 bg-surface-raised px-4 py-3 text-sm text-ink-secondary">
+          <span>Want to share your skills and earn? Apply to teach on SkillNation.</span>
+          <Link href="/instructor" className="text-ember-from hover:underline">
+            Apply to teach →
+          </Link>
+        </div>
+      )}
+
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_264px]">
         <DashboardHero
           displayName={actor.displayName}

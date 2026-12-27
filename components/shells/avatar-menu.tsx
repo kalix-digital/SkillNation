@@ -19,6 +19,7 @@ function initialsFor(name: string, email: string): string {
 export function AvatarMenu({ displayName, email }: AvatarMenuProps) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const router = useRouter();
@@ -54,7 +55,8 @@ export function AvatarMenu({ displayName, email }: AvatarMenuProps) {
   }
 
   return (
-    <div ref={rootRef} className="relative">
+    <>
+      <div ref={rootRef} className="relative">
       <button
         ref={triggerRef}
         type="button"
@@ -84,7 +86,10 @@ export function AvatarMenu({ displayName, email }: AvatarMenuProps) {
           </Link>
           <button
             type="button"
-            onClick={() => void signOut()}
+            onClick={() => {
+              setOpen(false);
+              setConfirmOpen(true);
+            }}
             disabled={busy}
             className="block w-full rounded-lg px-3 py-2 text-left text-sm text-ink-secondary hover:bg-surface-overlay hover:text-ink-primary disabled:opacity-60"
           >
@@ -92,6 +97,24 @@ export function AvatarMenu({ displayName, email }: AvatarMenuProps) {
           </button>
         </div>
       )}
-    </div>
+      </div>
+
+      {confirmOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-label="Confirm sign out">
+          <div className="w-full max-w-sm rounded-2xl border border-surface-line bg-surface-raised p-6 shadow-2xl">
+            <h2 className="text-lg font-bold text-ink-primary">Sign out?</h2>
+            <p className="mt-2 text-sm text-ink-secondary">Are you sure you want to sign out?</p>
+            <div className="mt-4 flex justify-end gap-2">
+              <button type="button" className="btn-ghost !py-2" onClick={() => setConfirmOpen(false)}>
+                Cancel
+              </button>
+              <button type="button" className="btn-primary !py-2" onClick={() => void signOut()} disabled={busy}>
+                {busy ? 'Signing out…' : 'Sign out'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

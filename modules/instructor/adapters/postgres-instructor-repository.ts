@@ -39,6 +39,7 @@ type QueueRow = {
   id: string;
   revision: number;
   state: string;
+  payload: ApplicationPayload;
   created_at: Date;
   age_hours: number;
   decided_at: Date | null;
@@ -81,6 +82,7 @@ function toQueueApplication(row: QueueRow): QueueApplication {
     ageHours: row.age_hours,
     decidedAt: row.decided_at ? row.decided_at.toISOString() : null,
     decisionReason: row.decision_reason,
+    payload: row.payload,
     applicant: {
       accountId: row.account_id,
       displayName: row.display_name ?? 'Applicant',
@@ -290,7 +292,7 @@ export const postgresInstructorRepository: InstructorRepository = {
         params.push(query.limit);
 
         const result = await client.query<QueueRow>(
-          `select a.id, a.revision, a.state::text, a.created_at, a.decided_at, a.decision_reason,
+          `select a.id, a.revision, a.state::text, a.payload, a.created_at, a.decided_at, a.decision_reason,
                   a.updated_at,
                   floor(extract(epoch from (now() - a.updated_at)) / 3600)::int as age_hours,
                   a.account_id,

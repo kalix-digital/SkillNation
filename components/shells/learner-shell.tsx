@@ -104,6 +104,7 @@ export function LearnerShell({
           <LearnerSidebarNav
             compact={false}
             instructor={actor.instructorStatus === 'approved'}
+            isAdmin={actor.roles.includes('admin') || actor.roles.includes('super_admin')}
             showAi={showAi}
             showCommunity={showCommunity}
             showOpportunities={showOpportunities}

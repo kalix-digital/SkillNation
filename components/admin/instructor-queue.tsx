@@ -203,6 +203,43 @@ export function InstructorQueue({
 
             <input type="hidden" name="applicationId" value={deciding.id} />
 
+            <div className="rounded-xl border border-white/10 bg-surface-base/50 p-4 text-sm space-y-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Applicant details</p>
+              <div>
+                <p className="text-xs text-ink-muted">Areas of expertise</p>
+                <p className="font-medium text-ink-primary">
+                  {deciding.payload.expertise.length ? deciding.payload.expertise.join(', ') : '—'}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-ink-muted">Biography</p>
+                <p className="whitespace-pre-line text-ink-secondary">{deciding.payload.biography}</p>
+              </div>
+              {deciding.payload.portfolioLinks.length > 0 && (
+                <div>
+                  <p className="text-xs text-ink-muted">Portfolio links</p>
+                  <ul className="mt-1 list-disc space-y-1 pl-5 text-ink-secondary">
+                    {deciding.payload.portfolioLinks.map((link) => (
+                      <li key={link}>
+                        <a
+                          href={link}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-ember-from hover:underline break-all"
+                        >
+                          {link}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <div>
+                <p className="text-xs text-ink-muted">Identity reference</p>
+                <p className="break-all text-ink-secondary">{deciding.payload.identityReference}</p>
+              </div>
+            </div>
+
             <div>
               <label htmlFor="decision" className="text-sm font-medium">Decision</label>
               <select
