@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { changeBlogPostStatus, revertBlogPost, saveBlogPost } from '@/app/admin/actions';
+import { AdminPageHeader, badgeFor } from '@/components/admin/admin-ui';
 import { BlogEditorFields } from '../blog-fields';
 import { canAccess, canWrite } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
@@ -54,21 +55,27 @@ export default async function AdminBlogEditorPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <Link href="/admin/content/blog" className="text-xs text-ink-muted hover:text-ink-primary">← Blog</Link>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight">{post.title}</h1>
-          <p className="mt-1 text-xs text-ink-muted">
-            /{post.slug} · {post.status} · version {post.version} · updated {formatBlogDate(post.updatedAt)}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {post.status === 'published' && post.publishedAt && post.publishedAt <= new Date().toISOString() && (
-            <Link href={`/blog/${post.slug}`} className="btn-ghost text-xs" target="_blank">View live</Link>
-          )}
-          <Link href={preview ? `/admin/content/blog/${id}` : `/admin/content/blog/${id}?preview=1`} className="btn-ghost text-xs">
-            {preview ? 'Close preview' : 'Preview'}
-          </Link>
+      <div>
+        <Link href="/admin/content/blog" className="text-xs text-ink-muted hover:text-ink-primary">← Blog</Link>
+        <div className="mt-4">
+          <AdminPageHeader
+            eyebrow="Blog post"
+            title={post.title}
+            description={`/${post.slug} · version ${post.version} · updated ${formatBlogDate(post.updatedAt)}`}
+            actions={
+              <>
+                <span className={`inline-flex rounded-full px-3 py-1 text-xs font-bold capitalize ${badgeFor(post.status)}`}>
+                  {post.status}
+                </span>
+                {post.status === 'published' && post.publishedAt && post.publishedAt <= new Date().toISOString() && (
+                  <Link href={`/blog/${post.slug}`} className="btn-ghost text-xs" target="_blank">View live</Link>
+                )}
+                <Link href={preview ? `/admin/content/blog/${id}` : `/admin/content/blog/${id}?preview=1`} className="btn-ghost text-xs">
+                  {preview ? 'Close preview' : 'Preview'}
+                </Link>
+              </>
+            }
+          />
         </div>
       </div>
 
@@ -107,13 +114,13 @@ export default async function AdminBlogEditorPage({
 
       {writable ? (
         <>
-          <form action={saveBlogPost} encType="multipart/form-data" className="space-y-4 rounded-2xl border border-line-strong/70 bg-surface-raised p-4">
+          <form action={saveBlogPost} encType="multipart/form-data" className="space-y-4 rounded-2xl border border-white/10 bg-surface-raised/80 p-4">
             <input type="hidden" name="postId" value={post.id} />
             <BlogEditorFields post={post} categories={activeCategories} tags={activeTags} sectionSlots={sectionSlots} />
             <button type="submit" className="btn-primary">Save new version</button>
           </form>
 
-          <section className="rounded-2xl border border-line-strong/70 bg-surface-raised p-4">
+          <section className="rounded-2xl border border-white/10 bg-surface-raised/80 p-4">
             <h2 className="text-sm font-bold">Lifecycle</h2>
             <div className="mt-3 flex flex-wrap items-end gap-3">
               {post.status === 'draft' && (
@@ -130,7 +137,7 @@ export default async function AdminBlogEditorPage({
                     <input type="hidden" name="action" value="schedule" />
                     <label className="text-xs">
                       Schedule for
-                      <input type="datetime-local" name="publishAt" required className="ml-2 rounded border border-line-strong bg-surface-raised px-2 py-1 text-sm" />
+                      <input type="datetime-local" name="publishAt" required className="ml-2 rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1 text-sm" />
                     </label>
                     <button type="submit" className="btn-ghost text-xs">Schedule</button>
                   </form>
@@ -178,14 +185,14 @@ export default async function AdminBlogEditorPage({
         </p>
       )}
 
-      <section className="rounded-2xl border border-line-strong/70 bg-surface-raised p-4">
+      <section className="rounded-2xl border border-white/10 bg-surface-raised/80 p-4">
         <h2 className="text-sm font-bold">Version history</h2>
         {versions.length === 0 ? (
           <p className="mt-2 text-xs text-ink-muted">No versions recorded.</p>
         ) : (
           <ul className="mt-3 space-y-2">
             {versions.map((version) => (
-              <li key={version.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line-strong/50 p-3 text-xs">
+              <li key={version.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-3 text-xs">
                 <span>
                   <strong>v{version.version}</strong> · {version.title} · {formatBlogDate(version.savedAt)}
                   {version.publishedAt ? ` · published ${formatBlogDate(version.publishedAt)}` : ''}
@@ -194,7 +201,7 @@ export default async function AdminBlogEditorPage({
                   <form action={revertBlogPost}>
                     <input type="hidden" name="postId" value={post.id} />
                     <input type="hidden" name="version" value={version.version} />
-                    <button type="submit" className="rounded-full border border-line-strong px-3 py-1 text-xs">Roll back to v{version.version}</button>
+                    <button type="submit" className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs">Roll back to v{version.version}</button>
                   </form>
                 )}
               </li>

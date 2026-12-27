@@ -62,8 +62,8 @@ export function AdminShell({
         DESIGN-SYSTEM s9 "md: sidebar collapses to rail"). Full width from md left the console 460 px of content
         at 768 px (RWD-07).
       */}
-      <aside className="fixed inset-y-0 left-0 z-20 hidden border-r border-surface-line/60 bg-surface-raised md:flex md:w-16 md:flex-col lg:w-[260px]">
-        <div className="flex h-16 items-center justify-between gap-2 border-b border-surface-line/60 px-3 lg:px-4">
+      <aside className="fixed inset-y-0 left-0 z-20 hidden border-r border-white/10 bg-[linear-gradient(180deg,#12121A_0%,#0D0F1D_100%)] md:flex md:w-16 md:flex-col lg:w-[260px]">
+        <div className="flex h-16 items-center justify-between gap-2 border-b border-white/10 px-3 lg:px-4">
           <Link href="/admin" className="text-lg font-extrabold tracking-tight">
             <span className="hidden lg:inline">
               SkillNation<span className="text-ember-from">.</span> admin
@@ -79,7 +79,7 @@ export function AdminShell({
         <div className="flex flex-1 flex-col lg:hidden">
           <AdminSidebarNav compact canFinance={canFinance} canAcademies={canAcademies} canTools={canTools} canLibrary={canLibrary} canBlog={canBlog} canAi={canAi} canStudio={canStudio} canCommunity={canCommunity} canOpportunities={canOpportunities} />
         </div>
-        <div className="hidden border-t border-surface-line/60 px-4 py-4 text-xs text-ink-muted lg:block">
+        <div className="hidden border-t border-white/10 px-4 py-4 text-xs text-ink-muted lg:block">
           <p className="truncate" title={actorLabel}>
             {actorLabel}
           </p>
@@ -87,7 +87,7 @@ export function AdminShell({
             ← Back to site
           </Link>
         </div>
-        <div className="flex justify-center border-t border-surface-line/60 py-3 lg:hidden">
+        <div className="flex justify-center border-t border-white/10 py-3 lg:hidden">
           <Link
             href="/dashboard"
             aria-label="Back to site"
@@ -100,7 +100,7 @@ export function AdminShell({
       </aside>
 
       <div className="flex min-h-screen flex-col md:pl-16 lg:pl-[260px]">
-        <header className="sticky top-0 z-10 border-b border-surface-line/60 bg-surface-base/95 backdrop-blur">
+        <header className="sticky top-0 z-10 border-b border-white/10 bg-surface-base/95 backdrop-blur">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
             <AdminMobileDrawer
               actorLabel={actorLabel}
@@ -128,7 +128,7 @@ export function AdminShell({
           </div>
         </header>
 
-        <main id="admin-main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+        <main id="admin-main" className="mx-auto w-full max-w-[1180px] flex-1 px-4 py-6 sm:px-6 sm:py-8">
           {children}
         </main>
       </div>

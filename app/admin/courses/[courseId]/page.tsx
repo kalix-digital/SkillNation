@@ -10,6 +10,7 @@ import {
   saveCourseLesson,
   saveCourseMetadata,
 } from '../../actions';
+import { AdminPageHeader, badgeFor } from '@/components/admin/admin-ui';
 import { LessonFields } from '@/components/admin/lesson-fields';
 import { canAuthor } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
@@ -24,7 +25,7 @@ export const dynamic = 'force-dynamic';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-const FIELD = 'mt-1 w-full rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm';
+const FIELD = 'mt-1 w-full rounded-xl border border-white/10 bg-surface-base/60 px-3 py-2 text-sm';
 const LABEL = 'text-xs font-medium text-ink-secondary';
 
 /** Mirrors the repository guards so the console can explain a frozen form instead of failing. */
@@ -67,33 +68,42 @@ export default async function CourseEditorPage({
         ← Courses
       </Link>
 
-      <div className="mt-2 flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">{course.title}</h1>
-        <span className="rounded-full border border-surface-line px-3 py-1 text-xs capitalize text-ink-secondary">
-          {course.lifecycle}
-        </span>
-        <span className="text-xs text-ink-muted">
-          {course.categoryName} · {course.level} · {course.language} · {course.chapters.length} chapters ·{' '}
-          {lessonCount} lessons
-        </span>
+      <div className="mt-4">
+        <AdminPageHeader
+          eyebrow="Course editor"
+          title={course.title}
+          description={`${course.categoryName} · ${course.level} · ${course.language} · ${course.chapters.length} chapters · ${lessonCount} lessons`}
+          actions={
+            <span className={`inline-flex rounded-full px-3 py-1 text-xs font-bold capitalize ${badgeFor(course.lifecycle)}`}>
+              {course.lifecycle}
+            </span>
+          }
+        />
       </div>
 
-      {ok && <p className="mt-3 text-sm text-ember-from">{ok}</p>}
+      {ok && (
+        <p role="status" className="mt-4 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+          {ok}
+        </p>
+      )}
       {error && (
-        <p role="alert" className="mt-3 text-sm text-ink-secondary">
+        <p role="alert" className="mt-4 rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           {error}
         </p>
       )}
 
       <section className="mt-6">
-        <h2 className="text-lg font-semibold">Details</h2>
+        <h2 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight">
+          <span aria-hidden="true" className="h-1.5 w-8 rounded-full bg-ember-gradient" />
+          Details
+        </h2>
         <p className="mt-1 text-sm text-ink-secondary">
           Course metadata can be corrected after publication; the curriculum below cannot.
         </p>
 
         <form
           action={saveCourseMetadata}
-          className="mt-4 rounded-card border border-surface-line p-5"
+          className="mt-4 rounded-2xl border border-white/10 bg-surface-raised/80 p-5"
         >
           <input type="hidden" name="courseId" value={course.id} />
           <fieldset disabled={!canEditMetadata} className="grid gap-4 sm:grid-cols-2">
@@ -157,7 +167,7 @@ export default async function CourseEditorPage({
               <textarea name="requirements" rows={4} defaultValue={course.requirements.join('\n')} className={FIELD} />
             </label>
 
-            <fieldset className="grid gap-2 rounded border border-surface-line/70 p-3 sm:col-span-2">
+            <fieldset className="grid gap-2 rounded-xl border border-white/10 bg-surface-base/40 p-3 sm:col-span-2">
               <legend className="px-1 text-xs font-medium text-ink-secondary">
                 Assessment and certificate (optional)
               </legend>
@@ -200,7 +210,10 @@ export default async function CourseEditorPage({
       </section>
 
       <section className="mt-10">
-        <h2 className="text-lg font-semibold">Curriculum</h2>
+        <h2 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight">
+          <span aria-hidden="true" className="h-1.5 w-8 rounded-full bg-ember-gradient" />
+          Curriculum
+        </h2>
         <p className="mt-1 text-sm text-ink-secondary">
           {canEditCurriculum
             ? 'Add chapters in teaching order, then lessons inside them. Deleting a chapter also deletes its lessons.'
@@ -208,7 +221,7 @@ export default async function CourseEditorPage({
         </p>
 
         {course.chapters.map((chapter) => (
-          <article key={chapter.id} className="mt-5 rounded-card border border-surface-line p-5">
+          <article key={chapter.id} className="mt-5 rounded-2xl border border-white/10 bg-surface-raised/80 p-5">
             <div className="flex flex-wrap items-end gap-3">
               <form action={renameCourseChapter} className="flex flex-1 flex-wrap items-end gap-2">
                 <input type="hidden" name="courseId" value={course.id} />
@@ -264,7 +277,7 @@ export default async function CourseEditorPage({
               )}
 
               {chapter.lessons.map((lesson) => (
-                <details key={lesson.id} className="mt-2 rounded border border-surface-line/60 px-3 py-2">
+                <details key={lesson.id} className="mt-2 rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2">
                   <summary className="cursor-pointer text-sm">
                     <span className="text-ink-muted">{lesson.position}.</span> {lesson.title}
                     <span className="ml-2 text-xs capitalize text-ink-muted">{lesson.type}</span>

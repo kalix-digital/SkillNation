@@ -4,6 +4,7 @@ import {
   canManageCommunity,
   canModerateCommunity,
 } from '@/lib/admin/guard';
+import { AdminPageHeader } from '@/components/admin/admin-ui';
 import { getPageActor } from '@/lib/auth/page-actor';
 import {
   COMMUNITY_MODERATION_ACTIONS,
@@ -30,10 +31,10 @@ export const dynamic = 'force-dynamic';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-const input = 'mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm';
+const input = 'mt-1 w-full rounded-xl border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm placeholder:text-ink-muted';
 const button =
-  'rounded-full border border-line-strong px-3 py-1.5 text-xs font-semibold hover:border-ember-from';
-const section = 'rounded-xl border border-surface-line/60 bg-surface-raised p-4';
+  'rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-ink-secondary transition-colors hover:border-white/25 hover:text-ink-primary';
+const section = 'rounded-2xl border border-white/10 bg-surface-raised/80 p-5';
 const th = 'px-3 py-2 text-left';
 const td = 'px-3 py-2 align-top';
 
@@ -72,40 +73,38 @@ export default async function AdminCommunityPage({ searchParams }: { searchParam
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Community</h1>
-        <p className="mt-1 text-sm text-ink-secondary">
-          Moderation queue, actions, restrictions, appeals, groups, purpose categories and guideline
-          versions. Every action records a reason and writes the audit log.
-        </p>
-      </div>
+      <AdminPageHeader
+        eyebrow="Community"
+        title="Community"
+        description="Moderation queue, actions, restrictions, appeals, groups, purpose categories and guideline versions. Every action records a reason and writes the audit log."
+      />
 
       {okMessage && (
-        <p role="status" className="rounded-lg border border-line-strong bg-surface-raised px-3 py-2 text-sm">
+        <p role="status" className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
           {okMessage}
         </p>
       )}
       {errorMessage && (
-        <p role="alert" className="rounded-lg border border-ember-from/60 bg-surface-raised px-3 py-2 text-sm">
+        <p role="alert" className="rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           {errorMessage}
         </p>
       )}
 
       {!overview ? (
-        <p role="alert" className="rounded-lg border border-ember-from/60 bg-surface-raised px-3 py-2 text-sm">
+        <p role="alert" className="rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           The Community overview could not be read.
         </p>
       ) : (
         <>
           {!overview.featureEnabled && (
-            <p className="rounded-lg border border-amber-400/40 bg-surface-raised px-3 py-2 text-sm text-ink-secondary">
+            <p className="rounded-2xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">
               Community is switched off (<code>feature_community = false</code>). The public pages and
               API routes answer 404 until an Administrator opens the setting in the database.
             </p>
           )}
 
           <section className={section}>
-            <h2 className="text-base font-bold">Overview</h2>
+            <h2 className="text-lg font-extrabold tracking-tight">Overview</h2>
             <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3 lg:grid-cols-6">
               {[
                 ['Open reports', overview.counts.openReports],
@@ -115,7 +114,7 @@ export default async function AdminCommunityPage({ searchParams }: { searchParam
                 ['Active restrictions', overview.counts.activeRestrictions],
                 ['Open appeals', overview.counts.openAppeals],
               ].map(([label, value]) => (
-                <div key={String(label)} className="rounded-lg border border-surface-line/60 p-2">
+                <div key={String(label)} className="rounded-xl border border-white/10 bg-white/[0.02] p-2">
                   <dt className="text-xs text-ink-muted">{label}</dt>
                   <dd className="text-lg font-bold">{String(value)}</dd>
                 </div>
@@ -125,7 +124,7 @@ export default async function AdminCommunityPage({ searchParams }: { searchParam
           </section>
 
           <section className={section}>
-            <h2 className="text-base font-bold">Report queue</h2>
+            <h2 className="text-lg font-extrabold tracking-tight">Report queue</h2>
             <p className="mt-1 text-xs text-ink-muted">
               Open reports come first, urgent first. Reporter identity is shown to staff only.
             </p>
@@ -134,13 +133,13 @@ export default async function AdminCommunityPage({ searchParams }: { searchParam
             ) : (
               <ul className="mt-3 space-y-4">
                 {overview.reports.map((report) => (
-                  <li key={report.id} className="rounded-lg border border-surface-line/60 p-3">
+                  <li key={report.id} className="rounded-xl border border-white/10 bg-white/[0.02] p-3">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
                       <span
                         className={`rounded-full border px-2 py-0.5 font-semibold ${
                           report.urgent
                             ? 'border-ember-from text-ember-from'
-                            : 'border-line-strong text-ink-secondary'
+                            : 'border-white/20 text-ink-secondary'
                         }`}
                       >
                         {report.urgent ? 'Urgent' : report.state}
@@ -154,7 +153,7 @@ export default async function AdminCommunityPage({ searchParams }: { searchParam
                       </span>
                     </div>
                     {report.item && (
-                      <div className="mt-2 rounded bg-surface-base p-2 text-sm">
+                      <div className="mt-2 rounded-lg border border-white/10 bg-surface-base/60 p-2 text-sm">
                         <p className="text-xs text-ink-muted">
                           {report.item.groupSlug ? `Group: ${report.item.groupSlug}` : 'Group unknown'} ·
                           Author: {report.item.authorName ?? 'Deleted account'}
@@ -235,13 +234,13 @@ export default async function AdminCommunityPage({ searchParams }: { searchParam
           </section>
 
           <section className={section}>
-            <h2 className="text-base font-bold">Appeals</h2>
+            <h2 className="text-lg font-extrabold tracking-tight">Appeals</h2>
             {overview.appeals.length === 0 ? (
               <p className="mt-2 text-sm text-ink-secondary">No appeals.</p>
             ) : (
               <ul className="mt-3 space-y-3">
                 {overview.appeals.map((appeal) => (
-                  <li key={appeal.id} className="rounded-lg border border-surface-line/60 p-3 text-sm">
+                  <li key={appeal.id} className="rounded-xl border border-white/10 bg-white/[0.02] p-3 text-sm">
                     <p className="font-semibold">
                       {appeal.accountName ?? appeal.accountId.slice(0, 8)} · {appeal.state}
                     </p>
@@ -278,13 +277,13 @@ export default async function AdminCommunityPage({ searchParams }: { searchParam
           </section>
 
           <section className={section}>
-            <h2 className="text-base font-bold">Restrictions</h2>
+            <h2 className="text-lg font-extrabold tracking-tight">Restrictions</h2>
             {overview.restrictions.length === 0 ? (
               <p className="mt-2 text-sm text-ink-secondary">No restrictions.</p>
             ) : (
               <table className="mt-3 w-full text-sm">
                 <thead>
-                  <tr className="border-b border-surface-line/60 text-xs text-ink-muted">
+                  <tr className="border-b border-white/10 bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
                     <th className={th}>Account</th>
                     <th className={th}>Kind</th>
                     <th className={th}>Reason</th>
@@ -296,7 +295,7 @@ export default async function AdminCommunityPage({ searchParams }: { searchParam
                 </thead>
                 <tbody>
                   {overview.restrictions.map((restriction) => (
-                    <tr key={restriction.id} className="border-b border-surface-line/40">
+                    <tr key={restriction.id} className="border-b border-white/10">
                       <td className={td}>{restriction.accountName ?? restriction.accountId.slice(0, 8)}</td>
                       <td className={td}>{restriction.kind}</td>
                       <td className={td}>{restriction.reason}</td>
@@ -322,13 +321,13 @@ export default async function AdminCommunityPage({ searchParams }: { searchParam
           </section>
 
           <section className={section}>
-            <h2 className="text-base font-bold">Groups</h2>
+            <h2 className="text-lg font-extrabold tracking-tight">Groups</h2>
             <p className="mt-1 text-xs text-ink-muted">
               Draft groups stay staff-only. Only an Administrator publishes or archives a group.
             </p>
             <ul className="mt-3 space-y-3">
               {overview.groups.map((group) => (
-                <li key={group.id} className="rounded-lg border border-surface-line/60 p-3 text-sm">
+                <li key={group.id} className="rounded-xl border border-white/10 bg-white/[0.02] p-3 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold">{group.title}</span>
                     <span className="text-xs text-ink-muted">
@@ -445,7 +444,7 @@ export default async function AdminCommunityPage({ searchParams }: { searchParam
           </section>
 
           <section className={section}>
-            <h2 className="text-base font-bold">Purpose categories</h2>
+            <h2 className="text-lg font-extrabold tracking-tight">Purpose categories</h2>
             <ul className="mt-3 space-y-2 text-sm">
               {overview.categories.map((category) => (
                 <li key={category.id} className="flex flex-wrap items-center gap-2">
@@ -492,7 +491,7 @@ export default async function AdminCommunityPage({ searchParams }: { searchParam
           </section>
 
           <section className={section}>
-            <h2 className="text-base font-bold">Guideline versions</h2>
+            <h2 className="text-lg font-extrabold tracking-tight">Guideline versions</h2>
             <ul className="mt-3 space-y-1 text-sm">
               {overview.guidelines.length === 0 ? (
                 <li className="text-ink-secondary">No guideline version is published yet.</li>

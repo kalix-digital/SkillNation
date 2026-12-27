@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { addCourse } from '../../actions';
+import { AdminPageHeader } from '@/components/admin/admin-ui';
 import { canAuthor } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { listCategories } from '@/modules/admin';
@@ -12,7 +13,7 @@ export const dynamic = 'force-dynamic';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-const FIELD = 'mt-1 w-full rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm';
+const FIELD = 'mt-1 w-full rounded-xl border border-white/10 bg-surface-base/60 px-3 py-2 text-sm';
 const LABEL = 'text-xs font-medium text-ink-secondary';
 
 export default async function NewCoursePage({ searchParams }: { searchParams: SearchParams }) {
@@ -30,19 +31,20 @@ export default async function NewCoursePage({ searchParams }: { searchParams: Se
       <Link href="/admin/courses" className="text-sm text-ink-secondary hover:text-ink-primary">
         ← Courses
       </Link>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight">New course</h1>
-      <p className="mt-1 text-sm text-ink-secondary">
-        The course is created as a draft owned by SkillNation. Add chapters and lessons next, then publish it
-        from the courses list.
-      </p>
+      <div className="mt-4">
+        <AdminPageHeader
+          title="New course"
+          description="The course is created as a draft owned by SkillNation. Add chapters and lessons next, then publish it from the courses list."
+        />
+      </div>
 
       {error && (
-        <p role="alert" className="mt-3 text-sm text-ink-secondary">
+        <p role="alert" className="mt-4 rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           {error}
         </p>
       )}
 
-      <form action={addCourse} className="mt-6 max-w-2xl rounded-card border border-surface-line p-5">
+      <form action={addCourse} className="mt-6 max-w-2xl rounded-2xl border border-white/10 bg-surface-raised/80 p-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="sm:col-span-2">
             <span className={LABEL}>Title</span>
@@ -78,7 +80,7 @@ export default async function NewCoursePage({ searchParams }: { searchParams: Se
             <span className="mt-1 block text-xs text-ink-muted">For example en or en-NG.</span>
           </label>
 
-          <fieldset className="grid gap-2 rounded border border-surface-line/70 p-3 sm:col-span-2">
+          <fieldset className="grid gap-2 rounded-xl border border-white/10 bg-surface-base/40 p-3 sm:col-span-2">
             <legend className="px-1 text-xs font-medium text-ink-secondary">
               Assessment and certificate (optional)
             </legend>

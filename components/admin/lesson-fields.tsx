@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { AssetUpload } from '@/components/instructor/asset-upload';
 import type { LessonKind } from '@/modules/authoring/domain/authoring';
 
-const FIELD = 'mt-1 w-full rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm';
+const FIELD = 'mt-1 w-full rounded-xl border border-white/10 bg-surface-base/60 px-3 py-2 text-sm placeholder:text-ink-muted';
 const LABEL = 'text-xs font-medium text-ink-secondary';
 
 const TYPES: LessonKind[] = ['video', 'text', 'image', 'resource', 'audio'];

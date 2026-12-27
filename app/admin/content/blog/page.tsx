@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { addBlogPost, changeBlogPostStatus } from '@/app/admin/actions';
 import { BlogEditorFields } from './blog-fields';
+import { AdminPageHeader, badgeFor } from '@/components/admin/admin-ui';
 import { canAccess, canWrite } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { formatBlogDate, listAdminBlogPosts } from '@/modules/blog';
@@ -30,32 +31,30 @@ export default async function AdminBlogPage({ searchParams }: { searchParams: Se
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-ember-from">Content</p>
-          <h1 className="text-2xl font-extrabold tracking-tight">Blog</h1>
-          <p className="mt-1 text-sm text-ink-secondary">
-            Draft, preview, schedule, publish, archive and roll back blog posts. Every save appends a version and an audit row.
-          </p>
-        </div>
-        {!writable && (
-          <p className="rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-xs text-amber-300">
-            Read only — Content Manager or Administrator can edit posts
-          </p>
-        )}
-      </div>
+      <AdminPageHeader
+        eyebrow="Content"
+        title="Blog"
+        description="Draft, preview, schedule, publish, archive and roll back blog posts. Every save appends a version and an audit row."
+        actions={
+          !writable ? (
+            <p className="rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-xs text-amber-300">
+              Read only — Content Manager or Administrator can edit posts
+            </p>
+          ) : null
+        }
+      />
 
       {error && <p role="alert" className="rounded-xl border border-red-400/40 bg-red-400/10 p-3 text-sm text-red-200">{error}</p>}
       {ok && <p role="status" className="rounded-xl border border-emerald-400/40 bg-emerald-400/10 p-3 text-sm text-emerald-200">{ok}</p>}
 
       {posts.length === 0 ? (
-        <div className="rounded-2xl border border-line-strong/70 bg-surface-raised p-6 text-sm text-ink-secondary">
+        <div className="rounded-2xl border border-white/10 bg-surface-raised/80 p-6 text-sm text-ink-secondary">
           No blog posts yet.
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-line-strong/70 bg-surface-raised">
+        <div className="overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80">
           <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="border-b border-line-strong/70 text-xs uppercase tracking-wide text-ink-muted">
+            <thead className="border-b border-white/10 bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
               <tr>
                 <th className="px-4 py-3">Post</th>
                 <th className="px-4 py-3">Status</th>
@@ -68,7 +67,7 @@ export default async function AdminBlogPage({ searchParams }: { searchParams: Se
             </thead>
             <tbody>
               {posts.map((post) => (
-                <tr key={post.id} className="border-b border-line-strong/40 align-top">
+                <tr key={post.id} className="border-b border-white/10 align-top">
                   <td className="px-4 py-3">
                     <Link href={`/admin/content/blog/${post.id}`} className="font-semibold text-ink-primary hover:text-ember-from">
                       {post.title}
@@ -76,7 +75,7 @@ export default async function AdminBlogPage({ searchParams }: { searchParams: Se
                     <p className="mt-0.5 text-xs text-ink-muted">/{post.slug} · v{post.version}</p>
                   </td>
                   <td className="px-4 py-3">
-                    <span className="rounded-full bg-surface-overlay px-2 py-0.5 text-xs capitalize">{post.status}</span>
+                    <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold capitalize ${badgeFor(post.status)}`}>{post.status}</span>
                   </td>
                   <td className="px-4 py-3 text-ink-secondary">{post.category?.name ?? '—'}</td>
                   <td className="px-4 py-3 text-ink-secondary">{post.authorDisplayName ?? '—'}</td>
@@ -113,14 +112,14 @@ export default async function AdminBlogPage({ searchParams }: { searchParams: Se
                         <form action={changeBlogPostStatus}>
                           <input type="hidden" name="postId" value={post.id} />
                           <input type="hidden" name="action" value="unpublish" />
-                          <button type="submit" className="rounded-full border border-line-strong px-3 py-1 text-xs">Unpublish</button>
+                          <button type="submit" className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs">Unpublish</button>
                         </form>
                       )}
                       {writable && post.status === 'archived' && (
                         <form action={changeBlogPostStatus}>
                           <input type="hidden" name="postId" value={post.id} />
                           <input type="hidden" name="action" value="restore" />
-                          <button type="submit" className="rounded-full border border-line-strong px-3 py-1 text-xs">Restore</button>
+                          <button type="submit" className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs">Restore</button>
                         </form>
                       )}
                     </div>
@@ -133,7 +132,7 @@ export default async function AdminBlogPage({ searchParams }: { searchParams: Se
       )}
 
       {writable && (
-        <details className="rounded-2xl border border-line-strong/70 bg-surface-raised p-4" open={posts.length === 0}>
+        <details className="rounded-2xl border border-white/10 bg-surface-raised/80 p-4" open={posts.length === 0}>
           <summary className="cursor-pointer text-sm font-bold">Create a draft post</summary>
           <form action={addBlogPost} encType="multipart/form-data" className="mt-4 space-y-4">
             <BlogEditorFields categories={categories} tags={tags} sectionSlots={4} />

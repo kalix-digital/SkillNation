@@ -33,7 +33,7 @@ export function BlogEditorFields({
             minLength={5}
             maxLength={140}
             defaultValue={post?.title ?? ''}
-            className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+            className="mt-1 w-full rounded-xl border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm placeholder:text-ink-muted"
           />
         </label>
         <label className="text-xs">
@@ -46,7 +46,7 @@ export function BlogEditorFields({
             maxLength={100}
             defaultValue={post?.slug ?? ''}
             readOnly={Boolean(post?.publishedAt)}
-            className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+            className="mt-1 w-full rounded-xl border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm placeholder:text-ink-muted"
           />
         </label>
         <label className="text-xs sm:col-span-2">
@@ -58,7 +58,7 @@ export function BlogEditorFields({
             maxLength={320}
             rows={3}
             defaultValue={post?.excerpt ?? ''}
-            className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+            className="mt-1 w-full rounded-xl border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm placeholder:text-ink-muted"
           />
         </label>
         <label className="text-xs">
@@ -66,7 +66,7 @@ export function BlogEditorFields({
           <select
             name="categoryId"
             defaultValue={post?.category?.id ?? ''}
-            className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+            className="mt-1 w-full rounded-xl border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm placeholder:text-ink-muted"
           >
             <option value="">No category yet</option>
             {categories.map((category) => (
@@ -83,7 +83,7 @@ export function BlogEditorFields({
             name="authorDisplayName"
             maxLength={80}
             defaultValue={post?.authorDisplayName ?? ''}
-            className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+            className="mt-1 w-full rounded-xl border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm placeholder:text-ink-muted"
             placeholder="SkillNation Team"
           />
         </label>
@@ -105,7 +105,7 @@ export function BlogEditorFields({
             name="coverImageAlt"
             maxLength={300}
             defaultValue={post?.coverImageAlt ?? ''}
-            className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+            className="mt-1 w-full rounded-xl border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm placeholder:text-ink-muted"
           />
         </label>
         <input type="hidden" name="coverImagePath" value={post?.coverImagePath ?? ''} />
@@ -115,7 +115,7 @@ export function BlogEditorFields({
             name="seoTitle"
             maxLength={160}
             defaultValue={post?.seoTitle ?? ''}
-            className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+            className="mt-1 w-full rounded-xl border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm placeholder:text-ink-muted"
           />
         </label>
         <label className="text-xs">
@@ -124,7 +124,7 @@ export function BlogEditorFields({
             name="seoDescription"
             maxLength={160}
             defaultValue={post?.seoDescription ?? ''}
-            className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+            className="mt-1 w-full rounded-xl border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm placeholder:text-ink-muted"
           />
         </label>
       </div>
@@ -150,7 +150,7 @@ export function BlogEditorFields({
         {slots.map((slot) => {
           const section = post?.bodySections[slot];
           return (
-            <div key={slot} className="rounded-xl border border-line-strong/70 bg-surface-raised/50 p-3">
+            <div key={slot} className="rounded-xl border border-white/10 bg-white/[0.02] p-3">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Section {slot + 1}</p>
               <label className="mt-2 block text-xs">
                 Heading (optional, up to 140)
@@ -158,7 +158,7 @@ export function BlogEditorFields({
                   name={`section-${slot}-heading`}
                   maxLength={140}
                   defaultValue={section?.heading ?? ''}
-                  className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+                  className="mt-1 w-full rounded-xl border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm placeholder:text-ink-muted"
                 />
               </label>
               <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -168,7 +168,7 @@ export function BlogEditorFields({
                     name={`section-${slot}-paragraphs`}
                     rows={3}
                     defaultValue={lines(section?.paragraphs)}
-                    className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+                    className="mt-1 w-full rounded-xl border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm placeholder:text-ink-muted"
                   />
                 </label>
                 <label className="text-xs">
@@ -177,7 +177,7 @@ export function BlogEditorFields({
                     name={`section-${slot}-bullets`}
                     rows={3}
                     defaultValue={lines(section?.bullets)}
-                    className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+                    className="mt-1 w-full rounded-xl border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm placeholder:text-ink-muted"
                   />
                 </label>
               </div>

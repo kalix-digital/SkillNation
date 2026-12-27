@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { setAboutPageSource } from '@/app/admin/actions';
+import { AdminPageHeader, badgeFor } from '@/components/admin/admin-ui';
 import { canAccess, canSwitchAboutSource } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { aboutSourceIsWritten, listPages } from '@/modules/cms';
@@ -42,20 +43,23 @@ export default async function AdminPagesPage({ searchParams }: { searchParams: S
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Pages</h1>
-      <p className="mt-1 text-sm text-ink-secondary">
-        Policy and help content, edited here instead of in a deployment. A draft is invisible to the
-        public until it is published.
-      </p>
+      <AdminPageHeader
+        title="Pages"
+        description="Policy and help content, edited here instead of in a deployment. A draft is invisible to the public until it is published."
+      />
 
-      {ok && <p className="mt-3 text-sm text-ember-from">{ok}</p>}
+      {ok && (
+        <p role="status" className="mt-4 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+          {ok}
+        </p>
+      )}
       {error && (
-        <p role="alert" className="mt-3 text-sm text-ink-secondary">
+        <p role="alert" className="mt-4 rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           {error}
         </p>
       )}
       {!result.ok && (
-        <p role="alert" className="mt-3 text-sm text-ink-secondary">
+        <p role="alert" className="mt-4 rounded-2xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">
           The pages could not be read. Try again.
         </p>
       )}
@@ -63,9 +67,9 @@ export default async function AdminPagesPage({ searchParams }: { searchParams: S
       {/* P8-13 follow-up: `/about` has two shapes, and this is the switch between them. */}
       <section
         aria-labelledby="about-source"
-        className="mt-6 rounded-card border border-surface-line bg-surface-raised p-5"
+        className="mt-6 rounded-2xl border border-white/10 bg-surface-raised/80 p-5"
       >
-        <h2 id="about-source" className="text-lg font-semibold">
+        <h2 id="about-source" className="text-base font-bold">
           The About page
         </h2>
         <p className="mt-1 text-sm text-ink-secondary">
@@ -128,11 +132,11 @@ export default async function AdminPagesPage({ searchParams }: { searchParams: S
         role="region"
         aria-label="Static pages table"
         tabIndex={0}
-        className="mt-6 overflow-x-auto rounded-card border border-surface-line"
+        className="mt-6 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80"
       >
         <table className="w-full text-left text-sm">
           <caption className="sr-only">The six static pages with status, version and last update</caption>
-          <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+          <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
             <tr>
               <th scope="col" className="px-4 py-3">Page</th>
               <th scope="col" className="px-4 py-3">Status</th>
@@ -141,7 +145,7 @@ export default async function AdminPagesPage({ searchParams }: { searchParams: S
               <th scope="col" className="px-4 py-3">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-surface-line">
+          <tbody className="divide-y divide-white/10">
             {pages.map((page) => (
               <tr key={page.slug}>
                 <td className="px-4 py-3">
@@ -159,13 +163,7 @@ export default async function AdminPagesPage({ searchParams }: { searchParams: S
                   </p>
                 </td>
                 <td className="px-4 py-3">
-                  <span
-                    className={`rounded-full border px-2 py-0.5 text-xs capitalize ${
-                      page.status === 'published'
-                        ? 'border-emerald-400/40 text-emerald-300'
-                        : 'border-surface-line text-ink-secondary'
-                    }`}
-                  >
+                  <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold capitalize ${badgeFor(page.status)}`}>
                     {page.status}
                   </span>
                 </td>

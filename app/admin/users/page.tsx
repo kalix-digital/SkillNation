@@ -1,5 +1,7 @@
 import { redirect } from 'next/navigation';
 import { changeUserStatus } from '../actions';
+import { badgeFor } from '@/components/admin/admin-ui';
+import { AdminPageHeader } from '@/components/admin/admin-ui';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { listUsers } from '@/modules/admin';
 
@@ -24,23 +26,30 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Users</h1>
+      <AdminPageHeader
+        title="Users"
+        description="Search accounts, review roles and change account status. Role assignment stays Super Administrator only."
+      />
 
-      {ok && <p className="mt-3 text-sm text-ember-from">{ok}</p>}
+      {ok && (
+        <p role="status" className="mt-4 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+          {ok}
+        </p>
+      )}
       {error && (
-        <p role="alert" className="mt-3 text-sm text-ink-secondary">
+        <p role="alert" className="mt-4 rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           {error}
         </p>
       )}
 
-      <form className="mt-5 flex flex-col gap-3 sm:flex-row" action="/admin/users" method="get">
+      <form className="mt-6 flex flex-col gap-3 sm:flex-row" action="/admin/users" method="get">
         <input
           type="search"
           name="search"
           defaultValue={search}
           placeholder="Email, name or account ID"
           aria-label="Search users"
-          className="w-full rounded-full border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
+          className="w-full rounded-full border border-white/10 bg-surface-raised/80 px-4 py-2.5 text-sm placeholder:text-ink-muted"
         />
         <button className="btn-primary !py-2.5 w-full sm:w-auto" type="submit">
           Search
@@ -51,11 +60,11 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
         role="region"
         aria-label="Accounts table"
         tabIndex={0}
-        className="mt-6 overflow-x-auto rounded-card border border-surface-line"
+        className="mt-6 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80"
       >
         <table className="w-full text-left text-sm">
           <caption className="sr-only">Accounts with status, roles and enrolment counts</caption>
-          <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+          <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
             <tr>
               <th scope="col" className="px-4 py-3">Account</th>
               <th scope="col" className="px-4 py-3">Status</th>
@@ -64,18 +73,22 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
               <th scope="col" className="px-4 py-3">Change status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-surface-line">
+          <tbody className="divide-y divide-white/10">
             {users.map((user) => (
               <tr key={user.id}>
                 <td className="px-4 py-3">
-                  <p className="font-medium">{user.displayName ?? '—'}</p>
+                  <p className="font-semibold">{user.displayName ?? '—'}</p>
                   <p className="text-xs text-ink-muted">{user.email}</p>
                 </td>
-                <td className="px-4 py-3 capitalize">{user.status}</td>
+                <td className="px-4 py-3">
+                  <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold capitalize ${badgeFor(user.status)}`}>
+                    {user.status}
+                  </span>
+                </td>
                 <td className="px-4 py-3 text-xs text-ink-secondary">
                   {user.roles.join(', ') || '—'}
                 </td>
-                <td className="px-4 py-3">{user.enrolments}</td>
+                <td className="px-4 py-3 font-semibold">{user.enrolments}</td>
                 <td className="px-4 py-3">
                   <form action={changeUserStatus} className="flex flex-wrap items-center gap-2">
                     <input type="hidden" name="userId" value={user.id} />
@@ -83,7 +96,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
                       name="status"
                       defaultValue={user.status}
                       aria-label={`Status for ${user.email}`}
-                      className="rounded border border-line-strong bg-surface-raised px-2 py-1 text-xs"
+                      className="rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1 text-xs"
                     >
                       <option value="active">active</option>
                       <option value="suspended">suspended</option>
@@ -95,7 +108,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
                       minLength={3}
                       placeholder="Reason"
                       aria-label={`Reason for ${user.email}`}
-                      className="w-32 rounded border border-line-strong bg-surface-raised px-2 py-1 text-xs"
+                      className="w-32 rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1 text-xs placeholder:text-ink-muted"
                     />
                     <button type="submit" className="btn-ghost !px-3 !py-1 text-xs">
                       Save

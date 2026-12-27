@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { editTool, setToolsFeature, toggleTool } from '../actions';
+import { AdminPageHeader } from '@/components/admin/admin-ui';
 import { canAccess, canSwitchToolsVisibility, canWrite } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { toolsEnabled } from '@/lib/settings';
@@ -41,30 +42,35 @@ export default async function AdminToolsPage({ searchParams }: { searchParams: S
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Free Tools</h1>
-          <p className="mt-1 text-sm text-ink-secondary">
-            Manage tool descriptions, order, related course category and visibility. Tools are seeded
-            inactive and open one at a time after verification.
-          </p>
-        </div>
-        {publicOpen && (
-          <Link href="/tools" className="btn-ghost !px-3 !py-1.5 text-xs" target="_blank">
-            View public tools ↗
-          </Link>
-        )}
-      </div>
+      <AdminPageHeader
+        title="Free Tools"
+        description="Manage tool descriptions, order, related course category and visibility. Tools are seeded inactive and open one at a time after verification."
+        actions={
+          publicOpen ? (
+            <Link
+              href="/tools"
+              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+              target="_blank"
+            >
+              View public tools ↗
+            </Link>
+          ) : null
+        }
+      />
 
-      {ok && <p className="mt-3 text-sm text-ember-from">{ok}</p>}
+      {ok && (
+        <p role="status" className="mt-4 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+          {ok}
+        </p>
+      )}
       {error && (
-        <p role="alert" className="mt-3 text-sm text-ink-secondary">
+        <p role="alert" className="mt-4 rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           {error}
         </p>
       )}
 
-      <section className="mt-6 rounded-card border border-surface-line p-4">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-muted">Public hub</h2>
+      <section className="mt-6 rounded-2xl border border-white/10 bg-surface-raised/80 p-5">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-violet-accent">Public hub</h2>
         <p className="mt-2 text-sm text-ink-secondary">
           {publicOpen
             ? `The hub is open. ${activeCount} of ${tools.length} tools are active and visible to visitors.`
@@ -88,7 +94,7 @@ export default async function AdminToolsPage({ searchParams }: { searchParams: S
       </section>
 
       {tools.length === 0 ? (
-        <div className="mt-6 rounded-card border border-surface-line p-8 text-center">
+        <div className="mt-6 rounded-2xl border border-white/10 bg-surface-raised/80 p-8 text-center">
           <p className="text-base font-semibold">No tools in the registry yet</p>
           <p className="mt-2 text-sm text-ink-secondary">
             The migration seeds the first 20 tools. Run the tools migration to add them.
@@ -99,13 +105,13 @@ export default async function AdminToolsPage({ searchParams }: { searchParams: S
           role="region"
           aria-label="Free Tools table"
           tabIndex={0}
-          className="mt-6 overflow-x-auto rounded-card border border-surface-line"
+          className="mt-6 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80"
         >
           <table className="w-full text-left text-sm">
             <caption className="sr-only">
               Free Tools with category, order, related category, visibility and actions
             </caption>
-            <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+            <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
               <tr>
                 <th scope="col" className="px-4 py-3">Order</th>
                 <th scope="col" className="px-4 py-3">Tool</th>
@@ -115,7 +121,7 @@ export default async function AdminToolsPage({ searchParams }: { searchParams: S
                 <th scope="col" className="px-4 py-3">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-surface-line">
+            <tbody className="divide-y divide-white/10">
               {tools.map((tool) => (
                 <tr key={tool.id} className="align-top">
                   <td className="px-4 py-3">{tool.position}</td>
@@ -138,7 +144,7 @@ export default async function AdminToolsPage({ searchParams }: { searchParams: S
                               rows={5}
                               maxLength={4000}
                               defaultValue={tool.description}
-                              className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+                              className="mt-1 w-full rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
                             />
                           </label>
                           <label className="text-xs">
@@ -146,7 +152,7 @@ export default async function AdminToolsPage({ searchParams }: { searchParams: S
                             <select
                               name="relatedCategorySlug"
                               defaultValue={tool.relatedCategorySlug ?? ''}
-                              className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+                              className="mt-1 w-full rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
                             >
                               <option value="">None</option>
                               {categories.map((category) => (
@@ -166,7 +172,7 @@ export default async function AdminToolsPage({ searchParams }: { searchParams: S
                               max={100000}
                               step={1}
                               defaultValue={tool.position}
-                              className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+                              className="mt-1 w-full rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
                             />
                           </label>
                           <button type="submit" className="btn-ghost !px-3 !py-1.5 text-xs">
@@ -184,7 +190,11 @@ export default async function AdminToolsPage({ searchParams }: { searchParams: S
                   <td className="px-4 py-3 text-xs text-ink-secondary">
                     {tool.relatedCategorySlug ?? '—'}
                   </td>
-                  <td className="px-4 py-3">{tool.isActive ? 'Yes' : 'No'}</td>
+                  <td className="px-4 py-3">
+                    <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold ${tool.isActive ? 'bg-[#34D399]/20 text-[#6EE7B7]' : 'bg-white/10 text-ink-muted'}`}>
+                      {tool.isActive ? 'Active' : 'Inactive'}
+                    </span>
+                  </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-col items-start gap-2">
                       {editable && (

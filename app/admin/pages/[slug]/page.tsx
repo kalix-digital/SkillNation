@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { AdminPageHeader, badgeFor } from '@/components/admin/admin-ui';
 import { PageEditor } from '@/components/admin/page-editor';
 import { PageVersions } from '@/components/admin/page-versions';
 import { canAccess } from '@/lib/admin/guard';
@@ -61,35 +62,46 @@ export default async function PageEditorRoute({
         ← Pages
       </Link>
 
-      <div className="mt-2 flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">{page.title}</h1>
-        <span className="rounded-full border border-surface-line px-3 py-1 text-xs capitalize text-ink-secondary">
-          {page.status}
-        </span>
-        <span className="text-xs text-ink-muted">
-          v{page.version} · last updated {formatDate(page.lastUpdated)} ·{' '}
-          <Link href={`/${page.slug}`} className="hover:text-ink-secondary">
-            view the public page
-          </Link>
-        </span>
+      <div className="mt-4">
+        <AdminPageHeader
+          eyebrow="Page editor"
+          title={page.title}
+          description={
+            <>
+              v{page.version} · last updated {formatDate(page.lastUpdated)} ·{' '}
+              <Link href={`/${page.slug}`} className="underline hover:text-white">
+                view the public page
+              </Link>
+            </>
+          }
+          actions={
+            <span className={`inline-flex rounded-full px-3 py-1 text-xs font-bold capitalize ${badgeFor(page.status)}`}>
+              {page.status}
+            </span>
+          }
+        />
       </div>
 
-      {ok && <p className="mt-3 text-sm text-ember-from">{ok}</p>}
+      {ok && (
+        <p role="status" className="mt-4 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+          {ok}
+        </p>
+      )}
       {error && (
-        <p role="alert" className="mt-3 text-sm text-ink-secondary">
+        <p role="alert" className="mt-4 rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           {error}
         </p>
       )}
 
       {page.status === 'draft' && (
-        <p className="mt-3 rounded-card border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-amber-200">
+        <p className="mt-4 rounded-2xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">
           This page is a draft: the public does not see it, and its last-updated date stays at the
           text that was last published.
         </p>
       )}
 
       {page.slug === 'about' && (
-        <p className="mt-3 rounded-card border border-surface-line bg-surface-raised p-3 text-sm text-ink-secondary">
+        <p className="mt-4 rounded-2xl border border-white/10 bg-surface-raised/80 px-4 py-3 text-sm text-ink-secondary">
           {aboutWritten ? (
             <>
               <code>/about</code> shows this text. Switch it to the standard design on{' '}
@@ -114,7 +126,10 @@ export default async function PageEditorRoute({
       <PageEditor page={page} />
 
       <section className="mt-12">
-        <h2 className="text-lg font-semibold">Versions</h2>
+        <h2 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight">
+          <span aria-hidden="true" className="h-1.5 w-8 rounded-full bg-ember-gradient" />
+          Versions
+        </h2>
         <p className="mt-1 text-sm text-ink-secondary">
           Every save appends a version. Recovering one republishes its text as a new version, so the
           history is never rewritten.

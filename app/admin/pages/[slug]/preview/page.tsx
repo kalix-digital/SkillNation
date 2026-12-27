@@ -35,7 +35,7 @@ export default async function PagePreviewRoute({ params }: { params: Promise<{ s
         >
           ← Back to the editor
         </Link>
-        <p className="mt-3 rounded-card border border-surface-line bg-surface-raised p-3 text-sm text-ink-secondary">
+        <p className="mt-3 rounded-2xl border border-white/10 bg-surface-raised/80 p-3 text-sm text-ink-secondary">
           Previewing the saved {page.status === 'draft' ? 'draft' : 'page'} at version {page.version}.
           The public sees this only once it is published.
         </p>

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { AdminPageHeader, filterPill } from '@/components/admin/admin-ui';
 import { InstructorQueue } from '@/components/admin/instructor-queue';
 import { canDecide, canRevokeInstructor } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
@@ -33,15 +34,18 @@ export default async function AdminInstructorsPage({ searchParams }: { searchPar
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Instructors</h1>
-      <p className="mt-2 text-sm text-ink-secondary">
-        Applications wait oldest first. Approving creates the instructor profile and grants authoring;
-        rejecting or requesting changes always carries a reason to the applicant.
-      </p>
+      <AdminPageHeader
+        title="Instructors"
+        description="Applications wait oldest first. Approving creates the instructor profile and grants authoring; rejecting or requesting changes always carries a reason to the applicant."
+      />
 
-      {ok && <p className="mt-3 text-sm text-ember-from">{ok}</p>}
+      {ok && (
+        <p role="status" className="mt-4 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+          {ok}
+        </p>
+      )}
       {error && (
-        <p role="alert" className="mt-3 text-sm text-ink-secondary">
+        <p role="alert" className="mt-4 rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           {error}
         </p>
       )}
@@ -52,9 +56,7 @@ export default async function AdminInstructorsPage({ searchParams }: { searchPar
             key={filter}
             href={`/admin/instructors?state=${filter}`}
             aria-current={state === filter ? 'page' : undefined}
-            className={`rounded-full border px-3 py-1.5 text-sm capitalize ${
-              state === filter ? 'border-ember-from text-ink-primary' : 'border-surface-line text-ink-secondary'
-            }`}
+            className={`rounded-full border px-3 py-1.5 text-sm capitalize transition-colors ${filterPill(state === filter)}`}
           >
             {filter.replace('_', ' ')}
           </Link>
@@ -62,7 +64,9 @@ export default async function AdminInstructorsPage({ searchParams }: { searchPar
       </nav>
 
       {!result.ok && (
-        <p role="alert" className="mt-4 text-sm text-ink-secondary">{result.message}</p>
+        <p role="alert" className="mt-4 rounded-2xl border border-white/10 bg-surface-raised/80 px-4 py-3 text-sm text-ink-secondary">
+          {result.message}
+        </p>
       )}
 
       <InstructorQueue applications={applications} canRevoke={canRevokeInstructor(actor)} />

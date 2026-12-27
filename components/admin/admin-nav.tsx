@@ -227,9 +227,9 @@ export function AdminSidebarNav({
             aria-current={active ? 'page' : undefined}
             onClick={onNavigate}
             title={compact ? item.label : undefined}
-            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+            className={`relative mb-0.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
               active
-                ? 'bg-surface-overlay text-ink-primary'
+                ? 'bg-[linear-gradient(100deg,#A855F7_0%,#7C3AED_60%,#6D28D9_100%)] text-white shadow-lg shadow-violet-accent/20'
                 : 'text-ink-secondary hover:bg-surface-overlay/70 hover:text-ink-primary'
             } ${compact ? 'justify-center' : ''}`}
           >
@@ -304,7 +304,7 @@ export function AdminMobileDrawer({
     <>
       <button
         type="button"
-        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-surface-line text-ink-secondary hover:text-ink-primary md:hidden"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-ink-secondary hover:text-ink-primary md:hidden"
         aria-label={open ? 'Close menu' : 'Open menu'}
         aria-expanded={open}
         aria-controls="admin-drawer"
@@ -333,9 +333,9 @@ export function AdminMobileDrawer({
               ref={panelRef}
               id="admin-drawer"
               tabIndex={-1}
-              className="absolute inset-y-0 left-0 flex h-full w-full max-w-xs flex-col overflow-y-auto border-r border-surface-line bg-surface-raised shadow-2xl"
+              className="absolute inset-y-0 left-0 flex h-full w-full max-w-xs flex-col overflow-y-auto border-r border-white/10 bg-surface-raised shadow-2xl"
             >
-              <div className="flex h-16 items-center justify-between border-b border-surface-line/60 px-4">
+              <div className="flex h-16 items-center justify-between border-b border-white/10/60 px-4">
                 <div className="flex items-center gap-2">
                   <span className="text-lg font-extrabold tracking-tight">
                     SkillNation<span className="text-ember-from">.</span> admin
@@ -348,7 +348,7 @@ export function AdminMobileDrawer({
                 </div>
                 <button
                   type="button"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-surface-line text-ink-secondary"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-ink-secondary"
                   aria-label="Close menu"
                   onClick={() => setOpen(false)}
                 >
@@ -369,7 +369,7 @@ export function AdminMobileDrawer({
                 canCommunity={canCommunity}
                 canOpportunities={canOpportunities}
               />
-              <div className="border-t border-surface-line/60 px-4 py-4 text-xs text-ink-muted">
+              <div className="border-t border-white/10/60 px-4 py-4 text-xs text-ink-muted">
                 <p className="truncate">{actorLabel}</p>
                 <Link href="/dashboard" className="mt-2 inline-block text-ink-secondary hover:text-ink-primary">
                   ← Back to site

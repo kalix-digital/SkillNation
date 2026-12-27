@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { AdminPageHeader, badgeFor } from '@/components/admin/admin-ui';
 import { AdminRefundPanel } from '@/components/admin/refund-panel';
 import { canAccess, canFinanceRefunds } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
@@ -90,17 +91,24 @@ export default async function AdminOrderPage({
         ← Orders
       </Link>
 
-      <div className="mt-2 flex flex-wrap items-center gap-3">
-        <h1 className="font-mono text-xl font-semibold tracking-tight">{order.reference}</h1>
-        <span className="rounded-full border border-surface-line px-3 py-1 text-xs capitalize text-ink-secondary">
-          {order.state}
-        </span>
+      <div className="mt-4">
+        <AdminPageHeader
+          eyebrow="Order"
+          title={order.reference}
+          description={
+            <>
+              {productLabel} · {formatMoney({ amount: order.amountMinor, currency: order.currency })}
+            </>
+          }
+          actions={
+            <span className={`inline-flex rounded-full px-3 py-1 text-xs font-bold capitalize ${badgeFor(order.state)}`}>
+              {order.state}
+            </span>
+          }
+        />
       </div>
-      <p className="mt-1 text-sm text-ink-secondary">
-        {productLabel} · {formatMoney({ amount: order.amountMinor, currency: order.currency })}
-      </p>
 
-      <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
+      <dl className="mt-5 grid gap-4 rounded-2xl border border-white/10 bg-surface-raised/80 p-5 text-sm sm:grid-cols-2">
         <div>
           <dt className="text-xs uppercase tracking-wide text-ink-muted">Provider reference</dt>
           <dd className="font-mono text-xs">{order.providerReference ?? '—'}</dd>
@@ -130,7 +138,10 @@ export default async function AdminOrderPage({
         />
       )}
 
-      <h2 className="mt-8 text-lg font-semibold tracking-tight">Provider events</h2>
+      <h2 className="mt-8 flex items-center gap-2 text-2xl font-extrabold tracking-tight">
+        <span aria-hidden="true" className="h-1.5 w-8 rounded-full bg-ember-gradient" />
+        Provider events
+      </h2>
       <p className="mt-1 text-sm text-ink-secondary">
         Every delivery for this order, newest first, with its signature validity and what the intake did
         with it.
@@ -140,13 +151,13 @@ export default async function AdminOrderPage({
         role="region"
         aria-label="Provider events table"
         tabIndex={0}
-        className="mt-4 overflow-x-auto rounded-card border border-surface-line"
+        className="mt-4 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80"
       >
         <table className="w-full text-left text-sm">
           <caption className="sr-only">
             Provider events with received time, type, signature, outcome and processed time
           </caption>
-          <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+          <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
             <tr>
               <th scope="col" className="px-4 py-3">Received</th>
               <th scope="col" className="px-4 py-3">Type</th>
@@ -155,7 +166,7 @@ export default async function AdminOrderPage({
               <th scope="col" className="px-4 py-3">Processed</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-surface-line">
+          <tbody className="divide-y divide-white/10">
             {timeline.events.map((event, index) => (
               <tr key={`${event.receivedAt}-${index}`}>
                 <td className="px-4 py-3 text-xs text-ink-muted">{stamp(event.receivedAt, timeZone)}</td>
@@ -178,7 +189,10 @@ export default async function AdminOrderPage({
         </table>
       </div>
 
-      <h2 className="mt-8 text-lg font-semibold tracking-tight">Ledger entries</h2>
+      <h2 className="mt-8 flex items-center gap-2 text-2xl font-extrabold tracking-tight">
+        <span aria-hidden="true" className="h-1.5 w-8 rounded-full bg-ember-gradient" />
+        Ledger entries
+      </h2>
       <p className="mt-1 text-sm text-ink-secondary">
         The set the fulfilment appended, in append order. Entries cannot be edited or removed.
       </p>
@@ -187,13 +201,13 @@ export default async function AdminOrderPage({
         role="region"
         aria-label="Ledger entries table"
         tabIndex={0}
-        className="mt-4 overflow-x-auto rounded-card border border-surface-line"
+        className="mt-4 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80"
       >
         <table className="w-full text-left text-sm">
           <caption className="sr-only">
             Ledger entries with account, type, direction, amount and append order
           </caption>
-          <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+          <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
             <tr>
               <th scope="col" className="px-4 py-3">Account</th>
               <th scope="col" className="px-4 py-3">Entry</th>
@@ -201,7 +215,7 @@ export default async function AdminOrderPage({
               <th scope="col" className="px-4 py-3">Appended</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-surface-line">
+          <tbody className="divide-y divide-white/10">
             {timeline.entries.map((entry) => (
               <tr key={entry.sequence}>
                 <td className="px-4 py-3 capitalize">

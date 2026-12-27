@@ -23,7 +23,7 @@ const MAX_TITLE = 120;
 const MAX_DESCRIPTION = 320;
 const MAX_INTRO = 600;
 
-const FIELD = 'mt-1 w-full rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm';
+const FIELD = 'mt-1 w-full rounded-xl border border-white/10 bg-surface-base/60 px-3 py-2 text-sm';
 const LABEL = 'block text-xs font-medium text-ink-secondary';
 
 function counter(value: string, max: number): string {
@@ -101,7 +101,7 @@ export function PageEditor({ page }: { page: CmsPage }) {
       </div>
 
       <section aria-labelledby="page-sections">
-        <h2 id="page-sections" className="text-lg font-semibold">
+        <h2 id="page-sections" className="text-xl font-extrabold tracking-tight">
           Sections
         </h2>
         <p className="mt-1 text-sm text-ink-secondary">
@@ -118,7 +118,7 @@ export function PageEditor({ page }: { page: CmsPage }) {
               <details
                 key={slot}
                 open={filled}
-                className="rounded-card border border-surface-line bg-surface-raised p-4"
+                className="rounded-2xl border border-white/10 bg-surface-raised/80 p-4"
               >
                 <summary className="cursor-pointer text-sm font-medium">
                   Section {slot + 1}
@@ -160,7 +160,7 @@ export function PageEditor({ page }: { page: CmsPage }) {
       </section>
 
       <section aria-labelledby="page-faqs">
-        <h2 id="page-faqs" className="text-lg font-semibold">
+        <h2 id="page-faqs" className="text-xl font-extrabold tracking-tight">
           FAQ groups
         </h2>
         <p className="mt-1 text-sm text-ink-secondary">
@@ -171,7 +171,7 @@ export function PageEditor({ page }: { page: CmsPage }) {
             <details
               key={slot}
               open={group !== null}
-              className="rounded-card border border-surface-line bg-surface-raised p-4"
+              className="rounded-2xl border border-white/10 bg-surface-raised/80 p-4"
             >
               <summary className="cursor-pointer text-sm font-medium">
                 Group {slot + 1}
@@ -211,7 +211,7 @@ export function PageEditor({ page }: { page: CmsPage }) {
         </div>
       </section>
 
-      <div className="flex flex-wrap items-center gap-3 border-t border-surface-line pt-6">
+      <div className="flex flex-wrap items-center gap-3 border-t border-white/10 pt-6">
         <button type="submit" name="intent" value="draft" className="btn-ghost">
           Save draft
         </button>

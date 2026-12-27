@@ -10,6 +10,7 @@ import {
   setLibraryFeature,
   setLibraryStatus,
 } from '../actions';
+import { AdminPageHeader } from '@/components/admin/admin-ui';
 import { canAccess, canSwitchLibraryVisibility, canWrite } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { libraryEnabled } from '@/lib/settings';
@@ -71,7 +72,7 @@ function ResourceFields({
             minLength={3}
             maxLength={100}
             placeholder="study-timetable-guide"
-            className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+            className="mt-1 w-full rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
           />
         </label>
       )}
@@ -83,7 +84,7 @@ function ResourceFields({
           minLength={5}
           maxLength={140}
           defaultValue={resource?.title ?? ''}
-          className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+          className="mt-1 w-full rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
         />
       </label>
       <label className="text-xs sm:col-span-2">
@@ -95,7 +96,7 @@ function ResourceFields({
           maxLength={320}
           rows={2}
           defaultValue={resource?.summary ?? ''}
-          className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+          className="mt-1 w-full rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
         />
       </label>
       <label className="text-xs sm:col-span-2">
@@ -105,7 +106,7 @@ function ResourceFields({
           rows={5}
           maxLength={10000}
           defaultValue={resource?.description ?? ''}
-          className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+          className="mt-1 w-full rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
         />
       </label>
       <label className="text-xs">
@@ -114,7 +115,7 @@ function ResourceFields({
           name="categoryId"
           required
           defaultValue={resource?.categoryId ?? ''}
-          className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+          className="mt-1 w-full rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
         >
           <option value="">Choose a category</option>
           {categoryOptions(categories)}
@@ -125,7 +126,7 @@ function ResourceFields({
         <select
           name="academyId"
           defaultValue={resource?.academyId ?? ''}
-          className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+          className="mt-1 w-full rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
         >
           <option value="">None</option>
           {academies.map((academy) => (
@@ -142,7 +143,7 @@ function ResourceFields({
           name="resourceType"
           required
           defaultValue={resource?.resourceType ?? 'pdf'}
-          className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+          className="mt-1 w-full rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
         >
           {RESOURCE_TYPES.map((type) => (
             <option key={type} value={type}>
@@ -158,7 +159,7 @@ function ResourceFields({
           type="url"
           defaultValue={resource?.externalUrl ?? ''}
           placeholder="https://"
-          className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+          className="mt-1 w-full rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
         />
       </label>
       <label className="text-xs">
@@ -167,7 +168,7 @@ function ResourceFields({
           name="file"
           type="file"
           accept=".pdf,.docx,.pptx,.xlsx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-          className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+          className="mt-1 w-full rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
         />
         {resource?.fileName && (
           <span className="mt-1 block text-[11px] text-ink-muted">
@@ -182,7 +183,7 @@ function ResourceFields({
           name="cover"
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+          className="mt-1 w-full rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
         />
       </label>
       <label className="text-xs">
@@ -193,7 +194,7 @@ function ResourceFields({
           minLength={2}
           maxLength={120}
           defaultValue={resource?.authorName ?? ''}
-          className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+          className="mt-1 w-full rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
         />
       </label>
       <label className="text-xs">
@@ -204,7 +205,7 @@ function ResourceFields({
           minLength={2}
           maxLength={160}
           defaultValue={resource?.sourceName ?? ''}
-          className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+          className="mt-1 w-full rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
         />
       </label>
       <label className="text-xs">
@@ -216,7 +217,7 @@ function ResourceFields({
           maxLength={80}
           placeholder="CC BY 4.0"
           defaultValue={resource?.licenceName ?? ''}
-          className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+          className="mt-1 w-full rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
         />
       </label>
       <label className="text-xs">
@@ -226,7 +227,7 @@ function ResourceFields({
           type="url"
           defaultValue={resource?.licenceUrl ?? ''}
           placeholder="https://"
-          className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+          className="mt-1 w-full rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
         />
       </label>
       <label className="text-xs">
@@ -235,7 +236,7 @@ function ResourceFields({
           name="rightsBasis"
           required
           defaultValue={resource?.rightsBasis ?? 'platform_authored'}
-          className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+          className="mt-1 w-full rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
         >
           {RIGHTS_BASES.map((basis) => (
             <option key={basis} value={basis}>
@@ -250,7 +251,7 @@ function ResourceFields({
           name="tags"
           defaultValue={resource?.tags.map((tag) => tag.slug).join(', ') ?? ''}
           placeholder="study, exams"
-          className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+          className="mt-1 w-full rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
         />
       </label>
       <label className="text-xs sm:col-span-2">
@@ -260,7 +261,7 @@ function ResourceFields({
           rows={3}
           maxLength={2000}
           defaultValue={resource?.rightsNote ?? ''}
-          className="mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+          className="mt-1 w-full rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
         />
       </label>
       {resource && (
@@ -298,29 +299,34 @@ export default async function AdminLibraryPage({ searchParams }: { searchParams:
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Knowledge Library</h1>
-          <p className="mt-1 text-sm text-ink-secondary">
-            Free licensed or SkillNation-authored resources only. Publishing requires author, source,
-            licence, rights basis and a staff rights attestation. Files stay in private storage.
-          </p>
-        </div>
-        {publicOpen && (
-          <Link href="/library" className="btn-ghost !px-3 !py-1.5 text-xs" target="_blank">
-            View public library ↗
-          </Link>
-        )}
-      </div>
+      <AdminPageHeader
+        title="Knowledge Library"
+        description="Free licensed or SkillNation-authored resources only. Publishing requires author, source, licence, rights basis and a staff rights attestation. Files stay in private storage."
+        actions={
+          publicOpen ? (
+            <Link
+              href="/library"
+              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+              target="_blank"
+            >
+              View public library ↗
+            </Link>
+          ) : null
+        }
+      />
 
-      {ok && <p className="mt-3 text-sm text-ember-from">{ok}</p>}
+      {ok && (
+        <p role="status" className="mt-4 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+          {ok}
+        </p>
+      )}
       {error && (
-        <p role="alert" className="mt-3 text-sm text-ink-secondary">
+        <p role="alert" className="mt-4 rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           {error}
         </p>
       )}
 
-      <section className="mt-6 rounded-card border border-surface-line p-4">
+      <section className="mt-6 rounded-2xl border border-white/10 bg-surface-raised/80 p-5">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-muted">Public hub</h2>
         <p className="mt-2 text-sm text-ink-secondary">
           {publicOpen
@@ -346,8 +352,8 @@ export default async function AdminLibraryPage({ searchParams }: { searchParams:
 
       {editable && (
         <>
-          <section className="mt-6 rounded-card border border-surface-line p-4">
-            <h2 className="text-lg font-semibold tracking-tight">Create draft resource</h2>
+          <section className="mt-6 rounded-2xl border border-white/10 bg-surface-raised/80 p-5">
+            <h2 className="text-base font-bold">Create draft resource</h2>
             <p className="mt-1 text-xs text-ink-muted">
               A draft is created only after the file upload succeeds. A failed upload leaves no resource row.
             </p>
@@ -360,8 +366,8 @@ export default async function AdminLibraryPage({ searchParams }: { searchParams:
           </section>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <section className="rounded-card border border-surface-line p-4">
-              <h2 className="text-lg font-semibold tracking-tight">Categories</h2>
+            <section className="rounded-2xl border border-white/10 bg-surface-raised/80 p-5">
+              <h2 className="text-base font-bold">Categories</h2>
               <form action={addLibraryCategory} className="mt-3 grid gap-2 sm:grid-cols-3">
                 <input
                   name="slug"
@@ -371,7 +377,7 @@ export default async function AdminLibraryPage({ searchParams }: { searchParams:
                   maxLength={60}
                   placeholder="slug"
                   aria-label="Category slug"
-                  className="rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+                  className="rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
                 />
                 <input
                   name="name"
@@ -380,14 +386,14 @@ export default async function AdminLibraryPage({ searchParams }: { searchParams:
                   maxLength={80}
                   placeholder="Name"
                   aria-label="Category name"
-                  className="rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+                  className="rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
                 />
                 <input
                   name="description"
                   maxLength={500}
                   placeholder="Description (optional)"
                   aria-label="Category description"
-                  className="rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+                  className="rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
                 />
                 <button type="submit" className="btn-ghost !px-3 !py-1.5 text-xs sm:col-span-3 sm:w-fit">
                   Add category
@@ -398,7 +404,7 @@ export default async function AdminLibraryPage({ searchParams }: { searchParams:
               ) : (
                 <ul className="mt-4 space-y-3">
                   {categories.map((category) => (
-                    <li key={category.id} className="rounded border border-surface-line p-3">
+                    <li key={category.id} className="rounded-xl border border-white/10 bg-white/[0.02] p-3">
                       <p className="text-sm font-medium">
                         {category.name}{' '}
                         <span className="text-xs font-normal text-ink-muted">
@@ -418,7 +424,7 @@ export default async function AdminLibraryPage({ searchParams }: { searchParams:
                             maxLength={80}
                             defaultValue={category.name}
                             aria-label={`Name for ${category.name}`}
-                            className="rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+                            className="rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
                           />
                           <input
                             name="description"
@@ -426,7 +432,7 @@ export default async function AdminLibraryPage({ searchParams }: { searchParams:
                             defaultValue={category.description ?? ''}
                             placeholder="Description"
                             aria-label={`Description for ${category.name}`}
-                            className="rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+                            className="rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
                           />
                           <div className="flex gap-2">
                             <input
@@ -437,13 +443,13 @@ export default async function AdminLibraryPage({ searchParams }: { searchParams:
                               required
                               defaultValue={category.position}
                               aria-label={`Order for ${category.name}`}
-                              className="w-20 rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+                              className="w-20 rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
                             />
                             <select
                               name="isActive"
                               defaultValue={category.isActive ? 'true' : 'false'}
                               aria-label={`Active state for ${category.name}`}
-                              className="rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+                              className="rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
                             >
                               <option value="true">Active</option>
                               <option value="false">Inactive</option>
@@ -460,8 +466,8 @@ export default async function AdminLibraryPage({ searchParams }: { searchParams:
               )}
             </section>
 
-            <section className="rounded-card border border-surface-line p-4">
-              <h2 className="text-lg font-semibold tracking-tight">Tags</h2>
+            <section className="rounded-2xl border border-white/10 bg-surface-raised/80 p-5">
+              <h2 className="text-base font-bold">Tags</h2>
               <form action={addLibraryTag} className="mt-3 grid gap-2 sm:grid-cols-3">
                 <input
                   name="slug"
@@ -471,7 +477,7 @@ export default async function AdminLibraryPage({ searchParams }: { searchParams:
                   maxLength={60}
                   placeholder="slug"
                   aria-label="Tag slug"
-                  className="rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+                  className="rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
                 />
                 <input
                   name="name"
@@ -480,7 +486,7 @@ export default async function AdminLibraryPage({ searchParams }: { searchParams:
                   maxLength={40}
                   placeholder="Name"
                   aria-label="Tag name"
-                  className="rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+                  className="rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
                 />
                 <button type="submit" className="btn-ghost !px-3 !py-1.5 text-xs">
                   Add tag
@@ -491,7 +497,7 @@ export default async function AdminLibraryPage({ searchParams }: { searchParams:
               ) : (
                 <ul className="mt-4 space-y-3">
                   {tags.map((tag) => (
-                    <li key={tag.id} className="rounded border border-surface-line p-3">
+                    <li key={tag.id} className="rounded-xl border border-white/10 bg-white/[0.02] p-3">
                       <p className="text-sm font-medium">
                         {tag.name}{' '}
                         <span className="text-xs font-normal text-ink-muted">({tag.slug})</span>
@@ -506,7 +512,7 @@ export default async function AdminLibraryPage({ searchParams }: { searchParams:
                             minLength={2}
                             maxLength={40}
                             defaultValue={tag.name}
-                            className="ml-2 rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+                            className="ml-2 rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
                           />
                         </label>
                         <label className="text-xs">
@@ -514,7 +520,7 @@ export default async function AdminLibraryPage({ searchParams }: { searchParams:
                           <select
                             name="isActive"
                             defaultValue={tag.isActive ? 'true' : 'false'}
-                            className="ml-2 rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm"
+                            className="ml-2 rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm"
                           >
                             <option value="true">Active</option>
                             <option value="false">Inactive</option>
@@ -533,9 +539,12 @@ export default async function AdminLibraryPage({ searchParams }: { searchParams:
         </>
       )}
 
-      <h2 className="mt-8 text-lg font-semibold tracking-tight">Resources</h2>
+      <h2 className="mt-8 flex items-center gap-2 text-2xl font-extrabold tracking-tight">
+        <span aria-hidden="true" className="h-1.5 w-8 rounded-full bg-ember-gradient" />
+        Resources
+      </h2>
       {resources.length === 0 ? (
-        <div className="mt-3 rounded-card border border-surface-line p-8 text-center">
+        <div className="mt-3 rounded-2xl border border-white/10 bg-surface-raised/80 p-8 text-center">
           <p className="text-base font-semibold">No resources yet</p>
           <p className="mt-2 text-sm text-ink-secondary">
             {editable
@@ -548,13 +557,13 @@ export default async function AdminLibraryPage({ searchParams }: { searchParams:
           role="region"
           aria-label="Library resources table"
           tabIndex={0}
-          className="mt-4 overflow-x-auto rounded-card border border-surface-line"
+          className="mt-4 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80"
         >
           <table className="w-full text-left text-sm">
             <caption className="sr-only">
               Library resources with status, category, type, rights state and download count
             </caption>
-            <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+            <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
               <tr>
                 <th scope="col" className="px-4 py-3">Resource</th>
                 <th scope="col" className="px-4 py-3">Status</th>
@@ -565,7 +574,7 @@ export default async function AdminLibraryPage({ searchParams }: { searchParams:
                 <th scope="col" className="px-4 py-3">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-surface-line">
+            <tbody className="divide-y divide-white/10">
               {resources.map((resource) => {
                 const missing = missingPublishFields(resource);
                 return (
@@ -649,7 +658,7 @@ export default async function AdminLibraryPage({ searchParams }: { searchParams:
                                   maxLength={500}
                                   placeholder="Archive reason"
                                   aria-label={`Archive reason for ${resource.title}`}
-                                  className="w-full rounded border border-line-strong bg-surface-raised px-2 py-1 text-xs"
+                                  className="w-full rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1 text-xs"
                                 />
                                 <button type="submit" className="btn-ghost !px-3 !py-1 text-xs">
                                   Archive
@@ -665,7 +674,7 @@ export default async function AdminLibraryPage({ searchParams }: { searchParams:
                                   maxLength={500}
                                   placeholder="Takedown reason"
                                   aria-label={`Takedown reason for ${resource.title}`}
-                                  className="w-full rounded border border-line-strong bg-surface-raised px-2 py-1 text-xs"
+                                  className="w-full rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1 text-xs"
                                 />
                                 <button type="submit" className="btn-ghost !px-3 !py-1 text-xs">
                                   Take down

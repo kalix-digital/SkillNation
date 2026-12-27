@@ -1,3 +1,4 @@
+import { AdminPageHeader } from '@/components/admin/admin-ui';
 import { formatMoney } from '@/lib/money';
 import type { LedgerSummary, ReconciliationReferenceKind } from '@/modules/reconciliation';
 
@@ -56,19 +57,18 @@ export function LedgerReport({
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Ledger</h1>
-      <p className="mt-1 text-sm text-ink-secondary">
-        What the provider confirmed, what the ledger wrote and what was paid out, for a period. A
-        non-zero variance means the ledger and the money disagree; the references below say where.
-      </p>
+      <AdminPageHeader
+        title="Ledger"
+        description="What the provider confirmed, what the ledger wrote and what was paid out, for a period. A non-zero variance means the ledger and the money disagree; the references below say where."
+      />
 
       {error && (
-        <p role="alert" className="mt-4 rounded-card border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+        <p role="alert" className="mt-4 rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           {error}
         </p>
       )}
 
-      <form className="mt-6 flex flex-wrap items-end gap-3" action="/admin/ledger">
+      <form className="mt-6 flex flex-wrap items-end gap-3 rounded-2xl border border-white/10 bg-surface-raised/80 p-4" action="/admin/ledger">
         <label className="text-xs text-ink-secondary">
           <span className="mb-1 block">From</span>
           <input className="input" type="date" name="from" defaultValue={from} required />
@@ -93,7 +93,7 @@ export function LedgerReport({
       </form>
 
       {!summary ? null : summary.totals.length === 0 ? (
-        <p className="mt-6 rounded-card border border-surface-line px-4 py-6 text-sm text-ink-secondary">
+        <p className="mt-6 rounded-2xl border border-white/10 bg-surface-raised/80 px-4 py-6 text-sm text-ink-secondary">
           No settlement in this period — no order was confirmed paid, no refund was processed and no
           payout was made, so there is nothing to reconcile.
         </p>
@@ -101,7 +101,7 @@ export function LedgerReport({
         <>
           <p
             role="status"
-            className={`mt-6 rounded-card border px-4 py-3 text-sm ${
+            className={`mt-6 rounded-2xl border px-4 py-3 text-sm ${
               summary.balanced
                 ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
                 : 'border-red-500/40 bg-red-500/10 text-red-200'
@@ -116,14 +116,14 @@ export function LedgerReport({
             role="region"
             aria-label="Period totals"
             tabIndex={0}
-            className="mt-6 overflow-x-auto rounded-card border border-surface-line"
+            className="mt-6 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80"
           >
             <table className="w-full text-left text-sm">
               <caption className="sr-only">
                 Period totals per currency: provider paid and refunded, ledger sales, commission,
                 instructor share, reversals, payouts and variance
               </caption>
-              <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+              <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
                 <tr>
                   <th scope="col" className="px-4 py-3">Currency</th>
                   <th scope="col" className="px-4 py-3">Provider paid</th>
@@ -138,10 +138,10 @@ export function LedgerReport({
                   <th scope="col" className="px-4 py-3">Variance</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-surface-line">
+              <tbody className="divide-y divide-white/10">
                 {summary.totals.map((row) => (
                   <tr key={row.currency} className="align-top">
-                    <th scope="row" className="px-4 py-3 text-left font-medium">{row.currency}</th>
+                    <th scope="row" className="px-4 py-3 text-left font-semibold">{row.currency}</th>
                     <td className="px-4 py-3">{money(row.providerPaidMinor, row.currency)}</td>
                     <td className="px-4 py-3">{money(row.providerRefundedMinor, row.currency)}</td>
                     <td className="px-4 py-3">{money(row.ledgerSaleMinor, row.currency)}</td>
@@ -152,7 +152,7 @@ export function LedgerReport({
                     <td className="px-4 py-3">{money(row.payoutLedgerMinor, row.currency)}</td>
                     <td className="px-4 py-3">{money(row.adjustmentMinor, row.currency)}</td>
                     <td
-                      className={`px-4 py-3 font-medium ${
+                      className={`px-4 py-3 font-semibold ${
                         row.varianceMinor === 0 ? 'text-emerald-300' : 'text-red-300'
                       }`}
                     >
@@ -164,7 +164,10 @@ export function LedgerReport({
             </table>
           </div>
 
-          <h2 className="mt-8 text-lg font-semibold tracking-tight">Variance detail</h2>
+          <h2 className="mt-8 flex items-center gap-2 text-2xl font-extrabold tracking-tight">
+            <span aria-hidden="true" className="h-1.5 w-8 rounded-full bg-ember-gradient" />
+            Variance detail
+          </h2>
           {summary.references.length === 0 ? (
             <p className="mt-2 text-sm text-ink-secondary">
               Every reference in this period matches what the ledger wrote for it.
@@ -174,13 +177,13 @@ export function LedgerReport({
               role="region"
               aria-label="Variance detail"
               tabIndex={0}
-              className="mt-3 overflow-x-auto rounded-card border border-surface-line"
+              className="mt-3 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80"
             >
               <table className="w-full text-left text-sm">
                 <caption className="sr-only">
                   References that disagree with the ledger, with the figure expected and the figure found
                 </caption>
-                <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+                <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
                   <tr>
                     <th scope="col" className="px-4 py-3">Kind</th>
                     <th scope="col" className="px-4 py-3">Reference</th>
@@ -190,14 +193,14 @@ export function LedgerReport({
                     <th scope="col" className="px-4 py-3">Difference</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-surface-line">
+                <tbody className="divide-y divide-white/10">
                   {summary.references.map((reference) => (
                     <tr
                       key={`${reference.kind}:${reference.reference}:${reference.expectedMinor}`}
                       className="align-top"
                     >
                       <td className="px-4 py-3">{KIND_LABEL[reference.kind]}</td>
-                      <td className="px-4 py-3 font-medium">{reference.reference}</td>
+                      <td className="px-4 py-3 font-semibold">{reference.reference}</td>
                       <td className="px-4 py-3 text-ink-secondary">{reference.detail}</td>
                       <td className="px-4 py-3">
                         {money(reference.expectedMinor, summary.totals[0]?.currency ?? 'NGN')}
@@ -220,7 +223,10 @@ export function LedgerReport({
         </>
       )}
 
-      <h2 className="mt-8 text-lg font-semibold tracking-tight">Snapshots</h2>
+      <h2 className="mt-8 flex items-center gap-2 text-2xl font-extrabold tracking-tight">
+        <span aria-hidden="true" className="h-1.5 w-8 rounded-full bg-ember-gradient" />
+        Snapshots
+      </h2>
       <p className="mt-1 text-sm text-ink-secondary">
         What the daily job recorded for these days. The figures above are what the ledger says now; a
         difference between the two is a correction made after the snapshot was taken.
@@ -234,11 +240,11 @@ export function LedgerReport({
           role="region"
           aria-label="Reconciliation snapshots"
           tabIndex={0}
-          className="mt-3 overflow-x-auto rounded-card border border-surface-line"
+          className="mt-3 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80"
         >
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Snapshots the reconciliation job recorded, newest first</caption>
-            <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+            <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
               <tr>
                 <th scope="col" className="px-4 py-3">Day</th>
                 <th scope="col" className="px-4 py-3">Currency</th>
@@ -247,10 +253,10 @@ export function LedgerReport({
                 <th scope="col" className="px-4 py-3">Recorded</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-surface-line">
+            <tbody className="divide-y divide-white/10">
               {summary.snapshots.map((snapshot) => (
                 <tr key={`${snapshot.day}:${snapshot.currency}`} className="align-top">
-                  <th scope="row" className="px-4 py-3 text-left font-medium">{day(snapshot.day)}</th>
+                  <th scope="row" className="px-4 py-3 text-left font-semibold">{day(snapshot.day)}</th>
                   <td className="px-4 py-3">{snapshot.currency}</td>
                   <td className={`px-4 py-3 ${snapshot.varianceMinor === 0 ? 'text-emerald-300' : 'text-red-300'}`}>
                     {money(snapshot.varianceMinor, snapshot.currency)}

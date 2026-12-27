@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { changeCourseLifecycle } from '../actions';
+import { AdminPageHeader, badgeFor, filterPill } from '@/components/admin/admin-ui';
 import { CourseReviewQueue } from '@/components/admin/course-review-queue';
 import { canAuthor, canModerate, canPublish } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
@@ -42,18 +43,28 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Courses</h1>
-        {authoring && (
-          <Link href="/admin/courses/new" className="btn-primary !py-2 text-sm">
-            New course
-          </Link>
-        )}
-      </div>
+      <AdminPageHeader
+        title="Courses"
+        description="Review, publish and archive courses across the platform."
+        actions={
+          authoring ? (
+            <Link
+              href="/admin/courses/new"
+              className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(120deg,#FFA53D_0%,#F05A0B_100%)] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-black/25 transition-transform duration-200 hover:-translate-y-0.5"
+            >
+              New course <span aria-hidden="true">→</span>
+            </Link>
+          ) : null
+        }
+      />
 
-      {ok && <p className="mt-3 text-sm text-ember-from">{ok}</p>}
+      {ok && (
+        <p role="status" className="mt-4 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+          {ok}
+        </p>
+      )}
       {error && (
-        <p role="alert" className="mt-3 text-sm text-ink-secondary">
+        <p role="alert" className="mt-4 rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           {error}
         </p>
       )}
@@ -63,11 +74,7 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
           <Link
             key={filter}
             href={`/admin/courses?lifecycle=${filter}`}
-            className={`rounded-full border px-3 py-1.5 text-sm capitalize ${
-              lifecycle === filter
-                ? 'border-ember-from text-ink-primary'
-                : 'border-surface-line text-ink-secondary'
-            }`}
+            className={`rounded-full border px-3 py-1.5 text-sm capitalize transition-colors ${filterPill(lifecycle === filter)}`}
           >
             {filter}
           </Link>
@@ -76,7 +83,10 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
 
       {reviewing && (
         <section className="mt-8">
-          <h2 className="text-lg font-semibold">Awaiting review</h2>
+          <h2 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight">
+            <span aria-hidden="true" className="h-1.5 w-8 rounded-full bg-ember-gradient" />
+            Awaiting review
+          </h2>
           <p className="mt-1 text-sm text-ink-secondary">
             Oldest submission first. Approving leaves the course submitted until an administrator
             publishes it; rejecting or requesting changes returns it to the owner with the reason.
@@ -85,17 +95,22 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
         </section>
       )}
 
-      {reviewing && <h2 className="mt-10 text-lg font-semibold">Submitted, not awaiting review</h2>}
+      {reviewing && (
+        <h2 className="mt-10 flex items-center gap-2 text-xl font-extrabold tracking-tight">
+          <span aria-hidden="true" className="h-1.5 w-8 rounded-full bg-ember-gradient" />
+          Submitted, not awaiting review
+        </h2>
+      )}
 
       <div
         role="region"
         aria-label="Courses table"
         tabIndex={0}
-        className="mt-6 overflow-x-auto rounded-card border border-surface-line"
+        className="mt-6 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80"
       >
         <table className="w-full text-left text-sm">
           <caption className="sr-only">Courses with lifecycle, moderation state and learner counts</caption>
-          <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+          <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
             <tr>
               <th scope="col" className="px-4 py-3">Course</th>
               <th scope="col" className="px-4 py-3">Lifecycle</th>
@@ -105,16 +120,16 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
               <th scope="col" className="px-4 py-3">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-surface-line">
+          <tbody className="divide-y divide-white/10">
             {tableCourses.map((course) => (
               <tr key={course.id}>
                 <td className="px-4 py-3">
                   {authoring ? (
-                    <Link href={`/admin/courses/${course.id}`} className="font-medium hover:text-ember-from">
+                    <Link href={`/admin/courses/${course.id}`} className="font-semibold hover:text-ember-from">
                       {course.title}
                     </Link>
                   ) : (
-                    <span className="font-medium">{course.title}</span>
+                    <span className="font-semibold">{course.title}</span>
                   )}
                   <p className="text-xs text-ink-muted">
                     {course.ownerType} · {course.slug} ·{' '}
@@ -123,36 +138,44 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
                     </Link>
                   </p>
                 </td>
-                <td className="px-4 py-3 capitalize">{course.lifecycle}</td>
-                <td className="px-4 py-3 capitalize">{course.moderation}</td>
+                <td className="px-4 py-3">
+                  <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold capitalize ${badgeFor(course.lifecycle)}`}>
+                    {course.lifecycle}
+                  </span>
+                </td>
+                <td className="px-4 py-3">
+                  <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold capitalize ${badgeFor(course.moderation)}`}>
+                    {course.moderation}
+                  </span>
+                </td>
                 <td className="px-4 py-3">{course.lessonCount}</td>
                 <td className="px-4 py-3">{course.enrolments}</td>
                 <td className="px-4 py-3">
                   {publishing ? (
-                  <form action={changeCourseLifecycle} className="flex flex-wrap items-center gap-2">
-                    <input type="hidden" name="courseId" value={course.id} />
-                    <select
-                      name="action"
-                      defaultValue={course.lifecycle === 'published' ? 'unpublish' : 'publish'}
-                      aria-label={`Action for ${course.title}`}
-                      className="rounded border border-line-strong bg-surface-raised px-2 py-1 text-xs"
-                    >
-                      <option value="publish">publish</option>
-                      <option value="unpublish">unpublish</option>
-                      <option value="archive">archive</option>
-                    </select>
-                    <input
-                      name="reason"
-                      required
-                      minLength={3}
-                      placeholder="Reason"
-                      aria-label={`Reason for ${course.title}`}
-                      className="w-28 rounded border border-line-strong bg-surface-raised px-2 py-1 text-xs"
-                    />
-                    <button type="submit" className="btn-ghost !px-3 !py-1 text-xs">
-                      Apply
-                    </button>
-                  </form>
+                    <form action={changeCourseLifecycle} className="flex flex-wrap items-center gap-2">
+                      <input type="hidden" name="courseId" value={course.id} />
+                      <select
+                        name="action"
+                        defaultValue={course.lifecycle === 'published' ? 'unpublish' : 'publish'}
+                        aria-label={`Action for ${course.title}`}
+                        className="rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1 text-xs"
+                      >
+                        <option value="publish">publish</option>
+                        <option value="unpublish">unpublish</option>
+                        <option value="archive">archive</option>
+                      </select>
+                      <input
+                        name="reason"
+                        required
+                        minLength={3}
+                        placeholder="Reason"
+                        aria-label={`Reason for ${course.title}`}
+                        className="w-28 rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1 text-xs placeholder:text-ink-muted"
+                      />
+                      <button type="submit" className="btn-ghost !px-3 !py-1 text-xs">
+                        Apply
+                      </button>
+                    </form>
                   ) : (
                     <span className="text-xs text-ink-muted">
                       Publication is open to an Administrator or Course Manager.

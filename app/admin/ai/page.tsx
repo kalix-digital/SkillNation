@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { AdminPageHeader } from '@/components/admin/admin-ui';
 import { canManageAi, canReadAiCredits, canReadAiSupport, canReviewAiReports } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import {
@@ -43,10 +44,10 @@ export const dynamic = 'force-dynamic';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-const input = 'mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm';
+const input = 'mt-1 w-full rounded-xl border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm placeholder:text-ink-muted';
 const button =
-  'rounded-full border border-line-strong px-3 py-1.5 text-xs font-semibold hover:border-ember-from';
-const section = 'rounded-xl border border-surface-line/60 bg-surface-raised p-4';
+  'rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-ink-secondary transition-colors hover:border-white/25 hover:text-ink-primary';
+const section = 'rounded-2xl border border-white/10 bg-surface-raised/80 p-5';
 
 const CONTROL_ROWS: { key: string; label: string; step: string }[] = [
   { key: 'dailySpendCapUsd', label: 'Global daily spend cap (USD)', step: '0.01' },
@@ -86,28 +87,26 @@ export default async function AdminAiPage({ searchParams }: { searchParams: Sear
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">SkillNation AI</h1>
-        <p className="mt-1 text-sm text-ink-secondary">
-          Shared AI platform: model roles, presets, versioned prompts, limits, prepaid credits and
-          safety reports. Credits are usage units only — no cash-out or transfer exists.
-        </p>
-      </div>
+      <AdminPageHeader
+        eyebrow="AI platform"
+        title="SkillNation AI"
+        description="Shared AI platform: model roles, presets, versioned prompts, limits, prepaid credits and safety reports. Credits are usage units only — no cash-out or transfer exists."
+      />
 
       {okMessage && (
-        <p role="status" className="rounded-lg border border-line-strong bg-surface-raised px-3 py-2 text-sm">
+        <p role="status" className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
           {okMessage}
         </p>
       )}
       {errorMessage && (
-        <p role="alert" className="rounded-lg border border-ember-from/60 bg-surface-raised px-3 py-2 text-sm">
+        <p role="alert" className="rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           {errorMessage}
         </p>
       )}
 
       {readSupport && (
         <section className={section}>
-          <h2 className="text-lg font-semibold">Support diagnostics</h2>
+          <h2 className="text-lg font-extrabold tracking-tight">Support diagnostics</h2>
           <p className="mt-1 text-xs text-ink-muted">
             Read account balance and run status for a support ticket, audited. Conversation content
             stays hidden unless explicitly requested.
@@ -122,7 +121,7 @@ export default async function AdminAiPage({ searchParams }: { searchParams: Sear
 
       {controls && (
         <section className={section}>
-          <h2 className="text-lg font-semibold">Kill switch and limits</h2>
+          <h2 className="text-lg font-extrabold tracking-tight">Kill switch and limits</h2>
           <p className="mt-1 text-sm text-ink-secondary">
             <code>feature_ai</code> is currently{' '}
             <strong>{controls.featureAi ? 'ON' : 'OFF'}</strong>. AI routes answer 404 while it is off.
@@ -164,7 +163,7 @@ export default async function AdminAiPage({ searchParams }: { searchParams: Sear
                               ? controls.ratePerDay
                               : controls.maxActiveRuns;
               return (
-                <div key={row.key} className="rounded border border-surface-line/60 p-2">
+                <div key={row.key} className="rounded-xl border border-white/10 bg-white/[0.02] p-2">
                   <p className="text-xs font-medium">{row.label}</p>
                   <p className="text-xs text-ink-muted">Current: {value}</p>
                   {manage && (
@@ -194,7 +193,7 @@ export default async function AdminAiPage({ searchParams }: { searchParams: Sear
       {manage && (
         <>
           <section className={section}>
-            <h2 className="text-lg font-semibold">Model roles</h2>
+            <h2 className="text-lg font-extrabold tracking-tight">Model roles</h2>
             <p className="mt-1 text-xs text-ink-muted">
               Model IDs and prices are configuration; a change applies to new runs and is audited.
               No model call is made from this console.
@@ -213,7 +212,7 @@ export default async function AdminAiPage({ searchParams }: { searchParams: Sear
                 </thead>
                 <tbody>
                   {models.map((model) => (
-                    <tr key={model.id} className="border-t border-surface-line/60">
+                    <tr key={model.id} className="border-t border-white/10">
                       <td className="py-1 pr-3">{model.role}</td>
                       <td className="py-1 pr-3">{model.provider}</td>
                       <td className="py-1 pr-3">{model.modelId}</td>
@@ -301,7 +300,7 @@ export default async function AdminAiPage({ searchParams }: { searchParams: Sear
           </section>
 
           <section className={section}>
-            <h2 className="text-lg font-semibold">Presets</h2>
+            <h2 className="text-lg font-extrabold tracking-tight">Presets</h2>
             <p className="mt-1 text-xs text-ink-muted">
               One orchestrator serves every preset. Limits, minimum age and attachment types are
               server-side.
@@ -320,7 +319,7 @@ export default async function AdminAiPage({ searchParams }: { searchParams: Sear
                 </thead>
                 <tbody>
                   {presets.map((preset) => (
-                    <tr key={preset.id} className="border-t border-surface-line/60">
+                    <tr key={preset.id} className="border-t border-white/10">
                       <td className="py-1 pr-3">{preset.key}</td>
                       <td className="py-1 pr-3">{preset.name}</td>
                       <td className="py-1 pr-3">{preset.defaultModelRole}</td>
@@ -406,7 +405,7 @@ export default async function AdminAiPage({ searchParams }: { searchParams: Sear
           </section>
 
           <section className={section}>
-            <h2 className="text-lg font-semibold">Prompts</h2>
+            <h2 className="text-lg font-extrabold tracking-tight">Prompts</h2>
             <p className="mt-1 text-xs text-ink-muted">
               Versioned and staff-only. A version needs a test record before publish; rollback
               creates a new version. Prompt text is never returned by a public API.
@@ -431,13 +430,13 @@ export default async function AdminAiPage({ searchParams }: { searchParams: Sear
               </button>
             </form>
             {prompts.map((prompt) => (
-              <div key={prompt.id} className="mt-4 rounded border border-surface-line/60 p-3">
+              <div key={prompt.id} className="mt-4 rounded-xl border border-white/10 bg-white/[0.02] p-3">
                 <p className="text-sm font-semibold">
                   {prompt.name} <span className="text-xs text-ink-muted">({prompt.presetKey})</span>
                 </p>
                 <ul className="mt-2 space-y-1 text-xs">
                   {prompt.versions.map((version) => (
-                    <li key={version.id} className="flex flex-wrap items-center gap-2 border-t border-surface-line/60 pt-1">
+                    <li key={version.id} className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-1">
                       <span className="font-medium">v{version.version}</span>
                       <span>{version.status}</span>
                       <span className="text-ink-muted">{version.changeNote}</span>
@@ -465,7 +464,7 @@ export default async function AdminAiPage({ searchParams }: { searchParams: Sear
                             name="testRecord"
                             placeholder='{"cases":5}'
                             aria-label="Rollback test record JSON"
-                            className="rounded border border-line-strong bg-surface-raised px-2 py-1 text-xs"
+                            className="rounded-lg border border-white/10 bg-surface-base/60 px-2 py-1 text-xs"
                           />
                           <button className={button} type="submit">
                             Roll back
@@ -503,7 +502,7 @@ export default async function AdminAiPage({ searchParams }: { searchParams: Sear
 
       {(readCredits || manage) && (
         <section className={section}>
-          <h2 className="text-lg font-semibold">AI credits</h2>
+          <h2 className="text-lg font-extrabold tracking-tight">AI credits</h2>
           <p className="mt-1 text-xs text-ink-muted">
             1 credit = 1 second of AI answer time and ₦1.00 of prepaid AI usage value. Every lot
             expires 12 months after grant. There is no cash-out or transfer path.
@@ -525,7 +524,7 @@ export default async function AdminAiPage({ searchParams }: { searchParams: Sear
               </thead>
               <tbody>
                 {packages.map((pkg) => (
-                  <tr key={pkg.id} className="border-t border-surface-line/60">
+                  <tr key={pkg.id} className="border-t border-white/10">
                     <td className="py-1 pr-3">{pkg.name}</td>
                     <td className="py-1 pr-3">{pkg.credits.toLocaleString('en-NG')}</td>
                     <td className="py-1 pr-3">₦{(pkg.priceMinor / 100).toLocaleString('en-NG')}</td>
@@ -582,7 +581,7 @@ export default async function AdminAiPage({ searchParams }: { searchParams: Sear
               </thead>
               <tbody>
                 {rateCard.map((row) => (
-                  <tr key={row.id} className="border-t border-surface-line/60">
+                  <tr key={row.id} className="border-t border-white/10">
                     <td className="py-1 pr-3">{row.modelLabel ?? row.modelId}</td>
                     <td className="py-1 pr-3">{row.effectiveFrom.slice(0, 10)}</td>
                     <td className="py-1 pr-3">
@@ -661,7 +660,7 @@ export default async function AdminAiPage({ searchParams }: { searchParams: Sear
             </form>
           )}
           {manage && (
-            <form action={grantCreditsAction} className="mt-4 grid gap-2 border-t border-surface-line/60 pt-3 sm:grid-cols-3">
+            <form action={grantCreditsAction} className="mt-4 grid gap-2 border-t border-white/10 pt-3 sm:grid-cols-3">
               <label className="text-xs">
                 Account ID
                 <input name="accountId" required className={input} />
@@ -697,14 +696,14 @@ export default async function AdminAiPage({ searchParams }: { searchParams: Sear
 
       {reviewReports && (
         <section className={section}>
-          <h2 className="text-lg font-semibold">Safety reports</h2>
+          <h2 className="text-lg font-extrabold tracking-tight">Safety reports</h2>
           <p className="mt-1 text-xs text-ink-muted">
             Reported responses with run id, category and note. Review, action or dismiss with a
             resolution note.
           </p>
           <div className="mt-3 space-y-2">
             {reports.map((report) => (
-              <div key={report.id} className="rounded border border-surface-line/60 p-3 text-sm">
+              <div key={report.id} className="rounded-xl border border-white/10 bg-white/[0.02] p-3 text-sm">
                 <p className="font-medium">
                   {report.category} · {report.status}
                 </p>

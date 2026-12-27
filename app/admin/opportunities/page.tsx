@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { AdminPageHeader } from '@/components/admin/admin-ui';
 import { canManageOpportunities, canModerateOpportunities } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import {
@@ -29,9 +30,9 @@ export const dynamic = 'force-dynamic';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-const input = 'mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm';
-const button = 'rounded-full border border-line-strong px-3 py-1.5 text-xs font-semibold hover:border-ember-from';
-const section = 'rounded-xl border border-surface-line/60 bg-surface-raised p-4';
+const input = 'mt-1 w-full rounded-xl border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm placeholder:text-ink-muted';
+const button = 'rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-ink-secondary transition-colors hover:border-white/25 hover:text-ink-primary';
+const section = 'rounded-2xl border border-white/10 bg-surface-raised/80 p-5';
 const th = 'px-3 py-2 text-left';
 const td = 'px-3 py-2 align-top';
 
@@ -155,8 +156,8 @@ export default async function AdminOpportunitiesPage({ searchParams }: { searchP
   if (!overview) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold">Opportunities</h1>
-        <p role="alert" className="rounded-lg border border-ember-from/60 bg-surface-raised px-3 py-2 text-sm">
+        <AdminPageHeader title="Opportunities" />
+        <p role="alert" className="rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           The Opportunities console could not be read right now. Please try again shortly.
         </p>
       </div>
@@ -168,39 +169,58 @@ export default async function AdminOpportunitiesPage({ searchParams }: { searchP
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Opportunities</h1>
-        <p className="mt-1 text-sm text-ink-secondary">
-          Staff-verified listing board. Staff create, verify and publish listings; moderators review reports. No
-          applications, CVs or payments are collected. Every action writes the audit log.
-        </p>
-        <p className="mt-2 text-xs text-ink-secondary">
-          {overview.counts.published} published · {overview.counts.verified} verified · {overview.counts.draft} draft ·{' '}
-          {overview.counts.unpublished} unpublished · {overview.counts.pendingReview} hidden pending review ·{' '}
-          {overview.counts.expired} expired · {overview.counts.archived} archived · {overview.counts.openReports} open reports
-        </p>
-        {okMessage && <p role="status" className="mt-3 rounded border border-line-strong px-3 py-2 text-sm">{okMessage}</p>}
-        {errorMessage && <p role="alert" className="mt-3 rounded border border-ember-from/60 px-3 py-2 text-sm">{errorMessage}</p>}
-        {!overview.featureEnabled && (
-          <p className="mt-3 rounded border border-line-strong px-3 py-2 text-xs text-ink-secondary">
-            `feature_opportunities` is off. The public pages and routes answer 404 until an Administrator opens the flag in
-            the database.
+      <AdminPageHeader
+        eyebrow="Community"
+        title="Opportunities"
+        description="Staff-verified listing board. Staff create, verify and publish listings; moderators review reports. No applications, CVs or payments are collected. Every action writes the audit log."
+        actions={
+          <p className="rounded-full border border-white/20 bg-white/5 px-3 py-1 text-xs text-ink-secondary">
+            Signed in as {overview.viewerRole === 'admin' ? 'Administrator' : 'Community Moderator (reports only)'}
           </p>
-        )}
-        <p className="mt-2 text-xs text-ink-secondary">
-          Signed in as {overview.viewerRole === 'admin' ? 'Administrator' : 'Community Moderator (reports only)'}.
+        }
+      />
+
+      <section aria-label="Listing figures" className="grid gap-3 sm:grid-cols-4">
+        {[
+          { label: 'Published', value: overview.counts.published, tone: 'bg-[linear-gradient(140deg,#34D399_0%,#0E9F5B_100%)]' },
+          { label: 'Verified', value: overview.counts.verified, tone: 'bg-[linear-gradient(140deg,#38C6F4_0%,#0E7CC4_100%)]' },
+          { label: 'Drafts', value: overview.counts.draft, tone: 'bg-[linear-gradient(140deg,#A855F7_0%,#6D28D9_100%)]' },
+          { label: 'Open reports', value: overview.counts.openReports, tone: 'bg-[linear-gradient(140deg,#FB923C_0%,#EA580C_100%)]' },
+        ].map((tile) => (
+          <div key={tile.label} className="flex items-center gap-4 rounded-2xl border border-white/10 bg-surface-raised/80 p-4">
+            <span className={`h-10 w-1.5 shrink-0 rounded-full ${tile.tone}`} />
+            <span>
+              <span className="block text-xs text-ink-secondary">{tile.label}</span>
+              <span className="block text-2xl font-extrabold tracking-tight">{tile.value}</span>
+            </span>
+          </div>
+        ))}
+      </section>
+
+      {okMessage && (
+        <p role="status" className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">{okMessage}</p>
+      )}
+      {errorMessage && (
+        <p role="alert" className="rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">{errorMessage}</p>
+      )}
+      {!overview.featureEnabled && (
+        <p className="rounded-2xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-xs text-amber-200">
+          `feature_opportunities` is off. The public pages and routes answer 404 until an Administrator opens the flag in the database.
         </p>
-      </div>
+      )}
 
       <section className={section}>
-        <h2 className="text-base font-bold">Report queue ({openReports.length} open)</h2>
+        <h2 className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
+          <span aria-hidden="true" className="h-1.5 w-6 rounded-full bg-ember-gradient" />
+          Report queue ({openReports.length} open)
+        </h2>
         {openReports.length === 0 ? (
           <p className="mt-2 text-sm text-ink-secondary">No open reports.</p>
         ) : (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-surface-line/60 text-xs uppercase tracking-wide text-ink-secondary">
+                <tr className="border-b border-white/10 bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
                   <th className={th}>Listing</th>
                   <th className={th}>Report</th>
                   <th className={th}>Reporter</th>
@@ -209,7 +229,7 @@ export default async function AdminOpportunitiesPage({ searchParams }: { searchP
               </thead>
               <tbody>
                 {openReports.map((report) => (
-                  <tr key={report.id} className="border-b border-surface-line/40">
+                  <tr key={report.id} className="border-b border-white/10">
                     <td className={td}>
                       <p className="font-semibold">{report.listingTitle}</p>
                       <p className="text-xs text-ink-secondary">
@@ -260,10 +280,13 @@ export default async function AdminOpportunitiesPage({ searchParams }: { searchP
       </section>
 
       <section className={section}>
-        <h2 className="text-base font-bold">Listings ({overview.listings.length})</h2>
+        <h2 className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
+          <span aria-hidden="true" className="h-1.5 w-6 rounded-full bg-ember-gradient" />
+          Listings ({overview.listings.length})
+        </h2>
         <div className="mt-3 space-y-4">
           {overview.listings.map((listing) => (
-            <article key={listing.id} className="rounded-lg border border-surface-line/60 p-3">
+            <article key={listing.id} className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="text-sm font-bold text-ink-primary">{listing.title}</p>
@@ -308,7 +331,7 @@ export default async function AdminOpportunitiesPage({ searchParams }: { searchP
 
               {canAdmin && listing.state !== 'archived' && (
                 <div className="mt-3 grid gap-3 lg:grid-cols-2">
-                  <form action={verifyListingAction} className="rounded border border-surface-line/50 p-3">
+                  <form action={verifyListingAction} className="rounded-xl border border-white/10 bg-surface-base/40 p-3">
                     <input type="hidden" name="listingId" value={listing.id} />
                     <p className="text-xs font-semibold text-ink-primary">
                       Verification panel (current content v{listing.contentVersion}, required before publish)
@@ -328,7 +351,7 @@ export default async function AdminOpportunitiesPage({ searchParams }: { searchP
                     />
                     <button type="submit" className={`${button} mt-2`}>Save verification</button>
                   </form>
-                  <form action={unpublishListingAction} className="rounded border border-surface-line/50 p-3">
+                  <form action={unpublishListingAction} className="rounded-xl border border-white/10 bg-surface-base/40 p-3">
                     <input type="hidden" name="listingId" value={listing.id} />
                     <p className="text-xs font-semibold text-ink-primary">Unpublish with a reason</p>
                     <textarea name="reason" rows={2} required placeholder="Reason (3–500 characters)" aria-label="Unpublish reason" className={input} />
@@ -364,10 +387,13 @@ export default async function AdminOpportunitiesPage({ searchParams }: { searchP
 
       {canAdmin && (
         <section className={section}>
-          <h2 className="text-base font-bold">Categories</h2>
+          <h2 className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
+            <span aria-hidden="true" className="h-1.5 w-6 rounded-full bg-ember-gradient" />
+            Categories
+          </h2>
           <ul className="mt-2 space-y-1 text-sm">
             {overview.categories.map((category) => (
-              <li key={category.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-line/40 py-1">
+              <li key={category.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 py-1">
                 <span>
                   {category.name} (<code>{category.slug}</code>) · order {category.sortOrder}
                   {category.archivedAt ? ` · archived ${day(category.archivedAt)}` : ''}
@@ -395,7 +421,10 @@ export default async function AdminOpportunitiesPage({ searchParams }: { searchP
       )}
 
       <section className={section}>
-        <h2 className="text-base font-bold">Recent audit history</h2>
+        <h2 className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
+          <span aria-hidden="true" className="h-1.5 w-6 rounded-full bg-ember-gradient" />
+          Recent audit history
+        </h2>
         {overview.audit.length === 0 ? (
           <p className="mt-2 text-sm text-ink-secondary">No opportunity actions recorded yet.</p>
         ) : (

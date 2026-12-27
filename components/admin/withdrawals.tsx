@@ -4,6 +4,7 @@ import {
   failWithdrawalPayout,
   recordWithdrawalPayout,
 } from '@/app/admin/actions';
+import { AdminPageHeader, badgeFor, filterPill } from '@/components/admin/admin-ui';
 import { formatMoney } from '@/lib/money';
 import type { FinanceWithdrawal, WithdrawalState } from '@/modules/withdrawals';
 
@@ -61,16 +62,15 @@ export function WithdrawalQueue({
 }) {
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Withdrawals</h1>
-      <p className="mt-1 text-sm text-ink-secondary">
-        Every request, newest first. Approve one to release it for payout, record the provider’s
-        reference once the transfer is made, or record a failure and release the reservation.
-      </p>
+      <AdminPageHeader
+        title="Withdrawals"
+        description="Every request, newest first. Approve one to release it for payout, record the provider’s reference once the transfer is made, or record a failure and release the reservation."
+      />
 
       {(ok || error) && (
         <p
           role={error ? 'alert' : 'status'}
-          className={`mt-4 rounded-card border px-4 py-3 text-sm ${
+          className={`mt-4 rounded-2xl border px-4 py-3 text-sm ${
             error
               ? 'border-red-500/40 bg-red-500/10 text-red-200'
               : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
@@ -86,11 +86,7 @@ export function WithdrawalQueue({
             key={filter}
             href={`/admin/withdrawals?state=${filter}`}
             aria-current={state === filter ? 'true' : undefined}
-            className={`rounded-full border px-3 py-1.5 text-sm capitalize ${
-              state === filter
-                ? 'border-ember-from text-ink-primary'
-                : 'border-surface-line text-ink-secondary'
-            }`}
+            className={`rounded-full border px-3 py-1.5 text-sm capitalize transition-colors ${filterPill(state === filter)}`}
           >
             {filter}
           </Link>
@@ -101,13 +97,13 @@ export function WithdrawalQueue({
         role="region"
         aria-label="Withdrawal queue"
         tabIndex={0}
-        className="mt-6 overflow-x-auto rounded-card border border-surface-line"
+        className="mt-6 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80"
       >
         <table className="w-full text-left text-sm">
           <caption className="sr-only">
             Withdrawals with instructor, amount, bank verification state, balance and decision
           </caption>
-          <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+          <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
             <tr>
               <th scope="col" className="px-4 py-3">Requested</th>
               <th scope="col" className="px-4 py-3">Instructor</th>
@@ -118,7 +114,7 @@ export function WithdrawalQueue({
               <th scope="col" className="px-4 py-3">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-surface-line">
+          <tbody className="divide-y divide-white/10">
             {withdrawals.map((withdrawal) => (
               <tr key={withdrawal.id} className="align-top">
                 <td className="px-4 py-3 text-xs text-ink-muted">
@@ -126,14 +122,14 @@ export function WithdrawalQueue({
                 </td>
                 <td className="px-4 py-3">
                   <Link
-                    className="font-medium hover:text-ink-primary"
+                    className="font-semibold hover:text-ember-from"
                     href={`/instructors/${withdrawal.instructorSlug}`}
                   >
                     {withdrawal.instructorDisplayName}
                   </Link>
                   <p className="text-xs text-ink-muted">{withdrawal.instructorSlug}</p>
                 </td>
-                <td className="px-4 py-3 font-medium">
+                <td className="px-4 py-3 font-semibold">
                   {money(withdrawal.amountMinor, withdrawal.currency)}
                 </td>
                 <td className="px-4 py-3">
@@ -153,9 +149,11 @@ export function WithdrawalQueue({
                   {money(withdrawal.availableMinor, withdrawal.currency)}
                 </td>
                 <td className="px-4 py-3">
-                  {STATE_LABEL[withdrawal.state]}
+                  <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold ${badgeFor(withdrawal.state)}`}>
+                    {STATE_LABEL[withdrawal.state]}
+                  </span>
                   {withdrawal.decisionReason && (
-                    <p className="text-xs text-ink-muted">{withdrawal.decisionReason}</p>
+                    <p className="mt-1 text-xs text-ink-muted">{withdrawal.decisionReason}</p>
                   )}
                   {withdrawal.payoutReference && (
                     <p className="text-xs text-ink-muted">

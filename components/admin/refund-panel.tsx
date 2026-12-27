@@ -78,9 +78,10 @@ export function AdminRefundPanel({
   return (
     <section
       aria-labelledby="refund-panel-heading"
-      className="mt-8 rounded-card border border-surface-line bg-surface-raised p-6"
+      className="mt-8 rounded-2xl border border-white/10 bg-surface-raised/80 p-6"
     >
-      <h2 id="refund-panel-heading" className="text-lg font-semibold tracking-tight">
+      <h2 id="refund-panel-heading" className="flex items-center gap-2 text-xl font-extrabold tracking-tight">
+        <span aria-hidden="true" className="h-1.5 w-6 rounded-full bg-ember-gradient" />
         Refund
       </h2>
       <p className="mt-1 text-sm text-ink-secondary">
@@ -91,7 +92,7 @@ export function AdminRefundPanel({
       {(ok || error) && (
         <p
           role={error ? 'alert' : 'status'}
-          className={`mt-4 rounded-card border px-4 py-3 text-sm ${
+          className={`mt-4 rounded-2xl border px-4 py-3 text-sm ${
             error
               ? 'border-red-500/40 bg-red-500/10 text-red-200'
               : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
@@ -123,7 +124,7 @@ export function AdminRefundPanel({
 
           {refundId && state ? (
             <>
-              <dl className="mt-4 divide-y divide-surface-line rounded-card border border-surface-line px-4">
+              <dl className="mt-4 divide-y divide-white/10 rounded-2xl border border-white/10 bg-surface-base/40 px-4">
                 {[
                   { term: 'State', detail: STATE_LABEL[state] },
                   { term: 'Amount', detail: money(amountMinor, currency) },

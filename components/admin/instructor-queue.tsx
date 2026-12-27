@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import { decideInstructorApplication, revokeInstructorProfile } from '@/app/admin/actions';
+import { badgeFor } from '@/components/admin/admin-ui';
 import { FieldError, fieldA11y } from '@/components/forms/field-error';
 import { DialogLayer } from '@/components/shells/dialog-layer';
 import { useDialogFocus } from '@/components/shells/use-dialog-focus';
@@ -47,7 +48,7 @@ function Modal({
         <div
           ref={panelRef}
           tabIndex={-1}
-          className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-card border border-surface-line bg-surface-raised p-6 shadow-2xl"
+          className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/10 bg-surface-raised p-6 shadow-2xl"
           onKeyDown={(event) => {
             if (event.key === 'Escape') onClose();
           }}
@@ -116,13 +117,13 @@ export function InstructorQueue({
         role="region"
         aria-label="Instructor applications"
         tabIndex={0}
-        className="mt-6 overflow-x-auto rounded-card border border-surface-line"
+        className="mt-6 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80"
       >
         <table className="w-full text-left text-sm">
           <caption className="sr-only">
             Instructor applications with their age, applicant, revision and earlier decisions
           </caption>
-          <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+          <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
             <tr>
               <th scope="col" className="px-4 py-3">Age</th>
               <th scope="col" className="px-4 py-3">Applicant</th>
@@ -132,7 +133,7 @@ export function InstructorQueue({
               <th scope="col" className="px-4 py-3">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-surface-line">
+          <tbody className="divide-y divide-white/10">
             {applications.map((application) => {
               const open = application.state === 'submitted' || application.state === 'changes_requested';
               return (
@@ -147,7 +148,11 @@ export function InstructorQueue({
                         : ''}
                     </p>
                   </td>
-                  <td className="px-4 py-3 capitalize">{application.state.replace('_', ' ')}</td>
+                  <td className="px-4 py-3">
+                    <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold capitalize ${badgeFor(application.state)}`}>
+                      {application.state.replace('_', ' ')}
+                    </span>
+                  </td>
                   <td className="px-4 py-3 tabular-nums">{application.revision}</td>
                   <td className="px-4 py-3 text-xs text-ink-muted">
                     {application.priorDecisions.length === 0 ? (
@@ -248,7 +253,7 @@ export function InstructorQueue({
                 required
                 value={decision}
                 onChange={(event) => setDecision(event.target.value as ReviewDecision | '')}
-                className="mt-2 w-full rounded-xl border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
+                className="mt-2 w-full rounded-xl border border-white/10 bg-surface-base/60 px-4 py-2.5 text-sm"
               >
                 <option value="">Choose a decision</option>
                 <option value="approve">Approve</option>
@@ -268,7 +273,7 @@ export function InstructorQueue({
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
                 maxLength={1000}
-                className="mt-2 min-h-28 w-full rounded-xl border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
+                className="mt-2 min-h-28 w-full rounded-xl border border-white/10 bg-surface-base/60 px-4 py-2.5 text-sm"
                 {...fieldA11y('reason', decision !== 'approve' && decision !== '' && reason.trim().length < 10 ? 'Give a reason between 10 and 1,000 characters.' : undefined)}
               />
               <p className="mt-1 text-xs text-ink-muted">{reason.trim().length}/1000 characters · at least 10 unless approving</p>
@@ -316,7 +321,7 @@ export function InstructorQueue({
                 value={revokeReason}
                 onChange={(event) => setRevokeReason(event.target.value)}
                 maxLength={1000}
-                className="mt-2 min-h-28 w-full rounded-xl border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
+                className="mt-2 min-h-28 w-full rounded-xl border border-white/10 bg-surface-base/60 px-4 py-2.5 text-sm"
                 {...fieldA11y('revokeReason', revokeReason.trim().length < 10 ? 'Give a reason between 10 and 1,000 characters.' : undefined)}
               />
               <p className="mt-1 text-xs text-ink-muted">{revokeReason.trim().length}/1000 characters · at least 10</p>

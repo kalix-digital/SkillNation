@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { AdminPageHeader } from '@/components/admin/admin-ui';
 import { canManageStudio, canReadStudioAdmin } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { formatInstant } from '@/lib/time/format';
@@ -33,10 +34,10 @@ export const dynamic = 'force-dynamic';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-const input = 'mt-1 w-full rounded border border-line-strong bg-surface-raised px-2 py-1.5 text-sm';
+const input = 'mt-1 w-full rounded-xl border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm placeholder:text-ink-muted';
 const button =
-  'rounded-full border border-line-strong px-3 py-1.5 text-xs font-semibold hover:border-ember-from';
-const section = 'rounded-xl border border-surface-line/60 bg-surface-raised p-4';
+  'rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-ink-secondary transition-colors hover:border-white/25 hover:text-ink-primary';
+const section = 'rounded-2xl border border-white/10 bg-surface-raised/80 p-5';
 const th = 'px-3 py-2 text-left';
 const td = 'px-3 py-2';
 
@@ -70,38 +71,41 @@ export default async function AdminStudioPage({ searchParams }: { searchParams: 
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Design Studio</h1>
-        <p className="mt-1 text-sm text-ink-secondary">
-          Studio switch, templates, approved fonts, prices, queue depth and usage. Credits are usage
-          units only — there is no cash-out or transfer path.
-        </p>
-        {!manage && (
-          <p className="mt-2 text-xs text-ink-muted">
-            Read-only view for Finance and Super Administrator. Administrator makes changes.
-          </p>
-        )}
-      </div>
+      <AdminPageHeader
+        eyebrow="Design"
+        title="Design Studio"
+        description="Studio switch, templates, approved fonts, prices, queue depth and usage. Credits are usage units only — there is no cash-out or transfer path."
+        actions={
+          !manage ? (
+            <p className="rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-xs text-amber-300">
+              Read-only view for Finance and Super Administrator
+            </p>
+          ) : null
+        }
+      />
 
       {okMessage && (
-        <p role="status" className="rounded-lg border border-line-strong bg-surface-raised px-3 py-2 text-sm">
+        <p role="status" className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
           {okMessage}
         </p>
       )}
       {errorMessage && (
-        <p role="alert" className="rounded-lg border border-ember-from/60 bg-surface-raised px-3 py-2 text-sm">
+        <p role="alert" className="rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           {errorMessage}
         </p>
       )}
 
       {!overview ? (
-        <p role="alert" className="rounded-lg border border-ember-from/60 bg-surface-raised px-3 py-2 text-sm">
+        <p role="alert" className="rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           The Studio overview could not be read.
         </p>
       ) : (
         <>
           <section className={section}>
-            <h2 className="text-lg font-semibold">Studio switch</h2>
+            <h2 className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
+              <span aria-hidden="true" className="h-1.5 w-6 rounded-full bg-ember-gradient" />
+              Studio switch
+            </h2>
             <p className="mt-1 text-sm text-ink-secondary">
               <code>feature_studio</code> is currently <strong>{overview.featureStudio ? 'ON' : 'OFF'}</strong>.
               Every Studio route and page answers 404 while it is off. It stays off until the SN-QG-001 §5.6
@@ -124,7 +128,10 @@ export default async function AdminStudioPage({ searchParams }: { searchParams: 
           </section>
 
           <section className={section}>
-            <h2 className="text-lg font-semibold">Templates</h2>
+            <h2 className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
+              <span aria-hidden="true" className="h-1.5 w-12 rounded-full bg-ember-gradient" />
+              Templates
+            </h2>
             <p className="mt-1 text-xs text-ink-muted">
               Published templates appear on `/studio/templates`. Using a template copies its document into a new
               project, so later template changes never alter existing projects. Every save is audited.
@@ -134,7 +141,7 @@ export default async function AdminStudioPage({ searchParams }: { searchParams: 
             ) : (
               <ul className="mt-3 space-y-4">
                 {templates.map((template) => (
-                  <li key={template.id} className="rounded-lg border border-surface-line/60 p-3">
+                  <li key={template.id} className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <p className="text-sm font-semibold">{template.title}</p>
                       <p className="text-xs text-ink-muted">
@@ -239,7 +246,7 @@ export default async function AdminStudioPage({ searchParams }: { searchParams: 
               </ul>
             )}
             {manage && (
-              <details className="mt-4 rounded-lg border border-surface-line/60 p-3">
+              <details className="mt-4 rounded-xl border border-white/10 bg-white/[0.02] p-4">
                 <summary className="cursor-pointer text-sm font-semibold">Create a template</summary>
                 <form action={saveTemplateAction} className="mt-3 grid gap-2 sm:grid-cols-2">
                   <label className="text-xs">
@@ -291,15 +298,18 @@ export default async function AdminStudioPage({ searchParams }: { searchParams: 
           </section>
 
           <section className={section}>
-            <h2 className="text-lg font-semibold">Font registry</h2>
+            <h2 className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
+              <span aria-hidden="true" className="h-1.5 w-12 rounded-full bg-ember-gradient" />
+              Font registry
+            </h2>
             <p className="mt-1 text-xs text-ink-muted">
               Only self-hosted fonts with recorded licence evidence can be enabled. User font uploads do not exist
               in R7. Every change is audited.
             </p>
-            <div className="mt-3 overflow-x-auto rounded-lg border border-surface-line">
+            <div className="mt-3 overflow-x-auto rounded-2xl border border-white/10 bg-surface-base/40">
               <table className="min-w-full text-sm">
                 <thead>
-                  <tr className="border-b border-surface-line text-xs uppercase text-ink-muted">
+                  <tr className="border-b border-white/10 bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
                     <th className={th}>Font</th>
                     <th className={th}>Weight</th>
                     <th className={th}>Licence evidence</th>
@@ -309,7 +319,7 @@ export default async function AdminStudioPage({ searchParams }: { searchParams: 
                 </thead>
                 <tbody>
                   {overview.fonts.map((font) => (
-                    <tr key={font.id} className="border-b border-surface-line/40 last:border-0">
+                    <tr key={font.id} className="border-b border-white/10 last:border-0">
                       <td className={td}>
                         {font.family} <span className="text-xs text-ink-muted">({font.id})</span>
                       </td>
@@ -352,15 +362,18 @@ export default async function AdminStudioPage({ searchParams }: { searchParams: 
           </section>
 
           <section className={section}>
-            <h2 className="text-lg font-semibold">Studio prices</h2>
+            <h2 className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
+              <span aria-hidden="true" className="h-1.5 w-12 rounded-full bg-ember-gradient" />
+              Studio prices
+            </h2>
             <p className="mt-1 text-xs text-ink-muted">
               Prices come from the audited Studio rate table and apply to future holds only. A job needs its
               operation active with a price row; the seeded rows are inactive at zero cost.
             </p>
-            <div className="mt-3 overflow-x-auto rounded-lg border border-surface-line">
+            <div className="mt-3 overflow-x-auto rounded-2xl border border-white/10 bg-surface-base/40">
               <table className="min-w-full text-sm">
                 <thead>
-                  <tr className="border-b border-surface-line text-xs uppercase text-ink-muted">
+                  <tr className="border-b border-white/10 bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
                     <th className={th}>Operation</th>
                     <th className={th}>Credit cost</th>
                     <th className={th}>Active</th>
@@ -369,7 +382,7 @@ export default async function AdminStudioPage({ searchParams }: { searchParams: 
                 </thead>
                 <tbody>
                   {overview.pricing.map((row) => (
-                    <tr key={row.operation} className="border-b border-surface-line/40 last:border-0">
+                    <tr key={row.operation} className="border-b border-white/10 last:border-0">
                       <td className={td}>{row.operation}</td>
                       <td className={td}>{row.creditCost}</td>
                       <td className={td}>{row.isActive ? 'Yes' : 'No'}</td>
@@ -410,7 +423,10 @@ export default async function AdminStudioPage({ searchParams }: { searchParams: 
           </section>
 
           <section className={section}>
-            <h2 className="text-lg font-semibold">Queue and usage</h2>
+            <h2 className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
+              <span aria-hidden="true" className="h-1.5 w-12 rounded-full bg-ember-gradient" />
+              Queue and usage
+            </h2>
             <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
               {(
                 [
@@ -424,7 +440,7 @@ export default async function AdminStudioPage({ searchParams }: { searchParams: 
                   ['Credits captured', overview.usage.creditsCaptured],
                 ] as [string, number][]
               ).map(([label, value]) => (
-                <div key={label} className="rounded-lg border border-surface-line/60 p-3">
+                <div key={label} className="rounded-xl border border-white/10 bg-white/[0.02] p-3">
                   <dt className="text-xs text-ink-muted">{label}</dt>
                   <dd className="mt-1 text-lg font-semibold">{value}</dd>
                 </div>
@@ -435,10 +451,10 @@ export default async function AdminStudioPage({ searchParams }: { searchParams: 
               <strong>not recorded</strong>. {overview.usage.costNote}
             </p>
             {overview.usage.jobsByKind.length > 0 && (
-              <div className="mt-3 overflow-x-auto rounded-lg border border-surface-line">
+              <div className="mt-3 overflow-x-auto rounded-2xl border border-white/10 bg-surface-base/40">
                 <table className="min-w-full text-sm">
                   <thead>
-                    <tr className="border-b border-surface-line text-xs uppercase text-ink-muted">
+                    <tr className="border-b border-white/10 bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
                       <th className={th}>Kind</th>
                       <th className={th}>Status</th>
                       <th className={th}>Jobs</th>
@@ -446,7 +462,7 @@ export default async function AdminStudioPage({ searchParams }: { searchParams: 
                   </thead>
                   <tbody>
                     {overview.usage.jobsByKind.map((row) => (
-                      <tr key={`${row.kind}-${row.status}`} className="border-b border-surface-line/40 last:border-0">
+                      <tr key={`${row.kind}-${row.status}`} className="border-b border-white/10 last:border-0">
                         <td className={td}>{row.kind}</td>
                         <td className={td}>{row.status}</td>
                         <td className={td}>{row.count}</td>

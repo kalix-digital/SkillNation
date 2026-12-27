@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import { decideCourseReview } from '@/app/admin/actions';
+import { badgeFor } from '@/components/admin/admin-ui';
 import { FieldError, fieldA11y } from '@/components/forms/field-error';
 import { DialogLayer } from '@/components/shells/dialog-layer';
 import { useDialogFocus } from '@/components/shells/use-dialog-focus';
@@ -47,7 +48,7 @@ function Modal({
         <div
           ref={panelRef}
           tabIndex={-1}
-          className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-card border border-surface-line bg-surface-raised p-6 shadow-2xl"
+          className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/10 bg-surface-raised p-6 shadow-2xl"
           onKeyDown={(event) => {
             if (event.key === 'Escape') onClose();
           }}
@@ -97,14 +98,14 @@ export function CourseReviewQueue({ courses }: { courses: ReviewQueueCourse[] })
         role="region"
         aria-label="Courses awaiting review"
         tabIndex={0}
-        className="mt-6 overflow-x-auto rounded-card border border-surface-line"
+        className="mt-6 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80"
       >
         <table className="w-full text-left text-sm">
           <caption className="sr-only">
             Courses waiting for a moderation decision, with their wait, owner, curriculum sample and
             earlier decisions
           </caption>
-          <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+          <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
             <tr>
               <th scope="col" className="px-4 py-3">Waiting</th>
               <th scope="col" className="px-4 py-3">Course</th>
@@ -113,7 +114,7 @@ export function CourseReviewQueue({ courses }: { courses: ReviewQueueCourse[] })
               <th scope="col" className="px-4 py-3">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-surface-line">
+          <tbody className="divide-y divide-white/10">
             {courses.map((course) => (
               <tr key={course.id}>
                 <td className="px-4 py-3 tabular-nums">{age(course.ageHours)}</td>
@@ -191,7 +192,7 @@ export function CourseReviewQueue({ courses }: { courses: ReviewQueueCourse[] })
                 required
                 value={decision}
                 onChange={(event) => setDecision(event.target.value as CourseDecision | '')}
-                className="mt-2 w-full rounded-xl border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
+                className="mt-2 w-full rounded-xl border border-white/10 bg-surface-base/60 px-4 py-2.5 text-sm"
               >
                 <option value="">Choose a decision</option>
                 <option value="approve">Approve</option>
@@ -211,7 +212,7 @@ export function CourseReviewQueue({ courses }: { courses: ReviewQueueCourse[] })
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
                 maxLength={1000}
-                className="mt-2 min-h-28 w-full rounded-xl border border-line-strong bg-surface-raised px-4 py-2.5 text-sm"
+                className="mt-2 min-h-28 w-full rounded-xl border border-white/10 bg-surface-base/60 px-4 py-2.5 text-sm"
                 {...fieldA11y(
                   'courseReason',
                   decision !== 'approve' && decision !== '' && reason.trim().length < 10

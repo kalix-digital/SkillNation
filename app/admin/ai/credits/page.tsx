@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { AdminPageHeader } from '@/components/admin/admin-ui';
 import { canManageAi, canReadAiCredits } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { formatMoney } from '@/lib/money';
@@ -79,30 +80,35 @@ export default async function AdminAiCreditsPage() {
         <Link href="/admin/ai" className="text-sm text-ink-secondary hover:text-ink-primary">
           ← SkillNation AI console
         </Link>
-        <h1 className="mt-2 text-2xl font-bold">AI credit ledger</h1>
-        <p className="mt-1 text-sm text-ink-secondary">
-          All account balances and entries, package sales, and provider cost by day, model and
-          preset. Credits are usage units only — there is no cash-out, transfer or cash conversion.
-        </p>
-        {manage && (
-          <p className="mt-2 text-sm">
-            <Link href="/admin/ai" className="font-semibold underline hover:text-ink-primary">
-              Manage packages, rate card, FX and promotional/adjustment credits →
-            </Link>
-          </p>
-        )}
+        <div className="mt-4">
+          <AdminPageHeader
+            eyebrow="AI platform"
+            title="AI credit ledger"
+            description="All account balances and entries, package sales, and provider cost by day, model and preset. Credits are usage units only — there is no cash-out, transfer or cash conversion."
+            actions={
+              manage ? (
+                <Link
+                  href="/admin/ai"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+                >
+                  Manage packages, rate card and FX →
+                </Link>
+              ) : null
+            }
+          />
+        </div>
       </div>
 
       <section>
-        <h2 className="text-lg font-semibold">Package sales</h2>
+        <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight">Package sales</h2>
         <p className="mt-1 text-xs text-ink-muted">
           Credit orders only, separated from course orders. Paid orders are paid or fulfilled;
           refunded orders are listed separately and excluded from revenue and credits sold.
         </p>
-        <div className="mt-3 overflow-x-auto rounded-card border border-surface-line">
+        <div className="mt-3 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80">
           <table className="w-full text-sm">
             <caption className="sr-only">AI credit package sales, revenue and credits sold</caption>
-            <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+            <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
               <tr>
                 <th scope="col" className={TH}>Package</th>
                 <th scope="col" className={TH}>Paid orders</th>
@@ -111,7 +117,7 @@ export default async function AdminAiCreditsPage() {
                 <th scope="col" className={TH}>Revenue</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-surface-line">
+            <tbody className="divide-y divide-white/10">
               {sales.map((row) => (
                 <tr key={`${row.packageId}-${row.packageName}`}>
                   <td className={TD}>{row.packageName}</td>
@@ -136,14 +142,14 @@ export default async function AdminAiCreditsPage() {
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold">All account ledgers</h2>
+        <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight">All account ledgers</h2>
         <p className="mt-1 text-xs text-ink-muted">
           Balance after active holds. Every lot expires 12 months after grant.
         </p>
-        <div className="mt-3 overflow-x-auto rounded-card border border-surface-line">
+        <div className="mt-3 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80">
           <table className="w-full text-sm">
             <caption className="sr-only">Account credit balances, holds and live lots</caption>
-            <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+            <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
               <tr>
                 <th scope="col" className={TH}>Account</th>
                 <th scope="col" className={TH}>Balance</th>
@@ -151,7 +157,7 @@ export default async function AdminAiCreditsPage() {
                 <th scope="col" className={TH}>Live lots</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-surface-line">
+            <tbody className="divide-y divide-white/10">
               {accounts.map((account) => (
                 <tr key={account.accountId}>
                   <td className={TD}>
@@ -176,14 +182,14 @@ export default async function AdminAiCreditsPage() {
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold">Recent credit entries</h2>
+        <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight">Recent credit entries</h2>
         <p className="mt-1 text-xs text-ink-muted">
           Append-only ledger, newest first. Purchases link to their order; usage links to its run.
         </p>
-        <div className="mt-3 overflow-x-auto rounded-card border border-surface-line">
+        <div className="mt-3 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80">
           <table className="w-full text-sm">
             <caption className="sr-only">All credit entries with account, kind, credits and link</caption>
-            <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+            <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
               <tr>
                 <th scope="col" className={TH}>When</th>
                 <th scope="col" className={TH}>Account</th>
@@ -193,7 +199,7 @@ export default async function AdminAiCreditsPage() {
                 <th scope="col" className={TH}>Reason</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-surface-line">
+            <tbody className="divide-y divide-white/10">
               {entries.map((entry) => (
                 <tr key={entry.id}>
                   <td className={`${TD} whitespace-nowrap text-xs text-ink-muted`}>
@@ -232,17 +238,17 @@ export default async function AdminAiCreditsPage() {
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold">Provider cost and usage</h2>
+        <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight">Provider cost and usage</h2>
         <p className="mt-1 text-xs text-ink-muted">
           Daily usage snapshots by model and preset: provider cost in USD and credits charged to
           learners. Cost is recorded from completed runs; it is not a cash-out figure.
         </p>
-        <div className="mt-3 overflow-x-auto rounded-card border border-surface-line">
+        <div className="mt-3 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80">
           <table className="w-full text-sm">
             <caption className="sr-only">
               Provider usage and cost by day, model and preset
             </caption>
-            <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+            <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
               <tr>
                 <th scope="col" className={TH}>Day</th>
                 <th scope="col" className={TH}>Model</th>
@@ -253,7 +259,7 @@ export default async function AdminAiCreditsPage() {
                 <th scope="col" className={TH}>Credits charged</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-surface-line">
+            <tbody className="divide-y divide-white/10">
               {usage.map((row) => (
                 <tr key={`${row.day}-${row.modelName}-${row.presetKey}`}>
                   <td className={TD}>{row.day}</td>
@@ -282,17 +288,17 @@ export default async function AdminAiCreditsPage() {
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold">Daily cost, credit revenue and margin</h2>
+        <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight">Daily cost, credit revenue and margin</h2>
         <p className="mt-1 text-xs text-ink-muted">
           Completed runs grouped by UTC day. Provider cost is converted at each run&apos;s recorded FX
           rate; credit revenue values captured credits at ₦1.00 each (1 credit = ₦1.00 usage value).
           Margin is credit revenue minus provider cost. Days with negative-margin runs are listed
           below.
         </p>
-        <div className="mt-3 overflow-x-auto rounded-card border border-surface-line">
+        <div className="mt-3 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80">
           <table className="w-full text-sm">
             <caption className="sr-only">Daily AI provider cost, credit revenue and margin</caption>
-            <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+            <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
               <tr>
                 <th scope="col" className={TH}>Day</th>
                 <th scope="col" className={TH}>Runs</th>
@@ -303,7 +309,7 @@ export default async function AdminAiCreditsPage() {
                 <th scope="col" className={TH}>Negative-margin runs</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-surface-line">
+            <tbody className="divide-y divide-white/10">
               {costDaily.map((row) => (
                 <tr key={row.day}>
                   <td className={TD}>{row.day}</td>
@@ -328,15 +334,15 @@ export default async function AdminAiCreditsPage() {
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold">Negative-margin runs</h2>
+        <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight">Negative-margin runs</h2>
         <p className="mt-1 text-xs text-ink-muted">
           Completed runs whose credit charge is below their provider cost in naira. Flagged for
           review; no message text or account contact details are shown.
         </p>
-        <div className="mt-3 overflow-x-auto rounded-card border border-surface-line">
+        <div className="mt-3 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80">
           <table className="w-full text-sm">
             <caption className="sr-only">Completed AI runs with negative margin</caption>
-            <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+            <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
               <tr>
                 <th scope="col" className={TH}>When</th>
                 <th scope="col" className={TH}>Run</th>
@@ -348,7 +354,7 @@ export default async function AdminAiCreditsPage() {
                 <th scope="col" className={TH}>Margin</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-surface-line">
+            <tbody className="divide-y divide-white/10">
               {negativeMarginRuns.map((run) => (
                 <tr key={run.runId}>
                   <td className={`${TD} whitespace-nowrap text-xs text-ink-muted`}>
@@ -378,11 +384,11 @@ export default async function AdminAiCreditsPage() {
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold">Packages</h2>
-        <div className="mt-3 overflow-x-auto rounded-card border border-surface-line">
+        <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight">Packages</h2>
+        <div className="mt-3 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80">
           <table className="w-full text-sm">
             <caption className="sr-only">Credit packages, prices and sale state</caption>
-            <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+            <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
               <tr>
                 <th scope="col" className={TH}>Package</th>
                 <th scope="col" className={TH}>Credits</th>
@@ -390,7 +396,7 @@ export default async function AdminAiCreditsPage() {
                 <th scope="col" className={TH}>State</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-surface-line">
+            <tbody className="divide-y divide-white/10">
               {packages.map((pkg) => (
                 <tr key={pkg.id}>
                   <td className={TD}>{pkg.name}</td>

@@ -53,7 +53,7 @@ function Modal({
         <div
           ref={panelRef}
           tabIndex={-1}
-          className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-card border border-surface-line bg-surface-raised p-6 shadow-2xl"
+          className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/10 bg-surface-raised p-6 shadow-2xl"
           onKeyDown={(event) => {
             if (event.key === 'Escape') onClose();
           }}
@@ -74,11 +74,11 @@ export function PageVersions({ slug, versions }: { slug: PageSlug; versions: Pag
         role="region"
         aria-label="Page versions"
         tabIndex={0}
-        className="mt-4 overflow-x-auto rounded-card border border-surface-line"
+        className="mt-4 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80"
       >
         <table className="w-full text-left text-sm">
           <caption className="sr-only">Every saved version of this page, newest first</caption>
-          <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+          <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
             <tr>
               <th scope="col" className="px-4 py-3">Version</th>
               <th scope="col" className="px-4 py-3">Title</th>
@@ -87,7 +87,7 @@ export function PageVersions({ slug, versions }: { slug: PageSlug; versions: Pag
               <th scope="col" className="px-4 py-3">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-surface-line">
+          <tbody className="divide-y divide-white/10">
             {versions.map((version) => (
               <tr key={version.id}>
                 <td className="px-4 py-3">v{version.version}</td>
@@ -130,7 +130,7 @@ export function PageVersions({ slug, versions }: { slug: PageSlug; versions: Pag
       >
         {recovering && (
           <>
-            <h2 className="text-lg font-semibold">Recover version {recovering.version}?</h2>
+            <h2 className="text-xl font-extrabold tracking-tight">Recover version {recovering.version}?</h2>
             <p className="mt-2 text-sm text-ink-secondary">
               Its text becomes a new version and is published immediately, so the public page changes
               as soon as you confirm. The history keeps every version, including this one.

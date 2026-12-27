@@ -5,6 +5,7 @@ import {
   saveReferralThreshold,
   turnOffReferralGating,
 } from '@/app/admin/referrals/actions';
+import { AdminPageHeader } from '@/components/admin/admin-ui';
 import type {
   ReferralAdminCourse,
   ReferralAdminUnlock,
@@ -54,16 +55,15 @@ export function ReferralConsole({
 }) {
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Referrals</h1>
-      <p className="mt-1 text-sm text-ink-secondary">
-        Thresholds, gating and the fraud review list. A signal is an observation: no referral is
-        disqualified and no unlock is revoked until a reviewer decides.
-      </p>
+      <AdminPageHeader
+        title="Referrals"
+        description="Thresholds, gating and the fraud review list. A signal is an observation: no referral is disqualified and no unlock is revoked until a reviewer decides."
+      />
 
       {(ok || error) && (
         <p
           role={error ? 'alert' : 'status'}
-          className={`mt-4 rounded-card border px-4 py-3 text-sm ${
+          className={`mt-4 rounded-2xl border px-4 py-3 text-sm ${
             error
               ? 'border-red-500/40 bg-red-500/10 text-red-200'
               : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
@@ -74,14 +74,17 @@ export function ReferralConsole({
       )}
 
       {unavailable && (
-        <p className="mt-4 rounded-card border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">
+        <p className="mt-4 rounded-2xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">
           One of the lists could not be read. Reload the page; if it fails again the referral service
           is unavailable.
         </p>
       )}
 
       <section className="mt-8">
-        <h2 className="text-lg font-semibold">Courses</h2>
+        <h2 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight">
+          <span aria-hidden="true" className="h-1.5 w-8 rounded-full bg-ember-gradient" />
+          Courses
+        </h2>
         <p className="mt-1 text-sm text-ink-secondary">
           The threshold is the number of qualified referrals a course needs. Turning gating off makes
           it free for everyone and cannot be undone.
@@ -90,11 +93,11 @@ export function ReferralConsole({
           role="region"
           aria-label="Referral courses"
           tabIndex={0}
-          className="mt-4 overflow-x-auto rounded-card border border-surface-line"
+          className="mt-4 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80"
         >
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Free-referral courses with thresholds and gating</caption>
-            <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+            <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
               <tr>
                 <th scope="col" className="px-4 py-3">Course</th>
                 <th scope="col" className="px-4 py-3">Qualified</th>
@@ -103,7 +106,7 @@ export function ReferralConsole({
                 <th scope="col" className="px-4 py-3">Gating</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-surface-line">
+            <tbody className="divide-y divide-white/10">
               {courses.map((course) => (
                 <tr key={course.courseId} className="align-top">
                   <td className="px-4 py-3">
@@ -157,7 +160,10 @@ export function ReferralConsole({
       </section>
 
       <section className="mt-10">
-        <h2 className="text-lg font-semibold">Fraud signals</h2>
+        <h2 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight">
+          <span aria-hidden="true" className="h-1.5 w-8 rounded-full bg-ember-gradient" />
+          Fraud signals
+        </h2>
         <p className="mt-1 text-sm text-ink-secondary">
           Unreviewed first. Disqualifying a referral stops it counting toward a course; an unlock that
           was already granted stays until it is revoked below.
@@ -166,11 +172,11 @@ export function ReferralConsole({
           role="region"
           aria-label="Fraud signals"
           tabIndex={0}
-          className="mt-4 overflow-x-auto rounded-card border border-surface-line"
+          className="mt-4 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80"
         >
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Referral fraud signals with the attribution they belong to</caption>
-            <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+            <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
               <tr>
                 <th scope="col" className="px-4 py-3">Signal</th>
                 <th scope="col" className="px-4 py-3">Referrer</th>
@@ -180,7 +186,7 @@ export function ReferralConsole({
                 <th scope="col" className="px-4 py-3">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-surface-line">
+            <tbody className="divide-y divide-white/10">
               {signals.map((signal) => (
                 <tr key={signal.id} className="align-top">
                   <td className="px-4 py-3">
@@ -245,7 +251,10 @@ export function ReferralConsole({
       </section>
 
       <section className="mt-10">
-        <h2 className="text-lg font-semibold">Unlocks</h2>
+        <h2 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight">
+          <span aria-hidden="true" className="h-1.5 w-8 rounded-full bg-ember-gradient" />
+          Unlocks
+        </h2>
         <p className="mt-1 text-sm text-ink-secondary">
           A live unlock is what lets a referral learner into the course. Revoking it removes access and
           tells the learner why.
@@ -254,11 +263,11 @@ export function ReferralConsole({
           role="region"
           aria-label="Referral unlocks"
           tabIndex={0}
-          className="mt-4 overflow-x-auto rounded-card border border-surface-line"
+          className="mt-4 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80"
         >
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Referral unlocks with their referrer and course</caption>
-            <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+            <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
               <tr>
                 <th scope="col" className="px-4 py-3">Granted</th>
                 <th scope="col" className="px-4 py-3">Referrer</th>
@@ -267,7 +276,7 @@ export function ReferralConsole({
                 <th scope="col" className="px-4 py-3">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-surface-line">
+            <tbody className="divide-y divide-white/10">
               {unlocks.map((unlock) => (
                 <tr key={unlock.unlockId} className="align-top">
                   <td className="px-4 py-3 text-xs text-ink-muted">{stamp(unlock.createdAt)}</td>

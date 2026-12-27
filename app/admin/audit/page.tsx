@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { AdminPageHeader } from '@/components/admin/admin-ui';
 import { canAccess } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { listAudit } from '@/modules/admin';
@@ -27,7 +28,10 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: S
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Audit log</h1>
+      <AdminPageHeader
+        title="Audit log"
+        description="Every privileged action, newest first. The log is append-only: there is no edit or delete affordance."
+      />
 
       <form className="mt-5 grid gap-3 sm:flex sm:flex-wrap" action="/admin/audit" method="get">
         <input
@@ -35,14 +39,14 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: S
           defaultValue={action}
           placeholder="Action (e.g. course.publish)"
           aria-label="Filter by action"
-          className="w-full rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm sm:w-auto"
+          className="w-full rounded-full border border-white/10 bg-surface-raised/80 px-4 py-2.5 text-sm placeholder:text-ink-muted sm:w-auto"
         />
         <input
           name="targetType"
           defaultValue={targetType}
           placeholder="Target type (course, account, category)"
           aria-label="Filter by target type"
-          className="w-full rounded border border-line-strong bg-surface-raised px-3 py-2 text-sm sm:w-auto"
+          className="w-full rounded-full border border-white/10 bg-surface-raised/80 px-4 py-2.5 text-sm placeholder:text-ink-muted sm:w-auto"
         />
         <button type="submit" className="btn-primary !py-2.5 w-full sm:w-auto">
           Filter
@@ -56,11 +60,11 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: S
         role="region"
         aria-label="Audit log table"
         tabIndex={0}
-        className="mt-6 overflow-x-auto rounded-card border border-surface-line"
+        className="mt-6 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80"
       >
         <table className="w-full text-left text-sm">
           <caption className="sr-only">Audit log entries</caption>
-          <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+          <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
             <tr>
               <th scope="col" className="px-4 py-3">When</th>
               <th scope="col" className="px-4 py-3">Actor</th>
@@ -69,14 +73,18 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: S
               <th scope="col" className="px-4 py-3">Change</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-surface-line">
+          <tbody className="divide-y divide-white/10">
             {entries.map((entry) => (
               <tr key={entry.id}>
                 <td className="px-4 py-3 text-xs text-ink-muted">
                   {new Date(entry.createdAt).toLocaleString('en-NG')}
                 </td>
                 <td className="px-4 py-3 text-xs">{entry.actorEmail ?? 'system'}</td>
-                <td className="px-4 py-3 font-medium">{entry.action}</td>
+                <td className="px-4 py-3">
+                  <span className="rounded-full bg-violet-accent/15 px-2.5 py-1 text-[11px] font-semibold text-violet-accent">
+                    {entry.action}
+                  </span>
+                </td>
                 <td className="px-4 py-3 text-xs text-ink-secondary">
                   {entry.targetType} {entry.targetId ? entry.targetId.slice(0, 8) : ''}
                 </td>

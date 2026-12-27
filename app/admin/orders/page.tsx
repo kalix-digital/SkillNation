@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { AdminPageHeader, badgeFor, filterPill } from '@/components/admin/admin-ui';
 import { canAccess } from '@/lib/admin/guard';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { formatMoney } from '@/lib/money';
@@ -54,11 +55,10 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Orders</h1>
-      <p className="mt-1 text-sm text-ink-secondary">
-        Purchases across the platform, newest first, each opening its provider events and its ledger
-        entries.
-      </p>
+      <AdminPageHeader
+        title="Orders"
+        description="Purchases across the platform, newest first, each opening its provider events and its ledger entries."
+      />
 
       <nav aria-label="Filter by state" className="mt-5 flex flex-wrap gap-2">
         {FILTERS.map((filter) => (
@@ -66,11 +66,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
             key={filter}
             href={`/admin/orders?state=${filter}`}
             aria-current={state === filter ? 'true' : undefined}
-            className={`rounded-full border px-3 py-1.5 text-sm capitalize ${
-              state === filter
-                ? 'border-ember-from text-ink-primary'
-                : 'border-surface-line text-ink-secondary'
-            }`}
+            className={`rounded-full border px-3 py-1.5 text-sm capitalize transition-colors ${filterPill(state === filter)}`}
           >
             {filter}
           </Link>
@@ -81,11 +77,11 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
         role="region"
         aria-label="Orders table"
         tabIndex={0}
-        className="mt-6 overflow-x-auto rounded-card border border-surface-line"
+        className="mt-6 overflow-x-auto rounded-2xl border border-white/10 bg-surface-raised/80"
       >
         <table className="w-full text-left text-sm">
           <caption className="sr-only">Orders with reference, item, state and amount</caption>
-          <thead className="bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+          <thead className="bg-white/5 text-xs uppercase tracking-wide text-ink-muted">
             <tr>
               <th scope="col" className="px-4 py-3">Reference</th>
               <th scope="col" className="px-4 py-3">Item</th>
@@ -94,11 +90,11 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
               <th scope="col" className="px-4 py-3">Created</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-surface-line">
+          <tbody className="divide-y divide-white/10">
             {orders.map(({ order, courseTitle }) => (
               <tr key={order.reference}>
                 <td className="px-4 py-3 font-mono text-xs">
-                  <Link href={`/admin/orders/${order.reference}`} className="hover:text-ink-primary">
+                  <Link href={`/admin/orders/${order.reference}`} className="hover:text-ember-from">
                     {order.reference}
                   </Link>
                 </td>
@@ -111,8 +107,12 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                       }`
                     : (courseTitle ?? 'Course')}
                 </td>
-                <td className="px-4 py-3 capitalize">{order.state}</td>
                 <td className="px-4 py-3">
+                  <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold capitalize ${badgeFor(order.state)}`}>
+                    {order.state}
+                  </span>
+                </td>
+                <td className="px-4 py-3 font-semibold">
                   {formatMoney({ amount: order.amountMinor, currency: order.currency })}
                 </td>
                 <td className="px-4 py-3 text-xs text-ink-muted">{stamp(order.createdAt, timeZone)}</td>
