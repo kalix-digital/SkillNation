@@ -66,6 +66,8 @@ export function providerErrorMessage(code: string): string {
       return 'The AI provider did not answer in time. Try again.';
     case 'rate_limited_provider':
       return 'The AI provider is busy. Try again in a moment.';
+    case 'provider_quota_exhausted':
+      return 'The AI service is not available right now. Try again later.';
     case 'safety_refused':
       return 'The AI provider refused this request.';
     default:

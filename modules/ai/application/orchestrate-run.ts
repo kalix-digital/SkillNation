@@ -191,6 +191,8 @@ export function refusalMessage(code: string): string {
       return 'That conversation was not found.';
     case 'forbidden':
       return 'You cannot use this conversation.';
+    case 'provider_quota_exhausted':
+      return 'The AI service is not available right now. Try again later.';
     default:
       return 'The request could not be started.';
   }

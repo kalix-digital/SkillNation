@@ -510,6 +510,7 @@ describe('completeAssistantTurn (SN-FS-AI-001 §4.2 steps 7–10)', () => {
   it('maps provider error codes to plain messages', () => {
     expect(chat.providerErrorMessage('timeout')).toContain('did not answer');
     expect(chat.providerErrorMessage('rate_limited_provider')).toContain('busy');
+    expect(chat.providerErrorMessage('provider_quota_exhausted')).toContain('not available');
     expect(chat.providerErrorMessage('safety_refused')).toContain('refused');
     expect(chat.providerErrorMessage('other')).toContain('unavailable');
   });
@@ -698,5 +699,43 @@ describe('AI provider adapter configuration (SN-ADR-027)', () => {
       maxOutputTokens: 100,
     });
     expect(outcome).toMatchObject({ ok: false, code: 'provider_unavailable' });
+  });
+
+  it('separates an exhausted OpenAI quota from a temporary rate limit', async () => {
+    const originalFetch = globalThis.fetch;
+    try {
+      globalThis.fetch = vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({ error: { type: 'insufficient_quota', code: 'credit_balance_exhausted' } }),
+          { status: 429, headers: { 'content-type': 'application/json' } },
+        ),
+      ) as never;
+      const provider = createOpenAiProvider({ AI_API_KEY: 'test-key' });
+      const quota = await provider.generate({
+        provider: 'openai',
+        modelId: 'gpt-4o-mini',
+        systemPrompt: 'Prompt',
+        messages: [{ role: 'user', content: 'Hello' }],
+        maxOutputTokens: 100,
+      });
+      expect(quota).toMatchObject({ ok: false, code: 'provider_quota_exhausted', retryable: false });
+
+      globalThis.fetch = vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ error: { type: 'requests', code: 'rate_limit_exceeded' } }), {
+          status: 429,
+          headers: { 'content-type': 'application/json' },
+        }),
+      ) as never;
+      const limited = await provider.generate({
+        provider: 'openai',
+        modelId: 'gpt-4o-mini',
+        systemPrompt: 'Prompt',
+        messages: [{ role: 'user', content: 'Hello' }],
+        maxOutputTokens: 100,
+      });
+      expect(limited).toMatchObject({ ok: false, code: 'rate_limited_provider', retryable: true });
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
   });
 });

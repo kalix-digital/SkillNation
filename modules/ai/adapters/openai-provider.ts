@@ -65,16 +65,25 @@ export function createOpenAiProvider(env: Record<string, string | undefined> = p
         });
         const latencyMs = Date.now() - started;
         if (!response.ok) {
+          // A 429 can mean either a short rate limit or a billing/quota problem. Read the error
+          // body so an empty account balance is not shown as a temporary "busy" state and is not
+          // retried (SN-DEC-058).
+          const detail = response.status === 429 ? await response.text().catch(() => '') : '';
+          const quotaExhausted =
+            response.status === 429 &&
+            /insufficient_quota|credit_balance_exhausted|billing_hard_limit_reached/i.test(detail);
           const code =
             response.status === 429
-              ? 'rate_limited_provider'
+              ? quotaExhausted
+                ? 'provider_quota_exhausted'
+                : 'rate_limited_provider'
               : response.status === 408 || response.status === 504
                 ? 'timeout'
                 : 'provider_unavailable';
           return {
             ok: false,
             code,
-            retryable: code !== 'provider_unavailable' || response.status >= 500,
+            retryable: !quotaExhausted && (code !== 'provider_unavailable' || response.status >= 500),
             latencyMs,
             providerRequestId: response.headers.get('x-request-id'),
           };
