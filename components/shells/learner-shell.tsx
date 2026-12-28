@@ -134,11 +134,13 @@ export function LearnerShell({
                 )}
               </svg>
             </button>
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-              <Link href="/dashboard" aria-label="SkillNation dashboard">
-                <Logo />
-              </Link>
-            </div>
+            {!pathname.startsWith('/learn/') && (
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+                <Link href="/dashboard" aria-label="SkillNation dashboard">
+                  <Logo />
+                </Link>
+              </div>
+            )}
             <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
               <NotificationBell />
               <AvatarMenu displayName={actor.displayName} email={actor.email} />

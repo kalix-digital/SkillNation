@@ -1,15 +1,18 @@
 'use client';
 
-import { useState } from 'react';
 import { formatBytes } from '@/lib/format';
 
 /**
- * The tabs under the player on the course learning page (sample `Course_learning_page.png`,
- * 16 December 2026). Only two panels exist in the data today: the lesson overview (the
- * lesson's stored body) and its downloadable resources. The sample's Discussion and Notes
- * tabs are not drawn, because there is no discussion or notes store; a tab that opens
- * nothing would be a false control. The Key Takeaway box holds the lesson's own text where
- * the record has one, and stays off the page when it does not.
+ * The lesson details area under the player (sample `Course_learning_page.png`, 16 December
+ * 2026). Only two panels exist in the data today: the lesson overview (the lesson's stored
+ * body) and its downloadable resources. They were two tabs; they are now one quiet stack so
+ * the learner does not spend clicks on controls that reveal only one panel. The Key Takeaway
+ * box holds the lesson's own text where the record has one, and stays off the page when it
+ * does not.
+ *
+ * The written body is narrowed to a reading measure (about 65-70 characters) with a roomy
+ * line height, the same as the reading view (`LessonArticle`), so long overview text is
+ * comfortable to follow.
  */
 
 export type LessonTabResource = { id: string; name: string; sizeBytes: number | null };
@@ -27,63 +30,23 @@ export function LessonTabs({
   resources: LessonTabResource[];
   downloadSlot: (resourceId: string) => React.ReactNode;
 }) {
-  const [tab, setTab] = useState<'overview' | 'resources'>('overview');
   const hasResources = resources.length > 0;
 
-  const tabClass = (active: boolean) =>
-    `border-b-2 px-3 py-2.5 text-sm font-semibold transition-colors ${
-      active
-        ? 'border-violet-accent bg-violet-accent/10 text-ink-primary'
-        : 'border-transparent text-ink-secondary hover:text-ink-primary'
-    }`;
-
   return (
-    <div className="mt-5">
-      <div role="tablist" aria-label="Lesson details" className="flex flex-wrap gap-1 border-b border-surface-line">
-        <button
-          type="button"
-          role="tab"
-          id="tab-overview"
-          aria-selected={tab === 'overview'}
-          aria-controls="panel-overview"
-          onClick={() => setTab('overview')}
-          className={tabClass(tab === 'overview')}
-        >
-          <span aria-hidden="true" className="mr-1.5">🗂</span>Lesson Overview
-        </button>
-        {hasResources && (
-          <button
-            type="button"
-            role="tab"
-            id="tab-resources"
-            aria-selected={tab === 'resources'}
-            aria-controls="panel-resources"
-            onClick={() => setTab('resources')}
-            className={tabClass(tab === 'resources')}
-          >
-            <span aria-hidden="true" className="mr-1.5">📁</span>Resources ({resources.length})
-          </button>
-        )}
-      </div>
-
-      {tab === 'overview' && (
-        <div
-          role="tabpanel"
-          id="panel-overview"
-          aria-labelledby="tab-overview"
-          className="rounded-b-card border border-t-0 border-surface-line bg-surface-raised/60 p-5"
-        >
-          <h2 className="text-lg font-bold tracking-tight">About This Lesson</h2>
-          <p className="sr-only">{title}</p>
+    <section aria-label="About this lesson" className="mt-8">
+      <div className="rounded-card border border-surface-line bg-surface-raised/60 p-5 sm:p-8">
+        <h2 className="text-lg font-bold tracking-tight sm:text-xl">About This Lesson</h2>
+        <p className="sr-only">{title}</p>
+        <div className="mx-auto mt-4 max-w-2xl">
           {body ? (
-            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink-secondary">{body}</p>
+            <p className="whitespace-pre-line text-[15px] leading-[1.85] text-ink-secondary">{body}</p>
           ) : (
-            <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
+            <p className="text-[15px] leading-[1.85] text-ink-secondary">
               Watch the lesson above. Anything written for this lesson will appear here.
             </p>
           )}
           {keyTakeaway && (
-            <div className="mt-4 flex gap-3 rounded-2xl border border-violet-accent/30 bg-[linear-gradient(115deg,#1C1038_0%,#2E1A5E_100%)] p-4">
+            <div className="mt-6 flex gap-3 rounded-2xl border border-violet-accent/30 bg-[linear-gradient(115deg,#1C1038_0%,#2E1A5E_100%)] p-4">
               <span
                 aria-hidden="true"
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FBBF24]/15 text-[#FBBF24]"
@@ -112,17 +75,12 @@ export function LessonTabs({
             </div>
           )}
         </div>
-      )}
+      </div>
 
-      {tab === 'resources' && hasResources && (
-        <div
-          role="tabpanel"
-          id="panel-resources"
-          aria-labelledby="tab-resources"
-          className="rounded-b-card border border-t-0 border-surface-line bg-surface-raised/60 p-5"
-        >
-          <h2 className="text-lg font-bold tracking-tight">Lesson resources</h2>
-          <ul className="mt-3 space-y-2">
+      {hasResources && (
+        <div className="mt-4 rounded-card border border-surface-line bg-surface-raised/60 p-5 sm:p-8">
+          <h2 className="text-lg font-bold tracking-tight sm:text-xl">Lesson Resources</h2>
+          <ul className="mx-auto mt-4 max-w-2xl space-y-2">
             {resources.map((resource) => (
               <li
                 key={resource.id}
@@ -136,13 +94,12 @@ export function LessonTabs({
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs leading-relaxed text-ink-muted">
+          <p className="mx-auto mt-3 max-w-2xl text-xs leading-relaxed text-ink-muted">
             Download links are made for this visit and stop working soon, so the button asks the
             server for a fresh one each time.
           </p>
         </div>
       )}
-
-    </div>
+    </section>
   );
 }
