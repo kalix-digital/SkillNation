@@ -14,7 +14,7 @@ import {
   visibilityLabel,
   type CourseAccessSettings,
   type CourseVisibility,
-} from '@/modules/private-courses';
+} from '@/modules/private-courses/domain/private-course';
 
 const INITIAL: AccessFormState = { ok: false, message: '' };
 
