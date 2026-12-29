@@ -23,6 +23,7 @@ export function LearnerShell({
   showAi = false,
   showCommunity = false,
   showOpportunities = false,
+  mainAsDiv = false,
   children,
 }: {
   actor: Actor;
@@ -30,6 +31,8 @@ export function LearnerShell({
   showAi?: boolean;
   showCommunity?: boolean;
   showOpportunities?: boolean;
+  /** Public pages already render their own `<main>`, so the shell wraps them in a div instead. */
+  mainAsDiv?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname() || '';
@@ -147,9 +150,15 @@ export function LearnerShell({
           </div>
         </header>
 
-        <main id="main-content" className="flex-1">
-          {children}
-        </main>
+        {mainAsDiv ? (
+          <div id="main-content" className="flex-1">
+            {children}
+          </div>
+        ) : (
+          <main id="main-content" className="flex-1">
+            {children}
+          </main>
+        )}
       </div>
     </div>
   );

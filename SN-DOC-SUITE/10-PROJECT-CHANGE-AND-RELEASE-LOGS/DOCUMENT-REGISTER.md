@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.30 |
+| Version | 2.31 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -267,6 +267,8 @@ remains NOT SIGNED; `feature_studio` and `feature_ai` are false; the legal revie
 **Revision 2.27 — 29 December 2026:** Recorded the learner information architecture restructure (SN-IAR-001 v1.0, SN-DEC-067): grouped learner sidebar, learning and rewards hub tab strips, new tabbed `/settings` hub with redirects from `/profile`, `/preferences` and `/account-security`, compact heading rows on secondary learning tabs, card grids for reviews and course progress, and duplicate promo, role, apply and review blocks removed. Updated SN-UIS-001 v1.8, SN-DEC-067, DECISION-REGISTER v3.27, execution log and resume state.
 
 **Revision 2.30 — 29 December 2026:** Recorded the new ednori logo mark (ednori bloom, SN-DEC-068); updated DECISION-REGISTER, execution log and SN-DEC-068. No specification version changed.
+
+**Revision 2.31 — 29 December 2026:** Replaced the bloom mark with the ednori spark (two four-point sparks, no circle or letter form) and kept signed-in learners in the learner shell while they browse courses, categories and search (SN-DEC-069). Updated DECISION-REGISTER v3.29, execution log and SN-DEC-069. No specification version changed.
 
 **Revision 2.29 — 29 December 2026:** Extended SN-IAR-001 to v1.2: the instructor dashboard opens only for approved instructors and the Super Administrator and all other accounts go to `/instructor/apply`; the onboarding page merges the application status, revisions and form, and the learner sidebar's "Apply to teach" points there; the admin console uses the mobile drawer layout at every width. Updated SN-DEC-067, execution log and resume state.
 

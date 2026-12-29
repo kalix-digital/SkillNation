@@ -327,8 +327,8 @@ export default async function CourseDetailPage({
       {referralCode && <ReferralCapture code={referralCode} courseId={course.id} />}
 
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-ink-secondary">
-        <Link href="/" className="hover:text-ink-primary">
-          Home
+        <Link href={actor ? '/dashboard' : '/'} className="hover:text-ink-primary">
+          {actor ? 'Dashboard' : 'Home'}
         </Link>
         <span aria-hidden="true" className="text-ink-muted">
           ›

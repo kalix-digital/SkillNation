@@ -1,40 +1,46 @@
 import { Suspense } from 'react';
 import { ReferralEntry } from '@/components/learner/referral-entry';
-import { MarketingHeader } from '@/components/marketing/marketing-header';
-import { SiteFooter } from '@/components/marketing/site-footer';
+import { PublicChrome } from '@/components/shells/public-chrome';
 import { getPageActor } from '@/lib/auth/page-actor';
-import { academiesEnabled, communityEnabled, libraryEnabled, opportunitiesEnabled, toolsEnabled } from '@/lib/settings';
+import { academiesEnabled, aiEnabled, communityEnabled, libraryEnabled, opportunitiesEnabled, toolsEnabled } from '@/lib/settings';
+import { listMyNotifications } from '@/modules/notifications';
 
-/** Marketing shell (SN-UIS-001 s2.1). */
+/** Marketing shell (SN-UIS-001 s2.1); signed-in catalogue browsing is framed by the learner shell. */
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
-  const [actor, academiesOpen, toolsOpen, libraryOpen, communityOpen, opportunitiesOpen] = await Promise.all([
+  const [actor, academiesOpen, toolsOpen, libraryOpen, communityOpen, opportunitiesOpen, showAi] = await Promise.all([
     getPageActor(),
     academiesEnabled(),
     toolsEnabled(),
     libraryEnabled(),
     communityEnabled(),
     opportunitiesEnabled(),
+    aiEnabled(),
   ]);
-  const marketingActor = actor ? { displayName: actor.displayName, email: actor.email } : null;
+  const unreadCount =
+    actor && actor.emailVerified
+      ? await listMyNotifications(actor.id, 1)
+          .then((page) => page.unreadCount)
+          .catch(() => 0)
+      : 0;
 
   return (
-    <div className="min-h-screen">
+    <>
       {/* F02/F03: a `?ref=` link on any public page records its click and keeps the code. */}
       <Suspense fallback={null}>
         <ReferralEntry />
       </Suspense>
-      <MarketingHeader
-        actor={marketingActor}
+      <PublicChrome
+        actor={actor}
+        unreadCount={unreadCount}
+        showAi={showAi}
+        showCommunity={communityOpen}
+        showOpportunities={opportunitiesOpen}
         showAcademies={academiesOpen}
         showTools={toolsOpen}
         showLibrary={libraryOpen}
-        showCommunity={communityOpen}
-        showOpportunities={opportunitiesOpen}
-      />
-
-      {children}
-
-      <SiteFooter />
-    </div>
+      >
+        {children}
+      </PublicChrome>
+    </>
   );
 }

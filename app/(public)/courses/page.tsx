@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { CatalogueSort } from '@/components/catalogue/catalogue-sort';
 import { FilterDisclosure } from '@/components/catalogue/filter-disclosure';
 import { CourseCard } from '@/components/catalogue/course-card';
+import { getPageActor } from '@/lib/auth/page-actor';
 import { getSiteUrl } from '@/lib/site-url';
 import { listAcademies, listCategories, listCourses, type CourseSummary } from '@/modules/catalogue';
 
@@ -169,6 +170,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
   const view = first(params.view) === 'list' ? 'list' : 'grid';
   const cursor = first(params.cursor);
 
+  const actor = await getPageActor();
   const [categories, courses, counts, academies] = await Promise.all([
     // The filter chips are the only thing lost when categories fail, so the page still renders and
     // says so in place; a failed course read is fatal and throws.
@@ -208,8 +210,8 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
         <div className="relative mx-auto grid max-w-page items-center gap-8 px-5 pb-10 pt-8 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:pb-12">
           <div className="relative z-10">
             <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-ink-secondary">
-              <Link href="/" className="hover:text-ink-primary">
-                Home
+              <Link href={actor ? '/dashboard' : '/'} className="hover:text-ink-primary">
+                {actor ? 'Dashboard' : 'Home'}
               </Link>
               <span aria-hidden="true" className="text-ink-muted">
                 ›
