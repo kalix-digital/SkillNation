@@ -3,8 +3,9 @@ import Link from 'next/link';
 /**
  * The ednori mark and wordmark.
  *
- * The mark is a lowercase "e" drawn as an SVG in the brand's violet-to-orange gradient with an
- * orange spark, and the wordmark is set in the page font, so both stay sharp at every size.
+ * The mark is the ednori bloom (P8-11 follow-up, 29 December 2026): three curved petals in the
+ * brand's violet-to-orange gradient turn around an orange centre. It is drawn as an SVG and is
+ * not a letter, and the wordmark is set in the page font, so both stay sharp at every size.
  */
 export function BrandMark({ className = 'h-9 w-9' }: { className?: string }) {
   return (
@@ -16,15 +17,12 @@ export function BrandMark({ className = 'h-9 w-9' }: { className?: string }) {
           <stop offset="100%" stopColor="#FF8A1E" />
         </linearGradient>
       </defs>
-      <path
-        d="M30.5 21.5H10.5c0-5.5 4.1-9.5 10-9.5s10 3.7 10 9.5c0 5.8-4.2 9.5-10 9.5-3.9 0-7.4-1.4-10-4.2"
-        fill="none"
-        stroke="url(#ednori-brand-gradient)"
-        strokeWidth="5.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="33" cy="8" r="3.2" fill="#FF8A1E" />
+      <g fill="url(#ednori-brand-gradient)">
+        <path d="M20 17 C 11 15 9 7 20 3 C 26 9 26 14 20 17 Z" />
+        <path d="M20 17 C 11 15 9 7 20 3 C 26 9 26 14 20 17 Z" transform="rotate(120 20 20)" />
+        <path d="M20 17 C 11 15 9 7 20 3 C 26 9 26 14 20 17 Z" transform="rotate(240 20 20)" />
+      </g>
+      <circle cx="20" cy="20" r="2.4" fill="#FF8A1E" />
     </svg>
   );
 }

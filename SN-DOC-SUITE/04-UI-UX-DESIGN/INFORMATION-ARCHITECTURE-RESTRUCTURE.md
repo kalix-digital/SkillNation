@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-IAR-001 |
 | Title | Information Architecture Restructure (YouTube / Netflix reference) |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Implemented (SN-DEC-067) — awaiting stakeholder review |
 | Owner | Design Lead / Technical Lead |
 | Classification | Internal — Confidential |
@@ -98,7 +98,7 @@ Opportunities            /opportunities (only while feature_opportunities is on)
 PORTALS
 Admin Console            /admin         (admins only)
 Instructor Portal        /instructor    (approved instructors)
-or Apply to teach        /instructor    (learners)
+or Apply to teach        /instructor/apply (learners)
 
 ──────────────
 Settings                 /settings
@@ -190,8 +190,14 @@ Logout
   Earnings and Withdrawals use a compact heading row with one primary action where it applies
   (New course, Withdraw). The repeated Overview / Students / Earnings / Withdrawals buttons in the
   old heroes are removed because the tab strip now carries them.
-- The applicant status page and the apply page are unchanged; they are not part of the approved
-  instructor portal.
+- Access (v1.2): the dashboard (Overview, Courses, Students, Earnings, Withdrawals and the course
+  authoring pages) opens only for an approved instructor or the Super Administrator. Every other
+  account is sent to the onboarding at `/instructor/apply`, and the instructor sidebar and tab
+  strip never appear for it. The learner sidebar shows "Apply to teach" → `/instructor/apply`.
+- Onboarding (v1.2): `/instructor/apply` is the single page for aspirants. It shows the application
+  status, reviewer note and revision history for an existing application, and the application form
+  for a new or open application. Submitting the form returns to `/instructor/apply`. The dashboard
+  opens on the first visit after an administrator approves the application.
 
 ### 4.7 Admin console
 
@@ -213,6 +219,10 @@ Rules:
 - Group labels are hidden in the 64 px icon rail; every link keeps its tooltip and accessible name.
 - The console shell, page headers, stat tiles, filter pills and tables stay as they are; the admin
   pages are operational tools, so they keep the shared `AdminPageHeader` banner and table layouts.
+- Mobile layout at every width (v1.2): the admin shell always uses the top bar with the menu button
+  and the slide-out drawer. There is no permanent desktop sidebar or icon rail. The instructor
+  portal uses the learner shell, which already keeps its sidebar behind the menu toggle at every
+  width.
 
 ## 5. PAGE-BY-PAGE CHANGES
 
@@ -227,6 +237,9 @@ Rules:
 | `/instructor/earnings` | Tab strip added; hero banner replaced with a compact heading row; the Overview and Students buttons removed |
 | `/instructor/withdrawals` | Tab strip added; hero banner replaced with a compact heading row; the Overview and Earnings buttons removed |
 | Admin sidebar and mobile drawer | Flat twenty-item list replaced with Overview plus Catalogue, People and content, Finance and System groups; role filters unchanged |
+| Admin shell (v1.2) | Mobile layout at every width: top bar with menu button and drawer; permanent desktop sidebar and icon rail removed |
+| `/instructor` and the instructor dashboard (v1.2) | Approved instructors and the Super Administrator only; every other account redirects to `/instructor/apply`; instructor sidebar/tabs never show for non-approved accounts |
+| `/instructor/apply` (v1.2) | Single onboarding page for aspirants: application status, reviewer note, revisions and the form; "Apply to teach" in the learner sidebar points here; submit returns here |
 
 | Page | Change |
 |---|---|
@@ -279,6 +292,8 @@ Rules:
 | 8 | Browser check at desktop and phone widths with the sample learner account | **Not performed** — the cloud browser was unavailable and the sample account is device-bound to another device |
 | 9 | Instructor pages share the five-tab strip and use compact heading rows on secondary pages | Implemented; needs a signed-in browser pass |
 | 10 | Admin sidebar is grouped and still respects every role flag | Implemented; needs a signed-in browser pass |
+| 11 | Students and unapproved aspirants cannot open any instructor dashboard page or see the instructor sidebar; they land on `/instructor/apply`; only approved instructors and the Super Administrator see the dashboard | Implemented in `lib/instructor/guard.ts` and the instructor routes; needs a signed-in browser pass |
+| 12 | Admin console uses the mobile drawer layout on desktop widths; instructor portal keeps the toggle-only sidebar on desktop | Implemented in `components/admin/admin-shell.tsx` and `components/shells/learner-shell.tsx`; needs a browser view at desktop width |
 
 ---
 

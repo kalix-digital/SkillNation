@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { InstructorWithdrawals } from '@/components/instructor/withdrawals';
 import { getPageActor } from '@/lib/auth/page-actor';
+import { canUseInstructorDashboard } from '@/lib/instructor/guard';
 import { getMyBalance } from '@/modules/ledger';
 import { getWithdrawalPolicy, listMyBankAccounts, listMyWithdrawals } from '@/modules/withdrawals';
 
@@ -29,7 +30,7 @@ export default async function InstructorWithdrawalsPage({
 
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/instructor/withdrawals');
-  if (actor.instructorStatus !== 'approved') redirect('/instructor');
+  if (!canUseInstructorDashboard(actor)) redirect('/instructor/apply');
 
   const [balance, history, accounts, policy] = await Promise.all([
     getMyBalance(actor.id),

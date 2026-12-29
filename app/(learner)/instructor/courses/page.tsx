@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { HubTabs, INSTRUCTOR_TABS } from '@/components/learner/hub-tabs';
 import { getPageActor } from '@/lib/auth/page-actor';
+import { canUseInstructorDashboard } from '@/lib/instructor/guard';
 import { getOwnedCourses } from '@/modules/instructor';
 
 export const metadata = { title: 'Your courses' };
@@ -27,7 +28,7 @@ const MODERATION_BADGE: Record<string, string> = {
 export default async function InstructorCoursesPage() {
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/instructor/courses');
-  if (actor.instructorStatus !== 'approved') redirect('/instructor');
+  if (!canUseInstructorDashboard(actor)) redirect('/instructor/apply');
 
   const outcome = await getOwnedCourses(actor.id);
   const courses = outcome.ok ? outcome.value : [];

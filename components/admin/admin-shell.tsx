@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ReactNode } from 'react';
-import { AdminMobileDrawer, AdminSidebarNav } from '@/components/admin/admin-nav';
+import { AdminMobileDrawer } from '@/components/admin/admin-nav';
 
 function environmentBadge(): string | null {
   const env = (process.env.VERCEL_ENV || process.env.NODE_ENV || 'development').toLowerCase();
@@ -48,6 +48,8 @@ export function AdminShell({
   // Rendered once, in the header, from `md`; the aside carried a second copy of the same badge (RWD-07).
   const badge = environmentBadge();
 
+  // The admin console always uses the mobile layout: a top bar with the menu button and a drawer,
+  // on every screen width. There is no permanent desktop sidebar or icon rail.
   return (
     <div className="min-h-screen bg-surface-base">
       <a
@@ -57,49 +59,7 @@ export function AdminShell({
         Skip to content
       </a>
 
-      {/*
-        Sidebar: icon rail at md, full 260 px at lg+ (SN-UIS-001 s2.4 and s8 "Sidebar (≥1024 px) 260 px",
-        DESIGN-SYSTEM s9 "md: sidebar collapses to rail"). Full width from md left the console 460 px of content
-        at 768 px (RWD-07).
-      */}
-      <aside className="fixed inset-y-0 left-0 z-20 hidden border-r border-white/10 bg-[linear-gradient(180deg,#12121A_0%,#0D0F1D_100%)] md:flex md:w-16 md:flex-col lg:w-[260px]">
-        <div className="flex h-16 items-center justify-between gap-2 border-b border-white/10 px-3 lg:px-4">
-          <Link href="/admin" className="text-lg font-extrabold tracking-tight">
-            <span className="hidden lg:inline">
-              ednori<span className="text-ember-from">.</span> admin
-            </span>
-            <span className="lg:hidden" aria-label="ednori admin">
-              S<span className="text-ember-from">.</span>
-            </span>
-          </Link>
-        </div>
-        <div className="hidden flex-1 lg:flex lg:flex-col">
-          <AdminSidebarNav canFinance={canFinance} canAcademies={canAcademies} canTools={canTools} canLibrary={canLibrary} canBlog={canBlog} canAi={canAi} canStudio={canStudio} canCommunity={canCommunity} canOpportunities={canOpportunities} />
-        </div>
-        <div className="flex flex-1 flex-col lg:hidden">
-          <AdminSidebarNav compact canFinance={canFinance} canAcademies={canAcademies} canTools={canTools} canLibrary={canLibrary} canBlog={canBlog} canAi={canAi} canStudio={canStudio} canCommunity={canCommunity} canOpportunities={canOpportunities} />
-        </div>
-        <div className="hidden border-t border-white/10 px-4 py-4 text-xs text-ink-muted lg:block">
-          <p className="truncate" title={actorLabel}>
-            {actorLabel}
-          </p>
-          <Link href="/dashboard" className="mt-2 inline-block text-ink-secondary hover:text-ink-primary">
-            ← Back to site
-          </Link>
-        </div>
-        <div className="flex justify-center border-t border-white/10 py-3 lg:hidden">
-          <Link
-            href="/dashboard"
-            aria-label="Back to site"
-            title="Back to site"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-sm text-ink-muted hover:bg-surface-overlay hover:text-ink-primary"
-          >
-            <span aria-hidden="true">←</span>
-          </Link>
-        </div>
-      </aside>
-
-      <div className="flex min-h-screen flex-col md:pl-16 lg:pl-[260px]">
+      <div className="flex min-h-screen flex-col">
         <header className="sticky top-0 z-30 border-b border-white/10 bg-surface-base/95 backdrop-blur">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
             <AdminMobileDrawer
@@ -110,19 +70,20 @@ export function AdminShell({
               canTools={canTools}
               canLibrary={canLibrary}
               canBlog={canBlog}
+              canAi={canAi}
               canStudio={canStudio}
               canCommunity={canCommunity}
               canOpportunities={canOpportunities}
             />
-            <Link href="/admin" className="text-lg font-extrabold tracking-tight md:hidden">
+            <Link href="/admin" className="text-lg font-extrabold tracking-tight">
               ednori<span className="text-ember-from">.</span> admin
             </Link>
             {badge && (
-              <span className="hidden rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300 md:inline-flex">
+              <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300">
                 {badge}
               </span>
             )}
-            <div className="ml-auto hidden max-w-[50%] truncate text-xs text-ink-muted sm:block" title={actorLabel}>
+            <div className="ml-auto max-w-[50%] truncate text-xs text-ink-muted" title={actorLabel}>
               {actorLabel}
             </div>
           </div>

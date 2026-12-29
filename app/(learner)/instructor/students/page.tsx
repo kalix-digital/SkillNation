@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { HubTabs, INSTRUCTOR_TABS } from '@/components/learner/hub-tabs';
 import { getPageActor } from '@/lib/auth/page-actor';
+import { canUseInstructorDashboard } from '@/lib/instructor/guard';
 import { formatInstant } from '@/lib/time/format';
 import { pageTimeZone } from '@/lib/time/server';
 import { getOwnedCourses, listOwnStudents } from '@/modules/instructor';
@@ -22,7 +23,7 @@ export default async function InstructorStudentsPage({ searchParams }: { searchP
 
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/instructor/students');
-  if (actor.instructorStatus !== 'approved') redirect('/instructor');
+  if (!canUseInstructorDashboard(actor)) redirect('/instructor/apply');
   const timeZone = await pageTimeZone();
 
   const coursesOutcome = await getOwnedCourses(actor.id);

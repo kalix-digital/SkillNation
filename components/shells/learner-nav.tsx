@@ -214,7 +214,9 @@ export function LearnerSidebarNav({
   email: string;
 }) {
   const pathname = usePathname() || '';
-  const inInstructorPortal = pathname.startsWith('/instructor');
+  // The instructor shell (tabs and portal nav) only appears for an approved instructor or the
+  // Super Administrator. An aspirant on the onboarding page keeps the learner sidebar.
+  const inInstructorPortal = instructor && pathname.startsWith('/instructor');
   const inSettings = pathname === '/settings' || pathname.startsWith('/settings/');
 
   const discover: NavItem[] = [
@@ -228,7 +230,7 @@ export function LearnerSidebarNav({
     ...(isAdmin ? [{ href: '/admin', label: 'Admin Console', icon: 'dashboard' } as NavItem] : []),
     ...(instructor
       ? [{ href: '/instructor', label: 'Instructor Portal', icon: 'dashboard' } as NavItem]
-      : [{ href: '/instructor', label: 'Apply to teach', icon: 'courses' } as NavItem]),
+      : [{ href: '/instructor/apply', label: 'Apply to teach', icon: 'courses' } as NavItem]),
   ];
 
   // Instructor portal uses the same rule as the learner hubs: one sidebar entry per destination,

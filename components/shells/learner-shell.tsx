@@ -103,7 +103,7 @@ export function LearnerShell({
         <div className="min-h-0 flex-1 overflow-hidden pt-3">
           <LearnerSidebarNav
             compact={false}
-            instructor={actor.instructorStatus === 'approved'}
+            instructor={actor.instructorStatus === 'approved' || actor.roles.includes('super_admin')}
             isAdmin={actor.roles.includes('admin') || actor.roles.includes('super_admin')}
             showAi={showAi}
             showCommunity={showCommunity}

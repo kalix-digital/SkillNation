@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { InstructorEarnings } from '@/components/instructor/earnings';
 import { getPageActor } from '@/lib/auth/page-actor';
+import { canUseInstructorDashboard } from '@/lib/instructor/guard';
 import { getMyBalance, listMyEarnings } from '@/modules/ledger';
 
 export const metadata = { title: 'Earnings' };
@@ -26,7 +27,7 @@ export default async function InstructorEarningsPage({
 
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/instructor/earnings');
-  if (actor.instructorStatus !== 'approved') redirect('/instructor');
+  if (!canUseInstructorDashboard(actor)) redirect('/instructor/apply');
 
   const [balance, statement] = await Promise.all([
     getMyBalance(actor.id),

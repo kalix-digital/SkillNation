@@ -101,7 +101,7 @@ export function ApplyForm({
       });
 
       if (response.ok) {
-        router.push('/instructor?ok=Application%20submitted');
+        router.push('/instructor/apply?ok=Application%20submitted');
         router.refresh();
         return;
       }

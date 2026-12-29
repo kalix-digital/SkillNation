@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { getPageActor } from '@/lib/auth/page-actor';
+import { canUseInstructorDashboard } from '@/lib/instructor/guard';
 import { addBankAccount, requestWithdrawal, type WithdrawalFailure } from '@/modules/withdrawals';
 
 /**
@@ -29,7 +30,7 @@ function back(params: Record<string, string>): never {
 export async function submitWithdrawalRequest(formData: FormData): Promise<void> {
   const actor = await getPageActor();
   if (!actor) redirect(`/login?next=${PAGE}`);
-  if (actor.instructorStatus !== 'approved') redirect('/instructor');
+  if (!canUseInstructorDashboard(actor)) redirect('/instructor/apply');
 
   const naira = String(formData.get('amount') ?? '').trim();
   const amountMinor = Math.round(Number(naira || '0') * 100);
@@ -52,7 +53,7 @@ export async function submitWithdrawalRequest(formData: FormData): Promise<void>
 export async function submitBankAccount(formData: FormData): Promise<void> {
   const actor = await getPageActor();
   if (!actor) redirect(`/login?next=${PAGE}`);
-  if (actor.instructorStatus !== 'approved') redirect('/instructor');
+  if (!canUseInstructorDashboard(actor)) redirect('/instructor/apply');
 
   const outcome = await addBankAccount(actor.id, {
     bankCode: formData.get('bankCode'),

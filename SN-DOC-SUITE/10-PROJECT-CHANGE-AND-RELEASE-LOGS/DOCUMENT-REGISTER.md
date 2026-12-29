@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.28 |
+| Version | 2.30 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -65,7 +65,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 |---|---|---|---|---|
 | SN-UXDD-001 | User Experience Design Document | 1.1 | Draft | Design Lead |
 | SN-UIS-001 | UI Specification | 1.8 | Draft — learner shell §2.2, settings hub §4 and learner routes §5.3 revised for SN-IAR-001 on 29 Dec 2026 | Design Lead |
-| SN-IAR-001 | [Information Architecture Restructure](../04-UI-UX-DESIGN/INFORMATION-ARCHITECTURE-RESTRUCTURE.md) | 1.1 | Implemented (SN-DEC-067) — instructor portal and admin console added, 29 Dec 2026 | Design Lead / Technical Lead |
+| SN-IAR-001 | [Information Architecture Restructure](../04-UI-UX-DESIGN/INFORMATION-ARCHITECTURE-RESTRUCTURE.md) | 1.2 | Implemented (SN-DEC-067) — instructor dashboard access gate, onboarding page and mobile-only admin shell added, 29 Dec 2026 | Design Lead / Technical Lead |
 | SN-DS-001 | Design System | 1.0 | Draft | Design Lead |
 | SN-UJ-001 | User Journeys | 1.0 | Draft | Product Owner |
 | SN-WF-001 | Wireframe Specifications | 1.0 | Draft | Design Lead |
@@ -265,6 +265,10 @@ remains NOT SIGNED; `feature_studio` and `feature_ai` are false; the legal revie
 **Revision 2.25 — 25 December 2026:** Recorded P17-5 abuse tests, rate limits, audit, retention purge and acceptance (SN-DEC-061): new migration `20261226100000_r8_retention_purge.sql` (`community.purge_due()`, `opportunity.purge_due()`, local only), SQL suite `r8_abuse_audit.sql` wired into `verify_local.py`, unit abuse suites `tests/unit/community/abuse.test.ts` and `tests/unit/opportunity/abuse.test.ts` (19/19), and new SN-ACC-006 (R8 evidence, gate **not signed**). Updated SN-API-001 v1.26 (§3.13 P17-5 status), SN-DBD-001 v1.23 (§15.3, §15.4), SN-TC-001 v1.6 (SN-TEST-338 clarified), SN-QG-001 v1.37 (§5.7 R8 assessment), SN-RTM-001 v1.8 (§4.12), SN-DEC-061, DECISION-REGISTER v3.25, roadmap P17-5, execution log and resume state. Checks: fresh-database harness **ALL OK (101 files)**, `npx tsc --noEmit` **0**, focused vitest **19/19**. `feature_community` and `feature_opportunities` stay false; the P17-5 migration is not applied to the hosted database (ledger stays 96) and nothing is deployed.
 
 **Revision 2.27 — 29 December 2026:** Recorded the learner information architecture restructure (SN-IAR-001 v1.0, SN-DEC-067): grouped learner sidebar, learning and rewards hub tab strips, new tabbed `/settings` hub with redirects from `/profile`, `/preferences` and `/account-security`, compact heading rows on secondary learning tabs, card grids for reviews and course progress, and duplicate promo, role, apply and review blocks removed. Updated SN-UIS-001 v1.8, SN-DEC-067, DECISION-REGISTER v3.27, execution log and resume state.
+
+**Revision 2.30 — 29 December 2026:** Recorded the new ednori logo mark (ednori bloom, SN-DEC-068); updated DECISION-REGISTER, execution log and SN-DEC-068. No specification version changed.
+
+**Revision 2.29 — 29 December 2026:** Extended SN-IAR-001 to v1.2: the instructor dashboard opens only for approved instructors and the Super Administrator and all other accounts go to `/instructor/apply`; the onboarding page merges the application status, revisions and form, and the learner sidebar's "Apply to teach" points there; the admin console uses the mobile drawer layout at every width. Updated SN-DEC-067, execution log and resume state.
 
 **Revision 2.28 — 29 December 2026:** Extended SN-IAR-001 to v1.1: the instructor portal adds one shared tab strip across Overview, Courses, Students, Earnings and Withdrawals with compact heading rows on secondary pages, a shorter instructor sidebar (Overview, Courses, Students, Earnings, Switch to learner) and no duplicate hero buttons; the admin sidebar groups its twenty role-gated destinations under Catalogue, People and content, Finance and System. Updated SN-DEC-067, execution log and resume state.
 

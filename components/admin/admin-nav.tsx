@@ -327,22 +327,11 @@ export function AdminMobileDrawer({
     };
   }, [open]);
 
-  // Crossing `md` hides the drawer with CSS, so nothing on screen could close it — and the body
-  // scroll lock above would stay on, leaving the page unscrollable (RWD-09). Close it instead.
-  useEffect(() => {
-    const wide = window.matchMedia('(min-width: 768px)');
-    function onChange(event: MediaQueryListEvent) {
-      if (event.matches) setOpen(false);
-    }
-    wide.addEventListener('change', onChange);
-    return () => wide.removeEventListener('change', onChange);
-  }, []);
-
   return (
     <>
       <button
         type="button"
-        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-ink-secondary hover:text-ink-primary md:hidden"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-ink-secondary hover:text-ink-primary"
         aria-label={open ? 'Close menu' : 'Open menu'}
         aria-expanded={open}
         aria-controls="admin-drawer"
@@ -359,7 +348,7 @@ export function AdminMobileDrawer({
 
       <DialogLayer>
         {open && (
-          <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Admin menu">
+          <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="Admin menu">
             <button
               type="button"
               className="absolute inset-0 bg-black/60"

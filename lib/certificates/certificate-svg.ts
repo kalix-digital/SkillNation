@@ -156,7 +156,12 @@ export function certificateSvg(input: CertificateSvgInput): string {
   <polygon points="8,392 80,392 8,334" fill="${theme.accent}" fill-opacity="0.35"/>
 
   <rect x="214" y="30" width="28" height="28" rx="8" fill="url(#${logoId})"/>
-  <text x="228" y="50" text-anchor="middle" font-size="17" font-weight="800" fill="#FFFFFF">S</text>
+  <g transform="translate(214 30) scale(0.7)" fill="#FFFFFF">
+    <path d="M20 17 C 11 15 9 7 20 3 C 26 9 26 14 20 17 Z"/>
+    <path d="M20 17 C 11 15 9 7 20 3 C 26 9 26 14 20 17 Z" transform="rotate(120 20 20)"/>
+    <path d="M20 17 C 11 15 9 7 20 3 C 26 9 26 14 20 17 Z" transform="rotate(240 20 20)"/>
+    <circle cx="20" cy="20" r="2.4" fill="#FF8A1E"/>
+  </g>
   <text x="312" y="51" text-anchor="middle" font-size="21" font-weight="800"><tspan fill="#0B1230">ednor</tspan><tspan fill="#FF8A1E">i</tspan></text>
 
   <text x="300" y="99" text-anchor="middle" font-size="27" font-weight="800" fill="${theme.heading}">Certificate of Completion</text>
@@ -173,7 +178,7 @@ export function certificateSvg(input: CertificateSvgInput): string {
   <polygon points="316,360 316,388 300,378" fill="#B45309"/>
   <circle cx="300" cy="338" r="28" fill="url(#${sealId})" stroke="#92400E" stroke-width="2"/>
   <circle cx="300" cy="338" r="21" fill="none" stroke="#FFF7D6" stroke-opacity="0.7" stroke-width="1.5"/>
-  <text x="300" y="347" text-anchor="middle" font-size="24" font-weight="800" fill="#7C2D12">S</text>
+  <path d="M300 326 L304 334 L312 338 L304 342 L300 350 L296 342 L288 338 L296 334 Z" fill="#FFF7D6"/>
 
   <text x="480" y="346" text-anchor="middle" font-size="21" font-style="italic" font-family="Georgia,'Times New Roman',serif" fill="${theme.heading}">ednori Team</text>
   <line x1="420" y1="356" x2="540" y2="356" stroke="#94A3B8" stroke-width="1.2"/>
