@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.31 |
+| Version | 2.32 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -269,6 +269,8 @@ remains NOT SIGNED; `feature_studio` and `feature_ai` are false; the legal revie
 **Revision 2.30 — 29 December 2026:** Recorded the new ednori logo mark (ednori bloom, SN-DEC-068); updated DECISION-REGISTER, execution log and SN-DEC-068. No specification version changed.
 
 **Revision 2.31 — 29 December 2026:** Replaced the bloom mark with the ednori spark (two four-point sparks, no circle or letter form) and kept signed-in learners in the learner shell while they browse courses, categories and search (SN-DEC-069). Updated DECISION-REGISTER v3.29, execution log and SN-DEC-069. No specification version changed.
+
+**Revision 2.32 — 29 December 2026:** Replaced the spark mark with the book-play mark (an open book with a play triangle cut out of its centre) so the logo ties learning to media (SN-DEC-070). Updated DECISION-REGISTER v3.30, execution log, resume state and SN-DEC-070. No specification version changed.
 
 **Revision 2.29 — 29 December 2026:** Extended SN-IAR-001 to v1.2: the instructor dashboard opens only for approved instructors and the Super Administrator and all other accounts go to `/instructor/apply`; the onboarding page merges the application status, revisions and form, and the learner sidebar's "Apply to teach" points there; the admin console uses the mobile drawer layout at every width. Updated SN-DEC-067, execution log and resume state.
 

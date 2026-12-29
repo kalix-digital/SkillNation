@@ -142,6 +142,10 @@ export function certificateSvg(input: CertificateSvgInput): string {
       <stop offset="55%" stop-color="#F59E0B"/>
       <stop offset="100%" stop-color="#B45309"/>
     </radialGradient>
+    <mask id="cert-mark-${scheme}" maskUnits="userSpaceOnUse" x="0" y="0" width="40" height="40">
+      <rect width="40" height="40" fill="#fff"/>
+      <path d="M15.5 12.8 L15.5 27.2 L28 20 Z" fill="#000"/>
+    </mask>
   </defs>
 
   <rect x="0" y="0" width="600" height="400" rx="10" fill="url(#${gradientId})"/>
@@ -156,9 +160,9 @@ export function certificateSvg(input: CertificateSvgInput): string {
   <polygon points="8,392 80,392 8,334" fill="${theme.accent}" fill-opacity="0.35"/>
 
   <rect x="214" y="30" width="28" height="28" rx="8" fill="url(#${logoId})"/>
-  <g transform="translate(214 30) scale(0.7)" fill="#FFFFFF">
-    <path d="M16.5 2.5 C17.6 10.8 22.2 15.4 30.5 16.5 C22.2 17.6 17.6 22.2 16.5 30.5 C15.4 22.2 10.8 17.6 2.5 16.5 C10.8 15.4 15.4 10.8 16.5 2.5 Z"/>
-    <path d="M31.5 23 C32.1 27.1 34.4 29.4 38.5 30 C34.4 30.6 32.1 32.9 31.5 37 C30.9 32.9 28.6 30.6 24.5 30 C28.6 29.4 30.9 27.1 31.5 23 Z"/>
+  <g transform="translate(214 30) scale(0.7)" fill="#FFFFFF" mask="url(#cert-mark-${scheme})">
+    <path d="M19 9.2 C15 6.4 9 5.4 4 6.4 L4 31.2 C9 30.2 15 31.2 19 34 Z"/>
+    <path d="M21 9.2 C25 6.4 31 5.4 36 6.4 L36 31.2 C31 30.2 25 31.2 21 34 Z"/>
   </g>
   <text x="312" y="51" text-anchor="middle" font-size="21" font-weight="800"><tspan fill="#0B1230">ednor</tspan><tspan fill="#FF8A1E">i</tspan></text>
 
