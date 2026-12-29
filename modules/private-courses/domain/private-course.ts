@@ -8,7 +8,10 @@ export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 const CODE_GROUP = '[A-HJKMNP-Z2-9]{4}';
 export const LINK_TOKEN_PATTERN = new RegExp(`^${CODE_GROUP}-${CODE_GROUP}-${CODE_GROUP}$`);
-export const STUDENT_ID_PATTERN = new RegExp(`^SN-${CODE_GROUP}-${CODE_GROUP}$`);
+/** A student-chosen handle, stored with its @ prefix, for example @amaka. */
+export const STUDENT_HANDLE_PATTERN = /^@[a-z][a-z0-9_]{2,19}$/;
+/** Old random IDs stay valid for accounts that have not chosen a handle yet. */
+const LEGACY_STUDENT_ID_PATTERN = new RegExp(`^SN-${CODE_GROUP}-${CODE_GROUP}$`);
 
 export function isCourseVisibility(value: unknown): value is CourseVisibility {
   return typeof value === 'string' && (VISIBILITIES as readonly string[]).includes(value);
@@ -20,16 +23,21 @@ export function normalizeLinkToken(value: unknown): string | null {
   return LINK_TOKEN_PATTERN.test(token) ? token : null;
 }
 
+export function normalizeStudentHandle(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  let raw = value.trim().toLowerCase();
+  while (raw.startsWith('@')) raw = raw.slice(1);
+  return /^[a-z][a-z0-9_]{2,19}$/.test(raw) ? `@${raw}` : null;
+}
+
 export function normalizeStudentId(value: unknown): string | null {
   if (typeof value !== 'string') return null;
-  const raw = value.trim().toUpperCase().replace(/\s+/g, '');
-  if (STUDENT_ID_PATTERN.test(raw)) return raw;
-  // Accept a typed ID without dashes too: SN7K4M92QX becomes SN-7K4M-92QX.
-  const compact = raw.replace(/-/g, '');
-  if (/^SN[A-HJKMNP-Z2-9]{8}$/.test(compact)) {
-    return `SN-${compact.slice(2, 6)}-${compact.slice(6, 10)}`;
-  }
-  return null;
+  const raw = value.trim();
+  if (!raw) return null;
+  if (raw.startsWith('@')) return normalizeStudentHandle(raw);
+  const upper = raw.toUpperCase().replace(/\s+/g, '');
+  if (LEGACY_STUDENT_ID_PATTERN.test(upper)) return upper;
+  return normalizeStudentHandle(raw);
 }
 
 export function normalizeEmail(value: unknown): string | null {

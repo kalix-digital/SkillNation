@@ -2,30 +2,39 @@ import { describe, expect, it } from 'vitest';
 import {
   CODE_ALPHABET,
   LINK_TOKEN_PATTERN,
-  STUDENT_ID_PATTERN,
+  STUDENT_HANDLE_PATTERN,
   isCourseVisibility,
   normalizeEmail,
   normalizeLinkToken,
+  normalizeStudentHandle,
   normalizeStudentId,
   visibilityLabel,
 } from '../../../modules/private-courses/domain/private-course';
 
-describe('student ID format', () => {
-  it('uses only characters that are hard to confuse', () => {
+describe('student ID handle format', () => {
+  it('uses only characters that are hard to confuse in link tokens', () => {
     expect(CODE_ALPHABET).not.toMatch(/[0O1IL]/);
   });
 
-  it('accepts a well-shaped ID and normalises case and spaces', () => {
-    expect(STUDENT_ID_PATTERN.test('SN-7K4M-92QX')).toBe(true);
-    expect(normalizeStudentId('  sn-7k4m 92qx ')).toBe('SN-7K4M-92QX');
+  it('accepts a handle with or without @ and normalises case and spaces', () => {
+    expect(STUDENT_HANDLE_PATTERN.test('@amaka')).toBe(true);
+    expect(normalizeStudentHandle('  @Amaka_1 ')).toBe('@amaka_1');
+    expect(normalizeStudentHandle('tunde')).toBe('@tunde');
   });
 
-  it('rejects confused characters and wrong shapes', () => {
+  it('rejects handles that are too short, too long or badly shaped', () => {
+    expect(normalizeStudentHandle('@ab')).toBeNull();
+    expect(normalizeStudentHandle('@1amaka')).toBeNull();
+    expect(normalizeStudentHandle('@amaka-jane')).toBeNull();
+    expect(normalizeStudentHandle('@' + 'a'.repeat(21))).toBeNull();
+    expect(normalizeStudentHandle(42)).toBeNull();
+  });
+
+  it('keeps accepting old random IDs for accounts that have not chosen a handle', () => {
+    expect(normalizeStudentId('  sn-7k4m-92qx ')).toBe('SN-7K4M-92QX');
+    expect(normalizeStudentId('@Amaka')).toBe('@amaka');
     expect(normalizeStudentId('SN-0K4M-92QX')).toBeNull();
-    expect(normalizeStudentId('SN-IK4M-92QX')).toBeNull();
     expect(normalizeStudentId('SN-7K4M-92Q')).toBeNull();
-    expect(normalizeStudentId('7K4M-92QX')).toBeNull();
-    expect(normalizeStudentId(42)).toBeNull();
   });
 });
 

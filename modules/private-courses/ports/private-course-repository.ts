@@ -17,4 +17,5 @@ export interface PrivateCourseRepository {
   resolveLink(token: string, accountId: string | null): Promise<PrivateCourseInfo | null>;
   join(accountId: string, token: string): Promise<JoinResult>;
   studentId(accountId: string): Promise<string | null>;
+  setStudentHandle(accountId: string, handle: string): Promise<string>;
 }

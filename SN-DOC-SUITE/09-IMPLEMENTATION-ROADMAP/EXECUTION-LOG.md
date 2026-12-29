@@ -6170,3 +6170,9 @@ layout keeps the earlier two-column split, which the learner checks.
 - Change: `components/instructor/course-access-panel.tsx` imported `@/modules/private-courses` (the module barrel, which re-exports the Postgres adapter and `pg`), so the client bundle tried to resolve Node modules `fs`, `dns`, `net` and `tls` and `npm run build` failed. The component now imports its constants, helpers and types from `@/modules/private-courses/domain/private-course`.
 - Verified: `npm run build` **0** (failed before the change with 5 module-not-found errors); `npx tsc --noEmit` **0**.
 - Notes: Vercel production still served the old build with the SkillNation brand; the failed build blocked the deployments after `5bca9d5`. This commit lets Vercel build from `main`. No browser view.
+
+### 2026-12-29 — P21-1 follow-up: student-chosen handles
+- Commit: this commit on `main`.
+- Change: the random `SN-XXXX-XXXX` student ID is replaced by a handle the student picks, such as `@amaka` (3–20 characters, lowercase letters, digits and underscores, starts with a letter). New migration `supabase/migrations/20261229130000_student_handles.sql` widens the format check, adds `identity.set_student_handle(text)` (owner only, `handle_taken` on a duplicate) and lets `catalogue.add_course_student` accept a handle or an old ID. The profile page gets a handle form (`components/profile/student-id-form.tsx`) backed by `POST /api/v1/account/student-id`; the instructor panel hint and unit tests use the handle format. Existing accounts keep their old ID until they choose a handle. Docs: SN-DEC-066, roadmap P21-1, RESUME-STATE.
+- Verified: `npx tsc --noEmit` **0**; `npx vitest run tests/unit/private-courses/private-courses.test.ts` **8/8**; `npm run build` **0**.
+- Notes: Migration `20261229130000_student_handles.sql` is not applied to the hosted database yet, so the handle form needs that apply before it works in production. No browser view.

@@ -8,15 +8,17 @@ export {
   removeCourseStudent,
   revokeCourseLink,
   setCourseVisibility,
+  setMyStudentHandle,
 } from './application/private-courses';
 export {
   CODE_ALPHABET,
   LINK_TOKEN_PATTERN,
-  STUDENT_ID_PATTERN,
+  STUDENT_HANDLE_PATTERN,
   VISIBILITIES,
   isCourseVisibility,
   normalizeEmail,
   normalizeLinkToken,
+  normalizeStudentHandle,
   normalizeStudentId,
   visibilityLabel,
 } from './domain/private-course';

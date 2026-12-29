@@ -2,6 +2,7 @@ import {
   isCourseVisibility,
   normalizeEmail,
   normalizeLinkToken,
+  normalizeStudentHandle,
   normalizeStudentId,
   type CourseAccessResult,
   type CourseAccessSettings,
@@ -115,7 +116,7 @@ export async function addCourseStudent(
   if (rawStudentId) {
     const studentId = normalizeStudentId(rawStudentId);
     if (!studentId) {
-      return fail('student_not_found', 'Student IDs look like SN-7K4M-92QX. Check the ID and try again.');
+      return fail('student_not_found', 'Student IDs look like @amaka. Check the ID and try again.');
     }
     try {
       return { ok: true, value: await repository.addStudent(accountId, courseId, { studentId }) };
@@ -175,4 +176,40 @@ export async function getMyStudentId(
   repository: PrivateCourseRepository = postgresPrivateCourseRepository,
 ): Promise<string | null> {
   return repository.studentId(accountId);
+}
+
+/** Set the learner's own student handle, such as @amaka (P21-1). */
+export async function setMyStudentHandle(
+  accountId: string,
+  handle: unknown,
+  repository: PrivateCourseRepository = postgresPrivateCourseRepository,
+): Promise<CourseAccessResult<string>> {
+  const normalized = normalizeStudentHandle(handle);
+  if (!normalized) {
+    return fail(
+      'invalid_input',
+      'Choose a handle of 3 to 20 letters, numbers or underscores, starting with a letter.',
+    );
+  }
+  try {
+    return { ok: true, value: await repository.setStudentHandle(accountId, normalized) };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '';
+    if (message.includes('handle_taken')) {
+      return fail('invalid_input', 'That handle is already taken. Try another one.');
+    }
+    if (message.includes('account_inactive')) {
+      return fail('forbidden', 'Your account is not active.');
+    }
+    if (message.includes('unauthenticated')) {
+      return fail('unauthenticated', 'Sign in to continue.');
+    }
+    if (message.includes('invalid_handle')) {
+      return fail(
+        'invalid_input',
+        'Choose a handle of 3 to 20 letters, numbers or underscores, starting with a letter.',
+      );
+    }
+    return fail('invalid_input', 'Could not save your student ID. Try again.');
+  }
 }

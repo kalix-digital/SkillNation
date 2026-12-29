@@ -214,4 +214,20 @@ export const postgresPrivateCourseRepository: PrivateCourseRepository = {
       accountId,
     );
   },
+
+  async setStudentHandle(accountId, handle) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ handle: string }>(
+          'select identity.set_student_handle($1) as handle',
+          [handle],
+        );
+        const saved = result.rows[0]?.handle;
+        if (!saved) throw new Error('invalid_handle');
+        return saved;
+      },
+      accountId,
+    );
+  },
 };

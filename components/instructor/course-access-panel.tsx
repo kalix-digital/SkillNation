@@ -219,7 +219,7 @@ export function CourseAccessPanel({
         <h3 className="text-base font-extrabold tracking-tight">Student list</h3>
         <p className="mt-1 text-sm text-ink-secondary">
           Used when visibility is “Only my student list”. Add a student by email before they join, or
-          by their student ID (for example SN-7K4M-92QX).
+          by their student ID (for example @amaka).
         </p>
 
         <form action={addAction} className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
@@ -232,7 +232,7 @@ export function CourseAccessPanel({
             <span className={LABEL}>or Student ID</span>
             <input
               name="studentId"
-              placeholder="SN-7K4M-92QX"
+              placeholder="@amaka"
               autoCapitalize="characters"
               className={FIELD}
             />

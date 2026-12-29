@@ -6,6 +6,7 @@ import { PasswordForm } from '@/components/profile/password-form';
 import { ProfileForm } from '@/components/profile/profile-form';
 import { DateOfBirthForm } from '@/components/profile/date-of-birth-form';
 import { RegionForm } from '@/components/profile/region-form';
+import { StudentIdForm } from '@/components/profile/student-id-form';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { getMyStudentId } from '@/modules/private-courses';
 
@@ -58,15 +59,7 @@ export default async function ProfilePage() {
         </div>
       </section>
 
-      {studentId && (
-        <section className="mt-4 rounded-card border border-surface-line bg-surface-raised p-5">
-          <h2 className="text-sm font-semibold">Your student ID</h2>
-          <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
-            Share this ID with your instructor so they can add you to a private course. It names
-            you; it is not a password. Your ID stays the same for every course.
-          </p>
-        </section>
-      )}
+      <StudentIdForm initialHandle={studentId} />
 
       <ProfileForm initialDisplayName={actor.displayName} initialBio={actor.bio ?? ''} initialLocale={actor.locale} />
 
