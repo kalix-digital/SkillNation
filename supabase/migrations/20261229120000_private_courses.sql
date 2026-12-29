@@ -34,15 +34,15 @@ declare
 begin
   loop
     v_candidate := 'SN-'
-      || substr(v_alphabet, (get_byte(gen_random_bytes(1), 0) % 31) + 1, 1)
-      || substr(v_alphabet, (get_byte(gen_random_bytes(1), 0) % 31) + 1, 1)
-      || substr(v_alphabet, (get_byte(gen_random_bytes(1), 0) % 31) + 1, 1)
-      || substr(v_alphabet, (get_byte(gen_random_bytes(1), 0) % 31) + 1, 1)
+      || substr(v_alphabet, (get_byte(extensions.gen_random_bytes(1), 0) % 31) + 1, 1)
+      || substr(v_alphabet, (get_byte(extensions.gen_random_bytes(1), 0) % 31) + 1, 1)
+      || substr(v_alphabet, (get_byte(extensions.gen_random_bytes(1), 0) % 31) + 1, 1)
+      || substr(v_alphabet, (get_byte(extensions.gen_random_bytes(1), 0) % 31) + 1, 1)
       || '-'
-      || substr(v_alphabet, (get_byte(gen_random_bytes(1), 0) % 31) + 1, 1)
-      || substr(v_alphabet, (get_byte(gen_random_bytes(1), 0) % 31) + 1, 1)
-      || substr(v_alphabet, (get_byte(gen_random_bytes(1), 0) % 31) + 1, 1)
-      || substr(v_alphabet, (get_byte(gen_random_bytes(1), 0) % 31) + 1, 1);
+      || substr(v_alphabet, (get_byte(extensions.gen_random_bytes(1), 0) % 31) + 1, 1)
+      || substr(v_alphabet, (get_byte(extensions.gen_random_bytes(1), 0) % 31) + 1, 1)
+      || substr(v_alphabet, (get_byte(extensions.gen_random_bytes(1), 0) % 31) + 1, 1)
+      || substr(v_alphabet, (get_byte(extensions.gen_random_bytes(1), 0) % 31) + 1, 1);
     exit when not exists (select 1 from identity.accounts a where a.student_id = v_candidate);
   end loop;
   return v_candidate;
@@ -74,7 +74,7 @@ begin
     select 1 from pg_constraint where conname = 'accounts_student_id_format'
   ) then
     alter table identity.accounts
-      add constraint accounts_student_id_format check (student_id ~ '^SN-[A-HJKMNP-Z2-9]{4}-[A-HJKMNP-Z2-9]{4}$');
+      add constraint accounts_student_id_format check (student_id ~ '^SN-[A-HJ-KM-NP-Z2-9]{4}-[A-HJ-KM-NP-Z2-9]{4}$');
   end if;
 end $$;
 
@@ -307,7 +307,7 @@ set search_path = public, pg_temp
 as $$
 declare
   v_alphabet constant text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  v_bytes bytea := gen_random_bytes(12);
+  v_bytes bytea := extensions.gen_random_bytes(12);
   v_out text := '';
   i int;
 begin
@@ -583,6 +583,10 @@ begin
 end;
 $$;
 
+revoke all on function identity.new_student_id() from public;
+revoke all on function identity.course_list_match(uuid) from public;
+revoke all on function catalogue.new_link_token() from public;
+revoke all on function catalogue.hash_link_token(text) from public;
 revoke all on function catalogue.course_access_settings(uuid) from public;
 revoke all on function catalogue.set_course_visibility(uuid, text) from public;
 revoke all on function catalogue.create_course_link(uuid, timestamptz) from public;
