@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { HubTabs, INSTRUCTOR_TABS } from '@/components/learner/hub-tabs';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { formatInstant } from '@/lib/time/format';
 import { pageTimeZone } from '@/lib/time/server';
@@ -42,28 +42,14 @@ export default async function InstructorStudentsPage({ searchParams }: { searchP
 
   return (
     <div className="mx-auto max-w-[1180px] px-4 py-6 sm:px-6 sm:py-8">
-      <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-[linear-gradient(115deg,#0D0F1D_0%,#1C1038_52%,#2E1A5E_100%)] p-6 sm:p-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(255,122,24,0.4)_0%,rgba(10,10,15,0)_70%)]"
-        />
-        <div className="relative z-10 flex flex-wrap items-start justify-between gap-5">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-accent">Instructor</p>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Students</h1>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-white/75">
-              See how learners are progressing in your courses. Only progress is shown — no contact
-              details.
-            </p>
-          </div>
-          <Link
-            href="/instructor"
-            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
-          >
-            Overview
-          </Link>
-        </div>
-      </section>
+      <HubTabs label="Instructor" tabs={INSTRUCTOR_TABS} />
+      <div className="min-w-0">
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Students</h1>
+        <p className="mt-1 max-w-xl text-sm text-ink-secondary">
+          See how learners are progressing in your courses. Only progress is shown — no contact
+          details.
+        </p>
+      </div>
 
       <section aria-label="Student summary" className="mt-6 grid gap-4 min-[480px]:grid-cols-3">
         {[

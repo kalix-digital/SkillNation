@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { HubTabs, REWARDS_TABS } from '@/components/learner/hub-tabs';
 import { ReferralCode } from '@/components/learner/referral-code';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { getSiteUrl } from '@/lib/site-url';
@@ -53,6 +54,7 @@ export default async function ReferralsPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
+      <HubTabs label="Rewards" tabs={REWARDS_TABS} />
       <h1 className="text-3xl font-semibold tracking-tight">Referrals</h1>
       <p className="mt-1 text-sm text-ink-secondary">
         Share your code. When a friend creates an account through it and confirms their address, the

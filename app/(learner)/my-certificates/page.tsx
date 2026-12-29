@@ -1,7 +1,7 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { CertificatePreview } from '@/components/certificates/certificate-preview';
+import { HubTabs, LEARNING_TABS } from '@/components/learner/hub-tabs';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { formatCertificateDate } from '@/lib/certificates/certificate-svg';
 import { listMyCertificates } from '@/modules/certificates';
@@ -91,41 +91,20 @@ export default async function MyCertificatesPage() {
 
   return (
     <div className="mx-auto max-w-[1180px] px-4 py-6 sm:px-6 sm:py-8">
-      <section
-        aria-label="My certificates"
-        className="relative overflow-hidden rounded-3xl border border-white/10 bg-[linear-gradient(115deg,#0D0F1D_0%,#1C1038_52%,#2E1A5E_100%)]"
-      >
-        <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[34%] sm:block">
-          <Image
-            src="/images/certificates-hero.jpg"
-            alt=""
-            fill
-            priority
-            sizes="(min-width: 640px) 34vw, 92vw"
-            className="object-cover object-left opacity-95 [mask-image:linear-gradient(to_right,black_50%,transparent_100%)]"
-          />
+      <HubTabs label="My learning" tabs={LEARNING_TABS} />
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Certificates</h1>
+          <p className="mt-1 text-sm text-ink-secondary">Your achievements, proudly displayed.</p>
         </div>
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-5 p-6 sm:pl-[36%] sm:p-8">
-          <div className="min-w-0">
-            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-              My <span className="text-[#FBBF24]">Certificates</span>
-            </h1>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-white/80">
-              Your achievements, proudly displayed.
-            </p>
-          </div>
-          <Link
-            href="/my-courses"
-            className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(120deg,#A855F7_0%,#6D28D9_100%)] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-black/25 transition-transform duration-200 hover:-translate-y-0.5"
-          >
-            <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true" fill="currentColor">
-              <path d="M8 5.5v13l11-6.5-11-6.5Z" />
-            </svg>
-            Keep Learning
-            <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-      </section>
+        <Link
+          href="/my-courses"
+          className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(120deg,#A855F7_0%,#6D28D9_100%)] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-black/25 transition-transform duration-200 hover:-translate-y-0.5"
+        >
+          Keep Learning
+          <span aria-hidden="true">→</span>
+        </Link>
+      </div>
 
       <div className="mt-6 grid gap-4 min-[520px]:grid-cols-2 xl:grid-cols-4">
         <StatCard

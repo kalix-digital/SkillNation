@@ -8,6 +8,7 @@ type IconName =
   | 'dashboard'
   | 'ai'
   | 'courses'
+  | 'explore'
   | 'progress'
   | 'certificates'
   | 'bookmarks'
@@ -23,23 +24,31 @@ type IconName =
   | 'community'
   | 'premium';
 
-type NavItem = { href: string; label: string; icon: IconName; badge?: number };
+type NavItem = { href: string; label: string; icon: IconName; match?: string[] };
 
-/** The learner menu of the Product Owner's mock (14 December 2026), in its order. */
-const NAV: Omit<NavItem, 'badge'>[] = [
-  { href: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
-  { href: '/my-courses', label: 'My Courses', icon: 'courses' },
-  { href: '/my-progress', label: 'My Progress', icon: 'progress' },
-  { href: '/my-certificates', label: 'My Certificates', icon: 'certificates' },
-  { href: '/my-bookmarks', label: 'My Bookmarks', icon: 'bookmarks' },
-  { href: '/my-reviews', label: 'My Reviews', icon: 'reviews' },
-  { href: '/my-quiz-results', label: 'My Quiz Results', icon: 'quizzes' },
-  { href: '/referrals', label: 'Referral Dashboard', icon: 'referrals' },
-  { href: '/notifications', label: 'Notifications', icon: 'notifications' },
-  { href: '/dashboard/purchases', label: 'Purchase History', icon: 'purchases' },
-  { href: '/my-wallet', label: 'My Wallet', icon: 'wallet' },
-  { href: '/profile', label: 'Profile Settings', icon: 'profile' },
-  { href: '/account-security', label: 'Account Security', icon: 'security' },
+/** Learning hub pages that share one sidebar entry and a tab strip (SN-IAR-001). */
+const LEARNING_PATHS = [
+  '/my-courses',
+  '/my-progress',
+  '/my-certificates',
+  '/my-quiz-results',
+  '/my-reviews',
+  '/my-bookmarks',
+];
+
+/** Rewards hub pages that share one sidebar entry and a tab strip. */
+const REWARDS_PATHS = ['/referrals', '/my-wallet', '/dashboard/purchases', '/unlocks'];
+
+/**
+ * Learner sidebar (SN-IAR-001, modelled on YouTube's grouped sidebar and Netflix's account
+ * menu). Only destinations live here; pages that belong together are reached through the tab
+ * strip inside their hub. Notifications live in the top-bar bell, profile and security live in
+ * Settings, and the old "Go Premium" card is gone because the dashboard already carries it.
+ */
+const PRIMARY: NavItem[] = [
+  { href: '/dashboard', label: 'Home', icon: 'dashboard' },
+  { href: '/my-courses', label: 'My Learning', icon: 'courses', match: LEARNING_PATHS },
+  { href: '/referrals', label: 'Rewards', icon: 'referrals', match: REWARDS_PATHS },
 ];
 
 function Icon({ name, className = 'h-5 w-5' }: { name: IconName; className?: string }) {
@@ -69,6 +78,13 @@ function Icon({ name, className = 'h-5 w-5' }: { name: IconName; className?: str
       return (
         <svg {...props}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M2.5 8.5 12 4l9.5 4.5L12 13 2.5 8.5Zm3 3.4v4.4c0 .7 1.3 1.3 2.9 1.6M21.5 8.5V14" />
+        </svg>
+      );
+    case 'explore':
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="8.5" />
+          <path strokeLinecap="round" strokeLinejoin="round" d="m14.8 9.2-1.6 4-4 1.6 1.6-4 4-1.6Z" />
         </svg>
       );
     case 'progress':
@@ -153,33 +169,26 @@ function Icon({ name, className = 'h-5 w-5' }: { name: IconName; className?: str
           <path strokeLinecap="round" strokeLinejoin="round" d="M8.5 11.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.5 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM2.5 19v-.8a4.5 4.5 0 0 1 4.5-4.5h3a4.5 4.5 0 0 1 4.5 4.5v.8M16.5 14h.8a3.7 3.7 0 0 1 3.7 3.7v1.3" />
         </svg>
       );
-    case 'premium':
+    default:
       return (
         <svg {...props}>
           <path strokeLinecap="round" strokeLinejoin="round" d="m3 7 4 3 5-6 5 6 4-3-2 12H5L3 7Zm4 12h10" />
         </svg>
       );
-    default:
-      return (
-        <svg {...props}>
-          <circle cx="12" cy="12" r="8.5" />
-          <path strokeLinecap="round" strokeLinejoin="round" d="m14.8 9.2-1.6 4-4 1.6 1.6-4 4-1.6Z" />
-        </svg>
-      );
   }
 }
 
-function activeFor(pathname: string, item: { href: string }): boolean {
+function activeFor(pathname: string, item: NavItem): boolean {
   if (item.href === '/dashboard') return pathname === '/dashboard';
-  if (item.href === '/my-courses') return pathname === '/my-courses';
-  return pathname === item.href || pathname.startsWith(`${item.href}/`);
+  const paths = item.match ?? [item.href];
+  return paths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
 }
 
 function initialsFor(name: string, email: string): string {
   const source = (name || email).trim();
   const parts = source.split(/\s+/).filter(Boolean);
   const letters = parts.map((part) => part[0]).filter(Boolean).slice(0, 2);
-  return (letters.join('') || 'SN').toUpperCase();
+  return (letters.join('') || 'E').toUpperCase();
 }
 
 export function LearnerSidebarNav({
@@ -191,7 +200,6 @@ export function LearnerSidebarNav({
   showOpportunities = false,
   displayName,
   email,
-  unreadCount = 0,
 }: {
   compact?: boolean;
   instructor?: boolean;
@@ -204,38 +212,53 @@ export function LearnerSidebarNav({
   showOpportunities?: boolean;
   displayName: string;
   email: string;
-  unreadCount?: number;
 }) {
   const pathname = usePathname() || '';
   const inInstructorPortal = pathname.startsWith('/instructor');
-  const baseNav: NavItem[] = [
-    NAV[0] as NavItem,
+  const inSettings = pathname === '/settings' || pathname.startsWith('/settings/');
+
+  const discover: NavItem[] = [
+    { href: '/courses', label: 'Explore Courses', icon: 'explore' },
     ...(showAi ? [{ href: '/ai', label: 'AI Assistant', icon: 'ai' } as NavItem] : []),
     ...(showCommunity ? [{ href: '/communities', label: 'Community', icon: 'community' } as NavItem] : []),
     ...(showOpportunities ? [{ href: '/opportunities', label: 'Opportunities', icon: 'courses' } as NavItem] : []),
-    ...NAV.slice(1),
   ];
-  let items: NavItem[];
-  if (inInstructorPortal) {
-    items = [
-      { href: '/instructor', label: 'Overview', icon: 'dashboard' },
-      { href: '/instructor/courses', label: 'Courses', icon: 'courses' },
-      { href: '/instructor/students', label: 'Students', icon: 'referrals' },
-      { href: '/instructor/earnings', label: 'Earnings', icon: 'wallet' },
-      { href: '/instructor/withdrawals', label: 'Withdrawals', icon: 'purchases' },
-      { href: '/dashboard', label: 'Switch to learner', icon: 'dashboard' },
-    ];
-  } else {
-    items = [...baseNav];
-    if (instructor) {
-      items = [{ href: '/instructor', label: 'Instructor Portal', icon: 'dashboard' }, ...items];
-    }
-    if (isAdmin) {
-      items = [{ href: '/admin', label: 'Admin Console', icon: 'dashboard' }, ...items];
-    }
-    if (!instructor) {
-      items = [...items, { href: '/instructor', label: 'Apply to teach', icon: 'courses' }];
-    }
+
+  const portals: NavItem[] = [
+    ...(isAdmin ? [{ href: '/admin', label: 'Admin Console', icon: 'dashboard' } as NavItem] : []),
+    ...(instructor
+      ? [{ href: '/instructor', label: 'Instructor Portal', icon: 'dashboard' } as NavItem]
+      : [{ href: '/instructor', label: 'Apply to teach', icon: 'courses' } as NavItem]),
+  ];
+
+  // Instructor portal uses the same rule as the learner hubs: one sidebar entry per destination,
+  // related pages carried by the tab strip (SN-IAR-001). Earnings owns Withdrawals.
+  const instructorItems: NavItem[] = [
+    { href: '/instructor', label: 'Overview', icon: 'dashboard' },
+    { href: '/instructor/courses', label: 'Courses', icon: 'courses' },
+    { href: '/instructor/students', label: 'Students', icon: 'referrals' },
+    { href: '/instructor/earnings', label: 'Earnings', icon: 'wallet', match: ['/instructor/earnings', '/instructor/withdrawals'] },
+    { href: '/dashboard', label: 'Switch to learner', icon: 'explore' },
+  ];
+
+  function renderItem(item: NavItem) {
+    const active = activeFor(pathname, item);
+    return (
+      <Link
+        key={`${item.label}-${item.href}`}
+        href={item.href}
+        aria-current={active ? 'page' : undefined}
+        title={compact ? item.label : undefined}
+        className={`relative mb-0.5 flex items-center rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+          active
+            ? 'bg-[linear-gradient(100deg,#A855F7_0%,#7C3AED_60%,#6D28D9_100%)] text-white shadow-lg shadow-violet-accent/20'
+            : 'text-ink-secondary hover:bg-surface-overlay/70 hover:text-ink-primary'
+        } ${compact ? 'justify-center' : 'gap-3'}`}
+      >
+        <Icon name={item.icon} />
+        <span className={compact ? 'sr-only' : 'flex-1'}>{item.label}</span>
+      </Link>
+    );
   }
 
   return (
@@ -244,7 +267,7 @@ export function LearnerSidebarNav({
         <div className="flex justify-center pt-2">
           <Link
             href="/dashboard"
-            aria-label="Dashboard"
+            aria-label="Home"
             title={displayName}
             className="flex h-9 w-9 items-center justify-center rounded-full bg-[linear-gradient(140deg,#A855F7_0%,#6D28D9_100%)] text-xs font-bold text-white"
           >
@@ -253,19 +276,14 @@ export function LearnerSidebarNav({
         </div>
       ) : (
         <Link
-          href="/profile"
+          href="/settings/profile"
           className="mx-3 flex items-center gap-3 rounded-2xl border border-white/10 bg-surface-raised/70 p-3 transition-colors hover:border-white/20"
         >
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(140deg,#FBBF24_0%,#F97316_100%)] text-sm font-bold text-[#241500]">
             {initialsFor(displayName, email)}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-1 text-sm font-semibold text-ink-primary">
-              <span className="truncate">{displayName || 'Learner'}</span>
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[#38BDF8]" fill="currentColor">
-                <path d="M12 2.5 14.3 4l2.7-.2.9 2.6 2.3 1.5-.9 2.6.9 2.6-2.3 1.5-.9 2.6-2.7-.2L12 19.5 9.7 18l-2.7.2-.9-2.6L3.8 14l.9-2.6L9.7 4 12 2.5Z" />
-              </svg>
-            </span>
+            <span className="block truncate text-sm font-semibold text-ink-primary">{displayName || 'Learner'}</span>
             <span className="block text-xs text-ink-secondary">{inInstructorPortal ? 'Instructor' : 'Student'}</span>
           </span>
           <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 shrink-0 text-ink-muted" fill="none" stroke="currentColor" strokeWidth="2">
@@ -275,58 +293,39 @@ export function LearnerSidebarNav({
       )}
 
       <nav aria-label={inInstructorPortal ? 'Instructor' : 'Learner'} className="mt-3 min-h-0 flex-1 overflow-y-auto px-2 pb-2">
-        {items.map((item) => {
-          const active = activeFor(pathname, item);
-          const badge = item.label === 'Notifications' ? unreadCount : 0;
-          return (
-            <Link
-              key={`${item.label}-${item.href}`}
-              href={item.href}
-              aria-current={active ? 'page' : undefined}
-              title={compact ? item.label : undefined}
-              className={`relative flex items-center rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
-                active
-                  ? 'bg-[linear-gradient(100deg,#A855F7_0%,#7C3AED_60%,#6D28D9_100%)] text-white shadow-lg shadow-violet-accent/20'
-                  : 'text-ink-secondary hover:bg-surface-overlay/70 hover:text-ink-primary'
-              } ${compact ? 'justify-center' : 'gap-3'} mb-0.5`}
-            >
-              <Icon name={item.icon} />
-              <span className={compact ? 'sr-only' : 'flex-1'}>{item.label}</span>
-              {badge > 0 && (
-                <span
-                  className={`inline-flex min-w-[1.15rem] items-center justify-center rounded-full bg-[#EF4444] px-1 text-[10px] font-bold leading-4 text-white ${
-                    compact ? 'absolute right-1 top-1' : 'relative'
-                  }`}
-                >
-                  {badge > 9 ? '9+' : badge}
-                </span>
-              )}
-            </Link>
-          );
-        })}
+        {inInstructorPortal ? (
+          instructorItems.map(renderItem)
+        ) : (
+          <>
+            {PRIMARY.map(renderItem)}
+
+            <p className={`px-3 pb-1 pt-4 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-muted ${compact ? 'sr-only' : ''}`}>
+              Discover
+            </p>
+            {discover.map(renderItem)}
+
+            <p className={`px-3 pb-1 pt-4 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-muted ${compact ? 'sr-only' : ''}`}>
+              Portals
+            </p>
+            {portals.map(renderItem)}
+          </>
+        )}
       </nav>
 
-      {!compact && !inInstructorPortal && (
-        <div className="mx-3 mb-3 shrink-0 rounded-2xl border border-violet-accent/30 bg-[linear-gradient(160deg,#3B0764_0%,#1B1035_100%)] p-4 text-center">
-          <span aria-hidden="true" className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#FBBF24]/15 text-[#FBBF24]">
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <path strokeLinecap="round" strokeLinejoin="round" d="m3 8 4 2.5L12 4l5 6.5L21 8l-1.8 10.5H4.8L3 8Z" />
-            </svg>
-          </span>
-          <p className="mt-2 text-sm font-bold text-[#FBBF24]">Go Premium</p>
-          <p className="mt-1 text-[11px] leading-relaxed text-ink-secondary">
-            Unlock more courses with premium access.
-          </p>
-          <Link
-            href="/courses"
-            className="mt-3 inline-flex w-full items-center justify-center gap-1 rounded-full bg-[linear-gradient(120deg,#FFA53D_0%,#F05A0B_100%)] px-4 py-2 text-[11px] font-bold text-white"
-          >
-            Upgrade Now <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-      )}
-
       <div className="shrink-0 border-t border-surface-line/60">
+        <Link
+          href="/settings"
+          aria-current={inSettings ? 'page' : undefined}
+          title={compact ? 'Settings' : undefined}
+          className={`m-2 mb-0 flex items-center rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+            inSettings
+              ? 'bg-[linear-gradient(100deg,#A855F7_0%,#7C3AED_60%,#6D28D9_100%)] text-white'
+              : 'text-ink-secondary hover:bg-surface-overlay/70 hover:text-ink-primary'
+          } ${compact ? 'justify-center' : 'gap-3'}`}
+        >
+          <Icon name="profile" />
+          <span className={compact ? 'sr-only' : ''}>Settings</span>
+        </Link>
         <LogoutLink compact={compact} />
       </div>
     </div>
@@ -355,14 +354,14 @@ function LogoutLink({ compact }: { compact: boolean }) {
         type="button"
         onClick={() => setConfirmOpen(true)}
         disabled={busy}
-      title={compact ? 'Logout' : undefined}
-      className={`m-2 flex w-[calc(100%-1rem)] items-center rounded-xl px-3 py-2.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-overlay/70 hover:text-ink-primary disabled:opacity-60 ${
-        compact ? 'justify-center' : 'gap-3'
-      }`}
-    >
-      <Icon name="logout" />
-      <span className={compact ? 'sr-only' : ''}>{busy ? 'Logging out…' : 'Logout'}</span>
-    </button>
+        title={compact ? 'Logout' : undefined}
+        className={`m-2 mt-0 flex w-[calc(100%-1rem)] items-center rounded-xl px-3 py-2.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-overlay/70 hover:text-ink-primary disabled:opacity-60 ${
+          compact ? 'justify-center' : 'gap-3'
+        }`}
+      >
+        <Icon name="logout" />
+        <span className={compact ? 'sr-only' : ''}>{busy ? 'Logging out…' : 'Logout'}</span>
+      </button>
 
       {confirmOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-label="Confirm logout">

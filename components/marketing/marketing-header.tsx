@@ -248,8 +248,8 @@ export function MarketingHeader({
                     <Link href="/dashboard" className="btn-primary w-full" onClick={() => setOpen(false)}>
                       Dashboard
                     </Link>
-                    <Link href="/profile" className="btn-ghost w-full" onClick={() => setOpen(false)}>
-                      Profile and settings
+                    <Link href="/settings" className="btn-ghost w-full" onClick={() => setOpen(false)}>
+                      Settings
                     </Link>
                   </div>
                 ) : (

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { BookmarkToggle } from '@/components/bookmarks/bookmark-toggle';
+import { HubTabs, LEARNING_TABS } from '@/components/learner/hub-tabs';
 import { SortSelect } from '@/components/learner/sort-select';
 import { StarRating } from '@/components/reviews/star-rating';
 import { getPageActor } from '@/lib/auth/page-actor';
@@ -333,42 +334,20 @@ export default async function MyBookmarksPage({
 
   return (
     <div className="mx-auto max-w-[1180px] px-4 py-6 sm:px-6 sm:py-8">
-      <section
-        aria-label="My bookmarks"
-        className="relative overflow-hidden rounded-3xl border border-white/10 bg-[linear-gradient(115deg,#0D0F1D_0%,#1C1038_45%,#3B1D7A_100%)]"
-      >
-        <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[32%] sm:block">
-          <Image
-            src="/images/bookmarks-hero.jpg"
-            alt=""
-            fill
-            priority
-            sizes="(min-width: 640px) 32vw, 92vw"
-            className="object-cover object-left opacity-95 [mask-image:linear-gradient(to_right,black_55%,transparent_100%)]"
-          />
+      <HubTabs label="My learning" tabs={LEARNING_TABS} />
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Bookmarks</h1>
+          <p className="mt-1 text-sm text-ink-secondary">Quick access to your saved courses, instructors and articles.</p>
         </div>
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-5 p-6 sm:p-8 sm:pl-[34%]">
-          <div className="min-w-0">
-            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-              My <span className="text-[#FBBF24]">Bookmarks</span>
-            </h1>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-white/80">
-              Quick access to your favorite courses.
-            </p>
-          </div>
-          <Link
-            href="/courses"
-            className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(120deg,#A855F7_0%,#6D28D9_100%)] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-black/25 transition-transform duration-200 hover:-translate-y-0.5"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="8.5" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="m14.5 9.5-1.3 3.7-3.7 1.3 1.3-3.7 3.7-1.3Z" />
-            </svg>
-            Browse Courses
-            <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-      </section>
+        <Link
+          href="/courses"
+          className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(120deg,#A855F7_0%,#6D28D9_100%)] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-black/25 transition-transform duration-200 hover:-translate-y-0.5"
+        >
+          Browse Courses
+          <span aria-hidden="true">→</span>
+        </Link>
+      </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <nav aria-label="Bookmark filters" className="flex flex-wrap items-center gap-2">

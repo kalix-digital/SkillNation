@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { HubTabs, INSTRUCTOR_TABS } from '@/components/learner/hub-tabs';
 import { formatMoney } from '@/lib/money';
 import type { DashboardAnalytics, DashboardCourse } from '@/modules/instructor';
 import type { InstructorBalance } from '@/modules/ledger';
@@ -99,6 +100,7 @@ export function InstructorOverview({
 
   return (
     <div className="mx-auto max-w-[1180px] px-4 py-6 sm:px-6 sm:py-8">
+      <HubTabs label="Instructor" tabs={INSTRUCTOR_TABS} />
       {/* Hero */}
       <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-[linear-gradient(115deg,#0D0F1D_0%,#1C1038_52%,#2E1A5E_100%)] p-6 sm:p-8">
         <div
@@ -120,18 +122,6 @@ export function InstructorOverview({
                 className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(120deg,#FFA53D_0%,#F05A0B_100%)] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-black/25 transition-transform duration-200 hover:-translate-y-0.5"
               >
                 New course <span aria-hidden="true">→</span>
-              </Link>
-              <Link
-                href="/instructor/courses"
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
-              >
-                Your courses
-              </Link>
-              <Link
-                href="/dashboard"
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
-              >
-                Switch to learner
               </Link>
             </div>
           </div>
@@ -240,20 +230,12 @@ export function InstructorOverview({
             <span aria-hidden="true" className="h-1.5 w-8 rounded-full bg-ember-gradient" />
             Your courses
           </h2>
-          <div className="flex flex-wrap gap-2 text-sm">
-            <Link
-              href="/instructor/courses"
-              className="rounded-full border border-white/10 bg-surface-raised/70 px-4 py-2 text-xs font-semibold text-ink-secondary transition-colors hover:text-ink-primary"
-            >
-              All courses
-            </Link>
-            <Link
-              href="/instructor/students"
-              className="rounded-full border border-white/10 bg-surface-raised/70 px-4 py-2 text-xs font-semibold text-ink-secondary transition-colors hover:text-ink-primary"
-            >
-              Students
-            </Link>
-          </div>
+          <Link
+            href="/instructor/courses"
+            className="rounded-full border border-white/10 bg-surface-raised/70 px-4 py-2 text-xs font-semibold text-ink-secondary transition-colors hover:text-ink-primary"
+          >
+            All courses
+          </Link>
         </div>
 
         {courses.length === 0 ? (

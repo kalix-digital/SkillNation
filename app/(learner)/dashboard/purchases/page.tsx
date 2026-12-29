@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { HubTabs, REWARDS_TABS } from '@/components/learner/hub-tabs';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { formatMoney } from '@/lib/money';
 import { formatInstant } from '@/lib/time/format';
@@ -113,11 +114,9 @@ export default async function PurchasesPage() {
   const courseViews = views.filter(({ order }) => order.creditPackageId === null);
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
-      <Link className="text-sm text-ink-secondary hover:text-ink-primary" href="/dashboard">
-        ← Back to dashboard
-      </Link>
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight">Purchases</h1>
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
+      <HubTabs label="Rewards" tabs={REWARDS_TABS} />
+      <h1 className="text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">Purchases</h1>
       <p className="mt-2 text-sm text-ink-secondary">
         Course purchases and AI credit purchases, newest first, with status and receipt. AI credits
         are usage credits and cannot be transferred or withdrawn.

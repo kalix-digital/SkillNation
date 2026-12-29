@@ -110,7 +110,6 @@ export function LearnerShell({
             showOpportunities={showOpportunities}
             displayName={actor.displayName}
             email={actor.email}
-            unreadCount={unreadCount}
           />
         </div>
       </aside>

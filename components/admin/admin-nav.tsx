@@ -6,38 +6,65 @@ import { useEffect, useState } from 'react';
 import { DialogLayer } from '@/components/shells/dialog-layer';
 import { useDialogFocus } from '@/components/shells/use-dialog-focus';
 
-const NAV = [
-  { href: '/admin', label: 'Overview', icon: 'overview' },
-  { href: '/admin/users', label: 'Users', icon: 'users' },
-  { href: '/admin/courses', label: 'Courses', icon: 'courses' },
-  { href: '/admin/orders', label: 'Orders', icon: 'orders' },
-  { href: '/admin/withdrawals', label: 'Withdrawals', icon: 'withdrawals' },
-  // Finance and Super Administrator only (SN-FS-ADM-F44, P11-7 D3); the link is hidden for staff the
-  // ledger guard would send back to the overview.
-  { href: '/admin/ledger', label: 'Ledger', icon: 'ledger', finance: true },
-  { href: '/admin/referrals', label: 'Referrals', icon: 'referrals' },
-  { href: '/admin/instructors', label: 'Instructors', icon: 'instructors' },
-  { href: '/admin/categories', label: 'Categories', icon: 'categories' },
-  // P14-2 / SN-FS-ACA-001 F10: academy taxonomy for Administrator, Course Manager and Content Manager.
-  { href: '/admin/academies', label: 'Academies', icon: 'academies', academy: true },
-  // P14-3 / SN-FS-TOOLS-001 F09: Free Tools registry; Moderator sees a read-only list.
-  { href: '/admin/tools', label: 'Tools', icon: 'tools', tool: true },
-  // P14-5 / SN-FS-LIB-001 F14: Knowledge Library; Moderator and Course Manager read only.
-  { href: '/admin/library', label: 'Library', icon: 'library', library: true },
-  // P14-6 / SN-FS-CH-001 F11/F30: Blog console; Moderator and Course Manager read only.
-  { href: '/admin/content/blog', label: 'Blog', icon: 'blog', blog: true },
-  // P15-2 / SN-FS-AI-001 F14: ednori AI console; Finance reads credits, Moderator reads reports.
-  { href: '/admin/ai', label: 'AI', icon: 'ai', ai: true },
-  // P16-8 / SN-FS-STU-001 §2, SN-UIS-001 §8: Design Studio console; Finance reads read-only.
-  { href: '/admin/studio', label: 'Studio', icon: 'studio', studio: true },
-  // P17-3 / SN-FS-COM-001 §2, §7.1, SN-UIS-001 §8: Community console for moderators and Administrators.
-  { href: '/admin/community', label: 'Community', icon: 'community', community: true },
-  { href: '/admin/opportunities', label: 'Opportunities', icon: 'studio', opportunities: true },
-  { href: '/admin/pages', label: 'Pages', icon: 'pages' },
-  { href: '/admin/audit', label: 'Audit', icon: 'audit' },
+/**
+ * Admin sidebar groups (SN-IAR-001): Overview first, then labelled groups so 20 destinations stay
+ * scannable instead of reading as one long flat list. The order in each group is the order staff
+ * use it; role-gated entries keep their existing flags.
+ */
+const NAV_GROUPS = [
+  {
+    label: '',
+    items: [{ href: '/admin', label: 'Overview', icon: 'overview' }],
+  },
+  {
+    label: 'Catalogue',
+    items: [
+      { href: '/admin/courses', label: 'Courses', icon: 'courses' },
+      { href: '/admin/categories', label: 'Categories', icon: 'categories' },
+      // P14-2 / SN-FS-ACA-001 F10: academy taxonomy for Administrator, Course Manager and Content Manager.
+      { href: '/admin/academies', label: 'Academies', icon: 'academies', academy: true },
+      // P14-3 / SN-FS-TOOLS-001 F09: Free Tools registry; Moderator sees a read-only list.
+      { href: '/admin/tools', label: 'Tools', icon: 'tools', tool: true },
+      // P14-5 / SN-FS-LIB-001 F14: Knowledge Library; Moderator and Course Manager read only.
+      { href: '/admin/library', label: 'Library', icon: 'library', library: true },
+    ],
+  },
+  {
+    label: 'People and content',
+    items: [
+      { href: '/admin/users', label: 'Users', icon: 'users' },
+      { href: '/admin/instructors', label: 'Instructors', icon: 'instructors' },
+      // P14-6 / SN-FS-CH-001 F11/F30: Blog console; Moderator and Course Manager read only.
+      { href: '/admin/content/blog', label: 'Blog', icon: 'blog', blog: true },
+      // P16-8 / SN-FS-STU-001 §2, SN-UIS-001 §8: Design Studio console; Finance reads read-only.
+      { href: '/admin/studio', label: 'Studio', icon: 'studio', studio: true },
+      // P17-3 / SN-FS-COM-001 §2, §7.1, SN-UIS-001 §8: Community console for moderators and Administrators.
+      { href: '/admin/community', label: 'Community', icon: 'community', community: true },
+      { href: '/admin/opportunities', label: 'Opportunities', icon: 'studio', opportunities: true },
+      // P15-2 / SN-FS-AI-001 F14: ednori AI console; Finance reads credits, Moderator reads reports.
+      { href: '/admin/ai', label: 'AI', icon: 'ai', ai: true },
+      { href: '/admin/pages', label: 'Pages', icon: 'pages' },
+    ],
+  },
+  {
+    label: 'Finance',
+    items: [
+      { href: '/admin/orders', label: 'Orders', icon: 'orders' },
+      { href: '/admin/withdrawals', label: 'Withdrawals', icon: 'withdrawals' },
+      // Finance and Super Administrator only (SN-FS-ADM-F44, P11-7 D3); the link is hidden for staff the
+      // ledger guard would send back to the overview.
+      { href: '/admin/ledger', label: 'Ledger', icon: 'ledger', finance: true },
+      { href: '/admin/referrals', label: 'Referrals', icon: 'referrals' },
+    ],
+  },
+  {
+    label: 'System',
+    items: [{ href: '/admin/audit', label: 'Audit', icon: 'audit' }],
+  },
 ] as const;
 
-type IconName = (typeof NAV)[number]['icon'];
+type NavItem = (typeof NAV_GROUPS)[number]['items'][number];
+type IconName = NavItem['icon'];
 
 function Icon({ name }: { name: IconName }) {
   const common = 'h-5 w-5 shrink-0';
@@ -204,38 +231,49 @@ export function AdminSidebarNav({
   canOpportunities?: boolean;
 }) {
   const pathname = usePathname() || '';
-  const items = NAV.filter(
-    (item) =>
-      (!('finance' in item) || canFinance) &&
-      (!('academy' in item) || canAcademies) &&
-      (!('tool' in item) || canTools) &&
-      (!('library' in item) || canLibrary) &&
-      (!('blog' in item) || canBlog) &&
-      (!('ai' in item) || canAi) &&
-      (!('studio' in item) || canStudio) &&
-      (!('community' in item) || canCommunity) &&
-      (!('opportunities' in item) || canOpportunities),
-  );
+  const allowed = (item: NavItem) =>
+    (!('finance' in item) || canFinance) &&
+    (!('academy' in item) || canAcademies) &&
+    (!('tool' in item) || canTools) &&
+    (!('library' in item) || canLibrary) &&
+    (!('blog' in item) || canBlog) &&
+    (!('ai' in item) || canAi) &&
+    (!('studio' in item) || canStudio) &&
+    (!('community' in item) || canCommunity) &&
+    (!('opportunities' in item) || canOpportunities);
   return (
-    <nav aria-label="Admin" className="mt-2 flex flex-1 flex-col gap-1 px-2">
-      {items.map((item) => {
-        const active = isActive(pathname, item.href);
+    <nav aria-label="Admin" className="mt-2 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2 pb-2">
+      {NAV_GROUPS.map((group) => {
+        const items = group.items.filter(allowed);
+        if (items.length === 0) return null;
         return (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={active ? 'page' : undefined}
-            onClick={onNavigate}
-            title={compact ? item.label : undefined}
-            className={`relative mb-0.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
-              active
-                ? 'bg-[linear-gradient(100deg,#A855F7_0%,#7C3AED_60%,#6D28D9_100%)] text-white shadow-lg shadow-violet-accent/20'
-                : 'text-ink-secondary hover:bg-surface-overlay/70 hover:text-ink-primary'
-            } ${compact ? 'justify-center' : ''}`}
-          >
-            <Icon name={item.icon} />
-            <span className={compact ? 'sr-only' : ''}>{item.label}</span>
-          </Link>
+          <div key={group.label || 'primary'} className="contents">
+            {group.label && (
+              <p className={`px-3 pb-1 pt-4 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-muted ${compact ? 'sr-only' : ''}`}>
+                {group.label}
+              </p>
+            )}
+            {items.map((item) => {
+              const active = isActive(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={onNavigate}
+                  title={compact ? item.label : undefined}
+                  className={`relative mb-0.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                    active
+                      ? 'bg-[linear-gradient(100deg,#A855F7_0%,#7C3AED_60%,#6D28D9_100%)] text-white shadow-lg shadow-violet-accent/20'
+                      : 'text-ink-secondary hover:bg-surface-overlay/70 hover:text-ink-primary'
+                  } ${compact ? 'justify-center' : ''}`}
+                >
+                  <Icon name={item.icon} />
+                  <span className={compact ? 'sr-only' : ''}>{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
         );
       })}
     </nav>

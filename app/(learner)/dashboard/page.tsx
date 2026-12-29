@@ -8,7 +8,6 @@ import { ProgressRing } from '@/components/learning/progress-ring';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { courseImage } from '@/lib/catalogue/course-image';
 import { formatDuration, formatLearningTime } from '@/lib/money';
-import { listMyBookmarks } from '@/modules/bookmarks';
 import { listMyEnrolments, type EnrolmentSummary } from '@/modules/enrolment';
 import { getMyStudentId } from '@/modules/private-courses';
 
@@ -84,9 +83,8 @@ export default async function DashboardPage() {
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/dashboard');
 
-  const [{ result }, bookmarks, studentId] = await Promise.all([
+  const [{ result }, studentId] = await Promise.all([
     listMyEnrolments(actor.id, { limit: '50' }),
-    listMyBookmarks(actor.id),
     getMyStudentId(actor.id).catch(() => null),
   ]);
 
@@ -119,33 +117,6 @@ export default async function DashboardPage() {
             unavailable.
           </span>
           <ResendVerification email={actor.email} />
-        </div>
-      )}
-
-      {(actor.instructorStatus === 'approved' ||
-        actor.roles.includes('admin') ||
-        actor.roles.includes('super_admin')) && (
-        <div className="mb-5 flex flex-wrap items-center gap-3 rounded-card border border-white/10 bg-surface-raised px-4 py-3 text-sm text-ink-secondary">
-          <span className="font-semibold text-ink-primary">You are also a {actor.instructorStatus === 'approved' ? 'instructor' : 'administrator'}.</span>
-          {actor.instructorStatus === 'approved' && (
-            <Link href="/instructor" className="text-ember-from hover:underline">
-              Open Instructor portal →
-            </Link>
-          )}
-          {(actor.roles.includes('admin') || actor.roles.includes('super_admin')) && (
-            <Link href="/admin" className="text-ember-from hover:underline">
-              Open Admin console →
-            </Link>
-          )}
-        </div>
-      )}
-
-      {actor.instructorStatus !== 'approved' && (
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-card border border-white/10 bg-surface-raised px-4 py-3 text-sm text-ink-secondary">
-          <span>Want to share your skills and earn? Apply to teach on ednori.</span>
-          <Link href="/instructor" className="text-ember-from hover:underline">
-            Apply to teach →
-          </Link>
         </div>
       )}
 
@@ -291,7 +262,7 @@ export default async function DashboardPage() {
         )}
       </section>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
         <section className="rounded-2xl border border-white/10 bg-surface-raised/80 p-5">
           <h2 className="text-base font-bold">My Learning Progress</h2>
           {enrolments.length === 0 ? (
@@ -346,68 +317,6 @@ export default async function DashboardPage() {
                 ))}
               </ul>
             </>
-          )}
-        </section>
-
-        <section className="rounded-2xl border border-white/10 bg-surface-raised/80 p-5">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-base font-bold">My Bookmarks</h2>
-            <Link href="/my-bookmarks" className="text-[11px] text-ink-secondary hover:text-ink-primary">
-              View All →
-            </Link>
-          </div>
-          {bookmarks.length === 0 ? (
-            <div className="mt-6 flex flex-col items-center gap-2 text-center">
-              <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full bg-white/5 text-ink-muted">
-                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6.5 4h11a1 1 0 0 1 1 1v15l-6.5-4-6.5 4V5a1 1 0 0 1 1-1Z" />
-                </svg>
-              </span>
-              <p className="text-sm font-semibold">No bookmarks yet</p>
-              <p className="max-w-[240px] text-xs leading-relaxed text-ink-secondary">
-                Save a course, an instructor or an article and it appears here.
-              </p>
-              <Link href="/courses" className="mt-1 text-[11px] font-semibold text-violet-accent hover:underline">
-                Browse Courses →
-              </Link>
-            </div>
-          ) : (
-            <ul className="mt-4 space-y-2.5">
-              {bookmarks.slice(0, 4).map((bookmark) => {
-                const href =
-                  bookmark.kind === 'course'
-                    ? `/courses/${bookmark.courseSlug}`
-                    : bookmark.kind === 'instructor'
-                      ? `/instructors/${bookmark.targetId}`
-                      : `/blog/${bookmark.targetId}`;
-                const kindLabel =
-                  bookmark.kind === 'course' ? 'Course' : bookmark.kind === 'instructor' ? 'Instructor' : 'Article';
-                return (
-                  <li key={bookmark.id}>
-                    <Link
-                      href={href}
-                      className="flex items-center gap-3 rounded-xl border border-white/10 bg-surface-overlay/40 p-2.5 transition-colors hover:border-white/25"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-accent/20 text-violet-accent"
-                      >
-                        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M6.5 4h11a1 1 0 0 1 1 1v15l-6.5-4-6.5 4V5a1 1 0 0 1 1-1Z" />
-                        </svg>
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-xs font-semibold text-ink-primary">{bookmark.title}</span>
-                        <span className="block text-[10px] uppercase tracking-wide text-ink-muted">{kindLabel}</span>
-                      </span>
-                      <span aria-hidden="true" className="text-ink-muted">
-                        →
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
           )}
         </section>
 

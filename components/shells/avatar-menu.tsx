@@ -78,11 +78,11 @@ export function AvatarMenu({ displayName, email }: AvatarMenuProps) {
             <p className="truncate text-xs text-ink-muted">{email}</p>
           </div>
           <Link
-            href="/profile"
+            href="/settings"
             className="mt-1 block rounded-lg px-3 py-2 text-sm text-ink-secondary hover:bg-surface-overlay hover:text-ink-primary"
             onClick={() => setOpen(false)}
           >
-            Profile and settings
+            Settings
           </Link>
           <button
             type="button"

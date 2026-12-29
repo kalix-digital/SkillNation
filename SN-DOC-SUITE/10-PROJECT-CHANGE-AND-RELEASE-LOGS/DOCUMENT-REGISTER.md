@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.26 |
+| Version | 2.28 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
-| Date | 27 December 2026 |
+| Date | 29 December 2026 |
 | Related | SN-PLC-001, SN-RTM-001, SN-DEC-REG-001 |
 
 ---
@@ -64,7 +64,8 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
 | SN-UXDD-001 | User Experience Design Document | 1.1 | Draft | Design Lead |
-| SN-UIS-001 | UI Specification | 1.7 | Draft — P15-6 tables on `/admin/ai/credits` and `/admin/ai/support`; R7 Studio screens §3.11 and `/admin/studio` added 20 Dec 2026 (P16-1) | Design Lead; R8 Community and Opportunities screens §3.12 added 23 Dec 2026 (P17-1) |
+| SN-UIS-001 | UI Specification | 1.8 | Draft — learner shell §2.2, settings hub §4 and learner routes §5.3 revised for SN-IAR-001 on 29 Dec 2026 | Design Lead |
+| SN-IAR-001 | [Information Architecture Restructure](../04-UI-UX-DESIGN/INFORMATION-ARCHITECTURE-RESTRUCTURE.md) | 1.1 | Implemented (SN-DEC-067) — instructor portal and admin console added, 29 Dec 2026 | Design Lead / Technical Lead |
 | SN-DS-001 | Design System | 1.0 | Draft | Design Lead |
 | SN-UJ-001 | User Journeys | 1.0 | Draft | Product Owner |
 | SN-WF-001 | Wireframe Specifications | 1.0 | Draft | Design Lead |
@@ -262,6 +263,10 @@ remains NOT SIGNED; `feature_studio` and `feature_ai` are false; the legal revie
 **Revision 2.24 — 25 December 2026:** Recorded P17-4 Opportunities built locally on the owner's direction while SN-FS-OPP-001 remains Draft pending approval (SN-DEC-060): new migration `20261226090000_opportunity_core.sql` (`opportunity` schema, forced RLS, guarded functions, `opportunity.expire_due` scheduled job, `feature_opportunities` seeded false), SQL suite `opportunity_core.sql` wired into `verify_local.py`, routes SN-API-202…210 (including `POST /api/v1/admin/opportunities/listings/{id}/verify` under SN-API-207), pages `/opportunities`, `/opportunities/[slug]`, `/opportunities/[slug]/apply` and `/admin/opportunities`, `showOpportunities` navigation links and admin Opportunities area. Updated SN-DBD-001 v1.22 (§15.2, §15.3), SN-API-001 v1.25 (§3.13 P17-4 status), SN-DEC-060, DECISION-REGISTER v3.24, roadmap P17-4, execution log and resume state. Migration applied to the hosted database on 25 December 2026 in one transaction with its ledger row (ledger 96, latest `20261226090000`) and read back; nothing deployed; `feature_opportunities` stays false; R7 gate remains NOT SIGNED.
 
 **Revision 2.25 — 25 December 2026:** Recorded P17-5 abuse tests, rate limits, audit, retention purge and acceptance (SN-DEC-061): new migration `20261226100000_r8_retention_purge.sql` (`community.purge_due()`, `opportunity.purge_due()`, local only), SQL suite `r8_abuse_audit.sql` wired into `verify_local.py`, unit abuse suites `tests/unit/community/abuse.test.ts` and `tests/unit/opportunity/abuse.test.ts` (19/19), and new SN-ACC-006 (R8 evidence, gate **not signed**). Updated SN-API-001 v1.26 (§3.13 P17-5 status), SN-DBD-001 v1.23 (§15.3, §15.4), SN-TC-001 v1.6 (SN-TEST-338 clarified), SN-QG-001 v1.37 (§5.7 R8 assessment), SN-RTM-001 v1.8 (§4.12), SN-DEC-061, DECISION-REGISTER v3.25, roadmap P17-5, execution log and resume state. Checks: fresh-database harness **ALL OK (101 files)**, `npx tsc --noEmit` **0**, focused vitest **19/19**. `feature_community` and `feature_opportunities` stay false; the P17-5 migration is not applied to the hosted database (ledger stays 96) and nothing is deployed.
+
+**Revision 2.27 — 29 December 2026:** Recorded the learner information architecture restructure (SN-IAR-001 v1.0, SN-DEC-067): grouped learner sidebar, learning and rewards hub tab strips, new tabbed `/settings` hub with redirects from `/profile`, `/preferences` and `/account-security`, compact heading rows on secondary learning tabs, card grids for reviews and course progress, and duplicate promo, role, apply and review blocks removed. Updated SN-UIS-001 v1.8, SN-DEC-067, DECISION-REGISTER v3.27, execution log and resume state.
+
+**Revision 2.28 — 29 December 2026:** Extended SN-IAR-001 to v1.1: the instructor portal adds one shared tab strip across Overview, Courses, Students, Earnings and Withdrawals with compact heading rows on secondary pages, a shorter instructor sidebar (Overview, Courses, Students, Earnings, Switch to learner) and no duplicate hero buttons; the admin sidebar groups its twenty role-gated destinations under Catalogue, People and content, Finance and System. Updated SN-DEC-067, execution log and resume state.
 
 **Revision 2.26 — 27 December 2026:** Recorded the React Native mobile app plan (SN-MOB-001 v0.1, **PLANNED — not started**) and SN-DEC-062. The plan is deferred until the website is stable and the Product Owner is satisfied with it. It proposes a low-risk npm-workspaces layout (root stays the Next.js web app, add `apps/mobile` and `packages/shared`), a pure-TypeScript shared package, token auth for mobile, and moving needed server actions to API routes. No code, dependency, migration or repository change; native mobile apps stay `DEFERRED-R10` (P19). Updated DOCUMENT-REGISTER v2.26, DECISION-REGISTER v3.26, AI-EXECUTION-ROADMAP P19 note, EXECUTION-LOG and RESUME-STATE.
 

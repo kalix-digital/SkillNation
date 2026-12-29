@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { HubTabs, REWARDS_TABS } from '@/components/learner/hub-tabs';
 import { formatCreditTime } from '@/lib/ai/credit-time';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { formatInstant } from '@/lib/time/format';
@@ -49,6 +50,7 @@ export default async function MyWalletPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
+      <HubTabs label="Rewards" tabs={REWARDS_TABS} />
       <h1 className="text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">My Wallet</h1>
       <p className="mt-2 text-sm text-ink-secondary">
         Real receipts and AI credits only. AI credits are prepaid usage credits: they are not cash,

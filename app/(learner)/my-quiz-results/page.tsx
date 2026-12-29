@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { HubTabs, LEARNING_TABS } from '@/components/learner/hub-tabs';
 import { getPageActor } from '@/lib/auth/page-actor';
 
 export const metadata = { title: 'My Quiz Results' };
@@ -15,8 +16,9 @@ export default async function MyQuizResultsPage() {
   if (!actor) redirect('/login?next=/my-quiz-results');
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
-      <h1 className="text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">My Quiz Results</h1>
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
+      <HubTabs label="My learning" tabs={LEARNING_TABS} />
+      <h1 className="text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">Quiz Results</h1>
       <p className="mt-2 text-sm text-ink-secondary">
         Quiz results appear here when a course quiz is available to take and you submit an attempt.
       </p>

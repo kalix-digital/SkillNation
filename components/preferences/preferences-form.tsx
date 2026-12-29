@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { FieldError, fieldA11y, focusFirstInvalid } from '../forms/field-error';
 
 /** The goal values the API accepts (they mirror `LEARNING_GOALS` in `lib/account/preferences`). */
@@ -279,16 +278,7 @@ export function PreferencesForm({
         </p>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href="/dashboard"
-          className="inline-flex items-center gap-2 rounded-full border border-violet-accent/50 px-6 py-3 text-sm font-semibold text-ink-primary transition-colors hover:border-violet-accent hover:bg-violet-accent/10"
-        >
-          <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M19 12H5m6-6-6 6 6 6" />
-          </svg>
-          Back
-        </Link>
+      <div className="flex flex-wrap items-center justify-end gap-3">
         <button
           type="submit"
           disabled={status === 'saving'}

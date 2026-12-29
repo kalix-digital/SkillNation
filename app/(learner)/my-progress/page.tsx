@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { HubTabs, LEARNING_TABS } from '@/components/learner/hub-tabs';
 import { LearningActivityChart } from '@/components/learner/learning-activity-chart';
 import { OverallProgressRing } from '@/components/learning/overall-progress-ring';
 import { getPageActor } from '@/lib/auth/page-actor';
@@ -121,38 +122,20 @@ export default async function MyProgressPage() {
 
   return (
     <div className="mx-auto max-w-[1180px] px-4 py-6 sm:px-6 sm:py-8">
-      <section
-        aria-label="My learning progress"
-        className="relative overflow-hidden rounded-3xl border border-white/10 bg-[linear-gradient(115deg,#0D0F1D_0%,#1C1038_52%,#2E1A5E_100%)]"
-      >
-        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[44%] sm:block">
-          <Image
-            src="/images/join-books.png"
-            alt=""
-            fill
-            priority
-            sizes="(min-width: 640px) 44vw, 92vw"
-            className="object-contain object-right opacity-90 [mask-image:linear-gradient(to_right,transparent_0%,black_35%)]"
-          />
+      <HubTabs label="My learning" tabs={LEARNING_TABS} />
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Progress</h1>
+          <p className="mt-1 text-sm text-ink-secondary">Track your learning journey and reach your goals.</p>
         </div>
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-5 p-6 sm:p-8">
-          <div className="min-w-0">
-            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-              My <span className="text-white">Learning</span> <span className="text-[#FF8A1E]">Progress</span>
-            </h1>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-white/80">
-              Track your learning journey and achieve your goals.
-            </p>
-          </div>
-          <Link
-            href={current ? current.nextLesson ? `/learn/${current.courseId}/${current.nextLesson.id}` : `/learn/${current.courseId}` : '/courses'}
-            className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(120deg,#A855F7_0%,#6D28D9_100%)] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-black/25 transition-transform duration-200 hover:-translate-y-0.5"
-          >
-            Keep Learning
-            <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-      </section>
+        <Link
+          href={current ? current.nextLesson ? `/learn/${current.courseId}/${current.nextLesson.id}` : `/learn/${current.courseId}` : '/courses'}
+          className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(120deg,#A855F7_0%,#6D28D9_100%)] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-black/25 transition-transform duration-200 hover:-translate-y-0.5"
+        >
+          Keep Learning
+          <span aria-hidden="true">→</span>
+        </Link>
+      </div>
 
       <div className="mt-6 grid gap-4 min-[520px]:grid-cols-2 xl:grid-cols-4">
         <StatCard
@@ -268,23 +251,23 @@ export default async function MyProgressPage() {
             </Link>
           </div>
         ) : (
-          <ul className="mt-5 divide-y divide-white/5">
+          <ul className="mt-5 grid gap-4 md:grid-cols-2">
             {courseRows.map((row) => {
               const percent = row.progress.percent;
               const done = row.status === 'completed' || percent >= 100;
               return (
-                <li key={row.courseId} className="flex flex-wrap items-center gap-4 py-4 first:pt-0 last:pb-0 sm:flex-nowrap">
-                  <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl">
+                <li key={row.courseId} className="flex gap-4 rounded-2xl border border-white/10 bg-surface-overlay/40 p-4">
+                  <div className="relative h-24 w-28 shrink-0 overflow-hidden rounded-xl">
                     <Image
                       src={row.image.src}
                       alt=""
                       fill
-                      sizes="96px"
+                      sizes="112px"
                       className="object-cover"
                       unoptimized={row.image.remote}
                     />
                   </div>
-                  <div className="min-w-0 flex-1 basis-[220px]">
+                  <div className="flex min-w-0 flex-1 flex-col">
                     <h3 className="truncate text-sm font-bold">
                       <Link href={row.courseHref} className="hover:underline">
                         {row.title}
@@ -296,10 +279,6 @@ export default async function MyProgressPage() {
                           {initials(row.instructorName)}
                         </span>
                         {row.instructorName}
-                        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3 w-3 text-[#38BDF8]" fill="currentColor">
-                          <path d="M12 2.5 14.3 4l2.7-.3 1 2.6 2.5 1.2-1 2.6 1 2.6-2.5 1.2-1 2.6-2.7-.3L12 17.7 9.7 16.2 7 16.5l-1-2.6L3.5 12.7l1-2.6-1-2.6L6 6.3l1-2.6L9.7 4 12 2.5Z" />
-                          <path d="m9.2 12.2 2 2 3.6-3.8" stroke="#0B0B14" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
                       </p>
                     )}
                     <div className="mt-2 flex items-center gap-3">
@@ -318,27 +297,24 @@ export default async function MyProgressPage() {
                     <p className="mt-1 text-[11px] text-ink-muted">
                       {row.progress.completedLessons} of {row.progress.totalLessons} lessons
                     </p>
-                  </div>
-                  <div className="flex shrink-0 flex-wrap items-center gap-2">
-                    {done ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#34D399] px-3.5 py-2 text-[11px] font-bold text-[#06281C]">
-                        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.4">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="m5 12.5 4.5 4.5L19 7" />
-                        </svg>
-                        Completed
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center rounded-full bg-[#38BDF8] px-3.5 py-2 text-[11px] font-bold text-[#04222E]">
-                        In Progress
-                      </span>
-                    )}
-                    <Link
-                      href={row.href}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[linear-gradient(120deg,#A855F7_0%,#6D28D9_100%)] px-4 py-2 text-[11px] font-bold text-white transition-opacity hover:opacity-90"
-                    >
-                      {done ? 'Review' : 'Continue'}
-                      <span aria-hidden="true">→</span>
-                    </Link>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                      {done ? (
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#34D399] px-3 py-1.5 text-[11px] font-bold text-[#06281C]">
+                          Completed
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center rounded-full bg-[#38BDF8] px-3 py-1.5 text-[11px] font-bold text-[#04222E]">
+                          In Progress
+                        </span>
+                      )}
+                      <Link
+                        href={row.href}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[linear-gradient(120deg,#A855F7_0%,#6D28D9_100%)] px-4 py-2 text-[11px] font-bold text-white transition-opacity hover:opacity-90"
+                      >
+                        {done ? 'Review' : 'Continue'}
+                        <span aria-hidden="true">→</span>
+                      </Link>
+                    </div>
                   </div>
                 </li>
               );

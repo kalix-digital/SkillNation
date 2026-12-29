@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-UIS-001 |
 | Title | UI Specification |
-| Version | 1.7 |
+| Version | 1.8 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Design Lead / Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 20 December 2026 |
+| Date | 29 December 2026 |
 | Related | SN-UXDD-001, SN-DS-001, SN-WF-001, SN-SRS-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001 |
 
 ---
@@ -38,9 +38,10 @@ Each screen entry lists: route, purpose, data required, primary action, states, 
 
 | Element | Spec |
 |---|---|
-| Sidebar (≥1024 px) | 260 px, items: Dashboard, My Learning, Explore, Referrals (R4), Certificates (R4), Profile |
-| Top bar | Search (courses), notification bell with unread count, avatar menu (profile, logout) |
-| Mobile | Bottom tab bar: Home, Learning, Explore, Profile; no sidebar |
+| Sidebar (≥1024 px) | 260 px toggle drawer; grouped items (SN-IAR-001): Home, My Learning (one entry; tabs Courses, Progress, Certificates, Quiz Results, Reviews, Bookmarks), Rewards (one entry; tabs Referrals, Wallet, Purchases); Discover group (Explore Courses, plus AI, Community, Opportunities while their flags are on); Portals group (Admin Console, Instructor Portal or Apply to teach); pinned Settings and Logout. Notifications are in the bell only; no promotional block |
+| Top bar | Search (courses), notification bell with unread count, avatar menu (Settings, Sign out) |
+| Settings | `/settings` tabbed hub: General (`/settings`), Profile (`/settings/profile`), Preferences (`/settings/preferences`), Security (`/settings/security`); `/profile`, `/preferences` and `/account-security` redirect to the matching tab |
+| Mobile | Menu toggle drawer with the same grouped items; hub tab strips scroll sideways on one row |
 | Unverified email banner | Full-width warning bar with "Verify email" action and resend cooldown |
 
 ### 2.3 Instructor shell (R2)
@@ -209,7 +210,7 @@ server still refuses them; 320 px shows cards in one column with no horizontal s
 | `/login` | Email, password | Required fields | Invalid credentials generic message; rate-limit message with wait time |
 | `/forgot-password` | Email | Valid email | Always shows neutral success (no account enumeration) |
 | `/reset-password` | Password, confirm | Match and policy | Expired token → request new link |
-| `/profile` | Display name, bio, avatar, password change | Length and file type limits | Saved toast; avatar preview |
+| `/settings` hub | General: account overview, country and time zone, data export, deactivation. Profile: student handle, display name, bio, language, date of birth. Preferences: learning goal, topics, email switches. Security: sign-in email, password change | Length and file type limits; profile fields validated by the existing endpoints | Saved toast; validation errors mapped to fields |
 
 ---
 
@@ -240,9 +241,9 @@ server still refuses them; 320 px shows cards in one column with no horizontal s
 
 | Route | Contents |
 |---|---|
-| `/purchases` | Order list with reference, amount, status, receipt link (course and AI credit orders shown separately) |
-| `/referrals` (R4) | Referral code and link, copy button, click/registration/qualified counts, unlocks and progress |
-| `/certificates` (R4) | Issued certificates with verify link and download |
+| `/dashboard/purchases` | Order list with reference, amount, status, receipt link (course and AI credit orders shown separately), under the Rewards tab strip |
+| `/referrals` (R4) | Referral code and link, copy button, click/registration/qualified counts, unlocks and progress, under the Rewards tab strip |
+| `/my-certificates` (R4) | Issued certificates with verify link and download, under the Learning tab strip |
 | `/unlocks` (R4) | Courses unlocked and remaining referrals needed |
 | `/ai` and `/ai/c/[id]` (R6) | AI Assistant workspace as §3.10; sidebar adds AI when the flag is on |
 | `/ai/credits` (R6) | Credit balance, live lots with expiry, package cards with NGN price, Buy through checkout, own ledger table; no transfer or cash-out control |

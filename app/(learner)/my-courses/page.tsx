@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { HubTabs, LEARNING_TABS } from '@/components/learner/hub-tabs';
 import { MyCoursesList, type MyCourseItem } from '@/components/learner/my-courses-list';
 import { getPageActor } from '@/lib/auth/page-actor';
 import { courseImage } from '@/lib/catalogue/course-image';
@@ -57,6 +58,7 @@ export default async function MyCoursesPage() {
 
   return (
     <div className="mx-auto max-w-[1180px] px-4 py-6 sm:px-6 sm:py-8">
+      <HubTabs label="My learning" tabs={LEARNING_TABS} />
       <section
         aria-label="Keep learning"
         className="relative overflow-hidden rounded-3xl border border-white/10 bg-[linear-gradient(115deg,#0D0F1D_0%,#1C1038_52%,#2E1A5E_100%)]"
