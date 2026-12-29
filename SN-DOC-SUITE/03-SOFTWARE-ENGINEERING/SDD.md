@@ -1,4 +1,4 @@
-# Software Design Description (SDD) — SkillNation
+# Software Design Description (SDD) — ednori
 
 | Field | Value |
 |---|---|

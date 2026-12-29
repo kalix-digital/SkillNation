@@ -47,7 +47,7 @@ function ConfirmRunner() {
   return (
     <AuthShell
       title="Confirm your email"
-      subtitle="You must verify your email before you can use SkillNation."
+      subtitle="You must verify your email before you can use ednori."
       hero={
         <div className="max-w-md">
           <h2 className="text-3xl font-extrabold text-ink-primary">Check your inbox</h2>

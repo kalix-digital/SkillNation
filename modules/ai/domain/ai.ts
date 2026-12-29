@@ -1,4 +1,4 @@
-/** SkillNation AI platform types (P15-2, SN-FS-AI-001, SN-FS-AIC-001). Declarations only. */
+/** ednori AI platform types (P15-2, SN-FS-AI-001, SN-FS-AIC-001). Declarations only. */
 
 export type AiModelRole = 'fast_text' | 'reasoning_text' | 'vision' | 'image';
 export type AiProviderName = 'openai' | 'gemini';

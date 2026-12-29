@@ -208,7 +208,7 @@ export function TeachDesign() {
             </h1>
 
             <p className="mt-5 max-w-lg text-base leading-relaxed text-ink-secondary sm:text-lg">
-              Join SkillNation and turn your knowledge, skills and experience into income. Create and
+              Join ednori and turn your knowledge, skills and experience into income. Create and
               sell online courses, inspire learners worldwide, and grow your professional brand.
             </p>
 
@@ -290,7 +290,7 @@ export function TeachDesign() {
                 <path d="m12 2.6 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9Z" />
               </svg>
             </span>
-            Why Teach on SkillNation?
+            Why Teach on ednori?
           </h2>
 
           <ul className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -432,7 +432,7 @@ export function TeachDesign() {
                   </span>
                 </h2>
                 <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/85">
-                  Create an account, verify your email, and apply to teach on SkillNation today.
+                  Create an account, verify your email, and apply to teach on ednori today.
                 </p>
               </div>
             </div>

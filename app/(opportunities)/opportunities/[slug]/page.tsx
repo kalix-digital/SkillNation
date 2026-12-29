@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Opportunity',
-  description: 'A staff-verified opportunity listing from SkillNation Opportunities.',
+  description: 'A staff-verified opportunity listing from ednori Opportunities.',
 };
 
 function day(iso: string | null): string {
@@ -57,7 +57,7 @@ export default async function OpportunityDetailPage({ params }: { params: Promis
         </p>
       ) : (
         <div className="mt-4 rounded-lg border border-surface-line/60 bg-surface-raised px-3 py-2 text-xs leading-relaxed text-ink-secondary">
-          You are leaving SkillNation. SkillNation does not employ or receive payment for this opportunity. Never pay
+          You are leaving ednori. ednori does not employ or receive payment for this opportunity. Never pay
           any fee to apply. Check the organisation and terms yourself.
         </div>
       )}
@@ -107,8 +107,8 @@ export default async function OpportunityDetailPage({ params }: { params: Promis
       </div>
 
       <p className="mt-8 text-xs leading-relaxed text-ink-secondary">
-        SkillNation never receives application fees and never asks you to send money, bank details or identity
-        documents through SkillNation for an opportunity. Report anything that asks for a fee.
+        ednori never receives application fees and never asks you to send money, bank details or identity
+        documents through ednori for an opportunity. Report anything that asks for a fee.
       </p>
     </div>
   );

@@ -1,7 +1,7 @@
-# SKILLNATION — PROJECT DOCUMENTATION SUITE
+# EDNORI — PROJECT DOCUMENTATION SUITE
 
 **Parent Company:** Kalix Digital Solutions
-**Product:** SkillNation
+**Product:** ednori
 **Tagline:** Learn. Create. Teach. Earn.
 **Documentation Root:** `SN-DOC-SUITE/`
 **Suite Version:** 1.0
@@ -12,7 +12,7 @@
 
 ## 1. PURPOSE OF THIS SUITE
 
-This repository folder contains the complete, structured documentation suite for SkillNation, a digital
+This repository folder contains the complete, structured documentation suite for ednori, a digital
 learning ecosystem owned and operated by Kalix Digital Solutions.
 
 The suite exists so that **no implementation begins without an approved, traceable specification**. Every
@@ -265,4 +265,4 @@ binding. Any later change requires a change request.
 
 ---
 
-*Prepared for Kalix Digital Solutions — SkillNation documentation suite, version 1.0, 15 November 2026.*
+*Prepared for Kalix Digital Solutions — ednori documentation suite, version 1.0, 15 November 2026.*

@@ -1,6 +1,6 @@
 name: Settlement worker
 
-# Scheduled invocation of the SkillNation settlement job (SN-FS-PAY-F26, P11-4 §4.5, D9).
+# Scheduled invocation of the ednori settlement job (SN-FS-PAY-F26, P11-4 §4.5, D9).
 # The job promotes due earnings from `pending` to `available`. Runs hourly.
 # Requires the repository secret JOBS_SECRET to match the value configured on Vercel.
 

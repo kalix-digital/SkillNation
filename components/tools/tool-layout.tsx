@@ -88,7 +88,7 @@ export function ToolLayout({
               ))}
             </ol>
             <p className="mt-3 text-xs leading-relaxed text-ink-muted">
-              This tool runs in your browser. Inputs and results are not sent to SkillNation, logged
+              This tool runs in your browser. Inputs and results are not sent to ednori, logged
               or saved, and no account is needed.
             </p>
           </section>
@@ -102,7 +102,7 @@ export function ToolLayout({
           <div className="rounded-2xl border border-white/10 bg-surface-raised/70 p-5">
             <h2 className="text-base font-bold text-ink-primary">Free, no account</h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-              Open any tool and use it right away. SkillNation never asks for an email and never
+              Open any tool and use it right away. ednori never asks for an email and never
               uploads your inputs or generated files.
             </p>
             <Link href="/tools" className="mt-3 inline-flex text-sm font-semibold text-violet-accent hover:underline">

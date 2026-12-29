@@ -1,4 +1,4 @@
-# Privacy Policy — SkillNation
+# Privacy Policy — ednori
 
 | Field | Value |
 |---|---|
@@ -28,7 +28,7 @@
 
 ## 1. WHO WE ARE
 
-SkillNation is operated by **Kalix Digital Solutions** ("we") in Nigeria. We are the data controller for personal
+ednori is operated by **Kalix Digital Solutions** ("we") in Nigeria. We are the data controller for personal
 data processed on the platform. For privacy questions or requests, use the Contact page and mark your message
 "Privacy request".
 
@@ -66,7 +66,7 @@ We do not collect card numbers; payment details are handled by the payment provi
 | Blog bookmark | Account identifier and post identifier | Your action | No (optional feature) |
 | Content management records | Staff actions, rights attestations and change history | Staff activity | Yes for content governance |
 
-**Release 6 additions (SkillNation AI and AI credits):**
+**Release 6 additions (ednori AI and AI credits):**
 
 | Category | Examples | Source | Required |
 |---|---|---|---|
@@ -105,7 +105,7 @@ We do not collect card numbers; payment details are handled by the payment provi
 | Free Tools operation | No personal data is collected or sent; processing happens on your device |
 | Library aggregate counters and search rate limiting | Legitimate interests (aggregate, non-identifying counters; security and abuse control) |
 | Blog bookmarks and content-management audit | Contract (bookmarks); legitimate interests and legal obligation (audit records) |
-| SkillNation AI delivery | Contract (generate the response you request) |
+| ednori AI delivery | Contract (generate the response you request) |
 | AI safety, abuse prevention and age protection | Legitimate interests; legal obligation where applicable (child protection) |
 | AI usage metering, credits and cost records | Contract; legal obligation for financial records |
 
@@ -129,7 +129,7 @@ We do not collect card numbers; payment details are handled by the payment provi
 10. Comply with legal, tax and regulatory obligations.
 11. Provide Free Tools, Knowledge Library resources, blog posts and search; count Library downloads in aggregate without identifying you.
 12. Record rights attestations, publish or archive content, and audit staff content actions.
-13. Provide SkillNation AI: send the active request and permitted context to the AI provider, store your conversations, meter usage, apply credit charges and expiry, and keep safety and cost records. We do not use your prompts or responses to train AI models. Account email, password, payment data and bank details are not sent to the AI provider.
+13. Provide ednori AI: send the active request and permitted context to the AI provider, store your conversations, meter usage, apply credit charges and expiry, and keep safety and cost records. We do not use your prompts or responses to train AI models. Account email, password, payment data and bank details are not sent to the AI provider.
 
 ---
 

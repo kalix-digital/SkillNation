@@ -1,4 +1,4 @@
-# Document Register — SkillNation
+# Document Register — ednori
 
 | Field | Value |
 |---|---|
@@ -15,7 +15,7 @@
 
 ## 1. PURPOSE
 
-The authoritative list of every controlled document in the SkillNation suite: identifier, version, status, owner
+The authoritative list of every controlled document in the ednori suite: identifier, version, status, owner
 and location. This register is the reference for the consistency audit (Gate G-10).
 
 ---
@@ -80,7 +80,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-FS-TOOLS-001 | Free Tools | 1.0 | Draft — R5 (P14-1) | Product Owner |
 | SN-FS-LIB-001 | Knowledge Library | 1.0 | Draft — R5 (P14-1) | Product Owner |
 | SN-FS-CH-001 | Admin Blog and Homepage Hub | 1.0 | Draft — R5 (P14-1) | Product Owner |
-| SN-FS-AI-001 | SkillNation AI Assistant | 1.0 | Approved — R6 (P15-1; approved 18 Dec 2026) | Product Owner |
+| SN-FS-AI-001 | ednori AI Assistant | 1.0 | Approved — R6 (P15-1; approved 18 Dec 2026) | Product Owner |
 | SN-FS-AIC-001 | AI Credits | 1.2 | Approved — R6 (P15-1; approved 18 Dec 2026; amended 23 Dec 2026 for P15-7 daily free credits and P15-8 time-based billing) | Product Owner |
 | SN-FS-STU-001 | AI Design Studio | 1.0 | Approved — 20 Dec 2026 (P16-2 start) | Product Owner |
 | SN-FS-COM-001 | Community (Moderated Interest Groups) | 1.0 | Draft — R8 (P17-1, pending approval; P17-2 database core built locally 23 Dec 2026 on the direction to start, approval and legal/child-safety review still open) | Product Owner |

@@ -20,12 +20,12 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Instructors',
   description:
-    'Meet the SkillNation instructors. Filter by expertise and open a profile to see the courses they teach.',
+    'Meet the ednori instructors. Filter by expertise and open a profile to see the courses they teach.',
   alternates: { canonical: `${getSiteUrl()}/instructors` },
   openGraph: {
-    title: 'Instructors · SkillNation',
+    title: 'Instructors · ednori',
     description:
-      'Meet the SkillNation instructors. Filter by expertise and open a profile to see the courses they teach.',
+      'Meet the ednori instructors. Filter by expertise and open a profile to see the courses they teach.',
     url: `${getSiteUrl()}/instructors`,
     type: 'website',
   },
@@ -450,7 +450,7 @@ export default async function InstructorsPage({ searchParams }: { searchParams: 
                 Become an Instructor Today!
               </h2>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/85">
-                Share your knowledge, teach a reviewed course and reach learners on SkillNation.
+                Share your knowledge, teach a reviewed course and reach learners on ednori.
               </p>
             </div>
             <Link

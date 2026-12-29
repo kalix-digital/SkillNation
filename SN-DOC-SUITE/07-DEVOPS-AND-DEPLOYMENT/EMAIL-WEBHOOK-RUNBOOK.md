@@ -1,4 +1,4 @@
-# Email Webhook Runbook — Resend → SkillNation
+# Email Webhook Runbook — Resend → ednori
 
 | Field | Value |
 |---|---|
@@ -71,7 +71,7 @@ address has no account. Section 5.4 uses a real account for exactly this reason.
 
 ## 4. STEP 2 — PUT THE SECRET IN THE DEPLOYMENT
 
-1. Vercel → the SkillNation project → **Settings → Environment Variables** → add:
+1. Vercel → the ednori project → **Settings → Environment Variables** → add:
 
    | Name | Value | Environments |
    |---|---|---|

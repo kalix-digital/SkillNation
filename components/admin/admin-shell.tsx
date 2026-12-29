@@ -66,9 +66,9 @@ export function AdminShell({
         <div className="flex h-16 items-center justify-between gap-2 border-b border-white/10 px-3 lg:px-4">
           <Link href="/admin" className="text-lg font-extrabold tracking-tight">
             <span className="hidden lg:inline">
-              SkillNation<span className="text-ember-from">.</span> admin
+              ednori<span className="text-ember-from">.</span> admin
             </span>
-            <span className="lg:hidden" aria-label="SkillNation admin">
+            <span className="lg:hidden" aria-label="ednori admin">
               S<span className="text-ember-from">.</span>
             </span>
           </Link>
@@ -115,7 +115,7 @@ export function AdminShell({
               canOpportunities={canOpportunities}
             />
             <Link href="/admin" className="text-lg font-extrabold tracking-tight md:hidden">
-              SkillNation<span className="text-ember-from">.</span> admin
+              ednori<span className="text-ember-from">.</span> admin
             </Link>
             {badge && (
               <span className="hidden rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300 md:inline-flex">

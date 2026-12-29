@@ -16,7 +16,7 @@
 
 ## 1. PURPOSE
 
-Provide a searchable library of **free** educational and practical resources that SkillNation owns, has a licence
+Provide a searchable library of **free** educational and practical resources that ednori owns, has a licence
 to distribute, or has written permission to share. The Library respects copyright: every resource records its
 author, source, licence and rights basis before publication.
 
@@ -84,7 +84,7 @@ the existing media/storage rules.
 | Title | 5–140 characters |
 | Summary | 20–320 characters |
 | Description | Markdown, ≤ 10,000 characters; rendered as sanitised text with no raw HTML or scripts |
-| Licence | Name required (for example CC BY 4.0, CC BY-SA 4.0, Public Domain, SkillNation authored, Permission granted); licence URL optional |
+| Licence | Name required (for example CC BY 4.0, CC BY-SA 4.0, Public Domain, ednori authored, Permission granted); licence URL optional |
 | Rights basis | One of `platform_authored`, `licensed`, `public_domain`, `permission_granted` |
 | Rights note | Required when rights basis is `licensed` or `permission_granted`; describes the source and permission scope |
 

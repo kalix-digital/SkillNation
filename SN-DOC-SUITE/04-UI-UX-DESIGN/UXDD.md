@@ -1,4 +1,4 @@
-# User Experience Design Document (UXDD) — SkillNation
+# User Experience Design Document (UXDD) — ednori
 
 | Field | Value |
 |---|---|
@@ -15,7 +15,7 @@
 
 ## 1. PURPOSE
 
-This document defines how SkillNation should feel and behave for its users: the experience principles, the
+This document defines how ednori should feel and behave for its users: the experience principles, the
 structure of each surface, the states each screen must handle and the usability standards the product is held to.
 
 It is the design counterpart to the [PRD](../02-PRODUCT-AND-BUSINESS/PRD.md) and is implemented according to the
@@ -167,7 +167,7 @@ Every data-driven screen must define: loading, empty, populated, partial, error 
 - Second person, active voice, short sentences.
 - Nigerian English conventions; prices as `₦10,000` with no decimals for whole naira.
 - Referral copy states the exact threshold and what counts as a qualified referral.
-- Commission copy: "SkillNation keeps 25%. You receive ₦7,500 of ₦10,000."
+- Commission copy: "ednori keeps 25%. You receive ₦7,500 of ₦10,000."
 - Never promise outcomes ("get a job") — promise structure and proof ("finish with a certificate you can verify").
 - Error copy: what happened, why, what to do next, and how to get help.
 
@@ -205,7 +205,7 @@ Every data-driven screen must define: loading, empty, populated, partial, error 
 | Hero headline | "Investing in Knowledge and Your Future" |
 | Hero support | "Learn practical skills from Nigerian instructors, or turn your own expertise into a course that earns." |
 | Primary CTA | "Start Learning" |
-| Secondary CTA | "Teach on SkillNation" |
+| Secondary CTA | "Teach on ednori" |
 | Stats | "50+ career courses" / "1M+ learners" (placeholder pending real data) |
 | Category section title | "Browse Top Essential Career Courses" |
 | Catalogue empty | "No courses match these filters yet. Try clearing a filter or browsing all categories." |

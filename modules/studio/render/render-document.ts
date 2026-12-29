@@ -330,7 +330,7 @@ export function renderDocumentPage(
   options: RenderOptions & { print?: boolean } = {},
 ): RenderResult {
   const result = renderDocument(document, options);
-  const title = escapeHtml(options.title ?? 'SkillNation Design Studio');
+  const title = escapeHtml(options.title ?? 'ednori Design Studio');
   const pageCss = options.print
     ? `@page{size:${(result.width * 0.75).toFixed(2)}pt ${(result.height * 0.75).toFixed(2)}pt;margin:0;}`
     : '';

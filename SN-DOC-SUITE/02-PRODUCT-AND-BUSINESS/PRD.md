@@ -1,4 +1,4 @@
-# Product Requirements Document (PRD) — SkillNation
+# Product Requirements Document (PRD) — ednori
 
 | Field | Value |
 |---|---|
@@ -15,7 +15,7 @@
 
 ## 1. PURPOSE
 
-This PRD defines the product SkillNation will become: personas, capabilities, functional requirements,
+This PRD defines the product ednori will become: personas, capabilities, functional requirements,
 non-functional expectations, acceptance criteria and release mapping. It sits between the business needs in the
 [BRD](BRD.md) and the technical specification in the
 [SRS](../03-SOFTWARE-ENGINEERING/SRS.md).
@@ -27,7 +27,7 @@ Requirement status values: **Baseline** (approved for the stated release), **Pro
 
 ## 2. PRODUCT SUMMARY
 
-SkillNation is a digital learning ecosystem where learners consume free and premium courses, instructors
+ednori is a digital learning ecosystem where learners consume free and premium courses, instructors
 publish and sell courses, and administrators operate the marketplace. A single account can act as learner and
 instructor; roles, instructor status and permissions are distinct concepts.
 

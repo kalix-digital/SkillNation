@@ -301,7 +301,7 @@ export default async function AdminLibraryPage({ searchParams }: { searchParams:
     <>
       <AdminPageHeader
         title="Knowledge Library"
-        description="Free licensed or SkillNation-authored resources only. Publishing requires author, source, licence, rights basis and a staff rights attestation. Files stay in private storage."
+        description="Free licensed or ednori-authored resources only. Publishing requires author, source, licence, rights basis and a staff rights attestation. Files stay in private storage."
         actions={
           publicOpen ? (
             <Link

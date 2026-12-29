@@ -1,4 +1,4 @@
-# Software Architecture Document (SAD) — SkillNation
+# Software Architecture Document (SAD) — ednori
 
 | Field | Value |
 |---|---|
@@ -65,7 +65,7 @@ never imports infrastructure.
 
 ```mermaid
 flowchart LR
-  U[Visitor / Learner / Instructor / Staff] -->|HTTPS| APP[SkillNation Next.js App]
+  U[Visitor / Learner / Instructor / Staff] -->|HTTPS| APP[ednori Next.js App]
   APP -->|SQL| DB[(PostgreSQL)]
   APP -->|verify token| AUTH[Supabase Auth]
   APP -->|read/write| OBJ[(Object Storage)]
@@ -92,7 +92,7 @@ flowchart LR
 | Email provider | Transactional delivery | Managed SMTP/API | Managed |
 | Job runner | Outbox table + scheduled worker invocation (ADR-010) | Postgres + platform cron | Managed |
 | Observability | Errors, logs, metrics | Error tracking + uptime monitoring | Managed |
-| AI provider | Text, streaming, vision and image generation for SkillNation AI (ADR-027) | OpenAI API primary; Gemini adapter alternative | Managed, server-to-server only |
+| AI provider | Text, streaming, vision and image generation for ednori AI (ADR-027) | OpenAI API primary; Gemini adapter alternative | Managed, server-to-server only |
 | Studio worker (R7, proposed) | Deterministic image processing, OCR, masks, compositing, diff comparison and headless Chromium rendering/export for Design Studio (ADR-031) | Python 3.12 container: OpenCV, Pillow, Tesseract, rembg, Chromium | One job per slot; stateless replicas; no DB or provider key |
 
 ---

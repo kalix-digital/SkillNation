@@ -26,7 +26,7 @@ const NAV = [
   { href: '/admin/library', label: 'Library', icon: 'library', library: true },
   // P14-6 / SN-FS-CH-001 F11/F30: Blog console; Moderator and Course Manager read only.
   { href: '/admin/content/blog', label: 'Blog', icon: 'blog', blog: true },
-  // P15-2 / SN-FS-AI-001 F14: SkillNation AI console; Finance reads credits, Moderator reads reports.
+  // P15-2 / SN-FS-AI-001 F14: ednori AI console; Finance reads credits, Moderator reads reports.
   { href: '/admin/ai', label: 'AI', icon: 'ai', ai: true },
   // P16-8 / SN-FS-STU-001 §2, SN-UIS-001 §8: Design Studio console; Finance reads read-only.
   { href: '/admin/studio', label: 'Studio', icon: 'studio', studio: true },
@@ -338,7 +338,7 @@ export function AdminMobileDrawer({
               <div className="flex h-16 items-center justify-between border-b border-white/10/60 px-4">
                 <div className="flex items-center gap-2">
                   <span className="text-lg font-extrabold tracking-tight">
-                    SkillNation<span className="text-ember-from">.</span> admin
+                    ednori<span className="text-ember-from">.</span> admin
                   </span>
                   {environmentBadge && (
                     <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300">

@@ -56,7 +56,7 @@ export default async function CertificateDetailPage({ params }: { params: Params
     ? certificate.courseLevel.charAt(0).toUpperCase() + certificate.courseLevel.slice(1)
     : '—';
   const verifyUrl = `${getSiteUrl()}/certificates/${certificate.reference}`;
-  const shareText = `I earned a certificate for ${certificate.courseTitle} on SkillNation!`;
+  const shareText = `I earned a certificate for ${certificate.courseTitle} on ednori!`;
 
   const icons = {
     book: (
@@ -146,7 +146,7 @@ export default async function CertificateDetailPage({ params }: { params: Params
     },
     {
       label: 'Share by email',
-      href: `mailto:?subject=${encodeURIComponent('My SkillNation certificate')}&body=${encodeURIComponent(`${shareText} ${verifyUrl}`)}`,
+      href: `mailto:?subject=${encodeURIComponent('My ednori certificate')}&body=${encodeURIComponent(`${shareText} ${verifyUrl}`)}`,
       bg: 'bg-violet-accent',
       path: 'M3 6.5h18v11H3v-11Zm0 .5 9 6 9-6',
     },

@@ -1,6 +1,6 @@
 name: Reconciliation worker
 
-# Scheduled invocation of the SkillNation reconciliation job (SN-FS-PAY-001 §13, P11-7 §4.4, D6).
+# Scheduled invocation of the ednori reconciliation job (SN-FS-PAY-001 §13, P11-7 §4.4, D6).
 # The job writes the previous UTC day's snapshot and, when the variance is not zero, alerts finance.
 # Runs daily, after the day it reconciles has ended.
 # Requires the repository secret JOBS_SECRET to match the value configured on Vercel.

@@ -2,7 +2,7 @@
   Supabase Auth — "Confirm signup" template (P9-3 / P1-6).
 
   Paste into: Supabase dashboard → Authentication → Email Templates → Confirm signup.
-  Subject:    Confirm your SkillNation email
+  Subject:    Confirm your ednori email
 
   Variables used: .SiteURL, .TokenHash, .Data.display_name (optional).
   The link must land on the app's own page: /verify posts the token hash to
@@ -20,11 +20,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark light" />
     <meta name="supported-color-schemes" content="dark light" />
-    <title>Confirm your SkillNation email</title>
+    <title>Confirm your ednori email</title>
   </head>
   <body style="margin:0;padding:0;background-color:#0A0A0F;">
     <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#0A0A0F;font-size:1px;line-height:1px;">
-      Confirm this address to finish setting up your SkillNation account.
+      Confirm this address to finish setting up your ednori account.
     </div>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0A0A0F" style="background-color:#0A0A0F;">
       <tr>
@@ -32,7 +32,7 @@
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:520px;">
             <tr>
               <td style="padding:0 0 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;letter-spacing:-0.01em;color:#F5F5F7;">
-                SkillNation<span style="color:#FF5A1F;">.</span>
+                ednori<span style="color:#FF5A1F;">.</span>
               </td>
             </tr>
             <tr>
@@ -44,7 +44,7 @@
                   {{ if .Data.display_name }}Hi {{ .Data.display_name }},{{ else }}Hi there,{{ end }}
                 </p>
                 <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#A1A1AE;">
-                  Confirm <span style="color:#F5F5F7;">{{ .Email }}</span> to finish setting up your SkillNation
+                  Confirm <span style="color:#F5F5F7;">{{ .Email }}</span> to finish setting up your ednori
                   account. This link can be used once.
                 </p>
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">
@@ -67,10 +67,10 @@
             </tr>
             <tr>
               <td style="padding:20px 4px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#8A8A96;">
-                You received this because someone signed up at SkillNation with this address. If it was not you,
+                You received this because someone signed up at ednori with this address. If it was not you,
                 ignore this email and the address will not be confirmed.
                 <br /><br />
-                SkillNation · <span style="color:#61616D;">{{ .SiteURL }}</span>
+                ednori · <span style="color:#61616D;">{{ .SiteURL }}</span>
               </td>
             </tr>
           </table>

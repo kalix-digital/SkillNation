@@ -30,7 +30,7 @@ export default function LoginPage() {
         </AuthPillLink>
       }
       title="Welcome Back!"
-      subtitle="Sign in to your SkillNation account"
+      subtitle="Sign in to your ednori account"
       hero={
         <div className="relative">
           <div className="relative">
@@ -67,7 +67,7 @@ export default function LoginPage() {
           <h2 className="mt-2 text-[2.6rem] font-extrabold leading-[1.03] tracking-[-0.03em] sm:text-6xl lg:text-[3.5rem]">
             Log In to
             <br />
-            <span className="bg-headline-accent bg-clip-text text-transparent">SkillNation</span>
+            <span className="bg-headline-accent bg-clip-text text-transparent">ednori</span>
           </h2>
           <p className="mt-4 max-w-md text-base leading-relaxed text-ink-secondary">
             Continue your learning journey and unlock new opportunities.

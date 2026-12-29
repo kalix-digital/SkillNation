@@ -106,7 +106,7 @@ export type Mode3EditValue = {
   pendingDocument?: StudioDesignDocument;
 };
 
-export const STUDIO_MODE3_SYSTEM_PROMPT = `You are the Design Studio precision editor for SkillNation.
+export const STUDIO_MODE3_SYSTEM_PROMPT = `You are the Design Studio precision editor for ednori.
 The user gives one edit instruction for an existing structured design. Return ONE JSON object only, with no markdown fences, matching:
 {
   "summary": string (max 400 chars, what the instruction changes),

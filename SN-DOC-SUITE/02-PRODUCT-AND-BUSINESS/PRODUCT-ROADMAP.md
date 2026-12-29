@@ -1,4 +1,4 @@
-# Product Roadmap — SkillNation
+# Product Roadmap — ednori
 
 | Field | Value |
 |---|---|
@@ -22,7 +22,7 @@ growth candidates moved to Release 10.
 
 ```
 R1 Core Learning ──► R2 Instructor Marketplace ──► R3 Payments & Finance ──► R4 Engagement & Monetisation
-   ──► R5 Productivity (Tools, Library, academies) ──► R6 SkillNation AI (assistants, credits)
+   ──► R5 Productivity (Tools, Library, academies) ──► R6 ednori AI (assistants, credits)
    ──► R7 AI Design Studio ──► R8 Community & Opportunities ──► R9 Challenges, Portfolios & Rewards
    ──► R10 Growth & Expansion
 ```
@@ -156,7 +156,7 @@ mapping is in [SN-SIP-001](../09-IMPLEMENTATION-ROADMAP/SN-SIP-001-STUDIO-VISION
 **Exit criteria:** a visitor can use the first 20 tools and search the Library without an account; an admin manages
 academies, tools visibility, Library resources and blog posts; existing courses keep working under mapped academies.
 
-### Release 6 — SkillNation AI
+### Release 6 — ednori AI
 
 **Theme:** one trustworthy AI platform with prepaid credits.
 **Primary users:** learners, professionals, instructors, administrators.

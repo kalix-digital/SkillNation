@@ -1,4 +1,4 @@
-# Quality Gates — SkillNation
+# Quality Gates — ednori
 
 | Field | Value |
 |---|---|

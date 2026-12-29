@@ -183,7 +183,7 @@ export function PreferencesForm({
       {/* Learning goal */}
       <fieldset className="rounded-2xl border border-white/10 bg-surface-raised/70 p-5 sm:p-6">
         <legend className="px-1 text-lg font-bold text-ink-primary">Your Learning Goals</legend>
-        <p className="text-sm text-ink-secondary">What do you want to achieve with SkillNation?</p>
+        <p className="text-sm text-ink-secondary">What do you want to achieve with ednori?</p>
         <div className="mt-4 flex flex-wrap gap-2.5">
           {GOALS.map((option) => {
             const active = goal === option.value;

@@ -18,9 +18,9 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 
 const FIELDS = {
-  mailer_subjects_confirmation: 'Confirm your SkillNation email',
+  mailer_subjects_confirmation: 'Confirm your ednori email',
   mailer_templates_confirmation_content: await readFile(join(here, 'confirmation.html'), 'utf8'),
-  mailer_subjects_recovery: 'Reset your SkillNation password',
+  mailer_subjects_recovery: 'Reset your ednori password',
   mailer_templates_recovery_content: await readFile(join(here, 'recovery.html'), 'utf8'),
 };
 

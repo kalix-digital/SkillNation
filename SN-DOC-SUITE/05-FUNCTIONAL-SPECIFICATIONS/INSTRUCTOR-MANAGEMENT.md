@@ -15,7 +15,7 @@
 
 ## 1. PURPOSE
 
-Govern who may teach on SkillNation: application intake, review, approval, profile publication, revocation and the
+Govern who may teach on ednori: application intake, review, approval, profile publication, revocation and the
 instructor's operational surface (courses, learners, earnings entry points).
 
 It answers one question authoritatively: **is this account entitled to create and sell courses?**

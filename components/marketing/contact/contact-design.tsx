@@ -5,7 +5,7 @@ import { ContactForm } from '@/components/contact/contact-form';
  * The designed contact page: the Product Owner's mock of 13 December 2026.
  *
  * The mock shows a phone number, a street address in Lagos, a live-chat widget, business hours, a
- * map tile and five social icons. SkillNation has none of those: no phone line, no published
+ * map tile and five social icons. ednori has none of those: no phone line, no published
  * address, no chat feature and no social accounts (the footer omits them for the same reason). So the
  * page keeps the mock's shape — hero, support strip, form, side panel, closing band — with the
  * channels that exist: the support inbox, the help centre and the form itself.
@@ -18,7 +18,7 @@ const QUICK_LINKS = [
   { href: '/help', label: 'Help centre and FAQs' },
   { href: '/refunds', label: 'Refund policy' },
   { href: '/terms', label: 'Terms & conditions' },
-  { href: '/teach', label: 'Teach on SkillNation' },
+  { href: '/teach', label: 'Teach on ednori' },
 ] as const;
 
 function ArrowIcon({ className = 'h-4 w-4' }: { className?: string }) {

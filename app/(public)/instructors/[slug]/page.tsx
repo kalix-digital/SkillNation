@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     if (!result.ok) return { title: 'Instructor not found', robots: { index: false, follow: false } };
     const profile = result.profile;
     const description =
-      profile.headline?.trim() || `Courses by ${profile.displayName} on SkillNation.`;
+      profile.headline?.trim() || `Courses by ${profile.displayName} on ednori.`;
     const url = `${getSiteUrl()}/instructors/${slug}`;
     return {
       title: profile.displayName,
@@ -411,7 +411,7 @@ export default async function InstructorProfilePage({ params }: { params: Params
             </h2>
             <ul className="mt-4 space-y-3 text-sm">
               {[
-                { icon: 'shield' as const, title: 'Approved instructor', note: 'Profile reviewed by SkillNation' },
+                { icon: 'shield' as const, title: 'Approved instructor', note: 'Profile reviewed by ednori' },
                 { icon: 'people' as const, title: `${profile.learners} ${profile.learners === 1 ? 'learner' : 'learners'}`, note: 'Enrolled in these courses' },
                 { icon: 'book' as const, title: `${profile.courses.length} ${profile.courses.length === 1 ? 'course' : 'courses'}`, note: 'Published and reviewed' },
               ].map((item) => (

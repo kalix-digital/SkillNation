@@ -1,4 +1,4 @@
-# Domain-Driven Design Model (DDD) — SkillNation
+# Domain-Driven Design Model (DDD) — ednori
 
 | Field | Value |
 |---|---|
@@ -15,7 +15,7 @@
 
 ## 1. PURPOSE
 
-This document defines SkillNation's domain model: bounded contexts, aggregates, entities, value objects, domain
+This document defines ednori's domain model: bounded contexts, aggregates, entities, value objects, domain
 events and the ubiquitous language used across code, tests and documentation.
 
 It exists so the same word means the same thing everywhere and so business invariants live in one place.

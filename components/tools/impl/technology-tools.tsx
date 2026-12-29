@@ -123,7 +123,7 @@ export function PasswordGenerator() {
           <code className="block break-all rounded-xl border border-white/10 bg-surface-overlay px-3 py-2 font-mono text-base text-ink-primary">
             {result}
           </code>
-          <p className="mt-3 text-xs text-ink-muted">Copy it now. SkillNation does not save it.</p>
+          <p className="mt-3 text-xs text-ink-muted">Copy it now. ednori does not save it.</p>
         </ToolResultCard>
       )}
     </div>
@@ -156,7 +156,7 @@ export function JsonFormatter() {
             rows={7}
             value={text}
             onChange={(event) => setText(event.target.value)}
-            placeholder='{"name":"SkillNation"}'
+            placeholder='{"name":"ednori"}'
             className={`${toolInputClass} font-mono text-xs`}
           />
         </ToolField>

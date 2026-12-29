@@ -28,7 +28,7 @@ export default async function AiConversationPage({ params }: { params: Promise<{
   if (!actor.emailVerified) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink-primary">SkillNation AI</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink-primary">ednori AI</h1>
         <p className="mt-3 rounded-xl border border-amber-400/30 bg-amber-500/10 p-4 text-sm text-amber-100">
           Verify your email address before using AI. Open the link in your verification email, then
           return to this page.

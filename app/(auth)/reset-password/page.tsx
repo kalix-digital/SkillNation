@@ -64,7 +64,7 @@ export default function ResetPasswordPage() {
             <div>
               <p className="text-sm font-bold text-ink-primary">Keep it private</p>
               <p className="mt-1 text-sm leading-relaxed text-ink-secondary">
-                SkillNation never asks for your password in an email or a message.
+                ednori never asks for your password in an email or a message.
               </p>
             </div>
           </div>

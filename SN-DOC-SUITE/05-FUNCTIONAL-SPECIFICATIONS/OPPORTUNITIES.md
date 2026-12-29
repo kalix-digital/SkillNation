@@ -18,7 +18,7 @@
 ## 1. PURPOSE AND SCOPE
 
 Opportunities is a **staff-curated, verified listing board** for jobs, internships, scholarships, grants,
-fellowships, competitions, volunteer roles and training offers that are useful to SkillNation learners. It does
+fellowships, competitions, volunteer roles and training offers that are useful to ednori learners. It does
 not accept applications, collect CVs, hold money or act as an employment agency.
 
 In scope for R8 (SN-MOD-028):
@@ -78,7 +78,7 @@ Rules:
 | Eligibility | Plain text ≤ 1,000 characters (who can apply) |
 | Expiry | Required `expires_at` timestamp; must be in the future at publish time and at most 180 days after publish; display shows "Deadline" when supplied by staff |
 | Apply link | Required at publish; `https://` only; no URL shorteners; no `javascript:`, `data:` or non-HTTP schemes |
-| Reward/pay text | Optional plain text; no promises of payment by SkillNation |
+| Reward/pay text | Optional plain text; no promises of payment by ednori |
 | Verification | Staff record: verifier account, method (organisation website, official announcement, direct contact, other), reference/evidence note and verification date; required before publish |
 | Report count | Real open-report count shown only to staff |
 | State | `draft` → `verified` → `published` → `expired` / `unpublished` → `archived` |
@@ -106,7 +106,7 @@ Rules:
 Detail-page rules:
 
 1. The apply button is an external `https` link with `rel="noopener noreferrer nofollow"` and opens a plain
-   notice page or intermediate step that states: "You are leaving SkillNation. SkillNation does not employ or
+   notice page or intermediate step that states: "You are leaving ednori. ednori does not employ or
    receive payment for this opportunity. Never pay any fee to apply. Check the organisation and terms yourself."
 2. A listing past its expiry date is never shown with an active apply button. Public pages show "Expired" and the
    button is removed; expired listings do not appear in the board list.
@@ -145,8 +145,8 @@ Detail-page rules:
    listing that cannot be verified is not published.
 3. Report categories and the auto-hide rule in §4 protect learners when a bad listing gets through. Repeated
    reports on one organisation block new listings from that organisation until an Administrator reviews them.
-4. SkillNation never receives application fees, never asks for payment for a listing or application, and never
-   asks learners to send money, bank details or identity documents through SkillNation for an opportunity.
+4. ednori never receives application fees, never asks for payment for a listing or application, and never
+   asks learners to send money, bank details or identity documents through ednori for an opportunity.
 5. The trust notice and report control appear on every listing detail page.
 
 ---
@@ -206,7 +206,7 @@ announced with `role="status"`, no horizontal scroll from 320 px, contrast per S
 | SN-FR-354 | The system shall require an expiry timestamp in the future and at most 180 days after publishing, and shall show expired listings without an apply link and outside the board list | R8 | T |
 | SN-FR-355 | The system shall run an idempotent expiry job at least every 15 minutes that moves due listings to `expired` with an audit entry, and server-side reads shall treat a listing past `expires_at` as expired even before the job runs | R8 | T |
 | SN-FR-356 | The system shall accept only `https` apply links, reject URL shorteners and non-HTTP schemes, and show the external-apply trust notice before a learner leaves the site | R8 | T |
-| SN-FR-357 | The system shall show a trust notice on the board and on every detail page (no fee to apply, SkillNation is not the employer, verify the organisation) | R8 | T |
+| SN-FR-357 | The system shall show a trust notice on the board and on every detail page (no fee to apply, ednori is not the employer, verify the organisation) | R8 | T |
 | SN-FR-358 | The system shall provide filters for category, type, remote and closing-soon using real data only, with no promoted, sponsored or recommended slots | R8 | T |
 | SN-FR-359 | The system shall let signed-in accounts report a listing with a category and optional detail, keep one open report per account per listing, auto-hide after reports from three different accounts, and notify the reporter of the outcome only | R8 | T |
 | SN-FR-360 | The system shall let `community_moderator` roles review opportunity reports and hide or restore listings, while final edit or removal requires an Administrator | R8 | T |

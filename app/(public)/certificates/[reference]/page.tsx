@@ -28,7 +28,7 @@ export default async function VerifyCertificatePage({
     <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
       <section className="rounded-3xl border border-white/10 bg-surface-raised/80 p-6 sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-          SkillNation certificate verification
+          ednori certificate verification
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-extrabold tracking-tight">Certificate of Completion</h1>
@@ -42,7 +42,7 @@ export default async function VerifyCertificatePage({
         </div>
         <p className="mt-3 text-sm text-ink-secondary">
           {valid
-            ? 'This certificate is valid and was issued by SkillNation.'
+            ? 'This certificate is valid and was issued by ednori.'
             : 'This certificate has been revoked and is no longer valid.'}
         </p>
 
@@ -74,7 +74,7 @@ export default async function VerifyCertificatePage({
             Explore courses
           </Link>
           <Link href="/" className="btn-ghost !py-2.5">
-            Back to SkillNation
+            Back to ednori
           </Link>
         </div>
       </section>

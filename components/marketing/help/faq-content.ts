@@ -31,17 +31,17 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     id: 'general',
     title: 'General Questions',
     icon: 'general',
-    description: 'What SkillNation is, and how to start.',
+    description: 'What ednori is, and how to start.',
     items: [
       {
-        id: 'general-what-is-skillnation',
-        question: 'What is SkillNation?',
+        id: 'general-what-is-ednori',
+        question: 'What is ednori?',
         answer:
-          'SkillNation is a digital learning platform. Instructors publish courses, and learners study them at their own pace. Every course page shows what the course covers, who teaches it and its price.',
+          'ednori is a digital learning platform. Instructors publish courses, and learners study them at their own pace. Every course page shows what the course covers, who teaches it and its price.',
       },
       {
         id: 'general-free-to-join',
-        question: 'Is SkillNation free to join?',
+        question: 'Is ednori free to join?',
         answer:
           'Yes. An account costs nothing, and free courses start as soon as you sign in. A paid course shows its price on its card and on its page before you buy.',
       },
@@ -188,7 +188,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         id: 'instructors-ownership',
         question: 'Who owns the courses I create?',
         answer:
-          'You keep the rights to your course material. SkillNation holds a licence to host it and show it to learners while the course is published.',
+          'You keep the rights to your course material. ednori holds a licence to host it and show it to learners while the course is published.',
       },
     ],
   },

@@ -1,4 +1,4 @@
-# Test Plan — SkillNation
+# Test Plan — ednori
 
 | Field | Value |
 |---|---|
@@ -15,7 +15,7 @@
 
 ## 1. SCOPE
 
-This plan defines how each SkillNation release is verified: what is tested, at which level, on which
+This plan defines how each ednori release is verified: what is tested, at which level, on which
 environment, by whom, with which entry and exit criteria, and how results are reported.
 
 It covers functional, security, performance, accessibility, data-integrity and regression testing. It does not
@@ -99,7 +99,7 @@ form, live-only navigation, real counts, unified search excludes non-public cont
 sitemap. Detailed cases are in SN-TC-001 §11 (SN-TEST-200…257). The tool calculation rules are also reviewed by a
 second person before each tool is switched on.
 
-### 4.6 Release 6 — SkillNation AI (P15)
+### 4.6 Release 6 — ednori AI (P15)
 
 Shared AI platform: single orchestrator and presets; provider adapter with a stub in automated tests and one capped
 sandbox smoke run; pre-call gate order (flag, auth, verification, age, input validation, rate limit, input safety,

@@ -11,7 +11,7 @@ export default function NotFound() {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-6 py-16">
       <Link href="/" className="text-lg font-extrabold tracking-tight">
-        SkillNation<span className="text-ember-from">.</span>
+        ednori<span className="text-ember-from">.</span>
       </Link>
 
       <p className="mt-8 text-sm uppercase tracking-wide text-ink-muted">Error 404</p>

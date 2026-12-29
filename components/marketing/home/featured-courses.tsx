@@ -57,7 +57,7 @@ export function HomeFeaturedCourses({ courses }: { courses: CourseSummary[] }) {
       <ul className="mt-7 grid gap-5 min-[480px]:grid-cols-2 xl:grid-cols-4">
         {courses.slice(0, 4).map((course) => {
           const { src: image, remote } = courseImage(course);
-          const instructor = course.instructor ? course.instructor.displayName : 'SkillNation';
+          const instructor = course.instructor ? course.instructor.displayName : 'ednori';
           return (
             <li key={course.id}>
               <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-surface-raised transition-transform duration-200 hover:-translate-y-1">

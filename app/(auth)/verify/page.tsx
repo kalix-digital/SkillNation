@@ -72,7 +72,7 @@ function VerifyRunner() {
       title={state === 'done' ? 'Account Verified!' : 'Email Verification'}
       subtitle={
         state === 'done'
-          ? 'Your SkillNation account has been verified. You can start learning now.'
+          ? 'Your ednori account has been verified. You can start learning now.'
           : state === 'pending'
             ? 'We are checking your verification link.'
             : 'This link could not be used.'

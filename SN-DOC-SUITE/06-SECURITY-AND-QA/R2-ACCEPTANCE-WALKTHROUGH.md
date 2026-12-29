@@ -1,4 +1,4 @@
-# R2 Acceptance Walkthrough — SkillNation
+# R2 Acceptance Walkthrough — ednori
 
 | Field | Value |
 |---|---|

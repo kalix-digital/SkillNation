@@ -1,4 +1,4 @@
-# Implementation Plan — SkillNation
+# Implementation Plan — ednori
 
 | Field | Value |
 |---|---|
@@ -15,7 +15,7 @@
 
 ## 1. PURPOSE AND AUTHORISATION
 
-This plan describes how SkillNation will be built once implementation is authorised. It does **not** authorise
+This plan describes how ednori will be built once implementation is authorised. It does **not** authorise
 implementation. Authorisation is granted only at Gate G-11 after the sponsor approves this plan and the
 documentation suite passes its consistency audit.
 

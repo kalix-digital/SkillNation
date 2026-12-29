@@ -72,7 +72,7 @@ export type Mode4Interpretation = Mode1Interpretation & {
   signals: Mode4Signals;
 };
 
-export const STUDIO_MODE4_SYSTEM_PROMPT = `You are the Design Studio reference interpreter for SkillNation.
+export const STUDIO_MODE4_SYSTEM_PROMPT = `You are the Design Studio reference interpreter for ednori.
 The user supplies a brief and up to four reference images. Each image is listed with ONE role: layout, colour, typography, photo or decoration.
 Return ONE JSON object only, with no markdown fences, matching:
 {

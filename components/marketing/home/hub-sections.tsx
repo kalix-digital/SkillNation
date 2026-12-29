@@ -117,12 +117,12 @@ export function HomeExploreCta() {
         <div>
           <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Ready to start?</h2>
           <p className="mt-2 max-w-xl text-sm text-ink-secondary">
-            Learn a practical skill with a course, or share your knowledge and teach on SkillNation.
+            Learn a practical skill with a course, or share your knowledge and teach on ednori.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Link href="/courses" className="btn-primary inline-flex">Start Learning</Link>
-          <Link href="/teach" className="btn-ghost inline-flex">Teach on SkillNation</Link>
+          <Link href="/teach" className="btn-ghost inline-flex">Teach on ednori</Link>
         </div>
       </div>
     </section>

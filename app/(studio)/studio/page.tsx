@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Design Studio',
   description:
-    'SkillNation Design Studio makes editable designs with real text, shapes and images, with AI assistance and prepaid AI credits.',
+    'ednori Design Studio makes editable designs with real text, shapes and images, with AI assistance and prepaid AI credits.',
 };
 
 const MODE_LABEL: Record<string, string> = {
@@ -27,7 +27,7 @@ const MODE_LABEL: Record<string, string> = {
 function PublicStudioPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-accent">SkillNation Design Studio</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-accent">ednori Design Studio</p>
       <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink-primary sm:text-4xl">
         Editable designs with real text.
       </h1>
@@ -62,7 +62,7 @@ function PublicStudioPage() {
       </div>
       <p className="mt-3 text-xs text-ink-muted">
         Design Studio is for accounts aged 18 and over. AI-assisted work uses the same safety rules
-        and prepaid AI credits as SkillNation AI.
+        and prepaid AI credits as ednori AI.
       </p>
     </div>
   );

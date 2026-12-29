@@ -18,11 +18,11 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Course categories',
   description:
-    'Explore every SkillNation course category and find the course that fits your goal.',
+    'Explore every ednori course category and find the course that fits your goal.',
   alternates: { canonical: `${getSiteUrl()}/categories` },
   openGraph: {
-    title: 'Course categories · SkillNation',
-    description: 'Explore every SkillNation course category and find the course that fits your goal.',
+    title: 'Course categories · ednori',
+    description: 'Explore every ednori course category and find the course that fits your goal.',
     url: `${getSiteUrl()}/categories`,
     type: 'website',
   },
@@ -311,7 +311,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: S
             <div>
               <p className="text-sm font-semibold text-surface-base/80">Ready to start learning?</p>
               <h2 id="join-today" className="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                Join SkillNation Today!
+                Join ednori Today!
               </h2>
               <p className="mt-2 max-w-md text-sm leading-relaxed text-white/85">
                 Access practical courses, learn from industry experts, and achieve your goals.

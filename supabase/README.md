@@ -1,6 +1,6 @@
 # Database migrations
 
-Schema for SkillNation lives here as forward-only migrations, one concern per file. The design they
+Schema for ednori lives here as forward-only migrations, one concern per file. The design they
 implement is [SN-DBD-001](../SN-DOC-SUITE/03-SOFTWARE-ENGINEERING/DATABASE-DESIGN.md).
 
 ## Applying migrations

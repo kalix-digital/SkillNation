@@ -588,7 +588,7 @@ export function AiWorkspace({
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-base font-bold text-ink-primary sm:text-lg">{displayTitle}</h1>
             <p className="truncate text-xs text-ink-muted">
-              {(conversationPreset?.name ?? activePreset?.name ?? 'SkillNation AI')}
+              {(conversationPreset?.name ?? activePreset?.name ?? 'ednori AI')}
               {meta ? ` · working (hold ${formatNumber(meta.creditHold)} credits / ${formatCreditTime(meta.creditHold)})` : ''}
             </p>
           </div>

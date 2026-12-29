@@ -15,11 +15,11 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'All courses',
   description:
-    'Browse every published SkillNation course. Filter by category, price and sort order, and search by course or instructor.',
+    'Browse every published ednori course. Filter by category, price and sort order, and search by course or instructor.',
   alternates: { canonical: `${getSiteUrl()}/courses` },
   openGraph: {
-    title: 'All courses · SkillNation',
-    description: 'Browse every published SkillNation course by category, price and sort order.',
+    title: 'All courses · ednori',
+    description: 'Browse every published ednori course by category, price and sort order.',
     url: `${getSiteUrl()}/courses`,
     type: 'website',
   },

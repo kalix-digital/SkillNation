@@ -9,16 +9,16 @@
 | Owner | Kalix Digital Solutions |
 | Classification | Internal — Confidential |
 | Date | 18 December 2026 |
-| Source | `SN_STUDIO_INSTRUCTION` (2,872 lines, "The Complete A–Z Plan for Building SkillNation") |
+| Source | `SN_STUDIO_INSTRUCTION` (2,872 lines, "The Complete A–Z Plan for Building ednori") |
 | Related | SN-PVS-001, SN-PSC-001, SN-PRD-001, SN-PLM-001, SN-SRS-001, SN-SAD-001, SN-DBD-001, SN-UIS-001, SN-PLC-001, SN-RDM-001, SN-CRL-001 |
 
 ---
 
 ## 1. PURPOSE
 
-The Product Owner supplied `SN_STUDIO_INSTRUCTION` as the expanded vision for SkillNation: a seven-pillar
+The Product Owner supplied `SN_STUDIO_INSTRUCTION` as the expanded vision for ednori: a seven-pillar
 ecosystem of learning, free tools, AI assistants, an AI Design Studio, a knowledge library, communities and
-opportunities. This plan positions that vision against the existing SkillNation documentation suite and the
+opportunities. This plan positions that vision against the existing ednori documentation suite and the
 built product, records where the two disagree, and sets a professional route to bring the new ideas into the
 suite without weakening the current release, security or quality rules.
 
@@ -36,9 +36,9 @@ next versions before any new module is built.
 |---|---|---|---|
 | 1 | Vision, brand, audiences | 1–120 | "Learn. Create. Calculate. Discover. Grow."; seven pillars; wider audiences from primary pupils to artisans, professionals and religious learners; mobile-first and affordable for limited connectivity |
 | 2 | Public website | 120–260 | Twenty public pages (homepage hub, academies, courses, categories, free tools, AI tools, Design Studio, library, blog, opportunities, communities, instructor registration, partners, FAQ, legal, help); homepage sections for academies, courses, tools, articles, challenges, opportunities, instructors, community, testimonials and newsletter |
-| 3 | SkillNation Academy | 260–460 | Academy groups above categories (Academic, Technology, Vocational, Business, Creative, Language, Islamic Education); admin-managed taxonomy; courses with resources, quizzes, assignments, reviews, progress, certificates, completion tracking and resume |
+| 3 | ednori Academy | 260–460 | Academy groups above categories (Academic, Technology, Vocational, Business, Creative, Language, Islamic Education); admin-managed taxonomy; courses with resources, quizzes, assignments, reviews, progress, certificates, completion tracking and resume |
 | 4 | Instructor marketplace and earnings | 460–580 | Instructor onboarding and dashboard; two earning systems: paid-course commission (source example uses 20%) and a funded, performance-based reward pool for free courses |
-| 5 | SkillNation AI | 580–880 | Shared AI infrastructure; general AI Assistant; twelve specialised assistants; usage limits, credit management, monitoring and cost control |
+| 5 | ednori AI | 580–880 | Shared AI infrastructure; general AI Assistant; twelve specialised assistants; usage limits, credit management, monitoring and cost control |
 | 6 | AI Design Studio | 880–1,180 | Flagship design application with five modes: text-only creation, existing-design analysis, precision editing, reference-based creation, consultation; structured design representation; hybrid rendering with real text; editable layers; protected regions (Editable / Protected / Optional); before/after comparison; exports; QA checks |
 | 7 | Free Tools | 1,180–1,480 | Around 50 candidate tools across education, business, documents, career, technology, agriculture and practical work; start with about 20 excellent tools |
 | 8 | Knowledge Library | 1,480–1,530 | Categorised, searchable, tagged free educational and practical resources with copyright respect |
@@ -51,7 +51,7 @@ next versions before any new module is built.
 
 ---
 
-## 3. WHERE SKILLNATION STANDS TODAY
+## 3. WHERE EDNORI STANDS TODAY
 
 What already exists in the suite and the live product (as at P8-48, 18 December 2026):
 
@@ -94,7 +94,7 @@ What already exists in the suite and the live product (as at P8-48, 18 December 
 |---|---|---|
 | Academy hierarchy and public academies | SN-MOD-021 (extends SN-MOD-005 catalogue) | `catalogue.academies` + FK on `catalogue.categories` |
 | Free Tools | SN-MOD-022 | `tools` (registry/visibility/usage optional) |
-| SkillNation AI (orchestration, assistants, usage) | SN-MOD-023 | `ai` (sessions, messages, runs, usage, model/preset config) |
+| ednori AI (orchestration, assistants, usage) | SN-MOD-023 | `ai` (sessions, messages, runs, usage, model/preset config) |
 | AI Credits | SN-MOD-024 | `ai.credit_accounts`, `ai.credit_entries`, `ai.credit_packages` |
 | AI Design Studio | SN-MOD-025 | `studio` (projects, versions, assets, layers/elements, instructions, protected_regions, exports, templates) |
 | Knowledge Library | SN-MOD-026 | `library` (resource_categories, resources, tags, downloads) |
@@ -114,7 +114,7 @@ What already exists in the suite and the live product (as at P8-48, 18 December 
 | C2 | AI credits and "My Wallet" | PRODUCT-SCOPE §4 excludes "platform-held wallet balances" | Treat AI credits as **prepaid usage credits**: non-cash, non-withdrawable, non-transferable, stored in an append-only credit ledger separate from money. Cash wallet stays excluded. "My Wallet" pages show real receipts/credits only. Refund/expiry policy needs owner approval |
 | C3 | Paid course commission example 20% | Binding decision A4 is **25%**, configurable | Keep 25% default. The 20% in the source is an illustration and is not adopted |
 | C4 | Free-course reward pool funded from ads/sponsors/grants | Not in the current financial model; paid instructor earnings are commission-based | Defer to R9. Build only after a funded-pool finance spec: ring-fenced pool, only money actually received, eligibility from real events (verified enrolments, meaningful completion, completion rate, engagement, assessments, feedback, content quality, fraud checks), ledger-backed distributions, admin review |
-| C5 | Library of resources and "standalone digital product store" exclusion | PRODUCT-SCOPE §4 excludes standalone digital product sales | Library holds **free, licensed or SkillNation-authored resources** only. Paid resource sales are not part of R5 |
+| C5 | Library of resources and "standalone digital product store" exclusion | PRODUCT-SCOPE §4 excludes standalone digital product sales | Library holds **free, licensed or ednori-authored resources** only. Paid resource sales are not part of R5 |
 | C6 | Evaluate Paystack and Flutterwave | Paystack selected by SN-CR-004 | Keep Paystack. Flutterwave can be added later as a second adapter behind the payment port if business needs it |
 | C7 | Python image processing and separate AI services | Current stack: Next.js modular monolith, Postgres jobs, Vercel; media in Supabase Storage | Add a separately deployed worker service only when Design Studio starts, behind the existing job/outbox pattern. Record ADR before build. Web app stays the modular monolith |
 | C8 | shadcn/ui components | Existing custom design system and components | Keep the current design system and components; adopt new primitives only if a concrete need appears. No UI rewrite |
@@ -131,13 +131,13 @@ What already exists in the suite and the live product (as at P8-48, 18 December 
 
 | Pillar | Modules | Main routes (new) |
 |---|---|---|
-| SkillNation Academy | Existing `catalogue`, `learning`, `instructor`, `assessment`, `certificates`, `reviews`, `bookmarks`, plus SN-MOD-021 academies | `/academies`, `/academies/[slug]`; enhanced `/categories/[slug]`; homepage hub |
-| SkillNation Tools | SN-MOD-022 | `/tools`, `/tools/[slug]` |
-| SkillNation AI | SN-MOD-023, SN-MOD-024 | `/ai`, `/ai/chat`, `/ai/[assistant]`, `/ai/credits`, `/admin/ai`, `/admin/ai/credits` |
-| SkillNation Design Studio | SN-MOD-025 | `/studio`, `/studio/new`, `/studio/[projectId]`, `/studio/templates`, `/admin/studio` |
-| SkillNation Library | SN-MOD-026 | `/library`, `/library/[slug]`, `/admin/library` |
-| SkillNation Community | SN-MOD-027 | `/communities`, `/communities/[slug]`, `/communities/[slug]/posts/[postId]`, `/admin/community` |
-| SkillNation Opportunities | SN-MOD-028 | `/opportunities`, `/opportunities/[slug]`, `/admin/opportunities` |
+| ednori Academy | Existing `catalogue`, `learning`, `instructor`, `assessment`, `certificates`, `reviews`, `bookmarks`, plus SN-MOD-021 academies | `/academies`, `/academies/[slug]`; enhanced `/categories/[slug]`; homepage hub |
+| ednori Tools | SN-MOD-022 | `/tools`, `/tools/[slug]` |
+| ednori AI | SN-MOD-023, SN-MOD-024 | `/ai`, `/ai/chat`, `/ai/[assistant]`, `/ai/credits`, `/admin/ai`, `/admin/ai/credits` |
+| ednori Design Studio | SN-MOD-025 | `/studio`, `/studio/new`, `/studio/[projectId]`, `/studio/templates`, `/admin/studio` |
+| ednori Library | SN-MOD-026 | `/library`, `/library/[slug]`, `/admin/library` |
+| ednori Community | SN-MOD-027 | `/communities`, `/communities/[slug]`, `/communities/[slug]/posts/[postId]`, `/admin/community` |
+| ednori Opportunities | SN-MOD-028 | `/opportunities`, `/opportunities/[slug]`, `/admin/opportunities` |
 | Engagement (new) | SN-MOD-029 | `/challenges`, `/challenges/[slug]`, `/u/[handle]` (public portfolio, opt-in); `/admin/challenges` |
 | Shared platform services | Existing `identity`, `notifications`, `media`, `orders`, `ledger`, `admin`, plus new credit and reward ledgers | Internal services only |
 
@@ -173,7 +173,7 @@ uses R5–R9 for the new pillars in the source's own priority order.
 | Release | Theme | Phase | Source priority | Depends on |
 |---|---|---|---|---|
 | R5 | Productivity: Free Tools + Knowledge Library + academy hierarchy | **P14** | Source Release 3 | Approved CR, specs, existing identity/catalogue |
-| R6 | SkillNation AI: shared AI platform, Assistant, specialised presets, AI credits | **P15** | Source Release 4 | R5 foundations (hub/flags), AI provider and cost model |
+| R6 | ednori AI: shared AI platform, Assistant, specialised presets, AI credits | **P15** | Source Release 4 | R5 foundations (hub/flags), AI provider and cost model |
 | R7 | AI Design Studio (flagship) | **P16** | Source Release 5 | R6 AI infrastructure and credits, worker ADR |
 | R8 | Community and Opportunities | **P17** | Source Release 6 | Moderation roles, community policy, legal review |
 | R9 | Daily Challenges, portfolios, free-course rewards | **P18** | Source Release 7 | R5–R8 engagement data, reward finance spec |
@@ -190,7 +190,7 @@ uses R5–R9 for the new pillars in the source's own priority order.
 - P14-6: Homepage and navigation refresh with real-data-only sections; update sitemap, FAQ, CMS help pages.
 - P14-7: Acceptance, privacy/legal review, seed-free verification on hosted.
 
-**P15 — SkillNation AI (R6)**
+**P15 — ednori AI (R6)**
 - P15-1: AI architecture spec and ADR: provider choice, orchestration, prompts, safety, data processing, cost controls, credit policy.
 - P15-2: `ai` schema, credit ledger, usage metering, rate limits, jobs, feature flags, RLS; admin model/preset/credit controls.
 - P15-3: AI Assistant interface with conversations, history, streaming/status, quota display, report/feedback controls.
@@ -321,4 +321,4 @@ no personal data; the AI provider and cost study start the AI phase; the AI arch
 
 | Name | Role | Decision | Date |
 |---|---|---|---|
-| Product Owner | SkillNation | Approved all twenty recommendations (SN-CR-011) | 18 December 2026 |
+| Product Owner | ednori | Approved all twenty recommendations (SN-CR-011) | 18 December 2026 |

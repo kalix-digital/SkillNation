@@ -1,4 +1,4 @@
-# Software Requirements Specification (SRS) — SkillNation
+# Software Requirements Specification (SRS) — ednori
 
 | Field | Value |
 |---|---|
@@ -15,7 +15,7 @@
 
 ## 1. SCOPE
 
-This SRS specifies the behaviour of the SkillNation platform: a web application serving a public catalogue, a
+This SRS specifies the behaviour of the ednori platform: a web application serving a public catalogue, a
 learner area, an instructor area and an administrative console, backed by PostgreSQL, authentication, object
 storage, a payment provider and a video streaming provider.
 
@@ -272,7 +272,7 @@ the product-level statement and rationale.
 | SN-FR-253 | The system shall show the ecosystem tagline and updated SEO metadata on the homepage and public hub pages | R5 | I |
 | SN-FR-254 | The system shall hide the popular free courses section when no published free course exists | R5 | T |
 
-### 3.13 R6 SkillNation AI modules (SN-MOD-023, SN-MOD-024)
+### 3.13 R6 ednori AI modules (SN-MOD-023, SN-MOD-024)
 
 | ID | Requirement | Release | Verify |
 |---|---|---|---|
@@ -380,7 +380,7 @@ staff-verified, admin-published listing board with an expiry job and no applicat
 | SN-FR-354 | The system shall require an expiry timestamp in the future and at most 180 days after publishing and show expired listings without an apply link and outside the board list | R8 | T |
 | SN-FR-355 | The system shall run an idempotent expiry job at least every 15 minutes that moves due listings to `expired` with an audit entry, and server-side reads shall treat a listing past `expires_at` as expired before the job runs | R8 | T |
 | SN-FR-356 | The system shall accept only `https` apply links, reject URL shorteners and non-HTTP schemes, and show the external-apply trust notice before a learner leaves the site | R8 | T |
-| SN-FR-357 | The system shall show a trust notice on the board and on every listing detail page (no fee to apply, SkillNation is not the employer, verify the organisation) | R8 | T |
+| SN-FR-357 | The system shall show a trust notice on the board and on every listing detail page (no fee to apply, ednori is not the employer, verify the organisation) | R8 | T |
 | SN-FR-358 | The system shall provide category, type, remote and closing-soon filters using real data only, with no promoted, sponsored or recommended slots | R8 | T |
 | SN-FR-359 | The system shall let signed-in accounts report a listing, keep one open report per account per listing, auto-hide after three different reporters, and notify the reporter of the outcome only | R8 | T |
 | SN-FR-360 | The system shall let `community_moderator` roles review opportunity reports and hide or restore listings, while final edit or removal requires an Administrator | R8 | T |

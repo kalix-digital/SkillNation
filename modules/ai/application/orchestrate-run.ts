@@ -160,7 +160,7 @@ export async function runAssistantTurn(
 export function refusalMessage(code: string): string {
   switch (code) {
     case 'feature_disabled':
-      return 'SkillNation AI is not available right now.';
+      return 'ednori AI is not available right now.';
     case 'account_inactive':
       return 'This account cannot use AI.';
     case 'email_verification_required':

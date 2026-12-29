@@ -1,4 +1,4 @@
-# Product Vision — SkillNation
+# Product Vision — ednori
 
 | Field | Value |
 |---|---|
@@ -31,7 +31,7 @@ educators while creating opportunities for knowledge monetization.
 
 | Element | Definition |
 |---|---|
-| Name | SkillNation |
+| Name | ednori |
 | Tagline | Learn. Create. Calculate. Discover. Grow. (ecosystem). Learn. Create. Teach. Earn. remains the instructor message |
 | Positioning | A seven-pillar digital ecosystem where people learn skills, use free tools, create with AI, find trusted knowledge and opportunities, and turn expertise into income |
 | Parent company | Kalix Digital Solutions |
@@ -41,7 +41,7 @@ educators while creating opportunities for knowledge monetization.
 
 ### 3.1 Brand personality
 
-Practical, credible, encouraging and modern. SkillNation speaks to ambition without hype: it is the platform
+Practical, credible, encouraging and modern. ednori speaks to ambition without hype: it is the platform
 where a person can start learning for free today and be earning from teaching next year.
 
 ### 3.2 Brand promise
@@ -78,7 +78,7 @@ where a person can start learning for free today and be earning from teaching ne
 
 ## 5. THE SOLUTION
 
-SkillNation starts with four core capabilities and grows into seven pillars (approved 18 December 2026, SN-CR-011):
+ednori starts with four core capabilities and grows into seven pillars (approved 18 December 2026, SN-CR-011):
 
 | Capability | What it means |
 |---|---|
@@ -87,17 +87,17 @@ SkillNation starts with four core capabilities and grows into seven pillars (app
 | Teach | Instructor profiles, course publishing workflow, moderation and student management |
 | Earn | Course sales, configurable commission, instructor ledger, withdrawal requests and payouts |
 
-### 5.1 SkillNation Studio Vision pillars
+### 5.1 ednori Studio Vision pillars
 
 | Pillar | Purpose |
 |---|---|
-| SkillNation Academy | Free and structured learning, grouped by academies, with certificates |
-| SkillNation Tools | Free practical tools that solve everyday problems |
-| SkillNation AI | AI assistants for learning, writing, work and creativity, using prepaid usage credits |
-| SkillNation Design Studio | Professional AI graphic design and precision editing with editable layers and real text |
-| SkillNation Library | Free, licensed or authored educational and practical resources |
-| SkillNation Community | Moderated interest groups for discussion and knowledge sharing |
-| SkillNation Opportunities | Jobs, scholarships, competitions, grants and programmes with verification and expiry dates |
+| ednori Academy | Free and structured learning, grouped by academies, with certificates |
+| ednori Tools | Free practical tools that solve everyday problems |
+| ednori AI | AI assistants for learning, writing, work and creativity, using prepaid usage credits |
+| ednori Design Studio | Professional AI graphic design and precision editing with editable layers and real text |
+| ednori Library | Free, licensed or authored educational and practical resources |
+| ednori Community | Moderated interest groups for discussion and knowledge sharing |
+| ednori Opportunities | Jobs, scholarships, competitions, grants and programmes with verification and expiry dates |
 
 All pillars share one account, profile, notification centre, payment and ledger foundation, and admin console. Daily
 challenges, opt-in portfolios and a funded free-course reward pool support engagement in Release 9.
@@ -116,7 +116,7 @@ The platform is simultaneously:
 
 ## 6. TARGET USERS AND VALUE PROPOSITION
 
-| Segment | Core need | SkillNation value |
+| Segment | Core need | ednori value |
 |---|---|---|
 | Students and learners | Acquire practical, employable skills affordably | Free entry courses, premium depth, structured progress, certificates |
 | Instructors | Teach online and earn without building infrastructure | Authoring, payments, delivery and payouts in one place |
@@ -200,7 +200,7 @@ Each horizon requires its own approved documentation update before delivery; the
 
 ## 11. NON-GOALS
 
-SkillNation is explicitly **not**:
+ednori is explicitly **not**:
 
 - An open, unmoderated global social network or content feed; Community is limited to moderated interest groups
   and opt-in portfolios (SN-DEC-021).

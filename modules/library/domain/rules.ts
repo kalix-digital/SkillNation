@@ -271,7 +271,7 @@ export function resourceTypeLabel(type: string): string {
 export function rightsBasisLabel(basis: string): string {
   switch (basis) {
     case 'platform_authored':
-      return 'SkillNation authored';
+      return 'ednori authored';
     case 'licensed':
       return 'Licensed';
     case 'public_domain':

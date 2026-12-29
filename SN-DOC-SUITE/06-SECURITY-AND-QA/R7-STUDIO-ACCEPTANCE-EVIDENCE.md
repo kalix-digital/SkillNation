@@ -1,4 +1,4 @@
-# R7 Design Studio Acceptance and Release-Gate Evidence — SkillNation
+# R7 Design Studio Acceptance and Release-Gate Evidence — ednori
 
 | Field | Value |
 |---|---|
@@ -15,7 +15,7 @@
 
 ## 1. PURPOSE
 
-This file records the P16-8 evidence for Release 7 (SkillNation AI Design Studio, P16): the template and
+This file records the P16-8 evidence for Release 7 (ednori AI Design Studio, P16): the template and
 admin Studio management build, the QA corpus, the acceptance assessment of SN-FS-STU-001 §10, and the cost
 review. It does not sign the R7 gate for the Product Owner, Legal Reviewer or QA Lead. `feature_studio`
 stays false until SN-QG-001 §5.6 is met and signed in §3.

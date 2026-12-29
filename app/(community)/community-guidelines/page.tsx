@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Community Guidelines',
   description:
-    'Plain-language summary of the SkillNation Community Guidelines and Moderation Policy: what is welcome, what is not allowed, how reporting and moderation work, and how to appeal.',
+    'Plain-language summary of the ednori Community Guidelines and Moderation Policy: what is welcome, what is not allowed, how reporting and moderation work, and how to appeal.',
 };
 
 /**
@@ -19,7 +19,7 @@ export default async function CommunityGuidelinesPage() {
   if (!(await communityEnabled())) notFound();
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-accent">SkillNation Community</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-accent">ednori Community</p>
       <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-ink-primary sm:text-3xl">
         Community Guidelines and Moderation Policy
       </h1>
@@ -36,7 +36,7 @@ export default async function CommunityGuidelinesPage() {
           <h2 className="text-base font-bold text-ink-primary">What Community is for</h2>
           <p className="mt-1">
             Moderated interest groups where learners help each other with study, career and creative
-            work. Groups are created and published by the SkillNation team. There is no global feed, no
+            work. Groups are created and published by the ednori team. There is no global feed, no
             direct messaging and no file uploads in posts or comments.
           </p>
         </div>

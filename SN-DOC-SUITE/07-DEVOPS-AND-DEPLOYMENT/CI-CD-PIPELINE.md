@@ -1,4 +1,4 @@
-# CI/CD Pipeline — SkillNation
+# CI/CD Pipeline — ednori
 
 | Field | Value |
 |---|---|

@@ -174,7 +174,7 @@ next step and the reapply policy respectively (SN-MOD-006 §9, SN-UJ-005).
 ### E. Surfaces
 
 - `/teach` — value proposition, commission explanation, requirements, application CTA (SN-UIS-001 §7, UJ-005);
-  linked from the marketing header's secondary nav, which already reserves "Teach on SkillNation".
+  linked from the marketing header's secondary nav, which already reserves "Teach on ednori".
 - `/instructor/apply` — the form: expertise multi-select (controlled list plus free text, max 5), biography
   counter (80–2000), up to five portfolio links, identity reference (free text, **no upload** — SN-BR-207),
   consent to the Instructor Agreement (SN-LEG-003); on success redirect to `/instructor`.

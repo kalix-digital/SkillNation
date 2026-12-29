@@ -134,11 +134,11 @@ export async function AboutDesign() {
           <div className="relative z-10">
             <p className="inline-flex items-center gap-2 rounded-full border border-violet-accent/30 bg-violet-accent/10 px-4 py-1.5 text-xs font-semibold text-violet-accent">
               <span aria-hidden="true" className="inline-block h-1.5 w-1.5 rounded-full bg-violet-accent" />
-              About SkillNation
+              About ednori
             </p>
             <h1 className="mt-5 text-[2.6rem] font-extrabold leading-[1.03] tracking-[-0.03em] sm:text-6xl lg:text-[4rem]">
               About{' '}
-              <span className="bg-headline-accent bg-clip-text text-transparent">SkillNation</span>
+              <span className="bg-headline-accent bg-clip-text text-transparent">ednori</span>
             </h1>
             <p className="mt-5 max-w-lg text-base leading-relaxed text-ink-secondary sm:text-lg">
               We are on a mission to make world-class education accessible to everyone, everywhere, and
@@ -267,12 +267,12 @@ export async function AboutDesign() {
               Building Dreams
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-ink-secondary">
-              SkillNation was founded with a simple yet powerful idea — education should be accessible,
+              ednori was founded with a simple yet powerful idea — education should be accessible,
               flexible, and affordable for everyone. We believe that skills create opportunities, and
               knowledge builds a better future.
             </p>
             <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-              Today, SkillNation connects learners with expert instructors across technology, business,
+              Today, ednori connects learners with expert instructors across technology, business,
               health, design and more. Every course is reviewed before it goes live, and every lesson
               feeds your progress.
             </p>
@@ -320,7 +320,7 @@ export async function AboutDesign() {
           <div className="relative grid items-center gap-6 lg:grid-cols-[1.25fr_auto_1fr]">
             <div>
               <h2 id="join-today" className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-                Join <span className="bg-headline-accent bg-clip-text text-transparent">SkillNation</span>{' '}
+                Join <span className="bg-headline-accent bg-clip-text text-transparent">ednori</span>{' '}
                 Today
               </h2>
               <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-secondary">

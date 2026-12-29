@@ -1,4 +1,4 @@
-# Technical Debt Register — SkillNation
+# Technical Debt Register — ednori
 
 | Field | Value |
 |---|---|

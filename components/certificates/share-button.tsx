@@ -20,7 +20,7 @@ export function ShareButton({
   async function share(): Promise<void> {
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-        await navigator.share({ title: 'My SkillNation certificate', url });
+        await navigator.share({ title: 'My ednori certificate', url });
         return;
       }
       if (typeof navigator !== 'undefined' && navigator.clipboard) {

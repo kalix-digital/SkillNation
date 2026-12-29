@@ -84,7 +84,7 @@ export function BlogEditorFields({
             maxLength={80}
             defaultValue={post?.authorDisplayName ?? ''}
             className="mt-1 w-full rounded-xl border border-white/10 bg-surface-base/60 px-2 py-1.5 text-sm placeholder:text-ink-muted"
-            placeholder="SkillNation Team"
+            placeholder="ednori Team"
           />
         </label>
         <label className="text-xs">

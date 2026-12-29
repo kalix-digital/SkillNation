@@ -1,4 +1,4 @@
-# Wireframe Specifications — SkillNation
+# Wireframe Specifications — ednori
 
 | Field | Value |
 |---|---|
@@ -26,7 +26,7 @@ Grid: 12 columns, 24 px gutter, max content width 1180 px.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ SkillNation.        Home  Categories  Courses  Blog        [ Sign Up ]    │
+│ ednori.        Home  Categories  Courses  Blog        [ Sign Up ]    │
 ├──────────────────────────────────────────────────────────────────────────┤
 │                                                                          │
 │  Investing in Knowledge              ┌──────────────────────────────┐    │
@@ -48,7 +48,7 @@ Grid: 12 columns, 24 px gutter, max content width 1180 px.
 ├──────────────────────────────────────────────────────────────────────────┤
 │  Featured courses  (cards ×3–4)                                          │
 ├──────────────────────────────────────────────────────────────────────────┤
-│  SkillNation.   Learn. Create. Teach. Earn.        © 2026 Kalix          │
+│  ednori.   Learn. Create. Teach. Earn.        © 2026 Kalix          │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 

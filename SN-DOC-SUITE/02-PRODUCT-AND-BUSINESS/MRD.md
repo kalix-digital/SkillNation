@@ -1,4 +1,4 @@
-# Market Requirements Document (MRD) — SkillNation
+# Market Requirements Document (MRD) — ednori
 
 | Field | Value |
 |---|---|
@@ -15,7 +15,7 @@
 
 ## 1. PURPOSE
 
-The MRD describes the market SkillNation enters, the segments it serves, the competitive alternatives available
+The MRD describes the market ednori enters, the segments it serves, the competitive alternatives available
 to those segments, and the requirements the product must satisfy to win share. It is the commercial counterpart
 to the [BRD](BRD.md) and constrains the [PRD](PRD.md).
 
@@ -49,7 +49,7 @@ to the [BRD](BRD.md) and constrains the [PRD](PRD.md).
 - Existing social-media audiences that can be converted into course customers.
 - Low barrier to publishing when infrastructure is provided.
 
-### 2.3 Market frictions SkillNation must solve
+### 2.3 Market frictions ednori must solve
 
 | Friction | Consequence | Product requirement |
 |---|---|---|
@@ -104,7 +104,7 @@ Additional categories (data, finance, languages, design tools) are added after l
 
 Alternatives available to the target segments:
 
-| Alternative | Strength | Weakness relative to SkillNation |
+| Alternative | Strength | Weakness relative to ednori |
 |---|---|---|
 | Global marketplaces (Udemy, Coursera) | Huge catalogue, brand trust | Priced in USD; payment friction; little Nigerian context; weak local instructor economics |
 | Local digital-skills academies | Local relevance, cohort support | Single-academy catalogue; not a marketplace; limited instructor earning |
@@ -113,9 +113,9 @@ Alternatives available to the target segments:
 | One-to-one tutoring | Personal attention | Expensive; not scalable; inconsistent |
 | Employer training programmes | Funded | Narrow access |
 
-### 5.1 SkillNation positioning statement
+### 5.1 ednori positioning statement
 
-> For Nigerians who want practical digital skills and for practitioners who want to teach, SkillNation is a
+> For Nigerians who want practical digital skills and for practitioners who want to teach, ednori is a
 > single learning ecosystem where free and premium courses, credible instructors, verified progress and real
 > earnings coexist — unlike global marketplaces that ignore local payment and pricing reality, or social-media
 > course selling that offers no protection or structure.

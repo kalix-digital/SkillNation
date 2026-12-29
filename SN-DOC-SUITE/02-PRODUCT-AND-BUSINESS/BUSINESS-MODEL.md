@@ -1,4 +1,4 @@
-# Business Model — SkillNation
+# Business Model — ednori
 
 | Field | Value |
 |---|---|
@@ -15,7 +15,7 @@
 
 ## 1. PURPOSE
 
-This document defines how SkillNation creates, delivers and captures value: revenue streams, unit economics,
+This document defines how ednori creates, delivers and captures value: revenue streams, unit economics,
 commission mechanics, settlement and payout rules, cost structure and the assumptions behind them.
 
 Financial figures are illustrative models for decision-making, not forecasts. Currency is Nigerian Naira (₦)

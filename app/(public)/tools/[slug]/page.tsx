@@ -47,7 +47,7 @@ export async function generateMetadata({
     description,
     alternates: { canonical: url },
     openGraph: {
-      title: `${tool.name} · SkillNation`,
+      title: `${tool.name} · ednori`,
       description,
       url,
       type: 'website',
@@ -101,7 +101,7 @@ export default async function ToolPage({
     operatingSystem: 'Any',
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'NGN' },
-    publisher: { '@type': 'Organization', name: 'SkillNation' },
+    publisher: { '@type': 'Organization', name: 'ednori' },
   };
 
   return (

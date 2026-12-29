@@ -1,4 +1,4 @@
-# Definition of Ready and Definition of Done — SkillNation
+# Definition of Ready and Definition of Done — ednori
 
 | Field | Value |
 |---|---|

@@ -31,7 +31,7 @@ const QUICK_HELP = [
   {
     icon: 'teach' as const,
     tone: 'bg-tile-blue',
-    title: 'Teach on SkillNation',
+    title: 'Teach on ednori',
     body: 'Keep 75% of the net course price and publish courses that pass moderation.',
     href: '/teach',
     cta: 'Become an instructor',

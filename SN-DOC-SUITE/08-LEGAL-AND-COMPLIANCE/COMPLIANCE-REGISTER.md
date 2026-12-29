@@ -1,4 +1,4 @@
-# Compliance Register — SkillNation
+# Compliance Register — ednori
 
 | Field | Value |
 |---|---|
@@ -33,7 +33,7 @@
 
 ## 1. PURPOSE
 
-Track the legal, regulatory and contractual obligations SkillNation must satisfy, the evidence of compliance, the
+Track the legal, regulatory and contractual obligations ednori must satisfy, the evidence of compliance, the
 owner and the review cadence.
 
 ---

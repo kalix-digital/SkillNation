@@ -1,4 +1,4 @@
-# Functional Specification — SkillNation AI Assistant (SN-MOD-023)
+# Functional Specification — ednori AI Assistant (SN-MOD-023)
 
 | Field | Value |
 |---|---|
@@ -16,7 +16,7 @@
 
 ## 1. PURPOSE
 
-SkillNation AI gives signed-in learners one shared AI platform for learning, writing, work and study tasks. It is
+ednori AI gives signed-in learners one shared AI platform for learning, writing, work and study tasks. It is
 not a separate chatbot per tool. One orchestrator serves the general Assistant and twelve specialised assistants,
 which are **presets** of the same platform with their own instructions, limits and guardrails.
 
@@ -208,7 +208,7 @@ harmful detail.
 
 ### 7.3 Data processing and retention
 
-| Data | Sent to provider | Retained in SkillNation | Retention |
+| Data | Sent to provider | Retained in ednori | Retention |
 |---|---|---|---|
 | Message text and attachments | Yes, for the active request only | Yes, for the owner's conversation | 12 months after last activity, or until deleted by the user |
 | Conversation title | No | Yes | Same as conversation |

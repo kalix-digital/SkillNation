@@ -84,8 +84,8 @@ export default async function BlogPostPage({ params }: { params: Params }) {
     description: post.excerpt,
     datePublished: post.publishedAt,
     dateModified: post.publishedAt,
-    author: { '@type': 'Organization', name: post.authorDisplayName ?? 'SkillNation' },
-    publisher: { '@type': 'Organization', name: 'SkillNation' },
+    author: { '@type': 'Organization', name: post.authorDisplayName ?? 'ednori' },
+    publisher: { '@type': 'Organization', name: 'ednori' },
     mainEntityOfPage: url,
     ...(coverUrl ? { image: coverUrl.startsWith('http') ? coverUrl : `${getSiteUrl()}${coverUrl}` } : {}),
   };
@@ -181,7 +181,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
       <aside className="mt-12 rounded-2xl border border-white/10 bg-surface-raised p-6">
         <h2 className="text-lg font-bold tracking-tight">Learn the skill, not just the idea</h2>
         <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-          Browse SkillNation courses and start with a course that ends in something you can show.
+          Browse ednori courses and start with a course that ends in something you can show.
         </p>
         <Link href="/courses" className="btn-primary mt-4">Browse courses</Link>
       </aside>

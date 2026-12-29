@@ -34,7 +34,7 @@ export default async function NewCoursePage({ searchParams }: { searchParams: Se
       <div className="mt-4">
         <AdminPageHeader
           title="New course"
-          description="The course is created as a draft owned by SkillNation. Add chapters and lessons next, then publish it from the courses list."
+          description="The course is created as a draft owned by ednori. Add chapters and lessons next, then publish it from the courses list."
         />
       </div>
 

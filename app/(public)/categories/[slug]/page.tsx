@@ -100,7 +100,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const description =
     category.description ??
-    `Browse every published SkillNation course in ${category.name} and find the one that fits your goal.`;
+    `Browse every published ednori course in ${category.name} and find the one that fits your goal.`;
   const url = `${getSiteUrl()}/categories/${category.slug}`;
 
   return {
@@ -108,7 +108,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description,
     alternates: { canonical: url },
     openGraph: {
-      title: `${category.name} courses · SkillNation`,
+      title: `${category.name} courses · ednori`,
       description,
       url,
       type: 'website',
@@ -224,7 +224,7 @@ export default async function CategoryPage({
 
             <p className="mt-4 max-w-lg text-base leading-relaxed text-ink-secondary sm:text-lg">
               {category.description ??
-                `Every published ${category.name} course on SkillNation, with its lessons, price and instructor.`}
+                `Every published ${category.name} course on ednori, with its lessons, price and instructor.`}
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-5">
@@ -364,7 +364,7 @@ export default async function CategoryPage({
         {/* Sidebar */}
         <aside aria-labelledby="category-sidebar" className="space-y-5 lg:sticky lg:top-6 lg:self-start">
           <h2 id="category-sidebar" className="sr-only">
-            More categories and teaching on SkillNation
+            More categories and teaching on ednori
           </h2>
 
           {category.academy && hubOpen && siblingCategories.length > 0 && (
@@ -483,7 +483,7 @@ export default async function CategoryPage({
                 Start Your <span className="bg-headline-accent bg-clip-text text-transparent">Learning Journey</span> Today!
               </h2>
               <p className="mt-2 text-sm text-white/80">
-                Browse every SkillNation course and pick the skill you want next.
+                Browse every ednori course and pick the skill you want next.
               </p>
             </div>
             <Link

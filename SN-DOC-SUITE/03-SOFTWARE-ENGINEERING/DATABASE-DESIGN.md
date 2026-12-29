@@ -1,4 +1,4 @@
-# Database Design — SkillNation
+# Database Design — ednori
 
 | Field | Value |
 |---|---|

@@ -142,7 +142,7 @@ export default async function DashboardPage() {
 
       {actor.instructorStatus !== 'approved' && (
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-card border border-white/10 bg-surface-raised px-4 py-3 text-sm text-ink-secondary">
-          <span>Want to share your skills and earn? Apply to teach on SkillNation.</span>
+          <span>Want to share your skills and earn? Apply to teach on ednori.</span>
           <Link href="/instructor" className="text-ember-from hover:underline">
             Apply to teach →
           </Link>
@@ -458,7 +458,7 @@ export default async function DashboardPage() {
         </section>
       </div>
 
-      <section className="relative mt-8 overflow-hidden rounded-3xl border border-violet-accent/30 bg-[linear-gradient(115deg,#5B21B6_0%,#2A1A5E_55%,#0D0F1D_100%)] p-6 sm:p-8" aria-label="SkillNation Premium">
+      <section className="relative mt-8 overflow-hidden rounded-3xl border border-violet-accent/30 bg-[linear-gradient(115deg,#5B21B6_0%,#2A1A5E_55%,#0D0F1D_100%)] p-6 sm:p-8" aria-label="ednori Premium">
         <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[42%] sm:block">
           <Image
             src="/images/join-books.png"
@@ -474,7 +474,7 @@ export default async function DashboardPage() {
               <path strokeLinecap="round" strokeLinejoin="round" d="m3 8 4 2.5L12 4l5 6.5L21 8l-1.8 10.5H4.8L3 8Z" />
             </svg>
           </span>
-          <h2 className="mt-3 text-xl font-extrabold tracking-tight sm:text-2xl">Achieve More with SkillNation Premium</h2>
+          <h2 className="mt-3 text-xl font-extrabold tracking-tight sm:text-2xl">Achieve More with ednori Premium</h2>
           <p className="mt-2 max-w-md text-sm leading-relaxed text-white/75">
             Get unlimited access to premium courses, no ads, and exclusive resources.
           </p>

@@ -13,7 +13,7 @@ export async function GET(request: Request): Promise<Response> {
     const outcome = await exportAccountData(actor.id, actor.email);
     if (!outcome.ok) return rateLimited(outcome.retryAfterSeconds);
 
-    const filename = `skillnation-export-${outcome.data.exportedAt.slice(0, 10)}.json`;
+    const filename = `ednori-export-${outcome.data.exportedAt.slice(0, 10)}.json`;
     return new Response(JSON.stringify(outcome.data, null, 2), {
       status: 200,
       headers: {

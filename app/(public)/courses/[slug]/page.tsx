@@ -52,7 +52,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
     const url = `${siteUrl}/courses/${course.slug}`;
     const description =
-      course.subtitle?.trim() || course.description?.trim() || `Learn ${course.title} on SkillNation.`;
+      course.subtitle?.trim() || course.description?.trim() || `Learn ${course.title} on ednori.`;
 
     return {
       title: course.title,
@@ -396,7 +396,7 @@ export default async function CourseDetailPage({
                 {course.title}
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-ink-secondary sm:text-base">
-                {course.subtitle?.trim() || course.description?.trim() || `Learn ${course.title} on SkillNation.`}
+                {course.subtitle?.trim() || course.description?.trim() || `Learn ${course.title} on ednori.`}
               </p>
 
               <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -623,7 +623,7 @@ export default async function CourseDetailPage({
               <div>
                 <p className="text-sm leading-relaxed text-ink-secondary">
                   {course.description?.trim() ||
-                    `${course.title} is part of the ${course.category.name} category on SkillNation. It has ${totalLessons} ${
+                    `${course.title} is part of the ${course.category.name} category on ednori. It has ${totalLessons} ${
                       totalLessons === 1 ? 'lesson' : 'lessons'
                     } and takes about ${formatDuration(course.durationMinutes)}.`}
                 </p>

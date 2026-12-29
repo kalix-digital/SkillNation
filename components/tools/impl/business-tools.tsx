@@ -436,7 +436,7 @@ export function InvoiceGenerator() {
         <ToolError message={error} />
         <FormActions onReset={reset} submitLabel="Create invoice" />
         <p className="text-xs text-ink-muted">
-          The PDF is made in your browser. Nothing is uploaded or saved to SkillNation. The invoice number is
+          The PDF is made in your browser. Nothing is uploaded or saved to ednori. The invoice number is
           typed by you and is not a platform sequence.
         </p>
       </form>

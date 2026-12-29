@@ -43,7 +43,7 @@ export function CourseCard({ course, layout = 'grid' }: { course: CourseSummary;
   const { src, remote } = courseImage(course);
   const badge = badgeOf(course);
   const free = course.accessType !== 'paid';
-  const instructor = course.instructor ? course.instructor.displayName : 'SkillNation';
+  const instructor = course.instructor ? course.instructor.displayName : 'ednori';
   const priceLabel = free
     ? course.accessType === 'free_referral'
       ? 'Referrals'

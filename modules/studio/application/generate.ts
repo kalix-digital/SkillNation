@@ -29,7 +29,7 @@ import { validateDesignDocument } from './document';
 export const MODE1_MIN_BRIEF = 20;
 export const MODE1_MAX_BRIEF = 4000;
 
-export const STUDIO_MODE1_SYSTEM_PROMPT = `You are the Design Studio brief interpreter for SkillNation.
+export const STUDIO_MODE1_SYSTEM_PROMPT = `You are the Design Studio brief interpreter for ednori.
 Return ONE JSON object only, with no markdown fences, matching:
 {
   "title": string (1-120 chars),

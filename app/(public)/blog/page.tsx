@@ -17,11 +17,11 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Blog',
   description:
-    'Study guides, career advice and notes on online learning from SkillNation. Practical articles you can use this week.',
+    'Study guides, career advice and notes on online learning from ednori. Practical articles you can use this week.',
   alternates: { canonical: `${getSiteUrl()}/blog` },
   openGraph: {
-    title: 'SkillNation Blog',
-    description: 'Study guides, career advice and notes on online learning from SkillNation.',
+    title: 'ednori Blog',
+    description: 'Study guides, career advice and notes on online learning from ednori.',
     url: `${getSiteUrl()}/blog`,
     type: 'website',
   },

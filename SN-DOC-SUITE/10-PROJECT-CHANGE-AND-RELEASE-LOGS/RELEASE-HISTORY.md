@@ -1,4 +1,4 @@
-# Release History — SkillNation
+# Release History — ednori
 
 | Field | Value |
 |---|---|
@@ -43,7 +43,7 @@ remain. This is the audit trail for "what was live, when".
 
 | Field | Detail |
 |---|---|
-| Release | DOC-1.0 — SkillNation documentation suite |
+| Release | DOC-1.0 — ednori documentation suite |
 | Date | 15 November 2026 |
 | Type | Documentation |
 | Contents | Complete suite across 10 folders: discovery, foundation, product and business, software engineering, UI/UX, functional specifications, security and QA, DevOps, legal and compliance, implementation roadmap, and governance registers (61 controlled documents plus the suite index) |

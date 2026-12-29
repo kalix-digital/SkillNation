@@ -45,7 +45,7 @@ function formatClock(totalSeconds: number | null): string {
   return hours > 0 ? `${hours}:${pad(minutes)}:${pad(seconds)}` : `${pad(minutes)}:${pad(seconds)}`;
 }
 
-const CHAPTER_OPEN_KEY = 'skillnation-learn-open-chapters';
+const CHAPTER_OPEN_KEY = 'ednori-learn-open-chapters';
 
 /**
  * The course learning page around the player (sample `Course_learning_page.png`, 16 December

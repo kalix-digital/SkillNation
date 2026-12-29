@@ -31,7 +31,7 @@ export default async function StudioTemplatesPage() {
       </nav>
       <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">Templates</h1>
       <p className="mt-1 text-sm text-ink-secondary">
-        Starting designs curated by the SkillNation team. Using a template copies it into your own
+        Starting designs curated by the ednori team. Using a template copies it into your own
         project, so later template changes never alter your work.
       </p>
       {templates.length === 0 ? (

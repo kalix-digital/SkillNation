@@ -1,4 +1,4 @@
-# R5 Acceptance and Release-Gate Evidence — SkillNation
+# R5 Acceptance and Release-Gate Evidence — ednori
 
 | Field | Value |
 |---|---|

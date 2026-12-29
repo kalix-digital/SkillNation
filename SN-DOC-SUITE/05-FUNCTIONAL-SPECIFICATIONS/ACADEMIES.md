@@ -16,7 +16,7 @@
 
 ## 1. PURPOSE
 
-Add an **academy** level above course categories so learners can browse SkillNation by broad field of study. An
+Add an **academy** level above course categories so learners can browse ednori by broad field of study. An
 academy owns no course directly: every category belongs to exactly one academy and every course keeps its category.
 
 The work is approved by SN-CR-011 and SN-DEC-020 and SN-DEC-034. The taxonomy is managed in the admin console so

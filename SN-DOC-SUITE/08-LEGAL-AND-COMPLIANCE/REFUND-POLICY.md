@@ -1,4 +1,4 @@
-# Refund and Cancellation Policy (Draft) — SkillNation
+# Refund and Cancellation Policy (Draft) — ednori
 
 | Field | Value |
 |---|---|
@@ -19,7 +19,7 @@
 
 ## 1. SCOPE
 
-This policy explains when a learner may obtain a refund for a paid course purchased on SkillNation, how refunds
+This policy explains when a learner may obtain a refund for a paid course purchased on ednori, how refunds
 affect instructors, and how cancellations are handled.
 
 Free courses require no refund. Referral-restricted courses require no refund.

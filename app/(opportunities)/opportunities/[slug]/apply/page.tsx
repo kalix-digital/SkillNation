@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Apply on external site',
-  description: 'External apply notice for a SkillNation opportunity listing.',
+  description: 'External apply notice for a ednori opportunity listing.',
 };
 
 /**
@@ -33,9 +33,9 @@ export default async function OpportunityApplyPage({ params }: { params: Promise
       <p className="mt-1 text-sm text-ink-secondary">{listing.organisation}</p>
 
       <div className="mt-5 rounded-xl border border-surface-line/60 bg-surface-raised p-4 text-sm leading-relaxed text-ink-secondary">
-        <p className="font-semibold text-ink-primary">You are leaving SkillNation.</p>
+        <p className="font-semibold text-ink-primary">You are leaving ednori.</p>
         <p className="mt-1">
-          SkillNation does not employ or receive payment for this opportunity. Never pay any fee to apply. Check the
+          ednori does not employ or receive payment for this opportunity. Never pay any fee to apply. Check the
           organisation and terms yourself.
         </p>
       </div>

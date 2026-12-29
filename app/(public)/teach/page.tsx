@@ -13,7 +13,7 @@ import { TeachDesign } from '@/components/marketing/teach/teach-design';
 export const metadata: Metadata = {
   title: 'Become an Instructor',
   description:
-    'Teach on SkillNation: keep 75% of the net course price, reach learners, and publish courses that pass moderation.',
+    'Teach on ednori: keep 75% of the net course price, reach learners, and publish courses that pass moderation.',
 };
 
 export default function TeachPage() {

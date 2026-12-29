@@ -1,4 +1,4 @@
-# Deployment Runbook — SkillNation
+# Deployment Runbook — ednori
 
 | Field | Value |
 |---|---|

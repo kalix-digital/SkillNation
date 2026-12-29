@@ -1,4 +1,4 @@
-# Change Request Register — SkillNation
+# Change Request Register — ednori
 
 | Field | Value |
 |---|---|

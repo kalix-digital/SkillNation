@@ -14,9 +14,9 @@ import {
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'SkillNation AI',
+  title: 'ednori AI',
   description:
-    'SkillNation AI gives signed-in learners one assistant platform for learning, writing, work and study, using prepaid AI credits.',
+    'ednori AI gives signed-in learners one assistant platform for learning, writing, work and study, using prepaid AI credits.',
 };
 
 const PUBLIC_ASSISTANTS: { name: string; purpose: string }[] = [
@@ -38,12 +38,12 @@ const PUBLIC_ASSISTANTS: { name: string; purpose: string }[] = [
 function PublicAiPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-accent">SkillNation AI</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-accent">ednori AI</p>
       <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink-primary sm:text-5xl">
         One AI platform for learning, writing and work.
       </h1>
       <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-secondary">
-        SkillNation AI is a shared assistant platform for signed-in learners. Every assistant uses
+        ednori AI is a shared assistant platform for signed-in learners. Every assistant uses
         the same safety rules and the same prepaid AI credits. Credits are usage credits only: they
         are not money, cannot be transferred and cannot be withdrawn as cash.
       </p>
@@ -92,7 +92,7 @@ function PublicAiPage() {
 function VerifyNotice() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-      <h1 className="text-2xl font-semibold tracking-tight text-ink-primary">SkillNation AI</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-ink-primary">ednori AI</h1>
       <p className="mt-3 rounded-xl border border-amber-400/30 bg-amber-500/10 p-4 text-sm text-amber-100">
         Verify your email address before using AI. Open the link in your verification email, then
         return to this page.

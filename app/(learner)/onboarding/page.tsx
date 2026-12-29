@@ -17,7 +17,7 @@ export default async function OnboardingPage() {
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
       <h1 className="text-3xl font-semibold tracking-tight">Complete your profile</h1>
       <p className="mt-2 text-sm text-ink-secondary">
-        Enter your date of birth, country and time zone. SkillNation uses the date of birth to
+        Enter your date of birth, country and time zone. ednori uses the date of birth to
         confirm you are old enough to use AI, and your country&apos;s time zone for the dates and
         times it shows you.
       </p>

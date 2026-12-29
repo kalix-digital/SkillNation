@@ -147,7 +147,7 @@ describe('instructor application templates (SN-MOD-006 s9, SN-IAP-001 s8)', () =
     );
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.subject).toBe('You are now an instructor on SkillNation');
+      expect(result.subject).toBe('You are now an instructor on ednori');
       expect(result.text).toContain('https://skillnation.test/instructors/ada-lovelace');
       expect(result.text).toContain('Commission terms');
       expect(result.text).toContain('future sales');

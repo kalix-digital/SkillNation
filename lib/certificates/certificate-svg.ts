@@ -157,7 +157,7 @@ export function certificateSvg(input: CertificateSvgInput): string {
 
   <rect x="214" y="30" width="28" height="28" rx="8" fill="url(#${logoId})"/>
   <text x="228" y="50" text-anchor="middle" font-size="17" font-weight="800" fill="#FFFFFF">S</text>
-  <text x="312" y="51" text-anchor="middle" font-size="21" font-weight="800"><tspan fill="#0B1230">Skill</tspan><tspan fill="#FF8A1E">Nation</tspan></text>
+  <text x="312" y="51" text-anchor="middle" font-size="21" font-weight="800"><tspan fill="#0B1230">ednor</tspan><tspan fill="#FF8A1E">i</tspan></text>
 
   <text x="300" y="99" text-anchor="middle" font-size="27" font-weight="800" fill="${theme.heading}">Certificate of Completion</text>
   <text x="300" y="127" text-anchor="middle" font-size="13" fill="#475569">This is to certify that</text>
@@ -175,7 +175,7 @@ export function certificateSvg(input: CertificateSvgInput): string {
   <circle cx="300" cy="338" r="21" fill="none" stroke="#FFF7D6" stroke-opacity="0.7" stroke-width="1.5"/>
   <text x="300" y="347" text-anchor="middle" font-size="24" font-weight="800" fill="#7C2D12">S</text>
 
-  <text x="480" y="346" text-anchor="middle" font-size="21" font-style="italic" font-family="Georgia,'Times New Roman',serif" fill="${theme.heading}">SkillNation Team</text>
+  <text x="480" y="346" text-anchor="middle" font-size="21" font-style="italic" font-family="Georgia,'Times New Roman',serif" fill="${theme.heading}">ednori Team</text>
   <line x1="420" y1="356" x2="540" y2="356" stroke="#94A3B8" stroke-width="1.2"/>
   <text x="480" y="371" text-anchor="middle" font-size="10" fill="#64748B">Authorized By</text>
 

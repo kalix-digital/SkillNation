@@ -1,4 +1,4 @@
-# Effort and Resource Model — SkillNation
+# Effort and Resource Model — ednori
 
 | Field | Value |
 |---|---|

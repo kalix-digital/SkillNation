@@ -1,4 +1,4 @@
-# Terms of Service — SkillNation
+# Terms of Service — ednori
 
 | Field | Value |
 |---|---|
@@ -28,7 +28,7 @@
 
 ## 1. ABOUT THESE TERMS
 
-These Terms of Service govern the use of the SkillNation platform operated by **Kalix Digital Solutions**
+These Terms of Service govern the use of the ednori platform operated by **Kalix Digital Solutions**
 ("Kalix", "we", "us"), Nigeria. You can reach us through the Contact page for general support, legal notices and
 data protection matters.
 
@@ -41,7 +41,7 @@ these terms. If you do not agree, do not use the platform.
 
 | Term | Meaning |
 |---|---|
-| Platform | The SkillNation website, applications and services |
+| Platform | The ednori website, applications and services |
 | Account | Your registered identity on the platform |
 | Learner | A user who enrols in or purchases courses |
 | Instructor | A user approved to publish courses |
@@ -51,8 +51,8 @@ these terms. If you do not agree, do not use the platform.
 | Instructor Content | Courses and materials owned by an Instructor |
 | Free Tools | Browser-based calculators, formatters, generators and assessments offered without an account |
 | Knowledge Library | Free educational and practical resources published under the licence and rights basis shown on each resource |
-| Blog | Articles published by SkillNation on `/blog` |
-| AI Services | SkillNation AI assistants on `/ai`, including the general Assistant and specialised presets, and routing to the Design Studio |
+| Blog | Articles published by ednori on `/blog` |
+| AI Services | ednori AI assistants on `/ai`, including the general Assistant and specialised presets, and routing to the Design Studio |
 | AI Credits | Prepaid usage units: 1 credit = ₦1.00 of AI usage value; non-cash, non-transferable, non-withdrawable, expiring 12 months after grant |
 | Subscription | Not offered at launch; terms will be added if introduced |
 
@@ -111,7 +111,7 @@ You may not:
    responsible for their content, availability or privacy practices.
 4. **Blog and public content.** Blog posts are provided for general information. They do not create a professional
    relationship or guarantee any outcome. We may correct, archive or remove public content at any time.
-5. **Copyright notice-and-action.** If you believe content on SkillNation infringes your copyright, send a notice
+5. **Copyright notice-and-action.** If you believe content on ednori infringes your copyright, send a notice
    through the Contact page and mark it "Copyright notice". Include your name and contact details, the location of
    the material, the work and rights you rely on, a good-faith statement, and a statement that the information is
    accurate. We may archive or remove the material while we review it, notify the uploader where appropriate, and
@@ -122,14 +122,14 @@ You may not:
 
 ---
 
-## 5B. SKILLNATION AI AND AI CREDITS
+## 5B. EDNORI AI AND AI CREDITS
 
-1. **AI Services.** SkillNation AI generates responses using third-party AI models. Every response is labelled
+1. **AI Services.** ednori AI generates responses using third-party AI models. Every response is labelled
    AI-generated. Responses can be wrong, incomplete or out of date. Check important facts before you rely on them.
    AI responses are general information, not legal, medical, financial, tax, academic or other professional advice.
    AI Services do not decide grades, certificates, entitlements, refunds, account status or credit grants.
 2. **Your inputs and outputs.** You keep the rights you hold in the text, files and images you send. You grant
-   SkillNation and its AI provider a limited licence to process that content only to generate your response and
+   ednori and its AI provider a limited licence to process that content only to generate your response and
    keep safety, usage and cost records. You must not send sensitive personal data, another person's private data,
    passwords or payment details. AI-generated output may be similar to output given to others; we do not guarantee
    it is unique or free of third-party rights. You are responsible for how you use an output.
@@ -157,7 +157,7 @@ You may not:
 
 ---
 
-## 5C. SKILLNATION AI DESIGN STUDIO
+## 5C. EDNORI AI DESIGN STUDIO
 
 1. **Service.** Design Studio is an AI-assisted graphics editor that creates and edits designs as layered documents with
    real text. Generated designs are labelled AI-assisted and may contain mistakes or layout defects; you must check
@@ -166,7 +166,7 @@ You may not:
 2. **Age.** Design Studio is available only to signed-in accounts aged 18 or over. Accounts under 18 are refused
    Design Studio, uploads and image generation, as stated in §5B.
 3. **Your uploads and rights.** You keep the rights you hold in images, logos, text and references you upload. By
-   uploading you confirm that you own the content or have permission to use it for the design. You grant SkillNation
+   uploading you confirm that you own the content or have permission to use it for the design. You grant ednori
    and its AI providers a limited licence to process the upload only to provide the requested analysis, edit or
    design. Uploads are private and are not shown to other learners. Do not upload another person's private data,
    unlawful content, or material you do not have the right to use.
@@ -192,13 +192,13 @@ You may not:
 
 ## 5D. COMMUNITY AND OPPORTUNITIES
 
-1. **Community is moderated interest groups.** SkillNation Community is limited to staff-managed interest groups with purpose categories, guidelines and moderation. It is not an open social network. We do not provide a site-wide feed, trending list, direct messaging or user-created groups in Release 8.
+1. **Community is moderated interest groups.** ednori Community is limited to staff-managed interest groups with purpose categories, guidelines and moderation. It is not an open social network. We do not provide a site-wide feed, trending list, direct messaging or user-created groups in Release 8.
 2. **Who may post.** You must be at least 18 years old and have an active, email-verified account to post, comment, react or follow a group in Community. Accounts under 18 can read and report content. We may restrict, mute or remove Community access for breaches of the Community Guidelines and Moderation Policy (SN-LEG-006), which form part of these terms. Community restrictions do not change your account, course access or credits.
-3. **Your content.** You keep ownership of the text you post in Community. You give SkillNation a non-exclusive, worldwide, royalty-free licence to store, display, moderate, remove and back up your Community content for operating the service and keeping it safe. You must have the right to post what you write and must not post other people's private data, unlawful content or content that breaks the guidelines.
+3. **Your content.** You keep ownership of the text you post in Community. You give ednori a non-exclusive, worldwide, royalty-free licence to store, display, moderate, remove and back up your Community content for operating the service and keeping it safe. You must have the right to post what you write and must not post other people's private data, unlawful content or content that breaks the guidelines.
 4. **Reporting and moderation.** Any signed-in account can report a post, comment or opportunity listing. Content reported by three different accounts is hidden pending human review. Moderators may hide, remove, restore, warn, mute, ban or resolve reports, with a recorded reason. We do not reveal reporter identity to the author. You may appeal a removal or Community restriction once within 14 days; an Administrator who did not make the original decision will review it.
 5. **Content removal and retention.** We may remove content that breaks these terms or the guidelines, or where required by law. Removed content is kept for 90 days for appeals and audit and then purged; reports and moderation records are kept for 24 months. Details are in the Privacy Policy.
-6. **Opportunities are verified external listings.** SkillNation Opportunities lists jobs, internships, scholarships, grants, fellowships, competitions, volunteering and training offers that staff have verified from an independent source. SkillNation is not the employer, funder or agent, does not take applications or CVs, and receives no fee from applicants. Applying happens on the organisation's own website. Every listing shows an expiry date; expired listings are removed from the board and show no apply link.
-7. **No fee to apply.** Never pay a fee, buy training as a condition, send money, bank details or identity documents to apply for an opportunity you found on SkillNation. Report any listing that asks for this. SkillNation is not responsible for the acts or omissions of organisations that publish opportunities, and does not guarantee any job, funding, visa or selection.
+6. **Opportunities are verified external listings.** ednori Opportunities lists jobs, internships, scholarships, grants, fellowships, competitions, volunteering and training offers that staff have verified from an independent source. ednori is not the employer, funder or agent, does not take applications or CVs, and receives no fee from applicants. Applying happens on the organisation's own website. Every listing shows an expiry date; expired listings are removed from the board and show no apply link.
+7. **No fee to apply.** Never pay a fee, buy training as a condition, send money, bank details or identity documents to apply for an opportunity you found on ednori. Report any listing that asks for this. ednori is not responsible for the acts or omissions of organisations that publish opportunities, and does not guarantee any job, funding, visa or selection.
 8. **Reporting opportunities.** You can report a listing that is a scam, fake, expired, misleading or discriminatory. A listing reported by three different accounts is hidden pending review. We may remove listings and block organisations that repeatedly receive reports.
 9. **Automated checks.** We use rate limits, duplicate checks and an optional keyword filter to prevent spam and abuse. Moderation decisions are made by people; we do not use automated decision-making that produces legal or similarly significant effects.
 
@@ -234,7 +234,7 @@ Refunds are governed by the [Refund and Cancellation Policy](REFUND-POLICY.md), 
 
 ## 9. INTELLECTUAL PROPERTY
 
-1. Platform Content, the SkillNation name, logo, design and software belong to Kalix or its licensors.
+1. Platform Content, the ednori name, logo, design and software belong to Kalix or its licensors.
 2. Instructor Content remains the property of the Instructor, licensed to Kalix for distribution as set out in the
    Instructor Agreement.
 3. Certificates are issued for the named learner only and confer no professional accreditation unless expressly
@@ -272,7 +272,7 @@ We may investigate suspected breaches and cooperate with lawful authority.
 1. Certificates are issued when the completion conditions for a course are met.
 2. Certificates are verifiable on the platform by reference.
 3. Certificates may be revoked if issued in error or obtained through fraud or manipulation.
-4. A certificate confirms completion of a SkillNation course; it is not a government-recognised qualification.
+4. A certificate confirms completion of a ednori course; it is not a government-recognised qualification.
 
 ---
 

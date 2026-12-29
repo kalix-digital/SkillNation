@@ -17,7 +17,7 @@
 
 ## 1. PURPOSE AND SCOPE
 
-SkillNation Community is a set of **moderated interest groups** where signed-in learners can help each other
+ednori Community is a set of **moderated interest groups** where signed-in learners can help each other
 with study, career and creative work. It is not an open social network.
 
 In scope for R8 (SN-MOD-027):

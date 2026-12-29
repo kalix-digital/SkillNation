@@ -7,8 +7,8 @@ files are the source of truth for that copy so a change is reviewable rather tha
 
 | File | Supabase dashboard template | Subject | App route it must reach |
 |---|---|---|---|
-| `confirmation.html` | Confirm signup | Confirm your SkillNation email | `/verify` → `POST /api/v1/auth/verify-email` |
-| `recovery.html` | Reset password | Reset your SkillNation password | `/reset-password` → `POST /api/v1/auth/reset-password` |
+| `confirmation.html` | Confirm signup | Confirm your ednori email | `/verify` → `POST /api/v1/auth/verify-email` |
+| `recovery.html` | Reset password | Reset your ednori password | `/reset-password` → `POST /api/v1/auth/reset-password` |
 
 ## Why not Supabase's default template
 

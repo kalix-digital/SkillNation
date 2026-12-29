@@ -12,10 +12,10 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Search',
-  description: 'Search published courses, free tools, Knowledge Library resources and articles on SkillNation.',
+  description: 'Search published courses, free tools, Knowledge Library resources and articles on ednori.',
   alternates: { canonical: `${getSiteUrl()}/search` },
   openGraph: {
-    title: 'Search · SkillNation',
+    title: 'Search · ednori',
     description: 'Search courses, free tools, Library resources and articles.',
     url: `${getSiteUrl()}/search`,
     type: 'website',
@@ -108,7 +108,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: 'SkillNation',
+    name: 'ednori',
     url: siteUrl,
     potentialAction: {
       '@type': 'SearchAction',
@@ -121,7 +121,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
     <main className="mx-auto max-w-page px-5 py-12 sm:px-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <p className="text-xs font-semibold uppercase tracking-wide text-ember-from">Unified search</p>
-      <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Search SkillNation</h1>
+      <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Search ednori</h1>
       <p className="mt-2 text-sm text-ink-secondary">
         Find published courses, active tools, Library resources and articles.
       </p>

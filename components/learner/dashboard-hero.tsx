@@ -33,8 +33,8 @@ export function DashboardHero({
         </p>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-white/80">
           {courseTitle
-            ? 'Keep learning, keep growing. Your future is brighter with SkillNation.'
-            : 'Your future is brighter with SkillNation. Start a free course today and track every lesson.'}
+            ? 'Keep learning, keep growing. Your future is brighter with ednori.'
+            : 'Your future is brighter with ednori. Start a free course today and track every lesson.'}
         </p>
         {courseTitle && (
           <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-white/60">

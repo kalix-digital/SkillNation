@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Opportunities',
   description:
-    'SkillNation Opportunities: staff-verified jobs, internships, scholarships, grants and other listings for learners.',
+    'ednori Opportunities: staff-verified jobs, internships, scholarships, grants and other listings for learners.',
 };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -66,12 +66,12 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-accent">SkillNation Opportunities</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-accent">ednori Opportunities</p>
       <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-ink-primary sm:text-3xl">
         Verified opportunities for learners
       </h1>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-secondary">
-        Every listing is checked by the SkillNation team before it is published. SkillNation is not the employer
+        Every listing is checked by the ednori team before it is published. ednori is not the employer
         and does not receive payment for any listing. Never pay a fee to apply. Check the organisation and its
         terms yourself.
       </p>
@@ -134,7 +134,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
             {activeCategory || type || remote !== null || closingSoon ? 'No listings match these filters' : 'No open listings right now'}
           </p>
           <p className="mt-1">
-            Listings are added by the SkillNation team after verification. Clear the filters or check again later.
+            Listings are added by the ednori team after verification. Clear the filters or check again later.
           </p>
         </div>
       )}

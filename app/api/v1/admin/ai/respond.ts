@@ -13,7 +13,7 @@ export function aiFailure<T>(result: AiResult<T>): Response | null {
     case 'forbidden':
       return fail(403, 'forbidden', result.message ?? 'Staff access only.');
     case 'feature_disabled':
-      return fail(404, 'not_found', result.message ?? 'SkillNation AI is not available.');
+      return fail(404, 'not_found', result.message ?? 'ednori AI is not available.');
     default:
       return fail(
         422,

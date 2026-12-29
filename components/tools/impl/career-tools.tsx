@@ -186,7 +186,7 @@ export function CvBuilder() {
   return (
     <div className="space-y-5">
       <p role="note" className="rounded-xl border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-        Download or print your CV before you leave this page. Nothing is saved on SkillNation and there is no
+        Download or print your CV before you leave this page. Nothing is saved on ednori and there is no
         account.
       </p>
       <form onSubmit={submit} noValidate className="space-y-4">

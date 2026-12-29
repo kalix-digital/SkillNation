@@ -1,4 +1,4 @@
-# UI Specification — SkillNation
+# UI Specification — ednori
 
 | Field | Value |
 |---|---|
@@ -28,7 +28,7 @@ Each screen entry lists: route, purpose, data required, primary action, states, 
 
 | Element | Spec |
 |---|---|
-| Wordmark | "SkillNation" 22 px/800 with orange full stop; links to `/` |
+| Wordmark | "ednori" 22 px/800 with orange full stop; links to `/` |
 | Links | Home, Academies, Courses, Tools, Library, Blog, AI; 15 px, muted → white on hover; hidden below 768 px. Show only live routes for enabled flags (SN-FS-CH-001 §5.1); omit Tools, Library or AI links while their flag is off |
 | Primary action | Pill button "Sign Up" (or "Dashboard" when authenticated) |
 | Mobile | Wordmark + menu button opening a full-height sheet with links and CTA |
@@ -62,7 +62,7 @@ A persistent environment badge ("staging") appears when not production. Dense ta
 | Aspect | Detail |
 |---|---|
 | Purpose | Discovery hub: learn, use free tools, find trusted resources and articles, then enrol or apply |
-| Hero | Ecosystem tagline "Learn. Create. Calculate. Discover. Grow."; search box posting to `/search?q=`; primary "Start Learning" → `/courses`; secondary "Teach on SkillNation" → `/teach` |
+| Hero | Ecosystem tagline "Learn. Create. Calculate. Discover. Grow."; search box posting to `/search?q=`; primary "Start Learning" → `/courses`; secondary "Teach on ednori" → `/teach` |
 | Sections (in order, each hidden when empty or flag off) | Featured academies (`/academies/[slug]`); popular free courses by real enrolment count (`/courses`); popular free tools (`/tools/[slug]`); latest articles (`/blog/[slug]`); featured instructors (`/instructors/[slug]`); explore CTA strip |
 | Data | Active academies with active category and published course counts; published free courses; active tools; published posts; approved instructors with published courses |
 | Not rendered in R5 | AI Design Studio, Daily Challenges, Opportunities, Community highlights, testimonials (no consented records yet), newsletter (no provider) |
@@ -154,7 +154,7 @@ A persistent environment badge ("staging") appears when not production. Dense ta
 
 ---
 
-### 3.10 SkillNation AI — `/ai` (R6)
+### 3.10 ednori AI — `/ai` (R6)
 
 | Element | Spec |
 |---|---|

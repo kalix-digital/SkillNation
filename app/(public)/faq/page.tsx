@@ -12,7 +12,7 @@ import { FAQ_ITEM_COUNT } from '@/components/marketing/help/faq-content';
  */
 export const metadata: Metadata = {
   title: 'Frequently Asked Questions',
-  description: `${FAQ_ITEM_COUNT} answers about learning, payments, teaching and your SkillNation account.`,
+  description: `${FAQ_ITEM_COUNT} answers about learning, payments, teaching and your ednori account.`,
 };
 
 export default async function FaqPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {

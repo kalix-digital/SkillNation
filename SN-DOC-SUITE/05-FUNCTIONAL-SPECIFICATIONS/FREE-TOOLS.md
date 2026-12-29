@@ -17,7 +17,7 @@
 ## 1. PURPOSE
 
 Give visitors useful, accurate tools that solve everyday problems without an account. Free Tools bring people to
-SkillNation before they enrol, and each tool links to real courses and Library resources when they exist.
+ednori before they enrol, and each tool links to real courses and Library resources when they exist.
 
 The first release ships **20 tools** in six groups. Each tool has documented calculation rules and deterministic
 unit tests. No tool relies on an AI response for its result.

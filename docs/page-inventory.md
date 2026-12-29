@@ -1,6 +1,6 @@
-# SkillNation — Page Inventory for UX/UI Design
+# ednori — Page Inventory for UX/UI Design
 
-This file lists every page in the SkillNation web app so a UX/UI designer can design each screen for web and mobile. Pages are grouped by area. Each entry gives the route, purpose, key content and elements, notable states, and mobile notes.
+This file lists every page in the ednori web app so a UX/UI designer can design each screen for web and mobile. Pages are grouped by area. Each entry gives the route, purpose, key content and elements, notable states, and mobile notes.
 
 Status legend:
 
@@ -9,7 +9,7 @@ Status legend:
 
 ## Global shells
 
-- **Marketing header** (≥768 px): wordmark "SkillNation", links Home / Academies / Courses / Tools / Library / Blog / AI (only live routes), "Sign Up" pill (or "Dashboard" when signed in). Below 768 px: wordmark + menu button opening a full-height sheet.
+- **Marketing header** (≥768 px): wordmark "ednori", links Home / Academies / Courses / Tools / Library / Blog / AI (only live routes), "Sign Up" pill (or "Dashboard" when signed in). Below 768 px: wordmark + menu button opening a full-height sheet.
 - **Learner shell** (≥1024 px): 260 px sidebar (Dashboard, My Learning, Explore, Referrals, Certificates, Profile), top bar with search, notification bell, avatar menu. Below 1024 px: bottom tab bar (Home, Learning, Explore, Profile).
 - **Instructor shell**: sidebar (Overview, Courses, Students, Earnings, Withdrawals, Profile) plus "Switch to learning". Non-approved instructors see only the application status page.
 - **Admin shell**: sidebar (Overview, Users, Instructors, Academies, Courses, Categories, Orders, Withdrawals, Ledger, Settings, Audit log, Reports, plus Content group Blog/Library/Tools). Dense table styling. Destructive actions need typed confirmation.
@@ -22,7 +22,7 @@ Responsive breakpoints: <480, 480–767, 768–1023, ≥1024. Catalogue is 4 col
 
 ### `/` — Home
 - **Purpose:** Discovery hub.
-- **Key content:** Hero with ecosystem tagline "Learn. Create. Calculate. Discover. Grow.", search box posting to `/search?q=`, "Start Learning" → `/courses`, "Teach on SkillNation" → `/teach`. Sections in order (each hidden when empty or flag off): featured academies, popular free courses by real enrolment count, popular free tools, latest articles, featured instructors, explore CTA strip.
+- **Key content:** Hero with ecosystem tagline "Learn. Create. Calculate. Discover. Grow.", search box posting to `/search?q=`, "Start Learning" → `/courses`, "Teach on ednori" → `/teach`. Sections in order (each hidden when empty or flag off): featured academies, popular free courses by real enrolment count, popular free tools, latest articles, featured instructors, explore CTA strip.
 - **States:** Per-section skeleton; failed read shows section-level retry or error boundary; empty section removed, never filled with placeholders.
 - **Mobile:** Hero stacked, 42 px headline below 480, 48 px at 480–767, split above.
 
@@ -306,7 +306,7 @@ echo "part1 done"
 
 ## 4. AI pages (Built, flag-gated)
 
-### `/ai` — SkillNation AI (flag-gated)
+### `/ai` — ednori AI (flag-gated)
 - **Purpose:** AI assistant workspace.
 - **Signed-out:** Description and Sign in CTA. Lists 13 assistants with purpose. Age note (13+, guardian consent under 18, text-only under 18). How it works. Flag off → 404.
 - **Signed-in:** Left rail: New chat, preset picker, conversation list. Centre: conversation with message bubbles and composer. Top strip: credit balance, daily quota, Buy credits link. Preset picker grouped with icon, name, one-line purpose. Message bubbles: user/assistant distinguished; assistant bubble carries "AI-generated. Check important facts." label and feedback/report controls; code blocks have copy; no raw HTML. Composer: multiline, attachment control only when preset allows, Send, Stop while streaming; Enter sends, Shift+Enter adds line; disabled with explanation when no credits or while streaming.

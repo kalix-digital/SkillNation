@@ -1,4 +1,4 @@
-# P8-6 Browser Pass Checklist — SkillNation
+# P8-6 Browser Pass Checklist — ednori
 
 | Field | Value |
 |---|---|

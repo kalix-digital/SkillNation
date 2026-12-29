@@ -1,4 +1,4 @@
-# Test Design Document (TDD) — SkillNation
+# Test Design Document (TDD) — ednori
 
 | Field | Value |
 |---|---|
@@ -15,7 +15,7 @@
 
 ## 1. PURPOSE
 
-This document defines how SkillNation is tested: the strategy, levels, environments, data, automation approach
+This document defines how ednori is tested: the strategy, levels, environments, data, automation approach
 and the test-driven development practice the team follows. Test cases themselves are catalogued in
 [TEST-CASES](../06-SECURITY-AND-QA/TEST-CASES.md); execution planning is in
 [TEST-PLAN](../06-SECURITY-AND-QA/TEST-PLAN.md).

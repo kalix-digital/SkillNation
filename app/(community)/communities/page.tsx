@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Community',
   description:
-    'SkillNation Community: moderated interest groups where signed-in learners help each other with study, career and creative work.',
+    'ednori Community: moderated interest groups where signed-in learners help each other with study, career and creative work.',
 };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -35,7 +35,7 @@ export default async function CommunitiesPage({ searchParams }: { searchParams: 
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-accent">SkillNation Community</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-accent">ednori Community</p>
       <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-ink-primary sm:text-3xl">
         Moderated interest groups
       </h1>
@@ -85,7 +85,7 @@ export default async function CommunitiesPage({ searchParams }: { searchParams: 
         <div className="mt-8 rounded-xl border border-surface-line/60 bg-surface-raised p-5 text-sm text-ink-secondary">
           <p className="font-semibold text-ink-primary">No groups yet</p>
           <p className="mt-1">
-            Groups are created and published by the SkillNation team. If you would like a group for your
+            Groups are created and published by the ednori team. If you would like a group for your
             subject, tell us through the{' '}
             <Link href="/contact" className="underline">
               Contact page

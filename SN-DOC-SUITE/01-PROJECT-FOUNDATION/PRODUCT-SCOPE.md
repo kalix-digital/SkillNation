@@ -1,4 +1,4 @@
-# Product Scope — SkillNation
+# Product Scope — ednori
 
 | Field | Value |
 |---|---|
@@ -15,7 +15,7 @@
 
 ## 1. PURPOSE AND SCOPE RULE
 
-This document fixes the boundary of the SkillNation product. Anything not listed as in scope is out of scope
+This document fixes the boundary of the ednori product. Anything not listed as in scope is out of scope
 and requires a change request to enter.
 
 Scope is expressed in three rings:
@@ -140,13 +140,13 @@ The full mapping is in [SN-SIP-001](../09-IMPLEMENTATION-ROADMAP/SN-SIP-001-STUD
 - Free Tools hub with an admin-controlled catalogue; first 20 tools across education, business, documents, career,
   technology and practical work, with documented calculation rules and tests. Tools work without an account and
   store no personal data by default.
-- Knowledge Library of free, licensed or SkillNation-authored resources with categories, tags, search, preview and
+- Knowledge Library of free, licensed or ednori-authored resources with categories, tags, search, preview and
   download; no paid resource sales (SN-DEC-025).
 - Downloadable lesson resources in courses (SN-DEC-035).
 - Admin-managed blog moved into content management and linked with the Library (SN-DEC-036).
 - Homepage and navigation refresh as a discovery hub; sections render only with real data.
 
-### 3.5 Release 6 — SkillNation AI (SN-MOD-023, SN-MOD-024)
+### 3.5 Release 6 — ednori AI (SN-MOD-023, SN-MOD-024)
 
 - Shared AI platform: provider adapter, model and preset configuration, prompt management, conversation history,
   usage metering, rate limits, cost tracking, safety controls and feature flags.

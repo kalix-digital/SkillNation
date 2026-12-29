@@ -1,4 +1,4 @@
-# Threat Model — SkillNation
+# Threat Model — ednori
 
 | Field | Value |
 |---|---|

@@ -56,7 +56,7 @@ export async function generateMetadata({
   const description =
     academy.tagline ??
     academy.description ??
-    `Browse ${academy.name} categories and published courses on SkillNation.`;
+    `Browse ${academy.name} categories and published courses on ednori.`;
   const url = `${getSiteUrl()}/academies/${academy.slug}`;
 
   return {
@@ -64,7 +64,7 @@ export async function generateMetadata({
     description,
     alternates: { canonical: url },
     openGraph: {
-      title: `${academy.name} · SkillNation`,
+      title: `${academy.name} · ednori`,
       description,
       url,
       type: 'website',

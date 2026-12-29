@@ -1,4 +1,4 @@
-# Environment Strategy — SkillNation
+# Environment Strategy — ednori
 
 | Field | Value |
 |---|---|
@@ -15,7 +15,7 @@
 
 ## 1. PURPOSE
 
-Define the environments SkillNation runs in, what each is for, how data and secrets are separated, and the rules
+Define the environments ednori runs in, what each is for, how data and secrets are separated, and the rules
 that keep production safe.
 
 ---

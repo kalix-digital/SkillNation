@@ -1,4 +1,4 @@
-# Project Lifecycle and Governance Plan (PLC) — SkillNation
+# Project Lifecycle and Governance Plan (PLC) — ednori
 
 | Field | Value |
 |---|---|
@@ -15,7 +15,7 @@
 
 ## 1. PURPOSE
 
-This plan defines how the SkillNation project moves from discovery to a live platform: the phases, the gates
+This plan defines how the ednori project moves from discovery to a live platform: the phases, the gates
 between them, what must be true to pass a gate, who approves, and how documentation and decisions are
 controlled. It is the governance backbone referenced by every other document in the suite.
 
@@ -23,7 +23,7 @@ controlled. It is the governance backbone referenced by every other document in 
 
 ## 2. LIFECYCLE MODEL
 
-SkillNation uses a **gated, stage-based lifecycle**: documentation stages (1–11) complete before and alongside
+ednori uses a **gated, stage-based lifecycle**: documentation stages (1–11) complete before and alongside
 delivery releases (R1–R5). No stage begins before its predecessor's gate is passed.
 
 ```

@@ -33,7 +33,7 @@ export default function AccountSuspendedPage() {
           Account <span className="text-red-400">Suspended</span>
         </>
       }
-      subtitle="Your SkillNation account cannot sign in right now. This is usually a breach of the terms of service or unusual activity."
+      subtitle="Your ednori account cannot sign in right now. This is usually a breach of the terms of service or unusual activity."
       hero={
         <div className="relative">
           <div className="relative mx-auto flex h-[18rem] w-full max-w-[22rem] items-end justify-center sm:h-[22rem] lg:mx-0 lg:h-[26rem]">

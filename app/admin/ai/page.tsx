@@ -31,7 +31,7 @@ import {
   toggleModelAction,
 } from './actions';
 
-export const metadata = { title: 'SkillNation AI · Admin' };
+export const metadata = { title: 'ednori AI · Admin' };
 
 /**
  * AI platform console (P15-2, SN-FS-AI-001 F14, SN-FS-AIC-001 F11/F12, UI-SPEC §8).
@@ -89,7 +89,7 @@ export default async function AdminAiPage({ searchParams }: { searchParams: Sear
     <div className="space-y-6">
       <AdminPageHeader
         eyebrow="AI platform"
-        title="SkillNation AI"
+        title="ednori AI"
         description="Shared AI platform: model roles, presets, versioned prompts, limits, prepaid credits and safety reports. Credits are usage units only — no cash-out or transfer exists."
       />
 

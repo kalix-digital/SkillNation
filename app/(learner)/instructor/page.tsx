@@ -12,7 +12,7 @@ import {
 } from '@/modules/instructor';
 import { getMyBalance } from '@/modules/ledger';
 
-export const metadata = { title: 'Teaching on SkillNation' };
+export const metadata = { title: 'Teaching on ednori' };
 
 /**
  * Application status (SN-FS-IM-F03) for an applicant, and the instructor overview (SN-FS-IM-F09,
@@ -91,7 +91,7 @@ export default async function InstructorStatusPage({ searchParams }: { searchPar
         />
         <div className="relative z-10">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-accent">Instructor</p>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Teaching on SkillNation</h1>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Teaching on ednori</h1>
           <p className="mt-2 max-w-lg text-sm leading-relaxed text-white/75">
             Share your skills, build courses and earn from your work. Your application status appears
             here.

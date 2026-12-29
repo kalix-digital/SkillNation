@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     'Courses, free tools, a trusted Knowledge Library and practical articles from Nigerian instructors and creators.',
   alternates: { canonical: `${getSiteUrl()}/` },
   openGraph: {
-    title: 'SkillNation — Learn practical skills online',
+    title: 'ednori — Learn practical skills online',
     description:
       'Courses, free tools, a trusted Knowledge Library and practical articles from Nigerian instructors and creators.',
     url: `${getSiteUrl()}/`,

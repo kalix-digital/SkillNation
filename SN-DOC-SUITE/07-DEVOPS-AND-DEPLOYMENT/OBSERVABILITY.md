@@ -1,4 +1,4 @@
-# Observability and Operations — SkillNation
+# Observability and Operations — ednori
 
 | Field | Value |
 |---|---|

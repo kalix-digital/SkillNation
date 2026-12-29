@@ -1,4 +1,4 @@
-# Design System — SkillNation
+# Design System — ednori
 
 | Field | Value |
 |---|---|
@@ -15,7 +15,7 @@
 
 ## 1. DESIGN DIRECTION
 
-SkillNation is **dark-mode-first**. The supplied visual reference establishes a near-black canvas, a warm orange
+ednori is **dark-mode-first**. The supplied visual reference establishes a near-black canvas, a warm orange
 primary action, a violet accent for emphasis, and four saturated category colours used as large colour blocks.
 
 | Attribute | Direction |

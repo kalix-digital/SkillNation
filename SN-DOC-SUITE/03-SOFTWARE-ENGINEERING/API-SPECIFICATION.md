@@ -1,4 +1,4 @@
-# API Specification — SkillNation
+# API Specification — ednori
 
 | Field | Value |
 |---|---|
@@ -224,7 +224,7 @@ Admin tool and blog mutations accept a JSON body validated against the owning sp
 multipart/form-data and return `422` with field errors on invalid type or size. Content Manager calls to finance,
 user-management or settings-write endpoints return `403`.
 
-### 3.11 SkillNation AI (SN-MOD-023, SN-MOD-024) — R6
+### 3.11 ednori AI (SN-MOD-023, SN-MOD-024) — R6
 
 All `/api/v1/ai/*` routes return `404` while `feature_ai` is off. No route accepts a model ID, provider key, system
 prompt, price or credit amount from the client. User routes require a signed-in, email-verified account.
@@ -719,7 +719,7 @@ A design brief routed to Design Studio ends without a provider call or charge:
 
 ```text
  event: delta
-data: {"text":"This is a design brief. SkillNation AI does not make an editable design in chat..."}
+data: {"text":"This is a design brief. ednori AI does not make an editable design in chat..."}
 
 event: done
 data: {"runId":null,"creditsCharged":0,"balance":1246,"label":"AI-generated. Check important facts.","route":{"target":"/studio","label":"Open Design Studio"}}

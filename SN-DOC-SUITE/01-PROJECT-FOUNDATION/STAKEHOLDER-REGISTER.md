@@ -1,4 +1,4 @@
-# Stakeholder Register — SkillNation
+# Stakeholder Register — ednori
 
 | Field | Value |
 |---|---|
@@ -15,7 +15,7 @@
 
 ## 1. PURPOSE
 
-This register identifies everyone with an interest in SkillNation, what they need from the project, how much
+This register identifies everyone with an interest in ednori, what they need from the project, how much
 influence they hold, and who decides what. It is the reference for approval authority across the documentation
 suite.
 

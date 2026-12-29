@@ -1,4 +1,4 @@
-# Project Discovery and Documentation Preparation Report — SkillNation
+# Project Discovery and Documentation Preparation Report — ednori
 
 | Field | Value |
 |---|---|
@@ -16,7 +16,7 @@
 
 ## 1. EXECUTIVE SUMMARY
 
-SkillNation is proposed as a comprehensive digital learning ecosystem that connects learners, instructors,
+ednori is proposed as a comprehensive digital learning ecosystem that connects learners, instructors,
 course creators and educational businesses through a unified online platform.
 
 The platform will combine the functionality of:
@@ -29,7 +29,7 @@ The platform will combine the functionality of:
 - Educational content distribution platform.
 - Digital payment and instructor earnings management system.
 
-Unlike a conventional online academy, SkillNation will allow independent instructors to create, publish and
+Unlike a conventional online academy, ednori will allow independent instructors to create, publish and
 monetize their educational content.
 
 The platform will offer both free and premium learning opportunities.
@@ -39,7 +39,7 @@ advertising revenue.
 
 The initial market will be Nigeria, with architectural provisions for future international expansion.
 
-SkillNation will be owned and operated by Kalix Digital Solutions.
+ednori will be owned and operated by Kalix Digital Solutions.
 
 ### 1.1 Overall Project Objective
 
@@ -73,14 +73,14 @@ educators while creating opportunities for knowledge monetization.
 
 | Element | Definition |
 |---|---|
-| Brand | SkillNation |
+| Brand | ednori |
 | Tagline | Learn. Create. Teach. Earn. |
 | Brand positioning | A digital learning ecosystem that empowers people to acquire skills, share knowledge, create courses and turn expertise into opportunities |
 | Parent company | Kalix Digital Solutions |
 
 ### 2.4 Product Differentiation
 
-SkillNation will distinguish itself through:
+ednori will distinguish itself through:
 
 - A combination of free and premium courses.
 - A multi-instructor course marketplace.
@@ -96,13 +96,13 @@ SkillNation will distinguish itself through:
 
 ## 3. BUSINESS MODEL
 
-SkillNation will operate using a multi-revenue digital education business model.
+ednori will operate using a multi-revenue digital education business model.
 
 ### 3.1 Revenue Streams
 
 #### A. Platform-Owned Course Sales
 
-Kalix Digital Solutions will own and publish selected courses through SkillNation.
+Kalix Digital Solutions will own and publish selected courses through ednori.
 
 Revenue from these courses will belong to the platform, subject to applicable payment costs and operating
 expenses.
@@ -149,7 +149,7 @@ These are proposed future opportunities, not confirmed MVP requirements.
 
 ## 4. TARGET USERS
 
-SkillNation will serve four primary user groups.
+ednori will serve four primary user groups.
 
 ### 4.1 Students and Learners
 
@@ -196,7 +196,7 @@ An individual account should support both student and instructor capabilities.
 
 ### 4.4 Platform Administrators
 
-Personnel responsible for operating SkillNation.
+Personnel responsible for operating ednori.
 
 Their responsibilities include:
 
@@ -306,7 +306,7 @@ permissions. See [Access Control Model](../06-SECURITY-AND-QA/ACCESS-CONTROL-MOD
 
 ### 7.1 Student Registration
 
-1. Visitor opens SkillNation.
+1. Visitor opens ednori.
 2. Visitor registers an account.
 3. System validates registration information.
 4. Verification email is sent.
@@ -506,7 +506,7 @@ produced. Each is tracked in the [Decision Register](../10-PROJECT-CHANGE-AND-RE
 
 ### 10.1 Business Decisions
 
-- Will SkillNation charge instructors any registration or subscription fee?
+- Will ednori charge instructors any registration or subscription fee?
 - Will instructors receive their earnings immediately or after a settlement period?
 - Will the platform use a fixed commission or configurable commissions?
 - Will the platform offer subscriptions in addition to individual course purchases?
@@ -585,7 +585,7 @@ The maintained register (with likelihood, score, owner and status) is
 
 ## 12. INITIAL MVP RECOMMENDATIONS
 
-I recommend building SkillNation in carefully controlled releases.
+I recommend building ednori in carefully controlled releases.
 
 ### Release 1: Core Learning Platform
 
@@ -710,14 +710,14 @@ The following questions must be answered before the foundation documentation is 
 
 ### GROUP A: BRAND AND BUSINESS MODEL
 
-- **A1.** Should the official product name throughout all documentation be SkillNation, with Kalix Digital
+- **A1.** Should the official product name throughout all documentation be ednori, with Kalix Digital
   Solutions identified as its parent company?
-- **A2.** Should SkillNation initially operate entirely on a free-registration model, where users only pay for
+- **A2.** Should ednori initially operate entirely on a free-registration model, where users only pay for
   premium courses?
 - **A3.** Should instructors be allowed to register, apply and publish courses without paying registration or
   subscription fees?
 - **A4.** What should be the default platform commission? *Recommendation: 20%, configurable by administrators.*
-- **A5.** Should SkillNation sell only individual courses initially, or should subscriptions also be included in
+- **A5.** Should ednori sell only individual courses initially, or should subscriptions also be included in
   the first release?
 
 ### GROUP B: FREE COURSE AND REFERRAL SYSTEM
@@ -781,7 +781,7 @@ The following questions must be answered before the foundation documentation is 
 
 | Area | Current Status |
 |---|---|
-| Product name: SkillNation | Awaiting confirmation |
+| Product name: ednori | Awaiting confirmation |
 | Parent company: Kalix Digital Solutions | Confirmed from project discussion |
 | Product vision | Proposed |
 | Business model | Proposed |
@@ -801,7 +801,7 @@ The following questions must be answered before the foundation documentation is 
 
 ## 16. CONCLUSION AND NEXT ACTION
 
-SkillNation has the potential to become a comprehensive educational marketplace rather than simply another
+ednori has the potential to become a comprehensive educational marketplace rather than simply another
 online learning website.
 
 Its combination of course consumption, course creation, instructor monetisation, referral-based learning and
@@ -825,6 +825,6 @@ The recommended approach is to:
 | **Next milestone** | Stakeholder review and approval |
 | **Implementation authorisation** | None — no implementation is authorised by this report |
 | **Prepared for** | Kalix Digital Solutions |
-| **Product** | SkillNation |
+| **Product** | ednori |
 | **Document ID** | SN-PDPR-001 |
 | **Version** | 1.0 |

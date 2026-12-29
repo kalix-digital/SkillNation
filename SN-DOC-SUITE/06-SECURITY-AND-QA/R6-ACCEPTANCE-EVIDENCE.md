@@ -1,4 +1,4 @@
-# R6 AI Acceptance and Release-Gate Evidence — SkillNation
+# R6 AI Acceptance and Release-Gate Evidence — ednori
 
 | Field | Value |
 |---|---|
@@ -15,7 +15,7 @@
 
 ## 1. PURPOSE
 
-This file records the P15-6 acceptance evidence for Release 6 (SkillNation AI, P15): the AI evaluations,
+This file records the P15-6 acceptance evidence for Release 6 (ednori AI, P15): the AI evaluations,
 the abuse tests, the cost dashboard and reconciliation, and the assessment of the acceptance criteria in
 SN-FS-AI-001 §10 and SN-FS-AIC-001 §11. It does not sign the AI gate for the Product Owner, Legal Reviewer
 or QA Lead. `feature_ai` stays false until SN-QG-001 §5.5 is met and the gate is signed in §3.11.

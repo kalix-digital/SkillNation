@@ -1,4 +1,4 @@
-# Test Case Catalogue — SkillNation
+# Test Case Catalogue — ednori
 
 | Field | Value |
 |---|---|
@@ -260,7 +260,7 @@ implementation time.
 
 ---
 
-## 12. R6 SKILLNATION AI (SN-MOD-023, SN-MOD-024)
+## 12. R6 EDNORI AI (SN-MOD-023, SN-MOD-024)
 
 ### 12.1 AI platform, safety and presets
 
@@ -408,7 +408,7 @@ implementation time.
 | Admin/other | 9 | Mostly |
 | Non-functional | 7 | Partial |
 | R5 productivity | 47 | Mostly |
-| R6 SkillNation AI | 30 | Mostly |
+| R6 ednori AI | 30 | Mostly |
 | R7 AI Design Studio | 29 | Mostly |
 | R8 Community and Opportunities | 30 | Mostly |
 

@@ -1,4 +1,4 @@
-# Assumptions Register — SkillNation
+# Assumptions Register — ednori
 
 | Field | Value |
 |---|---|

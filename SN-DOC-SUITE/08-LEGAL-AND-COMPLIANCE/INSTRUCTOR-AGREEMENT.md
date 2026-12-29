@@ -1,4 +1,4 @@
-# Instructor Agreement (Draft) — SkillNation
+# Instructor Agreement (Draft) — ednori
 
 | Field | Value |
 |---|---|
@@ -20,7 +20,7 @@
 ## 1. PARTIES
 
 This Instructor Agreement is between **Kalix Digital Solutions** ("Kalix", "we") and the individual instructor
-("you") who publishes courses on SkillNation.
+("you") who publishes courses on ednori.
 
 By submitting an instructor application and accepting this agreement, you confirm you have read and agree to it.
 
@@ -32,7 +32,7 @@ By submitting an instructor application and accepting this agreement, you confir
    venture.
 2. You are responsible for your own taxes, statutory contributions and insurance.
 3. You have no authority to bind Kalix or make commitments on its behalf.
-4. You are not exclusive to SkillNation unless separately agreed in writing.
+4. You are not exclusive to ednori unless separately agreed in writing.
 
 ---
 

@@ -1,4 +1,4 @@
-# Business Requirements Document (BRD) — SkillNation
+# Business Requirements Document (BRD) — ednori
 
 | Field | Value |
 |---|---|
@@ -15,7 +15,7 @@
 
 ## 1. PURPOSE
 
-This document states what the business needs SkillNation to achieve, independent of how the software is built.
+This document states what the business needs ednori to achieve, independent of how the software is built.
 It is the origin of every functional requirement in the [PRD](PRD.md) and the top of the traceability chain.
 
 Audience: sponsor, product owner, finance, legal. Engineers use it for context, not for implementation detail.
@@ -27,7 +27,7 @@ Audience: sponsor, product owner, finance, legal. Engineers use it for context, 
 | Item | Statement |
 |---|---|
 | Business | Kalix Digital Solutions — digital products and services company, Nigeria |
-| Product | SkillNation — digital learning ecosystem |
+| Product | ednori — digital learning ecosystem |
 | Model | Platform-owned courses + instructor marketplace commissions + advertising |
 | Launch market | Nigeria (NGN, English) |
 | Scale ambition | National first, international later without re-architecture |

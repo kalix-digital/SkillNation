@@ -1,4 +1,4 @@
-# User Journeys — SkillNation
+# User Journeys — ednori
 
 | Field | Value |
 |---|---|
@@ -106,7 +106,7 @@ Journey IDs (SN-UJ-nnn) are referenced by the test catalogue.
 
 | Stage | Action | System |
 |---|---|---|
-| Consider | Visits "Teach on SkillNation" | Explains commission, settlement, content expectations |
+| Consider | Visits "Teach on ednori" | Explains commission, settlement, content expectations |
 | Apply | Completes application | Validates required fields, stores revision |
 | Wait | Sees status page with expected response time | Sends acknowledgement email |
 | Outcome | Receives decision | Approved → instructor dashboard; changes requested → reason + edit; rejected → reason + reapply policy |

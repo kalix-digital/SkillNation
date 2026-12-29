@@ -157,7 +157,7 @@ export function OnboardingForm({
         />
       )}
       <p className="text-xs text-ink-muted">
-        Dates and times on SkillNation use your country&apos;s time zone.
+        Dates and times on ednori use your country&apos;s time zone.
       </p>
 
       {message && (

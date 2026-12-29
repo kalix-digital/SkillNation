@@ -1,4 +1,4 @@
-# Glossary — SkillNation
+# Glossary — ednori
 
 | Field | Value |
 |---|---|
@@ -24,9 +24,9 @@ Establish one definition per term across the suite. Where a term is used in code
 
 | Term | Definition |
 |---|---|
-| **SkillNation** | The digital learning platform owned and operated by Kalix Digital Solutions |
-| **Kalix Digital Solutions** | The parent company that owns, operates and contracts for SkillNation |
-| **Platform** | The SkillNation website, APIs and supporting services |
+| **ednori** | The digital learning platform owned and operated by Kalix Digital Solutions |
+| **Kalix Digital Solutions** | The parent company that owns, operates and contracts for ednori |
+| **Platform** | The ednori website, APIs and supporting services |
 | **Learner / Student** | A user who enrols in or purchases courses |
 | **Instructor** | An approved user permitted to create and publish courses |
 | **Course creator** | A user who builds course content; at launch, a capability of approved instructors |
@@ -175,7 +175,7 @@ Establish one definition per term across the suite. Where a term is used in code
 
 | Term | Meaning |
 |---|---|
-| AI platform | Shared SkillNation AI infrastructure: provider adapter, orchestrator, prompts, safety, metering, limits and cost tracking (SN-MOD-023) |
+| AI platform | Shared ednori AI infrastructure: provider adapter, orchestrator, prompts, safety, metering, limits and cost tracking (SN-MOD-023) |
 | AI Assistant | The general conversational assistant on `/ai`; one of the presets of the shared AI platform |
 | Preset | A configured assistant (for example Study Assistant or CV Assistant) that uses the same orchestrator with its own prompt, model role, limits and guardrails |
 | Orchestrator | The application service that runs the ordered checks, builds the prompt, calls the provider and records usage and credits |
@@ -220,7 +220,7 @@ Establish one definition per term across the suite. Where a term is used in code
 | Opportunity listing | A staff-verified external job, scholarship, grant, fellowship, competition, volunteering or training offer with an expiry date and apply link |
 | Verification record | The staff record of who verified a listing, how, the evidence note and the date; required before publish |
 | Expiry job | The idempotent scheduled job that marks opportunities past their expiry date as expired |
-| Trust notice | The plain warning on opportunity pages that SkillNation is not the employer, never charges applicants and asks learners to verify details |
+| Trust notice | The plain warning on opportunity pages that ednori is not the employer, never charges applicants and asks learners to verify details |
 
 ---
 

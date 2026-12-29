@@ -1,4 +1,4 @@
-# R3 Acceptance Walkthrough — SkillNation
+# R3 Acceptance Walkthrough — ednori
 
 | Field | Value |
 |---|---|

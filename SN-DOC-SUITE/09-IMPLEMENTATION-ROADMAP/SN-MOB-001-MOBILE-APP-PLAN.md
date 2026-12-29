@@ -16,7 +16,7 @@
 
 ## 1. Purpose and entry condition
 
-The Product Owner wants a React Native mobile app for SkillNation in a monorepo. This document records the plan
+The Product Owner wants a React Native mobile app for ednori in a monorepo. This document records the plan
 only. It is not started.
 
 **Entry condition (met later, not now):** the website is stable and the Product Owner is satisfied with it. Work on

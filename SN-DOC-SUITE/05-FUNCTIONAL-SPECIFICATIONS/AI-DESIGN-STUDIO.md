@@ -1,4 +1,4 @@
-# Functional Specification — SkillNation AI Design Studio (SN-MOD-025)
+# Functional Specification — ednori AI Design Studio (SN-MOD-025)
 
 | Field | Value |
 |---|---|
@@ -16,7 +16,7 @@
 
 ## 1. PURPOSE
 
-SkillNation Design Studio is an editable graphic-design application with AI assistance. It is not an image
+ednori Design Studio is an editable graphic-design application with AI assistance. It is not an image
 generator with a text box. Its source of truth is a **structured design document**: real text, shapes, images,
 layers, fonts, colours and positions. A renderer turns that document into the design, so text stays accurate and
 editable and exports come from the same source.

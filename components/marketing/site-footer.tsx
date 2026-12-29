@@ -4,7 +4,7 @@ import { Brand } from '@/components/marketing/brand';
 /**
  * Marketing footer (Product Owner redesign, 12 December 2026).
  *
- * The mock's five social icons are not drawn: there are no SkillNation social accounts to link to
+ * The mock's five social icons are not drawn: there are no ednori social accounts to link to
  * yet, and an icon that goes nowhere is a dead link. Every link below opens a page that exists.
  */
 const QUICK_LINKS = [
@@ -19,7 +19,7 @@ const RESOURCES = [
   { href: '/blog', label: 'Blog' },
   { href: '/faq', label: 'FAQ' },
   { href: '/help', label: 'Help Centre' },
-  { href: '/teach', label: 'Teach on SkillNation' },
+  { href: '/teach', label: 'Teach on ednori' },
   { href: '/terms', label: 'Terms & Conditions' },
   { href: '/privacy', label: 'Privacy Policy' },
 ] as const;

@@ -1,5 +1,5 @@
 /**
- * Design-brief routing for SkillNation AI (SN-FS-AI-001 §4.3, F12, SN-BR-427, SN-TEST-272).
+ * Design-brief routing for ednori AI (SN-FS-AI-001 §4.3, F12, SN-BR-427, SN-TEST-272).
  *
  * A design brief is routed to Design Studio, never answered with a fake editable design or file.
  * Design Studio is open, so the answer explains what it does and links to it; no provider call is
@@ -9,8 +9,8 @@
 export const DESIGN_ROUTING_TARGET = '/studio';
 export const DESIGN_ROUTING_LABEL = 'Open Design Studio';
 export const DESIGN_ROUTING_MESSAGE =
-  'This is a design brief. SkillNation AI does not make an editable design in chat. ' +
-  'Design Studio is the SkillNation tool for editable designs with real text, such as flyers, ' +
+  'This is a design brief. ednori AI does not make an editable design in chat. ' +
+  'Design Studio is the ednori tool for editable designs with real text, such as flyers, ' +
   'posters, logos and social images. Design Studio is now open. ' +
   'Open Design Studio to create an editable design.';
 

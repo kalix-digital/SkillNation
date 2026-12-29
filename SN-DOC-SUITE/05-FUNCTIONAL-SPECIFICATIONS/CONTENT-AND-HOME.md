@@ -128,7 +128,7 @@ Rules:
 | 4 | Popular free tools | `feature_tools` on and ≥ 1 active tool |
 | 5 | Latest articles | ≥ 1 published blog post |
 | 6 | Featured instructors | ≥ 1 approved instructor with a published course |
-| 7 | Explore CTA strip | Existing "Start Learning" / "Teach on SkillNation" actions, both linking to live routes |
+| 7 | Explore CTA strip | Existing "Start Learning" / "Teach on ednori" actions, both linking to live routes |
 
 Sections for AI Design Studio, Daily Challenges, Opportunities, Community, testimonials and newsletter are **not
 rendered in R5**. Each returns in its own release only when backed by real data.

@@ -92,7 +92,7 @@ function layout(options: {
     '',
     ...options.paragraphs.flatMap((paragraph) => [paragraph, '']),
     ...(url && cta ? [`${cta.label}: ${url}`, ''] : []),
-    'SkillNation',
+    'ednori',
   ].join('\n');
 
   const html = [
@@ -106,7 +106,7 @@ function layout(options: {
           `<p style="margin:0 0 24px"><a href="${escapeHtml(url)}" style="background:#c2410c;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;display:inline-block">${escapeHtml(cta.label)}</a></p>`,
         ]
       : []),
-    '<p style="margin:0;color:#525252;font-size:13px">SkillNation</p>',
+    '<p style="margin:0;color:#525252;font-size:13px">ednori</p>',
     '</div>',
   ].join('');
 
@@ -154,14 +154,14 @@ export function renderEmail(template: string, payload: TemplateVariables): Rende
           `Start learning: ${courseUrl}`,
           '',
           'Your progress is saved automatically, so you can pick up wherever you stop.',
-          'SkillNation',
+          'ednori',
         ].join('\n'),
         html: [
           '<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.6;color:#111">',
           `<h1 style="font-size:20px;margin:0 0 12px">You are enrolled in ${courseTitle}</h1>`,
           '<p style="margin:0 0 16px">Your progress is saved automatically, so you can pick up wherever you stop.</p>',
           `<p style="margin:0 0 24px"><a href="${escapeHtml(courseUrl)}" style="background:#c2410c;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;display:inline-block">Start learning</a></p>`,
-          '<p style="margin:0;color:#525252;font-size:13px">SkillNation</p>',
+          '<p style="margin:0;color:#525252;font-size:13px">ednori</p>',
           '</div>',
         ].join(''),
       };
@@ -181,7 +181,7 @@ export function renderEmail(template: string, payload: TemplateVariables): Rende
         subject: 'We have your instructor application',
         heading: 'We have your instructor application',
         paragraphs: [
-          `Hi ${name}, thank you for applying to teach on SkillNation.`,
+          `Hi ${name}, thank you for applying to teach on ednori.`,
           revision
             ? `Your application is with our review team (revision ${revision}). We aim to answer within ${days} days.`
             : `Your application is with our review team. We aim to answer within ${days} days.`,
@@ -222,8 +222,8 @@ export function renderEmail(template: string, payload: TemplateVariables): Rende
       const path = field(payload, 'profileUrl') ?? '/instructor';
 
       return layout({
-        subject: 'You are now an instructor on SkillNation',
-        heading: 'You are now an instructor on SkillNation',
+        subject: 'You are now an instructor on ednori',
+        heading: 'You are now an instructor on ednori',
         paragraphs: [
           `Hi ${name}, your application has been approved and your instructor profile is live.`,
           'Your next step is to create your first course in the instructor area and publish it when it is ready for review.',

@@ -1,4 +1,4 @@
-# Project Charter — SkillNation
+# Project Charter — ednori
 
 | Field | Value |
 |---|---|
@@ -15,7 +15,7 @@
 
 ## 1. CHARTER PURPOSE
 
-This charter authorises the SkillNation project at the documentation and discovery level only. It establishes
+This charter authorises the ednori project at the documentation and discovery level only. It establishes
 the project's reason for existing, its objectives, its boundaries, the authority of the project owner and the
 conditions that must be met before implementation may begin.
 
@@ -31,7 +31,7 @@ and independent instructors. Existing local offerings are typically single-acade
 their own content, do not let third parties sell courses, and provide limited learner progress or
 monetisation tooling.
 
-SkillNation is proposed as market infrastructure rather than a single academy: a platform on which Kalix
+ednori is proposed as market infrastructure rather than a single academy: a platform on which Kalix
 publishes its own courses, independent instructors publish theirs, learners consume free and premium content,
 and the platform earns through course sales, commissions and advertising.
 

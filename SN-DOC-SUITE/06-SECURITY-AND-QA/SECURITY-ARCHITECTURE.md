@@ -1,4 +1,4 @@
-# Security Architecture — SkillNation
+# Security Architecture — ednori
 
 | Field | Value |
 |---|---|

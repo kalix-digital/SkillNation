@@ -16,7 +16,7 @@ export function FormShell({
   return (
     <main className="mx-auto w-full max-w-md px-6 py-16">
       <Link href="/" className="text-lg font-extrabold tracking-tight">
-        SkillNation<span className="text-ember-from">.</span>
+        ednori<span className="text-ember-from">.</span>
       </Link>
       <h1 className="mt-8 text-2xl font-semibold tracking-tight">{title}</h1>
       {subtitle && <p className="mt-2 text-sm text-ink-secondary">{subtitle}</p>}

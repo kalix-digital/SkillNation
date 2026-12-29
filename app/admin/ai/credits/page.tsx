@@ -78,7 +78,7 @@ export default async function AdminAiCreditsPage() {
     <div className="space-y-8">
       <div>
         <Link href="/admin/ai" className="text-sm text-ink-secondary hover:text-ink-primary">
-          ← SkillNation AI console
+          ← ednori AI console
         </Link>
         <div className="mt-4">
           <AdminPageHeader

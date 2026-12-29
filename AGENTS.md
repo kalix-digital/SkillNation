@@ -1,4 +1,4 @@
-# AGENTS.md — SkillNation
+# AGENTS.md — ednori
 
 This file is the entry point for any AI agent working in this repository. Read it before touching code.
 
@@ -12,7 +12,7 @@ This file is the entry point for any AI agent working in this repository. Read i
 
 ## What this project is
 
-SkillNation: a digital learning platform built on Next.js 15 (App Router) with direct PostgreSQL access where
+ednori: a digital learning platform built on Next.js 15 (App Router) with direct PostgreSQL access where
 reads run under row-level security. Code lives in `app/`, `components/`, `lib/` and `modules/<name>/{domain,ports,
 adapters,application}`. Behaviour is specified in `SN-DOC-SUITE/`; that suite is authoritative and this repository
 implements it.

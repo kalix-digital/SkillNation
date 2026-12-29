@@ -1,4 +1,4 @@
-# Community Guidelines and Moderation Policy — SkillNation
+# Community Guidelines and Moderation Policy — ednori
 
 | Field | Value |
 |---|---|
@@ -13,14 +13,14 @@
 
 > **Status note:** This document is a draft for Product Owner and Legal Reviewer review under P17-1. It is not
 > legal advice. It must be reviewed by qualified Nigerian counsel and published to the CMS before
-> `feature_community` or `feature_opportunities` is enabled. SkillNation Community and Opportunities use moderated
+> `feature_community` or `feature_opportunities` is enabled. ednori Community and Opportunities use moderated
 > interest groups and staff-verified listings only; there is no open global feed.
 
 ---
 
 ## 1. PURPOSE AND PRINCIPLES
 
-SkillNation Community exists so learners can help each other learn, practise and find real opportunities. The
+ednori Community exists so learners can help each other learn, practise and find real opportunities. The
 groups are moderated, and the rules below apply to every post, comment, reaction, report and opportunity listing.
 
 1. **Be useful and respectful.** Share what helps someone learn or work. Disagree with ideas, not people.
@@ -65,7 +65,7 @@ The following content is not allowed in posts, comments, group descriptions, rep
    schemes, phishing or requests for money, bank details, passwords or identity documents.
 7. **Personal data of others** — phone numbers, home addresses, ID numbers, private messages or photos shared
    without consent (doxxing).
-8. **Impersonation** — pretending to be another person, an instructor, a moderator, SkillNation staff or an
+8. **Impersonation** — pretending to be another person, an instructor, a moderator, ednori staff or an
    organisation.
 9. **Illegal goods and services** — drugs, weapons, stolen data, pirated content, exam cheating services or
    anything prohibited by law.
@@ -162,7 +162,7 @@ Moderators who break these rules lose the role and may face account action.
 
 ## 6. OPPORTUNITIES STANDARDS
 
-SkillNation Opportunities lists jobs, internships, scholarships, grants, fellowships, competitions,
+ednori Opportunities lists jobs, internships, scholarships, grants, fellowships, competitions,
 volunteering and training offers that staff have verified. Every listing is checked against these rules before
 it is published:
 
@@ -176,12 +176,12 @@ it is published:
 5. **Honest description.** No guaranteed job, visa or funding claims; eligibility and location must be clear.
 6. **No discrimination.** Listings that exclude people on protected grounds are refused unless a lawful
    occupational requirement applies.
-7. **External application only.** SkillNation does not take applications, CVs or payments. Applying happens on
+7. **External application only.** ednori does not take applications, CVs or payments. Applying happens on
    the organisation's own site, and the learner sees a notice before leaving.
 8. **Report a listing.** Learners can report a scam, fake, expired, misleading or discriminatory listing. A
    listing reported by three different accounts is hidden pending review.
-9. **No paid placement.** Organisations cannot pay SkillNation for placement or promotion in Release 8.
-10. **SkillNation is not the employer or funder.** SkillNation does not guarantee any opportunity and receives no
+9. **No paid placement.** Organisations cannot pay ednori for placement or promotion in Release 8.
+10. **ednori is not the employer or funder.** ednori does not guarantee any opportunity and receives no
     fee from applicants.
 
 If you see a listing that asks for money or seems wrong, report it and do not pay or send documents.
@@ -191,7 +191,7 @@ If you see a listing that asks for money or seems wrong, report it and do not pa
 ## 7. REPORTING AND CONTACT
 
 - Use the **Report** control on any post, comment or opportunity listing.
-- For urgent safety issues, contact SkillNation through the Contact page and mark the message "Safety".
+- For urgent safety issues, contact ednori through the Contact page and mark the message "Safety".
 - For privacy or data requests, use the Contact page and mark the message "Privacy".
 - For copyright notices, use the Contact page and mark the message "Copyright".
 

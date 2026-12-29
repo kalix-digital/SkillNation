@@ -42,7 +42,7 @@ export async function generateMetadata({
     description: resource.summary,
     alternates: { canonical: url },
     openGraph: {
-      title: `${resource.title} · SkillNation`,
+      title: `${resource.title} · ednori`,
       description: resource.summary,
       url,
       type: 'article',
@@ -332,7 +332,7 @@ export default async function LibraryResourcePage({
               {resource.downloadCount === 1 ? '' : 's'} so far.
             </p>
             <p className="mt-3 text-xs leading-relaxed text-ink-muted">
-              Every Library resource is free. SkillNation does not sell resources.
+              Every Library resource is free. ednori does not sell resources.
             </p>
           </div>
 

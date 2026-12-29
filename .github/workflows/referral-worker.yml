@@ -1,6 +1,6 @@
 name: Referral qualification worker
 
-# Scheduled invocation of the SkillNation referral qualification job (SN-FS-REF-001 F05, SN-BR-502,
+# Scheduled invocation of the ednori referral qualification job (SN-FS-REF-001 F05, SN-BR-502,
 # P12-1 §4.5, D6). The trigger on the verification transition catches the common case; this run catches
 # what it could not — a condition switched on later, or a referrer whose suspension was lifted.
 # Runs daily, early in the morning UTC.

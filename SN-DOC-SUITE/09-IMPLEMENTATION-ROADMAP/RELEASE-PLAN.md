@@ -1,4 +1,4 @@
-# Release Plan — SkillNation
+# Release Plan — ednori
 
 | Field | Value |
 |---|---|
@@ -29,7 +29,7 @@ verified and recorded. Dates are deliberately excluded: they are set at implemen
 | R3 | Payments and Finance | Paid courses, ledger, earnings, withdrawals and refunds operate correctly | R2 stable; provider onboarding complete |
 | R4 | Engagement and Monetisation | Referrals, reviews, certificates, quizzes and ads add growth and credibility | R3 reconciliation clean for one month |
 | R5 | Productivity | Free Tools, Knowledge Library, academies hierarchy, admin blog, homepage hub | R4 outcomes reviewed; SN-CR-011 approved; R5 specs written in P14-1 |
-| R6 | SkillNation AI | AI platform, Assistant presets, prepaid AI credits, admin controls | R5 stable; AI ADR and specs approved |
+| R6 | ednori AI | AI platform, Assistant presets, prepaid AI credits, admin controls | R5 stable; AI ADR and specs approved |
 | R7 | AI Design Studio | Editable designs from text, five modes, precision editing, exports | R6 AI platform and credits stable; Studio spec and worker ADR approved |
 | R8 | Community and Opportunities | Moderated interest groups, opt-in portfolios, verified opportunities | R5–R7 stable; community policy and legal review approved |
 | R9 | Challenges, Portfolios and Rewards | Daily challenges, badges, portfolio sharing, funded free-course reward pool | R8 stable; reward finance spec approved |
@@ -139,7 +139,7 @@ navigation hub that shows real data only.
 5. Homepage sections disappear when they have no real data; no fake quotes, counters or forms.
 **Entry gate:** SN-CR-011 approved; P14-1 specs approved.
 
-### Release 6 — SkillNation AI
+### Release 6 — ednori AI
 **Included:** shared AI platform; general Assistant; specialised assistants as presets; usage metering, limits and
 cost tracking; prepaid AI credits (non-cash, 12-month expiry, separate ledger); admin AI management.
 **Acceptance criteria**

@@ -15,7 +15,7 @@
 
 ## 1. PURPOSE
 
-Operate SkillNation's referral-based unlocking: issue referral codes, record clicks, attribute registrations,
+Operate ednori's referral-based unlocking: issue referral codes, record clicks, attribute registrations,
 decide qualification, count progress toward a threshold and grant a permanent entitlement when the threshold is
 met.
 

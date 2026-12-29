@@ -1,4 +1,4 @@
-# Architecture Decision Register — SkillNation
+# Architecture Decision Register — ednori
 
 | Field | Value |
 |---|---|

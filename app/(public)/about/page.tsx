@@ -24,14 +24,14 @@ export async function generateMetadata(): Promise<Metadata> {
   if (await readSource()) return publicPageMetadata('about');
 
   return {
-    title: 'About SkillNation',
+    title: 'About ednori',
     description:
-      'SkillNation makes world-class education accessible to everyone, everywhere, so people can build better futures with practical, career-focused skills.',
+      'ednori makes world-class education accessible to everyone, everywhere, so people can build better futures with practical, career-focused skills.',
     alternates: { canonical: `${getSiteUrl()}/about` },
     openGraph: {
-      title: 'About SkillNation',
+      title: 'About ednori',
       description:
-        'SkillNation makes world-class education accessible to everyone, everywhere, so people can build better futures.',
+        'ednori makes world-class education accessible to everyone, everywhere, so people can build better futures.',
       url: `${getSiteUrl()}/about`,
       type: 'website',
     },

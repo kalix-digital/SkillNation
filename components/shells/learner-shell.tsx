@@ -84,7 +84,7 @@ export function LearnerShell({
         className={`fixed inset-y-0 left-0 z-40 flex w-[260px] flex-col border-r border-surface-line/60 bg-surface-raised shadow-2xl transition-transform duration-200 ${drawerOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
         <div className="flex h-16 shrink-0 items-center border-b border-surface-line/60 px-4 lg:px-5">
-          <Link href="/dashboard" aria-label="SkillNation dashboard" className="min-w-0">
+          <Link href="/dashboard" aria-label="ednori dashboard" className="min-w-0">
             <Logo />
           </Link>
           <div className="ml-auto flex shrink-0 items-center">
@@ -136,7 +136,7 @@ export function LearnerShell({
             </button>
             {!pathname.startsWith('/learn/') && (
               <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-                <Link href="/dashboard" aria-label="SkillNation dashboard">
+                <Link href="/dashboard" aria-label="ednori dashboard">
                   <Logo />
                 </Link>
               </div>

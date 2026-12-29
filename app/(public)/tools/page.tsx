@@ -17,12 +17,12 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Free Tools',
   description:
-    'Use free SkillNation tools for study, business, documents, career, technology and practical work. No account needed, and inputs stay on your device.',
+    'Use free ednori tools for study, business, documents, career, technology and practical work. No account needed, and inputs stay on your device.',
   alternates: { canonical: `${getSiteUrl()}/tools` },
   openGraph: {
-    title: 'Free Tools · SkillNation',
+    title: 'Free Tools · ednori',
     description:
-      'Use free SkillNation tools for study, business, documents, career, technology and practical work. No account needed.',
+      'Use free ednori tools for study, business, documents, career, technology and practical work. No account needed.',
     url: `${getSiteUrl()}/tools`,
     type: 'website',
   },
@@ -66,7 +66,7 @@ export default async function ToolsPage() {
           </h1>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-secondary sm:text-lg">
             Useful tools that work in your browser without an account. Every result is calculated on
-            your device, and your inputs are never sent to SkillNation or saved.
+            your device, and your inputs are never sent to ednori or saved.
           </p>
 
           {tools.length > 0 && (

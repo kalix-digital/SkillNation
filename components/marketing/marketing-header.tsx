@@ -122,7 +122,7 @@ export function MarketingHeader({
 
         <form role="search" action="/search" method="get" className="ml-auto hidden xl:block">
           <label htmlFor="header-course-search" className="sr-only">
-            Search SkillNation
+            Search ednori
           </label>
           <div className="flex items-center gap-2 rounded-full border border-white/10 bg-surface-overlay px-4 py-2">
             <svg viewBox="0 0 24 24" className="h-4 w-4 text-ink-muted" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
@@ -133,7 +133,7 @@ export function MarketingHeader({
               id="header-course-search"
               type="search"
               name="q"
-              placeholder="Search SkillNation..."
+              placeholder="Search ednori..."
               className="w-44 bg-transparent text-sm text-ink-primary placeholder:text-ink-muted focus:outline-none"
             />
           </div>
@@ -218,13 +218,13 @@ export function MarketingHeader({
 
               <form role="search" action="/search" method="get" className="mt-6">
                 <label htmlFor="mobile-course-search" className="sr-only">
-                  Search SkillNation
+                  Search ednori
                 </label>
                 <input
                   id="mobile-course-search"
                   type="search"
                   name="q"
-                  placeholder="Search SkillNation..."
+                  placeholder="Search ednori..."
                   className="w-full rounded-full border border-white/10 bg-surface-overlay px-4 py-2.5 text-sm text-ink-primary placeholder:text-ink-muted"
                 />
               </form>

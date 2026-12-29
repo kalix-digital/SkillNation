@@ -1,4 +1,4 @@
-# Access Control Model — SkillNation
+# Access Control Model — ednori
 
 | Field | Value |
 |---|---|
@@ -15,7 +15,7 @@
 
 ## 1. MODEL OVERVIEW
 
-SkillNation uses **capability-based RBAC combined with resource ownership and entitlement checks**, enforced in
+ednori uses **capability-based RBAC combined with resource ownership and entitlement checks**, enforced in
 the application and reinforced with PostgreSQL Row Level Security.
 
 Three orthogonal concepts:

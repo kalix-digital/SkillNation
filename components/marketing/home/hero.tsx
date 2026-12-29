@@ -72,7 +72,7 @@ export function HomeHero({
 
         <form role="search" action="/search" method="get" className="mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row">
           <label htmlFor="home-search" className="sr-only">
-            Search SkillNation
+            Search ednori
           </label>
           <input
             id="home-search"
@@ -90,7 +90,7 @@ export function HomeHero({
 
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/courses" className="btn-primary inline-flex">Start Learning Now</Link>
-          <Link href="/teach" className="btn-ghost inline-flex">Teach on SkillNation</Link>
+          <Link href="/teach" className="btn-ghost inline-flex">Teach on ednori</Link>
         </div>
 
         {stats.length > 0 && (

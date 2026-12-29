@@ -1,6 +1,6 @@
 name: Email worker
 
-# Scheduled invocation of the SkillNation email worker (SN-ADR-010, P9-4 / P7-5).
+# Scheduled invocation of the ednori email worker (SN-ADR-010, P9-4 / P7-5).
 # The worker endpoint claims and dispatches due outbox rows. Runs every 5 minutes.
 # Requires the repository secret JOBS_SECRET to match the value configured on Vercel.
 

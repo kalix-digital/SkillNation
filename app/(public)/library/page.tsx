@@ -24,10 +24,10 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Knowledge Library',
   description:
-    'Free SkillNation resources you can trust: guides, worksheets, documents and links with clear author, source, licence and rights information.',
+    'Free ednori resources you can trust: guides, worksheets, documents and links with clear author, source, licence and rights information.',
   alternates: { canonical: `${getSiteUrl()}/library` },
   openGraph: {
-    title: 'Knowledge Library · SkillNation',
+    title: 'Knowledge Library · ednori',
     description:
       'Free guides, worksheets, documents and links with clear author, source, licence and rights information.',
     url: `${getSiteUrl()}/library`,

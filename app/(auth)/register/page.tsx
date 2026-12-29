@@ -59,7 +59,7 @@ export default function RegisterPage() {
             <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true" fill="currentColor">
               <path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12Z" />
             </svg>
-            Join SkillNation Today
+            Join ednori Today
           </p>
 
           <h2 className="mt-4 text-[2.6rem] font-extrabold leading-[1.03] tracking-[-0.03em] sm:text-6xl lg:text-[3.6rem]">
