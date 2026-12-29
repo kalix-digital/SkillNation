@@ -7,6 +7,7 @@ import { ProfileForm } from '@/components/profile/profile-form';
 import { DateOfBirthForm } from '@/components/profile/date-of-birth-form';
 import { RegionForm } from '@/components/profile/region-form';
 import { getPageActor } from '@/lib/auth/page-actor';
+import { getMyStudentId } from '@/modules/private-courses';
 
 export const metadata = { title: 'Profile and settings' };
 
@@ -16,6 +17,7 @@ export const dynamic = 'force-dynamic';
 export default async function ProfilePage() {
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/profile');
+  const studentId = await getMyStudentId(actor.id).catch(() => null);
 
   const initials = (actor.displayName || actor.email)
     .split(/\s+/)
@@ -44,9 +46,27 @@ export default async function ProfilePage() {
           <p className="mt-1 text-xs text-ink-muted">
             {actor.emailVerified ? 'Email verified' : 'Email not verified'}
           </p>
+          {studentId && (
+            <p className="mt-2 text-xs text-ink-secondary">
+              Student ID:{' '}
+              <span className="rounded-md bg-surface-base px-2 py-0.5 font-mono font-semibold tracking-wide text-ink-primary">
+                {studentId}
+              </span>
+            </p>
+          )}
           {/* Avatar uploads need object storage, which arrives with the media increment. */}
         </div>
       </section>
+
+      {studentId && (
+        <section className="mt-4 rounded-card border border-surface-line bg-surface-raised p-5">
+          <h2 className="text-sm font-semibold">Your student ID</h2>
+          <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+            Share this ID with your instructor so they can add you to a private course. It names
+            you; it is not a password. Your ID stays the same for every course.
+          </p>
+        </section>
+      )}
 
       <ProfileForm initialDisplayName={actor.displayName} initialBio={actor.bio ?? ''} initialLocale={actor.locale} />
 

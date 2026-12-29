@@ -521,3 +521,10 @@ SN-QG-001 §8. The bundle inspection is no longer on that list: it passed on 3 D
 Every completed step appears in [EXECUTION-LOG](EXECUTION-LOG.md) with its commit. Every commit that changes
 behaviour updates this file in the same commit. Therefore `git log` plus these two files reconstruct the full
 history of what was built, why, and how it was verified — from an empty repository to production, A to Z.
+
+
+### P21-1 — Academic private courses, share links and student IDs (built locally, SQL not run)
+- Authority: Product Owner direction 29 December 2026; SN-DEC-065.
+- Scope: student ID per account; course visibility public/link/list separate from price; hashed share link with expiry and rotation; named student list with add by email or student ID and remove with revocation; `/join/[token]` page; instructor panel on the course editor; student ID shown on dashboard and profile.
+- Status: **IN PROGRESS** — migration written (`supabase/migrations/20261229120000_private_courses.sql`) and app code built; typecheck 0, unit tests 7/7. SQL not yet run against a database; nothing applied hosted; no browser view. Committed and pushed to `main`.
+- Next: apply the migration on a fresh local Postgres, add a SQL suite for hidden reads, link rotation, list enforcement and removal revocation, then apply hosted when the owner asks.

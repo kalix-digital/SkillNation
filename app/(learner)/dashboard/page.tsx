@@ -10,6 +10,7 @@ import { courseImage } from '@/lib/catalogue/course-image';
 import { formatDuration, formatLearningTime } from '@/lib/money';
 import { listMyBookmarks } from '@/modules/bookmarks';
 import { listMyEnrolments, type EnrolmentSummary } from '@/modules/enrolment';
+import { getMyStudentId } from '@/modules/private-courses';
 
 export const metadata = { title: 'Dashboard' };
 
@@ -83,9 +84,10 @@ export default async function DashboardPage() {
   const actor = await getPageActor();
   if (!actor) redirect('/login?next=/dashboard');
 
-  const [{ result }, bookmarks] = await Promise.all([
+  const [{ result }, bookmarks, studentId] = await Promise.all([
     listMyEnrolments(actor.id, { limit: '50' }),
     listMyBookmarks(actor.id),
+    getMyStudentId(actor.id).catch(() => null),
   ]);
 
   const enrolments = result.items.filter((item) => item.status !== 'cancelled');
@@ -156,6 +158,7 @@ export default async function DashboardPage() {
           percent={current?.progress.percent ?? 0}
           completedLessons={current?.progress.completedLessons ?? 0}
           totalLessons={current?.progress.totalLessons ?? 0}
+          studentId={studentId}
         />
 
         <div className="grid gap-4 sm:grid-cols-3 xl:grid-cols-1">

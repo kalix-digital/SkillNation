@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { LessonFields } from '@/components/admin/lesson-fields';
+import { CourseAccessPanel } from '@/components/instructor/course-access-panel';
 import { CourseMetadataForm } from '@/components/instructor/course-metadata-form';
 import { LessonEditor } from '@/components/instructor/lesson-editor';
 import { getPageActor } from '@/lib/auth/page-actor';
@@ -11,6 +12,7 @@ import { listCategories } from '@/modules/admin';
 import { courseReadiness, getAuthoringCourse } from '@/modules/authoring';
 import { isUuid } from '@/modules/learning';
 import { getCourseReview, getModerationHistory } from '@/modules/moderation';
+import { getCourseAccessSettings } from '@/modules/private-courses';
 import {
   addOwnedChapter,
   addOwnedLesson,
@@ -91,6 +93,7 @@ export default async function InstructorCourseEditorPage({
   if (!course) notFound();
 
   const categories = await listCategories(actor.id);
+  const accessSettings = await getCourseAccessSettings(actor.id, course.id).catch(() => null);
   const readiness = courseReadiness(course);
   const review = await getCourseReview(actor.id, course.id);
   const history = await getModerationHistory(actor.id, course.id);
@@ -261,6 +264,22 @@ export default async function InstructorCourseEditorPage({
           course={course}
           categories={categories.map((category) => ({ id: category.id, name: category.name }))}
           editable={canEditMetadata}
+        />
+      </section>
+
+      <section className="mt-8" aria-labelledby="private-access-heading">
+        <h2 id="private-access-heading" className="flex items-center gap-2 text-2xl font-extrabold tracking-tight">
+          <span aria-hidden="true" className="h-1.5 w-8 rounded-full bg-ember-gradient" />
+          Private access
+        </h2>
+        <p className="mt-2 text-sm text-ink-secondary">
+          Keep this course public, share it by link, or limit it to a student list. Changes here do
+          not change the price.
+        </p>
+        <CourseAccessPanel
+          courseId={course.id}
+          courseLive={course.lifecycle === 'published' && course.moderation === 'approved'}
+          settings={accessSettings}
         />
       </section>
 

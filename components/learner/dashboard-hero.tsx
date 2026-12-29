@@ -14,6 +14,7 @@ export function DashboardHero({
   percent,
   completedLessons,
   totalLessons,
+  studentId,
 }: {
   displayName: string;
   firstName: string;
@@ -22,6 +23,7 @@ export function DashboardHero({
   percent: number;
   completedLessons: number;
   totalLessons: number;
+  studentId?: string | null;
 }) {
   return (
     <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-[linear-gradient(115deg,#0D0F1D_0%,#1C1038_52%,#2E1A5E_100%)]">
@@ -58,6 +60,12 @@ export function DashboardHero({
         {courseTitle && totalLessons > 0 && (
           <p className="mt-4 text-xs text-white/70">
             {completedLessons} of {totalLessons} lessons done · {percent}% complete
+          </p>
+        )}
+        {studentId && (
+          <p className="mt-3 text-xs text-white/70">
+            Student ID:{' '}
+            <span className="font-mono font-semibold tracking-wide text-white/95">{studentId}</span>
           </p>
         )}
       </div>
