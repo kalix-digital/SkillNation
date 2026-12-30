@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-MOB-001 |
 | Title | React Native Mobile App — Monorepo Implementation Plan |
-| Version | 0.6 |
-| Status | **IN PROGRESS.** Recorded 27 December 2026 at the Product Owner's direction; started 30 December 2026 on the Product Owner's explicit direction ("start the mobile app"). Phase 1 (token auth, config route, shared package, root workspaces), the `apps/mobile` Expo app (login, register, dashboard, course list, course detail, profile; token login, tokens in `expo-secure-store`), the lesson view (lesson content, mark complete, course progress) and lesson video playback (YouTube and protected media, with position saving every 15 seconds and auto-complete at 95% watched) are built. Next: learner API routes, CI scripts, native extras (§9). |
+| Version | 0.7 |
+| Status | **IN PROGRESS.** Recorded 27 December 2026 at the Product Owner's direction; started 30 December 2026 on the Product Owner's explicit direction ("start the mobile app"). Phase 1 (token auth, config route, shared package, root workspaces), the `apps/mobile` Expo app (login, register, dashboard, course list, course detail, profile; token login, tokens in `expo-secure-store`), the lesson view (lesson content, mark complete, course progress) and lesson video playback (YouTube and protected media, with position saving every 15 seconds and auto-complete at 95% watched) are built. CI now runs the shared and mobile typechecks (`.github/workflows/ci.yml` job `mobile`). Next: learner API routes from server actions, native extras (§9). |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 30 December 2026 |
@@ -132,7 +132,7 @@ Lesson video playback, including position saving and auto-complete, moved into t
 ## 10. Checks and CI
 
 - Add scripts: mobile typecheck, shared typecheck, web typecheck and build.
-- Extend `.github/workflows/ci.yml` to run them.
+- Extend `.github/workflows/ci.yml` to run them. Done 30 December 2026: the `mobile` job runs `npm run typecheck:shared` and `npm run typecheck:mobile` on every pull request and push to `main` (SN-DEC-079).
 - Keep the current web tests and SQL suites unchanged.
 
 ## 11. Order of steps
@@ -264,3 +264,14 @@ Lesson video playback now saves progress like the web player (SN-UIS-001 s5.2):
 
 Verified: `npm run typecheck:mobile` **0**; `npm run typecheck:shared` **0**. No device or emulator
 run and no visual check; no migration, no deployment.
+
+### 30 December 2026 — Phase 6 (CI), SN-DEC-079
+
+- Extended `.github/workflows/ci.yml` with the `mobile` job (Validate — mobile and shared
+  typecheck). It installs from the lockfile and runs `npm run typecheck:shared` and
+  `npm run typecheck:mobile` on every pull request and push to `main`.
+- Root scripts `typecheck:shared`, `typecheck:mobile`, `typecheck` and `build` were already in
+  place. Web tests and SQL suites are unchanged.
+
+Verified: both commands **0** locally; workflow YAML parses. No CI run was started from here and no
+deployment.
