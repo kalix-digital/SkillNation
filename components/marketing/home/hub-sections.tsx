@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import type { BlogCard } from '@/modules/blog';
 import { formatBlogDate } from '@/modules/blog';
-import type { Academy } from '@/modules/catalogue';
 import type { Tool } from '@/modules/tools';
 import { toolCategoryLabel } from '@/modules/tools';
 
@@ -29,29 +28,6 @@ function SectionHeading({
         {linkLabel}
       </Link>
     </div>
-  );
-}
-
-export function HomeAcademies({ academies }: { academies: Academy[] }) {
-  if (academies.length === 0) return null;
-  return (
-    <section id="academies" className="mx-auto max-w-page scroll-mt-24 px-5 py-12 sm:px-8">
-      <SectionHeading eyebrow="Explore" title="Featured academies" href="/academies" linkLabel="View all academies" />
-      <ul className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {academies.slice(0, 6).map((academy) => (
-          <li key={academy.id}>
-            <Link href={`/academies/${academy.slug}`} className="flex h-full flex-col rounded-2xl border border-white/10 bg-surface-raised p-5 transition-colors hover:border-violet-accent/50">
-              <h3 className="text-base font-bold text-ink-primary">{academy.name}</h3>
-              {academy.tagline && <p className="mt-1 text-sm text-ink-secondary">{academy.tagline}</p>}
-              <p className="mt-auto pt-4 text-xs text-ink-muted">
-                {academy.courseCount} {academy.courseCount === 1 ? 'course' : 'courses'} · {academy.categoryCount}{' '}
-                {academy.categoryCount === 1 ? 'category' : 'categories'}
-              </p>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 

@@ -6208,3 +6208,21 @@ layout keeps the earlier two-column split, which the learner checks.
 - Change: home page follows the supplied dark hero layout (SN-DEC-071). New `components/marketing/home/hero.tsx` (headline "Investing in Knowledge and Your Future", two actions, real counts, no search box; `home-hero-student.png` shows from `md` up and is hidden on phones), new `components/marketing/home/categories.tsx` (popular category tiles), new `components/marketing/home/why-choose.tsx` ("Why Choose ednori Academy?" cards and instructor banner), and updated `components/marketing/home/featured-courses.tsx` ("Top Courses to Get You Started", popular courses of any price). `app/(public)/page.tsx` now renders hero, categories, courses, why choose, instructor banner, then the flagged hubs. The hero search box is gone; the header search stays.
 - Verified: `npx tsc --noEmit` **0**; `npm run build` **0**. No browser view of the page was taken.
 - Notes: Browser view not taken. Docs: SN-DEC-071, DOCUMENT-REGISTER v2.33, DECISION-REGISTER v3.31, RESUME-STATE.
+
+### 2026-12-29 — Home page speaks for academics
+- Commit: next commit on `main`.
+- Change: the home page now says "academics" instead of "categories" (SN-DEC-072). The hero stat reads "Academics", the hero action reads "Explore Academics", the tile section eyebrow reads "Popular Academic Fields" and its link reads "View All Academics". The tile colours, glyphs and `/categories` links are unchanged; other pages and routes are unchanged.
+- Verified: `npx tsc --noEmit` **0**; `npm run build` **0**. No browser view of the page was taken.
+- Notes: Browser view not taken. Docs: SN-DEC-072, DOCUMENT-REGISTER v2.34, DECISION-REGISTER v3.32, RESUME-STATE.
+
+### 2026-12-29 — Home links go to academies; catalogue filters by academy first
+- Commit: next commit on `main`.
+- Change: the home page now links to the academy pages (SN-DEC-073). `components/marketing/home/academies.tsx` (renamed from `categories.tsx`) draws real academy tiles with the academy accent colour, linking to `/academies/[slug]`, and falls back to category tiles only while no active academy exists. The hero counts active academies and "Explore Academics" opens `/academies`. The duplicate featured-academies hub section is removed from `app/(public)/page.tsx`. On `/courses`, `app/(public)/courses/page.tsx` now lists Academies above Categories: academy links set `?academy=<slug>`, the category list narrows to the chosen academy, category rows filter the catalogue with `?category=<slug>` instead of linking to `/categories/[slug]`, academy and category combine with search, price, sort, view and cursor, and the result line names both.
+- Verified: `npx tsc --noEmit` **0**; `npm run build` **0**. No browser view of the page was taken.
+- Notes: Browser view not taken. Docs: SN-DEC-073, DOCUMENT-REGISTER v2.35, DECISION-REGISTER v3.33, RESUME-STATE.
+
+### 2026-12-29 — Home hero message for a global audience
+- Commit: next commit on `main`.
+- Change: rewrote the home hero headline and copy so it says what ednori does: academies, expert-led courses, free tools and practical articles, learning at your own pace from anywhere in the world, and a certificate on completion (SN-DEC-074). The home page description no longer names Nigeria; it says "expert instructors and creators worldwide" (`components/marketing/home/hero.tsx`, `app/(public)/page.tsx`).
+- Verified: `npx tsc --noEmit` **0**. No browser view of the page was taken.
+- Notes: Browser view not taken. Docs: SN-DEC-074, DOCUMENT-REGISTER v2.36, DECISION-REGISTER v3.34, RESUME-STATE.

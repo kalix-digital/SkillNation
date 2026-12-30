@@ -14,22 +14,18 @@ import { listTools, type Tool } from '@/modules/tools';
 import { listPublicInstructors, type InstructorSummary } from '@/modules/instructor';
 import { getLatestBlogPosts, type BlogCard } from '@/modules/blog';
 import { HomeHero } from '@/components/marketing/home/hero';
-import { HomeCategories } from '@/components/marketing/home/categories';
+import { HomeAcademies } from '@/components/marketing/home/academies';
 import { HomeFeaturedCourses } from '@/components/marketing/home/featured-courses';
 import { HomeInstructorBanner, HomeWhyChoose } from '@/components/marketing/home/why-choose';
 import { HomeInstructors } from '@/components/marketing/home/instructors';
-import {
-  HomeAcademies,
-  HomeLatestArticles,
-  HomeTools,
-} from '@/components/marketing/home/hub-sections';
+import { HomeLatestArticles, HomeTools } from '@/components/marketing/home/hub-sections';
 
 /**
  * Homepage (home redesign, 29 December 2026; P14-6, SN-FS-CH-001 F15–F29, SN-UIS-001 §3.1).
  *
- * Order: hero (no search box on the home page), popular categories, top courses, why choose,
- * instructor banner, then the flagged hubs: featured academies, popular free tools, latest articles,
- * featured instructors. Every section needs real data and its live flag; absent rows hide the
+ * Order: hero (no search box on the home page), academic field tiles (academy tiles linking to
+ * `/academies/[slug]`), top courses, why choose, instructor banner, then the flagged hubs: popular
+ * free tools, latest articles, featured instructors. Every section needs real data and its live flag; absent rows hide the
  * section. R5 renders no testimonials, newsletter, AI Studio, challenge, opportunity or community
  * section.
  */
@@ -38,12 +34,12 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Learn practical skills online',
   description:
-    'Courses, free tools, a trusted Knowledge Library and practical articles from Nigerian instructors and creators.',
+    'Courses, free tools, a trusted Knowledge Library and practical articles from expert instructors and creators worldwide.',
   alternates: { canonical: `${getSiteUrl()}/` },
   openGraph: {
     title: 'ednori — Learn practical skills online',
     description:
-      'Courses, free tools, a trusted Knowledge Library and practical articles from Nigerian instructors and creators.',
+      'Courses, free tools, a trusted Knowledge Library and practical articles from expert instructors and creators worldwide.',
     url: `${getSiteUrl()}/`,
     type: 'website',
   },
@@ -91,14 +87,13 @@ export default async function HomePage() {
     <main>
       <HomeHero
         courseCount={courseCountResult.total}
-        categoryCount={categories.length}
+        academyCount={academies.length}
         freeCount={freeCountResult.total}
       />
-      <HomeCategories categories={categories} />
+      <HomeAcademies academies={academies} categories={categories} />
       <HomeFeaturedCourses courses={featuredCoursesResult.items} />
       <HomeWhyChoose />
       <HomeInstructorBanner />
-      <HomeAcademies academies={academies} />
       <HomeTools tools={tools} />
       <HomeLatestArticles posts={posts} />
       <HomeInstructors

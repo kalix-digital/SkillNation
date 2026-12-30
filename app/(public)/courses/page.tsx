@@ -16,11 +16,11 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'All courses',
   description:
-    'Browse every published ednori course. Filter by category, price and sort order, and search by course or instructor.',
+    'Browse every published ednori course. Filter by academy, category, price and sort order, and search by course or instructor.',
   alternates: { canonical: `${getSiteUrl()}/courses` },
   openGraph: {
     title: 'All courses · ednori',
-    description: 'Browse every published ednori course by category, price and sort order.',
+    description: 'Browse every published ednori course by academy, category, price and sort order.',
     url: `${getSiteUrl()}/courses`,
     type: 'website',
   },
@@ -181,7 +181,18 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
   ]);
 
   // SN-FS-ACA-001 F09: `?academy=<slug>` resolves through category links inside listCourses.
-  const currentAcademy = academy ? (academies ?? []).find((item) => item.slug === academy) ?? null : null;
+  const academyList = academies ?? [];
+  const currentAcademy = academy ? academyList.find((item) => item.slug === academy) ?? null : null;
+  const currentCategory = categories ? categories.find((item) => item.slug === category) ?? null : null;
+  // An academy holds its own categories, so the category list narrows to the chosen academy and a
+  // category that sits outside a newly chosen academy is dropped from the link.
+  const categoryList = (categories ?? []).filter((item) => !academy || item.academy?.slug === academy);
+  const academyHref = (slug?: string) =>
+    buildHref(current, {
+      academy: slug || undefined,
+      category: slug && currentCategory?.academy?.slug !== slug ? undefined : category || undefined,
+      cursor: undefined,
+    });
   const invalidAcademy = courses.error?.field === 'academy';
   const current = { search, category, academy: academy || undefined, price, sort, view };
   // Filters the forms must carry so a search or a sort never drops them.
@@ -332,6 +343,54 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
         <aside aria-labelledby="filter-courses" className="lg:sticky lg:top-6 lg:self-start">
           <FilterDisclosure>
             <div className="rounded-2xl border border-white/10 bg-surface-raised/70 p-5">
+            {academyList.length > 0 && (
+              <div className="mb-5 border-b border-white/10 pb-5">
+                <h3 className="text-sm font-bold text-ink-primary">Academies</h3>
+                <ul className="mt-3 space-y-1">
+                  <li>
+                    <Link
+                      href={academyHref()}
+                      aria-current={academy ? undefined : 'page'}
+                      className={`flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm ${
+                        academy
+                          ? 'text-ink-secondary hover:bg-surface-overlay hover:text-ink-primary'
+                          : 'bg-violet-accent/15 font-semibold text-ink-primary'
+                      }`}
+                    >
+                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-violet-accent text-white">
+                        <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M3 9.5 12 5l9 4.5-9 4.5-9-4.5Z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M6.5 11.3v4.2c0 1.4 2.5 2.8 5.5 2.8s5.5-1.4 5.5-2.8v-4.2" />
+                        </svg>
+                      </span>
+                      All Academies
+                    </Link>
+                  </li>
+                  {academyList.map((item) => (
+                    <li key={item.id}>
+                      <Link
+                        href={academyHref(item.slug)}
+                        aria-current={academy === item.slug ? 'page' : undefined}
+                        className={`flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm ${
+                          academy === item.slug
+                            ? 'bg-violet-accent/15 font-semibold text-ink-primary'
+                            : 'text-ink-secondary hover:bg-surface-overlay hover:text-ink-primary'
+                        }`}
+                      >
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-violet-accent/20 text-violet-accent">
+                          <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M3 9.5 12 5l9 4.5-9 4.5-9-4.5Z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M6.5 11.3v4.2c0 1.4 2.5 2.8 5.5 2.8s5.5-1.4 5.5-2.8v-4.2" />
+                          </svg>
+                        </span>
+                        {item.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             <h3 className="text-sm font-bold text-ink-primary">Categories</h3>
             {categories === null ? (
               <p role="status" className="mt-2 text-sm text-ink-muted">
@@ -357,28 +416,34 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
                     All Categories
                   </Link>
                 </li>
-                {categories.map((item) => (
-                  <li key={item.id}>
-                    <Link
-                      href={`/categories/${item.slug}`}
-                      aria-current={category === item.slug ? 'page' : undefined}
-                      className={`flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm ${
-                        category === item.slug
-                          ? 'bg-violet-accent/15 font-semibold text-ink-primary'
-                          : 'text-ink-secondary hover:bg-surface-overlay hover:text-ink-primary'
-                      }`}
-                    >
-                      <span
-                        className={`inline-flex h-7 w-7 items-center justify-center rounded-lg text-white ${
-                          CATEGORY_TILE[item.slug] ?? 'bg-surface-overlay'
+                {categoryList.length === 0 ? (
+                  <li className="px-2.5 py-2 text-sm text-ink-muted">
+                    No category is listed under this academy yet.
+                  </li>
+                ) : (
+                  categoryList.map((item) => (
+                    <li key={item.id}>
+                      <Link
+                        href={buildHref(current, { category: item.slug, cursor: undefined })}
+                        aria-current={category === item.slug ? 'page' : undefined}
+                        className={`flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm ${
+                          category === item.slug
+                            ? 'bg-violet-accent/15 font-semibold text-ink-primary'
+                            : 'text-ink-secondary hover:bg-surface-overlay hover:text-ink-primary'
                         }`}
                       >
-                        <CategoryGlyph slug={item.slug} />
-                      </span>
-                      {item.name}
-                    </Link>
-                  </li>
-                ))}
+                        <span
+                          className={`inline-flex h-7 w-7 items-center justify-center rounded-lg text-white ${
+                            CATEGORY_TILE[item.slug] ?? 'bg-surface-overlay'
+                          }`}
+                        >
+                          <CategoryGlyph slug={item.slug} />
+                        </span>
+                        {item.name}
+                      </Link>
+                    </li>
+                  ))
+                )}
               </ul>
             )}
 
@@ -440,6 +505,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
                 {items.length === 1 ? 'course' : 'courses'}
                 {search ? ` for “${search}”` : ''}
                 {academy ? ` in ${currentAcademy?.name ?? academy}` : ''}
+                {category ? ` in ${currentCategory?.name ?? category}` : ''}
               </p>
               {academy && (
                 <p className="mt-1 text-xs text-ink-muted">

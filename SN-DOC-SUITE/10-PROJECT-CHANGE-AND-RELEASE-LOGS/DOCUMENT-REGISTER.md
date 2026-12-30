@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.33 |
+| Version | 2.36 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -273,6 +273,12 @@ remains NOT SIGNED; `feature_studio` and `feature_ai` are false; the legal revie
 **Revision 2.32 — 29 December 2026:** Replaced the spark mark with the book-play mark (an open book with a play triangle cut out of its centre) so the logo ties learning to media (SN-DEC-070). Updated DECISION-REGISTER v3.30, execution log, resume state and SN-DEC-070. No specification version changed.
 
 **Revision 2.33 — 29 December 2026:** Redesigned the home page to the supplied hero layout and removed the hero search box; the hero photo shows on tablet and desktop only (SN-DEC-071). Updated DECISION-REGISTER v3.31, execution log, resume state and SN-DEC-071. No specification version changed.
+
+**Revision 2.34 — 29 December 2026:** The home page labels now say "academics" instead of "categories" and keep the tile colours and `/categories` links (SN-DEC-072). Updated DECISION-REGISTER v3.32, execution log, resume state and SN-DEC-072. No specification version changed.
+
+**Revision 2.35 — 29 December 2026:** Home links now go to the academy pages (tiles, hero action and "View All Academics"), and `/courses` filters by academy first, then category, with both filters working together with price, search and sort (SN-DEC-073). Updated DECISION-REGISTER v3.33, execution log, resume state and SN-DEC-073. No specification version changed.
+
+**Revision 2.36 — 29 December 2026:** Rewrote the home hero headline and copy for what the site offers and removed the Nigeria reference from the home description (SN-DEC-074). Updated DECISION-REGISTER v3.34, execution log, resume state and SN-DEC-074. No specification version changed.
 
 **Revision 2.29 — 29 December 2026:** Extended SN-IAR-001 to v1.2: the instructor dashboard opens only for approved instructors and the Super Administrator and all other accounts go to `/instructor/apply`; the onboarding page merges the application status, revisions and form, and the learner sidebar's "Apply to teach" points there; the admin console uses the mobile drawer layout at every width. Updated SN-DEC-067, execution log and resume state.
 

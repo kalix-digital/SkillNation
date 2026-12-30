@@ -38,18 +38,19 @@ function StatIcon({ name }: { name: 'book' | 'grid' | 'star' }) {
 
 export function HomeHero({
   courseCount,
-  categoryCount,
+  academyCount,
   freeCount,
 }: {
   courseCount: number;
-  categoryCount: number;
+  academyCount: number;
   freeCount: number;
 }) {
   const stats = [
     ...(courseCount > 0 ? [{ value: `${courseCount}`, label: 'Published courses', icon: 'book' as const }] : []),
-    ...(categoryCount > 0 ? [{ value: `${categoryCount}`, label: 'Categories', icon: 'grid' as const }] : []),
+    ...(academyCount > 0 ? [{ value: `${academyCount}`, label: 'Academics', icon: 'grid' as const }] : []),
     ...(freeCount > 0 ? [{ value: `${freeCount}`, label: 'Free courses', icon: 'star' as const }] : []),
   ];
+  const academicsHref = academyCount > 0 ? '/academies' : '/courses';
 
   return (
     <section className="relative overflow-hidden border-b border-white/5">
@@ -60,13 +61,14 @@ export function HomeHero({
       <div className="relative mx-auto grid max-w-page items-center gap-8 px-5 pb-12 pt-12 sm:px-8 md:grid-cols-[1.1fr_0.9fr] lg:gap-6 lg:pb-16 lg:pt-16">
         <div className="relative z-10">
           <h1 className="text-[2.5rem] font-extrabold leading-[1.04] tracking-[-0.03em] sm:text-6xl lg:text-[4.2rem]">
-            Investing in Knowledge and{' '}
-            <span className="bg-headline-accent bg-clip-text text-transparent">Your Future</span>
+            Learn Practical Skills and{' '}
+            <span className="bg-headline-accent bg-clip-text text-transparent">Grow Your Career</span>
           </h1>
 
           <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-secondary sm:text-lg">
-            Learn from industry experts, access world-class courses, and build the skills you need
-            to succeed.
+            Explore academies, take expert-led courses, use free tools and read practical articles.
+            Learn at your own pace from anywhere in the world, and earn a certificate when you
+            finish.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -77,7 +79,7 @@ export function HomeHero({
               Start Learning Now
             </Link>
             <Link
-              href="/categories"
+              href={academicsHref}
               className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-ink-primary transition-colors hover:text-ember-from"
             >
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20">
@@ -85,7 +87,7 @@ export function HomeHero({
                   <path d="M7 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.8l-10-6.5A1 1 0 0 0 7 5.5Z" />
                 </svg>
               </span>
-              Explore Categories
+              Explore Academics
             </Link>
           </div>
 
