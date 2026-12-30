@@ -57,6 +57,18 @@ export function readAccessToken(request: Request): string | null {
   return readCookie(request, ACCESS_COOKIE);
 }
 
+/**
+ * `Authorization: Bearer <token>` for mobile token sessions (SN-MOB-001 §6). The cookie pair is
+ * still checked first, so a browser request never changes behaviour.
+ */
+export function readBearerToken(request: Request): string | null {
+  const header = request.headers.get('authorization');
+  if (!header) return null;
+  const match = /^Bearer\s+(.+)$/i.exec(header.trim());
+  const token = match?.[1]?.trim();
+  return token && token.length > 0 ? token : null;
+}
+
 export function setSessionCookie(response: Response, refreshToken: string): Response {
   return writeCookie(response, SESSION_COOKIE, refreshToken, THIRTY_DAYS);
 }

@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "ednori",
+    "slug": "ednori",
+    "version": "0.1.0",
+    "scheme": "ednori",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.ednori.mobile"
+    },
+    "android": {
+      "package": "com.ednori.mobile"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-video"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

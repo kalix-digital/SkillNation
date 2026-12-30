@@ -456,10 +456,16 @@ Corporate accounts, subscriptions, native mobile apps, multi-currency and intern
 promotional services, cohort analytics, manual assignment grading. All `DEFERRED-R10`; each requires its own change
 request first (SN-PLC-001).
 
-**Mobile app plan recorded 27 December 2026 (not started):** [SN-MOB-001](SN-MOB-001-MOBILE-APP-PLAN.md) v0.1 and
-SN-DEC-062 record a proposed React Native app in a monorepo, to start only after the website is stable and the
-Product Owner is satisfied. No code or repository change. The plan stays `PLANNED`; it does not change the
-`DEFERRED-R10` state.
+**Mobile app recorded 27 December 2026 and started 30 December 2026 (SN-DEC-062, SN-DEC-076):**
+[SN-MOB-001](SN-MOB-001-MOBILE-APP-PLAN.md) v0.2 is `IN PROGRESS` on the Product Owner's explicit direction.
+Phase 1 is built: mobile token auth (`x-sn-client: mobile`, `Authorization: Bearer`, `POST /api/v1/auth/refresh`,
+JSON logout), `GET /api/v1/config`, and root npm workspaces with `packages/shared` (`@ednori/shared`).
+SN-MOB-001 v0.3 adds the `apps/mobile` Expo app (login, register, dashboard, course list, course detail,
+profile) on the token login with `expo-secure-store`. SN-MOB-001 v0.4 adds the lesson view (lesson image
+and written body, mark complete, course progress, previous/next lesson). SN-MOB-001 v0.5 adds lesson
+video playback: YouTube lessons in a WebView with the privacy-enhanced `youtube-nocookie.com` embed and
+protected lessons in the native `expo-video` player (SN-DEC-077). Next: learner API routes, CI and
+remaining native extras (offline downloads, §9). No migration and no deployment.
 
 ---
 

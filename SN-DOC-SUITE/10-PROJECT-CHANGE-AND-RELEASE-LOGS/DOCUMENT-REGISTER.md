@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.37 |
+| Version | 2.41 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
-| Date | 29 December 2026 |
+| Date | 30 December 2026 |
 | Related | SN-PLC-001, SN-RTM-001, SN-DEC-REG-001 |
 
 ---
@@ -55,7 +55,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-DDD-001 | Domain-Driven Design Model | 1.0 | Draft | Technical Lead |
 | SN-TDD-001 | Test Design Document | 1.1 | Draft | QA Lead |
 | SN-DSS-001 | AI Design Studio Technical Specification | 1.0 | Approved — 20 Dec 2026 (P16-2 start); implementation notes through P16-8 (22 Dec 2026) | Technical Lead |
-| SN-API-001 | API Specification | 1.26 | Draft — §3.12 Studio routes SN-API-171…174 (P16-2), 173 compare read (P16-3), SN-API-175/176/178/179 Mode 1, Modes 2/5 and Mode 4 (P16-4…P16-6), SN-API-177/180 Mode 3 and regions (P16-7), SN-API-183/184/185 templates and admin Studio plus SN-API-171 `templateId` (P16-8) implemented 20–22 Dec 2026; P15-7 daily free credits in SN-API-160/161/169 (23 Dec 2026); P15-8 time-based credits and `holdSeconds` (23 Dec 2026); §3.13 notes P17-2 community database functions applied locally 23 Dec 2026; §3.13 P17-3 status: Community routes SN-API-186…201, pages and admin console built locally, `community.viewer_state` added, categories/guidelines via admin server actions (25 Dec 2026); §3.13 P17-4 status: Opportunity routes SN-API-202…210, pages, admin console and verify route built, `opportunity.expire_due` scheduled job, categories via admin server actions; migration applied to the hosted database (ledger 96) (25 Dec 2026); §3.13 P17-5 status: retention jobs `community.purge_due()`/`opportunity.purge_due()` local only and staff overview clarified (SN-DEC-061) (25 Dec 2026); SN-API-181/182 planned | Technical Lead; R8 Community and Opportunities routes SN-API-186…210 drafted 23 Dec 2026 (P17-1); P17-3 routes recorded 25 Dec 2026; P17-4 routes recorded 25 Dec 2026; P17-5 status recorded 25 Dec 2026 |
+| SN-API-001 | API Specification | 1.27 | Draft — §3.12 Studio routes SN-API-171…174 (P16-2), 173 compare read (P16-3), SN-API-175/176/178/179 Mode 1, Modes 2/5 and Mode 4 (P16-4…P16-6), SN-API-177/180 Mode 3 and regions (P16-7), SN-API-183/184/185 templates and admin Studio plus SN-API-171 `templateId` (P16-8) implemented 20–22 Dec 2026; P15-7 daily free credits in SN-API-160/161/169 (23 Dec 2026); P15-8 time-based credits and `holdSeconds` (23 Dec 2026); §3.13 notes P17-2 community database functions applied locally 23 Dec 2026; §3.13 P17-3 status: Community routes SN-API-186…201, pages and admin console built locally, `community.viewer_state` added, categories/guidelines via admin server actions (25 Dec 2026); §3.13 P17-4 status: Opportunity routes SN-API-202…210, pages, admin console and verify route built, `opportunity.expire_due` scheduled job, categories via admin server actions; migration applied to the hosted database (ledger 96) (25 Dec 2026); §3.13 P17-5 status: retention jobs `community.purge_due()`/`opportunity.purge_due()` local only and staff overview clarified (SN-DEC-061) (25 Dec 2026); SN-API-181/182 planned | Technical Lead; R8 Community and Opportunities routes SN-API-186…210 drafted 23 Dec 2026 (P17-1); P17-3 routes recorded 25 Dec 2026; P17-4 routes recorded 25 Dec 2026; P17-5 status recorded 25 Dec 2026 |
 | SN-DBD-001 | Database Design | 1.23 | Draft — §14 `studio` schema built in P16-2; `studio.fonts` seed P16-3; `studio.jobs` result columns and job functions P16-4; `studio.analysis_model()` P16-5; `studio.list_regions()`/`studio.save_regions()` P16-7; template and admin Studio functions P16-8 (22 Dec 2026); §13.3 `daily_free` source/kind, daily expiry rule and `ai.daily_free_credits` P15-7 (23 Dec 2026); P15-8 time-based `ai.complete_run`, `ai.run_estimate` `holdSeconds`, `ai.hold_seconds` and 300-credit daily free default (23 Dec 2026); §15 `community` schema, forced RLS and functions built locally in P17-2 (23 Dec 2026); §15.3 `community.viewer_state(uuid, uuid)` added in P17-3 (25 Dec 2026); §15.2/§15.3 `opportunity` schema and functions built in P17-4 and applied to the hosted database 25 Dec 2026; §15.3/§15.4 retention jobs `community.purge_due()`/`opportunity.purge_due()` added in P17-5 and applied to the hosted database on 25 Dec 2026 (ledger 97) | Technical Lead; §15 R8 `community` schema, RLS and functions built in P17-2 23 Dec 2026; `opportunity` built in P17-4 25 Dec 2026 and applied to the hosted database (ledger 96); P17-5 retention jobs local only; specs remain Draft pending approval |
 | SN-ADR-REG-001 | Architecture Decision Register | 2.9 | Approved — 16 Nov 2026; SN-ADR-026 accepted 21 Nov 2026; SN-ADR-027…029 accepted 18 Dec 2026; SN-ADR-030…033 accepted 20 Dec 2026 (P16-2) | Technical Lead |
 
@@ -142,7 +142,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-IMP-001 | Implementation Plan | 1.0 | Draft | Technical Lead |
 | SN-REL-001 | Release Plan | 1.1 | Draft — Releases 5–10 added 18 Dec 2026 | Product Owner |
 | SN-SIP-001 | Studio Vision Integration Plan | 1.1 | Approved 18 Dec 2026 (SN-CR-011) | Product Owner |
-| SN-MOB-001 | React Native Mobile App — Monorepo Plan | 0.1 | Planned — not started; deferred until the website is stable (27 Dec 2026) | Technical Lead |
+| SN-MOB-001 | React Native Mobile App — Monorepo Plan | 0.5 | IN PROGRESS — token auth, config route, shared package and `apps/mobile` Expo app (login, register, dashboard, courses, course detail, profile) built 30 Dec 2026; lesson view with written content, mark complete and progress added 30 Dec 2026; lesson video playback (YouTube and protected media via `expo-video` and `react-native-webview`) added 30 Dec 2026; learner API routes, CI and remaining native extras next (SN-DEC-076, SN-DEC-077) | Technical Lead |
 | SN-RTM-001 | Requirements Traceability Matrix | 1.8 | Draft — R6 status updated 20 Dec 2026; R7 Studio trace SN-FR-300…326 added 20 Dec 2026 (P16-1); R8 trace §4.12 status updated 25 Dec 2026 (P17-5) | Documentation Lead; R8 trace §4.12 added 23 Dec 2026 (P17-1); R8 status updated 25 Dec 2026 |
 | SN-EST-001 | Effort and Resource Model | 1.0 | Draft | Technical Lead |
 | SN-DOD-001 | Definition of Ready and Done | 1.0 | Draft | Technical Lead |
@@ -153,7 +153,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
 | SN-DOC-REG-001 | Document Register | 2.26 | Draft — P17-5 recorded 25 Dec 2026; SN-MOB-001 mobile app plan recorded 27 Dec 2026 | Documentation Lead |
-| SN-DEC-REG-001 | Project Decision Register | 3.26 | Approved — 16 Nov 2026; SN-DEC-018…019 recorded; SN-DEC-020…039 approved 18 Dec 2026 (SN-CR-011); SN-DEC-041…052 recorded 19–22 Dec 2026 (P15-4…P16-8); SN-DEC-053…056 recorded 23 Dec 2026 (P15-7, P15-8, P17-1, P17-2); SN-DEC-057…060 recorded 24–25 Dec 2026 (P20-1, AI quota errors, P17-3, P17-4); SN-DEC-061 recorded 25 Dec 2026 (P17-5); SN-DEC-062 recorded 27 Dec 2026 (mobile app plan) | Product Owner |
+| SN-DEC-REG-001 | Project Decision Register | 3.36 | Approved — 16 Nov 2026; SN-DEC-018…019 recorded; SN-DEC-020…039 approved 18 Dec 2026 (SN-CR-011); SN-DEC-041…052 recorded 19–22 Dec 2026 (P15-4…P16-8); SN-DEC-053…056 recorded 23 Dec 2026 (P15-7, P15-8, P17-1, P17-2); SN-DEC-057…060 recorded 24–25 Dec 2026 (P20-1, AI quota errors, P17-3, P17-4); SN-DEC-061 recorded 25 Dec 2026 (P17-5); SN-DEC-062 recorded 27 Dec 2026 (mobile app plan); SN-DEC-063…075 recorded 28–29 Dec 2026; SN-DEC-076 recorded 30 Dec 2026 (mobile app started); SN-DEC-077 recorded 30 Dec 2026 (mobile lesson video playback) | Product Owner |
 | SN-DEC-019 | Waive R2's paid-course criterion to R3 | 0.2 | Approved by the Product Owner, 2 Dec 2026 — R2 criterion 2 is the free course; the paid course moves to R3; valid for R2 only | Product Owner |
 | SN-CR-REG-001 | Change Request Register | 1.4 | Draft — SN-CR-011 approved 18 Dec 2026 | Product Owner |
 | SN-REL-HIST-001 | Release History | 1.15 | Approved by the Product Owner, 20 Nov 2026; R5.0 candidate entry §4.2 and R5 configuration changes added 18 Dec 2026 (candidate not approved) | Technical Lead |
@@ -281,6 +281,14 @@ remains NOT SIGNED; `feature_studio` and `feature_ai` are false; the legal revie
 **Revision 2.36 — 29 December 2026:** Rewrote the home hero headline and copy for what the site offers and removed the Nigeria reference from the home description (SN-DEC-074). Updated DECISION-REGISTER v3.34, execution log, resume state and SN-DEC-074. No specification version changed.
 
 **Revision 2.37 — 29 December 2026:** Public hero images are hidden on phones and shown from the tablet width up (SN-DEC-075). Updated DECISION-REGISTER v3.35, execution log, resume state and SN-DEC-075. No specification version changed.
+
+**Revision 2.41 — 30 December 2026:** Added lesson video playback to the `apps/mobile` lesson view (SN-MOB-001 v0.5, SN-DEC-077): YouTube lessons play in a WebView with the privacy-enhanced `youtube-nocookie.com` embed and protected lessons play in the native `expo-video` player from the signed lesson URL. Updated SN-MOB-001 v0.5, DECISION-REGISTER v3.37, AI-EXECUTION-ROADMAP P19 note, execution log and resume state.
+
+**Revision 2.40 — 30 December 2026:** Added the lesson view to `apps/mobile` (SN-MOB-001 v0.4, SN-DEC-076): lesson image and written body, mark complete through the complete route, course progress, previous/next lesson and links from the course detail curriculum. Updated SN-MOB-001 v0.4, AI-EXECUTION-ROADMAP P19 note, execution log and resume state.
+
+**Revision 2.39 — 30 December 2026:** Added the `apps/mobile` Expo app (SN-MOB-001 v0.3, SN-DEC-076): login, register, dashboard, course list, course detail and profile screens on the token login, with `@ednori/shared` and `expo-secure-store`. Updated SN-MOB-001 v0.3, AI-EXECUTION-ROADMAP P19 note, execution log and resume state.
+
+**Revision 2.38 — 30 December 2026:** Mobile app started on the Product Owner's direction (SN-DEC-076): SN-MOB-001 v0.2 becomes IN PROGRESS; §2.2 of SN-API-001 v1.27 records the mobile token session (`x-sn-client: mobile`, `Authorization: Bearer`, `POST /api/v1/auth/refresh` and `GET /api/v1/config`). Root npm workspaces add `packages/shared`. Updated DECISION-REGISTER v3.36, SN-API-001 v1.27, AI-EXECUTION-ROADMAP P19 note, execution log and resume state.
 
 **Revision 2.29 — 29 December 2026:** Extended SN-IAR-001 to v1.2: the instructor dashboard opens only for approved instructors and the Super Administrator and all other accounts go to `/instructor/apply`; the onboarding page merges the application status, revisions and form, and the learner sidebar's "Apply to teach" points there; the admin console uses the mobile drawer layout at every width. Updated SN-DEC-067, execution log and resume state.
 

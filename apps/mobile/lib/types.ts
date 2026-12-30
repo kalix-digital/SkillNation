@@ -1,0 +1,121 @@
+/** Response types of the web API used by the mobile screens (SN-MOB-001 §8). */
+
+export type CourseLevel = 'beginner' | 'intermediate' | 'advanced';
+export type AccessType = 'free' | 'free_referral' | 'paid';
+export type LessonType = 'video' | 'text' | 'mixed' | 'quiz' | 'resource' | 'audio';
+
+export type Money = { amount: number; currency: string };
+
+export type CourseSummary = {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  category: { id: string; slug: string; name: string };
+  level: CourseLevel;
+  accessType: AccessType;
+  price: Money;
+  thumbnailUrl: string | null;
+  instructor: { slug: string; displayName: string } | null;
+  rating: null;
+  lessonCount: number;
+  durationMinutes: number;
+  publishedAt: string | null;
+};
+
+export type CurriculumLesson = {
+  id: string;
+  title: string;
+  type: LessonType;
+  position: number;
+  durationSeconds: number | null;
+  isPreview: boolean;
+  locked: boolean;
+};
+
+export type CurriculumChapter = {
+  id: string;
+  title: string;
+  position: number;
+  lessons: CurriculumLesson[];
+};
+
+export type CourseDetail = CourseSummary & {
+  description: string | null;
+  outcomes: string[];
+  requirements: string[];
+  previewChapterCount: number;
+  chapters: CurriculumChapter[];
+};
+
+export type Progress = { completedLessons: number; totalLessons: number; percent: number };
+
+export type EnrolmentSummary = {
+  courseId: string;
+  slug: string;
+  title: string;
+  thumbnailUrl: string | null;
+  category: { slug: string; name: string };
+  status: 'active' | 'completed' | 'cancelled';
+  source: 'free' | 'purchase' | 'referral' | 'admin_grant';
+  enrolledAt: string;
+  lastActivityAt: string | null;
+  completedAt: string | null;
+  progress: Progress;
+  durationMinutes: number | null;
+  learnedSeconds: number;
+  nextLesson: { id: string; title: string } | null;
+  instructorName: string | null;
+};
+
+export type EnrolOutcome = {
+  enrolmentId: string;
+  courseId: string;
+  entitlement: { id: string; source: string; revokedAt: null };
+  progress: Progress;
+};
+
+export type MeData = {
+  actor: {
+    id: string;
+    email: string;
+    displayName: string;
+    bio: string | null;
+    locale: string;
+    roles: string[];
+    instructorStatus: string | null;
+  };
+  preferences: Record<string, unknown>;
+  capabilities: Record<string, unknown>;
+};
+
+export type RegisterStatus = 'verification_sent' | 'registered';
+
+export type LessonMedia = {
+  provider: 'youtube' | 'protected';
+  playbackUrl: string;
+  expiresAt: string | null;
+};
+
+export type LessonResource = { id: string; name: string; sizeBytes: number | null };
+
+export type LessonPayload = {
+  lesson: {
+    id: string;
+    title: string;
+    type: string;
+    durationSeconds: number | null;
+    body: string | null;
+    imageUrl: string | null;
+    media: LessonMedia | null;
+    resources: LessonResource[];
+  };
+  navigation: { previousLessonId: string | null; nextLessonId: string | null };
+  progress: { completed: boolean; positionSeconds: number };
+};
+
+export type ProgressUpdate = {
+  lessonId: string;
+  completedAt: string | null;
+  progress: Progress;
+};

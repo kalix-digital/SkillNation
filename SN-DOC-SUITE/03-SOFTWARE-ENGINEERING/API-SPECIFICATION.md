@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.26 |
+| Version | 1.27 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 25 December 2026 |
+| Date | 30 December 2026 |
 | Related | SN-SRS-001, SN-SDD-001, SN-DBD-001, SN-SEC-003, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001, SN-FS-STU-001, SN-DSS-001, SN-FS-COM-001, SN-FS-OPP-001 |
 
 ---
@@ -69,6 +69,20 @@ components. The API is designed so that a mobile application in Release 10 can u
 | 429 | Rate limited | `rate_limited` with `Retry-After` |
 | 500 | Unexpected error | `internal_error` (no internal detail) |
 | 502 | Provider failure | `provider_error` |
+
+### 2.2 Mobile client token session (SN-MOB-001, SN-DEC-076)
+
+Cookies are not a session store for a native app. A client that sends `x-sn-client: mobile` takes the
+token path; browser requests keep the HttpOnly cookie pair unchanged.
+
+| Concern | Rule |
+|---|---|
+| Login | `POST /api/v1/auth/login` with `x-sn-client: mobile` returns `accessToken`, `refreshToken` and `expiresIn` in `data` and sets no cookies. Device binding through `x-sn-device` is required as on web |
+| Use | Requests send `Authorization: Bearer <accessToken>`. The cookie pair is checked first, so a web request never changes behaviour |
+| Refresh | `POST /api/v1/auth/refresh` with `{ "refreshToken": "..." }` returns a new `accessToken`, `refreshToken` and `expiresIn`. A suspended or deactivated account answers `403 account_inactive` and the fresh token is revoked |
+| Logout | `POST /api/v1/auth/logout` with `x-sn-client: mobile` answers `200 { "data": { "signedOut": true } }` instead of clearing cookies (browser answer stays `204`) |
+| Config | `GET /api/v1/config` (public) returns `data.features` with `ai`, `studio`, `community` and `opportunities` booleans |
+| Limits | Login and refresh use the authentication rule (5 per 15 minutes per IP) |
 
 ---
 

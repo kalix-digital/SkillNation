@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-MOB-001 |
 | Title | React Native Mobile App — Monorepo Implementation Plan |
-| Version | 0.1 |
-| Status | **PLANNED — not started.** Recorded 27 December 2026 at the Product Owner's direction. Implementation waits until the website is stable and the Product Owner is satisfied with it. No code, migration, dependency or repository change is made by this plan. |
+| Version | 0.5 |
+| Status | **IN PROGRESS.** Recorded 27 December 2026 at the Product Owner's direction; started 30 December 2026 on the Product Owner's explicit direction ("start the mobile app"). Phase 1 (token auth, config route, shared package, root workspaces), the `apps/mobile` Expo app (login, register, dashboard, course list, course detail, profile; token login, tokens in `expo-secure-store`), the lesson view (lesson content, mark complete, course progress) and lesson video playback (YouTube and protected media) are built. Next: learner API routes, CI scripts, native extras (§9). |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 27 December 2026 |
+| Date | 30 December 2026 |
 | Authority | [SN-API-001](../03-SOFTWARE-ENGINEERING/API-SPECIFICATION.md) (the API is designed so a mobile app in Release 10 can use it without redesign), [SN-SAD-001](../03-SOFTWARE-ENGINEERING/SAD.md) (`Mobile apps` row: expose a stable public API contract), [SN-PLC-001](../01-PROJECT-FOUNDATION/PROJECT-LIFECYCLE.md), SN-DEC-057 (one account = one device), SN-PRD-001 |
 | Related | [SN-DEC-062](../10-PROJECT-CHANGE-AND-RELEASE-LOGS/DECISION-REGISTER.md), [RESUME-STATE](RESUME-STATE.md), [AI-EXECUTION-ROADMAP](AI-EXECUTION-ROADMAP.md) P19 (native mobile apps are `DEFERRED-R10`), SN-TD-005 (no native mobile app) |
 
@@ -122,12 +122,12 @@ Every new route follows the existing route rules: auth, rate limit, RLS and the 
 
 ## 9. Native extras (later)
 
-- Lesson video and offline downloads.
+- Offline downloads.
 - Push notifications.
 - Deep links.
 - Payments, if checkout uses a provider SDK.
 
-Each needs its own decision and spec.
+Lesson video playback moved into the lesson view on 30 December 2026 (SN-DEC-077, §14). Each remaining item needs its own decision and spec.
 
 ## 10. Checks and CI
 
@@ -156,7 +156,93 @@ Start with token auth because it is the main blocker.
 
 ## 13. Out of scope of this record
 
-- No code, package, config or migration change.
 - No move of the web app.
-- No change to auth today.
+- No database migration.
 - No deployment.
+
+## 14. Implementation status
+
+### 30 December 2026 — Phase 1 (token auth base and shared package), SN-DEC-076
+
+Product Owner direction received ("okay now let start the mobile app"); open questions 1–4 in §12 are
+decided in SN-DEC-076: token auth is approved for mobile, the first scope is the §3 list, payments and
+native extras wait, and the work runs as the mobile project, not a numbered release step.
+
+Built:
+
+- Root npm workspaces with `packages/shared` (`@ednori/shared`, pure TypeScript: API envelope types,
+error codes, header names, feature flags and token types). The root Next.js app stays in place and
+`next.config.mjs` transpiles the shared package.
+- `lib/auth/mobile.ts` detects `x-sn-client: mobile`; `lib/auth/session.ts` reads
+`Authorization: Bearer <token>`; `resolveSession` uses the Bearer token when no refresh cookie is
+present and makes no provider call, so web cookie behaviour is unchanged.
+- `POST /api/v1/auth/login` returns `accessToken`, `refreshToken` and `expiresIn` in the JSON body
+for a mobile client instead of setting cookies. Device binding (`x-sn-device`) is unchanged.
+- New `POST /api/v1/auth/refresh` returns a new token pair and refuses suspended accounts.
+- `POST /api/v1/auth/logout` answers `{ signedOut: true }` for a mobile client and still clears
+cookies (204) for a browser.
+- New `GET /api/v1/config` returns `features: { ai, studio, community, opportunities }`.
+
+Next: `apps/mobile` Expo app (login, register, dashboard, courses, course detail, lessons, profile),
+then the learner API routes moved from server actions and CI scripts.
+
+### 30 December 2026 — Phase 2 (`apps/mobile` Expo app), SN-DEC-076
+
+Built the Expo app under `apps/mobile` with expo-router and the root workspace entry:
+
+- Screens: login, register (with the email-verification message), dashboard (enrolments with progress and
+  stats), course list (search and cursor paging), course detail (description, outcomes, curriculum,
+  free enrolment) and profile (display name and bio form, sign out). No lesson view yet.
+- Token login through `@ednori/shared`: the API client sends `x-sn-client: mobile` and `x-sn-device`,
+  stores the token pair and device ID in `expo-secure-store`, and refreshes once on `401`.
+- Base URL from `EXPO_PUBLIC_API_URL` (fallback `http://localhost:3000`).
+- Paid courses show a note that purchase happens on the ednori website; no payment flow on mobile.
+- Root `tsconfig.json` and ESLint ignore `apps/mobile`; root scripts add `typecheck:shared` and
+  `typecheck:mobile`.
+
+Verified: `npm run typecheck:mobile` **0**; `npm run typecheck:shared` **0**; `npm run typecheck` **0**;
+`npm run build` **0**; `npx expo config --type public` **0**. No device or emulator run and no visual check;
+no migration, no deployment.
+
+### 30 December 2026 — Phase 3 (lesson view, mark complete and progress), SN-DEC-076
+
+Built the lesson view screen on top of the Phase 2 app:
+
+- New route `apps/mobile/app/(app)/learn/[courseId]/[lessonId].tsx`. It loads
+  `GET /api/v1/learn/{courseId}/lessons/{lessonId}` with the Bearer token and shows the lesson
+  title, type, duration, lesson image and the written body, rendered from the stored Markdown
+  subset as native text (headings, paragraphs, lists, quotes, bold, code and https links) — the
+  same subset the web `LessonArticle` renders.
+- Mark complete calls `POST /api/v1/learn/{courseId}/lessons/{lessonId}/complete` and shows the
+  returned course progress (`completedLessons`, `totalLessons`, `percent`). Course progress is also
+  read from the learner's enrolment list when the screen opens. A learner without an enrolment sees
+  a preview lesson and a note to enrol before progress is saved.
+- Previous and next lesson buttons follow the lesson navigation ids.
+- Course detail curriculum rows open the lesson when it is not locked.
+- Video playback and offline downloads stay in §9 (native extras, later). A lesson with media shows
+  a note that video plays on the ednori website; the written body and mark complete work in the app.
+
+Verified: `npm run typecheck:mobile` **0**; `npm run typecheck:shared` **0**. No device or emulator
+run and no visual check; no migration, no deployment.
+
+### 30 December 2026 — Phase 4 (lesson video playback), SN-DEC-077
+
+Lesson video playback added to the lesson view, on the Product Owner's direction:
+
+- New `apps/mobile/components/lesson-media.tsx`. A YouTube lesson (free and preview, SN-ADR-009)
+  plays in a `react-native-webview` WebView that embeds the privacy-enhanced
+  `https://www.youtube-nocookie.com/embed/{id}` player. The video id is read from the lesson
+  payload's `playbackUrl` and the host is fixed in the component; the embed keeps captions on,
+  inline playback and fullscreen.
+- A protected lesson plays in the native `expo-video` player (`useVideoPlayer` + `VideoView`, native
+  controls) from the short-lived signed URL returned by the gated lesson read. The app never
+  builds a media URL itself.
+- The lesson screen shows the player in place of the lesson image when the payload has media; the
+  written body, course progress and the Mark complete button stay below it. Mark complete stays
+  manual on mobile: position saving and auto-complete from video are not built in this pass.
+- Dependencies added to `apps/mobile`: `expo-video ~58.0.14` (with its config plugin in
+  `app.json`) and `react-native-webview 14.0.1`, both SDK 58 bundled versions. No backend, API or
+  database change.
+
+Verified: `npm run typecheck:mobile` **0**; `npm run typecheck:shared` **0**. No device or emulator
+run and no visual check; no migration, no deployment.

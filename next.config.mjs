@@ -42,6 +42,8 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // SN-MOB-001 §4: the shared package is TypeScript source used by the web and mobile apps.
+  transpilePackages: ['@ednori/shared'],
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: 'i.ytimg.com' },

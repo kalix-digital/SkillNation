@@ -1,0 +1,256 @@
+import * as SecureStore from 'expo-secure-store';
+import {
+  DEVICE_HEADER,
+  MOBILE_CLIENT_HEADER,
+  MOBILE_CLIENT_VALUE,
+  isApiFailure,
+  isValidDeviceId,
+  type ApiErrorCode,
+  type ApiSuccess,
+  type AuthTokens,
+  type FeatureFlags,
+  type LoginData,
+  type PageInfo,
+} from '@ednori/shared';
+import type {
+  CourseDetail,
+  CourseSummary,
+  EnrolmentSummary,
+  EnrolOutcome,
+  LessonPayload,
+  MeData,
+  ProgressUpdate,
+  RegisterStatus,
+} from './types';
+
+/**
+ * API client for the ednori mobile app (SN-MOB-001 §6, §8).
+ *
+ * Tokens live in expo-secure-store. Every request sends `x-sn-client: mobile`, so the server uses
+ * the token session path, and `x-sn-device`, so the one-account-one-device rule still applies.
+ * A 401 triggers one refresh attempt with the stored refresh token.
+ */
+
+const SESSION_KEY = 'ednori.session';
+const DEVICE_KEY = 'ednori.deviceId';
+
+/** Base URL from `EXPO_PUBLIC_API_URL`; falls back to the local web dev server. */
+export function apiBaseUrl(): string {
+  return (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000').replace(/\/+$/, '');
+}
+
+export class ApiError extends Error {
+  status: number;
+  code: ApiErrorCode | 'network_error';
+  fields: Record<string, string>;
+
+  constructor(status: number, code: ApiErrorCode | 'network_error', message: string, fields: Record<string, string> = {}) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+    this.fields = fields;
+  }
+}
+
+export type StoredSession = {
+  tokens: AuthTokens;
+  actor: { id: string; email: string };
+};
+
+export async function loadSession(): Promise<StoredSession | null> {
+  const raw = await SecureStore.getItemAsync(SESSION_KEY);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as StoredSession;
+    if (parsed?.tokens?.accessToken && parsed?.tokens?.refreshToken) return parsed;
+  } catch {
+    // A corrupt value is treated as signed out.
+  }
+  await SecureStore.deleteItemAsync(SESSION_KEY);
+  return null;
+}
+
+export async function saveSession(session: StoredSession): Promise<void> {
+  await SecureStore.setItemAsync(SESSION_KEY, JSON.stringify(session));
+}
+
+export async function clearSession(): Promise<void> {
+  await SecureStore.deleteItemAsync(SESSION_KEY);
+}
+
+/** Stable device fingerprint for `x-sn-device`, kept in expo-secure-store (SN-MOB-001 §6). */
+export async function getDeviceId(): Promise<string> {
+  const stored = await SecureStore.getItemAsync(DEVICE_KEY);
+  if (isValidDeviceId(stored) && stored) return stored;
+  const value = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+  await SecureStore.setItemAsync(DEVICE_KEY, value);
+  return value;
+}
+
+type RequestOptions = {
+  method?: 'GET' | 'POST' | 'PATCH';
+  body?: unknown;
+  auth?: boolean;
+  retry?: boolean;
+};
+
+async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const { method = 'GET', body, auth = true, retry = false } = options;
+  const session = await loadSession();
+
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    [MOBILE_CLIENT_HEADER]: MOBILE_CLIENT_VALUE,
+    [DEVICE_HEADER]: await getDeviceId(),
+  };
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (auth && session?.tokens.accessToken) headers.Authorization = `Bearer ${session.tokens.accessToken}`;
+
+  let response: Response;
+  try {
+    response = await fetch(`${apiBaseUrl()}${path}`, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new ApiError(0, 'network_error', 'Cannot reach ednori. Check your connection and try again.');
+  }
+
+  // SN-MOB-001 §6: refresh an expired token on 401, once, then repeat the request.
+  if (response.status === 401 && auth && !retry && session?.tokens.refreshToken) {
+    const refreshed = await tryRefresh(session.tokens.refreshToken, session.actor);
+    if (refreshed) return request<T>(path, { ...options, retry: true });
+    await clearSession();
+    throw new ApiError(401, 'unauthenticated', 'Your session has ended. Sign in again.');
+  }
+
+  const text = await response.text();
+  let parsed: unknown = null;
+  if (text) {
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      parsed = null;
+    }
+  }
+
+  if (!response.ok) {
+    if (isApiFailure(parsed)) {
+      throw new ApiError(response.status, parsed.error.code, parsed.error.message, parsed.error.fields ?? {});
+    }
+    throw new ApiError(response.status, 'internal_error', 'Something went wrong. Try again.');
+  }
+
+  return parsed as T;
+}
+
+async function tryRefresh(refreshToken: string, actor: { id: string; email: string }): Promise<boolean> {
+  try {
+    const result = await request<ApiSuccess<AuthTokens>>('/api/v1/auth/refresh', {
+      method: 'POST',
+      body: { refreshToken },
+      auth: false,
+      retry: true,
+    });
+    await saveSession({ tokens: result.data, actor });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function login(email: string, password: string): Promise<{ actor: { id: string; email: string }; redirectTo: string | null }> {
+  const result = await request<ApiSuccess<LoginData>>('/api/v1/auth/login', {
+    method: 'POST',
+    body: { email, password },
+    auth: false,
+  });
+  const { accessToken, refreshToken, expiresIn, actor, redirectTo } = result.data;
+  if (!accessToken || !refreshToken) {
+    throw new ApiError(500, 'internal_error', 'The server did not return a mobile session.');
+  }
+  await saveSession({ tokens: { accessToken, refreshToken, expiresIn }, actor });
+  return { actor, redirectTo };
+}
+
+export async function register(displayName: string, email: string, password: string): Promise<RegisterStatus> {
+  const result = await request<ApiSuccess<{ status: RegisterStatus }>>('/api/v1/auth/register', {
+    method: 'POST',
+    body: { displayName, email, password },
+    auth: false,
+  });
+  return result.data.status;
+}
+
+export async function logout(): Promise<void> {
+  try {
+    await request<ApiSuccess<{ signedOut: boolean }>>('/api/v1/auth/logout', { method: 'POST' });
+  } catch {
+    // Revocation failure must not keep the learner signed in on the device.
+  } finally {
+    await clearSession();
+  }
+}
+
+export async function getConfig(): Promise<FeatureFlags> {
+  const result = await request<ApiSuccess<{ features: FeatureFlags }>>('/api/v1/config', { auth: false });
+  return result.data.features;
+}
+
+export async function getMe(): Promise<MeData> {
+  const result = await request<ApiSuccess<MeData>>('/api/v1/me');
+  return result.data;
+}
+
+export async function updateMe(input: { displayName?: string; bio?: string }): Promise<void> {
+  await request<ApiSuccess<{ updated: boolean }>>('/api/v1/me', { method: 'PATCH', body: input });
+}
+
+export type CourseListParams = {
+  search?: string;
+  limit?: number;
+  cursor?: string | null;
+};
+
+export async function listCourses(params: CourseListParams = {}): Promise<{ items: CourseSummary[]; page?: PageInfo }> {
+  const query = new URLSearchParams();
+  if (params.search?.trim()) query.set('search', params.search.trim());
+  if (params.limit) query.set('limit', String(params.limit));
+  if (params.cursor) query.set('cursor', params.cursor);
+  const suffix = query.toString() ? `?${query.toString()}` : '';
+  const result = await request<ApiSuccess<CourseSummary[]>>(`/api/v1/courses${suffix}`, { auth: false });
+  return { items: result.data, page: result.page };
+}
+
+export async function getCourse(slug: string): Promise<CourseDetail> {
+  const result = await request<ApiSuccess<CourseDetail>>(`/api/v1/courses/${encodeURIComponent(slug)}`, {
+    auth: false,
+  });
+  return result.data;
+}
+
+export async function listEnrolments(limit = 50): Promise<EnrolmentSummary[]> {
+  const result = await request<ApiSuccess<EnrolmentSummary[]>>(`/api/v1/me/enrolments?limit=${limit}`);
+  return result.data;
+}
+
+export async function enrol(slug: string): Promise<EnrolOutcome> {
+  return request<EnrolOutcome>(`/api/v1/courses/${encodeURIComponent(slug)}/enrol`, { method: 'POST' });
+}
+
+export async function getLesson(courseId: string, lessonId: string): Promise<LessonPayload> {
+  const result = await request<ApiSuccess<LessonPayload>>(
+    `/api/v1/learn/${encodeURIComponent(courseId)}/lessons/${encodeURIComponent(lessonId)}`,
+  );
+  return result.data;
+}
+
+export async function completeLesson(courseId: string, lessonId: string): Promise<ProgressUpdate> {
+  const result = await request<ApiSuccess<ProgressUpdate>>(
+    `/api/v1/learn/${encodeURIComponent(courseId)}/lessons/${encodeURIComponent(lessonId)}/complete`,
+    { method: 'POST' },
+  );
+  return result.data;
+}
