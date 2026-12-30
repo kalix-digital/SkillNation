@@ -214,7 +214,8 @@ export default async function InstructorProfilePage({ params }: { params: Params
               </div>
             </div>
 
-            <div className="relative hidden lg:block">
+            {/* Hero image: shown on tablet and desktop, hidden on phones. */}
+            <div className="relative hidden md:block md:mx-auto md:max-w-md lg:mx-0 lg:max-w-none">
               <Image
                 src="/images/category-hero.png"
                 alt=""

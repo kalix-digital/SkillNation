@@ -153,7 +153,8 @@ export async function AboutDesign() {
             </Link>
           </div>
 
-          <div className="relative">
+          {/* Hero image: shown on tablet and desktop, hidden on phones. */}
+          <div className="relative hidden md:block">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute left-1/2 top-1/2 h-[80%] w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,122,24,0.4)_0%,rgba(10,10,15,0)_70%)]"

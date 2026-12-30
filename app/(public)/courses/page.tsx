@@ -302,12 +302,13 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
             </dl>
           </div>
 
-          <div className="relative">
+          {/* Hero image: shown on tablet and desktop, hidden on phones. */}
+          <div className="relative hidden md:block">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute left-1/2 top-1/2 h-[85%] w-[85%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,122,24,0.42)_0%,rgba(10,10,15,0)_70%)]"
             />
-            {/* In the flow on a phone, where an overlay would run off the frame; over the photo from `sm`. */}
+            {/* Over the photo from `sm` up. */}
             <p
               aria-hidden="true"
               className="relative z-10 mb-1 -rotate-6 text-right font-script text-[1.5rem] font-bold leading-[0.95] text-ink-primary drop-shadow-[0_2px_10px_rgba(10,10,15,0.8)] sm:absolute sm:right-10 sm:top-4 sm:mb-0 sm:text-[1.8rem] lg:text-[2.1rem]"

@@ -234,7 +234,8 @@ export function TeachDesign() {
             </div>
           </div>
 
-          <div className="relative mx-auto flex h-[23rem] w-full max-w-lg items-end justify-center sm:h-[27rem] lg:max-w-none lg:h-[30rem] xl:h-[33rem]">
+          {/* Hero image: shown on tablet and desktop, hidden on phones. */}
+          <div className="relative mx-auto hidden h-[23rem] w-full max-w-lg items-end justify-center sm:h-[27rem] md:flex lg:max-w-none lg:h-[30rem] xl:h-[33rem]">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute left-1/2 top-1/2 h-[22rem] w-[22rem] -translate-x-1/2 -translate-y-1/2 rounded-full sm:h-[26rem] sm:w-[26rem] lg:h-[28rem] lg:w-[28rem] bg-[conic-gradient(from_200deg,rgba(124,58,237,0.9),rgba(176,30,143,0.75),rgba(255,122,24,0.9),rgba(124,58,237,0.9))] opacity-70 blur-[2px]"

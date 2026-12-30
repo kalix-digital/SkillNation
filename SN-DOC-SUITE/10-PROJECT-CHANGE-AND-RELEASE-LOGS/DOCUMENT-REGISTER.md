@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.36 |
+| Version | 2.37 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -279,6 +279,8 @@ remains NOT SIGNED; `feature_studio` and `feature_ai` are false; the legal revie
 **Revision 2.35 — 29 December 2026:** Home links now go to the academy pages (tiles, hero action and "View All Academics"), and `/courses` filters by academy first, then category, with both filters working together with price, search and sort (SN-DEC-073). Updated DECISION-REGISTER v3.33, execution log, resume state and SN-DEC-073. No specification version changed.
 
 **Revision 2.36 — 29 December 2026:** Rewrote the home hero headline and copy for what the site offers and removed the Nigeria reference from the home description (SN-DEC-074). Updated DECISION-REGISTER v3.34, execution log, resume state and SN-DEC-074. No specification version changed.
+
+**Revision 2.37 — 29 December 2026:** Public hero images are hidden on phones and shown from the tablet width up (SN-DEC-075). Updated DECISION-REGISTER v3.35, execution log, resume state and SN-DEC-075. No specification version changed.
 
 **Revision 2.29 — 29 December 2026:** Extended SN-IAR-001 to v1.2: the instructor dashboard opens only for approved instructors and the Super Administrator and all other accounts go to `/instructor/apply`; the onboarding page merges the application status, revisions and form, and the learner sidebar's "Apply to teach" points there; the admin console uses the mobile drawer layout at every width. Updated SN-DEC-067, execution log and resume state.
 

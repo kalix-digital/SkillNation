@@ -100,7 +100,8 @@ export function HelpCentreDesign() {
             </form>
           </div>
 
-          <div className="relative mx-auto flex h-[22rem] w-full max-w-lg items-end justify-center sm:h-[26rem] lg:h-[29rem] lg:max-w-none xl:h-[31rem]">
+          {/* Hero image: shown on tablet and desktop, hidden on phones. */}
+          <div className="relative mx-auto hidden h-[22rem] w-full max-w-lg items-end justify-center sm:h-[26rem] md:flex lg:h-[29rem] lg:max-w-none xl:h-[31rem]">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute left-1/2 top-1/2 h-[21rem] w-[21rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[conic-gradient(from_200deg,rgba(124,58,237,0.9),rgba(176,30,143,0.75),rgba(255,122,24,0.9),rgba(124,58,237,0.9))] opacity-70 blur-[2px] sm:h-[25rem] sm:w-[25rem] lg:h-[27rem] lg:w-[27rem]"

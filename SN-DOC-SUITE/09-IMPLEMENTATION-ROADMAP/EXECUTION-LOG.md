@@ -6226,3 +6226,9 @@ layout keeps the earlier two-column split, which the learner checks.
 - Change: rewrote the home hero headline and copy so it says what ednori does: academies, expert-led courses, free tools and practical articles, learning at your own pace from anywhere in the world, and a certificate on completion (SN-DEC-074). The home page description no longer names Nigeria; it says "expert instructors and creators worldwide" (`components/marketing/home/hero.tsx`, `app/(public)/page.tsx`).
 - Verified: `npx tsc --noEmit` **0**. No browser view of the page was taken.
 - Notes: Browser view not taken. Docs: SN-DEC-074, DOCUMENT-REGISTER v2.36, DECISION-REGISTER v3.34, RESUME-STATE.
+
+### 2026-12-29 — Public hero images hidden on phones
+- Commit: next commit on `main`.
+- Change: on the public pages the hero image and its glow and script caption are hidden on phones and shown from the tablet width (`md`) up (SN-DEC-075): home (`components/marketing/home/hero.tsx`, already hidden on phones), `/courses`, `/categories`, `/categories/[slug]`, `/instructors`, `/about`, `/help`, `/faq` and `/teach` (`components/marketing/{about,help,teach}`). The instructor profile hero photo (`/instructors/[slug]`) was shown only on large screens; it now shows from the tablet width up too. Content images elsewhere stay visible.
+- Verified: `npm run typecheck` **0**. No browser view of the page was taken.
+- Notes: Browser view not taken. Docs: SN-DEC-075, DOCUMENT-REGISTER v2.37, DECISION-REGISTER v3.35, RESUME-STATE.
