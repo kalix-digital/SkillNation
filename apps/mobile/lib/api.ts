@@ -254,3 +254,15 @@ export async function completeLesson(courseId: string, lessonId: string): Promis
   );
   return result.data;
 }
+
+export async function saveLessonPosition(
+  courseId: string,
+  lessonId: string,
+  positionSeconds: number,
+): Promise<number> {
+  const result = await request<ApiSuccess<{ positionSeconds: number }>>(
+    `/api/v1/learn/${encodeURIComponent(courseId)}/lessons/${encodeURIComponent(lessonId)}/position`,
+    { method: 'POST', body: { positionSeconds } },
+  );
+  return result.data.positionSeconds;
+}

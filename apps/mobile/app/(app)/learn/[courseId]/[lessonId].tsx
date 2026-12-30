@@ -1,7 +1,13 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ApiError, completeLesson, getLesson, listEnrolments } from '../../../../lib/api';
+import {
+  ApiError,
+  completeLesson,
+  getLesson,
+  listEnrolments,
+  saveLessonPosition,
+} from '../../../../lib/api';
 import type { EnrolmentSummary, LessonPayload, Progress } from '../../../../lib/types';
 import { ErrorNote, PrimaryButton, Screen, styles as ui } from '../../../../components/ui';
 import { LessonBody } from '../../../../components/lesson-body';
@@ -73,6 +79,30 @@ export default function LessonScreen() {
     }
   }
 
+  // SN-DEC-078: the video player saves the position every 15 seconds and auto-completes at 95%.
+  const handleSavePosition = useCallback(
+    (seconds: number) => {
+      if (!courseId || !lessonId) return;
+      saveLessonPosition(courseId, lessonId, seconds).catch(() => {
+        // A failed position save must not stop playback; the next tick tries again.
+      });
+    },
+    [courseId, lessonId],
+  );
+
+  const handleAutoComplete = useCallback(async (): Promise<boolean> => {
+    if (!courseId || !lessonId) return false;
+    try {
+      const update = await completeLesson(courseId, lessonId);
+      setDone(true);
+      setProgress(update.progress);
+      return true;
+    } catch (err) {
+      setCompleteError(err instanceof ApiError ? err.message : 'Cannot save your progress.');
+      return false;
+    }
+  }, [courseId, lessonId]);
+
   const lesson = payload?.lesson;
   const navigation = payload?.navigation;
   const percent = progress ? Math.min(100, Math.max(0, progress.percent)) : 0;
@@ -104,7 +134,16 @@ export default function LessonScreen() {
             </View>
 
             {lesson.media ? (
-              <LessonMedia title={lesson.title} media={lesson.media} />
+              <LessonMedia
+                key={lesson.id}
+                title={lesson.title}
+                media={lesson.media}
+                initialPositionSeconds={payload?.progress.positionSeconds ?? 0}
+                entitled={entitled}
+                completed={done}
+                onSavePosition={handleSavePosition}
+                onAutoComplete={handleAutoComplete}
+              />
             ) : lesson.imageUrl ? (
               <Image
                 source={{ uri: lesson.imageUrl }}

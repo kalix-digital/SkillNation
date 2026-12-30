@@ -464,8 +464,9 @@ SN-MOB-001 v0.3 adds the `apps/mobile` Expo app (login, register, dashboard, cou
 profile) on the token login with `expo-secure-store`. SN-MOB-001 v0.4 adds the lesson view (lesson image
 and written body, mark complete, course progress, previous/next lesson). SN-MOB-001 v0.5 adds lesson
 video playback: YouTube lessons in a WebView with the privacy-enhanced `youtube-nocookie.com` embed and
-protected lessons in the native `expo-video` player (SN-DEC-077). Next: learner API routes, CI and
-remaining native extras (offline downloads, §9). No migration and no deployment.
+protected lessons in the native `expo-video` player (SN-DEC-077). SN-MOB-001 v0.6 adds position saving
+every 15 seconds, auto-complete at 95% watched and resume from the saved position (SN-DEC-078). Next:
+learner API routes, CI and remaining native extras (offline downloads, §9). No migration and no deployment.
 
 ---
 

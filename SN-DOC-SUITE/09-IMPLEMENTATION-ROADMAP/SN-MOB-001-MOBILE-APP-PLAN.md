@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-MOB-001 |
 | Title | React Native Mobile App — Monorepo Implementation Plan |
-| Version | 0.5 |
-| Status | **IN PROGRESS.** Recorded 27 December 2026 at the Product Owner's direction; started 30 December 2026 on the Product Owner's explicit direction ("start the mobile app"). Phase 1 (token auth, config route, shared package, root workspaces), the `apps/mobile` Expo app (login, register, dashboard, course list, course detail, profile; token login, tokens in `expo-secure-store`), the lesson view (lesson content, mark complete, course progress) and lesson video playback (YouTube and protected media) are built. Next: learner API routes, CI scripts, native extras (§9). |
+| Version | 0.6 |
+| Status | **IN PROGRESS.** Recorded 27 December 2026 at the Product Owner's direction; started 30 December 2026 on the Product Owner's explicit direction ("start the mobile app"). Phase 1 (token auth, config route, shared package, root workspaces), the `apps/mobile` Expo app (login, register, dashboard, course list, course detail, profile; token login, tokens in `expo-secure-store`), the lesson view (lesson content, mark complete, course progress) and lesson video playback (YouTube and protected media, with position saving every 15 seconds and auto-complete at 95% watched) are built. Next: learner API routes, CI scripts, native extras (§9). |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 30 December 2026 |
@@ -127,7 +127,7 @@ Every new route follows the existing route rules: auth, rate limit, RLS and the 
 - Deep links.
 - Payments, if checkout uses a provider SDK.
 
-Lesson video playback moved into the lesson view on 30 December 2026 (SN-DEC-077, §14). Each remaining item needs its own decision and spec.
+Lesson video playback, including position saving and auto-complete, moved into the lesson view on 30 December 2026 (SN-DEC-077, SN-DEC-078, §14). Each remaining item needs its own decision and spec.
 
 ## 10. Checks and CI
 
@@ -243,6 +243,24 @@ Lesson video playback added to the lesson view, on the Product Owner's direction
 - Dependencies added to `apps/mobile`: `expo-video ~58.0.14` (with its config plugin in
   `app.json`) and `react-native-webview 14.0.1`, both SDK 58 bundled versions. No backend, API or
   database change.
+
+Verified: `npm run typecheck:mobile` **0**; `npm run typecheck:shared` **0**. No device or emulator
+run and no visual check; no migration, no deployment.
+
+### 30 December 2026 — Phase 5 (position saving and auto-complete), SN-DEC-078
+
+Lesson video playback now saves progress like the web player (SN-UIS-001 s5.2):
+
+- Every 15 seconds the player sends the current playback time through
+  `POST /api/v1/learn/{courseId}/lessons/{lessonId}/position` (SN-API-025) when the learner holds
+  an enrolment. Position saves are skipped for preview-only viewers and a failed save does not stop
+  playback.
+- At 95% watched the player calls the existing complete route once and shows the returned course
+  progress; the Mark complete button remains for manual completion. A failed auto-complete retries
+  on a later tick.
+- YouTube time comes from the YouTube IFrame API inside the WebView (privacy-enhanced
+  `youtube-nocookie.com` host); protected time comes from the native `expo-video` player. Both
+  players resume from the saved `progress.positionSeconds` returned by the lesson read.
 
 Verified: `npm run typecheck:mobile` **0**; `npm run typecheck:shared` **0**. No device or emulator
 run and no visual check; no migration, no deployment.
