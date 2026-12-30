@@ -6202,3 +6202,9 @@ layout keeps the earlier two-column split, which the learner checks.
 - Change: the spark mark did not connect to the site, so it is replaced by the ednori book-play mark: an open book in the violet-to-pink-to-orange gradient with a play triangle cut out of its centre, joining learning (the book) with media (play) in one form (SN-DEC-070). Updated `BrandMark` in `components/marketing/brand.tsx`, the site icon `app/icon.svg` and the certificate header badge in `lib/certificates/certificate-svg.ts`. The "ednori" wordmark is unchanged.
 - Verified: `npx tsc --noEmit` **0**; `npm run build` **0**. The mark was rendered with sharp at 400 px and checked by eye. No browser view of the site was taken.
 - Notes: Browser view not taken. Docs: SN-DEC-070, DOCUMENT-REGISTER v2.32, DECISION-REGISTER v3.30, RESUME-STATE.
+
+### 2026-12-29 — Home page redesign
+- Commit: next commit on `main`.
+- Change: home page follows the supplied dark hero layout (SN-DEC-071). New `components/marketing/home/hero.tsx` (headline "Investing in Knowledge and Your Future", two actions, real counts, no search box; `home-hero-student.png` shows from `md` up and is hidden on phones), new `components/marketing/home/categories.tsx` (popular category tiles), new `components/marketing/home/why-choose.tsx` ("Why Choose ednori Academy?" cards and instructor banner), and updated `components/marketing/home/featured-courses.tsx` ("Top Courses to Get You Started", popular courses of any price). `app/(public)/page.tsx` now renders hero, categories, courses, why choose, instructor banner, then the flagged hubs. The hero search box is gone; the header search stays.
+- Verified: `npx tsc --noEmit` **0**; `npm run build` **0**. No browser view of the page was taken.
+- Notes: Browser view not taken. Docs: SN-DEC-071, DOCUMENT-REGISTER v2.33, DECISION-REGISTER v3.31, RESUME-STATE.

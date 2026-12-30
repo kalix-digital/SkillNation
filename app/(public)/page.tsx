@@ -14,22 +14,24 @@ import { listTools, type Tool } from '@/modules/tools';
 import { listPublicInstructors, type InstructorSummary } from '@/modules/instructor';
 import { getLatestBlogPosts, type BlogCard } from '@/modules/blog';
 import { HomeHero } from '@/components/marketing/home/hero';
+import { HomeCategories } from '@/components/marketing/home/categories';
 import { HomeFeaturedCourses } from '@/components/marketing/home/featured-courses';
+import { HomeInstructorBanner, HomeWhyChoose } from '@/components/marketing/home/why-choose';
 import { HomeInstructors } from '@/components/marketing/home/instructors';
 import {
   HomeAcademies,
-  HomeExploreCta,
   HomeLatestArticles,
   HomeTools,
 } from '@/components/marketing/home/hub-sections';
 
 /**
- * Homepage discovery hub (P14-6, SN-FS-CH-001 F15–F29, SN-UIS-001 §3.1).
+ * Homepage (home redesign, 29 December 2026; P14-6, SN-FS-CH-001 F15–F29, SN-UIS-001 §3.1).
  *
- * Order: hero with search, featured academies, popular free courses, popular free tools, latest
- * articles, featured instructors, explore CTA. Every section needs real data and its live flag;
- * absent rows hide the section. R5 renders no testimonials, newsletter, AI Studio, challenge,
- * opportunity or community section.
+ * Order: hero (no search box on the home page), popular categories, top courses, why choose,
+ * instructor banner, then the flagged hubs: featured academies, popular free tools, latest articles,
+ * featured instructors. Every section needs real data and its live flag; absent rows hide the
+ * section. R5 renders no testimonials, newsletter, AI Studio, challenge, opportunity or community
+ * section.
  */
 export const dynamic = 'force-dynamic';
 
@@ -57,11 +59,11 @@ async function safe<T>(label: string, fallback: T, run: () => Promise<T>): Promi
 }
 
 export default async function HomePage() {
-  const [categories, courseCountResult, freeCoursesResult, academyFlag, toolsFlag] = await Promise.all([
+  const [categories, courseCountResult, featuredCoursesResult, academyFlag, toolsFlag] = await Promise.all([
     safe<Category[]>('categories', [], () => listCategories()),
     safe<{ total: number }>('course count', { total: 0 }, () => searchCourses({ search: '', page: 1, pageSize: 1 })),
-    safe<{ items: CourseSummary[] }>('free courses', { items: [] }, async () => {
-      const { result, error } = await listCourses({ price: 'free', sort: 'popular', limit: '4' });
+    safe<{ items: CourseSummary[] }>('featured courses', { items: [] }, async () => {
+      const { result, error } = await listCourses({ sort: 'popular', limit: '4' });
       return { items: error ? [] : result.items };
     }),
     academiesEnabled(),
@@ -92,8 +94,11 @@ export default async function HomePage() {
         categoryCount={categories.length}
         freeCount={freeCountResult.total}
       />
+      <HomeCategories categories={categories} />
+      <HomeFeaturedCourses courses={featuredCoursesResult.items} />
+      <HomeWhyChoose />
+      <HomeInstructorBanner />
       <HomeAcademies academies={academies} />
-      <HomeFeaturedCourses courses={freeCoursesResult.items} />
       <HomeTools tools={tools} />
       <HomeLatestArticles posts={posts} />
       <HomeInstructors
@@ -103,7 +108,6 @@ export default async function HomePage() {
           categoryName: item.headline ?? `${item.courseCount} published ${item.courseCount === 1 ? 'course' : 'courses'}`,
         }))}
       />
-      <HomeExploreCta />
     </main>
   );
 }

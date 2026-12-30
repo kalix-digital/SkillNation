@@ -5,7 +5,7 @@ import { formatDuration, formatMoney } from '@/lib/money';
 import type { CourseSummary } from '@/modules/catalogue';
 
 /**
- * "Top Courses to Get You Started" (Product Owner redesign, 12 December 2026).
+ * "Top Courses to Get You Started" (home redesign, 29 December 2026).
  *
  * Every value on the card is real catalogue data: the price pill and the price line come from the
  * course row, the instructor from the course, the meta line from its lessons. The supplied mock
@@ -36,10 +36,10 @@ export function HomeFeaturedCourses({ courses }: { courses: CourseSummary[] }) {
         <div>
           <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ember-from">
             <span aria-hidden="true" className="inline-block h-0.5 w-6 rounded bg-ember-from" />
-            Popular Free Courses
+            Featured Courses
           </p>
           <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Free courses learners are enrolling in
+            Top Courses to Get You Started
           </h2>
         </div>
         <Link
@@ -95,7 +95,7 @@ export function HomeFeaturedCourses({ courses }: { courses: CourseSummary[] }) {
                     {course.lessonCount} lessons · {formatDuration(course.durationMinutes)}
                   </p>
 
-                  <p className="mt-3 text-lg font-extrabold text-ink-primary">
+                  <p className="mt-3 text-lg font-extrabold text-[#FF8A1E]">
                     {course.accessType === 'paid' ? formatMoney(course.price) : priceLabel(course)}
                   </p>
 
