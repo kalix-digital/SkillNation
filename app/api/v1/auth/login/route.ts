@@ -6,6 +6,7 @@ import {
   readAccountStatus,
 } from '@/lib/auth/account-status';
 import { requestDeviceHash, requestUserAgent } from '@/lib/auth/device';
+import { isMobileClient } from '@/lib/auth/mobile';
 import { readAs } from '@/lib/db';
 import { signIn, signOut } from '@/lib/auth/supabase';
 import { setSessionCookies } from '@/lib/auth/session';
@@ -120,12 +121,23 @@ export async function POST(request: Request): Promise<Response> {
         ? null
         : '/onboarding';
 
+    // SN-MOB-001 §6: a mobile client (`x-sn-client: mobile`) receives the token pair in the JSON
+    // body for `expo-secure-store` and gets no cookies. The browser path below is unchanged.
+    const mobile = isMobileClient(request);
     const response = NextResponse.json({
       data: {
         actor: { id: result.value.userId, email: normalisedEmail },
         redirectTo,
+        ...(mobile
+          ? {
+              accessToken: result.value.accessToken,
+              refreshToken: result.value.refreshToken,
+              expiresIn: result.value.expiresIn,
+            }
+          : {}),
       },
     });
+    if (mobile) return response;
     // SN-ADR-026 s1/s3: the session is a pair, so the access token is written beside the refresh
     // token and the next request spends no provider call.
     setSessionCookies(response, result.value);

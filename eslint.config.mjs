@@ -13,7 +13,7 @@ const compat = new FlatCompat({ baseDirectory: dirname(fileURLToPath(import.meta
 
 const config = [
   {
-    ignores: ['.next/**', 'node_modules/**', 'artifacts/**', 'next-env.d.ts'],
+    ignores: ['.next/**', 'node_modules/**', 'artifacts/**', 'next-env.d.ts', 'apps/mobile/**'],
   },
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
   {

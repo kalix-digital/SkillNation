@@ -1,5 +1,5 @@
 import { refreshSession, type AuthFailure } from './supabase';
-import { readAccessToken, readRefreshToken } from './session';
+import { readAccessToken, readBearerToken, readRefreshToken } from './session';
 
 /**
  * SN-ADR-026: one place decides which access token a request uses.
@@ -105,8 +105,28 @@ export async function resolveSession(
   nowMs: number = Date.now(),
 ): Promise<ResolveSessionResult> {
   const refreshToken = readRefreshToken(request);
-  // No refresh token means the 30-day session is over, whatever `sn_at` still holds.
-  if (!refreshToken) return unauthenticated();
+  if (!refreshToken) {
+    // SN-MOB-001 §6: a mobile client sends its access token as `Authorization: Bearer <token>`.
+    // No provider call is made here; `getActor` confirms the token with the provider before it
+    // uses its subject, the same way it does for a cached cookie token.
+    const bearer = readBearerToken(request);
+    if (bearer) {
+      const exp = accessTokenExpiry(bearer);
+      const remaining = exp === null ? 0 : Math.max(1, Math.floor(exp - nowMs / 1000));
+      return {
+        ok: true,
+        value: {
+          accessToken: bearer,
+          refreshToken: '',
+          expiresIn: remaining,
+          refreshed: false,
+          identity: null,
+        },
+      };
+    }
+    // No refresh token means the 30-day session is over, whatever `sn_at` still holds.
+    return unauthenticated();
+  }
 
   const cached = readAccessToken(request);
   if (cached) {

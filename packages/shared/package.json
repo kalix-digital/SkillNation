@@ -1,0 +1,11 @@
+{
+  "name": "@ednori/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pure TypeScript shared by the ednori web and mobile apps (SN-MOB-001).",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}
