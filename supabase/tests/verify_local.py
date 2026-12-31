@@ -177,4 +177,7 @@ if not failures:
         print((harness.stderr or harness.stdout)[-1200:])
 
 server.cleanup()
+for rel, detail in failures:
+    flat = detail.replace("\n", " | ")
+    print(f"::error title=Database verification failed::{rel}: {flat[:900]}")
 sys.exit(1 if failures else 0)
