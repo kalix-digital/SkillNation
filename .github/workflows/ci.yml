@@ -181,6 +181,9 @@ jobs:
 
 
   mobile-build:
+    # Disabled 31 Dec 2026 (owner): focus on the web app; mobile APK builds resume later.
+    # Re-enable by removing the `if: false` line below.
+    if: false
     name: Build — mobile app (Android APK)
     runs-on: ubuntu-latest
     timeout-minutes: 40
