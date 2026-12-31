@@ -209,7 +209,7 @@ jobs:
           echo "/usr/local/lib/android/sdk/platform-tools" >> "$GITHUB_PATH"
       - name: Prebuild the Android project
         working-directory: apps/mobile
-        run: npx expo prebuild --platform android --non-interactive
+        run: npx expo prebuild --platform android
       - name: Build the debug APK
         working-directory: apps/mobile/android
         shell: bash
