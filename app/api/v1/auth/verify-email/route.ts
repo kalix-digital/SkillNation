@@ -56,13 +56,6 @@ export async function POST(request: Request): Promise<Response> {
     } catch (error) {
       const message = error instanceof Error ? error.message : '';
       await signOut(result.value.accessToken).catch(() => undefined);
-      if (message.includes('device_mismatch')) {
-        return fail(
-          403,
-          'device_mismatch',
-          'This account is already used on another device. Use that device, or contact support to move it.',
-        );
-      }
       throw error;
     }
 

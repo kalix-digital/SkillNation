@@ -96,14 +96,10 @@ set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000191';
 select identity.bind_device(repeat('a', 64), 'Device A');
 select identity.bind_device(repeat('a', 64), 'Device A');
+-- An account may now move to a new device (re-bind) instead of being refused.
+select identity.bind_device(repeat('b', 64), 'Device A');
 do $$
 begin
-  begin
-    perform identity.bind_device(repeat('b', 64), 'Device A');
-    raise exception 'ASSERT FAILED: account bound to a second device';
-  exception when others then
-    if sqlerrm not like 'device_mismatch%' then raise; end if;
-  end;
   begin
     perform identity.bind_device('not-a-hash', 'Device A');
     raise exception 'ASSERT FAILED: malformed device hash was accepted';
