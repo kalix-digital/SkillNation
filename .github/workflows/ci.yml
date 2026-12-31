@@ -222,6 +222,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ednori-mobile-android-debug
-          path: apps/mobile/android/app/build/outputs/apk/debug/*.apk
+          path: apps/mobile/**/*.apk
           if-no-files-found: error
           retention-days: 14
