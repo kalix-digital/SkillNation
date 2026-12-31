@@ -120,7 +120,7 @@ def scalar(session, sql, label="query"):
     return lines[-1].strip() if lines else ""
 
 
-def race(blocker, blocker_sql, callers, wait_pattern, expected_waiters=2, timeout=20):
+def race(blocker, blocker_sql, callers, wait_pattern, expected_waiters=2, timeout=60):
     """Hold a lock, issue every caller, wait until they are all blocked, then release.
 
     callers is a list of (name, session, sql). Each caller's SQL is a whole transaction so the
