@@ -4,6 +4,17 @@
 
 create schema if not exists auth;
 
+-- Supabase hosts pgcrypto in the `extensions` schema. The bundled PostgreSQL used by
+-- verify_local.py has no contrib extensions, so provide the one function the migrations call.
+create schema if not exists extensions;
+create or replace function extensions.gen_random_bytes(n int)
+returns bytea
+language sql
+volatile
+as $$
+  select substring(uuid_send(gen_random_uuid()) from 1 for n);
+$$;
+
 do $$
 begin
   if not exists (select 1 from pg_roles where rolname = 'anon') then

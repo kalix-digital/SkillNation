@@ -7,6 +7,18 @@
 -- Usage: psql -v ON_ERROR_STOP=1 -f supabase/tests/settlement.sql
 
 -- ---------------------------------------------------------------- fixtures
+-- Keep pending fixtures from earlier suites inside their settlement window so the promotion
+-- counts below cover only this suite's own rows, whatever the calendar date.
+update orders.orders o
+   set paid_at = now()
+ where o.idempotency_key not like 'settlement-key-%'
+   and o.paid_at is not null
+   and o.paid_at + interval '7 days' <= now()
+   and exists (
+     select 1 from ledger.earnings e
+      where e.order_id = o.id and e.state = 'pending'
+   );
+
 -- Six sales for the same instructor, written the way fulfilment writes them but without a provider
 -- call. A is ten days old and promotes; F is exactly at the seven-day boundary and promotes; B is
 -- one day old and must stay pending (S7); C is already available and must not move or be audited

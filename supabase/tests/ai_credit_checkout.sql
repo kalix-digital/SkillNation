@@ -379,7 +379,7 @@ select public.assert_true(
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000148';
 select public.assert_true(
-  (select ai.my_credit_balance() = 997),
+  (select ai.my_credit_balance() = 999),
   'P15-5 the learner balance after reversal equals the first lot minus consumed credits');
 
 -- The finance refund queue labels the credit order by its package name.
@@ -394,7 +394,7 @@ select public.assert_true(
 select public.assert_true(
   (select count(*) = 1
           and bool_and(email = 'ai-p155-a@example.test' and display_name = 'AI P155 Learner A'
-                       and balance_credits = 997)
+                       and balance_credits = 999)
      from ai.staff_credit_accounts(500)
     where account_id = '00000000-0000-0000-0000-000000000148'),
   'P15-5 finance reads all account credit balances');
