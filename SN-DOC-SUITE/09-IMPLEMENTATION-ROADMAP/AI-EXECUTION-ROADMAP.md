@@ -466,8 +466,11 @@ and written body, mark complete, course progress, previous/next lesson). SN-MOB-
 video playback: YouTube lessons in a WebView with the privacy-enhanced `youtube-nocookie.com` embed and
 protected lessons in the native `expo-video` player (SN-DEC-077). SN-MOB-001 v0.6 adds position saving
 every 15 seconds, auto-complete at 95% watched and resume from the saved position (SN-DEC-078).
-SN-MOB-001 v0.7 adds the CI `mobile` job for the shared and mobile typechecks (SN-DEC-079). Next:
-learner API routes and remaining native extras (offline downloads, §9). No migration and no deployment.
+SN-MOB-001 v0.7 adds the CI `mobile` job for the shared and mobile typechecks (SN-DEC-079).
+SN-MOB-001 v0.8 adds mobile course reviews on the existing review routes SN-API-014, SN-API-080 and
+SN-API-081 (SN-DEC-080). The unit suite now covers the older application modules; the coverage
+thresholds pass (branches 82.09%). Next: remaining native extras (offline downloads, §9).
+No migration and no deployment.
 
 ---
 

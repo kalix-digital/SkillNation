@@ -119,3 +119,28 @@ export type ProgressUpdate = {
   completedAt: string | null;
   progress: Progress;
 };
+
+export type ReviewDistribution = { 1: number; 2: number; 3: number; 4: number; 5: number };
+
+export type CourseReviewSummary = {
+  average: number;
+  reviewCount: number;
+  stars: ReviewDistribution;
+};
+
+export type CourseReview = {
+  id: string;
+  rating: number;
+  body: string | null;
+  createdAt: string;
+  updatedAt: string;
+  authorName: string;
+  helpfulCount: number;
+  helpfulByMe: boolean;
+  isMine: boolean;
+};
+
+export type CourseReviewPage = {
+  summary: CourseReviewSummary;
+  reviews: CourseReview[];
+};

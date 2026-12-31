@@ -14,6 +14,7 @@ import {
 } from '@ednori/shared';
 import type {
   CourseDetail,
+  CourseReviewPage,
   CourseSummary,
   EnrolmentSummary,
   EnrolOutcome,
@@ -251,6 +252,35 @@ export async function completeLesson(courseId: string, lessonId: string): Promis
   const result = await request<ApiSuccess<ProgressUpdate>>(
     `/api/v1/learn/${encodeURIComponent(courseId)}/lessons/${encodeURIComponent(lessonId)}/complete`,
     { method: 'POST' },
+  );
+  return result.data;
+}
+
+export async function getCourseReviews(slug: string): Promise<CourseReviewPage> {
+  const result = await request<ApiSuccess<CourseReviewPage>>(
+    `/api/v1/courses/${encodeURIComponent(slug)}/reviews`,
+  );
+  return result.data;
+}
+
+export async function saveCourseReview(
+  courseId: string,
+  input: { rating: number; body: string },
+): Promise<{ id: string }> {
+  const result = await request<ApiSuccess<{ id: string }>>(
+    `/api/v1/courses/${encodeURIComponent(courseId)}/reviews`,
+    { method: 'POST', body: input },
+  );
+  return result.data;
+}
+
+export async function updateCourseReview(
+  reviewId: string,
+  input: { rating: number; body: string },
+): Promise<{ id: string }> {
+  const result = await request<ApiSuccess<{ id: string }>>(
+    `/api/v1/reviews/${encodeURIComponent(reviewId)}`,
+    { method: 'PATCH', body: input },
   );
   return result.data;
 }

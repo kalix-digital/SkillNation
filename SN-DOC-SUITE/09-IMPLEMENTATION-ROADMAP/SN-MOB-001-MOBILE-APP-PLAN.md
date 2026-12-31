@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-MOB-001 |
 | Title | React Native Mobile App — Monorepo Implementation Plan |
-| Version | 0.7 |
-| Status | **IN PROGRESS.** Recorded 27 December 2026 at the Product Owner's direction; started 30 December 2026 on the Product Owner's explicit direction ("start the mobile app"). Phase 1 (token auth, config route, shared package, root workspaces), the `apps/mobile` Expo app (login, register, dashboard, course list, course detail, profile; token login, tokens in `expo-secure-store`), the lesson view (lesson content, mark complete, course progress) and lesson video playback (YouTube and protected media, with position saving every 15 seconds and auto-complete at 95% watched) are built. CI now runs the shared and mobile typechecks (`.github/workflows/ci.yml` job `mobile`). Next: learner API routes from server actions, native extras (§9). |
+| Version | 0.8 |
+| Status | **IN PROGRESS.** Recorded 27 December 2026 at the Product Owner's direction; started 30 December 2026 on the Product Owner's explicit direction ("start the mobile app"). Phase 1 (token auth, config route, shared package, root workspaces), the `apps/mobile` Expo app (login, register, dashboard, course list, course detail, profile; token login, tokens in `expo-secure-store`), the lesson view (lesson content, mark complete, course progress) and lesson video playback (YouTube and protected media, with position saving every 15 seconds and auto-complete at 95% watched) are built. CI now runs the shared and mobile typechecks (`.github/workflows/ci.yml` job `mobile`). Course reviews are built on mobile: the course detail lists published reviews and a signed-in learner writes or edits a review through the existing review API routes (SN-API-014, SN-API-080, SN-API-081). Next: remaining native extras (§9). |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 30 December 2026 |
+| Date | 31 December 2026 |
 | Authority | [SN-API-001](../03-SOFTWARE-ENGINEERING/API-SPECIFICATION.md) (the API is designed so a mobile app in Release 10 can use it without redesign), [SN-SAD-001](../03-SOFTWARE-ENGINEERING/SAD.md) (`Mobile apps` row: expose a stable public API contract), [SN-PLC-001](../01-PROJECT-FOUNDATION/PROJECT-LIFECYCLE.md), SN-DEC-057 (one account = one device), SN-PRD-001 |
 | Related | [SN-DEC-062](../10-PROJECT-CHANGE-AND-RELEASE-LOGS/DECISION-REGISTER.md), [RESUME-STATE](RESUME-STATE.md), [AI-EXECUTION-ROADMAP](AI-EXECUTION-ROADMAP.md) P19 (native mobile apps are `DEFERRED-R10`), SN-TD-005 (no native mobile app) |
 
@@ -273,5 +273,20 @@ run and no visual check; no migration, no deployment.
 - Root scripts `typecheck:shared`, `typecheck:mobile`, `typecheck` and `build` were already in
   place. Web tests and SQL suites are unchanged.
 
-Verified: both commands **0** locally; workflow YAML parses. No CI run was started from here and no
-deployment.
+Verified: both commands **0** locally; workflow YAML parses. No CI run was started from here and no deployment.
+
+### 31 December 2026 — Phase 7 (course reviews), SN-DEC-080
+
+Course reviews are available on mobile through the review routes already named in SN-API-001:
+
+- New `GET /api/v1/courses/{slug}/reviews` (SN-API-014) returns the published reviews and aggregate
+  for a public course; `POST /api/v1/courses/{courseId}/reviews` (SN-API-080) submits or updates
+  the caller's review; `PATCH /api/v1/reviews/{reviewId}` (SN-API-081) updates the caller's own
+  review. All three use the existing `modules/reviews` use cases; the review rules and the
+  entitlement check stay in the database.
+- The mobile course detail shows the review summary and published reviews, with a Write a review
+  or Edit your review button for a signed-in learner. The new review screen picks 1–5 stars,
+  writes an optional comment and calls the submit or update route.
+
+Verified: `npm run typecheck:mobile` **0**; `npm run typecheck:shared` **0**; `npm run typecheck` **0**.
+No device or emulator run and no visual check; no migration, no deployment.

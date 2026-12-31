@@ -1,9 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ApiError, enrol, getCourse } from '../../../lib/api';
+import { ApiError, enrol, getCourse, getCourseReviews } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth';
-import type { CourseDetail } from '../../../lib/types';
+import type { CourseDetail, CourseReviewPage } from '../../../lib/types';
 import { ErrorNote, PrimaryButton, Screen, styles as ui } from '../../../components/ui';
 import { colors } from '../../../lib/theme';
 
@@ -18,6 +18,7 @@ export default function CourseDetailScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const { session } = useAuth();
   const [course, setCourse] = useState<CourseDetail | null>(null);
+  const [reviews, setReviews] = useState<CourseReviewPage | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [enrolError, setEnrolError] = useState<string | null>(null);
@@ -29,7 +30,12 @@ export default function CourseDetailScreen() {
     setLoading(true);
     setError(null);
     try {
-      setCourse(await getCourse(slug));
+      const [detail, reviewPage] = await Promise.all([
+        getCourse(slug),
+        getCourseReviews(slug).catch(() => null),
+      ]);
+      setCourse(detail);
+      setReviews(reviewPage);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Cannot load this course.');
     } finally {
@@ -138,6 +144,50 @@ export default function CourseDetailScreen() {
               </View>
             )}
 
+            <View style={styles.reviewHeader}>
+              <Text style={ui.sectionTitle}>Reviews</Text>
+              {session && course ? (
+                <PrimaryButton
+                  title={reviews?.reviews.some((review) => review.isMine) ? 'Edit your review' : 'Write a review'}
+                  variant="secondary"
+                  onPress={() =>
+                    router.push({
+                      pathname: '/review/[courseId]',
+                      params: { courseId: course.id, slug: course.slug },
+                    })
+                  }
+                />
+              ) : null}
+            </View>
+            {reviews && reviews.summary.reviewCount > 0 ? (
+              <View style={ui.card}>
+                <Text style={ui.cardTitle}>
+                  {reviews.summary.average.toFixed(1)} out of 5 · {reviews.summary.reviewCount}{' '}
+                  {reviews.summary.reviewCount === 1 ? 'review' : 'reviews'}
+                </Text>
+                {reviews.reviews.map((review) => (
+                  <View key={review.id} style={styles.reviewRow}>
+                    <Text style={styles.reviewAuthor}>
+                      {review.authorName}
+                      {review.isMine ? ' (you)' : ''}
+                    </Text>
+                    <Text style={styles.reviewStars}>
+                      {'★'.repeat(review.rating)}
+                      {'☆'.repeat(5 - review.rating)}
+                    </Text>
+                    {review.body ? <Text style={ui.cardText}>{review.body}</Text> : null}
+                    {review.helpfulCount > 0 ? (
+                      <Text style={ui.meta}>
+                        {review.helpfulCount} {review.helpfulCount === 1 ? 'learner found' : 'learners found'} this helpful
+                      </Text>
+                    ) : null}
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <Text style={ui.cardText}>No reviews yet. Be the first to share your experience.</Text>
+            )}
+
             <Text style={ui.sectionTitle}>Curriculum</Text>
             {course.chapters.length === 0 ? (
               <Text style={ui.cardText}>The curriculum is not published yet.</Text>
@@ -178,4 +228,8 @@ const styles = StyleSheet.create({
   loader: { marginVertical: 40 },
   lessonRow: { paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line, gap: 2 },
   lessonTitle: { color: colors.text, fontSize: 14, fontWeight: '600' },
+  reviewHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  reviewRow: { gap: 4, paddingTop: 10, marginTop: 10, borderTopWidth: 1, borderTopColor: colors.line },
+  reviewAuthor: { color: colors.text, fontSize: 14, fontWeight: '700' },
+  reviewStars: { color: '#FBBF24', fontSize: 14 },
 });
