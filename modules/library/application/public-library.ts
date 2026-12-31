@@ -5,7 +5,7 @@ import {
   DOWNLOAD_TTL_SECONDS,
   RESOURCE_TYPES,
   isHttpsUrl,
-} from '../domain/rules';
+} from '../rules';
 import type { ListPublicQuery, ListPublicResult, SitemapResource } from '../ports/library-repository';
 
 export type PublicListInput = {

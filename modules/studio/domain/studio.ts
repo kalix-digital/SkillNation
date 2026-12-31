@@ -4,7 +4,6 @@
  */
 
 export type StudioMode = 'create' | 'analyse' | 'edit' | 'reference' | 'consult';
-export const STUDIO_MODES: StudioMode[] = ['create', 'analyse', 'edit', 'reference', 'consult'];
 
 export type StudioResult<T> =
   | { ok: true; value: T }

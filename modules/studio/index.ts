@@ -183,4 +183,4 @@ export type {
   StudioVersion,
   StudioVersionMeta,
 } from './domain/studio';
-export { STUDIO_MODES } from './domain/studio';
+export { STUDIO_MODES } from './modes';

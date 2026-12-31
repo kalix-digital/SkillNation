@@ -21,7 +21,7 @@ export {
   normalizeStudentHandle,
   normalizeStudentId,
   visibilityLabel,
-} from './domain/private-course';
+} from './rules';
 export type {
   CourseAccessFailureCode,
   CourseAccessResult,

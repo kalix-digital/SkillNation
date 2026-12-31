@@ -1,4 +1,4 @@
-import type { ResourceType, RightsBasis } from './library';
+import type { ResourceType, RightsBasis } from './domain/library';
 
 export const MAX_FILE_BYTES = 25 * 1024 * 1024;
 export const MAX_COVER_BYTES = 2 * 1024 * 1024;

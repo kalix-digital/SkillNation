@@ -1,14 +1,16 @@
 import {
-  isCourseVisibility,
   normalizeEmail,
   normalizeLinkToken,
   normalizeStudentHandle,
   normalizeStudentId,
-  type CourseAccessResult,
-  type CourseAccessSettings,
-  type CourseVisibility,
-  type JoinResult,
-  type PrivateCourseInfo,
+  isCourseVisibility,
+} from '../rules';
+import type {
+  CourseAccessResult,
+  CourseAccessSettings,
+  CourseVisibility,
+  JoinResult,
+  PrivateCourseInfo,
 } from '../domain/private-course';
 import type { PrivateCourseRepository } from '../ports/private-course-repository';
 import { postgresPrivateCourseRepository } from '../adapters/postgres-private-course-repository';

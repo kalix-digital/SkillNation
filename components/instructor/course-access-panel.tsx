@@ -9,11 +9,10 @@ import {
   setVisibilityAction,
   type AccessFormState,
 } from '@/app/(learner)/instructor/courses/[courseId]/access-actions';
-import {
-  VISIBILITIES,
-  visibilityLabel,
-  type CourseAccessSettings,
-  type CourseVisibility,
+import { VISIBILITIES, visibilityLabel } from '@/modules/private-courses/rules';
+import type {
+  CourseAccessSettings,
+  CourseVisibility,
 } from '@/modules/private-courses/domain/private-course';
 
 const INITIAL: AccessFormState = { ok: false, message: '' };

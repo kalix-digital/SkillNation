@@ -9,7 +9,7 @@ import {
   normalizeStudentHandle,
   normalizeStudentId,
   visibilityLabel,
-} from '../../../modules/private-courses/domain/private-course';
+} from '../../../modules/private-courses/rules';
 
 describe('student ID handle format', () => {
   it('uses only characters that are hard to confuse in link tokens', () => {

@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.43 |
+| Version | 2.44 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -281,6 +281,8 @@ remains NOT SIGNED; `feature_studio` and `feature_ai` are false; the legal revie
 **Revision 2.36 — 29 December 2026:** Rewrote the home hero headline and copy for what the site offers and removed the Nigeria reference from the home description (SN-DEC-074). Updated DECISION-REGISTER v3.34, execution log, resume state and SN-DEC-074. No specification version changed.
 
 **Revision 2.37 — 29 December 2026:** Public hero images are hidden on phones and shown from the tablet width up (SN-DEC-075). Updated DECISION-REGISTER v3.35, execution log, resume state and SN-DEC-075. No specification version changed.
+
+**Revision 2.44 — 31 December 2026:** CI failure analysis: the `unit` job fails on the declarative-domain guard and on the 80% branch coverage threshold (73.56%). Runtime code moved out of three domain modules (`modules/library/rules.ts`, `modules/private-courses/rules.ts`, `modules/studio/modes.ts`); the guard now passes. Coverage shortfall remains. Updated EXECUTION-LOG and RESUME-STATE.
 
 **Revision 2.43 — 30 December 2026:** Added the CI `mobile` job that runs the shared and mobile typechecks (SN-MOB-001 v0.7, SN-DEC-079). Updated DECISION-REGISTER v3.39, execution log, resume state and AI-EXECUTION-ROADMAP P19 note.
 

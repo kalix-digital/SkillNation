@@ -41,8 +41,8 @@ export {
   validateCoverFile,
   validateLibraryFile,
   validateMetadataFields,
-} from './domain/rules';
-export type { MetadataFields, UploadFileInput } from './domain/rules';
+} from './rules';
+export type { MetadataFields, UploadFileInput } from './rules';
 export type {
   AccessTarget,
   AdminResource,

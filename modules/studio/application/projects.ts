@@ -1,7 +1,8 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { isStudioUuid, postgresStudioRepository } from '../adapters/postgres-studio-repository';
 import { supabaseStudioStorage } from '../adapters/supabase-studio-storage';
-import { STUDIO_MODES, type StudioAsset, type StudioFont, type StudioMode, type StudioResult, type StudioVersion } from '../domain/studio';
+import type { StudioAsset, StudioFont, StudioMode, StudioResult, StudioVersion } from '../domain/studio';
+import { STUDIO_MODES } from '../modes';
 import type { StudioProjectCursor } from '../ports/studio-repository';
 import type { StudioRepository } from '../ports/studio-repository';
 import type { StudioStorage } from '../ports/studio-storage';

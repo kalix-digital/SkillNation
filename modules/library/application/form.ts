@@ -1,4 +1,4 @@
-import type { UploadFileInput } from '../domain/rules';
+import type { UploadFileInput } from '../rules';
 
 export type FormUploads = {
   file?: UploadFileInput;

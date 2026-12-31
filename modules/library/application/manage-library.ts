@@ -12,7 +12,7 @@ import {
   validateLibraryFile,
   validateMetadataFields,
   type UploadFileInput,
-} from '../domain/rules';
+} from '../rules';
 import type { CreateResourceRecord, UpdateResourceRecord } from '../ports/library-repository';
 import type { LibraryStorage } from '../ports/library-storage';
 
