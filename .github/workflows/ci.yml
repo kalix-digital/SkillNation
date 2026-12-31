@@ -212,16 +212,20 @@ jobs:
         run: npx expo prebuild --platform android --non-interactive
       - name: Build the debug APK
         working-directory: apps/mobile/android
-        run: ./gradlew assembleDebug --no-daemon 2>&1 | tee /tmp/gradle.log
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew assembleDebug --no-daemon 2>&1 | tee /tmp/gradle.log
       - name: Show the Gradle failure
         if: failure()
+        shell: bash
         run: |
           tail -n 80 /tmp/gradle.log || true
-          echo "::error title=Gradle build failed::$(tail -c 900 /tmp/gradle.log | tr '\n' ' ')"
+          echo "::error title=Gradle build failed::$(tail -c 3000 /tmp/gradle.log | tr '\n' ' ')"
       - name: Upload the APK
         uses: actions/upload-artifact@v4
         with:
           name: ednori-mobile-android-debug
-          path: apps/mobile/**/*.apk
+          path: apps/mobile/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
