@@ -210,12 +210,16 @@ jobs:
       - name: Prebuild the Android project
         working-directory: apps/mobile
         run: npx expo prebuild --platform android
-      - name: Build the debug APK
+      # SN-DEC-082: a debug APK loads the JS bundle from Metro and fails on a phone without a
+      # computer. The release build embeds the JS bundle and assets in the APK. The Expo template
+      # signs the release build with the debug keystore, so the APK installs for testing without
+      # a release keystore.
+      - name: Build the release APK
         working-directory: apps/mobile/android
         shell: bash
         run: |
           set -o pipefail
-          ./gradlew assembleDebug --no-daemon 2>&1 | tee /tmp/gradle.log
+          ./gradlew assembleRelease --no-daemon 2>&1 | tee /tmp/gradle.log
       - name: Show the Gradle failure
         if: failure()
         shell: bash
@@ -225,7 +229,7 @@ jobs:
       - name: Upload the APK
         uses: actions/upload-artifact@v4
         with:
-          name: ednori-mobile-android-debug
-          path: apps/mobile/android/app/build/outputs/apk/debug/*.apk
+          name: ednori-mobile-android
+          path: apps/mobile/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14

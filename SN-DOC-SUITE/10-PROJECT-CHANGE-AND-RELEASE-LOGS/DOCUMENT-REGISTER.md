@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.46 |
+| Version | 2.47 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -153,7 +153,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
 | SN-DOC-REG-001 | Document Register | 2.26 | Draft — P17-5 recorded 25 Dec 2026; SN-MOB-001 mobile app plan recorded 27 Dec 2026 | Documentation Lead |
-| SN-DEC-REG-001 | Project Decision Register | 3.41 | Approved — 16 Nov 2026; SN-DEC-018…019 recorded; SN-DEC-020…039 approved 18 Dec 2026 (SN-CR-011); SN-DEC-041…052 recorded 19–22 Dec 2026 (P15-4…P16-8); SN-DEC-053…056 recorded 23 Dec 2026 (P15-7, P15-8, P17-1, P17-2); SN-DEC-057…060 recorded 24–25 Dec 2026 (P20-1, AI quota errors, P17-3, P17-4); SN-DEC-061 recorded 25 Dec 2026 (P17-5); SN-DEC-062 recorded 27 Dec 2026 (mobile app plan); SN-DEC-063…075 recorded 28–29 Dec 2026; SN-DEC-076 recorded 30 Dec 2026 (mobile app started); SN-DEC-077 recorded 30 Dec 2026 (mobile lesson video playback); SN-DEC-078 recorded 30 Dec 2026 (mobile lesson position saving and auto-complete); SN-DEC-079 recorded 30 Dec 2026 (mobile CI job); SN-DEC-080 recorded 31 Dec 2026 (mobile course reviews and review API routes); SN-DEC-081 recorded 31 Dec 2026 (CI repair after the repository became public) | Product Owner |
+| SN-DEC-REG-001 | Project Decision Register | 3.42 | Approved — 16 Nov 2026; SN-DEC-018…019 recorded; SN-DEC-020…039 approved 18 Dec 2026 (SN-CR-011); SN-DEC-041…052 recorded 19–22 Dec 2026 (P15-4…P16-8); SN-DEC-053…056 recorded 23 Dec 2026 (P15-7, P15-8, P17-1, P17-2); SN-DEC-057…060 recorded 24–25 Dec 2026 (P20-1, AI quota errors, P17-3, P17-4); SN-DEC-061 recorded 25 Dec 2026 (P17-5); SN-DEC-062 recorded 27 Dec 2026 (mobile app plan); SN-DEC-063…075 recorded 28–29 Dec 2026; SN-DEC-076 recorded 30 Dec 2026 (mobile app started); SN-DEC-077 recorded 30 Dec 2026 (mobile lesson video playback); SN-DEC-078 recorded 30 Dec 2026 (mobile lesson position saving and auto-complete); SN-DEC-079 recorded 30 Dec 2026 (mobile CI job); SN-DEC-080 recorded 31 Dec 2026 (mobile course reviews and review API routes); SN-DEC-081 recorded 31 Dec 2026 (CI repair after the repository became public) | Product Owner |
 | SN-DEC-019 | Waive R2's paid-course criterion to R3 | 0.2 | Approved by the Product Owner, 2 Dec 2026 — R2 criterion 2 is the free course; the paid course moves to R3; valid for R2 only | Product Owner |
 | SN-CR-REG-001 | Change Request Register | 1.4 | Draft — SN-CR-011 approved 18 Dec 2026 | Product Owner |
 | SN-REL-HIST-001 | Release History | 1.15 | Approved by the Product Owner, 20 Nov 2026; R5.0 candidate entry §4.2 and R5 configuration changes added 18 Dec 2026 (candidate not approved) | Technical Lead |
@@ -281,6 +281,8 @@ remains NOT SIGNED; `feature_studio` and `feature_ai` are false; the legal revie
 **Revision 2.36 — 29 December 2026:** Rewrote the home hero headline and copy for what the site offers and removed the Nigeria reference from the home description (SN-DEC-074). Updated DECISION-REGISTER v3.34, execution log, resume state and SN-DEC-074. No specification version changed.
 
 **Revision 2.37 — 29 December 2026:** Public hero images are hidden on phones and shown from the tablet width up (SN-DEC-075). Updated DECISION-REGISTER v3.35, execution log, resume state and SN-DEC-075. No specification version changed.
+
+**Revision 2.47 — 31 December 2026:** The `mobile-build` CI job builds a release APK instead of a debug APK so the app embeds the JS bundle and runs on a phone without Metro; the artifact is renamed `ednori-mobile-android` (SN-DEC-082). Updated DECISION-REGISTER v3.42, execution log and resume state.
 
 **Revision 2.46 — 31 December 2026:** CI repair after the repository became public (SN-DEC-081): lockfile audit refresh, `gitleaks` false-positive allowlist for the `SN-API-001` `idempotencyKey` example, local database shim for `extensions.gen_random_bytes`, date-proof settlement test fixture and corrected AI credit balance assertions. Updated DECISION-REGISTER v3.41, EXECUTION-LOG and RESUME-STATE.
 
