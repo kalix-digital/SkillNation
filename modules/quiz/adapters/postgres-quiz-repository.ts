@@ -213,15 +213,29 @@ export const postgresQuizRepository: QuizRepository = {
     );
   },
 
-  async exportData(accountId, quizId) {
+  async exportData(accountId, quizId, from = null, to = null) {
     return readAs(
       'authenticated',
       async (client: PoolClient) => {
         const result = await client.query<{ data: QuizExportData | null }>(
-          'select assessment.instructor_export_data($1) as data',
-          [quizId],
+          'select assessment.instructor_export_data($1, $2::timestamptz, $3::timestamptz) as data',
+          [quizId, from, to],
         );
         return result.rows[0]?.data ?? null;
+      },
+      accountId,
+    );
+  },
+
+  async deleteQuiz(accountId, quizId) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ ok: boolean }>(
+          'select assessment.delete_quiz($1) as ok',
+          [quizId],
+        );
+        return Boolean(result.rows[0]?.ok);
       },
       accountId,
     );
@@ -322,13 +336,13 @@ export const postgresQuizRepository: QuizRepository = {
     );
   },
 
-  async startAttempt(accountId, quizId) {
+  async startAttempt(accountId, quizId, client = 'web') {
     return readAs(
       'authenticated',
-      async (client: PoolClient) => {
-        const result = await client.query<{ id: string }>(
-          'select assessment.student_start_attempt($1) as id',
-          [quizId],
+      async (clientDb: PoolClient) => {
+        const result = await clientDb.query<{ id: string }>(
+          'select assessment.student_start_attempt($1, $2) as id',
+          [quizId, client],
         );
         return result.rows[0]?.id ?? '';
       },
@@ -336,13 +350,13 @@ export const postgresQuizRepository: QuizRepository = {
     );
   },
 
-  async startLinkAttempt(accountId, token, code) {
+  async startLinkAttempt(accountId, token, code, client = 'web') {
     return readAs(
       'authenticated',
-      async (client: PoolClient) => {
-        const result = await client.query<{ id: string }>(
-          'select assessment.student_start_link_attempt($1, $2) as id',
-          [token, code],
+      async (clientDb: PoolClient) => {
+        const result = await clientDb.query<{ id: string }>(
+          'select assessment.student_start_link_attempt($1, $2, $3) as id',
+          [token, code, client],
         );
         return result.rows[0]?.id ?? '';
       },

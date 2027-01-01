@@ -113,7 +113,7 @@ begin
   end;
   begin
     perform assessment.save_quiz(
-      current_setting('test.quiz')::uuid, null, 'X', 0, 1, 10, false, false, false, 'published');
+      current_setting('test.quiz')::uuid, null, 'Valid title', 0, 1, 10, false, false, false, 'published');
     raise exception 'ASSERT FAILED: invalid pass percent accepted';
   exception when others then
     if sqlerrm not like 'invalid_pass_percent%' then raise; end if;
@@ -281,7 +281,8 @@ select public.assert_true(
   and jsonb_array_length(assessment.instructor_export_data(current_setting('test.quiz')::uuid) -> 'questions') = 4
   and assessment.instructor_export_data(current_setting('test.quiz')::uuid) -> 'questions' -> 0 ->> 'correctCount' = '2'
   and assessment.instructor_export_data(current_setting('test.quiz')::uuid) -> 'questions' -> 3 ->> 'correctCount' = '1'
-  and assessment.instructor_export_data(current_setting('test.quiz')::uuid) -> 'questions' -> 3 ->> 'unansweredCount' = '1',
+  and assessment.instructor_export_data(current_setting('test.quiz')::uuid) -> 'questions' -> 3 ->> 'unansweredCount' = '0'
+  and assessment.instructor_export_data(current_setting('test.quiz')::uuid) -> 'questions' -> 1 ->> 'unansweredCount' = '1',
   'P1 export data carries the header, attempts and per-question counts');
 
 -- ---------------------------------------------------------------- trigger-created quiz

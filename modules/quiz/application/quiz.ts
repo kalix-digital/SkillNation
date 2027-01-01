@@ -98,6 +98,12 @@ function quizFailure(error: unknown): QuizResult<never> {
   if (message.includes('consent_required')) {
     return fail('consent_required', 'Agree to proctoring before you continue.');
   }
+  if (message.includes('reference_photo_required')) {
+    return fail('reference_photo_required', 'Take the reference photo before you continue.');
+  }
+  if (message.includes('quiz_has_attempts')) {
+    return fail('quiz_has_attempts', 'This quiz already has attempts and cannot be deleted.');
+  }
   if (message.includes('invalid_event_type')) {
     return fail('invalid_event_type', 'That proctoring event is not valid.');
   }
@@ -391,6 +397,14 @@ export async function listQuizAttempts(
   }
 }
 
+function parseRangeInstant(value: unknown): { ok: true; value: string | null } | { ok: false } {
+  if (value === undefined || value === null || value === '') return { ok: true, value: null };
+  if (typeof value !== 'string') return { ok: false };
+  const time = Date.parse(value);
+  if (!Number.isFinite(time)) return { ok: false };
+  return { ok: true, value: new Date(time).toISOString() };
+}
+
 export async function getQuizExport(
   accountId: string,
   quizId: string,
@@ -401,6 +415,55 @@ export async function getQuizExport(
     const data = await repository.exportData(accountId, quizId);
     if (!data) return fail('not_found', 'That quiz was not found.');
     return { ok: true, value: data };
+  } catch (error) {
+    return quizFailure(error);
+  }
+}
+
+/** The export for one quiz, filtered to attempts started in [from, to) when given (SN-QZ-001 s7). */
+export async function getQuizExportRange(
+  accountId: string,
+  quizId: string,
+  from: unknown,
+  to: unknown,
+  repository: QuizRepository = postgresQuizRepository,
+): Promise<QuizResult<QuizExportData>> {
+  if (!isUuid(quizId)) return fail('not_found', 'That quiz was not found.');
+  const fromParsed = parseRangeInstant(from);
+  if (!fromParsed.ok) {
+    return fail('invalid_input', 'Enter a valid start date for the export range.', {
+      from: 'Enter a valid date.',
+    });
+  }
+  const toParsed = parseRangeInstant(to);
+  if (!toParsed.ok) {
+    return fail('invalid_input', 'Enter a valid end date for the export range.', {
+      to: 'Enter a valid date.',
+    });
+  }
+  if (fromParsed.value && toParsed.value && Date.parse(toParsed.value) <= Date.parse(fromParsed.value)) {
+    return fail('invalid_input', 'The export end date must be after the start date.', {
+      to: 'Choose a later date.',
+    });
+  }
+  try {
+    const data = await repository.exportData(accountId, quizId, fromParsed.value, toParsed.value);
+    if (!data) return fail('not_found', 'That quiz was not found.');
+    return { ok: true, value: data };
+  } catch (error) {
+    return quizFailure(error);
+  }
+}
+
+/** Deletes a quiz the caller authors when it has no attempts yet (SN-QZ-001 s4). */
+export async function deleteQuiz(
+  accountId: string,
+  quizId: string,
+  repository: QuizRepository = postgresQuizRepository,
+): Promise<QuizResult<boolean>> {
+  if (!isUuid(quizId)) return fail('not_found', 'That quiz was not found.');
+  try {
+    return { ok: true, value: await repository.deleteQuiz(accountId, quizId) };
   } catch (error) {
     return quizFailure(error);
   }
@@ -420,10 +483,13 @@ export async function startAttempt(
   accountId: string,
   quizId: string,
   repository: QuizRepository = postgresQuizRepository,
+  client: 'web' | 'mobile' = 'web',
 ): Promise<QuizResult<string>> {
   if (!isUuid(quizId)) return fail('not_found', 'That quiz was not found.');
   try {
-    const id = await repository.startAttempt(accountId, quizId);
+    const id = client === 'mobile'
+      ? await repository.startAttempt(accountId, quizId, 'mobile')
+      : await repository.startAttempt(accountId, quizId);
     if (!id) return fail('quiz_not_available', 'This quiz is not open yet.');
     return { ok: true, value: id };
   } catch (error) {
@@ -664,11 +730,14 @@ export async function startLinkAttempt(
   token: string,
   code: unknown,
   repository: QuizRepository = postgresQuizRepository,
+  client: 'web' | 'mobile' = 'web',
 ): Promise<QuizResult<string>> {
   if (!TOKEN.test(token)) return fail('not_found', 'That quiz link was not found.');
   const trimmed = typeof code === 'string' ? code.trim() : '';
   try {
-    const id = await repository.startLinkAttempt(accountId, token, trimmed === '' ? null : trimmed);
+    const id = client === 'mobile'
+      ? await repository.startLinkAttempt(accountId, token, trimmed === '' ? null : trimmed, 'mobile')
+      : await repository.startLinkAttempt(accountId, token, trimmed === '' ? null : trimmed);
     if (!id) return fail('quiz_not_available', 'This quiz is not open yet.');
     return { ok: true, value: id };
   } catch (error) {
@@ -687,6 +756,9 @@ const EVENT_TYPES: ProctoringEventType[] = [
   'app_switch',
   'screen_minimized',
   'screenshot',
+  'tab_switch',
+  'window_blur',
+  'fullscreen_exit',
 ];
 
 function toCount(value: unknown): number {

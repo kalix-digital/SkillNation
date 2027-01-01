@@ -27,7 +27,8 @@ export async function POST(
     const quiz = await getCourseQuiz(actor.id, courseId);
     if (!quiz) return fail(404, 'not_found', 'This course has no quiz open right now.');
 
-    const result = await startAttempt(actor.id, quiz.quizId);
+    const client = request.headers.get('x-sn-client') === 'mobile' ? 'mobile' : 'web';
+    const result = await startAttempt(actor.id, quiz.quizId, undefined, client);
     if (!result.ok) return quizFailureResponse(result);
 
     return Response.json({ data: { attemptId: result.value } }, { status: 201 });

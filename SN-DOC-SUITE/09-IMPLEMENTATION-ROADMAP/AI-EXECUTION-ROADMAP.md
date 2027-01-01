@@ -570,4 +570,11 @@ history of what was built, why, and how it was verified — from an empty reposi
 - Authority: SN-QZ-001 Phase 4; SN-DEC-089; SN-API-001 §3.14; SN-DBD-001 §10; SN-MOB-001.
 - Scope: migration `20270101100000_quiz_phase4.sql` and SQL suite `supabase/tests/quiz_phase4.sql`; proctoring API routes and private photo storage; mobile consent, reference photo, interval face capture and behaviour events; instructor proctoring review page; admin retention setting and retention purge job.
 - Status: **IN PROGRESS** — code written, migration and SQL suite not applied/run. Verified: `npm run typecheck:mobile` **0**; `npm run typecheck:shared` **0**; `npm run typecheck` **0**; `npx vitest run tests/unit/quiz` 27 passed. No device or emulator run; no visual check.
-- Open: automatic face comparison (manual reviewer flag for now); behaviour columns in the export; screenshot detection on mobile; create the private `quiz-proctoring` storage bucket; apply the migration and run the SQL suite.
+- Open: automatic face comparison (manual reviewer flag for now); create the private `quiz-proctoring` storage bucket; apply the migrations to the hosted database.
+
+### P22-5 — Online quiz review fixes (1 January 2027)
+
+- Authority: SN-QZ-001 review; SN-DEC-090; SN-API-001 §3.14; SN-DBD-001 §10.
+- Scope: migration `20270101110000_quiz_review_fixes.sql` (schema usage grant, `proctoring_mode`, consent/reference-photo server gate, web basic-check events, retention base rule, export date range and behaviour columns, delete quiz); repaired SQL suites; export route filters; admin `/admin/quiz-retention` page and nav entry; daily `.github/workflows/quiz-retention-worker.yml`; mobile screenshot detection (`expo-screen-capture`); web runner consent, basic checks and timer closure fix.
+- Status: **DONE locally** — local Postgres with every migration and the three quiz suites **ALL OK**; `npm run typecheck` **0**; `npm run typecheck:shared` **0**; `npm run typecheck:mobile` **0**; `npm run build` **0**; `npx vitest run tests/unit/quiz tests/unit/orders` 75 passed. Migrations not applied to the hosted database; nothing deployed; no browser or device view.
+- Next: apply the quiz migrations to the hosted database and create the private `quiz-proctoring` bucket when the owner asks.

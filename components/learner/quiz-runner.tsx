@@ -58,9 +58,14 @@ export function QuizRunner({ attempt: initialAttempt }: { attempt: QuizAttempt }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [remaining, setRemaining] = useState<number | null>(null);
+  const [consentBusy, setConsentBusy] = useState(false);
   const submittedRef = useRef(false);
+  const answersRef = useRef(answers);
+  answersRef.current = answers;
+  const hadFullscreenRef = useRef(false);
 
   const inProgress = attempt.status === 'in_progress';
+  const proctoringActive = inProgress && attempt.proctoringEnabled === true && Boolean(attempt.consentAt);
 
   const questions = useMemo(
     () =>
@@ -95,7 +100,7 @@ export function QuizRunner({ attempt: initialAttempt }: { attempt: QuizAttempt }
     setBusy(true);
     setError(null);
     try {
-      const entries = Object.entries(answers);
+      const entries = Object.entries(answersRef.current);
       await Promise.all(
         entries.map(([questionId, value]) =>
           fetch(`/api/v1/quiz-attempts/${attempt.attemptId}/answer`, {
@@ -137,9 +142,73 @@ export function QuizRunner({ attempt: initialAttempt }: { attempt: QuizAttempt }
     tick();
     const timer = window.setInterval(tick, 1000);
     return () => window.clearInterval(timer);
-    // submit is stable enough for this effect; restarting on attempt state change would reset the clock.
+    // submit reads the latest answers through answersRef, so this effect can stay on the clock.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inProgress, attempt.timeLimitMinutes, attempt.startedAt]);
+
+  async function agreeToProctoring(): Promise<void> {
+    setConsentBusy(true);
+    setError(null);
+    try {
+      const response = await fetch(`/api/v1/quiz-attempts/${attempt.attemptId}/proctoring-consent`, {
+        method: 'POST',
+      });
+      const payload = (await response.json().catch(() => ({}))) as {
+        data?: { consentAt?: string };
+        error?: { message?: string };
+      };
+      if (!response.ok || !payload.data?.consentAt) {
+        setError(payload.error?.message ?? 'Your consent could not be recorded.');
+        return;
+      }
+      const consentAt = payload.data.consentAt;
+      setAttempt((current) => ({ ...current, consentAt }));
+    } catch {
+      setError('Your consent could not be recorded. Check your connection and try again.');
+    } finally {
+      setConsentBusy(false);
+    }
+  }
+
+  // Web basic checks (SN-QZ-001 s8): tab switch, window blur and fullscreen exit.
+  useEffect(() => {
+    if (!proctoringActive) return;
+    const send = (eventType: string) => {
+      void fetch(`/api/v1/quiz-attempts/${attempt.attemptId}/proctor-event`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ eventType }),
+      }).catch(() => undefined);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') send('tab_switch');
+    };
+    const onBlur = () => send('window_blur');
+    const onFullscreen = () => {
+      if (document.fullscreenElement) {
+        hadFullscreenRef.current = true;
+      } else if (hadFullscreenRef.current) {
+        hadFullscreenRef.current = false;
+        send('fullscreen_exit');
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('blur', onBlur);
+    document.addEventListener('fullscreenchange', onFullscreen);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('blur', onBlur);
+      document.removeEventListener('fullscreenchange', onFullscreen);
+    };
+  }, [proctoringActive, attempt.attemptId]);
+
+  async function enterFullscreen(): Promise<void> {
+    try {
+      await document.documentElement.requestFullscreen();
+    } catch {
+      // Fullscreen is optional; the checks stay passive when the browser refuses.
+    }
+  }
 
   if (!inProgress) {
     return (
@@ -204,8 +273,51 @@ export function QuizRunner({ attempt: initialAttempt }: { attempt: QuizAttempt }
 
   const answeredCount = attempt.questions.filter((question) => isAnswered(answers[question.id])).length;
 
+  if (attempt.proctoringEnabled && !attempt.consentAt) {
+    return (
+      <section className={CARD}>
+        <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Proctored quiz</p>
+        <h2 className="mt-1 text-xl font-bold text-ink-primary">Agree to proctoring before you start</h2>
+        <p className="mt-2 text-sm text-ink-secondary">
+          This quiz checks basic behaviour on the web: tab switches, window focus changes and leaving
+          fullscreen. Face photos are taken in the mobile app only.
+        </p>
+        <p className="mt-2 text-sm text-ink-secondary">
+          The events are seen only by your instructor and are deleted after the retention window.
+          The quiz does not accept answers until you agree.
+        </p>
+        {error && (
+          <p className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+            {error}
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={() => void agreeToProctoring()}
+          disabled={consentBusy}
+          className="btn-primary mt-4 disabled:opacity-50"
+        >
+          {consentBusy ? 'Recording…' : 'I agree and continue'}
+        </button>
+      </section>
+    );
+  }
+
   return (
     <div className="space-y-4">
+      {proctoringActive && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-surface-base/60 px-4 py-2 text-xs text-ink-secondary">
+          <span>Basic proctoring is on: tab switches, window focus and fullscreen exits are recorded.</span>
+          <button
+            type="button"
+            onClick={() => void enterFullscreen()}
+            className="rounded-full border border-white/15 px-3 py-1 text-xs font-semibold text-ink-primary"
+          >
+            Enter fullscreen
+          </button>
+        </div>
+      )}
+
       {remaining !== null && (
         <div className="flex items-center justify-between rounded-xl border border-white/10 bg-surface-base/60 px-4 py-2 text-sm text-ink-secondary">
           <span>Time left</span>

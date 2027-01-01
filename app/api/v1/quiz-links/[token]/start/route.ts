@@ -32,7 +32,8 @@ export async function POST(
     }
 
     const input = (body ?? {}) as Record<string, unknown>;
-    const result = await startLinkAttempt(actor.id, token, input.code);
+    const client = request.headers.get('x-sn-client') === 'mobile' ? 'mobile' : 'web';
+    const result = await startLinkAttempt(actor.id, token, input.code, undefined, client);
     if (!result.ok) return quizFailureResponse(result);
 
     return Response.json({ data: { attemptId: result.value } }, { status: 201 });

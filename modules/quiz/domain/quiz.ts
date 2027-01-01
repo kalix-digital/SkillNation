@@ -81,6 +81,9 @@ export type QuizAttempt = {
   passPercent: number;
   timeLimitMinutes: number | null;
   randomizeOptions?: boolean;
+  proctoringEnabled?: boolean;
+  proctoringMode?: 'web' | 'mobile';
+  consentAt?: string | null;
   startedAt: string;
   submittedAt: string | null;
   scorePercent: number | null;
@@ -121,6 +124,18 @@ export type QuizAttemptSummary = {
   passed: boolean;
   answeredCount: number;
   unansweredCount: number;
+  /** Behaviour counts and risk flags for the export (SN-QZ-001 s7 and s9). */
+  lookedAway: number;
+  noFace: number;
+  multipleFaces: number;
+  differentFace: number;
+  appSwitches: number;
+  screenMinimized: number;
+  screenshot: number;
+  tabSwitches: number;
+  windowBlurs: number;
+  fullscreenExits: number;
+  riskFlags: string[];
 };
 
 export type QuizQuestionStat = {
@@ -146,6 +161,8 @@ export type QuizExportData = {
   courseSlug: string | null;
   instructorName: string;
   generatedAt: string;
+  dateFrom: string | null;
+  dateTo: string | null;
   attempts: QuizAttemptSummary[];
   questions: QuizQuestionStat[];
 };
@@ -227,7 +244,10 @@ export type ProctoringEventType =
   | 'app_background'
   | 'app_switch'
   | 'screen_minimized'
-  | 'screenshot';
+  | 'screenshot'
+  | 'tab_switch'
+  | 'window_blur'
+  | 'fullscreen_exit';
 
 export type ProctoringStatus = {
   attemptId: string;
@@ -275,6 +295,7 @@ export type ProctoringAttemptSummary = {
   scorePercent: number | null;
   passed: boolean | null;
   consentAt: string | null;
+  proctoringMode?: 'web' | 'mobile';
   counts: ProctorCounts;
   photoCount: number;
   hasReference: boolean;
@@ -342,6 +363,8 @@ export type QuizFailureCode =
   | 'reference_exists'
   | 'proctoring_limit'
   | 'invalid_retention'
+  | 'reference_photo_required'
+  | 'quiz_has_attempts'
   | 'storage_unavailable';
 
 export type QuizResult<T> =

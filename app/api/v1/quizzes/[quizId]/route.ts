@@ -3,7 +3,7 @@ import { isSameOrigin } from '@/lib/http/origin';
 import { fail, ok, serverError } from '@/lib/http/response';
 import { canAuthorCourses } from '@/lib/instructor/guard';
 import { quizFailureResponse } from '@/lib/quiz/failures';
-import { getQuizAuthoring, saveQuiz } from '@/modules/quiz';
+import { deleteQuiz, getQuizAuthoring, saveQuiz } from '@/modules/quiz';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +22,27 @@ export async function GET(
     const quiz = await getQuizAuthoring(actor.id, quizId);
     if (!quiz) return fail(404, 'not_found', 'That quiz was not found.');
     return ok(quiz);
+  } catch {
+    return serverError();
+  }
+}
+
+/** DELETE /api/v1/quizzes/{quizId} (SN-QZ-001 s4): delete a quiz with no attempts yet. */
+export async function DELETE(
+  request: Request,
+  { params }: { params: Promise<{ quizId: string }> },
+): Promise<Response> {
+  const { quizId } = await params;
+  try {
+    if (!isSameOrigin(request)) return fail(403, 'forbidden', 'Request blocked.');
+    const actor = await getActor(request);
+    if (!actor) return fail(401, 'unauthenticated', 'Sign in to continue.');
+    if (!canAuthorCourses(actor)) {
+      return fail(403, 'instructor_not_approved', 'Instructor access is not active for this account.');
+    }
+    const result = await deleteQuiz(actor.id, quizId);
+    if (!result.ok) return quizFailureResponse(result);
+    return ok({ deleted: result.value });
   } catch {
     return serverError();
   }

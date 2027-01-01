@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-QZ-001 |
 | Title | Online Quiz — Implementation Plan |
-| Version | 0.6 |
-| Status | **Phases 1–4 delivered (web and mobile).** Proctoring is built; automatic face matching and the export behaviour columns remain open (see Phase 4 delivery). |
+| Version | 0.7 |
+| Status | **Phases 1–4 delivered (web and mobile), review fixes applied.** Proctoring is built; automatic face matching remains open (see Phase 4 delivery and the review fixes). |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 1 January 2027 |
@@ -244,6 +244,43 @@ Web quiz:
 EOF
 echo done
 
+### Review fixes (1 January 2027, SN-DEC-090)
+
+- Migration `supabase/migrations/20270101110000_quiz_review_fixes.sql`:
+  - `grant usage on schema assessment to authenticated` (the certificate migration had revoked it from
+    public, so every quiz function call from the app failed with "permission denied for schema
+    assessment").
+  - `attempts.proctoring_mode` (`mobile` face proctoring, `web` basic checks) recorded from the
+    client header by the start functions. Proctored attempts must record consent before an answer or
+    submit is accepted; mobile attempts must also have the reference photo. The refusal codes are
+    `consent_required` and `reference_photo_required`.
+  - Web basic checks: the new events `tab_switch`, `window_blur` and `fullscreen_exit` are accepted
+    for any in-progress attempt. The web runner shows a consent screen for a proctored quiz, records
+    these events after consent and offers an Enter fullscreen button; the instructor review counts
+    them and flags heavy tab switching.
+  - Retention follows s9: the deadline is the later of the quiz window close and the attempt end,
+    plus the retention days. A purge computes it from the current setting so an admin change also
+    applies to records already held, and the admin set recomputes `delete_after`.
+  - `instructor_export_data(p_quiz, p_from, p_to)` takes an optional date range and returns per-attempt
+    behaviour counts (look-away, app switches, face mismatches, tab switches, window blurs, fullscreen
+    exits, and the remaining counts) and risk flags. Word, Excel and PDF exports include the date
+    range and the behaviour columns when `behaviourAvailable` is true (proctoring on or events
+    present).
+  - `delete_quiz(p_quiz)` backs `DELETE /api/v1/quizzes/{quizId}`; a quiz with attempts is refused
+    with `quiz_has_attempts` (answers and results are kept).
+- SQL suites `quiz_phase1.sql`, `quiz_phase2.sql` and `quiz_phase4.sql` repaired so they run with no
+  patches on a fresh local database (assertion order, role switches, purge base), and extended for the
+  new gates, behaviour export, date range and delete.
+- App: export route accepts `from` and `to`; admin page `/admin/quiz-retention` with a nav entry; daily
+  GitHub workflow `.github/workflows/quiz-retention-worker.yml` calls the retention job; mobile
+  screenshot detection with `expo-screen-capture` (`addScreenshotListener`); web timer auto-submit no
+  longer uses a stale answers closure.
+- Evidence: local Postgres with every migration, `rls_smoke.sql`, `instructor_application.sql` and the
+  three quiz suites **ALL OK**; `npm run typecheck` 0; `npm run typecheck:shared` 0;
+  `npm run typecheck:mobile` 0; `npm run build` 0; `npx vitest run tests/unit/quiz tests/unit/orders`
+  75 passed. Migrations are not applied to the hosted database; nothing is deployed and no browser or
+  device view was taken.
+
 ### Phase 4 delivery (1 January 2027)
 
 - Migration `supabase/migrations/20270101100000_quiz_phase4.sql`: `assessment.proctor_events`,
@@ -269,9 +306,9 @@ echo done
 - Instructor review: `/instructor/quizzes/[quizId]/proctoring` (linked from the quiz editor) shows
   per-attempt behaviour counts, risk flags, the event list and signed-URL face photos, with a
   "Mark face mismatch" action.
-- Not delivered in this increment: automatic face comparison (no face-matching provider is
-  configured; the instructor compares photos and marks a mismatch), and the behaviour columns in the
-  Word/Excel/PDF export (the export still points to the proctoring panel). Both stay open.
+- Automatic face comparison stays open: no face-matching provider is configured; the instructor
+  compares photos and marks a mismatch. The export behaviour columns and date range were added by the
+  review fixes above (SN-DEC-090); mobile screenshot detection now uses `expo-screen-capture`.
 - Verified: `npm run typecheck:mobile` **0**; `npm run typecheck:shared` **0**; `npm run typecheck`
   **0**; `npx vitest run tests/unit/quiz` 27 passed. No device or emulator run and no visual check;
   migration not applied, SQL suite not run.

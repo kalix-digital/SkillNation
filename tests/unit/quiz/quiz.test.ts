@@ -23,6 +23,7 @@ function mockRepository() {
     saveQuiz: vi.fn(),
     saveQuestion: vi.fn(),
     deleteQuestion: vi.fn(),
+    deleteQuiz: vi.fn(),
     listAttempts: vi.fn(),
     exportData: vi.fn(),
     courseQuizForStudent: vi.fn(),
@@ -376,6 +377,22 @@ describe('quiz authoring use cases (SN-QZ-001 Phase 1)', () => {
     await expect(quiz.getQuizExport(ACCOUNT, QUIZ, repo)).resolves.toEqual({ ok: true, value: data });
     repo.exportData.mockRejectedValueOnce(new Error('forbidden'));
     await expect(quiz.getQuizExport(ACCOUNT, QUIZ, repo)).resolves.toMatchObject({ ok: false, code: 'forbidden' });
+
+    await expect(quiz.getQuizExportRange(ACCOUNT, 'bad', null, null, repo)).resolves.toMatchObject({ ok: false, code: 'not_found' });
+    await expect(quiz.getQuizExportRange(ACCOUNT, QUIZ, 'nope', null, repo)).resolves.toMatchObject({ ok: false, code: 'invalid_input' });
+    await expect(quiz.getQuizExportRange(ACCOUNT, QUIZ, null, 'nope', repo)).resolves.toMatchObject({ ok: false, code: 'invalid_input' });
+    await expect(quiz.getQuizExportRange(ACCOUNT, QUIZ, '2027-01-02', '2027-01-01', repo)).resolves.toMatchObject({ ok: false, code: 'invalid_input' });
+    repo.exportData.mockResolvedValueOnce(null);
+    await expect(quiz.getQuizExportRange(ACCOUNT, QUIZ, '2027-01-01', '2027-01-02', repo)).resolves.toMatchObject({ ok: false, code: 'not_found' });
+    repo.exportData.mockResolvedValueOnce(data);
+    await expect(quiz.getQuizExportRange(ACCOUNT, QUIZ, '2027-01-01', '2027-01-02', repo)).resolves.toEqual({ ok: true, value: data });
+    expect(repo.exportData).toHaveBeenLastCalledWith(ACCOUNT, QUIZ, '2027-01-01T00:00:00.000Z', '2027-01-02T00:00:00.000Z');
+
+    await expect(quiz.deleteQuiz(ACCOUNT, 'bad', repo)).resolves.toMatchObject({ ok: false, code: 'not_found' });
+    repo.deleteQuiz.mockResolvedValueOnce(true);
+    await expect(quiz.deleteQuiz(ACCOUNT, QUIZ, repo)).resolves.toEqual({ ok: true, value: true });
+    repo.deleteQuiz.mockRejectedValueOnce(new Error('quiz_has_attempts'));
+    await expect(quiz.deleteQuiz(ACCOUNT, QUIZ, repo)).resolves.toMatchObject({ ok: false, code: 'quiz_has_attempts' });
   });
 });
 
@@ -515,6 +532,8 @@ describe('quiz export builders (SN-QZ-001 s7)', () => {
     courseSlug: 'course-one',
     instructorName: 'Instructor A',
     generatedAt: '2027-01-01T10:00:00.000Z',
+    dateFrom: null,
+    dateTo: null,
     attempts: [
       {
         attemptId: ATTEMPT,
@@ -529,6 +548,17 @@ describe('quiz export builders (SN-QZ-001 s7)', () => {
         passed: true,
         answeredCount: 4,
         unansweredCount: 0,
+        lookedAway: 2,
+        noFace: 0,
+        multipleFaces: 0,
+        differentFace: 1,
+        appSwitches: 3,
+        screenMinimized: 0,
+        screenshot: 1,
+        tabSwitches: 4,
+        windowBlurs: 1,
+        fullscreenExits: 2,
+        riskFlags: ['face_mismatch', 'tab_switches'],
       },
     ],
     questions: [
@@ -593,6 +623,27 @@ describe('quiz export builders (SN-QZ-001 s7)', () => {
       expect(file.body.byteLength).toBeGreaterThan(0);
     }
   });
+
+  it('includes the behaviour columns and the date range when proctoring data exists', () => {
+    const proctored: QuizExportData = {
+      ...data,
+      proctoringEnabled: true,
+      behaviourAvailable: true,
+      dateFrom: '2027-01-01T09:00:00.000Z',
+      dateTo: '2027-01-02T09:00:00.000Z',
+    };
+    const docx = buildQuizExport(proctored, 'docx').body.toString('utf8');
+    expect(docx).toContain('Date range:');
+    expect(docx).toContain('Look-away');
+    expect(docx).toContain('App switches');
+    expect(docx).toContain('face_mismatch, tab_switches');
+    const xlsx = buildQuizExport(proctored, 'xlsx').body.toString('utf8');
+    expect(xlsx).toContain('App switches');
+    expect(xlsx).toContain('Risk flag');
+    const pdf = buildQuizExport(proctored, 'pdf').body.toString('latin1');
+    expect(pdf).toContain('Behaviour:');
+    expect(pdf).toContain('face mismatches 1');
+  });
 });
 
 describe('quiz failure responses', () => {
@@ -602,6 +653,8 @@ describe('quiz failure responses', () => {
     expect(quizFailureResponse({ code: 'attempt_limit_reached', message: 'Limit' }).status).toBe(409);
     expect(quizFailureResponse({ code: 'attempt_closed', message: 'Closed' }).status).toBe(409);
     expect(quizFailureResponse({ code: 'quiz_empty', message: 'Empty' }).status).toBe(409);
+    expect(quizFailureResponse({ code: 'reference_photo_required', message: 'Photo' }).status).toBe(409);
+    expect(quizFailureResponse({ code: 'quiz_has_attempts', message: 'Attempts' }).status).toBe(409);
     expect(quizFailureResponse({ code: 'unauthenticated', message: 'Sign in' }).status).toBe(401);
     expect(quizFailureResponse({ code: 'forbidden', message: 'No' }).status).toBe(403);
     expect(quizFailureResponse({ code: 'entitlement_required', message: 'Enrol' }).status).toBe(403);

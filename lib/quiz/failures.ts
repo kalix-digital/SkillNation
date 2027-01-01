@@ -40,8 +40,10 @@ const CONFLICT: QuizFailureCode[] = [
   'payment_required',
   'proctoring_not_enabled',
   'consent_required',
+  'reference_photo_required',
   'reference_exists',
   'proctoring_limit',
+  'quiz_has_attempts',
 ];
 
 export function quizFailureResponse(result: {

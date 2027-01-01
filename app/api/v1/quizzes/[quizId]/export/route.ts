@@ -3,7 +3,7 @@ import { fail, serverError } from '@/lib/http/response';
 import { canAuthorCourses } from '@/lib/instructor/guard';
 import { quizFailureResponse } from '@/lib/quiz/failures';
 import { buildQuizExport, isQuizExportFormat } from '@/lib/quiz/export';
-import { getQuizExport } from '@/modules/quiz';
+import { getQuizExportRange } from '@/modules/quiz';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +16,10 @@ export async function GET(
   { params }: { params: Promise<{ quizId: string }> },
 ): Promise<Response> {
   const { quizId } = await params;
-  const format = new URL(request.url).searchParams.get('format');
+  const search = new URL(request.url).searchParams;
+  const format = search.get('format');
+  const from = search.get('from');
+  const to = search.get('to');
 
   try {
     const actor = await getActor(request);
@@ -30,7 +33,7 @@ export async function GET(
       });
     }
 
-    const result = await getQuizExport(actor.id, quizId);
+    const result = await getQuizExportRange(actor.id, quizId, from, to);
     if (!result.ok) return quizFailureResponse(result);
 
     const file = buildQuizExport(result.value, format);

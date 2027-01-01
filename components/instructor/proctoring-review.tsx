@@ -39,6 +39,9 @@ const EVENT_LABELS: Record<string, string> = {
   multiple_faces: 'Multiple faces',
   different_face: 'Face mismatch',
   looked_away: 'Looked away',
+  tab_switch: 'Tab switch',
+  window_blur: 'Window blur',
+  fullscreen_exit: 'Fullscreen exit',
 };
 
 const FLAG_LABELS: Record<string, string> = {
@@ -46,6 +49,7 @@ const FLAG_LABELS: Record<string, string> = {
   multiple_faces: 'Multiple faces',
   no_face: 'No face seen',
   app_switches: 'App switches',
+  tab_switches: 'Tab switches',
   no_consent: 'No consent recorded',
   no_reference_photo: 'No reference photo',
 };

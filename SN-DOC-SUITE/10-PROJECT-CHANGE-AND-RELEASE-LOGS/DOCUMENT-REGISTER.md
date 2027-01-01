@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.54 |
+| Version | 2.55 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -284,6 +284,8 @@ remains NOT SIGNED; `feature_studio` and `feature_ai` are false; the legal revie
 **Revision 2.37 — 29 December 2026:** Public hero images are hidden on phones and shown from the tablet width up (SN-DEC-075). Updated DECISION-REGISTER v3.35, execution log, resume state and SN-DEC-075. No specification version changed.
 
 **Revision 2.49 — 31 December 2026:** Added the online quiz plan document (SN-QZ-001) with course quiz and stand-alone quiz scopes, timed links, access code and payment options, docx/xlsx/pdf export, optional proctoring with 30-day default retention (admin sets), and stand-alone quiz requiring a signed-in account (SN-DEC-084). No code written.
+
+**Revision 2.55 — 1 January 2027:** SN-QZ-001 v0.7, SN-API-001 v1.31 and SN-DBD-001 v1.27 record the quiz review fixes (SN-DEC-090): schema usage grant, server consent and reference-photo gate, web basic checks, retention rule and schedule, export date range and behaviour columns, delete quiz, mobile screenshot detection and the web timer fix. DECISION-REGISTER v3.50.
 
 **Revision 2.54 — 1 January 2027:** SN-QZ-001 v0.6, SN-MOB-001 v1.1, SN-API-001 v1.30 and SN-DBD-001 v1.26 record quiz Phase 4 proctoring (SN-DEC-089): migration, proctoring API routes, mobile consent and face capture, instructor review, admin retention and the purge job.
 

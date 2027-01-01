@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.30 |
+| Version | 1.31 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -555,11 +555,11 @@ answers are never sent to a learner before the attempt is submitted. Authoring f
 | ID | Method | Path | Auth | Purpose |
 |---|---|---|---|---|
 | SN-API-212 | POST | `/api/v1/quizzes` | Instructor | Create or update the course quiz settings (`quizId` updates, `courseId` selects the course); `201` on create |
-| SN-API-213 | GET/PATCH | `/api/v1/quizzes/{quizId}` | Instructor | Read the quiz with questions and correct answers; update settings |
+| SN-API-213 | GET/PATCH/DELETE | `/api/v1/quizzes/{quizId}` | Instructor | Read the quiz with questions and correct answers; update settings; `DELETE` removes a quiz with no attempts (`409 quiz_has_attempts` otherwise) |
 | SN-API-214 | POST | `/api/v1/quizzes/{quizId}/questions` | Instructor | Add a `single_choice`, `multiple_choice`, `true_false` or `short_answer` question |
 | SN-API-215 | PATCH/DELETE | `/api/v1/quizzes/{quizId}/questions/{questionId}` | Instructor | Update or delete one question |
 | SN-API-216 | GET | `/api/v1/quizzes/{quizId}/attempts` | Instructor | Submitted attempts with student name, student ID, score, pass state and status |
-| SN-API-217 | GET | `/api/v1/quizzes/{quizId}/export?format=docx\|xlsx\|pdf` | Instructor | Download the results file; format chosen at export time |
+| SN-API-217 | GET | `/api/v1/quizzes/{quizId}/export?format=docx\|xlsx\|pdf&from=&to=` | Instructor | Download the results file; format chosen at export time; optional ISO date range filters attempts by start time; proctored or event-bearing quizzes include the behaviour columns and risk flag |
 | SN-API-218 | GET | `/api/v1/learn/{courseId}/quiz` | Enrolled session | The course's published quiz and the caller's attempt summary, or `null` |
 | SN-API-219 | POST | `/api/v1/learn/{courseId}/quiz/attempts` | Enrolled session | Start or resume an attempt; `201` with `attemptId` |
 | SN-API-220 | GET | `/api/v1/quiz-attempts/{attemptId}` | Owner | Attempt questions (no answers) while in progress, or the graded result after submit |
@@ -579,8 +579,10 @@ answers are never sent to a learner before the attempt is submitted. Authoring f
 #### Proctoring (SN-QZ-001 Phase 4, SN-DEC-089)
 
 - `GET /api/v1/quiz-attempts/{id}/proctoring` — the caller's own attempt: `{ attemptId, enabled, status, consentAt, eventCount, photoCount, referenceCaptured, intervalSeconds, retentionDays }`.
-- `POST /api/v1/quiz-attempts/{id}/proctoring-consent` — empty body; records consent; `{ data: { consentAt } }`.
-- `POST /api/v1/quiz-attempts/{id}/proctor-event` — `{ eventType, detail? }`, where `eventType` is one of `no_face, different_face, multiple_faces, looked_away, app_background, app_switch, screen_minimized, screenshot`; `201 { data: { eventId } }`.
+- `POST /api/v1/quiz-attempts/{id}/proctoring-consent` — empty body; records consent; `{ data: { consentAt } }`. The attempt's `proctoringMode` is `mobile` when the start route received `x-sn-client: mobile`, else `web`.
+- `POST /api/v1/quiz-attempts/{id}/proctor-event` — `{ eventType, detail? }`, where `eventType` is one of `no_face, different_face, multiple_faces, looked_away, app_background, app_switch, screen_minimized, screenshot, tab_switch, window_blur, fullscreen_exit`; `201 { data: { eventId } }`. The last three (web basic checks) are accepted for any in-progress attempt; the others need proctoring enabled.
+- Server gate (SN-DEC-090): for a proctored attempt, `POST /api/v1/quiz-attempts/{id}/answer` and `/submit` answer `409 consent_required` before consent is recorded, and `409 reference_photo_required` for a mobile attempt without the reference photo. `GET /api/v1/quiz-attempts/{id}` and the result include `proctoringEnabled`, `proctoringMode` and `consentAt`.
+- Retention: photos and events are deleted after the retention days counted from the later of the quiz link close and the attempt end. `PATCH /api/v1/admin/quiz-retention` applies to records already held. `GET /api/v1/quizzes/{id}/export` takes optional `from`/`to` and includes per-attempt behaviour counts and risk flags when proctoring is on or events exist.
 - `POST /api/v1/quiz-attempts/{id}/face` — `{ kind: "reference" | "capture", imageBase64 }` (JPEG or PNG under 1.5 MB). Uploads to the private bucket (`QUIZ_PROCTOR_BUCKET`, default `quiz-proctoring`) and registers the path; `201 { data: { photoId, kind, capturedAt, deleteAfter } }`. `503` when storage is not configured.
 - `GET /api/v1/quizzes/{id}/proctoring` — quiz author only; per-attempt counts, risk flags, events and photo metadata.
 - `GET /api/v1/proctoring-photos/{photoId}` — quiz author only; `{ url, expiresAt, kind }` with a short-lived signed URL.

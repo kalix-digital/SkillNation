@@ -18,6 +18,7 @@ function mockRepository() {
     listInstructorQuizzes: vi.fn(),
     saveQuestion: vi.fn(),
     deleteQuestion: vi.fn(),
+    deleteQuiz: vi.fn(),
     listAttempts: vi.fn(),
     exportData: vi.fn(),
     listQuizLinks: vi.fn(),

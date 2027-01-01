@@ -54,6 +54,17 @@ function displayDate(value: string | null): string {
   return date.toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
 }
 
+function rangeLabel(data: QuizExportData): string {
+  const from = data.dateFrom ? displayDate(data.dateFrom) : 'start';
+  const to = data.dateTo ? displayDate(data.dateTo) : 'now';
+  if (!data.dateFrom && !data.dateTo) return 'All dates';
+  return `${from} – ${to}`;
+}
+
+function flagsText(flags: string[]): string {
+  return flags.length > 0 ? flags.join(', ') : 'None';
+}
+
 function displayDuration(seconds: number | null): string {
   if (seconds === null || seconds === undefined) return '—';
   const safe = Math.max(0, Math.round(seconds));
@@ -164,17 +175,24 @@ function buildDocx(data: QuizExportData): Buffer {
   if (data.courseTitle) lines.push(docxParagraph(`Course: ${data.courseTitle}`));
   lines.push(docxParagraph(`Instructor: ${data.instructorName}`));
   lines.push(docxParagraph(`Pass mark: ${data.passPercent}%`));
+  lines.push(docxParagraph(`Date range: ${rangeLabel(data)}`));
   lines.push(docxParagraph(`Generated: ${displayDate(data.generatedAt)}`));
   lines.push(docxParagraph(''));
   lines.push(docxParagraph('Attempts', { bold: true, size: 26 }));
-  lines.push(docxParagraph('Student | Student ID | Email | Started | Submitted | Duration | Status | Score | Passed | Answered | Unanswered'));
+  const behaviourHeader = data.behaviourAvailable
+    ? ' | Look-away | App switches | Face mismatches | Tab switches | Window blurs | Fullscreen exits | Risk flag'
+    : '';
+  lines.push(docxParagraph(`Student | Student ID | Email | Started | Submitted | Duration | Status | Score | Passed | Answered | Unanswered${behaviourHeader}`));
   if (data.attempts.length === 0) {
     lines.push(docxParagraph('No submitted attempts yet.'));
   } else {
     for (const attempt of data.attempts) {
+      const behaviour = data.behaviourAvailable
+        ? ` | ${attempt.lookedAway} | ${attempt.appSwitches} | ${attempt.differentFace} | ${attempt.tabSwitches} | ${attempt.windowBlurs} | ${attempt.fullscreenExits} | ${flagsText(attempt.riskFlags)}`
+        : '';
       lines.push(
         docxParagraph(
-          `${attempt.studentName} | ${attempt.studentId ?? '—'} | ${attempt.email} | ${displayDate(attempt.startedAt)} | ${displayDate(attempt.submittedAt)} | ${displayDuration(attempt.durationSeconds)} | ${attempt.status} | ${attempt.scorePercent}% | ${attempt.passed ? 'Pass' : 'Fail'} | ${attempt.answeredCount} | ${attempt.unansweredCount}`,
+          `${attempt.studentName} | ${attempt.studentId ?? '—'} | ${attempt.email} | ${displayDate(attempt.startedAt)} | ${displayDate(attempt.submittedAt)} | ${displayDuration(attempt.durationSeconds)} | ${attempt.status} | ${attempt.scorePercent}% | ${attempt.passed ? 'Pass' : 'Fail'} | ${attempt.answeredCount} | ${attempt.unansweredCount}${behaviour}`,
         ),
       );
     }
@@ -188,11 +206,6 @@ function buildDocx(data: QuizExportData): Buffer {
         `${question.prompt} | ${question.type} | ${question.points} | ${question.attemptCount} | ${question.correctCount} | ${question.unansweredCount}`,
       ),
     );
-  }
-  if (data.behaviourAvailable) {
-    lines.push(docxParagraph(''));
-    lines.push(docxParagraph('Behaviour summary', { bold: true, size: 26 }));
-    lines.push(docxParagraph('Behaviour events are recorded by proctoring; review them in the proctoring panel.'));
   }
 
   const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -254,10 +267,14 @@ function buildXlsx(data: QuizExportData): Buffer {
     ['Course', data.courseTitle ?? ''],
     ['Instructor', data.instructorName],
     ['Pass mark (%)', data.passPercent],
+    ['Date range', rangeLabel(data)],
     ['Generated', displayDate(data.generatedAt)],
   ];
+  const behaviourHeader = data.behaviourAvailable
+    ? ['Look-away', 'App switches', 'Face mismatches', 'Tab switches', 'Window blurs', 'Fullscreen exits', 'Risk flag']
+    : [];
   const attempts: Cell[][] = [
-    ['Student', 'Student ID', 'Email', 'Started', 'Submitted', 'Duration (s)', 'Status', 'Score (%)', 'Passed', 'Answered', 'Unanswered'],
+    ['Student', 'Student ID', 'Email', 'Started', 'Submitted', 'Duration (s)', 'Status', 'Score (%)', 'Passed', 'Answered', 'Unanswered', ...behaviourHeader],
     ...data.attempts.map((attempt) => [
       attempt.studentName,
       attempt.studentId ?? '',
@@ -270,6 +287,17 @@ function buildXlsx(data: QuizExportData): Buffer {
       attempt.passed ? 'Pass' : 'Fail',
       attempt.answeredCount,
       attempt.unansweredCount,
+      ...(data.behaviourAvailable
+        ? [
+            attempt.lookedAway,
+            attempt.appSwitches,
+            attempt.differentFace,
+            attempt.tabSwitches,
+            attempt.windowBlurs,
+            attempt.fullscreenExits,
+            flagsText(attempt.riskFlags),
+          ]
+        : []),
     ]),
   ];
   const questions: Cell[][] = [
@@ -336,6 +364,7 @@ function buildPdf(data: QuizExportData): Buffer {
   if (data.courseTitle) lines.push(`Course: ${data.courseTitle}`);
   lines.push(`Instructor: ${data.instructorName}`);
   lines.push(`Pass mark: ${data.passPercent}%`);
+  lines.push(`Date range: ${rangeLabel(data)}`);
   lines.push(`Generated: ${displayDate(data.generatedAt)}`);
   lines.push('');
   lines.push('ATTEMPTS');
@@ -349,6 +378,13 @@ function buildPdf(data: QuizExportData): Buffer {
         ).join('\n'),
       );
       lines.push(wrapLine(`  Started ${displayDate(attempt.startedAt)} · submitted ${displayDate(attempt.submittedAt)}`).join('\n'));
+      if (data.behaviourAvailable) {
+        lines.push(
+          wrapLine(
+            `  Behaviour: looked away ${attempt.lookedAway}, app switches ${attempt.appSwitches}, face mismatches ${attempt.differentFace}, tab switches ${attempt.tabSwitches}, window blurs ${attempt.windowBlurs}, fullscreen exits ${attempt.fullscreenExits}, risk flag ${flagsText(attempt.riskFlags)}`,
+          ).join('\n'),
+        );
+      }
     }
   }
   lines.push('');

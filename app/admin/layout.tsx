@@ -27,6 +27,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       canStudio={canReadStudioAdmin(actor)}
       canCommunity={canModerateCommunity(actor)}
       canOpportunities={canModerateOpportunities(actor)}
+      canQuizRetention={canAccess(actor, 'quiz_retention')}
     >
       {children}
     </AdminShell>

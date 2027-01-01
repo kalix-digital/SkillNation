@@ -59,7 +59,10 @@ const NAV_GROUPS = [
   },
   {
     label: 'System',
-    items: [{ href: '/admin/audit', label: 'Audit', icon: 'audit' }],
+    items: [
+      { href: '/admin/quiz-retention', label: 'Quiz retention', icon: 'retention', retention: true },
+      { href: '/admin/audit', label: 'Audit', icon: 'audit' },
+    ],
   },
 ] as const;
 
@@ -122,6 +125,13 @@ function Icon({ name }: { name: IconName }) {
     return (
       <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
         <path strokeLinecap="round" strokeLinejoin="round" d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.5 8.5v-1a3.5 3.5 0 0 0-3.5-3.5H5.5A3.5 3.5 0 0 0 2 18.5v1M18 8.5v6m-3-3h6" />
+      </svg>
+    );
+  }
+  if (name === 'retention') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className={common} fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 7.5V12l3 2M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17Z" />
       </svg>
     );
   }
@@ -217,6 +227,7 @@ export function AdminSidebarNav({
   canStudio = false,
   canCommunity = false,
   canOpportunities = false,
+  canQuizRetention = false,
 }: {
   onNavigate?: () => void;
   compact?: boolean;
@@ -229,6 +240,7 @@ export function AdminSidebarNav({
   canStudio?: boolean;
   canCommunity?: boolean;
   canOpportunities?: boolean;
+  canQuizRetention?: boolean;
 }) {
   const pathname = usePathname() || '';
   const allowed = (item: NavItem) =>
@@ -240,7 +252,8 @@ export function AdminSidebarNav({
     (!('ai' in item) || canAi) &&
     (!('studio' in item) || canStudio) &&
     (!('community' in item) || canCommunity) &&
-    (!('opportunities' in item) || canOpportunities);
+    (!('opportunities' in item) || canOpportunities) &&
+    (!('retention' in item) || canQuizRetention);
   return (
     <nav aria-label="Admin" className="mt-2 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2 pb-2">
       {NAV_GROUPS.map((group) => {
@@ -292,6 +305,7 @@ export function AdminMobileDrawer({
   canStudio = false,
   canCommunity = false,
   canOpportunities = false,
+  canQuizRetention = false,
 }: {
   actorLabel: string;
   environmentBadge?: string | null;
@@ -304,6 +318,7 @@ export function AdminMobileDrawer({
   canStudio?: boolean;
   canCommunity?: boolean;
   canOpportunities?: boolean;
+  canQuizRetention?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const panelRef = useDialogFocus(open);
@@ -395,6 +410,7 @@ export function AdminMobileDrawer({
                 canStudio={canStudio}
                 canCommunity={canCommunity}
                 canOpportunities={canOpportunities}
+                canQuizRetention={canQuizRetention}
               />
               <div className="border-t border-white/10/60 px-4 py-4 text-xs text-ink-muted">
                 <p className="truncate">{actorLabel}</p>

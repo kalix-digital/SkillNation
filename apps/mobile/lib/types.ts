@@ -183,6 +183,9 @@ export type QuizAttempt = {
   passPercent: number;
   timeLimitMinutes: number | null;
   randomizeOptions?: boolean;
+  proctoringEnabled?: boolean;
+  proctoringMode?: 'web' | 'mobile';
+  consentAt?: string | null;
   startedAt: string;
   submittedAt: string | null;
   scorePercent: number | null;
@@ -244,7 +247,10 @@ export type ProctoringEventType =
   | 'app_background'
   | 'app_switch'
   | 'screen_minimized'
-  | 'screenshot';
+  | 'screenshot'
+  | 'tab_switch'
+  | 'window_blur'
+  | 'fullscreen_exit';
 
 export type ProctoringStatus = {
   attemptId: string;

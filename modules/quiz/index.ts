@@ -1,5 +1,6 @@
 export {
   deleteQuestion,
+  deleteQuiz,
   flagFaceMismatch,
   getAttemptProctoring,
   getProctorPhotoPath,
@@ -14,6 +15,7 @@ export {
   getCourseQuizForAuthoring,
   getQuizAuthoring,
   getQuizExport,
+  getQuizExportRange,
   getQuizLinkForStudent,
   listInstructorQuizzes,
   listMyQuizResults,

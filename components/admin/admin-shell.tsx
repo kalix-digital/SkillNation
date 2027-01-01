@@ -22,6 +22,7 @@ export function AdminShell({
   canStudio = false,
   canCommunity = false,
   canOpportunities = false,
+  canQuizRetention = false,
   children,
 }: {
   actorLabel: string;
@@ -43,6 +44,8 @@ export function AdminShell({
   canCommunity?: boolean;
   /** The actor moderates or manages Opportunities (P17-4, SN-FS-OPP-001 §2, §9). */
   canOpportunities?: boolean;
+  /** The actor may change the quiz proctoring retention days (SN-QZ-001 Phase 4 s9). */
+  canQuizRetention?: boolean;
   children: ReactNode;
 }) {
   // Rendered once, in the header, from `md`; the aside carried a second copy of the same badge (RWD-07).
@@ -74,6 +77,7 @@ export function AdminShell({
               canStudio={canStudio}
               canCommunity={canCommunity}
               canOpportunities={canOpportunities}
+              canQuizRetention={canQuizRetention}
             />
             <Link href="/admin" className="text-lg font-extrabold tracking-tight">
               ednori<span className="text-ember-from">.</span> admin

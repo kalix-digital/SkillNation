@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { addScreenshotListener } from 'expo-screen-capture';
 import {
   ApiError,
   getAttemptProctoring,
@@ -221,6 +222,15 @@ export function QuizAttemptRunner({
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [monitoring, proctor?.intervalSeconds]);
+
+  // Screenshot detection while proctoring is active (SN-QZ-001 Phase 4 s8).
+  useEffect(() => {
+    if (!monitoring) return;
+    const subscription = addScreenshotListener(() => {
+      void sendProctorEvent(attemptId, 'screenshot').catch(() => undefined);
+    });
+    return () => subscription.remove();
+  }, [monitoring, attemptId]);
 
   // Behaviour events: app background, screen minimised and app switch.
   useEffect(() => {

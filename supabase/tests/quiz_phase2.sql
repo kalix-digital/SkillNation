@@ -82,6 +82,13 @@ select assessment.save_quiz_link(
   null, now() + interval '2 hours', 1, null, true, 500000, 'NGN'
 );
 
+-- Read the token while the instructor is the caller (learners cannot list links).
+select set_config('test.qz2_token', (
+  select l ->> 'token'
+  from jsonb_array_elements(assessment.instructor_list_quiz_links(current_setting('test.qz2_quiz')::uuid)) l
+  where l ->> 'id' = current_setting('test.qz2_link')
+), false);
+
 -- ---------------------------------------------------------------- other account cannot author
 
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000245';
@@ -103,12 +110,6 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------- link gates
-
-select set_config('test.qz2_token', (
-  select l ->> 'token'
-  from jsonb_array_elements(assessment.instructor_list_quiz_links(current_setting('test.qz2_quiz')::uuid)) l
-  where l ->> 'id' = current_setting('test.qz2_link')
-), false);
 
 select public.assert_true(
   assessment.quiz_link_for_student(current_setting('test.qz2_token')) ->> 'windowState' = 'open'
