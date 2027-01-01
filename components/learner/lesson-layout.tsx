@@ -274,6 +274,17 @@ export function LessonLayout({
         </div>
       )}
 
+      {entitled && (
+        <div className="mt-4 flex justify-end">
+          <a
+            href={`/learn/${courseId}/quiz`}
+            className="text-xs font-semibold text-violet-accent underline"
+          >
+            Open course quiz →
+          </a>
+        </div>
+      )}
+
       <div id="lesson-player" className="mt-8">
         {isAudio && lesson.media ? (
           <LessonAudio

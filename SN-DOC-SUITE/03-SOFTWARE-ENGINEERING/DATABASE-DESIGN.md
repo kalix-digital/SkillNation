@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.23 |
+| Version | 1.24 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 25 December 2026 |
+| Date | 1 January 2027 |
 | Related | SN-DDD-001, SN-SAD-001, SN-SEC-003, SN-SRS-001, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001, SN-FS-STU-001, SN-FS-COM-001, SN-FS-OPP-001 |
 
 ---
@@ -590,6 +590,13 @@ Unique: `(referrer_account_id, course_id)`.
 | pass_percent | int | not null default 70 |
 | attempt_limit | int | null |
 | is_required | boolean | not null default false |
+| scope | quiz_scope | not null default course (course, standalone) |
+| status | text | not null default draft (draft, published, archived) |
+| time_limit_minutes | int | null, 1–600 |
+| randomize_questions | boolean | not null default false |
+| randomize_options | boolean | not null default false |
+| proctoring_enabled | boolean | not null default false (Phase 4) |
+| owner_account_id | uuid | null FK for stand-alone quizzes (Phase 2) |
 
 ### 10.2 `assessment.questions`
 
@@ -598,10 +605,11 @@ Unique: `(referrer_account_id, course_id)`.
 | id | uuid | PK |
 | quiz_id | uuid | FK |
 | prompt | text | not null |
-| question_type | question_type | single_choice, multiple_choice, true_false |
+| question_type | question_type | single_choice, multiple_choice, true_false, short_answer |
 | options | jsonb | not null |
-| correct_option_ids | jsonb | not null (never sent to client) |
+| correct_option_ids | jsonb | not null (never sent to client before submit) |
 | explanation | text | null |
+| points | int | not null default 1, 1–100 |
 | position | int | not null |
 
 ### 10.3 `assessment.attempts`
@@ -613,9 +621,20 @@ Unique: `(referrer_account_id, course_id)`.
 | account_id | uuid | FK |
 | score_percent | int | not null |
 | passed | boolean | not null |
-| answers | jsonb | not null |
+| answers | jsonb | not null (object keyed by question id) |
+| status | text | not null default submitted (in_progress, submitted, timed_out) |
+| score_points | int | null |
+| total_points | int | null |
+| answered_count | int | not null default 0 |
+| unanswered_count | int | not null default 0 |
+| duration_seconds | int | null |
 | started_at | timestamptz | not null |
-| submitted_at | timestamptz | not null |
+| submitted_at | timestamptz | null (set when the attempt is graded) |
+
+**P1 quiz (SN-QZ-001 Phase 1, SN-DEC-085).** The quiz tables stay closed to browser roles; reads and
+writes go through security-definer functions in `assessment` (`save_quiz`, `save_question`,
+`delete_question`, `instructor_*`, `student_*`). The existing certificate triggers on a passed attempt
+are unchanged.
 
 ### 10.4 `certificates.certificates`
 

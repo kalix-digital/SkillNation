@@ -5,7 +5,7 @@
 | Title | AI Execution Roadmap (living document) |
 | Authority | Operational plan. It never overrides a specification. |
 | Related | SN-IMP-001 (scope), SN-REL-001 (releases), SN-DOD-001 (ready/done), SN-QG-001 (gates), SN-RTM-001 (traceability) |
-| Updated | 2026-12-25 |
+| Updated | 2027-01-01 |
 | Owner | Whoever is executing — human or AI |
 
 ---
@@ -540,3 +540,9 @@ history of what was built, why, and how it was verified — from an empty reposi
 - Status: **IN PROGRESS** — migration written (`supabase/migrations/20261229120000_private_courses.sql`) and app code built; typecheck 0, unit tests 7/7, `npm run build` 0 after the client import fix (29 December 2026: `CourseAccessPanel` now imports `@/modules/private-courses/domain/private-course`, not the module barrel). SQL not yet run against a database; nothing applied hosted; no browser view. Committed and pushed to `main`.
 - Student ID update (29 December 2026, SN-DEC-066): the random `SN-XXXX-XXXX` code is replaced by a student-chosen handle such as `@amaka`. `supabase/migrations/20261229130000_student_handles.sql` relaxes the format check, adds `identity.set_student_handle(text)` and lets `catalogue.add_course_student` accept a handle or an old ID. The profile page has a handle form (`components/profile/student-id-form.tsx`) backed by `POST /api/v1/account/student-id`; the instructor panel placeholder and unit tests use the handle format. Existing accounts keep their old ID until they choose one. The new migration is not applied to the hosted database yet.
 - Next: apply the migration on a fresh local Postgres, add a SQL suite for hidden reads, link rotation, list enforcement and removal revocation, then apply hosted when the owner asks.
+
+### P22-1 — Online quiz Phase 1 (web): course quiz authoring, attempt, scoring and export (built locally, SQL not run)
+- Authority: SN-QZ-001 Phase 1; SN-DEC-085; SN-API-001 §3.14; SN-DBD-001 §10.
+- Scope: extend `assessment` with quiz settings, `short_answer` and points, in-progress attempts and score columns; security-definer authoring and learner functions; `modules/quiz`; instructor quiz editor at `/instructor/courses/[courseId]/quiz`; learner quiz pages `/learn/[courseId]/quiz` and `/learn/[courseId]/quiz/[attemptId]`; `/my-quiz-results` lists real attempts; Word/Excel/PDF export with no new dependency.
+- Status: **IN PROGRESS** — code, migration (`supabase/migrations/20270101090000_quiz_phase1.sql`), SQL suite (`supabase/tests/quiz_phase1.sql`) and unit tests are written. Verified: `npm run typecheck` **0**; focused vitest `tests/unit/quiz` **16/16**; `npm run test:coverage` exit **0**; `npm run build` exit **0**. SQL suite not run here (no PostgreSQL in this workspace); migration not applied to the hosted database; nothing deployed; no browser view.
+- Next: run the SQL suite on a local Postgres, then apply the migration hosted when the owner asks; Phase 2 (stand-alone quiz, timed link, access code, payment, attendance report).

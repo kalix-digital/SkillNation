@@ -1,0 +1,238 @@
+import type { PoolClient } from 'pg';
+import { readAs } from '@/lib/db';
+import type {
+  CourseQuizSummary,
+  QuizAttempt,
+  QuizAttemptSummary,
+  QuizAuthoring,
+  QuizExportData,
+  QuizResultRow,
+  SaveQuestionInput,
+  SaveQuizInput,
+  StudentQuiz,
+} from '../domain/quiz';
+import type { QuizRepository } from '../ports/quiz-repository';
+
+/**
+ * The quiz functions (SN-QZ-001 Phase 1) are security-definer in the `assessment` schema. Database
+ * refusals arrive as an error message starting with the code (`forbidden`, `entitlement_required`,
+ * …); the application layer maps them to a usable result.
+ */
+export const postgresQuizRepository: QuizRepository = {
+  async courseQuizForAuthoring(accountId, courseId) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ data: (CourseQuizSummary & { quizId: string }) | null }>(
+          'select assessment.instructor_course_quiz($1) as data',
+          [courseId],
+        );
+        const data = result.rows[0]?.data ?? null;
+        return data;
+      },
+      accountId,
+    );
+  },
+
+  async getQuizAuthoring(accountId, quizId) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ data: QuizAuthoring | null }>(
+          'select assessment.instructor_get_quiz($1) as data',
+          [quizId],
+        );
+        const data = result.rows[0]?.data ?? null;
+        if (!data) return null;
+        return {
+          ...data,
+          passPercent: Number(data.passPercent),
+          attemptLimit: data.attemptLimit === null ? null : Number(data.attemptLimit),
+          timeLimitMinutes: data.timeLimitMinutes === null ? null : Number(data.timeLimitMinutes),
+          questions: (data.questions ?? []).map((question) => ({
+            ...question,
+            points: Number(question.points),
+            position: Number(question.position),
+            options: Array.isArray(question.options) ? question.options : [],
+            correctOptionIds: Array.isArray(question.correctOptionIds) ? question.correctOptionIds : [],
+          })),
+        };
+      },
+      accountId,
+    );
+  },
+
+  async saveQuiz(accountId, input: SaveQuizInput) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ id: string }>(
+          `select assessment.save_quiz($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) as id`,
+          [
+            input.quizId,
+            input.courseId,
+            input.title,
+            input.passPercent,
+            input.attemptLimit,
+            input.timeLimitMinutes,
+            input.randomizeQuestions,
+            input.randomizeOptions,
+            input.proctoringEnabled,
+            input.status,
+          ],
+        );
+        return { id: result.rows[0]?.id ?? '' };
+      },
+      accountId,
+    );
+  },
+
+  async saveQuestion(accountId, input: SaveQuestionInput) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ id: string }>(
+          `select assessment.save_question($1, $2, $3, $4, $5::jsonb, $6::jsonb, $7, $8, $9) as id`,
+          [
+            input.questionId,
+            input.quizId,
+            input.prompt,
+            input.type,
+            JSON.stringify(input.options),
+            JSON.stringify(input.correctOptionIds),
+            input.points,
+            input.position,
+            input.explanation,
+          ],
+        );
+        return { id: result.rows[0]?.id ?? '' };
+      },
+      accountId,
+    );
+  },
+
+  async deleteQuestion(accountId, questionId) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ ok: boolean }>(
+          'select assessment.delete_question($1) as ok',
+          [questionId],
+        );
+        return Boolean(result.rows[0]?.ok);
+      },
+      accountId,
+    );
+  },
+
+  async listAttempts(accountId, quizId) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ data: QuizAttemptSummary[] }>(
+          'select assessment.instructor_list_attempts($1) as data',
+          [quizId],
+        );
+        return result.rows[0]?.data ?? [];
+      },
+      accountId,
+    );
+  },
+
+  async exportData(accountId, quizId) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ data: QuizExportData | null }>(
+          'select assessment.instructor_export_data($1) as data',
+          [quizId],
+        );
+        return result.rows[0]?.data ?? null;
+      },
+      accountId,
+    );
+  },
+
+  async courseQuizForStudent(accountId, courseId) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ data: StudentQuiz | null }>(
+          'select assessment.student_course_quiz($1) as data',
+          [courseId],
+        );
+        return result.rows[0]?.data ?? null;
+      },
+      accountId,
+    );
+  },
+
+  async startAttempt(accountId, quizId) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ id: string }>(
+          'select assessment.student_start_attempt($1) as id',
+          [quizId],
+        );
+        return result.rows[0]?.id ?? '';
+      },
+      accountId,
+    );
+  },
+
+  async getAttempt(accountId, attemptId) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ data: QuizAttempt | null }>(
+          'select assessment.student_get_attempt($1) as data',
+          [attemptId],
+        );
+        return result.rows[0]?.data ?? null;
+      },
+      accountId,
+    );
+  },
+
+  async saveAnswer(accountId, attemptId, questionId, answer) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ ok: boolean }>(
+          'select assessment.student_save_answer($1, $2, $3::jsonb) as ok',
+          [attemptId, questionId, JSON.stringify(answer ?? null)],
+        );
+        return Boolean(result.rows[0]?.ok);
+      },
+      accountId,
+    );
+  },
+
+  async submitAttempt(accountId, attemptId) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ data: QuizAttempt }>(
+          'select assessment.student_submit_attempt($1) as data',
+          [attemptId],
+        );
+        return result.rows[0]?.data as QuizAttempt;
+      },
+      accountId,
+    );
+  },
+
+  async listMyResults(accountId) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ data: QuizResultRow[] }>(
+          'select assessment.student_list_my_attempts() as data',
+        );
+        return result.rows[0]?.data ?? [];
+      },
+      accountId,
+    );
+  },
+};

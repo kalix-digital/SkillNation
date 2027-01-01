@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.27 |
+| Version | 1.28 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 30 December 2026 |
+| Date | 1 January 2027 |
 | Related | SN-SRS-001, SN-SDD-001, SN-DBD-001, SN-SEC-003, SN-FS-ACA-001, SN-FS-TOOLS-001, SN-FS-LIB-001, SN-FS-CH-001, SN-FS-AI-001, SN-FS-AIC-001, SN-FS-STU-001, SN-DSS-001, SN-FS-COM-001, SN-FS-OPP-001 |
 
 ---
@@ -541,6 +541,31 @@ Opportunity endpoints (SN-MOD-028):
 
 
 ---
+
+### 3.14 Online quiz (SN-MOD-013, SN-QZ-001 Phase 1)
+
+**Phase 1 status (1 January 2027, SN-DEC-085).** The course quiz feature is implemented on the existing
+`assessment` schema (SN-DBD-001 §10). Instructor routes need an approved instructor and course
+ownership; learner routes need a signed-in, email-verified account enrolled in the course. Correct
+answers are never sent to a learner before the attempt is submitted. Authoring failures answer `422`
+(`validation_failed` with field messages), `403` (`forbidden` or `instructor_not_approved`), `404` or
+`401`; learner state conflicts (attempt limit, closed attempt, quiz not open, empty quiz) answer `409`
+(`conflict`); a learner without an enrolment answers `403` (`entitlement_required`).
+
+| ID | Method | Path | Auth | Purpose |
+|---|---|---|---|---|
+| SN-API-212 | POST | `/api/v1/quizzes` | Instructor | Create or update the course quiz settings (`quizId` updates, `courseId` selects the course); `201` on create |
+| SN-API-213 | GET/PATCH | `/api/v1/quizzes/{quizId}` | Instructor | Read the quiz with questions and correct answers; update settings |
+| SN-API-214 | POST | `/api/v1/quizzes/{quizId}/questions` | Instructor | Add a `single_choice`, `multiple_choice`, `true_false` or `short_answer` question |
+| SN-API-215 | PATCH/DELETE | `/api/v1/quizzes/{quizId}/questions/{questionId}` | Instructor | Update or delete one question |
+| SN-API-216 | GET | `/api/v1/quizzes/{quizId}/attempts` | Instructor | Submitted attempts with student name, student ID, score, pass state and status |
+| SN-API-217 | GET | `/api/v1/quizzes/{quizId}/export?format=docx\|xlsx\|pdf` | Instructor | Download the results file; format chosen at export time |
+| SN-API-218 | GET | `/api/v1/learn/{courseId}/quiz` | Enrolled session | The course's published quiz and the caller's attempt summary, or `null` |
+| SN-API-219 | POST | `/api/v1/learn/{courseId}/quiz/attempts` | Enrolled session | Start or resume an attempt; `201` with `attemptId` |
+| SN-API-220 | GET | `/api/v1/quiz-attempts/{attemptId}` | Owner | Attempt questions (no answers) while in progress, or the graded result after submit |
+| SN-API-221 | POST | `/api/v1/quiz-attempts/{attemptId}/answer` | Owner | Save one answer (`{ questionId, answer }`) while in progress |
+| SN-API-222 | POST | `/api/v1/quiz-attempts/{attemptId}/submit` | Owner | Grade and submit the attempt (idempotent); returns score, pass state and per-question review |
+| SN-API-223 | GET | `/api/v1/me/quiz-results` | Session | The caller's submitted quiz attempts |
 
 ## 4. REPRESENTATIVE CONTRACTS
 

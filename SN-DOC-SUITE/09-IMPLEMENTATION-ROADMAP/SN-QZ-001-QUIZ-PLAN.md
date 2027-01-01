@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-QZ-001 |
 | Title | Online Quiz — Implementation Plan |
-| Version | 0.1 |
-| Status | **DRAFT — planning only.** No code written yet. Awaiting Product Owner confirmation before Phase 1. |
+| Version | 0.2 |
+| Status | **Phase 1 delivered (web).** Phases 2–4 remain planned. |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 31 December 2026 |
+| Date | 1 January 2027 |
 | Authority | [SN-API-001](../03-SOFTWARE-ENGINEERING/API-SPECIFICATION.md), [SN-SAD-001](../03-SOFTWARE-ENGINEERING/SAD.md), [SN-PRD-001](../01-PROJECT-FOUNDATION/PRD.md), SN-DEC-057 (one account = one device), SN-DEC-083 (account can move device) |
 | Related | [SN-MOB-001](SN-MOB-001-MOBILE-APP-PLAN.md), [RESUME-STATE](RESUME-STATE.md), [AI-EXECUTION-ROADMAP](AI-EXECUTION-ROADMAP.md) |
 
@@ -35,6 +35,14 @@ Both scopes share the same feature set. The only difference is who can take the 
 - Proctoring requires the student's consent before the quiz starts.
 
 ## 3. Data model (new tables)
+
+**Phase 1 note (SN-DEC-085):** the repository already had `assessment.quizzes`, `assessment.questions`
+and `assessment.attempts` (SN-DBD-001 §10), and certificate issuance reads them. Phase 1 extends the
+existing `assessment` schema instead of adding the `quiz` schema listed below. The table and field names
+map as follows: `quiz.quizzes` → `assessment.quizzes`, `quiz.questions` → `assessment.questions`,
+`quiz.attempts` → `assessment.attempts` (answers stay in its `answers` jsonb), `pass_mark_percent` →
+`pass_percent`. `quiz.links`, `quiz.answers`, `quiz.proctor_events`, `quiz.face_photos` and
+`quiz.retention_settings` arrive with Phase 2 and Phase 4. The plan below is kept as the original design.
 
 - `quiz.quizzes`: id, title, scope (course/standalone), course_id (nullable), owner_instructor_id, status, time_limit_minutes (nullable), pass_mark_percent, randomize_questions, randomize_options, proctoring_enabled, created_at, updated_at.
 - `quiz.questions`: id, quiz_id, type (single/multi/truefalse/short), body, options (jsonb), correct_answer (jsonb), points, position.
@@ -128,10 +136,38 @@ Web quiz:
 
 ## 10. Phased rollout
 
-- Phase 1 (web): data model + course quiz create/edit + student take quiz + score + export (docx/xlsx/pdf).
+- Phase 1 (web): data model + course quiz create/edit + student take quiz + score + export (docx/xlsx/pdf). **DONE 1 January 2027** — migration `20270101090000_quiz_phase1.sql`, `modules/quiz`, API routes, instructor editor, learner quiz screens, docx/xlsx/pdf export and unit tests.
 - Phase 2 (web): stand-alone quiz + timed link + access code + payment + attendance report.
 - Phase 3 (mobile): take quiz in the app.
 - Phase 4 (mobile): proctoring (consent, face capture, compare, behaviour events, instructor review).
+
+### Phase 1 delivery (1 January 2027)
+
+- Data model: migration `supabase/migrations/20270101090000_quiz_phase1.sql` extends `assessment` with
+  quiz scope/status/time limit/randomisation/proctoring switch, `short_answer` question type and points,
+  and in-progress attempts with score and duration columns. Security-definer functions cover instructor
+  authoring (`save_quiz`, `save_question`, `delete_question`, `instructor_get_quiz`,
+  `instructor_course_quiz`, `instructor_list_attempts`, `instructor_export_data`) and learner attempts
+  (`student_course_quiz`, `student_start_attempt`, `student_get_attempt`, `student_save_answer`,
+  `student_submit_attempt`, `student_list_my_attempts`). Direct table access stays closed.
+- Instructor editor: `/instructor/courses/[courseId]/quiz` with quiz settings, question add/edit/delete,
+  submitted attempts and Word/Excel/PDF export links.
+- Learner screens: `/learn/[courseId]/quiz` and `/learn/[courseId]/quiz/[attemptId]`, with a link from
+  the course lesson page. `/my-quiz-results` now lists real submitted attempts.
+- API (§3.14 in SN-API-001): `POST /api/v1/quizzes`, `GET/PATCH /api/v1/quizzes/{id}`,
+  `POST /api/v1/quizzes/{id}/questions`, `PATCH/DELETE /api/v1/quizzes/{id}/questions/{qid}`,
+  `GET /api/v1/quizzes/{id}/attempts`, `GET /api/v1/quizzes/{id}/export?format=docx|xlsx|pdf`,
+  `GET /api/v1/learn/{courseId}/quiz`, `POST /api/v1/learn/{courseId}/quiz/attempts`,
+  `GET /api/v1/quiz-attempts/{id}`, `POST /api/v1/quiz-attempts/{id}/answer`,
+  `POST /api/v1/quiz-attempts/{id}/submit`, `GET /api/v1/me/quiz-results`.
+- Export: `lib/quiz/export.ts` builds `.docx` and `.xlsx` as ZIP containers and `.pdf` as a minimal
+  single-font PDF, with no new dependency. The file carries the quiz header, the attempt table and
+  per-question statistics.
+- Evidence: `npm run typecheck` **0**; focused vitest `tests/unit/quiz` **16/16**;
+  `npm run test:coverage` exit **0**; `npm run build` exit **0**. SQL suite
+  `supabase/tests/quiz_phase1.sql` is written and wired into `verify_local.py` but was not run here
+  (no PostgreSQL in this workspace). The migration is not applied to the hosted database, nothing is
+  deployed and no browser view was taken.
 
 ## 11. Open items
 

@@ -107,12 +107,20 @@ export default async function InstructorCourseEditorPage({
 
   return (
     <div className="mx-auto max-w-[1180px] px-4 py-6 sm:px-6 sm:py-8">
-      <Link
-        href="/instructor/courses"
-        className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-surface-raised/70 px-4 py-2 text-xs font-semibold text-ink-secondary transition-colors hover:text-ink-primary"
-      >
-        ← Your courses
-      </Link>
+      <div className="flex flex-wrap items-center gap-2">
+        <Link
+          href="/instructor/courses"
+          className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-surface-raised/70 px-4 py-2 text-xs font-semibold text-ink-secondary transition-colors hover:text-ink-primary"
+        >
+          ← Your courses
+        </Link>
+        <Link
+          href={`/instructor/courses/${course.id}/quiz`}
+          className="inline-flex items-center gap-2 rounded-full border border-violet-accent/40 bg-surface-raised/70 px-4 py-2 text-xs font-semibold text-violet-accent transition-colors hover:bg-surface-overlay"
+        >
+          Course quiz
+        </Link>
+      </div>
 
       <section className="relative mt-4 overflow-hidden rounded-3xl border border-white/10 bg-[linear-gradient(115deg,#0D0F1D_0%,#1C1038_52%,#2E1A5E_100%)] p-6 sm:p-8">
         <div
