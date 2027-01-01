@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-QZ-001 |
 | Title | Online Quiz — Implementation Plan |
-| Version | 0.4 |
-| Status | **Phases 1–3 delivered (web and mobile).** Phase 4 (proctoring) remains planned. |
+| Version | 0.6 |
+| Status | **Phases 1–4 delivered (web and mobile).** Proctoring is built; automatic face matching and the export behaviour columns remain open (see Phase 4 delivery). |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 1 January 2027 |
@@ -139,7 +139,7 @@ Web quiz:
 - Phase 1 (web): data model + course quiz create/edit + student take quiz + score + export (docx/xlsx/pdf). **DONE 1 January 2027** — migration `20270101090000_quiz_phase1.sql`, `modules/quiz`, API routes, instructor editor, learner quiz screens, docx/xlsx/pdf export and unit tests.
 - Phase 2 (web): stand-alone quiz + timed link + access code + payment + attendance report. **DONE 1 January 2027** — migration `20270101093000_quiz_phase2.sql`, stand-alone authoring and share links, access code, payment through the order flow, auto-submit when a link closes, and the quiz export as the attendance report.
 - Phase 3 (mobile): take quiz in the app. **DONE 1 January 2027** — course quiz entry on the mobile course page, quiz start screen and attempt runner with answer saving, timer auto-submit, result review (SN-DEC-087).
-- Phase 4 (mobile): proctoring (consent, face capture, compare, behaviour events, instructor review).
+- Phase 4 (mobile): proctoring (consent, face capture, compare, behaviour events, instructor review). **BUILT 1 January 2027** — migration `20270101100000_quiz_phase4.sql`, proctoring API routes, mobile consent + camera capture + behaviour events, instructor proctoring review page and retention purge job (SN-DEC-089). No automatic face-matching provider: mismatch is a manual reviewer flag. Not applied/run (no database or device here).
 
 ### Phase 1 delivery (1 January 2027)
 
@@ -223,8 +223,12 @@ Web quiz:
   runner.
 - Verified: `npm run typecheck:mobile` **0**; `npm run typecheck:shared` **0**; `npm run typecheck`
   **0**. No device or emulator run and no visual check; no migration, API or deployment change.
-- Open: stand-alone quiz links and paid links use the web page `/quiz/[token]`; the app does not
-  open them yet. Proctoring stays in Phase 4.
+- Stand-alone quiz links in the app (SN-DEC-088, 1 January 2027): the mobile app now opens a
+  stand-alone link by token or pasted link from the dashboard (`/quiz-link/[token]`) and takes the
+  attempt in the app (`/quiz-link/[token]/attempt/[attemptId]`, same runner as the course quiz). A
+  required access code is entered in the app. A required payment hands off to the web page
+  `/quiz/[token]` (link opened in the browser) because the checkout stays on the web; after paying,
+  the learner refreshes and starts in the app. Proctoring stays in Phase 4.
 
 ## 11. Open items
 
@@ -239,3 +243,35 @@ Web quiz:
 - Specs win. If the suite is silent on a point, record a decision instead of inventing behaviour.
 EOF
 echo done
+
+### Phase 4 delivery (1 January 2027)
+
+- Migration `supabase/migrations/20270101100000_quiz_phase4.sql`: `assessment.proctor_events`,
+  `assessment.face_photos`, `assessment.quiz_retention_settings` (default 30 days) and
+  `attempts.proctoring_consent_at`; security-definer functions for learner consent, events, photo
+  registration and status, instructor review, manual mismatch flag, admin retention and
+  `purge_quiz_proctoring`. SQL suite `supabase/tests/quiz_phase4.sql` is wired into
+  `verify_local.py` (not run here: no PostgreSQL).
+- API: `GET/POST /api/v1/quiz-attempts/{id}/proctoring`, `/proctoring-consent`, `/proctor-event`,
+  `/face`, `GET /api/v1/quizzes/{id}/proctoring`,
+  `GET /api/v1/proctoring-photos/{photoId}`,
+  `POST /api/v1/quiz-attempts/{id}/flag-mismatch`, `GET/PATCH /api/v1/admin/quiz-retention` and the
+  internal job `GET/POST /api/internal/jobs/quiz-retention` (SN-API-001 §3.14).
+- Photo storage: private Supabase Storage bucket, `QUIZ_PROCTOR_BUCKET` (default `quiz-proctoring`).
+  The bucket must exist and be private before uploads work; without `NEXT_PUBLIC_SUPABASE_URL` and
+  `SUPABASE_SERVICE_ROLE_KEY` the upload route answers `503`.
+- Mobile: the shared quiz runner shows a consent screen before the questions of a proctored attempt,
+  captures the reference photo with `expo-camera` (front camera) before the quiz opens, captures a
+  photo every 30 seconds while answering, and records `app_background`, `screen_minimized` and
+  `app_switch` events from `AppState`. `screenshot` is accepted by the API but the app does not
+  detect screenshots (no listener installed). The camera permission text is set in the `expo-camera`
+  plugin in `apps/mobile/app.json`.
+- Instructor review: `/instructor/quizzes/[quizId]/proctoring` (linked from the quiz editor) shows
+  per-attempt behaviour counts, risk flags, the event list and signed-URL face photos, with a
+  "Mark face mismatch" action.
+- Not delivered in this increment: automatic face comparison (no face-matching provider is
+  configured; the instructor compares photos and marks a mismatch), and the behaviour columns in the
+  Word/Excel/PDF export (the export still points to the proctoring panel). Both stay open.
+- Verified: `npm run typecheck:mobile` **0**; `npm run typecheck:shared` **0**; `npm run typecheck`
+  **0**; `npx vitest run tests/unit/quiz` 27 passed. No device or emulator run and no visual check;
+  migration not applied, SQL suite not run.

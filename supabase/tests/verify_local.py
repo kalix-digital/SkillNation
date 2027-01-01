@@ -148,6 +148,9 @@ files.append("supabase/tests/identity_region_device.sql")
 # Own accounts 241–243; own courses b101–b102.
 files.append("supabase/tests/quiz_phase1.sql")
 files.append("supabase/tests/quiz_phase2.sql")
+# SN-QZ-001 Phase 4: quiz proctoring (consent, photos, events, review, retention, purge).
+# Own accounts 247–250; own stand-alone quiz.
+files.append("supabase/tests/quiz_phase4.sql")
 
 failures = []
 for rel in files:

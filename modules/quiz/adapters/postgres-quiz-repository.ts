@@ -2,6 +2,11 @@ import type { PoolClient } from 'pg';
 import { readAs } from '@/lib/db';
 import type {
   CourseQuizSummary,
+  FacePhotoResult,
+  ProctorPhotoPath,
+  ProctoringStatus,
+  QuizProctoringSummary,
+  QuizRetention,
   QuizAttempt,
   QuizAttemptSummary,
   QuizAuthoring,
@@ -395,6 +400,131 @@ export const postgresQuizRepository: QuizRepository = {
           'select assessment.student_list_my_attempts() as data',
         );
         return result.rows[0]?.data ?? [];
+      },
+      accountId,
+    );
+  },
+
+  async attemptProctoring(accountId, attemptId) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ data: ProctoringStatus | null }>(
+          'select assessment.student_attempt_proctoring($1) as data',
+          [attemptId],
+        );
+        return result.rows[0]?.data ?? null;
+      },
+      accountId,
+    );
+  },
+
+  async recordConsent(accountId, attemptId) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ at: string }>(
+          'select assessment.student_record_proctoring_consent($1) as at',
+          [attemptId],
+        );
+        return result.rows[0]?.at ?? '';
+      },
+      accountId,
+    );
+  },
+
+  async recordProctorEvent(accountId, attemptId, eventType, detail) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ id: string }>(
+          'select assessment.student_record_proctor_event($1, $2, $3::jsonb) as id',
+          [attemptId, eventType, JSON.stringify(detail)],
+        );
+        return result.rows[0]?.id ?? '';
+      },
+      accountId,
+    );
+  },
+
+  async registerFacePhoto(accountId, attemptId, kind, storagePath) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ data: FacePhotoResult }>(
+          'select assessment.student_register_face_photo($1, $2, $3) as data',
+          [attemptId, kind, storagePath],
+        );
+        return result.rows[0]?.data as FacePhotoResult;
+      },
+      accountId,
+    );
+  },
+
+  async proctoringSummary(accountId, quizId) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ data: QuizProctoringSummary }>(
+          'select assessment.instructor_proctoring_summary($1) as data',
+          [quizId],
+        );
+        return result.rows[0]?.data as QuizProctoringSummary;
+      },
+      accountId,
+    );
+  },
+
+  async proctorPhoto(accountId, photoId) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ data: ProctorPhotoPath | null }>(
+          'select assessment.instructor_proctor_photo($1) as data',
+          [photoId],
+        );
+        return result.rows[0]?.data ?? null;
+      },
+      accountId,
+    );
+  },
+
+  async flagFaceMismatch(accountId, attemptId) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ id: string }>(
+          'select assessment.instructor_flag_face_mismatch($1) as id',
+          [attemptId],
+        );
+        return result.rows[0]?.id ?? '';
+      },
+      accountId,
+    );
+  },
+
+  async getRetention(accountId) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ data: QuizRetention }>(
+          'select assessment.admin_get_quiz_retention() as data',
+        );
+        return result.rows[0]?.data as QuizRetention;
+      },
+      accountId,
+    );
+  },
+
+  async setRetention(accountId, days) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ data: QuizRetention }>(
+          'select assessment.admin_set_quiz_retention($1) as data',
+          [days],
+        );
+        return result.rows[0]?.data as QuizRetention;
       },
       accountId,
     );

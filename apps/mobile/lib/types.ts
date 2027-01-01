@@ -195,6 +195,32 @@ export type QuizAttempt = {
   questions: AttemptQuestion[];
 };
 
+export type QuizLinkWindowState = 'open' | 'not_open_yet' | 'closed';
+
+export type StudentQuizLink = {
+  linkId: string;
+  quizId: string;
+  title: string;
+  passPercent: number;
+  questionCount: number;
+  timeLimitMinutes: number | null;
+  attemptLimit: number | null;
+  maxAttempts: number | null;
+  opensAt: string | null;
+  closesAt: string | null;
+  windowState: QuizLinkWindowState;
+  requiresCode: boolean;
+  codeVerified: boolean;
+  paymentRequired: boolean;
+  priceMinor: number | null;
+  currency: string | null;
+  paid: boolean;
+  attemptsUsed: number;
+  inProgressAttemptId: string | null;
+  bestPercent: number | null;
+  passed: boolean;
+};
+
 export type QuizResultRow = {
   attemptId: string;
   quizId: string;
@@ -208,4 +234,33 @@ export type QuizResultRow = {
   startedAt: string;
   submittedAt: string | null;
   durationSeconds: number | null;
+};
+
+export type ProctoringEventType =
+  | 'no_face'
+  | 'different_face'
+  | 'multiple_faces'
+  | 'looked_away'
+  | 'app_background'
+  | 'app_switch'
+  | 'screen_minimized'
+  | 'screenshot';
+
+export type ProctoringStatus = {
+  attemptId: string;
+  enabled: boolean;
+  status: AttemptStatus;
+  consentAt: string | null;
+  eventCount: number;
+  photoCount: number;
+  referenceCaptured: boolean;
+  intervalSeconds: number;
+  retentionDays: number;
+};
+
+export type FacePhotoResult = {
+  photoId: string;
+  kind: 'reference' | 'capture';
+  capturedAt: string;
+  deleteAfter: string;
 };

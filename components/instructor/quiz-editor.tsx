@@ -603,6 +603,22 @@ export function QuizEditor({
 
         {quiz && (
           <section className={CARD}>
+            <h2 className="text-base font-semibold text-ink-primary">Proctoring</h2>
+            <p className="mt-2 text-sm text-ink-secondary">
+              {quiz.proctoringEnabled
+                ? 'Proctoring is on. Review behaviour events, risk flags and face photos per attempt.'
+                : 'Proctoring is off for this quiz. Turn it on in the quiz settings to record behaviour events and face photos in the mobile app.'}
+            </p>
+            <div className="mt-4">
+              <a href={`/instructor/quizzes/${quiz.id}/proctoring`} className={GHOST}>
+                Open proctoring review
+              </a>
+            </div>
+          </section>
+        )}
+
+        {quiz && (
+          <section className={CARD}>
             <h2 className="text-base font-semibold text-ink-primary">Export results</h2>
             <p className="mt-2 text-sm text-ink-secondary">
               Choose a format. Each file has the quiz header, the attempt table and per-question

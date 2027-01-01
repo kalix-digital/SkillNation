@@ -219,6 +219,89 @@ export type SaveQuizLinkInput = {
   currency: string | null;
 };
 
+export type ProctoringEventType =
+  | 'no_face'
+  | 'different_face'
+  | 'multiple_faces'
+  | 'looked_away'
+  | 'app_background'
+  | 'app_switch'
+  | 'screen_minimized'
+  | 'screenshot';
+
+export type ProctoringStatus = {
+  attemptId: string;
+  enabled: boolean;
+  status: AttemptStatus;
+  consentAt: string | null;
+  eventCount: number;
+  photoCount: number;
+  referenceCaptured: boolean;
+  intervalSeconds: number;
+  retentionDays: number;
+};
+
+export type FacePhotoResult = {
+  photoId: string;
+  kind: 'reference' | 'capture';
+  capturedAt: string;
+  deleteAfter: string;
+};
+
+export type ProctorEvent = {
+  eventId: string;
+  eventType: ProctoringEventType;
+  occurredAt: string;
+  detail: Record<string, unknown>;
+};
+
+export type ProctorPhoto = {
+  photoId: string;
+  kind: 'reference' | 'capture';
+  capturedAt: string;
+  deleteAfter: string;
+};
+
+export type ProctorCounts = Record<ProctoringEventType, number>;
+
+export type ProctoringAttemptSummary = {
+  attemptId: string;
+  studentName: string;
+  studentId: string | null;
+  email: string;
+  startedAt: string;
+  submittedAt: string | null;
+  status: AttemptStatus;
+  scorePercent: number | null;
+  passed: boolean | null;
+  consentAt: string | null;
+  counts: ProctorCounts;
+  photoCount: number;
+  hasReference: boolean;
+  riskFlags: string[];
+  events: ProctorEvent[];
+  photos: ProctorPhoto[];
+};
+
+export type QuizProctoringSummary = {
+  quizId: string;
+  title: string;
+  proctoringEnabled: boolean;
+  retentionDays: number;
+  attempts: ProctoringAttemptSummary[];
+};
+
+export type ProctorPhotoPath = {
+  photoId: string;
+  attemptId: string;
+  kind: 'reference' | 'capture';
+  storagePath: string;
+  capturedAt: string;
+  deleteAfter: string;
+};
+
+export type QuizRetention = { retentionDays: number; updatedAt: string | null };
+
 export type QuizFailureCode =
   | 'not_found'
   | 'link_not_found'
@@ -251,7 +334,15 @@ export type QuizFailureCode =
   | 'quiz_empty'
   | 'attempt_not_found'
   | 'attempt_closed'
-  | 'question_not_found';
+  | 'question_not_found'
+  | 'proctoring_not_enabled'
+  | 'consent_required'
+  | 'invalid_event_type'
+  | 'invalid_photo'
+  | 'reference_exists'
+  | 'proctoring_limit'
+  | 'invalid_retention'
+  | 'storage_unavailable';
 
 export type QuizResult<T> =
   | { ok: true; value: T }

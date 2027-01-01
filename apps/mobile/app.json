@@ -17,7 +17,8 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
-      "expo-video"
+      "expo-video",
+      ["expo-camera", { "cameraPermission": "Allow ednori to use the camera for quiz proctoring." }]
     ],
     "experiments": {
       "typedRoutes": false

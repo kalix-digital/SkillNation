@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, T
 import { ApiError, listEnrolments } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import type { EnrolmentSummary } from '../../lib/types';
-import { ErrorNote, PrimaryButton, Screen, styles as ui } from '../../components/ui';
+import { ErrorNote, Field, PrimaryButton, Screen, styles as ui } from '../../components/ui';
 import { colors } from '../../lib/theme';
 
 function formatDuration(minutes: number | null): string {
@@ -22,6 +22,8 @@ export default function DashboardScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [linkInput, setLinkInput] = useState('');
+  const [linkError, setLinkError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -45,6 +47,22 @@ export default function DashboardScreen() {
       void load();
     }, [load]),
   );
+
+  // Stand-alone quiz links: accept a full link or the token itself.
+  function openQuizLink(): void {
+    setLinkError(null);
+    let value = linkInput.trim();
+    const marker = value.includes('/quiz-link/') ? '/quiz-link/' : value.includes('/quiz/') ? '/quiz/' : null;
+    if (marker) {
+      value = value.slice(value.indexOf(marker) + marker.length).split(/[?#/]/)[0] ?? '';
+    }
+    if (!/^[a-z0-9]{20,64}$/.test(value)) {
+      setLinkError('Paste the full quiz link or its token.');
+      return;
+    }
+    setLinkInput('');
+    router.push(`/quiz-link/${value}`);
+  }
 
   const active = enrolments.filter((item) => item.status !== 'cancelled');
   const completed = active.filter((item) => item.status === 'completed').length;
@@ -86,6 +104,21 @@ export default function DashboardScreen() {
             <Text style={styles.statValue}>{lessonsDone}</Text>
             <Text style={ui.meta}>Lessons done</Text>
           </View>
+        </View>
+
+        <View style={ui.card}>
+          <Text style={ui.cardTitle}>Have a quiz link?</Text>
+          <Text style={ui.cardText}>Paste the link your instructor shared, or its token.</Text>
+          <Field
+            label="Quiz link"
+            value={linkInput}
+            onChangeText={setLinkInput}
+            autoCapitalize="none"
+            autoCorrect={false}
+            placeholder="https://…/quiz/… or the token"
+          />
+          <ErrorNote message={linkError} />
+          <PrimaryButton title="Open quiz link" onPress={openQuizLink} />
         </View>
 
         <Text style={ui.sectionTitle}>My Courses</Text>

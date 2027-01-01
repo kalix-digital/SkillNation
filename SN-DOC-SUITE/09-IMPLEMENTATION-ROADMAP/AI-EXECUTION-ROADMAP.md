@@ -558,3 +558,16 @@ history of what was built, why, and how it was verified — from an empty reposi
 - Scope: mobile quiz client calls and types (`apps/mobile/lib/api.ts`, `types.ts`); Course quiz card on the mobile course detail; screens `/quiz/[courseId]` and `/quiz/[courseId]/attempt/[attemptId]` with answer saving, time-limit auto-submit and result review. No migration, API or deployment change.
 - Status: **IN PROGRESS** — code written. Verified: `npm run typecheck:mobile` **0**; `npm run typecheck:shared` **0**; `npm run typecheck` **0**. No device or emulator run; no visual check.
 - Next: run on a device or emulator when one is available; Phase 4 (proctoring).
+
+### P22-3b — Stand-alone quiz links in the mobile app (built locally, not run on a device)
+- Authority: SN-QZ-001 Phase 2 and 3; SN-DEC-088; SN-API-001 §3.14; SN-MOB-001.
+- Scope: mobile link client calls and types (`getQuizLink`, `verifyQuizLinkCode`, `startQuizLinkAttempt`), dashboard link entry, screens `/quiz-link/[token]` and `/quiz-link/[token]/attempt/[attemptId]`, shared `components/quiz-attempt.tsx` runner used by the course quiz and link attempts. Paid links hand off to the web checkout page. No migration, API or web change.
+- Status: **IN PROGRESS** — code written. Verified: `npm run typecheck:mobile` **0**; `npm run typecheck:shared` **0**; `npm run typecheck` **0**. No device or emulator run; no visual check.
+- Next: run on a device or emulator when one is available; Phase 4 (proctoring).
+
+### P22-4 — Online quiz Phase 4 (mobile): proctoring
+
+- Authority: SN-QZ-001 Phase 4; SN-DEC-089; SN-API-001 §3.14; SN-DBD-001 §10; SN-MOB-001.
+- Scope: migration `20270101100000_quiz_phase4.sql` and SQL suite `supabase/tests/quiz_phase4.sql`; proctoring API routes and private photo storage; mobile consent, reference photo, interval face capture and behaviour events; instructor proctoring review page; admin retention setting and retention purge job.
+- Status: **IN PROGRESS** — code written, migration and SQL suite not applied/run. Verified: `npm run typecheck:mobile` **0**; `npm run typecheck:shared` **0**; `npm run typecheck` **0**; `npx vitest run tests/unit/quiz` 27 passed. No device or emulator run; no visual check.
+- Open: automatic face comparison (manual reviewer flag for now); behaviour columns in the export; screenshot detection on mobile; create the private `quiz-proctoring` storage bucket; apply the migration and run the SQL suite.

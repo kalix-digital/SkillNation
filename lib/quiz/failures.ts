@@ -24,6 +24,9 @@ const VALIDATION: QuizFailureCode[] = [
   'invalid_price',
   'invalid_currency',
   'invalid_access_code',
+  'invalid_event_type',
+  'invalid_photo',
+  'invalid_retention',
 ];
 
 const CONFLICT: QuizFailureCode[] = [
@@ -35,6 +38,10 @@ const CONFLICT: QuizFailureCode[] = [
   'quiz_closed',
   'access_code_required',
   'payment_required',
+  'proctoring_not_enabled',
+  'consent_required',
+  'reference_exists',
+  'proctoring_limit',
 ];
 
 export function quizFailureResponse(result: {

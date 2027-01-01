@@ -34,6 +34,8 @@ export default function AppLayout() {
       <Tabs.Screen name="review/[courseId]" options={{ href: null }} />
       <Tabs.Screen name="quiz/[courseId]/index" options={{ href: null }} />
       <Tabs.Screen name="quiz/[courseId]/attempt/[attemptId]" options={{ href: null }} />
+      <Tabs.Screen name="quiz-link/[token]/index" options={{ href: null }} />
+      <Tabs.Screen name="quiz-link/[token]/attempt/[attemptId]" options={{ href: null }} />
     </Tabs>
   );
 }

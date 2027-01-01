@@ -1,5 +1,10 @@
 import type {
   CourseQuizSummary,
+  FacePhotoResult,
+  ProctorPhotoPath,
+  ProctoringStatus,
+  QuizRetention,
+  QuizProctoringSummary,
   QuizAttempt,
   QuizAttemptSummary,
   QuizAuthoring,
@@ -36,4 +41,13 @@ export interface QuizRepository {
   saveAnswer(accountId: string, attemptId: string, questionId: string, answer: unknown): Promise<boolean>;
   submitAttempt(accountId: string, attemptId: string): Promise<QuizAttempt>;
   listMyResults(accountId: string): Promise<QuizResultRow[]>;
+  attemptProctoring(accountId: string, attemptId: string): Promise<ProctoringStatus | null>;
+  recordConsent(accountId: string, attemptId: string): Promise<string>;
+  recordProctorEvent(accountId: string, attemptId: string, eventType: string, detail: Record<string, unknown>): Promise<string>;
+  registerFacePhoto(accountId: string, attemptId: string, kind: string, storagePath: string): Promise<FacePhotoResult>;
+  proctoringSummary(accountId: string, quizId: string): Promise<QuizProctoringSummary>;
+  proctorPhoto(accountId: string, photoId: string): Promise<ProctorPhotoPath | null>;
+  flagFaceMismatch(accountId: string, attemptId: string): Promise<string>;
+  getRetention(accountId: string): Promise<QuizRetention>;
+  setRetention(accountId: string, days: number): Promise<QuizRetention>;
 }

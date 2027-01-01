@@ -23,8 +23,12 @@ import type {
   ProgressUpdate,
   QuizAttempt,
   QuizResultRow,
+  FacePhotoResult,
+  ProctoringEventType,
+  ProctoringStatus,
   RegisterStatus,
   StudentQuiz,
+  StudentQuizLink,
 } from './types';
 
 /**
@@ -333,6 +337,75 @@ export async function submitQuizAttempt(attemptId: string): Promise<QuizAttempt>
   const result = await request<ApiSuccess<QuizAttempt>>(
     `/api/v1/quiz-attempts/${encodeURIComponent(attemptId)}/submit`,
     { method: 'POST' },
+  );
+  return result.data;
+}
+
+/** A stand-alone quiz link's quiz, timing window, gates and the caller's summary, or null (SN-API-226). */
+export async function getQuizLink(token: string): Promise<StudentQuizLink | null> {
+  const result = await request<ApiSuccess<{ link: StudentQuizLink | null }>>(
+    `/api/v1/quiz-links/${encodeURIComponent(token)}`,
+  );
+  return result.data.link;
+}
+
+/** Check the link's access code and remember it for this account (SN-API-227). */
+export async function verifyQuizLinkCode(token: string, code: string): Promise<boolean> {
+  const result = await request<ApiSuccess<{ verified: boolean }>>(
+    `/api/v1/quiz-links/${encodeURIComponent(token)}/verify-code`,
+    { method: 'POST', body: { code } },
+  );
+  return result.data.verified;
+}
+
+/** Start or resume a stand-alone quiz link attempt (SN-API-228). */
+export async function startQuizLinkAttempt(token: string, code?: string): Promise<string> {
+  const result = await request<ApiSuccess<{ attemptId: string }>>(
+    `/api/v1/quiz-links/${encodeURIComponent(token)}/start`,
+    { method: 'POST', body: code ? { code } : {} },
+  );
+  return result.data.attemptId;
+}
+
+/** Proctoring state of the caller's attempt (SN-QZ-001 Phase 4). */
+export async function getAttemptProctoring(attemptId: string): Promise<ProctoringStatus> {
+  const result = await request<ApiSuccess<ProctoringStatus>>(
+    `/api/v1/quiz-attempts/${attemptId}/proctoring`,
+  );
+  return result.data;
+}
+
+/** Agree to proctoring before the quiz opens. */
+export async function recordProctoringConsent(attemptId: string): Promise<string> {
+  const result = await request<ApiSuccess<{ consentAt: string }>>(
+    `/api/v1/quiz-attempts/${attemptId}/proctoring-consent`,
+    { method: 'POST', body: {} },
+  );
+  return result.data.consentAt;
+}
+
+/** Record one proctoring behaviour event. */
+export async function sendProctorEvent(
+  attemptId: string,
+  eventType: ProctoringEventType,
+  detail: Record<string, unknown> = {},
+): Promise<string> {
+  const result = await request<ApiSuccess<{ eventId: string }>>(
+    `/api/v1/quiz-attempts/${attemptId}/proctor-event`,
+    { method: 'POST', body: { eventType, detail } },
+  );
+  return result.data.eventId;
+}
+
+/** Upload one face photo (JPEG base64) for the attempt. */
+export async function uploadFacePhoto(
+  attemptId: string,
+  kind: 'reference' | 'capture',
+  imageBase64: string,
+): Promise<FacePhotoResult> {
+  const result = await request<ApiSuccess<FacePhotoResult>>(
+    `/api/v1/quiz-attempts/${attemptId}/face`,
+    { method: 'POST', body: { kind, imageBase64 } },
   );
   return result.data;
 }

@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.25 |
+| Version | 1.26 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -595,7 +595,7 @@ Unique: `(referrer_account_id, course_id)`.
 | time_limit_minutes | int | null, 1–600 |
 | randomize_questions | boolean | not null default false |
 | randomize_options | boolean | not null default false |
-| proctoring_enabled | boolean | not null default false (Phase 4) |
+| proctoring_enabled | boolean | not null default false (Phase 4; used by `assessment.student_attempt_proctoring` and the Phase 4 functions) |
 | owner_account_id | uuid | null FK for stand-alone quizzes (Phase 2) |
 
 `course_id` and `category_id` are nullable for stand-alone quizzes (`scope = 'standalone'`, `owner_account_id` set); `quizzes_scope_shape` requires a course and category for a course quiz and no course, with an owner, for a stand-alone quiz.
@@ -631,8 +631,11 @@ Unique: `(referrer_account_id, course_id)`.
 | unanswered_count | int | not null default 0 |
 | duration_seconds | int | null |
 | link_id | uuid | null FK → `assessment.quiz_links` (Phase 2) |
+| proctoring_consent_at | timestamptz | null (Phase 4; set when the learner agrees to proctoring) |
 | started_at | timestamptz | not null |
 | submitted_at | timestamptz | null (set when the attempt is graded) |
+
+**P4 proctoring (SN-QZ-001 Phase 4, SN-DEC-089).** `assessment.proctor_events` (attempt_id, event_type, occurred_at, detail) and `assessment.face_photos` (attempt_id, kind reference/capture, storage_path, captured_at, delete_after) are closed to browser roles. `assessment.quiz_retention_settings` (single row, `retention_days` default 30) is admin-controlled. Security-definer functions: `student_attempt_proctoring`, `student_record_proctoring_consent`, `student_record_proctor_event`, `student_register_face_photo`, `instructor_proctoring_summary`, `instructor_proctor_photo`, `instructor_flag_face_mismatch`, `admin_get_quiz_retention`, `admin_set_quiz_retention`, and `purge_quiz_proctoring` (service role only). Photo bytes live in the private Supabase Storage bucket `quiz-proctoring` (`QUIZ_PROCTOR_BUCKET` overrides it).
 
 **P1 quiz (SN-QZ-001 Phase 1, SN-DEC-085).** The quiz tables stay closed to browser roles; reads and
 writes go through security-definer functions in `assessment` (`save_quiz`, `save_question`,

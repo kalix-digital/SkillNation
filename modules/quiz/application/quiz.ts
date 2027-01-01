@@ -1,5 +1,11 @@
 import type {
   CourseQuizSummary,
+  FacePhotoResult,
+  ProctorPhotoPath,
+  ProctoringEventType,
+  ProctoringStatus,
+  QuizProctoringSummary,
+  QuizRetention,
   QuizAttempt,
   QuizAttemptSummary,
   QuizAuthoring,
@@ -86,6 +92,27 @@ function quizFailure(error: unknown): QuizResult<never> {
   if (message.includes('quiz_not_open')) return fail('quiz_not_open', 'This quiz is not open yet.');
   if (message.includes('quiz_closed')) return fail('quiz_closed', 'This quiz is closed.');
   if (message.includes('quiz_empty')) return fail('quiz_empty', 'This quiz has no questions yet.');
+  if (message.includes('proctoring_not_enabled')) {
+    return fail('proctoring_not_enabled', 'Proctoring is not enabled for this quiz.');
+  }
+  if (message.includes('consent_required')) {
+    return fail('consent_required', 'Agree to proctoring before you continue.');
+  }
+  if (message.includes('invalid_event_type')) {
+    return fail('invalid_event_type', 'That proctoring event is not valid.');
+  }
+  if (message.includes('invalid_photo')) {
+    return fail('invalid_photo', 'That photo could not be recorded.');
+  }
+  if (message.includes('reference_exists')) {
+    return fail('reference_exists', 'The reference photo is already recorded.');
+  }
+  if (message.includes('proctoring_limit')) {
+    return fail('proctoring_limit', 'Too many proctoring records for this attempt.');
+  }
+  if (message.includes('invalid_retention')) {
+    return fail('invalid_retention', 'Enter a retention of 1 to 3650 days.');
+  }
   if (message.includes('attempt_closed')) {
     return fail('attempt_closed', 'This attempt is already submitted.');
   }
@@ -644,6 +671,173 @@ export async function startLinkAttempt(
     const id = await repository.startLinkAttempt(accountId, token, trimmed === '' ? null : trimmed);
     if (!id) return fail('quiz_not_available', 'This quiz is not open yet.');
     return { ok: true, value: id };
+  } catch (error) {
+    return quizFailure(error);
+  }
+}
+
+// ---------------------------------------------------------------- Phase 4: proctoring
+
+const EVENT_TYPES: ProctoringEventType[] = [
+  'no_face',
+  'different_face',
+  'multiple_faces',
+  'looked_away',
+  'app_background',
+  'app_switch',
+  'screen_minimized',
+  'screenshot',
+];
+
+function toCount(value: unknown): number {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+/** The proctoring state of the caller's own attempt, or null. */
+export async function getAttemptProctoring(
+  accountId: string,
+  attemptId: string,
+  repository: QuizRepository = postgresQuizRepository,
+): Promise<ProctoringStatus | null> {
+  if (!isUuid(attemptId)) return null;
+  const status = await repository.attemptProctoring(accountId, attemptId);
+  if (!status) return null;
+  return {
+    ...status,
+    eventCount: toCount(status.eventCount),
+    photoCount: toCount(status.photoCount),
+    intervalSeconds: toCount(status.intervalSeconds) || 30,
+    retentionDays: toCount(status.retentionDays) || 30,
+  };
+}
+
+/** Records the learner's consent to proctoring before the quiz opens. */
+export async function recordProctoringConsent(
+  accountId: string,
+  attemptId: string,
+  repository: QuizRepository = postgresQuizRepository,
+): Promise<QuizResult<string>> {
+  if (!isUuid(attemptId)) return fail('attempt_not_found', 'That attempt was not found.');
+  try {
+    return { ok: true, value: await repository.recordConsent(accountId, attemptId) };
+  } catch (error) {
+    return quizFailure(error);
+  }
+}
+
+/** Records one behaviour or face event (SN-QZ-001 Phase 4 s8). */
+export async function recordProctorEvent(
+  accountId: string,
+  attemptId: string,
+  input: Record<string, unknown>,
+  repository: QuizRepository = postgresQuizRepository,
+): Promise<QuizResult<{ eventId: string }>> {
+  if (!isUuid(attemptId)) return fail('attempt_not_found', 'That attempt was not found.');
+  const eventType = EVENT_TYPES.find((value) => value === input.eventType);
+  if (!eventType) return fail('invalid_event_type', 'That proctoring event is not valid.');
+  const rawDetail = input.detail ?? {};
+  if (typeof rawDetail !== 'object' || rawDetail === null || Array.isArray(rawDetail)) {
+    return fail('invalid_input', 'The event detail must be a JSON object.');
+  }
+  const detail = rawDetail as Record<string, unknown>;
+  if (JSON.stringify(detail).length > 2000) return fail('invalid_input', 'The event detail is too large.');
+  try {
+    return { ok: true, value: { eventId: await repository.recordProctorEvent(accountId, attemptId, eventType, detail) } };
+  } catch (error) {
+    return quizFailure(error);
+  }
+}
+
+/** Registers one face photo for the caller's attempt after the route uploaded its bytes. */
+export async function registerFacePhoto(
+  accountId: string,
+  attemptId: string,
+  input: Record<string, unknown>,
+  repository: QuizRepository = postgresQuizRepository,
+): Promise<QuizResult<FacePhotoResult>> {
+  if (!isUuid(attemptId)) return fail('attempt_not_found', 'That attempt was not found.');
+  const kind = input.kind === 'reference' || input.kind === 'capture' ? input.kind : null;
+  if (!kind) return fail('invalid_photo', 'Choose a reference or capture photo.');
+  const storagePath = typeof input.storagePath === 'string' ? input.storagePath.trim() : '';
+  if (!storagePath) return fail('invalid_photo', 'That photo could not be recorded.');
+  try {
+    const result = await repository.registerFacePhoto(accountId, attemptId, kind, storagePath);
+    return {
+      ok: true,
+      value: { ...result, capturedAt: String(result.capturedAt), deleteAfter: String(result.deleteAfter) },
+    };
+  } catch (error) {
+    return quizFailure(error);
+  }
+}
+
+/** The proctoring review for one quiz (author only). */
+export async function getProctoringSummary(
+  accountId: string,
+  quizId: string,
+  repository: QuizRepository = postgresQuizRepository,
+): Promise<QuizResult<QuizProctoringSummary>> {
+  if (!isUuid(quizId)) return fail('not_found', 'That quiz was not found.');
+  try {
+    return { ok: true, value: await repository.proctoringSummary(accountId, quizId) };
+  } catch (error) {
+    return quizFailure(error);
+  }
+}
+
+/** The storage path of one proctoring photo for the route that signs it (author only). */
+export async function getProctorPhotoPath(
+  accountId: string,
+  photoId: string,
+  repository: QuizRepository = postgresQuizRepository,
+): Promise<QuizResult<ProctorPhotoPath | null>> {
+  if (!isUuid(photoId)) return { ok: true, value: null };
+  try {
+    return { ok: true, value: await repository.proctorPhoto(accountId, photoId) };
+  } catch (error) {
+    return quizFailure(error);
+  }
+}
+
+/** Records a reviewer-observed face mismatch on an attempt (author only). */
+export async function flagFaceMismatch(
+  accountId: string,
+  attemptId: string,
+  repository: QuizRepository = postgresQuizRepository,
+): Promise<QuizResult<{ eventId: string }>> {
+  if (!isUuid(attemptId)) return fail('attempt_not_found', 'That attempt was not found.');
+  try {
+    return { ok: true, value: { eventId: await repository.flagFaceMismatch(accountId, attemptId) } };
+  } catch (error) {
+    return quizFailure(error);
+  }
+}
+
+export async function getQuizRetention(
+  accountId: string,
+  repository: QuizRepository = postgresQuizRepository,
+): Promise<QuizResult<QuizRetention>> {
+  try {
+    return { ok: true, value: await repository.getRetention(accountId) };
+  } catch (error) {
+    return quizFailure(error);
+  }
+}
+
+export async function setQuizRetention(
+  accountId: string,
+  days: unknown,
+  repository: QuizRepository = postgresQuizRepository,
+): Promise<QuizResult<QuizRetention>> {
+  const parsed = integerInRange(days, 1, 3650);
+  if (parsed === null) {
+    return fail('invalid_retention', 'Enter a retention of 1 to 3650 days.', {
+      retentionDays: 'Enter a number from 1 to 3650.',
+    });
+  }
+  try {
+    return { ok: true, value: await repository.setRetention(accountId, parsed) };
   } catch (error) {
     return quizFailure(error);
   }

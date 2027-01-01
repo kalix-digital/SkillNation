@@ -22,7 +22,8 @@ export type AdminArea =
   | 'ai_support'
   | 'studio'
   | 'community'
-  | 'opportunities';
+  | 'opportunities'
+  | 'quiz_retention';
 
 /**
  * Which staff role may do what, per the SN-FS-ADM role table. Kept beside the routes rather than
@@ -87,6 +88,8 @@ const AREA_ROLES: Record<AdminArea, StaffRole[]> = {
   // open the Opportunities console. Listing edits and publishing are Administrator-only
   // (canManageOpportunities); moderators handle reports only.
   opportunities: ['community_moderator', 'admin', 'super_admin'],
+  // SN-QZ-001 Phase 4 s9: proctoring retention is an Administrator setting.
+  quiz_retention: ['admin'],
 };
 
 export function canAccess(actor: Actor | null, area: AdminArea): actor is Actor {

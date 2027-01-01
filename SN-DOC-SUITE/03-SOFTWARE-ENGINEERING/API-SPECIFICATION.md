@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.29 |
+| Version | 1.30 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -542,7 +542,7 @@ Opportunity endpoints (SN-MOD-028):
 
 ---
 
-### 3.14 Online quiz (SN-MOD-013, SN-QZ-001 Phases 1 and 2)
+### 3.14 Online quiz (SN-MOD-013, SN-QZ-001 Phases 1–4)
 
 **Phase 1 status (1 January 2027, SN-DEC-085).** The course quiz feature is implemented on the existing
 `assessment` schema (SN-DBD-001 §10). Instructor routes need an approved instructor and course
@@ -575,6 +575,18 @@ answers are never sent to a learner before the attempt is submitted. Authoring f
 | SN-API-230 | POST | `/api/v1/quizzes` | Instructor | A body with `scope: "standalone"` and no `courseId` creates or updates a stand-alone quiz |
 
 **Phase 2 status (1 January 2027, SN-DEC-086).** Stand-alone quizzes have no course; approved instructors own them and share them through links. A link can set an opening and closing time, an attempt cap, an access code (stored as an MD5 hash) and a price. Before `opensAt` a link answers `not_open_yet`; at or after `closesAt` it is `closed` and an attempt still in progress is graded as `timed_out` on the next read or answer. Payment reuses `orders.create_quiz_order` and the existing checkout at `/checkout/{reference}` with zero commission. Unknown, revoked or unpublished links answer `null` on SN-API-226 and `404` elsewhere.
+
+#### Proctoring (SN-QZ-001 Phase 4, SN-DEC-089)
+
+- `GET /api/v1/quiz-attempts/{id}/proctoring` — the caller's own attempt: `{ attemptId, enabled, status, consentAt, eventCount, photoCount, referenceCaptured, intervalSeconds, retentionDays }`.
+- `POST /api/v1/quiz-attempts/{id}/proctoring-consent` — empty body; records consent; `{ data: { consentAt } }`.
+- `POST /api/v1/quiz-attempts/{id}/proctor-event` — `{ eventType, detail? }`, where `eventType` is one of `no_face, different_face, multiple_faces, looked_away, app_background, app_switch, screen_minimized, screenshot`; `201 { data: { eventId } }`.
+- `POST /api/v1/quiz-attempts/{id}/face` — `{ kind: "reference" | "capture", imageBase64 }` (JPEG or PNG under 1.5 MB). Uploads to the private bucket (`QUIZ_PROCTOR_BUCKET`, default `quiz-proctoring`) and registers the path; `201 { data: { photoId, kind, capturedAt, deleteAfter } }`. `503` when storage is not configured.
+- `GET /api/v1/quizzes/{id}/proctoring` — quiz author only; per-attempt counts, risk flags, events and photo metadata.
+- `GET /api/v1/proctoring-photos/{photoId}` — quiz author only; `{ url, expiresAt, kind }` with a short-lived signed URL.
+- `POST /api/v1/quiz-attempts/{id}/flag-mismatch` — quiz author only; records a reviewer-observed `different_face` event (no automatic face-matching provider is configured).
+- `GET`/`PATCH /api/v1/admin/quiz-retention` — admin only; `{ retentionDays, updatedAt }`, `PATCH` body `{ retentionDays }` (1–3650).
+- `GET`/`POST /api/internal/jobs/quiz-retention` — `Authorization: Bearer $JOBS_SECRET`; purges expired photos and events and removes the photo objects.
 
 ## 4. REPRESENTATIVE CONTRACTS
 

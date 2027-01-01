@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-MOB-001 |
 | Title | React Native Mobile App — Monorepo Implementation Plan |
-| Version | 0.9 |
+| Version | 1.1 |
 | Status | **IN PROGRESS.** Recorded 27 December 2026 at the Product Owner's direction; started 30 December 2026 on the Product Owner's explicit direction ("start the mobile app"). Phase 1 (token auth, config route, shared package, root workspaces), the `apps/mobile` Expo app (login, register, dashboard, course list, course detail, profile; token login, tokens in `expo-secure-store`), the lesson view (lesson content, mark complete, course progress) and lesson video playback (YouTube and protected media, with position saving every 15 seconds and auto-complete at 95% watched) are built. CI now runs the shared and mobile typechecks (`.github/workflows/ci.yml` job `mobile`). Course reviews are built on mobile: the course detail lists published reviews and a signed-in learner writes or edits a review through the existing review API routes (SN-API-014, SN-API-080, SN-API-081). The course quiz is built on mobile (entry card on the course page, start screen and attempt runner with result review, SN-DEC-087). Next: remaining native extras (§9). |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -302,3 +302,28 @@ No device or emulator run and no visual check; no migration, no deployment.
   matching the web runner.
 - Verified: `npm run typecheck:mobile` **0**; `npm run typecheck:shared` **0**; `npm run typecheck`
   **0**. No device or emulator run and no visual check; no migration, API or deployment change.
+
+### 1 January 2027 — Stand-alone quiz links in the app (SN-DEC-088)
+
+- The dashboard has a Have a quiz link? card: paste a full link or the token to open
+  `/quiz-link/[token]`. The screen shows the timing window, access code entry, attempt count and
+  start or resume. A paid link opens the web page `/quiz/[token]` for payment and lets the learner
+  refresh after paying.
+- The attempt runner is extracted to `apps/mobile/components/quiz-attempt.tsx` and shared by the
+  course quiz and the stand-alone link attempt (`/quiz-link/[token]/attempt/[attemptId]`).
+- `apps/mobile/lib/api.ts` adds `getQuizLink`, `verifyQuizLinkCode` and `startQuizLinkAttempt`
+  (SN-API-226…228); `types.ts` adds `StudentQuizLink`.
+- Verified: `npm run typecheck:mobile` **0**; `npm run typecheck:shared` **0**; `npm run typecheck`
+  **0**. No device or emulator run and no visual check; no migration, API or deployment change.
+
+### 1 January 2027 — Quiz proctoring in the app (SN-DEC-089, SN-QZ-001 Phase 4)
+
+- `expo-camera` added to the app (`apps/mobile/package.json`, plugin with camera permission in
+  `app.json`). `apps/mobile/lib/api.ts` adds `getAttemptProctoring`, `recordProctoringConsent`,
+  `sendProctorEvent` and `uploadFacePhoto`.
+- The shared quiz runner (`apps/mobile/components/quiz-attempt.tsx`) gates a proctored attempt: a
+  consent screen, then a front-camera reference photo, then the questions with a face photo every
+  30 seconds and `AppState` behaviour events (`app_background`, `screen_minimized`, `app_switch`).
+  Screenshot detection is not installed.
+- Verified: `npm run typecheck:mobile` **0**; `npm run typecheck:shared` **0**; `npm run typecheck`
+  **0**. No device or emulator run and no visual check; no migration applied or deployment.
