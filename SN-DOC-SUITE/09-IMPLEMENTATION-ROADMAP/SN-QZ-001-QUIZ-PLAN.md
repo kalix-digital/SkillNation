@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-QZ-001 |
 | Title | Online Quiz — Implementation Plan |
-| Version | 0.3 |
-| Status | **Phases 1 and 2 delivered (web).** Phases 3–4 remain planned. |
+| Version | 0.4 |
+| Status | **Phases 1–3 delivered (web and mobile).** Phase 4 (proctoring) remains planned. |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 1 January 2027 |
@@ -138,7 +138,7 @@ Web quiz:
 
 - Phase 1 (web): data model + course quiz create/edit + student take quiz + score + export (docx/xlsx/pdf). **DONE 1 January 2027** — migration `20270101090000_quiz_phase1.sql`, `modules/quiz`, API routes, instructor editor, learner quiz screens, docx/xlsx/pdf export and unit tests.
 - Phase 2 (web): stand-alone quiz + timed link + access code + payment + attendance report. **DONE 1 January 2027** — migration `20270101093000_quiz_phase2.sql`, stand-alone authoring and share links, access code, payment through the order flow, auto-submit when a link closes, and the quiz export as the attendance report.
-- Phase 3 (mobile): take quiz in the app.
+- Phase 3 (mobile): take quiz in the app. **DONE 1 January 2027** — course quiz entry on the mobile course page, quiz start screen and attempt runner with answer saving, timer auto-submit, result review (SN-DEC-087).
 - Phase 4 (mobile): proctoring (consent, face capture, compare, behaviour events, instructor review).
 
 ### Phase 1 delivery (1 January 2027)
@@ -207,6 +207,24 @@ Web quiz:
   applied to the hosted database, nothing is deployed and no browser view was taken.
 - Open: a quiz-link order is platform revenue with zero commission (no instructor payout); the plan's
   open item on whether quiz payments should later pay the instructor stays open.
+
+### Phase 3 delivery (1 January 2027)
+
+- Mobile API client (`apps/mobile/lib/api.ts`): `getCourseQuiz`, `startCourseQuizAttempt`,
+  `getQuizAttempt`, `saveQuizAnswer`, `submitQuizAttempt`, `listMyQuizResults`, using the existing
+  web routes SN-API-218…223 with the Bearer token session.
+- Screens: the course detail shows a Course quiz card for a signed-in learner when a quiz is
+  published (title, pass mark, attempts used, best score, Start or Resume). The quiz start screen
+  `/quiz/[courseId]` shows the summary and starts or resumes an attempt. The runner
+  `/quiz/[courseId]/attempt/[attemptId]` shows the questions (single choice, multiple choice,
+  true/false, short answer), saves answers as they change, counts down the quiz time limit and
+  submits when time runs out, then shows the score, pass state and per-question review with the
+  correct answers and explanations. Option shuffling is deterministic per attempt, matching the web
+  runner.
+- Verified: `npm run typecheck:mobile` **0**; `npm run typecheck:shared` **0**; `npm run typecheck`
+  **0**. No device or emulator run and no visual check; no migration, API or deployment change.
+- Open: stand-alone quiz links and paid links use the web page `/quiz/[token]`; the app does not
+  open them yet. Proctoring stays in Phase 4.
 
 ## 11. Open items
 

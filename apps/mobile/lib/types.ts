@@ -144,3 +144,68 @@ export type CourseReviewPage = {
   summary: CourseReviewSummary;
   reviews: CourseReview[];
 };
+
+export type QuizOption = { id: string; text: string };
+export type QuizQuestionType = 'single_choice' | 'multiple_choice' | 'true_false' | 'short_answer';
+export type AttemptStatus = 'in_progress' | 'submitted' | 'timed_out';
+
+export type StudentQuiz = {
+  quizId: string;
+  title: string;
+  passPercent: number;
+  attemptLimit: number | null;
+  timeLimitMinutes: number | null;
+  questionCount: number;
+  attemptsUsed: number;
+  inProgressAttemptId: string | null;
+  bestPercent: number | null;
+  passed: boolean;
+};
+
+export type AttemptQuestion = {
+  id: string;
+  prompt: string;
+  type: QuizQuestionType;
+  options: QuizOption[];
+  points: number;
+  position: number;
+  answer?: unknown;
+  correctOptionIds?: string[];
+  explanation?: string | null;
+  isCorrect?: boolean;
+};
+
+export type QuizAttempt = {
+  attemptId: string;
+  quizId: string;
+  title: string;
+  status: AttemptStatus;
+  passPercent: number;
+  timeLimitMinutes: number | null;
+  randomizeOptions?: boolean;
+  startedAt: string;
+  submittedAt: string | null;
+  scorePercent: number | null;
+  passed: boolean | null;
+  scorePoints: number | null;
+  totalPoints: number | null;
+  answeredCount: number;
+  unansweredCount: number;
+  durationSeconds: number | null;
+  questions: AttemptQuestion[];
+};
+
+export type QuizResultRow = {
+  attemptId: string;
+  quizId: string;
+  quizTitle: string;
+  courseId: string | null;
+  courseTitle: string | null;
+  courseSlug: string | null;
+  scorePercent: number;
+  passed: boolean;
+  status: AttemptStatus;
+  startedAt: string;
+  submittedAt: string | null;
+  durationSeconds: number | null;
+};

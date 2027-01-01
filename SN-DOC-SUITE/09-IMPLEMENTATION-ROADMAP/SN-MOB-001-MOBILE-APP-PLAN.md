@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-MOB-001 |
 | Title | React Native Mobile App — Monorepo Implementation Plan |
-| Version | 0.8 |
-| Status | **IN PROGRESS.** Recorded 27 December 2026 at the Product Owner's direction; started 30 December 2026 on the Product Owner's explicit direction ("start the mobile app"). Phase 1 (token auth, config route, shared package, root workspaces), the `apps/mobile` Expo app (login, register, dashboard, course list, course detail, profile; token login, tokens in `expo-secure-store`), the lesson view (lesson content, mark complete, course progress) and lesson video playback (YouTube and protected media, with position saving every 15 seconds and auto-complete at 95% watched) are built. CI now runs the shared and mobile typechecks (`.github/workflows/ci.yml` job `mobile`). Course reviews are built on mobile: the course detail lists published reviews and a signed-in learner writes or edits a review through the existing review API routes (SN-API-014, SN-API-080, SN-API-081). Next: remaining native extras (§9). |
+| Version | 0.9 |
+| Status | **IN PROGRESS.** Recorded 27 December 2026 at the Product Owner's direction; started 30 December 2026 on the Product Owner's explicit direction ("start the mobile app"). Phase 1 (token auth, config route, shared package, root workspaces), the `apps/mobile` Expo app (login, register, dashboard, course list, course detail, profile; token login, tokens in `expo-secure-store`), the lesson view (lesson content, mark complete, course progress) and lesson video playback (YouTube and protected media, with position saving every 15 seconds and auto-complete at 95% watched) are built. CI now runs the shared and mobile typechecks (`.github/workflows/ci.yml` job `mobile`). Course reviews are built on mobile: the course detail lists published reviews and a signed-in learner writes or edits a review through the existing review API routes (SN-API-014, SN-API-080, SN-API-081). The course quiz is built on mobile (entry card on the course page, start screen and attempt runner with result review, SN-DEC-087). Next: remaining native extras (§9). |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 31 December 2026 |
@@ -290,3 +290,15 @@ Course reviews are available on mobile through the review routes already named i
 
 Verified: `npm run typecheck:mobile` **0**; `npm run typecheck:shared` **0**; `npm run typecheck` **0**.
 No device or emulator run and no visual check; no migration, no deployment.
+
+### 1 January 2027 — Course quiz in the app (SN-DEC-087, SN-QZ-001 Phase 3)
+
+- The mobile course detail shows a Course quiz card for a signed-in learner when a quiz is
+  published. `apps/mobile/lib/api.ts` adds the quiz client calls (SN-API-218…223) and
+  `apps/mobile/lib/types.ts` adds the quiz types.
+- New screens `/quiz/[courseId]` (start or resume, attempt count) and
+  `/quiz/[courseId]/attempt/[attemptId]` (questions, answer saving, time-limit countdown with
+  auto-submit, result with per-question review). Options shuffle deterministically per attempt,
+  matching the web runner.
+- Verified: `npm run typecheck:mobile` **0**; `npm run typecheck:shared` **0**; `npm run typecheck`
+  **0**. No device or emulator run and no visual check; no migration, API or deployment change.

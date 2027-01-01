@@ -1,9 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ApiError, enrol, getCourse, getCourseReviews } from '../../../lib/api';
+import { ApiError, enrol, getCourse, getCourseQuiz, getCourseReviews } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth';
-import type { CourseDetail, CourseReviewPage } from '../../../lib/types';
+import type { CourseDetail, CourseReviewPage, StudentQuiz } from '../../../lib/types';
 import { ErrorNote, PrimaryButton, Screen, styles as ui } from '../../../components/ui';
 import { colors } from '../../../lib/theme';
 
@@ -24,6 +24,7 @@ export default function CourseDetailScreen() {
   const [enrolError, setEnrolError] = useState<string | null>(null);
   const [enrolling, setEnrolling] = useState(false);
   const [enrolled, setEnrolled] = useState(false);
+  const [quiz, setQuiz] = useState<StudentQuiz | null>(null);
 
   const load = useCallback(async () => {
     if (!slug) return;
@@ -46,6 +47,20 @@ export default function CourseDetailScreen() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // SN-QZ-001 Phase 3: a signed-in learner who is enrolled sees the course quiz entry here.
+  useEffect(() => {
+    if (!course || !session) return;
+    let active = true;
+    getCourseQuiz(course.id)
+      .then((item) => {
+        if (active) setQuiz(item);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [course, session, enrolled]);
 
   async function handleEnrol() {
     if (!slug) return;
@@ -143,6 +158,25 @@ export default function CourseDetailScreen() {
                 </Text>
               </View>
             )}
+
+            {session && quiz ? (
+              <View style={ui.card}>
+                <Text style={ui.cardTitle}>Course quiz: {quiz.title}</Text>
+                <Text style={ui.cardText}>
+                  Pass mark {quiz.passPercent}% · {quiz.questionCount} questions
+                  {quiz.timeLimitMinutes ? ` · ${quiz.timeLimitMinutes} min` : ''}
+                </Text>
+                <Text style={ui.meta}>
+                  Attempts used {quiz.attemptsUsed}
+                  {quiz.attemptLimit !== null ? ` of ${quiz.attemptLimit}` : ''} · Best score{' '}
+                  {quiz.bestPercent === null ? '—' : `${quiz.bestPercent}%`}
+                </Text>
+                <PrimaryButton
+                  title={quiz.inProgressAttemptId ? 'Resume quiz' : quiz.passed ? 'Take quiz again' : 'Start quiz'}
+                  onPress={() => router.push(`/quiz/${course.id}`)}
+                />
+              </View>
+            ) : null}
 
             <View style={styles.reviewHeader}>
               <Text style={ui.sectionTitle}>Reviews</Text>

@@ -21,7 +21,10 @@ import type {
   LessonPayload,
   MeData,
   ProgressUpdate,
+  QuizAttempt,
+  QuizResultRow,
   RegisterStatus,
+  StudentQuiz,
 } from './types';
 
 /**
@@ -283,6 +286,61 @@ export async function updateCourseReview(
     { method: 'PATCH', body: input },
   );
   return result.data;
+}
+
+// ---------------------------------------------------------------- online quiz (SN-QZ-001 Phase 3)
+
+/** The course's published quiz and the caller's attempt summary, or null (SN-API-218). */
+export async function getCourseQuiz(courseId: string): Promise<StudentQuiz | null> {
+  const result = await request<ApiSuccess<{ quiz: StudentQuiz | null }>>(
+    `/api/v1/learn/${encodeURIComponent(courseId)}/quiz`,
+  );
+  return result.data.quiz;
+}
+
+/** Start or resume the course quiz attempt (SN-API-219). */
+export async function startCourseQuizAttempt(courseId: string): Promise<string> {
+  const result = await request<ApiSuccess<{ attemptId: string }>>(
+    `/api/v1/learn/${encodeURIComponent(courseId)}/quiz/attempts`,
+    { method: 'POST' },
+  );
+  return result.data.attemptId;
+}
+
+/** The caller's own attempt: questions while in progress, or the graded result (SN-API-220). */
+export async function getQuizAttempt(attemptId: string): Promise<QuizAttempt> {
+  const result = await request<ApiSuccess<QuizAttempt>>(
+    `/api/v1/quiz-attempts/${encodeURIComponent(attemptId)}`,
+  );
+  return result.data;
+}
+
+/** Save one answer while the attempt is in progress (SN-API-221). */
+export async function saveQuizAnswer(
+  attemptId: string,
+  questionId: string,
+  answer: unknown,
+): Promise<boolean> {
+  const result = await request<ApiSuccess<{ saved: boolean }>>(
+    `/api/v1/quiz-attempts/${encodeURIComponent(attemptId)}/answer`,
+    { method: 'POST', body: { questionId, answer } },
+  );
+  return result.data.saved;
+}
+
+/** Grade and submit the attempt (SN-API-222). */
+export async function submitQuizAttempt(attemptId: string): Promise<QuizAttempt> {
+  const result = await request<ApiSuccess<QuizAttempt>>(
+    `/api/v1/quiz-attempts/${encodeURIComponent(attemptId)}/submit`,
+    { method: 'POST' },
+  );
+  return result.data;
+}
+
+/** The caller's submitted quiz attempts (SN-API-223). */
+export async function listMyQuizResults(): Promise<QuizResultRow[]> {
+  const result = await request<ApiSuccess<{ results: QuizResultRow[] }>>('/api/v1/me/quiz-results');
+  return result.data.results;
 }
 
 export async function saveLessonPosition(

@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.51 |
+| Version | 2.52 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -284,6 +284,8 @@ remains NOT SIGNED; `feature_studio` and `feature_ai` are false; the legal revie
 **Revision 2.37 — 29 December 2026:** Public hero images are hidden on phones and shown from the tablet width up (SN-DEC-075). Updated DECISION-REGISTER v3.35, execution log, resume state and SN-DEC-075. No specification version changed.
 
 **Revision 2.49 — 31 December 2026:** Added the online quiz plan document (SN-QZ-001) with course quiz and stand-alone quiz scopes, timed links, access code and payment options, docx/xlsx/pdf export, optional proctoring with 30-day default retention (admin sets), and stand-alone quiz requiring a signed-in account (SN-DEC-084). No code written.
+
+**Revision 2.52 — 1 January 2027:** SN-QZ-001 v0.4 records Phase 3 delivery: taking the course quiz in the mobile app (SN-DEC-087). SN-MOB-001 v0.9 records the mobile quiz screens. No API or database change.
 
 **Revision 2.51 — 1 January 2027:** SN-QZ-001 v0.3 records Phase 2 delivery: stand-alone quiz, timed links, access code, payment through the order flow and the attendance export (SN-DEC-086). SN-API-001 v1.29 adds the quiz link routes (SN-API-224…230). SN-DBD-001 v1.25 records `assessment.quiz_links`, `assessment.quiz_link_access`, `attempts.link_id` and `orders.orders.quiz_link_id`.
 
