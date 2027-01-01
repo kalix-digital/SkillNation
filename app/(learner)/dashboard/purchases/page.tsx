@@ -34,6 +34,7 @@ function day(instant: string, timeZone: string | null): string {
 }
 
 function itemLabel({ order, courseTitle }: OrderView): string {
+  if (order.quizLinkId) return 'Online quiz entry';
   if (order.creditPackageId) {
     const credits =
       order.creditCredits === null

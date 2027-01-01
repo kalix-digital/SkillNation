@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.28 |
+| Version | 1.29 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -542,7 +542,7 @@ Opportunity endpoints (SN-MOD-028):
 
 ---
 
-### 3.14 Online quiz (SN-MOD-013, SN-QZ-001 Phase 1)
+### 3.14 Online quiz (SN-MOD-013, SN-QZ-001 Phases 1 and 2)
 
 **Phase 1 status (1 January 2027, SN-DEC-085).** The course quiz feature is implemented on the existing
 `assessment` schema (SN-DBD-001 §10). Instructor routes need an approved instructor and course
@@ -566,6 +566,15 @@ answers are never sent to a learner before the attempt is submitted. Authoring f
 | SN-API-221 | POST | `/api/v1/quiz-attempts/{attemptId}/answer` | Owner | Save one answer (`{ questionId, answer }`) while in progress |
 | SN-API-222 | POST | `/api/v1/quiz-attempts/{attemptId}/submit` | Owner | Grade and submit the attempt (idempotent); returns score, pass state and per-question review |
 | SN-API-223 | GET | `/api/v1/me/quiz-results` | Session | The caller's submitted quiz attempts |
+| SN-API-224 | GET/POST | `/api/v1/quizzes/{quizId}/links` | Instructor | List the stand-alone quiz links, or create one (`opensAt`, `closesAt`, `maxAttempts`, `accessCode`, `paymentRequired`, `priceMinor`, `currency`); `201` on create |
+| SN-API-225 | PATCH/DELETE | `/api/v1/quizzes/{quizId}/links/{linkId}` | Instructor | Update one link (omit `accessCode` to keep the code, send `""` to remove it) or revoke it |
+| SN-API-226 | GET | `/api/v1/quiz-links/{token}` | Session | The link's quiz, timing window (`open`, `not_open_yet`, `closed`), access gates and the caller's attempt summary |
+| SN-API-227 | POST | `/api/v1/quiz-links/{token}/verify-code` | Session, verified | Check the access code (`{ code }`) and remember it for this account on this link |
+| SN-API-228 | POST | `/api/v1/quiz-links/{token}/start` | Session, verified | Start or resume a stand-alone attempt; `201` with `attemptId`; refusals `quiz_not_open`/`quiz_closed`/`access_code_required`/`payment_required` answer `409` |
+| SN-API-229 | POST | `/api/v1/quiz-links/{token}/order` | Session, verified | Create or reuse the paid quiz-link order through the existing checkout flow; `201` (or `200` for the live order) |
+| SN-API-230 | POST | `/api/v1/quizzes` | Instructor | A body with `scope: "standalone"` and no `courseId` creates or updates a stand-alone quiz |
+
+**Phase 2 status (1 January 2027, SN-DEC-086).** Stand-alone quizzes have no course; approved instructors own them and share them through links. A link can set an opening and closing time, an attempt cap, an access code (stored as an MD5 hash) and a price. Before `opensAt` a link answers `not_open_yet`; at or after `closesAt` it is `closed` and an attempt still in progress is graded as `timed_out` on the next read or answer. Payment reuses `orders.create_quiz_order` and the existing checkout at `/checkout/{reference}` with zero commission. Unknown, revoked or unpublished links answer `null` on SN-API-226 and `404` elsewhere.
 
 ## 4. REPRESENTATIVE CONTRACTS
 

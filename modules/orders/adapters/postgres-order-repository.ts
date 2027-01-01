@@ -14,6 +14,7 @@ type OrderRow = {
   credit_package_id: string | null;
   credit_credits: number | null;
   credit_package_name: string | null;
+  quiz_link_id: string | null;
   state: OrderState;
   /** A bigint arrives as a string, so it is converted rather than concatenated. */
   amount_minor: string | number;
@@ -60,6 +61,7 @@ function toOrder(row: OrderRow): Order {
     creditPackageId: row.credit_package_id,
     creditPackageName: row.credit_package_name,
     creditCredits: row.credit_credits === null ? null : Number(row.credit_credits),
+    quizLinkId: row.quiz_link_id ?? null,
     state: row.state,
     amountMinor: Number(row.amount_minor),
     currency: row.currency,
@@ -129,6 +131,26 @@ export const postgresOrderRepository: OrderRepository = {
       );
       const row = created.rows[0];
       if (!row) throw new Error('create_credit_order returned no row');
+      return { order: toOrder(row), reused: existing.rowCount !== null && existing.rowCount > 0 };
+    });
+    return result;
+  },
+
+  async createQuizOrder(accountId, linkId, idempotencyKey, correlationId): Promise<CreateResult> {
+    const result = await guarded<CreateResult>(accountId, async (client) => {
+      const existing = await client.query(
+        `select 1 from orders.orders
+         where account_id = $1 and idempotency_key = $2
+           and state in ('created', 'pending') and expires_at > now()`,
+        [accountId, idempotencyKey],
+      );
+
+      const created = await client.query<OrderRow>(
+        `select * from orders.create_quiz_order($1, $2, $3)`,
+        [linkId, idempotencyKey, correlationId],
+      );
+      const row = created.rows[0];
+      if (!row) throw new Error('create_quiz_order returned no row');
       return { order: toOrder(row), reused: existing.rowCount !== null && existing.rowCount > 0 };
     });
     return result;

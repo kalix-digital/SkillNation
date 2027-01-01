@@ -5,6 +5,7 @@ import type {
   QuizAuthoring,
   QuizExportData,
   QuizFailureCode,
+  QuizLink,
   QuizOption,
   QuizQuestionType,
   QuizResult,
@@ -12,7 +13,10 @@ import type {
   QuizStatus,
   SaveQuestionInput,
   SaveQuizInput,
+  SaveQuizLinkInput,
+  StandaloneQuizSummary,
   StudentQuiz,
+  StudentQuizLink,
 } from '../domain/quiz';
 import type { QuizRepository } from '../ports/quiz-repository';
 import { postgresQuizRepository } from '../adapters/postgres-quiz-repository';
@@ -58,6 +62,29 @@ function quizFailure(error: unknown): QuizResult<never> {
   if (message.includes('quiz_not_available')) {
     return fail('quiz_not_available', 'This quiz is not open yet.');
   }
+  if (message.includes('link_not_found')) return fail('link_not_found', 'That quiz link was not found.');
+  if (message.includes('invalid_window')) {
+    return fail('invalid_window', 'The closing time must be after the opening time.', {
+      closesAt: 'Choose a later closing time.',
+    });
+  }
+  if (message.includes('invalid_price')) {
+    return fail('invalid_price', 'Enter a price within the allowed range.', { priceMinor: 'Check the price.' });
+  }
+  if (message.includes('invalid_currency')) {
+    return fail('invalid_currency', 'Use a three-letter currency code.', { currency: 'Use three letters.' });
+  }
+  if (message.includes('invalid_access_code')) {
+    return fail('invalid_access_code', 'That access code is not correct.', { code: 'Check the access code.' });
+  }
+  if (message.includes('access_code_required')) {
+    return fail('access_code_required', 'Enter the access code to start this quiz.');
+  }
+  if (message.includes('payment_required')) {
+    return fail('payment_required', 'Pay for this quiz before you start.');
+  }
+  if (message.includes('quiz_not_open')) return fail('quiz_not_open', 'This quiz is not open yet.');
+  if (message.includes('quiz_closed')) return fail('quiz_closed', 'This quiz is closed.');
   if (message.includes('quiz_empty')) return fail('quiz_empty', 'This quiz has no questions yet.');
   if (message.includes('attempt_closed')) {
     return fail('attempt_closed', 'This attempt is already submitted.');
@@ -115,10 +142,14 @@ export async function saveQuiz(
 ): Promise<QuizResult<{ id: string }>> {
   const quizId = optionalUuid(input.quizId);
   const courseId = optionalUuid(input.courseId);
+  const standalone = input.scope === 'standalone';
   if (!quizId.ok) return fail('invalid_input', 'Choose a valid quiz.', { quizId: 'Not a valid quiz.' });
   if (!courseId.ok) return fail('invalid_input', 'Choose a valid course.', { courseId: 'Not a valid course.' });
-  if (!quizId.value && !courseId.value) {
+  if (!quizId.value && !courseId.value && !standalone) {
     return fail('invalid_input', 'Choose a course for this quiz.', { courseId: 'A course is required.' });
+  }
+  if (standalone && courseId.value) {
+    return fail('invalid_input', 'A stand-alone quiz has no course.', { courseId: 'Leave the course empty.' });
   }
 
   const title = typeof input.title === 'string' ? input.title.trim() : '';
@@ -150,7 +181,7 @@ export async function saveQuiz(
 
   const payload: SaveQuizInput = {
     quizId: quizId.value,
-    courseId: courseId.value,
+    courseId: standalone ? null : courseId.value,
     title,
     passPercent,
     attemptLimit: attemptLimit.value,
@@ -162,7 +193,10 @@ export async function saveQuiz(
   };
 
   try {
-    return { ok: true, value: await repository.saveQuiz(accountId, payload) };
+    const saved = standalone
+      ? await repository.saveStandaloneQuiz(accountId, payload)
+      : await repository.saveQuiz(accountId, payload);
+    return { ok: true, value: saved };
   } catch (error) {
     return quizFailure(error);
   }
@@ -433,6 +467,183 @@ export async function listMyQuizResults(
 ): Promise<QuizResult<QuizResultRow[]>> {
   try {
     return { ok: true, value: await repository.listMyResults(accountId) };
+  } catch (error) {
+    return quizFailure(error);
+  }
+}
+
+// ---------------------------------------------------------------- Phase 2: stand-alone quiz links
+
+const TOKEN = /^[a-z0-9]{20,64}$/;
+
+function parseInstant(value: unknown): { ok: true; value: string | null } | { ok: false } {
+  if (value === undefined || value === null || value === '') return { ok: true, value: null };
+  if (typeof value !== 'string') return { ok: false };
+  const time = Date.parse(value);
+  if (!Number.isFinite(time)) return { ok: false };
+  return { ok: true, value: new Date(time).toISOString() };
+}
+
+/** The instructor's quizzes (course and stand-alone) for the quiz list page. */
+export async function listInstructorQuizzes(
+  accountId: string,
+  repository: QuizRepository = postgresQuizRepository,
+): Promise<QuizResult<StandaloneQuizSummary[]>> {
+  try {
+    return { ok: true, value: await repository.listInstructorQuizzes(accountId) };
+  } catch (error) {
+    return quizFailure(error);
+  }
+}
+
+export async function listQuizLinks(
+  accountId: string,
+  quizId: string,
+  repository: QuizRepository = postgresQuizRepository,
+): Promise<QuizResult<QuizLink[]>> {
+  if (!isUuid(quizId)) return fail('not_found', 'That quiz was not found.');
+  try {
+    return { ok: true, value: await repository.listQuizLinks(accountId, quizId) };
+  } catch (error) {
+    return quizFailure(error);
+  }
+}
+
+/** Creates or updates one stand-alone quiz link (SN-QZ-001 Phase 2 s5-s6). */
+export async function saveQuizLink(
+  accountId: string,
+  quizId: string,
+  input: Record<string, unknown>,
+  repository: QuizRepository = postgresQuizRepository,
+): Promise<QuizResult<{ id: string }>> {
+  if (!isUuid(quizId)) return fail('not_found', 'That quiz was not found.');
+  const linkId = optionalUuid(input.linkId);
+  if (!linkId.ok) return fail('invalid_input', 'Choose a valid link.', { linkId: 'Not a valid link.' });
+
+  const opensAt = parseInstant(input.opensAt);
+  if (!opensAt.ok) {
+    return fail('invalid_window', 'Enter a valid opening time.', { opensAt: 'Enter a valid date and time.' });
+  }
+  const closesAt = parseInstant(input.closesAt);
+  if (!closesAt.ok) {
+    return fail('invalid_window', 'Enter a valid closing time.', { closesAt: 'Enter a valid date and time.' });
+  }
+  if (opensAt.value && closesAt.value && Date.parse(closesAt.value) <= Date.parse(opensAt.value)) {
+    return fail('invalid_window', 'The closing time must be after the opening time.', {
+      closesAt: 'Choose a later closing time.',
+    });
+  }
+
+  const maxAttempts = optionalInteger(input.maxAttempts, 1, 1000);
+  if (!maxAttempts.ok) {
+    return fail('invalid_attempt_limit', 'Enter an attempt limit of 1 or more, or leave it empty.', {
+      maxAttempts: 'Enter a number of 1 or more.',
+    });
+  }
+
+  let accessCode: string | null = null;
+  if (input.accessCode !== undefined && input.accessCode !== null) {
+    if (typeof input.accessCode !== 'string') {
+      return fail('invalid_access_code', 'Enter an access code of 4 to 32 characters.', {
+        accessCode: 'Use 4 to 32 characters.',
+      });
+    }
+    accessCode = input.accessCode.trim();
+    if (accessCode.length > 0 && (accessCode.length < 4 || accessCode.length > 32)) {
+      return fail('invalid_access_code', 'Enter an access code of 4 to 32 characters.', {
+        accessCode: 'Use 4 to 32 characters.',
+      });
+    }
+  }
+
+  const paymentRequired = input.paymentRequired === true;
+  let priceMinor: number | null = null;
+  let currency: string | null = null;
+  if (paymentRequired) {
+    const parsedPrice = integerInRange(input.priceMinor, 1, 500000000);
+    if (parsedPrice === null) {
+      return fail('invalid_price', 'Enter a price for the paid link.', { priceMinor: 'Enter a price.' });
+    }
+    priceMinor = parsedPrice;
+    const rawCurrency = typeof input.currency === 'string' ? input.currency.trim().toUpperCase() : 'NGN';
+    if (!/^[A-Z]{3}$/.test(rawCurrency)) {
+      return fail('invalid_currency', 'Use a three-letter currency code.', { currency: 'Use three letters.' });
+    }
+    currency = rawCurrency;
+  }
+
+  const payload: SaveQuizLinkInput = {
+    linkId: linkId.value,
+    quizId,
+    opensAt: opensAt.value,
+    closesAt: closesAt.value,
+    maxAttempts: maxAttempts.value,
+    accessCode,
+    paymentRequired,
+    priceMinor,
+    currency,
+  };
+
+  try {
+    return { ok: true, value: await repository.saveQuizLink(accountId, payload) };
+  } catch (error) {
+    return quizFailure(error);
+  }
+}
+
+export async function revokeQuizLink(
+  accountId: string,
+  linkId: string,
+  repository: QuizRepository = postgresQuizRepository,
+): Promise<QuizResult<boolean>> {
+  if (!isUuid(linkId)) return fail('link_not_found', 'That quiz link was not found.');
+  try {
+    return { ok: true, value: await repository.revokeQuizLink(accountId, linkId) };
+  } catch (error) {
+    return quizFailure(error);
+  }
+}
+
+/** The learner-facing read of one link token; null when the token is unknown or not open. */
+export async function getQuizLinkForStudent(
+  accountId: string,
+  token: string,
+  repository: QuizRepository = postgresQuizRepository,
+): Promise<StudentQuizLink | null> {
+  if (!TOKEN.test(token)) return null;
+  return repository.quizLinkForStudent(accountId, token);
+}
+
+export async function verifyQuizCode(
+  accountId: string,
+  token: string,
+  code: unknown,
+  repository: QuizRepository = postgresQuizRepository,
+): Promise<QuizResult<boolean>> {
+  if (!TOKEN.test(token)) return fail('not_found', 'That quiz link was not found.');
+  const trimmed = typeof code === 'string' ? code.trim() : '';
+  if (trimmed.length < 1 || trimmed.length > 32) {
+    return fail('invalid_access_code', 'Enter the access code.', { code: 'Enter the access code.' });
+  }
+  try {
+    return { ok: true, value: await repository.verifyQuizCode(accountId, token, trimmed) };
+  } catch (error) {
+    return quizFailure(error);
+  }
+}
+
+export async function startLinkAttempt(
+  accountId: string,
+  token: string,
+  code: unknown,
+  repository: QuizRepository = postgresQuizRepository,
+): Promise<QuizResult<string>> {
+  if (!TOKEN.test(token)) return fail('not_found', 'That quiz link was not found.');
+  const trimmed = typeof code === 'string' ? code.trim() : '';
+  try {
+    const id = await repository.startLinkAttempt(accountId, token, trimmed === '' ? null : trimmed);
+    if (!id) return fail('quiz_not_available', 'This quiz is not open yet.');
+    return { ok: true, value: id };
   } catch (error) {
     return quizFailure(error);
   }

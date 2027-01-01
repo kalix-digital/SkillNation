@@ -20,6 +20,8 @@ export type Order = {
   creditPackageId: string | null;
   creditPackageName: string | null;
   creditCredits: number | null;
+  /** The quiz link snapshot for a stand-alone quiz entry order (Phase 2); null otherwise. */
+  quizLinkId?: string | null;
   state: OrderState;
   amountMinor: number;
   currency: string;

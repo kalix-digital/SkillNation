@@ -20,6 +20,10 @@ const VALIDATION: QuizFailureCode[] = [
   'invalid_options',
   'invalid_correct_answer',
   'invalid_explanation',
+  'invalid_window',
+  'invalid_price',
+  'invalid_currency',
+  'invalid_access_code',
 ];
 
 const CONFLICT: QuizFailureCode[] = [
@@ -27,6 +31,10 @@ const CONFLICT: QuizFailureCode[] = [
   'attempt_limit_reached',
   'attempt_closed',
   'quiz_empty',
+  'quiz_not_open',
+  'quiz_closed',
+  'access_code_required',
+  'payment_required',
 ];
 
 export function quizFailureResponse(result: {
@@ -48,6 +56,9 @@ export function quizFailureResponse(result: {
   }
   if (result.code === 'entitlement_required') {
     return fail(403, 'entitlement_required', result.message, result.fields ?? {});
+  }
+  if (result.code === 'invalid_access_code') {
+    return fail(422, 'validation_failed', result.message, result.fields ?? {});
   }
   return fail(404, 'not_found', result.message, result.fields ?? {});
 }

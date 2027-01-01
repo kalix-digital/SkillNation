@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.24 |
+| Version | 1.25 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -598,6 +598,8 @@ Unique: `(referrer_account_id, course_id)`.
 | proctoring_enabled | boolean | not null default false (Phase 4) |
 | owner_account_id | uuid | null FK for stand-alone quizzes (Phase 2) |
 
+`course_id` and `category_id` are nullable for stand-alone quizzes (`scope = 'standalone'`, `owner_account_id` set); `quizzes_scope_shape` requires a course and category for a course quiz and no course, with an owner, for a stand-alone quiz.
+
 ### 10.2 `assessment.questions`
 
 | Column | Type | Constraints |
@@ -628,6 +630,7 @@ Unique: `(referrer_account_id, course_id)`.
 | answered_count | int | not null default 0 |
 | unanswered_count | int | not null default 0 |
 | duration_seconds | int | null |
+| link_id | uuid | null FK → `assessment.quiz_links` (Phase 2) |
 | started_at | timestamptz | not null |
 | submitted_at | timestamptz | null (set when the attempt is graded) |
 
@@ -635,6 +638,18 @@ Unique: `(referrer_account_id, course_id)`.
 writes go through security-definer functions in `assessment` (`save_quiz`, `save_question`,
 `delete_question`, `instructor_*`, `student_*`). The existing certificate triggers on a passed attempt
 are unchanged.
+
+**P2 quiz (SN-QZ-001 Phase 2, SN-DEC-086).** Adds `assessment.quiz_links` (id, quiz_id, token unique,
+opens_at, closes_at, max_attempts, access_code_hash MD5, payment_required, price_minor, currency,
+revoked_at, created_by, timestamps; window and payment checks) and `assessment.quiz_link_access`
+(link_id, account_id, code_verified_at) with forced RLS and no direct browser access;
+`assessment.attempts.link_id` ties a stand-alone attempt to its link. Runs through
+`save_standalone_quiz`, `instructor_list_quizzes`, `save_quiz_link`, `revoke_quiz_link`,
+`instructor_list_quiz_links`, `quiz_link_for_student`, `student_verify_quiz_code`,
+`student_start_link_attempt`, and the internal `attempt_past_limit` helper (quiz time limit or link
+`closes_at`). `orders.orders.quiz_link_id` is the third product shape; `orders.create_quiz_order`
+snapshots the link price with zero commission and `payments.fulfil_order` credits the platform
+commission for the full amount.
 
 ### 10.4 `certificates.certificates`
 

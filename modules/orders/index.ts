@@ -2,6 +2,8 @@ export { createOrder, readCreateOrderInput } from './application/create-order';
 export type { CreateOrderInput } from './application/create-order';
 export { createCreditOrder, readCreateCreditOrderInput } from './application/create-credit-order';
 export type { CreateCreditOrderInput } from './application/create-credit-order';
+export { createQuizOrder, readCreateQuizOrderInput } from './application/create-quiz-order';
+export type { CreateQuizOrderInput } from './application/create-quiz-order';
 export { initialisePayment, checkoutDependencies } from './application/initialise-payment';
 export type { CheckoutDependencies, HandoffContext } from './application/initialise-payment';
 export { verifyPayment } from './application/verify-payment';

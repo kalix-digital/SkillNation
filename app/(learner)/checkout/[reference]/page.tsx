@@ -62,10 +62,13 @@ export default async function CheckoutPage({
 
   const { order, courseTitle } = outcome.view;
   const isCredit = order.creditPackageId !== null;
-  const productKind = isCredit ? 'AI credits' : 'Course';
-  const productLabel = isCredit
-    ? (order.creditPackageName ?? 'AI credits')
-    : (courseTitle ?? 'This course');
+  const isQuiz = Boolean(order.quizLinkId);
+  const productKind = isQuiz ? 'Quiz entry' : isCredit ? 'AI credits' : 'Course';
+  const productLabel = isQuiz
+    ? 'Online quiz entry'
+    : isCredit
+      ? (order.creditPackageName ?? 'AI credits')
+      : (courseTitle ?? 'This course');
   const error = orderMessage(query.error);
   const settled = order.state === 'paid' || order.state === 'fulfilled';
   const payAgain = order.state === 'created' || order.state === 'pending';
@@ -111,17 +114,23 @@ export default async function CheckoutPage({
             <p className="text-sm text-ink-secondary">
               This checkout expired before the payment completed. Start a new one for the same item.
             </p>
-            <form action={startNewOrder} className="mt-4">
-              <input type="hidden" name="reference" value={order.reference} />
-              {isCredit ? (
-                <input type="hidden" name="creditPackageId" value={order.creditPackageId ?? ''} />
-              ) : (
-                <input type="hidden" name="courseId" value={order.courseId ?? ''} />
-              )}
-              <button type="submit" className="btn-primary w-full sm:w-auto">
-                Start a new order
-              </button>
-            </form>
+            {isQuiz ? (
+              <p className="mt-3 text-sm text-ink-secondary">
+                Return to the quiz link and choose Pay again to start a new checkout.
+              </p>
+            ) : (
+              <form action={startNewOrder} className="mt-4">
+                <input type="hidden" name="reference" value={order.reference} />
+                {isCredit ? (
+                  <input type="hidden" name="creditPackageId" value={order.creditPackageId ?? ''} />
+                ) : (
+                  <input type="hidden" name="courseId" value={order.courseId ?? ''} />
+                )}
+                <button type="submit" className="btn-primary w-full sm:w-auto">
+                  Start a new order
+                </button>
+              </form>
+            )}
           </div>
         )}
 

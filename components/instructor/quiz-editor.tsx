@@ -5,10 +5,13 @@ import { useMemo, useState } from 'react';
 import type {
   QuizAttemptSummary,
   QuizAuthoring,
+  QuizLink,
   QuizQuestion,
   QuizQuestionType,
+  QuizScope,
   QuizStatus,
 } from '@/modules/quiz';
+import { QuizLinkManager } from './quiz-link-manager';
 
 const FIELD =
   'mt-1 w-full rounded-xl border border-line-strong bg-surface-base px-4 py-2.5 text-sm text-ink-primary';
@@ -99,18 +102,23 @@ export function QuizEditor({
   courseId,
   quiz,
   attempts,
+  scope = 'course',
+  links = [],
 }: {
-  courseId: string;
+  courseId: string | null;
   quiz: QuizAuthoring | null;
   attempts: QuizAttemptSummary[];
+  scope?: QuizScope;
+  links?: QuizLink[];
 }) {
   const router = useRouter();
+  const standalone = scope === 'standalone' || quiz?.scope === 'standalone';
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Quiz settings
-  const [title, setTitle] = useState(quiz?.title ?? 'Course quiz');
+  const [title, setTitle] = useState(quiz?.title ?? (standalone ? 'Stand-alone quiz' : 'Course quiz'));
   const [passPercent, setPassPercent] = useState(String(quiz?.passPercent ?? 70));
   const [attemptLimit, setAttemptLimit] = useState(quiz?.attemptLimit != null ? String(quiz.attemptLimit) : '');
   const [timeLimitMinutes, setTimeLimitMinutes] = useState(
@@ -155,7 +163,8 @@ export function QuizEditor({
     setBusy(true);
     const payload = await send('/api/v1/quizzes', 'POST', {
       quizId: quiz?.id ?? null,
-      courseId,
+      courseId: standalone ? null : courseId,
+      scope: standalone ? 'standalone' : 'course',
       title,
       passPercent: Number(passPercent),
       attemptLimit: attemptLimit.trim() === '' ? null : Number(attemptLimit),
@@ -167,6 +176,11 @@ export function QuizEditor({
     });
     setBusy(false);
     if (payload) {
+      const createdId = (payload.data as { id?: string } | undefined)?.id;
+      if (!quiz && standalone && createdId) {
+        router.push(`/instructor/quizzes/${createdId}`);
+        return;
+      }
       setMessage(quiz ? 'Quiz settings saved.' : 'Quiz created. You can add questions now.');
       router.refresh();
     }
@@ -585,6 +599,8 @@ export function QuizEditor({
       </div>
 
       <div className="space-y-6">
+        {quiz && standalone && <QuizLinkManager quizId={quiz.id} links={links} />}
+
         {quiz && (
           <section className={CARD}>
             <h2 className="text-base font-semibold text-ink-primary">Export results</h2>

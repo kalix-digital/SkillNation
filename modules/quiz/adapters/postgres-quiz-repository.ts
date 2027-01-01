@@ -6,18 +6,45 @@ import type {
   QuizAttemptSummary,
   QuizAuthoring,
   QuizExportData,
+  QuizLink,
   QuizResultRow,
   SaveQuestionInput,
   SaveQuizInput,
+  SaveQuizLinkInput,
+  StandaloneQuizSummary,
   StudentQuiz,
+  StudentQuizLink,
 } from '../domain/quiz';
 import type { QuizRepository } from '../ports/quiz-repository';
 
 /**
- * The quiz functions (SN-QZ-001 Phase 1) are security-definer in the `assessment` schema. Database
- * refusals arrive as an error message starting with the code (`forbidden`, `entitlement_required`,
- * …); the application layer maps them to a usable result.
+ * The quiz functions (SN-QZ-001 Phase 1 and Phase 2) are security-definer in the `assessment`
+ * schema. Database refusals arrive as an error message starting with the code (`forbidden`,
+ * `payment_required`, `quiz_closed`, …); the application layer maps them to a usable result.
  */
+function toLink(row: QuizLink): QuizLink {
+  return {
+    ...row,
+    maxAttempts: row.maxAttempts === null ? null : Number(row.maxAttempts),
+    priceMinor: row.priceMinor === null ? null : Number(row.priceMinor),
+    attemptCount: Number(row.attemptCount),
+  };
+}
+
+function toStudentLink(row: StudentQuizLink): StudentQuizLink {
+  return {
+    ...row,
+    passPercent: Number(row.passPercent),
+    questionCount: Number(row.questionCount),
+    timeLimitMinutes: row.timeLimitMinutes === null ? null : Number(row.timeLimitMinutes),
+    attemptLimit: row.attemptLimit === null ? null : Number(row.attemptLimit),
+    maxAttempts: row.maxAttempts === null ? null : Number(row.maxAttempts),
+    priceMinor: row.priceMinor === null ? null : Number(row.priceMinor),
+    attemptsUsed: Number(row.attemptsUsed),
+    bestPercent: row.bestPercent === null ? null : Number(row.bestPercent),
+  };
+}
+
 export const postgresQuizRepository: QuizRepository = {
   async courseQuizForAuthoring(accountId, courseId) {
     return readAs(
@@ -82,6 +109,48 @@ export const postgresQuizRepository: QuizRepository = {
           ],
         );
         return { id: result.rows[0]?.id ?? '' };
+      },
+      accountId,
+    );
+  },
+
+  async saveStandaloneQuiz(accountId, input: SaveQuizInput) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ id: string }>(
+          `select assessment.save_standalone_quiz($1, $2, $3, $4, $5, $6, $7, $8, $9) as id`,
+          [
+            input.quizId,
+            input.title,
+            input.passPercent,
+            input.attemptLimit,
+            input.timeLimitMinutes,
+            input.randomizeQuestions,
+            input.randomizeOptions,
+            input.proctoringEnabled,
+            input.status,
+          ],
+        );
+        return { id: result.rows[0]?.id ?? '' };
+      },
+      accountId,
+    );
+  },
+
+  async listInstructorQuizzes(accountId) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ data: StandaloneQuizSummary[] }>(
+          'select assessment.instructor_list_quizzes() as data',
+        );
+        return (result.rows[0]?.data ?? []).map((row) => ({
+          ...row,
+          questionCount: Number(row.questionCount),
+          attemptCount: Number(row.attemptCount),
+          linkCount: Number(row.linkCount),
+        }));
       },
       accountId,
     );
@@ -153,6 +222,58 @@ export const postgresQuizRepository: QuizRepository = {
     );
   },
 
+  async listQuizLinks(accountId, quizId) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ data: QuizLink[] }>(
+          'select assessment.instructor_list_quiz_links($1) as data',
+          [quizId],
+        );
+        return (result.rows[0]?.data ?? []).map(toLink);
+      },
+      accountId,
+    );
+  },
+
+  async saveQuizLink(accountId, input: SaveQuizLinkInput) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ id: string }>(
+          'select assessment.save_quiz_link($1, $2, $3, $4, $5, $6, $7, $8, $9) as id',
+          [
+            input.linkId,
+            input.quizId,
+            input.opensAt,
+            input.closesAt,
+            input.maxAttempts,
+            input.accessCode,
+            input.paymentRequired,
+            input.priceMinor,
+            input.currency,
+          ],
+        );
+        return { id: result.rows[0]?.id ?? '' };
+      },
+      accountId,
+    );
+  },
+
+  async revokeQuizLink(accountId, linkId) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ ok: boolean }>(
+          'select assessment.revoke_quiz_link($1) as ok',
+          [linkId],
+        );
+        return Boolean(result.rows[0]?.ok);
+      },
+      accountId,
+    );
+  },
+
   async courseQuizForStudent(accountId, courseId) {
     return readAs(
       'authenticated',
@@ -167,6 +288,35 @@ export const postgresQuizRepository: QuizRepository = {
     );
   },
 
+  async quizLinkForStudent(accountId, token) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ data: StudentQuizLink | null }>(
+          'select assessment.quiz_link_for_student($1) as data',
+          [token],
+        );
+        const data = result.rows[0]?.data ?? null;
+        return data ? toStudentLink(data) : null;
+      },
+      accountId,
+    );
+  },
+
+  async verifyQuizCode(accountId, token, code) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ ok: boolean }>(
+          'select assessment.student_verify_quiz_code($1, $2) as ok',
+          [token, code],
+        );
+        return Boolean(result.rows[0]?.ok);
+      },
+      accountId,
+    );
+  },
+
   async startAttempt(accountId, quizId) {
     return readAs(
       'authenticated',
@@ -174,6 +324,20 @@ export const postgresQuizRepository: QuizRepository = {
         const result = await client.query<{ id: string }>(
           'select assessment.student_start_attempt($1) as id',
           [quizId],
+        );
+        return result.rows[0]?.id ?? '';
+      },
+      accountId,
+    );
+  },
+
+  async startLinkAttempt(accountId, token, code) {
+    return readAs(
+      'authenticated',
+      async (client: PoolClient) => {
+        const result = await client.query<{ id: string }>(
+          'select assessment.student_start_link_attempt($1, $2) as id',
+          [token, code],
         );
         return result.rows[0]?.id ?? '';
       },

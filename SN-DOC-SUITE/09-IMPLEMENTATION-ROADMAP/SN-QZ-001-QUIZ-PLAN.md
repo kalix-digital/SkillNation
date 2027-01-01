@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-QZ-001 |
 | Title | Online Quiz — Implementation Plan |
-| Version | 0.2 |
-| Status | **Phase 1 delivered (web).** Phases 2–4 remain planned. |
+| Version | 0.3 |
+| Status | **Phases 1 and 2 delivered (web).** Phases 3–4 remain planned. |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 1 January 2027 |
@@ -137,7 +137,7 @@ Web quiz:
 ## 10. Phased rollout
 
 - Phase 1 (web): data model + course quiz create/edit + student take quiz + score + export (docx/xlsx/pdf). **DONE 1 January 2027** — migration `20270101090000_quiz_phase1.sql`, `modules/quiz`, API routes, instructor editor, learner quiz screens, docx/xlsx/pdf export and unit tests.
-- Phase 2 (web): stand-alone quiz + timed link + access code + payment + attendance report.
+- Phase 2 (web): stand-alone quiz + timed link + access code + payment + attendance report. **DONE 1 January 2027** — migration `20270101093000_quiz_phase2.sql`, stand-alone authoring and share links, access code, payment through the order flow, auto-submit when a link closes, and the quiz export as the attendance report.
 - Phase 3 (mobile): take quiz in the app.
 - Phase 4 (mobile): proctoring (consent, face capture, compare, behaviour events, instructor review).
 
@@ -168,6 +168,45 @@ Web quiz:
   `supabase/tests/quiz_phase1.sql` is written and wired into `verify_local.py` but was not run here
   (no PostgreSQL in this workspace). The migration is not applied to the hosted database, nothing is
   deployed and no browser view was taken.
+
+### Phase 2 delivery (1 January 2027)
+
+- Data model: migration `supabase/migrations/20270101093000_quiz_phase2.sql` (SN-DEC-086).
+  `assessment.quizzes.course_id` and `category_id` are nullable for stand-alone quizzes
+  (`scope = 'standalone'`, `owner_account_id`). New closed tables `assessment.quiz_links` (token,
+  opening and closing time, attempt cap, MD5 access-code hash, optional price and currency,
+  revocation) and `assessment.quiz_link_access`; `assessment.attempts.link_id` ties an attempt to its
+  link. Security-definer functions: `save_standalone_quiz`, `instructor_list_quizzes`,
+  `save_quiz_link`, `revoke_quiz_link`, `instructor_list_quiz_links`, `quiz_link_for_student`,
+  `student_verify_quiz_code`, `student_start_link_attempt`, and the internal `attempt_past_limit`.
+- Timing: before `opens_at` the link reports `not_open_yet` and start answers `quiz_not_open`; at or
+  after `closes_at` it reports `closed` and start answers `quiz_closed`. An attempt in progress when
+  the link closes is graded as `timed_out` on the next read or answer, using the answers given so far.
+- Access code: checked by `student_verify_quiz_code` or inline at start. Only the MD5 hash is stored;
+  a verified account is remembered per link in `assessment.quiz_link_access`.
+- Payment: `orders.orders.quiz_link_id` is the third product shape (course, AI credits, quiz link).
+  `orders.create_quiz_order` copies the link price and currency with zero commission;
+  `payments.fulfil_order` records the platform commission credit for the full amount, settles the
+  order and notifies the learner. Replays, failures and amount mismatches grant nothing. The learner
+  pays through the existing `/checkout/{reference}` flow.
+- Attendance report: the quiz export (Word, Excel, PDF) lists each attempt's student name, email,
+  start, submit, duration and status, plus per-question counts, for course and stand-alone quizzes.
+- API (§3.14 in SN-API-001, SN-API-224…230): `GET/POST /api/v1/quizzes/{quizId}/links`,
+  `PATCH/DELETE /api/v1/quizzes/{quizId}/links/{linkId}`, `GET /api/v1/quiz-links/{token}`,
+  `POST /api/v1/quiz-links/{token}/verify-code`, `POST /api/v1/quiz-links/{token}/start`,
+  `POST /api/v1/quiz-links/{token}/order`, and stand-alone quiz save through `POST /api/v1/quizzes`
+  with `scope: "standalone"` (SN-API-230).
+- Screens: `/instructor/quizzes` list, `/instructor/quizzes/new`, `/instructor/quizzes/[quizId]`
+  editor with a share-link manager (window, attempt cap, access code, payment), a Quizzes link on
+  the instructor overview, learner link page `/quiz/[token]` (window, code entry, pay, start/resume)
+  and attempt page `/quiz/[token]/attempt/[attemptId]`. Checkout, purchases and receipts label quiz
+  orders.
+- Evidence: `npm run typecheck` **0**; focused vitest `tests/unit/quiz` and `tests/unit/orders`;
+  `npm run build`. SQL suite `supabase/tests/quiz_phase2.sql` is written and wired into
+  `verify_local.py` but was not run here (no PostgreSQL in this workspace). The migrations are not
+  applied to the hosted database, nothing is deployed and no browser view was taken.
+- Open: a quiz-link order is platform revenue with zero commission (no instructor payout); the plan's
+  open item on whether quiz payments should later pay the instructor stays open.
 
 ## 11. Open items
 

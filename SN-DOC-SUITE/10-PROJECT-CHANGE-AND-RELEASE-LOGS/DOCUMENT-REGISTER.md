@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.50 |
+| Version | 2.51 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -284,6 +284,8 @@ remains NOT SIGNED; `feature_studio` and `feature_ai` are false; the legal revie
 **Revision 2.37 — 29 December 2026:** Public hero images are hidden on phones and shown from the tablet width up (SN-DEC-075). Updated DECISION-REGISTER v3.35, execution log, resume state and SN-DEC-075. No specification version changed.
 
 **Revision 2.49 — 31 December 2026:** Added the online quiz plan document (SN-QZ-001) with course quiz and stand-alone quiz scopes, timed links, access code and payment options, docx/xlsx/pdf export, optional proctoring with 30-day default retention (admin sets), and stand-alone quiz requiring a signed-in account (SN-DEC-084). No code written.
+
+**Revision 2.51 — 1 January 2027:** SN-QZ-001 v0.3 records Phase 2 delivery: stand-alone quiz, timed links, access code, payment through the order flow and the attendance export (SN-DEC-086). SN-API-001 v1.29 adds the quiz link routes (SN-API-224…230). SN-DBD-001 v1.25 records `assessment.quiz_links`, `assessment.quiz_link_access`, `attempts.link_id` and `orders.orders.quiz_link_id`.
 
 **Revision 2.50 — 1 January 2027:** SN-QZ-001 v0.2 records Phase 1 delivery: course quiz authoring, learner attempt and scoring, docx/xlsx/pdf export on the extended `assessment` schema (SN-DEC-085). SN-API-001 v1.28 adds §3.14 (quiz routes). SN-DBD-001 v1.24 records the `assessment` schema changes.
 **Revision 2.48 — 31 December 2026:** An account can now move to a new device: `identity.bind_device` re-binds instead of refusing with `device_mismatch`; login, verify-email and reset-password no longer map `device_mismatch`. The device daily free AI credit rule is unchanged (one free grant per device per UTC day). Migration `20261231100000_device_allow_account_move.sql` (SN-DEC-083). Updated DECISION-REGISTER v3.43, execution log and resume state.

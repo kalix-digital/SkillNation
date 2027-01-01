@@ -123,6 +123,12 @@ export function InstructorOverview({
               >
                 New course <span aria-hidden="true">→</span>
               </Link>
+              <Link
+                href="/instructor/quizzes"
+                className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-sm font-semibold text-ink-primary hover:bg-surface-overlay"
+              >
+                Quizzes
+              </Link>
             </div>
           </div>
         </div>

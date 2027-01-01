@@ -62,9 +62,11 @@ export async function initialisePayment(
     };
   }
 
-  const productTitle = order.creditPackageId
-    ? `${order.creditPackageName ?? 'AI credits'} — AI credits`
-    : ((await dependencies.repository.courseTitle(order.courseId)) ?? 'Course');
+  const productTitle = order.quizLinkId
+    ? 'Online quiz entry'
+    : order.creditPackageId
+      ? `${order.creditPackageName ?? 'AI credits'} — AI credits`
+      : ((await dependencies.repository.courseTitle(order.courseId)) ?? 'Course');
 
   try {
     const initialised = await dependencies.provider.initialise({

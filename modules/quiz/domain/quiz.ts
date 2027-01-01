@@ -152,8 +152,84 @@ export type QuizExportData = {
 
 export type QuizExportFormat = 'docx' | 'xlsx' | 'pdf';
 
+export type QuizLink = {
+  id: string;
+  token: string;
+  opensAt: string | null;
+  closesAt: string | null;
+  maxAttempts: number | null;
+  hasAccessCode: boolean;
+  paymentRequired: boolean;
+  priceMinor: number | null;
+  currency: string | null;
+  revokedAt: string | null;
+  attemptCount: number;
+  createdAt: string;
+};
+
+export type StandaloneQuizSummary = {
+  quizId: string;
+  title: string;
+  scope: QuizScope;
+  status: QuizStatus;
+  courseId: string | null;
+  courseTitle: string | null;
+  questionCount: number;
+  attemptCount: number;
+  linkCount: number;
+  updatedAt: string;
+};
+
+export type QuizLinkWindowState = 'open' | 'not_open_yet' | 'closed';
+
+export type StudentQuizLink = {
+  linkId: string;
+  quizId: string;
+  title: string;
+  passPercent: number;
+  questionCount: number;
+  timeLimitMinutes: number | null;
+  attemptLimit: number | null;
+  maxAttempts: number | null;
+  opensAt: string | null;
+  closesAt: string | null;
+  windowState: QuizLinkWindowState;
+  requiresCode: boolean;
+  codeVerified: boolean;
+  paymentRequired: boolean;
+  priceMinor: number | null;
+  currency: string | null;
+  paid: boolean;
+  attemptsUsed: number;
+  inProgressAttemptId: string | null;
+  bestPercent: number | null;
+  passed: boolean;
+};
+
+export type SaveQuizLinkInput = {
+  linkId: string | null;
+  quizId: string;
+  opensAt: string | null;
+  closesAt: string | null;
+  maxAttempts: number | null;
+  /** null keeps the current code (or none), '' removes it, any other value sets it. */
+  accessCode: string | null;
+  paymentRequired: boolean;
+  priceMinor: number | null;
+  currency: string | null;
+};
+
 export type QuizFailureCode =
   | 'not_found'
+  | 'link_not_found'
+  | 'invalid_window'
+  | 'invalid_price'
+  | 'invalid_currency'
+  | 'invalid_access_code'
+  | 'access_code_required'
+  | 'payment_required'
+  | 'quiz_not_open'
+  | 'quiz_closed'
   | 'forbidden'
   | 'unauthenticated'
   | 'invalid_input'

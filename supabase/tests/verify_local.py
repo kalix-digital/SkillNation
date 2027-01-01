@@ -147,6 +147,7 @@ files.append("supabase/tests/identity_region_device.sql")
 # SN-QZ-001 Phase 1: online quiz core (course quiz authoring, student attempt and scoring).
 # Own accounts 241–243; own courses b101–b102.
 files.append("supabase/tests/quiz_phase1.sql")
+files.append("supabase/tests/quiz_phase2.sql")
 
 failures = []
 for rel in files:

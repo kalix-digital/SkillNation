@@ -35,6 +35,13 @@ export interface OrderRepository {
     idempotencyKey: string,
     correlationId: string,
   ): Promise<CreateResult>;
+  /** SN-QZ-001 Phase 2: creates or returns the live paid quiz-link order for this key. */
+  createQuizOrder(
+    accountId: string,
+    linkId: string,
+    idempotencyKey: string,
+    correlationId: string,
+  ): Promise<CreateResult>;
   /** F01/F11: reads one owned order, storing the lazy expiry. */
   read(accountId: string, reference: string): Promise<Order | Refusal>;
   /** F07: reads one owned order and refuses it when it has expired. */
