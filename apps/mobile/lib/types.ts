@@ -328,6 +328,16 @@ export type NotificationItem = {
 
 export type NotificationPage = { items: NotificationItem[]; unreadCount: number };
 
+export type InAppNotification = {
+  id: string;
+  kind: string;
+  title: string;
+  body: string | null;
+  linkPath: string | null;
+  readAt: string | null;
+  createdAt: string;
+};
+
 export type CourseBookmark = {
   id: string;
   kind: 'course';

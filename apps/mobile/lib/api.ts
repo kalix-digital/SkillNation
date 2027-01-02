@@ -20,6 +20,7 @@ import type {
   CourseSummary,
   EnrolmentSummary,
   EnrolOutcome,
+  InAppNotification,
   LessonPayload,
   MeData,
   NotificationPage,
@@ -496,6 +497,13 @@ export async function markNotificationsRead(ids?: string[]): Promise<number> {
     body: ids === undefined ? {} : { ids },
   });
   return result.data.updated;
+}
+
+export async function getMyNotification(id: string): Promise<InAppNotification | null> {
+  const result = await request<ApiSuccess<{ notification: InAppNotification | null }>>(
+    `/api/v1/me/notifications/${encodeURIComponent(id)}`,
+  );
+  return result.data.notification;
 }
 
 /** Saved items (bookmarks). This route returns raw JSON without the data envelope. */

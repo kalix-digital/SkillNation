@@ -30,6 +30,51 @@ function timeAgo(iso: string): string {
   return new Date(then).toLocaleDateString();
 }
 
+/** Returns the path to open for a notification item.
+ *
+ * When the server linkPath points at a screen that exists in the mobile app, use it directly.
+ * Otherwise open the notification detail screen so the learner still sees the notification.
+ */
+function knownMobilePath(linkPath: string | null, notificationId: string): string {
+  if (!linkPath) return `/notifications/${notificationId}`;
+  // If the server already gave us a notification detail route, use it.
+  if (linkPath.startsWith('/notifications/')) return linkPath;
+  // Server linkPaths are web paths like /learn/:courseId or /instructor/...
+  // Only treat exact matches and a few known prefixes as safe to open on mobile.
+  const known = new Set<string>([
+    '/dashboard',
+    '/explore',
+    '/my-courses',
+    '/profile',
+    '/notifications',
+    '/notification-settings',
+    '/downloads',
+    '/deep-links',
+    '/courses',
+    '/categories',
+    '/search',
+    '/learning-stats',
+    '/continue-learning',
+    '/learning-goals',
+    '/learning-calendar',
+    '/learning-activity',
+    '/my-quizzes',
+    '/quiz-history',
+    '/saved-courses',
+    '/recently-viewed',
+    '/popular-courses',
+    '/featured-courses',
+    '/recommended-courses',
+  ]);
+  if (known.has(linkPath)) return linkPath;
+  if (linkPath.startsWith('/learn/')) return '/my-courses';
+  if (linkPath.startsWith('/course/')) return linkPath;
+  if (linkPath.startsWith('/quiz/')) return '/my-quizzes';
+  if (linkPath.startsWith('/quiz-link/')) return '/my-quizzes';
+  // Unknown linkPath: show the notification detail instead of an unmatched route.
+  return `/notifications/${notificationId}`;
+}
+
 /** Notification Center tab: real in-app notifications with read state. */
 export default function NotificationsScreen() {
   const router = useRouter();
@@ -146,10 +191,8 @@ export default function NotificationsScreen() {
             <Pressable
               onPress={() => {
                 if (isUnread) void markRead(item.id);
-                if (item.linkPath) {
-                  const path = item.linkPath;
-                  if (path.startsWith('/')) router.push(path as never);
-                }
+                const target = knownMobilePath(item.linkPath, item.id);
+                router.push(target);
               }}
               style={[styles.item, isUnread ? styles.itemUnread : null]}
               accessibilityRole="button"
@@ -173,7 +216,7 @@ export default function NotificationsScreen() {
         ListEmptyComponent={
           loading ? (
             <ActivityIndicator color={colors.ember} style={styles.loader} />
-          ) : !error ? (
+          ) : !error && items.length === 0 ? (
             <EmptyState
               icon="notifications-off-outline"
               title={onlyUnread ? 'No unread notifications' : 'No notifications yet'}
