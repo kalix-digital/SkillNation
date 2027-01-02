@@ -6,6 +6,16 @@ export type LessonType = 'video' | 'text' | 'mixed' | 'quiz' | 'resource' | 'aud
 
 export type Money = { amount: number; currency: string };
 
+export type Category = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  accentColour: string | null;
+  position: number;
+  academy: { id: string; slug: string; name: string } | null;
+};
+
 export type CourseSummary = {
   id: string;
   slug: string;

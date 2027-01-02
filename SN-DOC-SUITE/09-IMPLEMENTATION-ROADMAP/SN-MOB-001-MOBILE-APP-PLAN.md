@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-MOB-001 |
 | Title | React Native Mobile App — Monorepo Implementation Plan |
-| Version | 1.1 |
-| Status | **IN PROGRESS.** Recorded 27 December 2026 at the Product Owner's direction; started 30 December 2026 on the Product Owner's explicit direction ("start the mobile app"). Phase 1 (token auth, config route, shared package, root workspaces), the `apps/mobile` Expo app (login, register, dashboard, course list, course detail, profile; token login, tokens in `expo-secure-store`), the lesson view (lesson content, mark complete, course progress) and lesson video playback (YouTube and protected media, with position saving every 15 seconds and auto-complete at 95% watched) are built. CI now runs the shared and mobile typechecks (`.github/workflows/ci.yml` job `mobile`). Course reviews are built on mobile: the course detail lists published reviews and a signed-in learner writes or edits a review through the existing review API routes (SN-API-014, SN-API-080, SN-API-081). The course quiz is built on mobile (entry card on the course page, start screen and attempt runner with result review, SN-DEC-087). Next: remaining native extras (§9). |
+| Version | 1.3 |
+| Status | **IN PROGRESS.** Recorded 27 December 2026 at the Product Owner's direction; started 30 December 2026 on the Product Owner's explicit direction ("start the mobile app"). Phase 1 (token auth, config route, shared package, root workspaces), the `apps/mobile` Expo app (login, register, dashboard, course list, course detail, profile; token login, tokens in `expo-secure-store`), the lesson view (lesson content, mark complete, course progress) and lesson video playback (YouTube and protected media, with position saving every 15 seconds and auto-complete at 95% watched) are built. CI now runs the shared and mobile typechecks (`.github/workflows/ci.yml` job `mobile`). Course reviews are built on mobile: the course detail lists published reviews and a signed-in learner writes or edits a review through the existing review API routes (SN-API-014, SN-API-080, SN-API-081). The course quiz is built on mobile (entry card on the course page, start screen and attempt runner with result review, SN-DEC-087), and the owner's UI mockups (DEV-SAMPLE/UI/Mobile-UI) are applied to the splash, onboarding, auth, student dashboard, course and lesson screens, and to the quiz entry, quiz link and quiz attempt/result screens (SN-DEC-092). Next: remaining native extras (§9). |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 31 December 2026 |
+| Date | 2 January 2027 |
 | Authority | [SN-API-001](../03-SOFTWARE-ENGINEERING/API-SPECIFICATION.md) (the API is designed so a mobile app in Release 10 can use it without redesign), [SN-SAD-001](../03-SOFTWARE-ENGINEERING/SAD.md) (`Mobile apps` row: expose a stable public API contract), [SN-PLC-001](../01-PROJECT-FOUNDATION/PROJECT-LIFECYCLE.md), SN-DEC-057 (one account = one device), SN-PRD-001 |
 | Related | [SN-DEC-062](../10-PROJECT-CHANGE-AND-RELEASE-LOGS/DECISION-REGISTER.md), [RESUME-STATE](RESUME-STATE.md), [AI-EXECUTION-ROADMAP](AI-EXECUTION-ROADMAP.md) P19 (native mobile apps are `DEFERRED-R10`), SN-TD-005 (no native mobile app) |
 
@@ -327,3 +327,63 @@ No device or emulator run and no visual check; no migration, no deployment.
   Screenshot detection is not installed.
 - Verified: `npm run typecheck:mobile` **0**; `npm run typecheck:shared` **0**; `npm run typecheck`
   **0**. No device or emulator run and no visual check; no migration applied or deployment.
+
+### 2 January 2027 — Mobile screens redesigned to the owner's mockups (SN-DEC-092)
+
+- The owner uploaded the mobile page list and mockup images in `DEV-SAMPLE/UI/Mobile-UI`. The app
+  now uses the mockup style: deep purple background with glow shapes, purple-to-orange gradient
+  buttons, rounded dark cards and the gradient ednori mark (`apps/mobile/lib/theme.ts`,
+  `apps/mobile/components/brand.tsx`, `apps/mobile/components/ui.tsx`).
+- New splash screen at `apps/mobile/app/index.tsx`: brand mark, wordmark and tagline, then the
+  learner goes to onboarding on first launch, or to login or the dashboard.
+- New welcome and onboarding flow at `apps/mobile/app/onboarding.tsx`: welcome page (page 02) and
+  four slides — Discover Courses, Learn from Experts, Track Your Progress, Earn Certificates
+  (pages 03–06). The "seen" flag is device-local in `expo-secure-store`
+  (`apps/mobile/lib/preferences.ts`); it is not account data.
+- Login, registration and a new forgot-password screen (`/forgot-password`, uses the existing
+  neutral `POST /api/v1/auth/forgot-password`, SN-API-006) are restyled. Register keeps the
+  email-verification state.
+- Student dashboard (page 20) is rebuilt with real data: greeting, Continue Learning card,
+  four stats (Enrolled, Completed, Lessons, Learning time), horizontal My Courses cards with
+  progress and a Continue button, and the quiz link card.
+- Courses list (pages 31–36) uses the two-column card grid, a search bar, category chips from
+  `GET /api/v1/categories` (SN-API-013) and the existing `category` filter on `GET /api/v1/courses`.
+  The course detail has Overview, Curriculum and Reviews tabs and now shows "You are enrolled"
+  when the learner already has an active enrolment. The lesson screen shows the player or image,
+  reading body, gradient progress, completion state and previous/next buttons.
+- Bottom tabs are Home, My Courses and Profile with icons; the tab bar is hidden on course,
+  lesson, review and quiz screens. Certificates and Notifications tabs from the mockup are not
+  added because no mobile feature for them is in this scope.
+- Course artwork uses a stable gradient with an initial and icon (`components/course-art.tsx`) so
+  cards look complete without external images. Naira prices show as `₦`.
+- Dependencies added to `apps/mobile`: `expo-linear-gradient ~58.0.4` and
+  `@expo/vector-icons ^15.0.2` (SDK 58 bundled versions). No API, SQL or migration change.
+- Verified: `npm run typecheck:mobile` **0**; `npm run typecheck:shared` **0**; `npm run typecheck`
+  **0**; `npx expo config --type public` **0**; `npx expo export --platform web` **0**. Visual
+  check in a browser against the exported web build: welcome, onboarding slide, login, register
+  and forgot password viewed; dashboard, courses, course detail and lesson viewed with mocked API
+  data (temporary preview build, source restored). Not verified: a real device or emulator, the
+  real API connection while signed in, and native rendering of gradients, status bar and icons.
+
+### 2 January 2027 — Quiz screens restyled to the mockup look (SN-DEC-092)
+
+- The owner asked to redesign the mobile quiz screens to match the mockups. The mockup folder
+  has no quiz image, so the quiz screens reuse the mockup style of the course and lesson
+  screens: deep purple glow background, rounded dark cards, purple-to-orange gradient buttons,
+  gradient ednori mark and icon pills.
+- Course quiz entry (`app/(app)/quiz/[courseId]/index.tsx`) and quiz link entry
+  (`app/(app)/quiz-link/[token]/index.tsx`) now show a gradient hero card with quiz icon, title
+  and meta pills, three stat cards (Best score, Attempts, Status), the start/resume action, the
+  access-code or payment gate, and a "Before You Start" card. The quiz link price shows as `₦`
+  for NGN. No behaviour change.
+- The shared runner (`components/quiz-attempt.tsx`) now has a top bar with the timer pill, a
+  gradient header with answered progress, numbered question cards, option rows with radio and
+  checkbox icons and a selected state, a styled short-answer input, proctoring consent and
+  reference-photo cards, and a result screen with trophy hero, score bar, four stats and an
+  answer review with correct/incorrect marks and explanation boxes. All quiz logic and API calls
+  are unchanged.
+- Verified: `npm run typecheck:mobile` **0**. Browser check at 390×844 on an exported web build
+  with mocked API data (temporary SecureStore shim in `node_modules`, restored after): course
+  quiz entry, quiz link with access code, proctoring consent, question screen, and result
+  screen viewed. Not verified: a real device or emulator, face camera on a device, real API
+  connection. No API, SQL or migration change.

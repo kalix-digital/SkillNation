@@ -1,30 +1,31 @@
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import {
-  ApiError,
-  completeLesson,
-  getLesson,
-  listEnrolments,
-  saveLessonPosition,
-} from '../../../../lib/api';
-import type { EnrolmentSummary, LessonPayload, Progress } from '../../../../lib/types';
-import { ErrorNote, PrimaryButton, Screen, styles as ui } from '../../../../components/ui';
+import { useCallback, useEffect, useState, type ComponentProps } from 'react';
+import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Logo, RoundButton } from '../../../../components/brand';
+import { ErrorNote, PrimaryButton, ProgressBar, Screen, styles as ui } from '../../../../components/ui';
 import { LessonBody } from '../../../../components/lesson-body';
 import { LessonMedia } from '../../../../components/lesson-media';
-import { colors } from '../../../../lib/theme';
+import { ApiError, completeLesson, getLesson, listEnrolments, saveLessonPosition } from '../../../../lib/api';
+import { colors, formatSeconds, gradients } from '../../../../lib/theme';
+import type { EnrolmentSummary, LessonPayload, Progress } from '../../../../lib/types';
+
+const LESSON_ICONS: Record<string, ComponentProps<typeof Ionicons>['name']> = {
+  video: 'videocam-outline',
+  text: 'document-text-outline',
+  mixed: 'reader-outline',
+  quiz: 'help-buoy-outline',
+  resource: 'folder-open-outline',
+  audio: 'headset-outline',
+};
 
 function typeLabel(type: string): string {
   if (!type) return 'Lesson';
   return type.charAt(0).toUpperCase() + type.slice(1);
 }
 
-function formatDuration(seconds: number | null): string {
-  if (!seconds) return '';
-  const minutes = Math.round(seconds / 60);
-  return minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes} min`;
-}
-
+/** Lesson view (mockup pages 52–61): media, reading body, progress, completion and navigation. */
 export default function LessonScreen() {
   const router = useRouter();
   const { courseId, lessonId } = useLocalSearchParams<{ courseId: string; lessonId: string }>();
@@ -109,41 +110,47 @@ export default function LessonScreen() {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={ui.content}>
-        <Pressable onPress={() => router.back()} accessibilityRole="button">
-          <Text style={ui.link}>Back</Text>
-        </Pressable>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={styles.topBar}>
+          <RoundButton icon="arrow-back" label="Go back" onPress={() => router.back()} />
+          <Logo size="sm" />
+          {progress ? (
+            <View style={styles.headerPercent}>
+              <Text style={styles.headerPercentText}>{percent}%</Text>
+            </View>
+          ) : (
+            <View style={{ width: 42 }} />
+          )}
+        </View>
+
+        {progress ? (
+          <View style={styles.headerProgress}>
+            <ProgressBar percent={percent} height={6} />
+          </View>
+        ) : null}
 
         {loading ? (
           <ActivityIndicator color={colors.ember} style={styles.loader} />
         ) : error ? (
           <>
             <ErrorNote message={error} />
-            <PrimaryButton title="Try again" variant="secondary" onPress={() => void load()} />
+            <PrimaryButton title="Try Again" variant="secondary" onPress={() => void load()} />
           </>
         ) : lesson ? (
           <>
-            <View style={styles.header}>
-              <View style={ui.row}>
-                <Text style={styles.type}>{typeLabel(lesson.type)}</Text>
-                {lesson.durationSeconds ? (
-                  <Text style={ui.meta}>· {formatDuration(lesson.durationSeconds)}</Text>
-                ) : null}
-              </View>
-              <Text style={ui.heading}>{lesson.title}</Text>
-            </View>
-
             {lesson.media ? (
-              <LessonMedia
-                key={lesson.id}
-                title={lesson.title}
-                media={lesson.media}
-                initialPositionSeconds={payload?.progress.positionSeconds ?? 0}
-                entitled={entitled}
-                completed={done}
-                onSavePosition={handleSavePosition}
-                onAutoComplete={handleAutoComplete}
-              />
+              <View style={styles.playerCard}>
+                <LessonMedia
+                  key={lesson.id}
+                  title={lesson.title}
+                  media={lesson.media}
+                  initialPositionSeconds={payload?.progress.positionSeconds ?? 0}
+                  entitled={entitled}
+                  completed={done}
+                  onSavePosition={handleSavePosition}
+                  onAutoComplete={handleAutoComplete}
+                />
+              </View>
             ) : lesson.imageUrl ? (
               <Image
                 source={{ uri: lesson.imageUrl }}
@@ -153,23 +160,52 @@ export default function LessonScreen() {
               />
             ) : null}
 
+            <View style={styles.header}>
+              <View style={styles.typeRow}>
+                <View style={styles.typePill}>
+                  <Ionicons
+                    name={LESSON_ICONS[lesson.type] ?? 'book-outline'}
+                    size={13}
+                    color={colors.violet}
+                  />
+                  <Text style={styles.type}>{typeLabel(lesson.type)}</Text>
+                </View>
+                {lesson.durationSeconds ? (
+                  <View style={styles.typePill}>
+                    <Ionicons name="time-outline" size={13} color={colors.violet} />
+                    <Text style={styles.type}>{formatSeconds(lesson.durationSeconds)}</Text>
+                  </View>
+                ) : null}
+                {done ? (
+                  <View style={[styles.typePill, styles.typePillDone]}>
+                    <Ionicons name="checkmark-circle" size={13} color={colors.success} />
+                    <Text style={[styles.type, { color: colors.success }]}>Completed</Text>
+                  </View>
+                ) : null}
+              </View>
+              <Text style={ui.heading}>{lesson.title}</Text>
+            </View>
+
             <View style={ui.card}>
               <LessonBody body={lesson.body} />
             </View>
 
             {progress ? (
-              <View style={ui.card}>
-                <Text style={ui.cardTitle}>Course progress</Text>
-                <Text style={ui.cardText}>
-                  {progress.completedLessons} of {progress.totalLessons} lessons · {progress.percent}%
-                </Text>
-                <View style={ui.progressTrack}>
-                  <View style={[ui.progressFill, { width: `${percent}%` }]} />
+              <LinearGradient colors={gradients.card} style={styles.progressCard}>
+                <View style={styles.progressHead}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={ui.cardTitle}>Course Progress</Text>
+                    <Text style={ui.meta}>
+                      {progress.completedLessons} of {progress.totalLessons} lessons complete
+                    </Text>
+                  </View>
+                  <Text style={styles.progressPercent}>{percent}%</Text>
                 </View>
-              </View>
+                <ProgressBar percent={percent} />
+              </LinearGradient>
             ) : (
               <View style={ui.card}>
-                <Text style={ui.cardTitle}>Course progress</Text>
+                <Text style={ui.cardTitle}>Course Progress</Text>
                 <Text style={ui.cardText}>
                   Enrol in this course to mark lessons complete and keep your progress.
                 </Text>
@@ -180,10 +216,19 @@ export default function LessonScreen() {
             {entitled ? (
               done ? (
                 <View style={styles.doneNote}>
-                  <Text style={styles.doneText}>Lesson completed.</Text>
+                  <Ionicons name="trophy" size={22} color={colors.gold} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.doneTitle}>Lesson Completed</Text>
+                    <Text style={styles.doneText}>Great work. Continue to the next lesson.</Text>
+                  </View>
                 </View>
               ) : (
-                <PrimaryButton title="Mark complete" onPress={handleComplete} loading={completing} />
+                <PrimaryButton
+                  title="Mark as Complete"
+                  icon="checkmark-circle-outline"
+                  onPress={handleComplete}
+                  loading={completing}
+                />
               )
             ) : null}
 
@@ -191,7 +236,8 @@ export default function LessonScreen() {
               {navigation?.previousLessonId ? (
                 <View style={styles.navButton}>
                   <PrimaryButton
-                    title="Previous lesson"
+                    title="Previous"
+                    icon="arrow-back"
                     variant="secondary"
                     onPress={() => router.replace(`/learn/${courseId}/${navigation.previousLessonId}`)}
                   />
@@ -200,7 +246,8 @@ export default function LessonScreen() {
               {navigation?.nextLessonId ? (
                 <View style={styles.navButton}>
                   <PrimaryButton
-                    title="Next lesson"
+                    title="Next Lesson"
+                    icon="arrow-forward"
                     onPress={() => router.replace(`/learn/${courseId}/${navigation.nextLessonId}`)}
                   />
                 </View>
@@ -214,18 +261,54 @@ export default function LessonScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { gap: 6, marginTop: 4 },
-  type: { color: colors.violet, fontSize: 13, fontWeight: '700' },
-  loader: { marginVertical: 40 },
-  image: { width: '100%', height: 200, borderRadius: 16, backgroundColor: colors.raised },
+  content: { padding: 18, paddingBottom: 48, gap: 14 },
+  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  headerPercent: {
+    minWidth: 42,
+    height: 42,
+    paddingHorizontal: 8,
+    borderRadius: 21,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.raised,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerPercentText: { color: colors.violet, fontSize: 12.5, fontWeight: '800' },
+  headerProgress: { marginTop: -4 },
+  loader: { marginVertical: 60 },
+  playerCard: { borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: colors.lineSoft },
+  image: { width: '100%', height: 210, borderRadius: 20, backgroundColor: colors.raised },
+  header: { gap: 8, marginTop: 2 },
+  typeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  typePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: 'rgba(167,139,250,0.12)',
+    borderColor: 'rgba(167,139,250,0.3)',
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  typePillDone: { backgroundColor: 'rgba(52,211,153,0.12)', borderColor: 'rgba(52,211,153,0.35)' },
+  type: { color: colors.violet, fontSize: 11.5, fontWeight: '800' },
+  progressCard: { borderRadius: 20, borderWidth: 1, borderColor: colors.lineSoft, padding: 16, gap: 10 },
+  progressHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  progressPercent: { color: colors.text, fontSize: 22, fontWeight: '800' },
   doneNote: {
-    backgroundColor: 'rgba(52,211,153,0.12)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: 'rgba(52,211,153,0.10)',
     borderColor: 'rgba(52,211,153,0.4)',
     borderWidth: 1,
-    borderRadius: 12,
-    padding: 12,
+    borderRadius: 18,
+    padding: 14,
   },
-  doneText: { color: colors.success, fontSize: 13, fontWeight: '600' },
+  doneTitle: { color: colors.success, fontSize: 15, fontWeight: '800' },
+  doneText: { color: colors.textSecondary, fontSize: 12.5, marginTop: 2 },
   navRow: { flexDirection: 'row', gap: 10 },
   navButton: { flex: 1 },
 });

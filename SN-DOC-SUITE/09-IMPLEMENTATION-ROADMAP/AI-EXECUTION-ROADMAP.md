@@ -469,7 +469,7 @@ every 15 seconds, auto-complete at 95% watched and resume from the saved positio
 SN-MOB-001 v0.7 adds the CI `mobile` job for the shared and mobile typechecks (SN-DEC-079).
 SN-MOB-001 v0.8 adds mobile course reviews on the existing review routes SN-API-014, SN-API-080 and
 SN-API-081 (SN-DEC-080). The unit suite now covers the older application modules; the coverage
-thresholds pass (branches 82.09%). Next: remaining native extras (offline downloads, §9).
+thresholds pass (branches 82.09%). SN-MOB-001 v1.2 applies the owner's UI mockups (DEV-SAMPLE/UI/Mobile-UI) to the splash, welcome/onboarding, auth, student dashboard, courses list, course detail and lesson screens (SN-DEC-092); the quiz entry, quiz link and quiz attempt/result screens use the same mockup style (SN-MOB-001 v1.3). Next: remaining native extras (offline downloads, §9).
 No migration and no deployment.
 
 ---

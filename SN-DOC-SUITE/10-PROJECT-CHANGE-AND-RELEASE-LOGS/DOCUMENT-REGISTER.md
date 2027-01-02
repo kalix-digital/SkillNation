@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.57 |
+| Version | 2.58 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
-| Date | 1 January 2027 |
+| Date | 2 January 2027 |
 | Related | SN-PLC-001, SN-RTM-001, SN-DEC-REG-001 |
 
 ---
@@ -142,7 +142,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-IMP-001 | Implementation Plan | 1.0 | Draft | Technical Lead |
 | SN-REL-001 | Release Plan | 1.1 | Draft — Releases 5–10 added 18 Dec 2026 | Product Owner |
 | SN-SIP-001 | Studio Vision Integration Plan | 1.1 | Approved 18 Dec 2026 (SN-CR-011) | Product Owner |
-| SN-MOB-001 | React Native Mobile App — Monorepo Plan | 0.8 | IN PROGRESS — token auth, config route, shared package and `apps/mobile` Expo app (login, register, dashboard, courses, course detail, profile) built 30 Dec 2026; lesson view with written content, mark complete and progress added 30 Dec 2026; lesson video playback (YouTube and protected media via `expo-video` and `react-native-webview`) added 30 Dec 2026; video position saving every 15 s, auto-complete at 95% and resume from saved position added 30 Dec 2026; CI `mobile` job for shared and mobile typecheck added 30 Dec 2026; mobile course reviews and review API routes added 31 Dec 2026; remaining native extras next (SN-DEC-076, SN-DEC-077, SN-DEC-078, SN-DEC-079, SN-DEC-080) | Technical Lead |
+| SN-MOB-001 | React Native Mobile App — Monorepo Plan | 1.3 | IN PROGRESS — token auth, config route, shared package and `apps/mobile` Expo app built 30 Dec 2026; lesson view, video playback with position saving and auto-complete, CI mobile typecheck job, mobile course reviews, mobile course quiz and stand-alone quiz links, quiz proctoring added 30 Dec 2026 – 1 Jan 2027; splash, welcome/onboarding, auth, student dashboard, courses list, course detail and lesson screens redesigned to the owner's UI mockups 2 Jan 2027 (SN-DEC-092); quiz entry, quiz link and quiz attempt/result screens restyled to the same mockup look 2 Jan 2027; native extras next (SN-DEC-076…080, SN-DEC-087…089) | Technical Lead |
 | SN-QZ-001 | Online Quiz — Implementation Plan | 0.9 | Phases 1–4 delivered (web and mobile) with review fixes SN-DEC-090, follow-up fixes SN-DEC-091 and the editor delete and export range (P22-7): proctoring, retention and export; automatic face matching open. | Technical Lead |
 | SN-RTM-001 | Requirements Traceability Matrix | 1.8 | Draft — R6 status updated 20 Dec 2026; R7 Studio trace SN-FR-300…326 added 20 Dec 2026 (P16-1); R8 trace §4.12 status updated 25 Dec 2026 (P17-5) | Documentation Lead; R8 trace §4.12 added 23 Dec 2026 (P17-1); R8 status updated 25 Dec 2026 |
 | SN-EST-001 | Effort and Resource Model | 1.0 | Draft | Technical Lead |
@@ -154,7 +154,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | ID | Document | Version | Status | Owner |
 |---|---|---|---|---|
 | SN-DOC-REG-001 | Document Register | 2.26 | Draft — P17-5 recorded 25 Dec 2026; SN-MOB-001 mobile app plan recorded 27 Dec 2026 | Documentation Lead |
-| SN-DEC-REG-001 | Project Decision Register | 3.51 | Approved — 16 Nov 2026; SN-DEC-018…019 recorded; SN-DEC-020…039 approved 18 Dec 2026 (SN-CR-011); SN-DEC-041…052 recorded 19–22 Dec 2026 (P15-4…P16-8); SN-DEC-053…056 recorded 23 Dec 2026 (P15-7, P15-8, P17-1, P17-2); SN-DEC-057…060 recorded 24–25 Dec 2026 (P20-1, AI quota errors, P17-3, P17-4); SN-DEC-061 recorded 25 Dec 2026 (P17-5); SN-DEC-062 recorded 27 Dec 2026 (mobile app plan); SN-DEC-063…075 recorded 28–29 Dec 2026; SN-DEC-076 recorded 30 Dec 2026 (mobile app started); SN-DEC-077 recorded 30 Dec 2026 (mobile lesson video playback); SN-DEC-078 recorded 30 Dec 2026 (mobile lesson position saving and auto-complete); SN-DEC-079 recorded 30 Dec 2026 (mobile CI job); SN-DEC-080 recorded 31 Dec 2026 (mobile course reviews and review API routes); SN-DEC-081 recorded 31 Dec 2026 (CI repair after the repository became public); SN-DEC-082 recorded 31 Dec 2026 (mobile release APK); SN-DEC-083 recorded 31 Dec 2026 (account can move to a new device); SN-DEC-084 recorded 31 Dec 2026 (online quiz plan) | Product Owner |
+| SN-DEC-REG-001 | Project Decision Register | 3.52 | Approved — 16 Nov 2026; SN-DEC-018…019 recorded; SN-DEC-020…039 approved 18 Dec 2026 (SN-CR-011); SN-DEC-041…052 recorded 19–22 Dec 2026 (P15-4…P16-8); SN-DEC-053…056 recorded 23 Dec 2026 (P15-7, P15-8, P17-1, P17-2); SN-DEC-057…060 recorded 24–25 Dec 2026 (P20-1, AI quota errors, P17-3, P17-4); SN-DEC-061 recorded 25 Dec 2026 (P17-5); SN-DEC-062 recorded 27 Dec 2026 (mobile app plan); SN-DEC-063…075 recorded 28–29 Dec 2026; SN-DEC-076 recorded 30 Dec 2026 (mobile app started); SN-DEC-077 recorded 30 Dec 2026 (mobile lesson video playback); SN-DEC-078 recorded 30 Dec 2026 (mobile lesson position saving and auto-complete); SN-DEC-079 recorded 30 Dec 2026 (mobile CI job); SN-DEC-080 recorded 31 Dec 2026 (mobile course reviews and review API routes); SN-DEC-081 recorded 31 Dec 2026 (CI repair after the repository became public); SN-DEC-082 recorded 31 Dec 2026 (mobile release APK); SN-DEC-083 recorded 31 Dec 2026 (account can move to a new device); SN-DEC-084 recorded 31 Dec 2026 (online quiz plan); SN-DEC-085…091 recorded 1–2 Jan 2027 (online quiz); SN-DEC-092 recorded 2 Jan 2027 (mobile UI mockups) | Product Owner |
 | SN-DEC-019 | Waive R2's paid-course criterion to R3 | 0.2 | Approved by the Product Owner, 2 Dec 2026 — R2 criterion 2 is the free course; the paid course moves to R3; valid for R2 only | Product Owner |
 | SN-CR-REG-001 | Change Request Register | 1.4 | Draft — SN-CR-011 approved 18 Dec 2026 | Product Owner |
 | SN-REL-HIST-001 | Release History | 1.15 | Approved by the Product Owner, 20 Nov 2026; R5.0 candidate entry §4.2 and R5 configuration changes added 18 Dec 2026 (candidate not approved) | Technical Lead |
@@ -284,6 +284,10 @@ remains NOT SIGNED; `feature_studio` and `feature_ai` are false; the legal revie
 **Revision 2.37 — 29 December 2026:** Public hero images are hidden on phones and shown from the tablet width up (SN-DEC-075). Updated DECISION-REGISTER v3.35, execution log, resume state and SN-DEC-075. No specification version changed.
 
 **Revision 2.49 — 31 December 2026:** Added the online quiz plan document (SN-QZ-001) with course quiz and stand-alone quiz scopes, timed links, access code and payment options, docx/xlsx/pdf export, optional proctoring with 30-day default retention (admin sets), and stand-alone quiz requiring a signed-in account (SN-DEC-084). No code written.
+
+**Revision 2.59 — 2 January 2027:** SN-MOB-001 v1.3 records the quiz screens restyled to the owner's mockup look (SN-DEC-092): course quiz entry, quiz link entry and the shared quiz attempt and result screens. No API or database change.
+
+**Revision 2.58 — 2 January 2027:** SN-MOB-001 v1.2 records the mobile app redesign to the owner's UI mockups (SN-DEC-092): splash, welcome and onboarding, auth with forgot password, student dashboard, courses list, course detail tabs and lesson screen; `expo-linear-gradient` and `@expo/vector-icons` added. DECISION-REGISTER v3.52. No API or database change.
 
 **Revision 2.57 — 2 January 2027:** SN-QZ-001 v0.9 records the instructor quiz editor delete action and export date range (P22-7). No API or database change.
 

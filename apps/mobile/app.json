@@ -6,6 +6,8 @@
     "scheme": "ednori",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
+    "backgroundColor": "#07030F",
+    "splash": { "backgroundColor": "#07030F", "resizeMode": "contain" },
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,

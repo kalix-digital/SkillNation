@@ -13,6 +13,7 @@ import {
   type PageInfo,
 } from '@ednori/shared';
 import type {
+  Category,
   CourseDetail,
   CourseReviewPage,
   CourseSummary,
@@ -192,6 +193,14 @@ export async function register(displayName: string, email: string, password: str
   return result.data.status;
 }
 
+export async function forgotPassword(email: string): Promise<void> {
+  await request<ApiSuccess<{ status: string }>>('/api/v1/auth/forgot-password', {
+    method: 'POST',
+    body: { email },
+    auth: false,
+  });
+}
+
 export async function logout(): Promise<void> {
   try {
     await request<ApiSuccess<{ signedOut: boolean }>>('/api/v1/auth/logout', { method: 'POST' });
@@ -218,6 +227,7 @@ export async function updateMe(input: { displayName?: string; bio?: string }): P
 
 export type CourseListParams = {
   search?: string;
+  category?: string;
   limit?: number;
   cursor?: string | null;
 };
@@ -225,11 +235,17 @@ export type CourseListParams = {
 export async function listCourses(params: CourseListParams = {}): Promise<{ items: CourseSummary[]; page?: PageInfo }> {
   const query = new URLSearchParams();
   if (params.search?.trim()) query.set('search', params.search.trim());
+  if (params.category?.trim()) query.set('category', params.category.trim());
   if (params.limit) query.set('limit', String(params.limit));
   if (params.cursor) query.set('cursor', params.cursor);
   const suffix = query.toString() ? `?${query.toString()}` : '';
   const result = await request<ApiSuccess<CourseSummary[]>>(`/api/v1/courses${suffix}`, { auth: false });
   return { items: result.data, page: result.page };
+}
+
+export async function listCategories(): Promise<Category[]> {
+  const result = await request<ApiSuccess<Category[]>>('/api/v1/categories', { auth: false });
+  return result.data;
 }
 
 export async function getCourse(slug: string): Promise<CourseDetail> {
