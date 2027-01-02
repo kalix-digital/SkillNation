@@ -1,7 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { EmptyState, ErrorNote, PageHeader, PrimaryButton, Screen, styles as ui } from '../../../../components/ui';
+import * as FileSystem from 'expo-file-system';
 import { ApiError, getLesson, getLessonResource } from '../../../../lib/api';
 import { colors } from '../../../../lib/theme';
 import type { LessonPayload } from '../../../../lib/types';
@@ -32,16 +33,16 @@ export default function LessonResourcesScreen() {
     void load();
   }, [load]);
 
-  async function openResource(resourceId: string) {
+  async function openResource(resourceId: string, name: string) {
     if (!courseId || !lessonId) return;
     setOpening(resourceId);
     try {
       const link = await getLessonResource(courseId, lessonId);
-      // The API returns one signed link per lesson; open it in the device browser.
-      // eslint-disable-next-line no-console
-      console.log('resource', resourceId, link.url);
-    } catch {
-      // Ignore; the lesson view also exposes the same link.
+      const target = `${FileSystem.documentDirectory ?? ''}${name.replace(/[^a-z0-9._-]/gi, '_')}`;
+      await FileSystem.downloadAsync(link.url, target);
+      Alert.alert('Downloaded', `${name} is saved for offline use.`);
+    } catch (err) {
+      Alert.alert('Cannot download', err instanceof Error ? err.message : 'Try again.');
     } finally {
       setOpening(null);
     }
@@ -62,7 +63,7 @@ export default function LessonResourcesScreen() {
           <EmptyState icon="folder-open-outline" title="No resources" text="This lesson has no downloadable files." />
         ) : (
           resources.map((resource) => (
-            <Pressable key={resource.id} style={ui.card} onPress={() => openResource(resource.id)} accessibilityRole="button">
+            <Pressable key={resource.id} style={ui.card} onPress={() => openResource(resource.id, resource.name)} accessibilityRole="button">
               <Text style={ui.cardTitle}>{resource.name}</Text>
               <Text style={ui.meta}>{resource.sizeBytes ? `${Math.round(resource.sizeBytes / 1024)} KB` : 'File'}</Text>
               {opening === resource.id ? <ActivityIndicator color={colors.ember} /> : null}

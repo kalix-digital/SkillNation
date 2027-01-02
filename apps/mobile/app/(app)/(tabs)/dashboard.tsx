@@ -317,6 +317,9 @@ export default function DashboardScreen() {
             ['Recommended', '/recommended-courses', 'sparkles-outline'],
             ['Categories', '/categories', 'folder-outline'],
             ['Search', '/search', 'search-outline'],
+            ['Downloads', '/downloads', 'download-outline'],
+            ['Notifications', '/notification-settings', 'notifications-outline'],
+            ['Deep Links', '/deep-links', 'link-outline'],
           ] as [string, string, React.ComponentProps<typeof Ionicons>['name']][]).map(([label, href, icon]) => (
             <Pressable key={href} style={styles.quickItem} onPress={() => router.push(href)} accessibilityRole="button">
               <Ionicons name={icon} size={18} color={colors.violet} />
