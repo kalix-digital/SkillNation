@@ -63,7 +63,7 @@ export function MyCoursesView({ filter, showHeader = false }: { filter: MyCourse
 
   function openNext(item: EnrolmentSummary): void {
     if (item.nextLesson) router.push(`/learn/${item.courseId}/${item.nextLesson.id}`);
-    else router.push(`/learning/${item.courseId}`);
+    else router.push(`/learning-dashboard/${item.courseId}`);
   }
 
   const emptyText: Record<MyCoursesFilter, { title: string; text: string }> = {
@@ -170,7 +170,7 @@ export function MyCoursesView({ filter, showHeader = false }: { filter: MyCourse
         ) : (
           list.map((item) => (
             <View key={item.courseId} style={styles.card}>
-              <Pressable onPress={() => router.push(`/learning/${item.courseId}`)} accessibilityRole="button" style={styles.cardTop}>
+              <Pressable onPress={() => router.push(`/learning-dashboard/${item.courseId}`)} accessibilityRole="button" style={styles.cardTop}>
                 <CourseArt
                   title={item.title}
                   height={86}

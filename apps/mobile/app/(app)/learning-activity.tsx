@@ -37,7 +37,7 @@ export default function LearningActivityScreen() {
       detail: item.title,
       at: item.enrolledAt,
       icon: 'book-outline',
-      link: `/learning/${item.courseId}`,
+      link: `/learning-dashboard/${item.courseId}`,
     });
     if (item.lastActivityAt) {
       events.push({
@@ -46,7 +46,7 @@ export default function LearningActivityScreen() {
         detail: `${item.title} · ${item.progress.completedLessons} of ${item.progress.totalLessons} lessons`,
         at: item.lastActivityAt,
         icon: 'play-circle-outline',
-        link: item.nextLesson ? `/learn/${item.courseId}/${item.nextLesson.id}` : `/learning/${item.courseId}`,
+        link: item.nextLesson ? `/learn/${item.courseId}/${item.nextLesson.id}` : `/learning-dashboard/${item.courseId}`,
       });
     }
     if (item.completedAt) {
@@ -56,7 +56,7 @@ export default function LearningActivityScreen() {
         detail: item.title,
         at: item.completedAt,
         icon: 'trophy-outline',
-        link: `/learning/${item.courseId}/complete`,
+        link: `/learning-dashboard/${item.courseId}`,
       });
     }
   }

@@ -35,7 +35,7 @@ export default function ContinueLearningScreen() {
 
   function open(item: EnrolmentSummary): void {
     if (item.nextLesson) router.push(`/learn/${item.courseId}/${item.nextLesson.id}`);
-    else router.push(`/learning/${item.courseId}`);
+    else router.push(`/learning-dashboard/${item.courseId}`);
   }
 
   return (
@@ -62,7 +62,7 @@ export default function ContinueLearningScreen() {
           />
         ) : (
           list.map((item) => (
-            <Pressable key={item.courseId} style={styles.card} onPress={() => router.push(`/learning/${item.courseId}`)} accessibilityRole="button">
+            <Pressable key={item.courseId} style={styles.card} onPress={() => router.push(`/learning-dashboard/${item.courseId}`)} accessibilityRole="button">
               <View style={styles.top}>
                 <CourseArt
                   title={item.title}
