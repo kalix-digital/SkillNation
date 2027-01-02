@@ -3,10 +3,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ErrorNote, Field, PrimaryButton, Screen, styles as ui } from '../../components/ui';
-import { ApiError, updateMe } from '../../lib/api';
-import { useAuth } from '../../lib/auth';
-import { colors, gradients, initials } from '../../lib/theme';
+import { ErrorNote, Field, PrimaryButton, Screen, styles as ui } from '../../../components/ui';
+import { ApiError, updateMe } from '../../../lib/api';
+import { useAuth } from '../../../lib/auth';
+import { colors, gradients, initials } from '../../../lib/theme';
 
 /** Profile and account settings (mockup page 110). */
 export default function ProfileScreen() {

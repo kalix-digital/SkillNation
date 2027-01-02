@@ -19,7 +19,6 @@ export default function RegisterScreen() {
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState(false);
 
   async function submit() {
     setError(null);
@@ -31,7 +30,7 @@ export default function RegisterScreen() {
     setBusy(true);
     try {
       await signUp(displayName.trim(), email.trim(), password);
-      setSent(true);
+      router.replace({ pathname: '/verify-email', params: { email: email.trim(), sent: '1' } });
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);
@@ -42,26 +41,6 @@ export default function RegisterScreen() {
     } finally {
       setBusy(false);
     }
-  }
-
-  if (sent) {
-    return (
-      <Screen>
-        <ScrollView contentContainerStyle={styles.sentContent}>
-          <Logo size="md" />
-          <View style={styles.sentCard}>
-            <View style={styles.sentIcon}>
-              <Ionicons name="mail-unread-outline" size={34} color={colors.ember} />
-            </View>
-            <Text style={[ui.heading, styles.centerText]}>Check your email</Text>
-            <Text style={[ui.subheading, styles.centerText]}>
-              We sent a verification link to {email.trim()}. Open the link, then come back and sign in.
-            </Text>
-          </View>
-          <PrimaryButton title="Back to Sign In" icon="arrow-forward" onPress={() => router.replace('/login')} />
-        </ScrollView>
-      </Screen>
-    );
   }
 
   return (

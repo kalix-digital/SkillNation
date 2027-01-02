@@ -13,6 +13,7 @@ import {
   type PageInfo,
 } from '@ednori/shared';
 import type {
+  BookmarkItem,
   Category,
   CourseDetail,
   CourseReviewPage,
@@ -21,15 +22,20 @@ import type {
   EnrolOutcome,
   LessonPayload,
   MeData,
+  NotificationPage,
   ProgressUpdate,
+  PublicInstructorProfile,
   QuizAttempt,
   QuizResultRow,
   FacePhotoResult,
   ProctoringEventType,
   ProctoringStatus,
+  ReferralSummary,
   RegisterStatus,
+  SearchOutput,
   StudentQuiz,
   StudentQuizLink,
+  UnlockProgress,
 } from './types';
 
 /**
@@ -228,6 +234,8 @@ export async function updateMe(input: { displayName?: string; bio?: string }): P
 export type CourseListParams = {
   search?: string;
   category?: string;
+  price?: 'all' | 'free' | 'paid';
+  sort?: 'newest' | 'popular' | 'price_asc' | 'price_desc';
   limit?: number;
   cursor?: string | null;
 };
@@ -236,6 +244,8 @@ export async function listCourses(params: CourseListParams = {}): Promise<{ item
   const query = new URLSearchParams();
   if (params.search?.trim()) query.set('search', params.search.trim());
   if (params.category?.trim()) query.set('category', params.category.trim());
+  if (params.price && params.price !== 'all') query.set('price', params.price);
+  if (params.sort && params.sort !== 'newest') query.set('sort', params.sort);
   if (params.limit) query.set('limit', String(params.limit));
   if (params.cursor) query.set('cursor', params.cursor);
   const suffix = query.toString() ? `?${query.toString()}` : '';
@@ -442,4 +452,124 @@ export async function saveLessonPosition(
     { method: 'POST', body: { positionSeconds } },
   );
   return result.data.positionSeconds;
+}
+
+/** Signed download link for one lesson resource (SN-API-024 family). */
+export async function getLessonResource(
+  courseId: string,
+  lessonId: string,
+): Promise<{ url: string; name: string; expiresAt: string }> {
+  const result = await request<ApiSuccess<{ url: string; name: string; expiresAt: string }>>(
+    `/api/v1/learn/${encodeURIComponent(courseId)}/resources/${encodeURIComponent(lessonId)}`,
+  );
+  return result.data;
+}
+
+// ---------------------------------------------------------------- accounts, search, library
+
+/** Public instructor profile (SN-API-015). */
+export async function getInstructor(slug: string): Promise<PublicInstructorProfile> {
+  const result = await request<ApiSuccess<PublicInstructorProfile>>(
+    `/api/v1/instructors/${encodeURIComponent(slug)}`,
+    { auth: false },
+  );
+  return result.data;
+}
+
+/** Unified public search (SN-API-001 §3.10). */
+export async function searchSite(q: string, type: SearchOutput['type'] = 'all'): Promise<SearchOutput> {
+  const query = new URLSearchParams({ q });
+  if (type !== 'all') query.set('type', type);
+  const result = await request<ApiSuccess<SearchOutput>>(`/api/v1/search?${query.toString()}`, { auth: false });
+  return result.data;
+}
+
+/** In-app notifications for the signed-in account. */
+export async function listNotifications(limit = 30): Promise<NotificationPage> {
+  const result = await request<ApiSuccess<NotificationPage>>(`/api/v1/me/notifications?limit=${limit}`);
+  return result.data;
+}
+
+export async function markNotificationsRead(ids?: string[]): Promise<number> {
+  const result = await request<ApiSuccess<{ updated: number }>>('/api/v1/me/notifications', {
+    method: 'PATCH',
+    body: ids === undefined ? {} : { ids },
+  });
+  return result.data.updated;
+}
+
+/** Saved items (bookmarks). This route returns raw JSON without the data envelope. */
+export async function listBookmarks(): Promise<BookmarkItem[]> {
+  const result = await request<{ items: BookmarkItem[] }>('/api/v1/me/bookmarks');
+  return result.items ?? [];
+}
+
+export async function toggleBookmark(
+  kind: 'course' | 'instructor' | 'article',
+  targetId: string,
+): Promise<{ ok: boolean; bookmarked?: boolean; error?: string; message?: string }> {
+  return request<{ ok: boolean; bookmarked?: boolean; error?: string; message?: string }>(
+    '/api/v1/me/bookmarks',
+    { method: 'POST', body: { kind, targetId } },
+  );
+}
+
+/** The caller's referral code, counts and unlock progress per course (SN-API-070). */
+export async function getReferralSummary(): Promise<ReferralSummary> {
+  const result = await request<ApiSuccess<ReferralSummary>>('/api/v1/me/referral');
+  return result.data;
+}
+
+/** Every published referral-unlock course and the caller's own progress (SN-API-073). */
+export async function listUnlocks(): Promise<UnlockProgress[]> {
+  const result = await request<ApiSuccess<UnlockProgress[]>>('/api/v1/me/unlocks');
+  return result.data;
+}
+
+/** Save the caller's country and time zone (SN-API-211). */
+export async function updateRegion(countryCode: string, timezone: string): Promise<void> {
+  await request<ApiSuccess<{ updated: boolean }>>('/api/v1/account/region', {
+    method: 'POST',
+    body: { countryCode, timezone },
+  });
+}
+
+/** Save the caller's date of birth (SN-API-212 family). */
+export async function updateAge(dateOfBirth: string): Promise<void> {
+  await request<ApiSuccess<{ updated: boolean }>>('/api/v1/account/age', {
+    method: 'POST',
+    body: { dateOfBirth },
+  });
+}
+
+/** Change the password of the signed-in account (SN-API-010). */
+export async function changePassword(password: string): Promise<void> {
+  await request<null>('/api/v1/me/password', { method: 'POST', body: { password } });
+}
+
+/** Consume an email verification token (SN-API-002). The server sets a web session cookie only. */
+export async function verifyEmail(tokenHash: string): Promise<{ verified: boolean; redirectTo: string }> {
+  const result = await request<ApiSuccess<{ verified: boolean; redirectTo: string }>>(
+    '/api/v1/auth/verify-email',
+    { method: 'POST', body: { tokenHash }, auth: false },
+  );
+  return result.data;
+}
+
+/** Ask for a new verification email (SN-API-003). */
+export async function resendVerification(email: string): Promise<void> {
+  await request<null>('/api/v1/auth/resend-verification', {
+    method: 'POST',
+    body: { email },
+    auth: false,
+  });
+}
+
+/** Set a new password from a recovery link (SN-API-007). */
+export async function resetPassword(tokenHash: string, password: string): Promise<void> {
+  await request<ApiSuccess<{ reset: boolean }>>('/api/v1/auth/reset-password', {
+    method: 'POST',
+    body: { tokenHash, password },
+    auth: false,
+  });
 }

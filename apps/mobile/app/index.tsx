@@ -1,15 +1,16 @@
-import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Logo } from '../components/brand';
 import { Screen } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { isOnboarded } from '../lib/preferences';
+import { colors } from '../lib/theme';
 
 const SPLASH_MS = 1400;
 
-/** Splash screen (mockup page 01): brand mark, tagline, then the first route. */
+/** Splash screen (mockup page 01): the ednori book-play logo, wordmark, then the first route. */
 export default function Index() {
   const { loading, session } = useAuth();
   const [minTimeDone, setMinTimeDone] = useState(false);
@@ -28,30 +29,30 @@ export default function Index() {
   }, [fade, rise]);
 
   if (!loading && minTimeDone && onboarded !== null) {
-    return <Redirect href={session ? '/dashboard' : onboarded ? '/login' : '/onboarding'} />;
+    return <Redirect href={session ? '/dashboard' : onboarded ? '/login' : '/welcome'} />;
   }
 
   return (
     <Screen>
       <View style={styles.center}>
         <Animated.View style={[styles.brandBlock, { opacity: fade, transform: [{ translateY: rise }] }]}>
-          <LinearGradient
-            colors={['#A855F7', '#6D28D9', '#FF8A1F']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.mark}
-          >
-            <Ionicons name="play" size={46} color="#FFFFFF" />
-          </LinearGradient>
-          <Text style={styles.wordmark}>
-            ednor<Text style={styles.accent}>i</Text>
-          </Text>
-          <Text style={styles.tagline}>Learn. Practice. Grow.</Text>
+          <Logo size="lg" />
+          <Text style={styles.tagline}>Learn Practical Skills and Grow Your Career</Text>
         </Animated.View>
 
-        <Animated.Text style={[styles.footer, { opacity: fade }]}>
-          Your learning journey starts here
-        </Animated.Text>
+        <Animated.View style={[styles.footer, { opacity: fade }]}>
+          <View style={styles.spinnerTrack}>
+            <LinearGradient colors={['#7C3AED', '#D9268F', '#FF8A1E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.spinnerDot} />
+          </View>
+          <Text style={styles.footerText}>Loading...</Text>
+        </Animated.View>
+
+        <LinearGradient
+          colors={['rgba(124,58,237,0)', 'rgba(124,58,237,0.35)', 'rgba(255,138,31,0.28)']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.wave}
+        />
       </View>
     </Screen>
   );
@@ -59,21 +60,19 @@ export default function Index() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28 },
-  brandBlock: { alignItems: 'center', gap: 18 },
-  mark: {
-    width: 96,
-    height: 96,
-    borderRadius: 28,
+  brandBlock: { alignItems: 'center', gap: 14 },
+  tagline: { color: colors.textSecondary, fontSize: 15, fontWeight: '600', textAlign: 'center', maxWidth: 260, lineHeight: 22 },
+  footer: { position: 'absolute', bottom: 64, alignItems: 'center', gap: 12 },
+  spinnerTrack: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 3,
+    borderColor: 'rgba(255,255,255,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#A855F7',
-    shadowOpacity: 0.55,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 12,
   },
-  wordmark: { color: '#FFFFFF', fontSize: 46, fontWeight: '800', letterSpacing: -1.6 },
-  accent: { color: '#FF8A1F' },
-  tagline: { color: '#C3B8DE', fontSize: 15, fontWeight: '600', letterSpacing: 1.2 },
-  footer: { position: 'absolute', bottom: 52, color: '#9086AE', fontSize: 12.5, letterSpacing: 0.4 },
+  spinnerDot: { width: 14, height: 14, borderRadius: 7 },
+  footerText: { color: colors.textMuted, fontSize: 13.5, fontWeight: '600' },
+  wave: { position: 'absolute', left: -60, right: -60, bottom: -130, height: 230, borderRadius: 999, opacity: 0.6 },
 });

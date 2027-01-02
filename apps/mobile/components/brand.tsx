@@ -1,26 +1,28 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ComponentProps } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, gradients } from '../lib/theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
-/** Brand mark and wordmark used on the splash, auth and header rows. */
+/**
+ * The ednori logo, copied from the web (`components/marketing/brand.tsx`): the book-play mark
+ * (open book with a play triangle cut out, violet to pink to orange gradient) and the lowercase
+ * `ednori` wordmark with an orange `i`. The mark is rendered from the same SVG paths into
+ * `assets/logo-mark.png`, so mobile, web and the store listing show the same logo.
+ */
 export function Logo({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
-  const box = size === 'sm' ? 26 : size === 'lg' ? 56 : 34;
-  const label = size === 'sm' ? 18 : size === 'lg' ? 40 : 26;
-  const icon = size === 'sm' ? 14 : size === 'lg' ? 30 : 19;
+  const box = size === 'sm' ? 26 : size === 'lg' ? 72 : 36;
+  const label = size === 'sm' ? 19 : size === 'lg' ? 46 : 27;
   return (
     <View style={styles.logoRow} accessibilityLabel="ednori">
-      <LinearGradient
-        colors={gradients.purple}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.logoMark, { width: box, height: box, borderRadius: box * 0.3 }]}
-      >
-        <Ionicons name="play" size={icon} color="#FFFFFF" />
-      </LinearGradient>
+      <Image
+        source={require('../assets/logo-mark.png')}
+        style={{ width: box, height: box }}
+        resizeMode="contain"
+        accessibilityIgnoresInvertColors
+      />
       <Text style={[styles.logoText, { fontSize: label }]}>
         ednor<Text style={styles.logoAccent}>i</Text>
       </Text>
@@ -69,6 +71,7 @@ export function RoundButton({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
+      hitSlop={6}
       style={({ pressed }) => [styles.roundWrap, pressed ? { opacity: 0.75 } : null]}
     >
       <Ionicons name={icon} size={20} color={colors.text} />
@@ -78,9 +81,8 @@ export function RoundButton({
 
 const styles = StyleSheet.create({
   logoRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  logoMark: { alignItems: 'center', justifyContent: 'center' },
   logoText: { color: colors.text, fontWeight: '800', letterSpacing: -0.8 },
-  logoAccent: { color: colors.ember },
+  logoAccent: { color: '#FF8A1E' },
   glow: { position: 'absolute', borderRadius: 999 },
   roundWrap: {
     width: 42,

@@ -238,6 +238,20 @@ export default function CourseDetailScreen() {
                   </View>
                 ) : null}
 
+                <View style={styles.detailLinks}>
+                  {([
+                    ['Curriculum', `/course-curriculum/${slug}`],
+                    ['Instructor', `/course-instructor/${slug}`],
+                    ['Reviews', `/course-reviews/${slug}`],
+                    ['Requirements', `/course-requirements/${slug}`],
+                    ['Objectives', `/course-objectives/${slug}`],
+                  ] as [string, string][]).map(([label, href]) => (
+                    <Pressable key={label} style={styles.detailLink} onPress={() => router.push(href)} accessibilityRole="button">
+                      <Text style={styles.detailLinkText}>{label}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+
                 {course.outcomes.length > 0 ? (
                   <View style={ui.card}>
                     <Text style={ui.cardTitle}>What You Will Learn</Text>
@@ -507,4 +521,7 @@ const styles = StyleSheet.create({
   reviewAuthor: { color: colors.text, fontSize: 14, fontWeight: '700' },
   reviewStars: { color: colors.gold, fontSize: 13 },
   emptyReviews: { alignItems: 'center', paddingVertical: 26 },
+  detailLinks: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  detailLink: { backgroundColor: colors.raised, borderColor: colors.lineSoft, borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
+  detailLinkText: { color: colors.textSecondary, fontSize: 12.5, fontWeight: '700' },
 });

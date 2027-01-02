@@ -3,13 +3,13 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Logo } from '../../components/brand';
-import { CourseArt } from '../../components/course-art';
-import { ErrorNote, Field, PrimaryButton, ProgressBar, Screen, styles as ui } from '../../components/ui';
-import { ApiError, listEnrolments } from '../../lib/api';
-import { useAuth } from '../../lib/auth';
-import { colors, formatLearningTime, formatMinutes, gradients, initials } from '../../lib/theme';
-import type { EnrolmentSummary } from '../../lib/types';
+import { Logo } from '../../../components/brand';
+import { CourseArt } from '../../../components/course-art';
+import { ErrorNote, Field, PrimaryButton, ProgressBar, Screen, styles as ui } from '../../../components/ui';
+import { ApiError, listEnrolments } from '../../../lib/api';
+import { useAuth } from '../../../lib/auth';
+import { colors, formatLearningTime, formatMinutes, gradients, initials } from '../../../lib/theme';
+import type { EnrolmentSummary } from '../../../lib/types';
 
 function statusBadge(item: EnrolmentSummary): { label: string; tone: 'purple' | 'green' | 'orange' } {
   if (item.status === 'completed') return { label: 'Completed', tone: 'green' };
@@ -294,6 +294,36 @@ export default function DashboardScreen() {
           <ErrorNote message={linkError} />
           <PrimaryButton title="Open Quiz Link" variant="secondary" icon="open-outline" onPress={openQuizLink} />
         </View>
+
+        <View style={styles.sectionHead}>
+          <View style={styles.sectionTitleRow}>
+            <Ionicons name="grid-outline" size={19} color={colors.violet} />
+            <Text style={ui.sectionTitle}>Quick Links</Text>
+          </View>
+        </View>
+        <View style={styles.quickGrid}>
+          {([
+            ['Learning Stats', '/learning-stats', 'stats-chart-outline'],
+            ['Continue', '/continue-learning', 'play-circle-outline'],
+            ['Learning Goals', '/learning-goals', 'flag-outline'],
+            ['Calendar', '/learning-calendar', 'calendar-outline'],
+            ['Activity', '/learning-activity', 'pulse-outline'],
+            ['My Quizzes', '/my-quizzes', 'help-buoy-outline'],
+            ['Quiz History', '/quiz-history', 'time-outline'],
+            ['Saved Courses', '/saved-courses', 'bookmark-outline'],
+            ['Recently Viewed', '/recently-viewed', 'eye-outline'],
+            ['Popular', '/popular-courses', 'flame-outline'],
+            ['Featured', '/featured-courses', 'star-outline'],
+            ['Recommended', '/recommended-courses', 'sparkles-outline'],
+            ['Categories', '/categories', 'folder-outline'],
+            ['Search', '/search', 'search-outline'],
+          ] as [string, string, React.ComponentProps<typeof Ionicons>['name']][]).map(([label, href, icon]) => (
+            <Pressable key={href} style={styles.quickItem} onPress={() => router.push(href)} accessibilityRole="button">
+              <Ionicons name={icon} size={18} color={colors.violet} />
+              <Text style={styles.quickLabel}>{label}</Text>
+            </Pressable>
+          ))}
+        </View>
       </ScrollView>
     </Screen>
   );
@@ -407,4 +437,18 @@ const styles = StyleSheet.create({
   courseButtonWrap: { marginTop: 2 },
   courseButton: { borderRadius: 999, paddingVertical: 9, paddingHorizontal: 10, alignItems: 'center' },
   courseButtonText: { color: '#1A0B00', fontSize: 12.5, fontWeight: '800' },
+  quickGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  quickItem: {
+    width: '48%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: colors.raised,
+    borderColor: colors.lineSoft,
+    borderWidth: 1,
+    borderRadius: 16,
+    paddingVertical: 11,
+    paddingHorizontal: 12,
+  },
+  quickLabel: { color: colors.text, fontSize: 13, fontWeight: '700' },
 });

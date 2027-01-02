@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -28,9 +28,14 @@ function formatPrice(course: CourseSummary): string {
 /** All courses and search (mockup pages 31–36). */
 export default function CoursesScreen() {
   const router = useRouter();
-  const [query, setQuery] = useState('');
-  const [submitted, setSubmitted] = useState('');
-  const [category, setCategory] = useState<string | null>(null);
+  const params = useLocalSearchParams<{ category?: string; price?: string; sort?: string; search?: string }>();
+  const [query, setQuery] = useState(typeof params.search === 'string' ? params.search : '');
+  const [submitted, setSubmitted] = useState(typeof params.search === 'string' ? params.search : '');
+  const [category, setCategory] = useState<string | null>(typeof params.category === 'string' ? params.category : null);
+  const [price, setPrice] = useState<'all' | 'free' | 'paid'>(params.price === 'free' || params.price === 'paid' ? params.price : 'all');
+  const [sort, setSort] = useState<'newest' | 'popular' | 'price_asc' | 'price_desc'>(
+    params.sort === 'popular' || params.sort === 'price_asc' || params.sort === 'price_desc' ? params.sort : 'newest',
+  );
   const [categories, setCategories] = useState<Category[]>([]);
   const [courses, setCourses] = useState<CourseSummary[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -51,7 +56,7 @@ export default function CoursesScreen() {
   }, []);
 
   const load = useCallback(
-    async (search: string, categorySlug: string | null, cursor: string | null, append: boolean) => {
+    async (search: string, categorySlug: string | null, priceFilter: 'all' | 'free' | 'paid', sortFilter: 'newest' | 'popular' | 'price_asc' | 'price_desc', cursor: string | null, append: boolean) => {
       if (append) setLoadingMore(true);
       else setLoading(true);
       setError(null);
@@ -59,6 +64,8 @@ export default function CoursesScreen() {
         const result = await listCourses({
           search,
           category: categorySlug ?? undefined,
+          price: priceFilter,
+          sort: sortFilter,
           cursor,
           limit: 20,
         });
@@ -75,13 +82,13 @@ export default function CoursesScreen() {
   );
 
   useEffect(() => {
-    void load(submitted, category, null, false);
-  }, [submitted, category, load]);
+    void load(submitted, category, price, sort, null, false);
+  }, [submitted, category, price, sort, load]);
 
   const loadMore = useCallback(() => {
     if (!nextCursor || loadingMore) return;
-    void load(submitted, category, nextCursor, true);
-  }, [category, load, loadingMore, nextCursor, submitted]);
+    void load(submitted, category, price, sort, nextCursor, true);
+  }, [category, load, loadingMore, nextCursor, price, sort, submitted]);
 
   return (
     <Screen>

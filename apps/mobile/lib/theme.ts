@@ -63,6 +63,19 @@ export function initials(name: string): string {
   return `${first}${last}`.toUpperCase();
 }
 
+/** Price label used on cards and course pages: Free, Free (referral), or the amount with ₦ for NGN. */
+export function formatPrice(
+  accessType: 'free' | 'free_referral' | 'paid' | string,
+  price: { amount: number; currency: string } | null | undefined,
+): string {
+  if (accessType === 'free') return 'Free';
+  if (accessType === 'free_referral') return 'Free with referrals';
+  const amount = price?.amount ?? 0;
+  const currency = price?.currency ?? 'NGN';
+  const value = (amount / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  return currency === 'NGN' ? `\u20A6${value}` : `${currency} ${value}`;
+}
+
 export function formatMinutes(minutes: number | null | undefined): string {
   if (!minutes || minutes <= 0) return '';
   if (minutes < 60) return `${minutes} min`;

@@ -282,3 +282,99 @@ export type FacePhotoResult = {
   capturedAt: string;
   deleteAfter: string;
 };
+
+export type SearchCourseItem = {
+  kind: 'course';
+  slug: string;
+  title: string;
+  summary: string | null;
+  categoryName: string | null;
+  accessType: AccessType;
+  price: Money;
+};
+
+export type SearchOutput = {
+  q: string;
+  type: 'all' | 'courses' | 'tools' | 'library' | 'articles';
+  page: number;
+  pageSize: number;
+  counts: { courses: number; tools: number; library: number; articles: number };
+  courses: SearchCourseItem[];
+  tools: unknown[];
+  library: unknown[];
+  articles: unknown[];
+  hasMore: boolean;
+};
+
+export type PublicInstructorProfile = {
+  slug: string;
+  displayName: string;
+  headline: string | null;
+  biography: string | null;
+  expertise: string[];
+  courses: { title: string; slug: string; lessonCount: number }[];
+  learners: number;
+};
+
+export type NotificationItem = {
+  id: string;
+  kind: string;
+  title: string;
+  body: string | null;
+  linkPath: string | null;
+  readAt: string | null;
+  createdAt: string;
+};
+
+export type NotificationPage = { items: NotificationItem[]; unreadCount: number };
+
+export type CourseBookmark = {
+  id: string;
+  kind: 'course';
+  targetId: string;
+  createdAt: string;
+  courseId: string;
+  courseSlug: string;
+  title: string;
+  thumbnailPath: string | null;
+  categorySlug: string;
+  categoryName: string;
+  instructorName: string | null;
+  ratingAverage: number | null;
+  reviewCount: number;
+  progressPercent: number | null;
+  enrolmentStatus: string | null;
+};
+
+export type OtherBookmark = {
+  id: string;
+  kind: 'instructor' | 'article';
+  targetId: string;
+  createdAt: string;
+  title: string;
+  headline?: string | null;
+  excerpt?: string;
+};
+
+export type BookmarkItem = CourseBookmark | OtherBookmark;
+
+export type UnlockProgress = {
+  courseId: string;
+  courseSlug: string;
+  courseTitle: string;
+  threshold: number;
+  qualifiedCount: number;
+  remaining: number;
+  unlocked: boolean;
+  unlockedAt: string | null;
+};
+
+export type ReferralSummary = {
+  code: string;
+  link: string;
+  clickCount: number;
+  registrationCount: number;
+  qualifiedCount: number;
+  unlockCount: number;
+  courses: UnlockProgress[];
+};
