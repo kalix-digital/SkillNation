@@ -359,7 +359,7 @@ export function QuizEditor({
                 onChange={(event) => setProctoringEnabled(event.target.checked)}
               />
               <span className="text-sm text-ink-secondary">
-                Proctoring (mobile app, Phase 4 — saved now, not active on the web quiz)
+                Proctoring (consent and basic checks on the web; face photos in the mobile app)
               </span>
             </label>
           </div>

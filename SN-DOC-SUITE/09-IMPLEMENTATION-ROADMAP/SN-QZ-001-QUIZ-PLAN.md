@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | SN-QZ-001 |
 | Title | Online Quiz — Implementation Plan |
-| Version | 0.7 |
-| Status | **Phases 1–4 delivered (web and mobile), review fixes applied.** Proctoring is built; automatic face matching remains open (see Phase 4 delivery and the review fixes). |
+| Version | 0.8 |
+| Status | **Phases 1–4 delivered (web and mobile), review fixes and follow-up fixes applied.** Proctoring is built; automatic face matching remains open (see Phase 4 delivery and the review fixes). |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
 | Date | 1 January 2027 |
@@ -243,6 +243,30 @@ Web quiz:
 - Specs win. If the suite is silent on a point, record a decision instead of inventing behaviour.
 EOF
 echo done
+
+### Follow-up review fixes (2 January 2027, SN-DEC-091)
+
+- Migration `supabase/migrations/20270101120000_quiz_review_fixes_followup.sql`:
+  - `delete_quiz` also refuses a quiz with orders (`quiz_has_orders`), so deleting links cannot break
+    `orders.quiz_link_id` (which restricts); the API maps it to `409`.
+  - Retention removes storage objects first: `proctoring_due_photos()` lists due photos and
+    `purge_quiz_proctoring(uuid[])` deletes only the named due photo rows plus all due events. The
+    job passes the ids whose storage objects were removed; a failed storage call keeps the rows for
+    the next run and answers `503`.
+  - The quiz time limit starts after consent, and after the reference photo for mobile attempts
+    (`attempt_past_limit`). Consent and reference time no longer count against the quiz limit.
+    Both runners wait for the same ready point and fire the time-up submit once.
+  - The web runner refuses to continue a `mobile`-mode attempt. The mobile runner applies face
+    proctoring only to `mobile`-mode attempts and blocks on a missing proctoring status.
+  - The mobile app retries a face capture at lower quality (0.5, 0.25, 0.1) when the route refuses
+    the photo for being over 1.5 MB.
+- SQL suites extended for the order refusal, the time-limit start, the due photo list and the
+  selective purge.
+- Evidence: fresh local Postgres with every migration (2 contrib skips), `rls_smoke.sql`,
+  `instructor_application.sql` and the three quiz suites **ALL OK**; `npm run typecheck` **0**;
+  `npm run typecheck:shared` **0**; `npm run typecheck:mobile` **0**; `npx vitest run tests/unit/quiz
+  tests/unit/orders` 75 passed. Migrations are not applied to the hosted database; nothing is
+  deployed and no browser or device view was taken.
 
 ### Review fixes (1 January 2027, SN-DEC-090)
 

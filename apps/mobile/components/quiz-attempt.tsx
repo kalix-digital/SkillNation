@@ -89,6 +89,7 @@ export function QuizAttemptRunner({
   const captureBusyRef = useRef(false);
   const appStateRef = useRef(AppState.currentState);
   const submittedRef = useRef(false);
+  const timerFiredRef = useRef(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -149,22 +150,42 @@ export function QuizAttemptRunner({
     }
   }, [answers, attemptId]);
 
+  const faceProctoring = proctor?.enabled === true && proctor.proctoringMode === 'mobile';
+  const monitoring = Boolean(
+    inProgress && faceProctoring && proctor?.consentAt && proctor.referenceCaptured,
+  );
+  const readyForTimer = Boolean(
+    inProgress &&
+      attempt &&
+      (attempt.proctoringEnabled !== true ||
+        (proctor &&
+          proctor.consentAt &&
+          (proctor.proctoringMode !== 'mobile' || proctor.referenceCaptured))),
+  );
+
   useEffect(() => {
-    if (!inProgress || !attempt || attempt.timeLimitMinutes === null) return;
-    const deadline = new Date(attempt.startedAt).getTime() + attempt.timeLimitMinutes * 60_000;
+    if (!readyForTimer || !attempt || attempt.timeLimitMinutes === null) {
+      setRemaining(null);
+      return;
+    }
+    // The server starts the time limit after consent (and the reference photo for mobile).
+    const started = Date.parse(attempt.startedAt);
+    const consented = attempt.consentAt ? Date.parse(attempt.consentAt) : 0;
+    const reference = faceProctoring && proctor?.referenceCapturedAt ? Date.parse(proctor.referenceCapturedAt) : 0;
+    const base = Number.isFinite(started) ? Math.max(started, consented || 0, reference || 0) : Date.now();
+    const deadline = base + attempt.timeLimitMinutes * 60_000;
     const tick = () => {
       const seconds = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
       setRemaining(seconds);
-      if (seconds === 0) void submit();
+      if (seconds === 0 && !timerFiredRef.current) {
+        timerFiredRef.current = true;
+        void submit();
+      }
     };
     tick();
     const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
-  }, [inProgress, attempt, submit]);
-
-  const monitoring = Boolean(
-    inProgress && proctor?.enabled && proctor.consentAt && proctor.referenceCaptured,
-  );
+  }, [readyForTimer, attempt, submit, faceProctoring, proctor?.referenceCapturedAt]);
 
   const refreshProctor = useCallback(async () => {
     const status = await getAttemptProctoring(attemptId).catch(() => null);
@@ -189,13 +210,31 @@ export function QuizAttemptRunner({
     captureBusyRef.current = true;
     if (kind === 'reference') setProctorBusy(true);
     try {
-      const photo = await cameraRef.current.takePictureAsync({
-        base64: true,
-        quality: 0.5,
-        skipProcessing: true,
-      });
-      if (!photo?.base64) throw new Error('empty');
-      await uploadFacePhoto(attemptId, kind, photo.base64);
+      let lastError: unknown = new Error('empty');
+      let uploaded = false;
+      // The upload route refuses photos over 1.5 MB; retry with lower quality if the camera image is too large.
+      for (const quality of [0.5, 0.25, 0.1]) {
+        if (!cameraRef.current) break;
+        const photo = await cameraRef.current.takePictureAsync({
+          base64: true,
+          quality,
+          skipProcessing: true,
+        });
+        if (!photo?.base64) {
+          lastError = new Error('empty');
+          continue;
+        }
+        try {
+          await uploadFacePhoto(attemptId, kind, photo.base64);
+          uploaded = true;
+          break;
+        } catch (err) {
+          lastError = err;
+          if (err instanceof ApiError && err.status === 422 && /1\.5 MB/i.test(err.message)) continue;
+          throw err;
+        }
+      }
+      if (!uploaded) throw lastError;
       if (kind === 'reference') {
         setProctorError(null);
         await refreshProctor();
@@ -288,10 +327,9 @@ export function QuizAttemptRunner({
                 <Text style={styles.kicker}>Proctored quiz</Text>
                 <Text style={ui.cardTitle}>Agree to proctoring before you start</Text>
                 <Text style={ui.cardText}>
-                  This quiz uses proctoring. When you agree, the app takes one reference face photo and
-                  then a face photo every {proctor.intervalSeconds} seconds while you answer. The app
-                  also records when it goes to the background, when the screen is minimised and when
-                  you switch back to it.
+                  {proctor.proctoringMode === 'mobile'
+                    ? `This quiz uses face proctoring. When you agree, the app takes one reference face photo and then a face photo every ${proctor.intervalSeconds} seconds while you answer. The app also records when it goes to the background, when the screen is minimised and when you switch back to it.`
+                    : 'This quiz records basic proctoring on the web: tab switches, window focus changes and leaving fullscreen. The mobile app does not take face photos for this attempt.'}
                 </Text>
                 <Text style={ui.cardText}>
                   The photos and events are stored privately, seen only by your instructor, and deleted
@@ -305,8 +343,20 @@ export function QuizAttemptRunner({
                   loading={proctorBusy}
                 />
               </View>
+            ) : attempt.status === 'in_progress' && attempt.proctoringEnabled && !proctor ? (
+              <View style={ui.card}>
+                <Text style={styles.kicker}>Proctored quiz</Text>
+                <Text style={ui.cardTitle}>Cannot load proctoring status</Text>
+                <Text style={ui.cardText}>
+                  The proctoring check could not be loaded, so the questions stay closed. Check your
+                  connection and try again.
+                </Text>
+                {proctorError ? <ErrorNote message={proctorError} /> : null}
+                <PrimaryButton title="Try again" variant="secondary" onPress={() => void refreshProctor()} />
+              </View>
             ) : attempt.status === 'in_progress' &&
               proctor?.enabled &&
+              proctor.proctoringMode === 'mobile' &&
               proctor.consentAt &&
               !proctor.referenceCaptured ? (
               <View style={ui.card}>

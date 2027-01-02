@@ -44,6 +44,7 @@ const CONFLICT: QuizFailureCode[] = [
   'reference_exists',
   'proctoring_limit',
   'quiz_has_attempts',
+  'quiz_has_orders',
 ];
 
 export function quizFailureResponse(result: {

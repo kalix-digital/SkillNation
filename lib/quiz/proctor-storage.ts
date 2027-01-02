@@ -100,12 +100,12 @@ export async function signProctorPhoto(
   }
 }
 
-/** Removes expired photo objects from the private bucket. Returns how many were accepted. */
-export async function removeProctorPhotos(paths: string[]): Promise<number> {
+/** Removes photo objects from the private bucket. Returns the paths the storage API accepted. */
+export async function removeProctorPhotos(paths: string[]): Promise<string[]> {
   const settings = config();
-  if (!settings || paths.length === 0) return 0;
+  if (!settings || paths.length === 0) return [];
 
-  let removed = 0;
+  const removed: string[] = [];
   // The storage API accepts up to 100 prefixes per call.
   for (let i = 0; i < paths.length; i += 100) {
     const batch = paths.slice(i, i + 100);
@@ -121,9 +121,9 @@ export async function removeProctorPhotos(paths: string[]): Promise<number> {
         cache: 'no-store',
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
-      if (response.ok) removed += batch.length;
+      if (response.ok) removed.push(...batch);
     } catch {
-      // The next run retries the objects that are still present and past their deadline.
+      // The caller keeps the database rows for the paths that were not removed, so the next run retries.
     }
   }
   return removed;

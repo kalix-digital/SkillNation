@@ -578,3 +578,10 @@ history of what was built, why, and how it was verified — from an empty reposi
 - Scope: migration `20270101110000_quiz_review_fixes.sql` (schema usage grant, `proctoring_mode`, consent/reference-photo server gate, web basic-check events, retention base rule, export date range and behaviour columns, delete quiz); repaired SQL suites; export route filters; admin `/admin/quiz-retention` page and nav entry; daily `.github/workflows/quiz-retention-worker.yml`; mobile screenshot detection (`expo-screen-capture`); web runner consent, basic checks and timer closure fix.
 - Status: **DONE locally** — local Postgres with every migration and the three quiz suites **ALL OK**; `npm run typecheck` **0**; `npm run typecheck:shared` **0**; `npm run typecheck:mobile` **0**; `npm run build` **0**; `npx vitest run tests/unit/quiz tests/unit/orders` 75 passed. Migrations not applied to the hosted database; nothing deployed; no browser or device view.
 - Next: apply the quiz migrations to the hosted database and create the private `quiz-proctoring` bucket when the owner asks.
+
+### P22-6 — Online quiz review follow-up fixes (2 January 2027)
+
+- Authority: SN-QZ-001 v0.8; SN-DEC-091; SN-API-001 §3.14; SN-DBD-001 §10.
+- Scope: migration `20270101120000_quiz_review_fixes_followup.sql` (`delete_quiz` order refusal, time limit after consent/reference, proctoring mode and reference time in status, due photo list and selective purge); retention job storage-first handshake; web and mobile runner mode/timer handling; mobile photo quality retry; `quiz_has_orders` mapping; extended SQL suites.
+- Status: **DONE locally** — local Postgres with every migration and the three quiz suites **ALL OK**; `npm run typecheck` **0**; `npm run typecheck:shared` **0**; `npm run typecheck:mobile` **0**; `npm run build` **0**; `npx vitest run tests/unit/quiz tests/unit/orders` 75 passed. Migrations not applied to the hosted database; nothing deployed; no browser or device view.
+- Next: apply the quiz migrations to the hosted database; automatic face matching stays open.

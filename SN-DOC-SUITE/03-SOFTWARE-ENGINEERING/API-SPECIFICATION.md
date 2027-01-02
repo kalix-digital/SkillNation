@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-API-001 |
 | Title | API Specification |
-| Version | 1.31 |
+| Version | 1.32 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -578,7 +578,7 @@ answers are never sent to a learner before the attempt is submitted. Authoring f
 
 #### Proctoring (SN-QZ-001 Phase 4, SN-DEC-089)
 
-- `GET /api/v1/quiz-attempts/{id}/proctoring` — the caller's own attempt: `{ attemptId, enabled, status, consentAt, eventCount, photoCount, referenceCaptured, intervalSeconds, retentionDays }`.
+- `GET /api/v1/quiz-attempts/{id}/proctoring` — the caller's own attempt: `{ attemptId, enabled, status, proctoringMode, consentAt, eventCount, photoCount, referenceCaptured, referenceCapturedAt, intervalSeconds, retentionDays }`.
 - `POST /api/v1/quiz-attempts/{id}/proctoring-consent` — empty body; records consent; `{ data: { consentAt } }`. The attempt's `proctoringMode` is `mobile` when the start route received `x-sn-client: mobile`, else `web`.
 - `POST /api/v1/quiz-attempts/{id}/proctor-event` — `{ eventType, detail? }`, where `eventType` is one of `no_face, different_face, multiple_faces, looked_away, app_background, app_switch, screen_minimized, screenshot, tab_switch, window_blur, fullscreen_exit`; `201 { data: { eventId } }`. The last three (web basic checks) are accepted for any in-progress attempt; the others need proctoring enabled.
 - Server gate (SN-DEC-090): for a proctored attempt, `POST /api/v1/quiz-attempts/{id}/answer` and `/submit` answer `409 consent_required` before consent is recorded, and `409 reference_photo_required` for a mobile attempt without the reference photo. `GET /api/v1/quiz-attempts/{id}` and the result include `proctoringEnabled`, `proctoringMode` and `consentAt`.
@@ -588,7 +588,8 @@ answers are never sent to a learner before the attempt is submitted. Authoring f
 - `GET /api/v1/proctoring-photos/{photoId}` — quiz author only; `{ url, expiresAt, kind }` with a short-lived signed URL.
 - `POST /api/v1/quiz-attempts/{id}/flag-mismatch` — quiz author only; records a reviewer-observed `different_face` event (no automatic face-matching provider is configured).
 - `GET`/`PATCH /api/v1/admin/quiz-retention` — admin only; `{ retentionDays, updatedAt }`, `PATCH` body `{ retentionDays }` (1–3650).
-- `GET`/`POST /api/internal/jobs/quiz-retention` — `Authorization: Bearer $JOBS_SECRET`; purges expired photos and events and removes the photo objects.
+- `GET`/`POST /api/internal/jobs/quiz-retention` — `Authorization: Bearer $JOBS_SECRET`; lists due photos, removes their storage objects first, then deletes only those photo rows (`assessment.proctoring_due_photos`, `assessment.purge_quiz_proctoring(uuid[])`) and all due events. A failed storage delete keeps the photo rows for the next run and answers `503`.
+- Follow-up (SN-DEC-091): `DELETE /api/v1/quizzes/{id}` also refuses a quiz with orders (`quiz_has_orders`, `409`). The time limit starts after consent, and after the reference photo for mobile attempts. The web runner refuses a `mobile`-mode attempt; the mobile runner applies face proctoring only to `mobile`-mode attempts.
 
 ## 4. REPRESENTATIVE CONTRACTS
 

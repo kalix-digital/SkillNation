@@ -256,10 +256,12 @@ export type ProctoringStatus = {
   attemptId: string;
   enabled: boolean;
   status: AttemptStatus;
+  proctoringMode: 'web' | 'mobile';
   consentAt: string | null;
   eventCount: number;
   photoCount: number;
   referenceCaptured: boolean;
+  referenceCapturedAt: string | null;
   intervalSeconds: number;
   retentionDays: number;
 };

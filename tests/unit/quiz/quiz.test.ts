@@ -393,6 +393,8 @@ describe('quiz authoring use cases (SN-QZ-001 Phase 1)', () => {
     await expect(quiz.deleteQuiz(ACCOUNT, QUIZ, repo)).resolves.toEqual({ ok: true, value: true });
     repo.deleteQuiz.mockRejectedValueOnce(new Error('quiz_has_attempts'));
     await expect(quiz.deleteQuiz(ACCOUNT, QUIZ, repo)).resolves.toMatchObject({ ok: false, code: 'quiz_has_attempts' });
+    repo.deleteQuiz.mockRejectedValueOnce(new Error('quiz_has_orders'));
+    await expect(quiz.deleteQuiz(ACCOUNT, QUIZ, repo)).resolves.toMatchObject({ ok: false, code: 'quiz_has_orders' });
   });
 });
 
@@ -655,6 +657,7 @@ describe('quiz failure responses', () => {
     expect(quizFailureResponse({ code: 'quiz_empty', message: 'Empty' }).status).toBe(409);
     expect(quizFailureResponse({ code: 'reference_photo_required', message: 'Photo' }).status).toBe(409);
     expect(quizFailureResponse({ code: 'quiz_has_attempts', message: 'Attempts' }).status).toBe(409);
+    expect(quizFailureResponse({ code: 'quiz_has_orders', message: 'Orders' }).status).toBe(409);
     expect(quizFailureResponse({ code: 'unauthenticated', message: 'Sign in' }).status).toBe(401);
     expect(quizFailureResponse({ code: 'forbidden', message: 'No' }).status).toBe(403);
     expect(quizFailureResponse({ code: 'entitlement_required', message: 'Enrol' }).status).toBe(403);

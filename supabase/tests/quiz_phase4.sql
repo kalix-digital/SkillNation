@@ -44,7 +44,8 @@ select public.assert_true(
   and not has_table_privilege('authenticated', 'assessment.proctor_events', 'select')
   and not has_table_privilege('authenticated', 'assessment.face_photos', 'select')
   and not has_table_privilege('authenticated', 'assessment.quiz_retention_settings', 'select')
-  and not has_function_privilege('authenticated', 'assessment.purge_quiz_proctoring()', 'execute')
+  and not has_function_privilege('authenticated', 'assessment.purge_quiz_proctoring(uuid[])', 'execute')
+  and not has_function_privilege('authenticated', 'assessment.proctoring_due_photos()', 'execute')
   and not has_function_privilege('anon', 'assessment.student_attempt_proctoring(uuid)', 'execute'),
   'P4 proctoring tables, consent column, default retention 30 and closed direct access exist');
 
@@ -141,6 +142,22 @@ select public.assert_true(
     current_setting('test.qz4_attempt')::uuid, 'reference',
     current_setting('test.qz4_attempt') || '/reference.jpg') ->> 'kind' = 'reference',
   'P4 the reference photo is registered');
+
+select public.assert_true(
+  assessment.student_attempt_proctoring(current_setting('test.qz4_attempt')::uuid) ->> 'proctoringMode' = 'mobile'
+  and assessment.student_attempt_proctoring(current_setting('test.qz4_attempt')::uuid) -> 'referenceCapturedAt' <> 'null'::jsonb,
+  'P4 proctoring status returns the attempt mode and reference capture time');
+
+-- The quiz has a 30-minute limit. Backdate the attempt start: the limit must count from consent
+-- and the reference photo, so the attempt stays in progress.
+reset role;
+update assessment.attempts set started_at = now() - interval '2 hours'
+where id = current_setting('test.qz4_attempt')::uuid;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000248';
+select public.assert_true(
+  assessment.student_get_attempt(current_setting('test.qz4_attempt')::uuid) ->> 'status' = 'in_progress',
+  'P4 the time limit starts after consent and the reference photo');
 
 do $$
 begin
@@ -306,17 +323,39 @@ set started_at = now() - interval '60 days',
     submitted_at = now() - interval '60 days'
 where id = current_setting('test.qz4_attempt')::uuid;
 
+select set_config('test.qz4_due', assessment.proctoring_due_photos()::text, false);
+select public.assert_true(
+  jsonb_array_length(current_setting('test.qz4_due')::jsonb) >= 2
+  and (assessment.proctoring_due_photos() -> 0 ->> 'photoId') is not null
+  and (assessment.proctoring_due_photos() -> 0 ->> 'storagePath') like current_setting('test.qz4_attempt') || '/%',
+  'P4 the due photo list reports expired photos and their storage paths');
+
+-- The job removes storage objects first and passes the removed photo ids: only those rows go.
+select set_config('test.qz4_due_first', assessment.proctoring_due_photos() -> 0 ->> 'photoId', false);
+select set_config('test.qz4_purge_one', assessment.purge_quiz_proctoring(array[current_setting('test.qz4_due_first')::uuid])::text, false);
+select public.assert_true(
+  (current_setting('test.qz4_purge_one')::jsonb ->> 'photos')::int = 1
+  and (current_setting('test.qz4_purge_one')::jsonb ->> 'events')::int >= 4
+  and (select count(*) from assessment.face_photos
+       where attempt_id = current_setting('test.qz4_attempt')::uuid) >= 1
+  and (select count(*) from assessment.proctor_events
+       where attempt_id = current_setting('test.qz4_attempt')::uuid) = 0
+  and jsonb_array_length(assessment.proctoring_due_photos()) =
+      (select count(*) from assessment.face_photos
+       where attempt_id = current_setting('test.qz4_attempt')::uuid),
+  'P4 a selective purge deletes only the named photo row and all due events');
+
 select set_config('test.qz4_purge', assessment.purge_quiz_proctoring()::text, false);
 select public.assert_true(
-  (current_setting('test.qz4_purge')::jsonb ->> 'photos')::int >= 2
-  and (current_setting('test.qz4_purge')::jsonb ->> 'events')::int >= 4
+  (current_setting('test.qz4_purge')::jsonb ->> 'photos')::int >= 1
+  and (current_setting('test.qz4_purge')::jsonb ->> 'events')::int = 0
   and (select count(*) from assessment.face_photos
        where attempt_id = current_setting('test.qz4_attempt')::uuid) = 0
   and (select count(*) from assessment.proctor_events
        where attempt_id = current_setting('test.qz4_attempt')::uuid) = 0
   and exists (select 1 from assessment.attempts
               where id = current_setting('test.qz4_attempt')::uuid),
-  'P4 the purge deletes photos and events past the retention window and keeps the attempt');
+  'P4 the remaining purge deletes the due photos and keeps the attempt');
 
 -- Restore the default retention.
 update assessment.quiz_retention_settings set retention_days = 30, updated_at = now() where id;

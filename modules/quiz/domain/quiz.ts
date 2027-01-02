@@ -253,10 +253,12 @@ export type ProctoringStatus = {
   attemptId: string;
   enabled: boolean;
   status: AttemptStatus;
+  proctoringMode: 'web' | 'mobile';
   consentAt: string | null;
   eventCount: number;
   photoCount: number;
   referenceCaptured: boolean;
+  referenceCapturedAt: string | null;
   intervalSeconds: number;
   retentionDays: number;
 };
@@ -365,6 +367,7 @@ export type QuizFailureCode =
   | 'invalid_retention'
   | 'reference_photo_required'
   | 'quiz_has_attempts'
+  | 'quiz_has_orders'
   | 'storage_unavailable';
 
 export type QuizResult<T> =

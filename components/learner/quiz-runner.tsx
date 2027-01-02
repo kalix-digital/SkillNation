@@ -60,12 +60,16 @@ export function QuizRunner({ attempt: initialAttempt }: { attempt: QuizAttempt }
   const [remaining, setRemaining] = useState<number | null>(null);
   const [consentBusy, setConsentBusy] = useState(false);
   const submittedRef = useRef(false);
+  const timerFiredRef = useRef(false);
   const answersRef = useRef(answers);
   answersRef.current = answers;
   const hadFullscreenRef = useRef(false);
 
   const inProgress = attempt.status === 'in_progress';
-  const proctoringActive = inProgress && attempt.proctoringEnabled === true && Boolean(attempt.consentAt);
+  const mobileProctored = attempt.proctoringEnabled === true && attempt.proctoringMode === 'mobile';
+  const proctoringActive = inProgress && attempt.proctoringEnabled === true && !mobileProctored && Boolean(attempt.consentAt);
+  const readyForTimer =
+    inProgress && !mobileProctored && (attempt.proctoringEnabled !== true || Boolean(attempt.consentAt));
 
   const questions = useMemo(
     () =>
@@ -132,19 +136,29 @@ export function QuizRunner({ attempt: initialAttempt }: { attempt: QuizAttempt }
   }
 
   useEffect(() => {
-    if (!inProgress || attempt.timeLimitMinutes === null) return;
-    const deadline = new Date(attempt.startedAt).getTime() + attempt.timeLimitMinutes * 60_000;
+    if (!readyForTimer || attempt.timeLimitMinutes === null) {
+      setRemaining(null);
+      return;
+    }
+    // The server starts the time limit after consent (SN-DEC-091).
+    const started = Date.parse(attempt.startedAt);
+    const consented = attempt.consentAt ? Date.parse(attempt.consentAt) : 0;
+    const base = Number.isFinite(started) ? Math.max(started, consented || 0) : Date.now();
+    const deadline = base + attempt.timeLimitMinutes * 60_000;
     const tick = () => {
       const seconds = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
       setRemaining(seconds);
-      if (seconds === 0) void submit();
+      if (seconds === 0 && !timerFiredRef.current) {
+        timerFiredRef.current = true;
+        void submit();
+      }
     };
     tick();
     const timer = window.setInterval(tick, 1000);
     return () => window.clearInterval(timer);
     // submit reads the latest answers through answersRef, so this effect can stay on the clock.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inProgress, attempt.timeLimitMinutes, attempt.startedAt]);
+  }, [readyForTimer, attempt.timeLimitMinutes, attempt.startedAt, attempt.consentAt]);
 
   async function agreeToProctoring(): Promise<void> {
     setConsentBusy(true);
@@ -272,6 +286,19 @@ export function QuizRunner({ attempt: initialAttempt }: { attempt: QuizAttempt }
   }
 
   const answeredCount = attempt.questions.filter((question) => isAnswered(answers[question.id])).length;
+
+  if (mobileProctored) {
+    return (
+      <section className={CARD}>
+        <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Proctored quiz</p>
+        <h2 className="mt-1 text-xl font-bold text-ink-primary">Continue this quiz in the mobile app</h2>
+        <p className="mt-2 text-sm text-ink-secondary">
+          This attempt uses face proctoring. The web does not take face photos, so it cannot continue
+          a mobile-proctored attempt. Open the quiz in the ednori mobile app to keep going.
+        </p>
+      </section>
+    );
+  }
 
   if (attempt.proctoringEnabled && !attempt.consentAt) {
     return (

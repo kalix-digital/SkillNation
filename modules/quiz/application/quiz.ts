@@ -104,6 +104,9 @@ function quizFailure(error: unknown): QuizResult<never> {
   if (message.includes('quiz_has_attempts')) {
     return fail('quiz_has_attempts', 'This quiz already has attempts and cannot be deleted.');
   }
+  if (message.includes('quiz_has_orders')) {
+    return fail('quiz_has_orders', 'This quiz has paid or pending orders and cannot be deleted.');
+  }
   if (message.includes('invalid_event_type')) {
     return fail('invalid_event_type', 'That proctoring event is not valid.');
   }

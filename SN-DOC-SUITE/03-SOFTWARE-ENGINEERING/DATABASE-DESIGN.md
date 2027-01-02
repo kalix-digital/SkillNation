@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DBD-001 |
 | Title | Database Design |
-| Version | 1.27 |
+| Version | 1.28 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
@@ -636,6 +636,8 @@ Unique: `(referrer_account_id, course_id)`.
 | submitted_at | timestamptz | null (set when the attempt is graded) |
 
 **P4 proctoring (SN-QZ-001 Phase 4, SN-DEC-089).** `assessment.proctor_events` (attempt_id, event_type, occurred_at, detail) and `assessment.face_photos` (attempt_id, kind reference/capture, storage_path, captured_at, delete_after) are closed to browser roles. `assessment.quiz_retention_settings` (single row, `retention_days` default 30) is admin-controlled. Security-definer functions: `student_attempt_proctoring`, `student_record_proctoring_consent`, `student_record_proctor_event`, `student_register_face_photo`, `instructor_proctoring_summary`, `instructor_proctor_photo`, `instructor_flag_face_mismatch`, `admin_get_quiz_retention`, `admin_set_quiz_retention`, and `purge_quiz_proctoring` (service role only). Photo bytes live in the private Supabase Storage bucket `quiz-proctoring` (`QUIZ_PROCTOR_BUCKET` overrides it).
+
+**P4 follow-up fixes (SN-QZ-001, SN-DEC-091; migration `20270101120000_quiz_review_fixes_followup.sql`).** `delete_quiz` also refuses a quiz with orders (`quiz_has_orders`); `proctoring_due_photos()` lists due photos and `purge_quiz_proctoring(uuid[])` deletes only the named due photo rows plus all due events, so the job removes storage objects before rows; `attempt_past_limit` starts the time limit after consent (and the reference photo for mobile attempts) and a missing consent or reference never causes a time-limit timeout; `student_attempt_proctoring` returns `proctoringMode` and `referenceCapturedAt`.
 
 **P4 review fixes (SN-QZ-001, SN-DEC-090; migration `20270101110000_quiz_review_fixes.sql`).** `grant usage on schema assessment to authenticated`; `assessment.attempts.proctoring_mode` (`web`/`mobile`) set by the start functions from the client; proctor events accept `tab_switch`, `window_blur` and `fullscreen_exit` for any in-progress attempt; `student_save_answer` and `student_submit_attempt` refuse a proctored attempt with `consent_required` (and `reference_photo_required` for `mobile`) before consent and the reference photo; retention is the later of the link close and the attempt end plus the current retention days (`proctoring_retention_base`), with `admin_set_quiz_retention` recomputing `face_photos.delete_after` and `purge_quiz_proctoring` using the current setting; `instructor_proctoring_summary` counts the web events and adds a `tab_switches` flag; `instructor_export_data(p_quiz, p_from, p_to)` adds the date range, per-attempt behaviour counts and risk flags; `delete_quiz(uuid)` removes a quiz with no attempts (`quiz_has_attempts` otherwise).
 

@@ -314,3 +314,26 @@ select assessment.revoke_quiz_link(current_setting('test.qz2_link_free')::uuid);
 select public.assert_true(
   assessment.quiz_link_for_student(current_setting('test.qz2_token_free')) is null,
   'P2 a revoked link is no longer visible to learners');
+
+-- A quiz with an order (even unpaid) cannot be deleted; the link cascade would break the order.
+select set_config('test.qz2_quiz_ordered', assessment.save_standalone_quiz(
+  null, 'Ordered Phase Two Quiz', 60, null, null, false, false, false, 'published'
+)::text, false);
+select set_config('test.qz2_link_ordered', assessment.save_quiz_link(
+  null, current_setting('test.qz2_quiz_ordered')::uuid, null, now() + interval '1 hour',
+  null, null, true, 500000, 'NGN'
+)::text, false);
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000246';
+select orders.create_quiz_order(
+  current_setting('test.qz2_link_ordered')::uuid, 'quiz-order-key-two'
+);
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000244';
+do $$
+begin
+  perform assessment.delete_quiz(current_setting('test.qz2_quiz_ordered')::uuid);
+  raise exception 'ASSERT FAILED: a quiz with an order was deleted';
+exception when others then
+  if sqlerrm not like '%quiz_has_orders%' then raise; end if;
+end $$;
