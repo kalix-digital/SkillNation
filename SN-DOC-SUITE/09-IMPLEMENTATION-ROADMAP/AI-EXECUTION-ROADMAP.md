@@ -585,3 +585,10 @@ history of what was built, why, and how it was verified — from an empty reposi
 - Scope: migration `20270101120000_quiz_review_fixes_followup.sql` (`delete_quiz` order refusal, time limit after consent/reference, proctoring mode and reference time in status, due photo list and selective purge); retention job storage-first handshake; web and mobile runner mode/timer handling; mobile photo quality retry; `quiz_has_orders` mapping; extended SQL suites.
 - Status: **DONE locally** — local Postgres with every migration and the three quiz suites **ALL OK**; `npm run typecheck` **0**; `npm run typecheck:shared` **0**; `npm run typecheck:mobile` **0**; `npm run build` **0**; `npx vitest run tests/unit/quiz tests/unit/orders` 75 passed. Migrations not applied to the hosted database; nothing deployed; no browser or device view.
 - Next: apply the quiz migrations to the hosted database; automatic face matching stays open.
+
+### P22-7 — Online quiz editor delete and export range (2 January 2027)
+
+- Authority: SN-QZ-001 v0.9; SN-API-001 §3.14 (SN-API-213, SN-API-217); SN-DEC-091.
+- Scope: `components/instructor/quiz-editor.tsx` gains a Delete quiz action (`DELETE /api/v1/quizzes/{id}` with confirmation and a redirect to the quiz list or the course quiz page; the server refusal for attempts or orders is shown) and optional From date / To date inputs that pass `from`/`to` to the export route as full local days (links hidden when the end date is before the start date). No API, SQL or migration change.
+- Status: **DONE locally** — `npm run typecheck` **0**; `npm run build` **0**; `git diff --check` clean. No browser view; the actions were not clicked.
+- Next: apply the quiz migrations to the hosted database; automatic face matching stays open.

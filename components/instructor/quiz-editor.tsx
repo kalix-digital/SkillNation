@@ -128,6 +128,8 @@ export function QuizEditor({
   const [randomizeOptions, setRandomizeOptions] = useState(quiz?.randomizeOptions ?? false);
   const [proctoringEnabled, setProctoringEnabled] = useState(quiz?.proctoringEnabled ?? false);
   const [status, setStatus] = useState<QuizStatus>(quiz?.status ?? 'draft');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
 
   const [draft, setDraft] = useState<QuestionDraft | null>(null);
   const questions = quiz?.questions ?? [];
@@ -233,6 +235,27 @@ export function QuizEditor({
     if (payload) {
       setMessage('Question deleted.');
       router.refresh();
+    }
+  }
+
+  function exportHref(format: 'docx' | 'xlsx' | 'pdf'): string {
+    if (!quiz) return '#';
+    const params = new URLSearchParams({ format });
+    if (fromDate) params.set('from', new Date(`${fromDate}T00:00:00`).toISOString());
+    if (toDate) params.set('to', new Date(`${toDate}T23:59:59.999`).toISOString());
+    return `/api/v1/quizzes/${quiz.id}/export?${params.toString()}`;
+  }
+
+  async function removeQuiz(): Promise<void> {
+    if (!quiz) return;
+    const label = quiz.title;
+    if (!window.confirm(`Delete the quiz "${label}" and all its questions? This cannot be undone.`)) return;
+    setBusy(true);
+    const payload = await send(`/api/v1/quizzes/${quiz.id}`, 'DELETE', {});
+    setBusy(false);
+    if (payload) {
+      if (standalone || !courseId) window.location.assign('/instructor/quizzes');
+      else window.location.assign(`/instructor/courses/${courseId}/quiz`);
     }
   }
 
@@ -624,16 +647,64 @@ export function QuizEditor({
               Choose a format. Each file has the quiz header, the attempt table and per-question
               statistics.
             </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <a href={`/api/v1/quizzes/${quiz.id}/export?format=docx`} className={GHOST}>
-                Word (.docx)
-              </a>
-              <a href={`/api/v1/quizzes/${quiz.id}/export?format=xlsx`} className={GHOST}>
-                Excel (.xlsx)
-              </a>
-              <a href={`/api/v1/quizzes/${quiz.id}/export?format=pdf`} className={GHOST}>
-                PDF (.pdf)
-              </a>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <label>
+                <span className={LABEL}>From date (optional)</span>
+                <input
+                  type="date"
+                  value={fromDate}
+                  onChange={(event) => setFromDate(event.target.value)}
+                  className={FIELD}
+                />
+              </label>
+              <label>
+                <span className={LABEL}>To date (optional)</span>
+                <input
+                  type="date"
+                  value={toDate}
+                  onChange={(event) => setToDate(event.target.value)}
+                  className={FIELD}
+                />
+              </label>
+            </div>
+            <p className="mt-2 text-xs text-ink-muted">
+              Leave both empty to include every attempt. The range filters attempts by start date and
+              includes both days.
+            </p>
+            {fromDate && toDate && toDate < fromDate ? (
+              <p className="mt-4 text-sm text-red-200">The end date must be on or after the start date.</p>
+            ) : (
+              <div className="mt-4 flex flex-wrap gap-2">
+                <a href={exportHref('docx')} className={GHOST}>
+                  Word (.docx)
+                </a>
+                <a href={exportHref('xlsx')} className={GHOST}>
+                  Excel (.xlsx)
+                </a>
+                <a href={exportHref('pdf')} className={GHOST}>
+                  PDF (.pdf)
+                </a>
+              </div>
+            )}
+          </section>
+        )}
+
+        {quiz && (
+          <section className={`${CARD} border-red-500/30`}>
+            <h2 className="text-base font-semibold text-ink-primary">Delete quiz</h2>
+            <p className="mt-2 text-sm text-ink-secondary">
+              This removes the quiz, its questions and its share links. You can delete a quiz only when
+              it has no submitted attempts and no paid orders.
+            </p>
+            <div className="mt-4">
+              <button
+                type="button"
+                onClick={() => void removeQuiz()}
+                disabled={busy}
+                className="inline-flex items-center justify-center rounded-full border border-red-500/40 px-4 py-2 text-xs font-semibold text-red-200 hover:bg-red-500/10 disabled:opacity-50"
+              >
+                Delete quiz
+              </button>
             </div>
           </section>
         )}

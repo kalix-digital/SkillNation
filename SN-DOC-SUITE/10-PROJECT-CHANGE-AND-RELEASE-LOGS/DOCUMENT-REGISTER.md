@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SN-DOC-REG-001 |
 | Title | Document Register |
-| Version | 2.56 |
+| Version | 2.57 |
 | Status | Draft — Awaiting Stakeholder Approval |
 | Owner | Documentation Lead |
 | Classification | Internal — Confidential |
@@ -143,7 +143,7 @@ and location. This register is the reference for the consistency audit (Gate G-1
 | SN-REL-001 | Release Plan | 1.1 | Draft — Releases 5–10 added 18 Dec 2026 | Product Owner |
 | SN-SIP-001 | Studio Vision Integration Plan | 1.1 | Approved 18 Dec 2026 (SN-CR-011) | Product Owner |
 | SN-MOB-001 | React Native Mobile App — Monorepo Plan | 0.8 | IN PROGRESS — token auth, config route, shared package and `apps/mobile` Expo app (login, register, dashboard, courses, course detail, profile) built 30 Dec 2026; lesson view with written content, mark complete and progress added 30 Dec 2026; lesson video playback (YouTube and protected media via `expo-video` and `react-native-webview`) added 30 Dec 2026; video position saving every 15 s, auto-complete at 95% and resume from saved position added 30 Dec 2026; CI `mobile` job for shared and mobile typecheck added 30 Dec 2026; mobile course reviews and review API routes added 31 Dec 2026; remaining native extras next (SN-DEC-076, SN-DEC-077, SN-DEC-078, SN-DEC-079, SN-DEC-080) | Technical Lead |
-| SN-QZ-001 | Online Quiz — Implementation Plan | 0.8 | Phases 1–4 delivered (web and mobile) with review fixes SN-DEC-090 and follow-up fixes SN-DEC-091: proctoring, retention and export; automatic face matching open. | Technical Lead |
+| SN-QZ-001 | Online Quiz — Implementation Plan | 0.9 | Phases 1–4 delivered (web and mobile) with review fixes SN-DEC-090, follow-up fixes SN-DEC-091 and the editor delete and export range (P22-7): proctoring, retention and export; automatic face matching open. | Technical Lead |
 | SN-RTM-001 | Requirements Traceability Matrix | 1.8 | Draft — R6 status updated 20 Dec 2026; R7 Studio trace SN-FR-300…326 added 20 Dec 2026 (P16-1); R8 trace §4.12 status updated 25 Dec 2026 (P17-5) | Documentation Lead; R8 trace §4.12 added 23 Dec 2026 (P17-1); R8 status updated 25 Dec 2026 |
 | SN-EST-001 | Effort and Resource Model | 1.0 | Draft | Technical Lead |
 | SN-DOD-001 | Definition of Ready and Done | 1.0 | Draft | Technical Lead |
@@ -284,6 +284,8 @@ remains NOT SIGNED; `feature_studio` and `feature_ai` are false; the legal revie
 **Revision 2.37 — 29 December 2026:** Public hero images are hidden on phones and shown from the tablet width up (SN-DEC-075). Updated DECISION-REGISTER v3.35, execution log, resume state and SN-DEC-075. No specification version changed.
 
 **Revision 2.49 — 31 December 2026:** Added the online quiz plan document (SN-QZ-001) with course quiz and stand-alone quiz scopes, timed links, access code and payment options, docx/xlsx/pdf export, optional proctoring with 30-day default retention (admin sets), and stand-alone quiz requiring a signed-in account (SN-DEC-084). No code written.
+
+**Revision 2.57 — 2 January 2027:** SN-QZ-001 v0.9 records the instructor quiz editor delete action and export date range (P22-7). No API or database change.
 
 **Revision 2.55 — 1 January 2027:** SN-QZ-001 v0.7, SN-API-001 v1.31 and SN-DBD-001 v1.27 record the quiz review fixes (SN-DEC-090): schema usage grant, server consent and reference-photo gate, web basic checks, retention rule and schedule, export date range and behaviour columns, delete quiz, mobile screenshot detection and the web timer fix. DECISION-REGISTER v3.50.
 

@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | SN-QZ-001 |
 | Title | Online Quiz — Implementation Plan |
-| Version | 0.8 |
+| Version | 0.9 |
 | Status | **Phases 1–4 delivered (web and mobile), review fixes and follow-up fixes applied.** Proctoring is built; automatic face matching remains open (see Phase 4 delivery and the review fixes). |
 | Owner | Technical Lead |
 | Classification | Internal — Confidential |
-| Date | 1 January 2027 |
+| Date | 2 January 2027 |
 | Authority | [SN-API-001](../03-SOFTWARE-ENGINEERING/API-SPECIFICATION.md), [SN-SAD-001](../03-SOFTWARE-ENGINEERING/SAD.md), [SN-PRD-001](../01-PROJECT-FOUNDATION/PRD.md), SN-DEC-057 (one account = one device), SN-DEC-083 (account can move device) |
 | Related | [SN-MOB-001](SN-MOB-001-MOBILE-APP-PLAN.md), [RESUME-STATE](RESUME-STATE.md), [AI-EXECUTION-ROADMAP](AI-EXECUTION-ROADMAP.md) |
 
@@ -245,6 +245,14 @@ EOF
 echo done
 
 ### Follow-up review fixes (2 January 2027, SN-DEC-091)
+
+- Editor follow-up (2 January 2027): the instructor quiz editor now has a **Delete quiz** action that
+  calls `DELETE /api/v1/quizzes/{id}` after a confirmation and goes back to the quiz list (stand-alone)
+  or the course quiz page (course quiz); the server still refuses a quiz with attempts
+  (`quiz_has_attempts`) or orders (`quiz_has_orders`) and the editor shows that message. The export
+  card has optional **From date** and **To date** inputs that pass `from`/`to` to the export route;
+  each day is sent as the full local day (start of the first day, end of the last day), and the
+  links are hidden when the end date is before the start date. No API, SQL or migration change.
 
 - Migration `supabase/migrations/20270101120000_quiz_review_fixes_followup.sql`:
   - `delete_quiz` also refuses a quiz with orders (`quiz_has_orders`), so deleting links cannot break
